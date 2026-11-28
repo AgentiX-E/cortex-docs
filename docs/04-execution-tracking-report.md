@@ -40228,3 +40228,53 @@ stale 队头纠正后，SOTA 队列按证据重排：原队头 `resolution: raw`
 > 必须声明自己不是已关闭的族。把"历史陈述"和"当前计划"分开，才不会把一口已经封死的井，一遍遍写成下一轮的
 > 挖掘点。**
 >
+
+### 233.1 方向决策（note 13/9：换到浏览器轴产品成熟度 + 评估→产品一致性）
+§230–§232 连续三轮都在工具链/记录正确性上，本轮按 note 13 换轴。开工门禁：两仓 tree 一致（cortex
+`246ccf25`、docs `c646985d`）、dependabot 0 PR / 0 alert。并行派两路只读审查：①评估侧→产品侧一致性
+（note 16）——四候选（assemble policy / queryExpansion=llm / field 转发 / S19 偏好路由）均已被声明或门禁
+锁定，**无真实缺口，不硬凑**；②浏览器轴（note 9）找到一个真实门禁缺陷，本轮修复。
+
+### 233.2 修复的缺陷：浏览器门禁只校 fresh 一侧的 digest
+| 环节 | 事实 |
+|---|---|
+| 缺陷 | `tools/browser-reading-check.mjs:172` 只校 `digestHeld(fresh)`，而成功 verdict（206 行）宣称 `both digest-matched`；committed 侧 digest 从未校验。committed 读数 `summary.digestMatches=false` 时仍 exit 0，verdict 谎称两侧都匹配 |
+| 性质 | 这正是该测试文件抬头描述的"artifact 停止描述树却仍说 24/24"失败模式，且 committed 是每次 push 都被信任的那份，比 fresh 一侧未校更严重 |
+| 已对称的部分 | check names、failed count、tier 两侧都已校（failed/tier 在 164–188 行循环两侧），唯独 digest 是单侧 |
+| 红测证据 | `test_browser_reading_check.py` 新增用例：克隆 committed Chromium 读数、把 committed 侧 `digestMatches` 改 false、fresh 保持正常，断言非零退出且消息含 committed reading |
+| 缺陷态 | exit 0 且 verdict 谎称 `both digest-matched`（红测精确失败） |
+| 修复 | 把 digest 校验对称应用到两侧，两条消息分别标注 "the committed reading" / "this run"（保留既有 fresh 消息断言不放宽）；`digestHeld` 的两种读数形态（restart/corpus 的 `summary.digestMatches`、bundle 的 `facts.roundTrip.written/read`）现对两侧都生效 |
+| 门禁 | 该文件 12 passed；真实两读数仍 exit 0；反向突变（删掉 committed 侧检查）使新用例重新失败，恢复后 12 passed |
+| 边界 | check names / failed / tier 已对称未动；不启浏览器、不涉 Runner secrets、无 LLM/embedding 成本，纯 artifact 一致性规则 |
+
+外部英文设计文档 `docs/DESIGN-SYMMETRIC-DIGEST-GUARD.md` 已写（cortex 仓职责）。
+
+### 233.3 联网竞品前沿复核（note 5，本轮）
+权威源读数与 §38–§43 一致：ContextStream 96.8%（484/500 官方 GPT-4o judge、held-out 96.0%）、
+agentmemory 96.2%、Mem0 94.4%@~6,800、Synap 95.6%@7,400。本轮新候选均不满足入账门禁：
+TencentDB Agent Memory（PersonaMem 48%→76%，非 LongMemEval accuracy）、ModelBrain 0.6.8（LongMemEval
+370 题 held-out 子集、recall@5 口径）、Lobu（oracle-50 子集、glm-5.1 answerer）、Zep 71.2%（GPT-4o
+judge 不同口径）。账本维持 **54 条**、图不变，领先者格局与 cortex 非 SOTA 判定不变。
+
+### 233.4 六问回答
+1. **榜单完备?** 账本 54 条不变；本轮新候选均为子集/不同口径，不新增可比行。
+2. **竞品穷举** 54 条不变，LLM / 技术栈 / 成本分布同 §31.2 表；无新可比读数。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 评估→产品一致性四候选经审查均已被声明/门禁锁定，无新增 adoption 缺口；三条待复刻
+   竞品机制状态不变，本轮修复属浏览器门禁健壮性，与竞品机制无关。
+5. **SOTA 剩余路径** 队头 431 题人口 ¥10.45、LoCoMo 300 题 ¥7.28（依赖 Runner，本轮不动），约
+   **¥17.73 / 3.5h**；本轮花费 **¥0**（本地单测 + 突变 + 联网复核）。
+6. **自我审查** 缺陷先由真实读数红测复现（exit 0 且 verdict 谎称匹配），修复把唯一单侧判据对称化，
+   反向突变复现失败、既有 fresh 消息断言不放宽、真实读数仍绿；方向从工具链切到浏览器轴与一致性，
+   计算（两侧对称）、机制（label 区分、proof 双形态）自洽。
+
+### 233.5 产品成熟度与 SOTA 判定
+产品能力 28 项 / 19 product / 0 blocked·gap 不变；位置仍为 **93.40% @ 7,346 token/题，非 SOTA**；
+领先者 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2（均高于我们），成本轴被 Mem0 94.4 @ ~6,800 token
+支配。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。本轮浏览器轴门禁健壮性提升，属成熟度增强，
+不改变能力项计数。
+
+> 本轮最值钱的一句：**一个 verdict 说"两侧都匹配"，却只校了一侧——这不是漏了一个字段，是让一句话
+> 声称了它没做的检查。判据的对称性要跟断言的措辞对齐：只要句子里出现"both / 两侧 / 都"，就回去数一数
+> 到底校验了几次。artifact 门禁的可信度不在它检查了多少，而在它宣称的每一项都真的检查了。**
+>

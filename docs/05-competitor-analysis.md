@@ -6714,3 +6714,20 @@ top-20 配置经错题观察后选定）、agentmemory 96.2%（自报）、Mem0 
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴 ContextStream
 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 token 支配），cortex 93.40% @ 7,346
 token 仍非 SOTA。本轮不新增可比行、不改图、不派发测评（note 15：竞品测评按需触发）。
+
+## 44 2026-11-28：子集口径候选一律不入账，账本维持 54 条
+
+本轮（§233）联网复核权威源，读数与 §38–§43 一致：ContextStream 96.8%（484/500 官方 GPT-4o judge、
+held-out 239/249=96.0%）、agentmemory 96.2%、Synap 95.6%@7,400、Mem0 94.4%@~6,800。新候选均不满足
+入账门禁（同一仪器、全量、可比五元组）：
+
+| 候选 | 读数 | 不满足门禁的理由 |
+|---|---|---|
+| TencentDB Agent Memory | PersonaMem 48%→76% | 不是 LongMemEval accuracy，且无逐题 run data |
+| ModelBrain 0.6.8 | LongMemEval 370 题 320 对 / recall@5 | held-out 子集 + recall 口径，非全 500 题 answer accuracy |
+| Lobu | LongMemEval oracle-50 87.1% / LoCoMo-50 57.8% | oracle/50 子集，answerer 为 glm-5.1，不同 harness |
+| Zep（Graphiti） | LongMemEval 71.2% | GPT-4o judge 与官方 pinned judge 不同口径 |
+
+结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴 ContextStream
+96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4@~6,800 支配），cortex 93.40%@7,346 仍非 SOTA。
+本轮不新增行、不改图、不派发测评（note 15：竞品测评按需触发）。
