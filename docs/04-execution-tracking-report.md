@@ -40820,3 +40820,77 @@ docs cross-check 226 文档、75/80 markers（5 skip 与基线一致）；pretti
 > 本轮最值钱的一句：**三个并行审查里只有一个缺陷经源码复核站得住。追求 SOTA 不是把每个候选都改成
 > "修复"，而是让"哪些是真的、哪些只是看起来像"由可证伪的测试来裁决——本轮的产出不只是三处代码改动，
 > 更是一条配对 join key 从此不再随类别选择漂移的测量可信线。**
+
+### 236.19 无工作流轮：拒绝三处"零测量被认证为有效"的口径造假
+
+**范围判定**：本轮继续按"不等待工作流结果"推进。开工门禁：两仓 tree 一致
+（cortex `97672424` / docs `bdd1cae1`）、工作树干净、dependabot 0 PR / 0 alert、PAT 有效。
+
+**并行审查**：派两路只读审查——①上轮暂缓的 session-relevance 共享缓存（P2）；②全面搜新的
+本地可复现 bug（排除上轮已修的 LoCoMo 身份/入口对称）。逐条回源码复核：
+
+| 候选 | 复核结论 | 处理 |
+|---|---|---|
+| session-relevance 绕过 embedManyCached | 属实但仅 eval 侧、单次 run 只构建一次、跨 case 重复未被本地数据证实；接入安全但收益未证 | 降 P2，不硬凑，本轮不修 |
+| 空 mask 被认证满分（arm-verdict） | **确认**：`correctByRun:''` 绕过全部 guard，repetitions=0/cells=0/rate=NaN，bar 空置条件全真 | ✅ P1 修 |
+| 重复 id 静默配对（arm-verdict） | **确认**：`Map` 保留最后一行、shared 长度仍相等，`question-sets-differ` 抓不住 | ✅ P2 修 |
+| 失效 cache 计数器被命名 reuse 模型（cache-credit） | **确认**：repeat 对照仅 35% 却在其余四行匹配 position → 均值 0.13 < 0.15 → 判 position | ✅ P2 修 |
+
+三处同属一类：**guard 覆盖明显坏形状，退化输入却溜过去被认证为正向结论**——正是 note 13
+"自我审查计算/方向/机制正确"要抓的。
+
+**确认的缺陷与修复（严格 TDD 红→绿→三处反向突变）**：
+1. `armVerdict` 新增 `no-repetitions` 拒绝：任何题 mask 长度为 0 即 refuse（`comparable:false`、
+   `bar:null`）；工具路径 `tools/arm-verdict.mjs` 的空 mask 数组同样经此拒绝。
+2. `armVerdict` 新增 `duplicate-question-id` 拒绝：任一侧 `new Set(ids).size !== ids.length` 即
+   refuse，杜绝两道不同问题以碰撞 id 配成一道、首行静默丢弃。
+3. `fitCacheCreditModels` verdict 先过 `repeat` 对照门禁：`controlHolds = creditedShare(repeat) >= 1-0.15`，
+   否则判 `neither`——失效计数器不再被命名 reuse 模型、不再为价格裁决背书。
+
+先写 3 条红测，未改源码时精确失败（`comparable:true` 应为 false、verdict=`position` 应为
+`neither`）；修复后 arm-verdict 27/27、cache-credit 36/36 全绿；逐一撤销三处修复做反向突变，
+三条红测各自重新失败。英文外部审计文档 `docs/AUDIT-VERDICT-REFUSAL-GATES.md` 落 cortex 仓。
+
+**门禁**：prettier 全通过；工具测试 3646 passed / 19 skipped / 293 subtests；`cortex-eval` build 通过；
+全量 `pnpm check`（结果见提交前记录）。本轮无新导出，export census 不变。
+
+**六问更新**：
+1. **榜单完备?** 账本 56 条不变、两仓同步、dependabot 0/0；本轮不涉竞品读数。
+2. **竞品穷举** 无新可比行；LLM/技术栈/成本分布同 §31.2 表。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 无新增复刻项；session-relevance 缓存经复核收益未证、降 P2 不硬凑；本轮价值
+   在裁决机制的可信度：从今往后零测量/碰撞 id/失效计数器不能进入任何 headline 分数。
+5. **SOTA 剩余路径** 队头不变（P0 letta passage 级同台对照、reasoning reader 同台验证，均需 Runner；
+   P1 LoCoMo cat1 全量 + 431 certify）；本轮本地花费 ¥0。
+6. **自我审查** 三处修复均以"可证伪契约"验收：零测量必须 refuse、碰撞 id 必须 refuse、对照失效必须
+   neither，红→绿→反向突变全过；方向正确（裁决有效性是 SOTA 数字可信的前提），机制（结构拒绝而非
+   脚注警告）、计算（对照门禁用同一 CLOSE_ENOUGH）自洽；评估侧与产品侧共用同一 verdict 函数，修复
+   同时作用于两侧，无割裂。
+
+### 236.20 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @ 7,346
+token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 领先，Mem0 94.4 @ ~6,800
+支配成本轴）。letta 同台 65/100 打平、1/21 成本（§236.16）。**未达 100%，不发可发布信号**
+（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：无已发布读数移动；修复三处裁决口径造假，使类别级消融与价格裁决的数字从此可证伪。
+连续两轮无工作流轮均把"看起来有、其实没有"的隐性缺陷转为结构拒绝，SOTA 冲刺的地基更可信。
+
+**最优路径（P0→P3，与 §236.18 一致）**：
+
+| 优先级 | 项 | 依赖 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | letta passage 级检索 vs session 窗口同台对照 | Runner + DS/GLM | ~2h | ¥8–12 |
+| P0 | reasoning reader 同台验证（强模型应更好） | Runner + DS reasoner | ~1.5h | ¥6–10 |
+| P1 | LoCoMo cat1 282 题 gold-wired + 431 题 unpaired certify | Runner | ~3.5h | ¥17.73 |
+| P1 | 本地审计（裁决有效性/入口对称/门禁健壮性），可并行 | 无 | ~1h/轮 | ¥0 |
+| P2 | session-relevance 共享缓存（收益待证） | 真实数据集重复性证据 | ~1h | ¥0 |
+| P3 | reasoning_content 响应字段兼容 | 竞品 reasoner 读数 | ~1h | ¥0 |
+
+**口径纪律**：竞品测评按需触发一次（note 15），回归即按证据 revert；评估侧最佳组合经 note 16
+机制确认产品侧已交付再声明。下一步 P0 两项需 Runner 派发同台实验，可在预算确认后自主推进。
+
+> 本轮最值钱的一句：**三个"通过"里最危险的不是一个错误数字，而是一个由零次测量凑出来的满分。
+> 修复不是换一个更聪明的平均值，而是让裁决函数在结构上拒绝它本就不该命名的东西——comparable:false
+> 与 neither 不是失败，是这套测评体系终于学会说"我没有测到"。**
