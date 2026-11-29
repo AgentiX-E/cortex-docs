@@ -40657,3 +40657,24 @@ repo-gates 测试同步要求 extras + asyncpg + pin，红→绿→反向突变�
 **六问更新**：①榜单完备——账本 54 条不变；②无新可比行（三次 race 均失败）；③同图不变；
 ④竞品价值——三处安装缺口（Python 版本 / extras+asyncpg / pydantic 上界）全部靠派发定位、靠实测封堵，
 driver 与 SUT 就绪；⑤剩余路径——第四次重派 letta race（P0）；⑥评估→产品——基础设施修复不影响产品代码。
+
+### 236.13 note 18 第四次失败：server 元数据 store 是 Postgres 而非 sqlite
+
+第四次在 pydantic pin 上重派（run `46249583961`）：安装与两处 import 检查首次全过，失败推进到
+"Start the archived Letta server" 步骤。lifespan 在 `create_default_organization_async` 崩溃：
+`OSError: Connect call failed ('::1', 5432), ('127.0.0.1', 5432)`。
+
+读已装源码定位：`letta/server/db.py` 在模块 import 时用 `settings.letta_pg_uri` 建 async engine，
+默认 `postgresql+asyncpg://letta:letta@localhost:5432/letta`，**无视** `database_engine`。config.py 里的
+sqlite 只用于 archival/recall 向量库，元数据 store（组织/用户/工具）硬编码 Postgres。本地验证：
+`settings.letta_pg_uri` 正是该 URI，`get_database_uri_for_context(...,"async")` 保留 host/port/凭据；job 里
+没有设任何 `LETTA_PG_*`，server 无可连目标。
+
+修复：workflow 声明 `postgres:16` service container，凭据取 letta 默认的 `letta/letta/letta`，配
+`pg_isready` health check，让 server 默认 engine 有真实目标，且不改变 SUT 的测量内容。repo-gates 测试
+要求任何安装 letta tag 的 workflow 声明该 service 和凭据，红→绿→反向突变（改凭据，测试失败）→恢复。
+修复后须第五次重派 letta race；前四次 attempt 都不产生竞品分数。
+
+**六问更新**：①榜单完备——账本 54 条不变；②无新可比行（四次 race 均失败）；③同图不变；
+④竞品价值——四处缺口（Python 版本 / extras+asyncpg / pydantic 上界 / Postgres service）全部靠派发定位、
+靠源码与本地实测封堵；⑤剩余路径——第五次重派 letta race（P0）；⑥评估→产品——基础设施修复不影响产品代码。
