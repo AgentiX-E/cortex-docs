@@ -1,0 +1,50 @@
+{
+  "corpus": "locomo10.json (snap-research/locomo @ 3eb6f2c)",
+  "sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "samples": 10,
+  "qa_total": 1986,
+  "category_distribution": {
+    "1_MR": 282,
+    "2_TR": 321,
+    "3_unmapped": 96,
+    "4_IE": 841,
+    "5_unmapped": 446
+  },
+  "mapped_total": 1444,
+  "population_math": {
+    "longmemeval_MR": 121,
+    "locomo_cat1_MR": 282,
+    "combined_MR": 403,
+    "paired_floor_points_121": 4.96,
+    "unpaired_floor_points_121": 9.37,
+    "required_for_unpaired_496": "121*(9.37/4.96)^2 = 432 ~ 431",
+    "note": "431 is a sample size not an external dataset; queue-floor.mjs says unpaired is the wrong instrument for paired dispatch (6 conversions certify 4.96)"
+  },
+  "gold_coverage_after_fix": {
+    "cat4": {
+      "with_gold": 841,
+      "total": 841,
+      "pct": 100.0
+    },
+    "cat2": {
+      "with_gold": 320,
+      "total": 321,
+      "pct": 99.7
+    },
+    "cat1": {
+      "with_gold": 281,
+      "total": 282,
+      "pct": 99.6
+    },
+    "cat1_gold_turns": {
+      "min": 0,
+      "max": 305,
+      "avg": 61.1
+    },
+    "before_fix": "0% for all categories (haystack_session_ids never emitted)"
+  },
+  "unresolvable_evidence": {
+    "cat1": 4,
+    "note": "skipped from gold and reported: conv-26#12, conv-42#19, conv-43#10, conv-47#12"
+  }
+}
