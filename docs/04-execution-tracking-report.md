@@ -40638,3 +40638,22 @@ repo-gates 测试现在要求任何安装该 tag 的 workflow 同时有 extras �
 ③同图不变；④竞品价值——pyproject 已确认依赖分层，基础设施缺口全部定位并封堵，driver 与 SUT 均就绪；
 ⑤剩余路径——第三次重派 letta race（P0），它直接回答"35% 是系统差距还是 reader 差距"；
 ⑥评估→产品——workflow 基础设施修复不影响产品代码。
+
+### 236.12 note 18 第三次失败：传递依赖 pydantic 漂移击穿 mcp import
+
+第三次在修复后的 workflow 重派（run `46246148310`），安装步骤再次失败：
+`ImportError: cannot import name 'eval_type_backport' from pydantic._internal._typing_extra`，
+import 链经 `mcp.server.fastmcp.utilities.func_metadata`。根因：letta 0.16.8 把
+`pydantic>=2.10.6` 与 `mcp[cli]>=1.9.4` 都写成无上界，今日 pip 解析到 mcp 1.12.4 +
+pydantic 2.14.4，而 mcp 1.12.4 仍 import pydantic 2.14 已移除的内部符号。这是 2025 归档 tag 的
+**依赖腐烂**，不是我方代码或 driver 的缺陷。
+
+修复靠实测而非猜版本：在本地 venv 完整复现安装（`letta[server,sqlite]` + asyncpg），对
+pydantic 2.10.6/2.11.0/2.12.0/2.13.0/2.14.4 逐版跑 import 链——2.13.5 全绿、2.14.4 报错，
+边界精确定位。安装行因此加入 `"pydantic<2.14"`，import 检查覆盖 server app 与 sqlite/server 依赖。
+repo-gates 测试同步要求 extras + asyncpg + pin，红→绿→反向突变（删 pin，测试失败）→恢复。
+修复后须第四次重派 letta race；前三次 attempt 都不产生竞品分数。
+
+**六问更新**：①榜单完备——账本 54 条不变；②无新可比行（三次 race 均失败）；③同图不变；
+④竞品价值——三处安装缺口（Python 版本 / extras+asyncpg / pydantic 上界）全部靠派发定位、靠实测封堵，
+driver 与 SUT 就绪；⑤剩余路径——第四次重派 letta race（P0）；⑥评估→产品——基础设施修复不影响产品代码。
