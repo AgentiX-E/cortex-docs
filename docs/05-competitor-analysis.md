@@ -6796,6 +6796,26 @@ LoCoMo cat4 实测 run `46225363204` 已完成：cortex-memory 单跳（IE）300
 **caveat**：本 run 的 gold evidence 全空（适配层漏接 `haystack_session_ids`，见执行追踪 §236.8），
 A/B 对照成立但不是"依据证据回答"的准确率；gold 已修复，可信读数须重派，本条不作为可比分。
 
+### 47.1 联网复核：LoCoMo 权威榜确实存在且已入账（自我纠错）
+
+此前 §47 把 LoCoMo 说成"独立仪器、不入账"，这是错的：LoCoMo 有权威排行榜（SOTA2
+"Long-term conversational memory on LoCoMo"，以及 OmniMemEval 统一 harness），且账本 54 条里
+**已有 9 条 LoCoMo 行**（OmniMemEval 统一口径：MemOS 88.83 / Cognee 83.48 / Hindsight 81.99 /
+Mem0 77.68 / Zep 63.83；自报口径：Zep 94.7 / Mem0 92.5）。本轮联网复核发现的新候选全部不满足
+入账门禁（同一仪器、全量、可比五元组）：
+
+| 候选 | 读数 | 不满足门禁的理由 |
+|---|---|---|
+| RAG(Dense)+GOAL-MEM (SOTA2) | 79.44 Overall | Gemma-4-26B + GOAL-MEM 增广，与 OmniMemEval 的 GPT-4.1-mini 口径不同；且整体分未分能力 |
+| MEMGUARD (SOTA2) | 79.1 Overall / 58.33 multi-hop | GPT-4.1-mini + 自报 judge，harness 未公开可复现 |
+| EverMemOS（百度百科转述） | 92.3 Overall | 二手转述、无逐题 run data、答案模型未述 |
+| korely 0.1.36 | 86.9 (cat1-4, gpt-4o-mini) | 用同一份 `locomo10.json`（SHA256 一致），但 reader/judge 为 gpt-4o-mini，与我方 DeepSeek 不同；可作 note 18 未来 Runner 对标候选，不直接入账 |
+
+**关键结论**：korely 与我们下载的是**同一份语料**（`79fa87e9…`，1,986 题，cat1-4 共 1,540 题），
+这证明 cat1/cat2/cat4 走的是权威可比仪器，而不是我们自己造的口径。修复 gold 后的 cat1 MR 读数
+可与账本 LoCoMo 行放在同一张图上（需注明 reader/judge 差异）。本轮不新增行、不改图、不派发竞品
+测评（note 15：按需触发，一次即止）。
+
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
 LongMemEval 93.40% @ 7,346 token 仍非 SOTA。不派发竞品测评（note 15：按需触发）。
