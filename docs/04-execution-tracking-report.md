@@ -41020,3 +41020,11 @@ dependabot 0/0、PAT 有效。
 > 本轮最值钱的一句：**同一条 429，上一轮读成"额度耗尽"而搁置，这一轮读成"限速"而改造。区别不在
 > 日志，在是否接受用户的账户事实覆盖自己的推断——把八次耗尽的梯子加到十六级、把每分钟请求减半、
 > 把失败臂的花费记回账上，然后才配得起一次重派。**
+
+**R2 重派实证（本轮末）**：run **`46276146752`**（2026-11-29T15:02:40Z，head `9a360afd`，tree
+`04762412`）——`capability=MR`、`model=zhipu:glm-4.6`、`ablation_runs=4`、
+`thinking=multi-session+temporal`、判官钉 `deepseek-chat`，声明 departures
+`['capability','judge','model']`，投影 11.74 CNY（measured，--budget 30）。三处限速变量已就位
+（interval 12000 / retry budget 1200000 / max retries 16）。**读数待回填**：按预注册 §5 的 R2.1–R2.4
+判据（MR 配对净正确 ≥+5、拒答 ≤5、p 显著）复核；若仍 429/attempts-exhausted，则据新产物诊断
+（限速是否已降到可完成区间），不虚报结论。此 run 是 note 15 的按需单次派发，不随提交自动触发。
