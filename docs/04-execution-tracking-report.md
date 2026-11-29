@@ -40615,3 +40615,26 @@ note 14/18，需在 Runner 上用我方 pinned LLM 跑竞品 harness 才能同�
 ③同图不变；④竞品价值——letta driver 已就绪，缺的是 Python 版本接线，已补；⑤剩余路径——
 同台 race 重派（P0），它直接回答"35% 是系统差距还是 reader 差距"；⑥评估→产品——workflow
 基础设施修复不影响产品代码。
+
+### 236.11 note 18 竞品同台第二次失败：asyncpg 顶层 import 与 server/sqlite extras 缺口
+
+在 Python 3.11 修复上重派（run `46242301244`），再次在任一读臂之前失败，这次是
+`import letta.server.rest_api.app` 抛 `ModuleNotFoundError: asyncpg`。直接读 tag 0.16.8 的
+`pyproject.toml` 与源码，两个失败都能用证据解释而非猜测：
+
+- `asyncpg` 在 `orm/sqlalchemy_base.py` 顶层 import，却只在可选 `postgres` extra 声明，wheel 不会带上它；
+- `letta server` 经 `letta/server/rest_api/app.py` 启动，该文件顶层 import `uvicorn` 与 `fastapi`
+  （都在可选 `server` extra）；`config.py` 把 archival/recall/metadata/agent state 全部默认为
+  `sqlite`（驱动 `aiosqlite`/`sqlite-vec` 在可选 `sqlite` extra）。所以即使 asyncpg import 过了，
+  裸 wheel 仍会在 `/v1/health` 应答前死掉——又是一个看起来绿、实为 no-result 的产物。
+
+修复：安装行改为 `letta[server,sqlite] @ git+.../letta@0.16.8` 并显式补 `asyncpg`；import 检查
+扩展为同时断言 `uvicorn`/`fastapi`/`aiosqlite` 存在，使"安装步骤绿"等价于"server 可启动"。
+repo-gates 测试现在要求任何安装该 tag 的 workflow 同时有 extras 和 asyncpg，红（去掉 extras）
+→修复→反向突变（移除 extras，测试失败）→恢复。修复后须第三次重派 letta race；前两次 attempt
+都不产生任何竞品分数。
+
+**六问更新**：①榜单完备——仍以账本 54 条为准，letta 同台属 note 18 项；②无新可比行（race 两次失败）；
+③同图不变；④竞品价值——pyproject 已确认依赖分层，基础设施缺口全部定位并封堵，driver 与 SUT 均就绪；
+⑤剩余路径——第三次重派 letta race（P0），它直接回答"35% 是系统差距还是 reader 差距"；
+⑥评估→产品——workflow 基础设施修复不影响产品代码。
