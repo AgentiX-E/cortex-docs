@@ -40591,3 +40591,27 @@ note 14/18，需在 Runner 上用我方 pinned LLM 跑竞品 harness 才能同�
 （reader/judge 不同）；③同图暂不更新（等 note 18 同台读数）；④竞品价值——已确认 korely/OmniMemEval
 用同一语料，可复刻其 harness；⑤剩余路径——note 18 竞品 Runner 对标（优先级升为 P0，因它直接回答
 "35% 是系统差距还是 reader 差距"）；⑥评估→产品——gold 接线修复已在共享 loader，产品侧同样生效。
+
+### 236.10 note 18 竞品同台派发：letta 在默认 Python 3.10 装不上
+
+按 note 18"letta first"（唯一有 matched-reader 公开数 438/500 的竞品，driver 已接线
+`tools/competitor-sut/letta_driver.py`），用 PAT 派发 `competitor-retrieval.yml`
+（run `46240967914`，`sut=letta`，100 题，`read_arms=cortex-session,letta`，DeepSeek reader，
+`temperature=0`，`sut_embed_cache=openai-cached`）。34 秒失败在 step 8 "Install letta"：
+
+> `ERROR: Package 'letta' requires a different Python: 3.10.12 not in '<3.14,>=3.11'`
+
+根因：该 workflow 没有 `actions/setup-python`，用 Runner 默认 Python 3.10.12，而 letta 0.16.8
+（pinned tag，为的是 MemStrata 跑过的 V1 server，而非 `pip install letta` 会装到的 Letta Code）
+要求 3.11+。所有读臂被 skip，artifact 只有 555 bytes 的 "the reading stage wrote no json"——
+**一个看起来像测量结果、实为 no-result 的产物**（与 §236.3 的 CORTEX_MEMORY 静默 no-op 同类）。
+
+修复：workflow 在 checkout 后加 `actions/setup-python@v5` 锁 3.11（与 `verify.yml` /
+`benchmark-cortex-memory.yml` 一致）；新增 repo-gates 测试断言"任何安装 letta tag 的 workflow
+必须 setup-python ≥ 3.11"，红→绿→反向突变（删行）确认测试失败。修复后须重新派发 letta race，
+本次 attempt 不产生任何竞品分数。
+
+**六问更新**：①榜单完备——letta 同台是 note 18 项，非新榜单；②无新可比行（race 未成功）；
+③同图不变；④竞品价值——letta driver 已就绪，缺的是 Python 版本接线，已补；⑤剩余路径——
+同台 race 重派（P0），它直接回答"35% 是系统差距还是 reader 差距"；⑥评估→产品——workflow
+基础设施修复不影响产品代码。
