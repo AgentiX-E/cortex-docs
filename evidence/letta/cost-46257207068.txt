@@ -1,0 +1,22 @@
+cost and accuracy — read from competitor-read.json
+prices: ¥2/M prompt, ¥8/M completion (list, 2026-11-22); cache hits not modelled, so this over-reports
+
+provider            by    acc      read  ctx tok/q own tok/q own ¥/q   
+lexical-reference   none  —        0     34563     —         —         
+cortex-session      shared65.0%    100   33310     —         —         
+cortex/whole-8t     none  —        0     2584      —         —         
+cortex/trim-8t      none  —        0     2684      —         —         
+cortex/trim-2.8k    none  —        0     2799      —         —         
+null-floor          none  —        0     0         —         —         
+letta               shared65.0%    100   1594      —         —         
+
+no self-answering arm in this run.
+shared-reader arms: cortex-session, letta
+an arm printing `—` for its own tokens did not report them; that is "not measured", not "free".
+
+normalised: accuracy per million prompt tokens the system caused to be read
+provider            prompt tok/q acc      pts / 1M tok can it draw?
+letta               1594         65.0%    407.78       — (leader)
+cortex-session      33310        65.0%    19.51        cannot, needs 1358%
+
+the leader is letta at 407.78 points per million tokens. A row that cannot draw needs more than 100% accuracy, so its position does not depend on the sample size; a row that can is a question for a paired test, not for this table.

@@ -1,0 +1,16 @@
+=== con->dispatch: skipped, a run file is missing ===
+=== dispatch->dispatch2: skipped, a run file is missing ===
+=== arms in competitor-read.json ===
+run      : competitor-read.json  (longmemeval/s/100)
+alpha    : 0.05
+arms read: cortex-session 65/100, letta 65/100
+excluded : lexical-reference, cortex/whole-8t, cortex/trim-8t, cortex/trim-2.8k, null-floor — not read, so every question scores as
+           wrong and a pair would report the floor as a difference
+
+baseline->treatment           n     +     -     delta    p         verdict
+cortex-session->letta         100   11    11    0.0%     1.0000    not significant
+
+Pairing comes from the run, not from matching provider names: one invocation hands every arm the same
+questions, so each pair is the same questions under two systems. 'delta' is the treatment's accuracy minus
+the baseline's, and '+'/'-' count the questions that changed direction. The p-value is the two-tailed
+exact McNemar test over those two counts only.

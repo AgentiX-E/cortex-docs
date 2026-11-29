@@ -40719,3 +40719,28 @@ workflow 必须让 proxy 步骤覆盖 letta，红→绿→反向突变（删条�
 ③同图不变（retrieval 不是 QA accuracy）；④竞品价值——六轮缺口中最后一个是我方 proxy 条件，已修；
 ⑤剩余路径——第七次重派 letta race（P0），读臂用 DeepSeek reader + cortex-judge 出同台分数；此前六次
 无读数，但直到读臂前的所有基础设施步骤均已通过；⑥评估→产品——不影响产品代码。
+
+### 236.16 note 18 第七次成功：letta 同台读数落盘，账本 54→56
+
+run `46257207068`（master `082503db4`，proxy 条件修复后）**首次全绿**：letta 0.16.8 归档 V1
+server 作为 SUT 接入，与我方 cortex-session 在同一 100 道 LongMemEval-S 分层题、同一 reader
+（deepseek-chat con，temp=0）、同一 judge（deepseek-chat 官方 per-type，temp=0）、同一 top-k=10 下
+回答与判分。这是 note 18 一直要求的同台条件，也是账本里第一个由我方 harness 产生的可比对照。
+
+**读数**：cortex-session 65/100、letta 65/100；配对 11↑/11↓、Δ0.0pp、McNemar p=1.0000（不显著的
+零差异，Flip 对称）。letta recall@10 98%/all-gold 5%/MRR 0.856 对 cortex 87%/73%/0.746——命中单条
+证据强、全证据覆盖弱；letta ingest 拒 18 个 passage（真实缺口）。成本轴 letta 1,594 tok/题 vs
+cortex 33,310，归一化 407.78 vs 19.51 pts/1M：同准确率下 letta 用 1/21 上下文。两者 65% 对比账本
+LongMemEval-S 领跑者 93–96%（不同 reader/judge），只回答相对差距、不回答绝对 SOTA 差距。
+
+**落盘**：证据在 `evidence/letta/`（readout/paired/cost/sut 五文件）；账本 54→56 行，新增
+cortex-session 与 letta 两行，harness=`cortex-competitor-retrieval-46257207068-dsreader-dsjudge`，
+kind=ours、五元组相同，不与 OmniMemEval letta 行混排。`node tools/competitor-ledger.mjs --check`
+通过（56 entries，every group agrees with itself）；`05-competitor-analysis.md` §48 完整记录。
+位置图不变（100 题同台配对不足以重画 Cross-Capability Battle 主轴，且两系统准确率相同）。
+
+**六问更新**：①榜单完备——账本 56 条、open PR 0、两仓 tree 一致；②新增 2 条可比行（同 reader/judge，
+kind=ours，可彼此排序）；③同图不更新（理由见上）；④竞品价值——letta 同准确率但 1/21 成本，暴露我方
+上下文效率的真实差距（评估→产品待办：审阅 letta 的 passage 粒度检索与 our session 级窗口的取舍）；
+⑤剩余路径——见下节总结；⑥评估→产品——同台证据已产出，产品侧是否引入 passage 级检索须按 note 13/14
+另立对照实验，不直接照搬（letta all-gold 仅 5%，多跳全证据覆盖弱于我方 73%）。

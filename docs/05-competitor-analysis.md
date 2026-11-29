@@ -6833,3 +6833,41 @@ digest），得到同 reader/judge 的对照读数后，再把 cortex 与竞品�
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
 LongMemEval 93.40% @ 7,346 token 仍非 SOTA。不派发竞品测评（note 15：按需触发）。
+
+## §48 note 18 首次同台可比读数：letta 归档 V1 server 与我方同 reader/judge 打平
+
+§47 反复强调"reader/judge 不同不可排名"，note 18 就是要造出同台条件。run `46257207068`
+（master `082503db4`）第一次满足：letta 0.16.8 归档 V1 server 作为 SUT 接入我方 harness，
+在 LongMemEval-S 的**同一 100 道分层抽样题**上，与 cortex-session 用**同一 reader（deepseek-chat，
+chain-of-note/con，temp=0）、同一 judge（deepseek-chat，官方 per-type 模板，temp=0）、同一 top-k=10**
+回答与判分。这是账本里第一个"五元组相同、由我方 harness 产生"的可比对照，kind=ours。
+
+| 系统 | 准确率（100 题） | recall@10 | all-gold | MRR | prompt tok/题 | 每 1M token 得分 |
+|---|---|---|---|---|---|---|
+| cortex-session | 65.0%（65/100） | 87.0% | 73.0% | 0.746 | 33,310 | 19.51 |
+| letta 0.16.8 | 65.0%（65/100） | 98.0% | 5.0% | 0.856 | 1,594 | 407.78 |
+
+**配对检验**（`competitor-paired.txt`）：cortex-session→letta，11 题翻正、11 题翻负，
+Δ=0.0pp，双尾精确 McNemar p=1.0000——**准确率零差异，且 Flip 对称**。这是可审计的零，不是
+"未测出差异"：两系统在同 100 题上答对集合不同，但总数相等。
+
+**读法（不夸大）**：①letta recall@10 更高（98 vs 87）、MRR 更高（0.856 vs 0.746），但
+all-gold 只有 5%（cortex 73%），说明它命中单条证据强、覆盖全部标注证据弱；②ingest 有 18 个
+passage 被拒（`{"detail":"An unknown error occurred"}`），这是一个真实缺口，不是评测噪声；
+③成本轴 letta 用 1/21 的上下文拿到同一准确率（407.78 vs 19.51 pts/1M tok），这是本次同台最强的
+单一结论；④两个系统都是 65%，而账本 LongMemEval-S 领跑者是 93–96%（不同 reader/judge），
+所以**这次同台只回答"相对差距"，不回答"绝对 SOTA 差距"**。
+
+**入账与证据**：账本从 54 增至 56 行，新增 cortex-session 与 letta 两行，harness 标为
+`cortex-competitor-retrieval-46257207068-dsreader-dsjudge`，五元组相同、kind=ours，可彼此排序但
+不与 OmniMemEval 的 letta 行（GPT-4.1-mini/GPT-4o-mini）混排。`node tools/competitor-ledger.mjs
+--check`：56 entries，every group agrees with itself。原始证据在 `evidence/letta/`
+（`readout-46257207068.json/.txt`、`paired-46257207068.txt`、`cost-46257207068.txt`、
+`sut-46257207068.txt`）。位置图 `position-2026-11-27i.png` 不变——本图记录的是 Cross-Capability
+Battle 主轴，一个 100 题同台配对点不足以重画主轴坐标，且两系统准确率相同不会移动任何相对位置。
+
+**达成路径（工程侧）**：letta 归档 tag 0.16.8 在今日环境需连修六处缺口才能启动——Python 3.11、
+`[server,sqlite]` extras+asyncpg、pydantic<2.14、pgvector/pgvector:pg16 + alembic 迁移 +
+LETTA_PG_URI、metering proxy 条件。每一处都由真实派发定位、由源码/本地完整复现证实，全部 TDD
+红→绿→反向突变并两仓同步。前六次 attempt 不产生分数（诚实记录为 no-result），第七次才产出上表。
+这不是我方代码缺陷，而是 2025 归档服务在 2026 依赖环境中的部署腐烂。

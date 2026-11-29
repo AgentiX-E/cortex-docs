@@ -1,0 +1,39 @@
+retrieval + reading comparison — longmemeval/s/100
+gold: Question.goldTurns from answer_session_ids (500 instances in file, 100 sampled round-robin across capabilities)
+system under test: letta 0.16.8 (build=embedding) — archived V1 server tag 0.16.8; passages over raw turns, no LLM extraction; embedding=embedding-3@https://open.bigmodel.cn/api/paas/v4/dim=1024
+
+provider            build  recall@k  all-gold  mrr     acc      by    llm/q   ~tok    unmeasurable
+lexical-reference   none   89.0%     72.0%     0.701   —        —     —       34563   0
+cortex-session      none   87.0%     73.0%     0.746   65.0% (65/100)shared—       33310   0
+cortex/whole-8t     none   7.0%      4.0%      0.070   —        —     —       2584    0
+cortex/trim-8t      none   69.0%     4.0%      0.690   —        —     —       2684    0
+cortex/trim-2.8k    none   73.0%     6.0%      0.708   —        —     —       2799    0
+null-floor          none   0.0%      0.0%      0.000   —        —     —       0       0
+letta               embedding98.0%     5.0%      0.856   65.0% (65/100)shared—       1594    0
+
+capability  lexical-reference   cortex-session      cortex/whole-8t     cortex/trim-8t      cortex/trim-2.8k    null-floor          letta               
+ABS         19/20               18/20 a17/20        1/20                12/20               13/20               0/20                20/20 a17/20        
+IE          12/20               12/20 a11/20        4/20                10/20               10/20               0/20                20/20 a14/20        
+KU          19/20               20/20 a15/20        0/20                20/20               20/20               0/20                20/20 a14/20        
+MR          19/20               18/20 a13/20        1/20                14/20               16/20               0/20                19/20 a9/20         
+TR          20/20               19/20 a9/20         1/20                13/20               14/20               0/20                19/20 a11/20        
+
+configuration: k=10, mode=isolated, reader=deepseek-chat (chain-of-note/con, temp=0, one request), judge=deepseek-chat (official per-type templates, temp=0)
+stages: reading vs retrieval-only differs in reader, judge, judgePolicy
+
+scope: lexical-reference covers ordering and the empty store; cortex-session covers admission, the
+session budget, the relevance key and the hit order. Both declare build=none, so neither row was
+produced by a model.
+
+Gold here is annotated (`answer_session_ids`), not derived, and the corpus is not one we wrote. What this
+table still cannot say: a hit is counted when its session text contains a gold turn, so a provider that
+returns whole sessions is scored on recall of evidence, not on answer accuracy. There is no reader and no
+judge on this path, which is why the numbers are not comparable with a QA benchmark's accuracy.
+
+system under test: 0 refusal(s), 0 empty result(s) of 100 question(s).
+ingest: 4713 of 4713 session(s) stored, 18 refused.
+  — passages 0-63 refused: {"detail":"An unknown error occurred"}
+  — passages 128-191 refused: {"detail":"An unknown error occurred"}
+  — passages 192-255 refused: {"detail":"An unknown error occurred"}
+  — passages 0-63 refused: {"detail":"An unknown error occurred"}
+  — passages 448-483 refused: {"detail":"An unknown error occurred"}

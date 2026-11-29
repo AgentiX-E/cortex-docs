@@ -1,0 +1,6074 @@
+{
+  "config": {
+    "dataset": "longmemeval/s/100",
+    "questions": 100,
+    "reader": "deepseek-chat (chain-of-note/con, temp=0, one request)",
+    "judge": "deepseek-chat (official per-type templates, temp=0)",
+    "judgePolicy": "longmemeval-official-per-type",
+    "topK": 10,
+    "tokenBudget": 0,
+    "scoring": "single"
+  },
+  "scores": [
+    {
+      "provider": "lexical-reference",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 89,
+      "foundAll": 72,
+      "empty": 0,
+      "recallAtK": 0.89,
+      "recallAllAtK": 0.72,
+      "mrr": 0.7006349206349206,
+      "sessions": 4713,
+      "turns": 49003,
+      "meanContextChars": 138251.72,
+      "correct": null,
+      "read": 0,
+      "accuracy": null,
+      "abstained": 0,
+      "answerer": "none",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 0,
+          "correct": 0
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 12,
+          "read": 0,
+          "correct": 0
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 0,
+          "correct": 0
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 0,
+          "correct": 0
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 0,
+          "correct": 0
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "provider": "cortex-session",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 87,
+      "foundAll": 73,
+      "empty": 0,
+      "recallAtK": 0.87,
+      "recallAllAtK": 0.73,
+      "mrr": 0.7462777777777778,
+      "sessions": 4713,
+      "turns": 49003,
+      "meanContextChars": 133241.62,
+      "correct": 65,
+      "read": 100,
+      "accuracy": 0.65,
+      "abstained": 39,
+      "answerer": "shared",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 18,
+          "read": 20,
+          "correct": 17
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 12,
+          "read": 20,
+          "correct": 11
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 20,
+          "correct": 15
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 18,
+          "read": 20,
+          "correct": 13
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 20,
+          "correct": 9
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        }
+      ]
+    },
+    {
+      "provider": "cortex/whole-8t",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 7,
+      "foundAll": 4,
+      "empty": 0,
+      "recallAtK": 0.07,
+      "recallAllAtK": 0.04,
+      "mrr": 0.07,
+      "sessions": 4713,
+      "turns": 49003,
+      "meanContextChars": 10335.91,
+      "correct": null,
+      "read": 0,
+      "accuracy": null,
+      "abstained": 0,
+      "answerer": "none",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 1,
+          "read": 0,
+          "correct": 0
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 4,
+          "read": 0,
+          "correct": 0
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 1,
+          "read": 0,
+          "correct": 0
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 1,
+          "read": 0,
+          "correct": 0
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "provider": "cortex/trim-8t",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 69,
+      "foundAll": 4,
+      "empty": 0,
+      "recallAtK": 0.69,
+      "recallAllAtK": 0.04,
+      "mrr": 0.69,
+      "sessions": 4713,
+      "turns": 49003,
+      "meanContextChars": 10737,
+      "correct": null,
+      "read": 0,
+      "accuracy": null,
+      "abstained": 0,
+      "answerer": "none",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 12,
+          "read": 0,
+          "correct": 0
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 10,
+          "read": 0,
+          "correct": 0
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 0,
+          "correct": 0
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 14,
+          "read": 0,
+          "correct": 0
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 13,
+          "read": 0,
+          "correct": 0
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "provider": "cortex/trim-2.8k",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 73,
+      "foundAll": 6,
+      "empty": 0,
+      "recallAtK": 0.73,
+      "recallAllAtK": 0.06,
+      "mrr": 0.7083333333333333,
+      "sessions": 4713,
+      "turns": 49003,
+      "meanContextChars": 11195.95,
+      "correct": null,
+      "read": 0,
+      "accuracy": null,
+      "abstained": 0,
+      "answerer": "none",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 13,
+          "read": 0,
+          "correct": 0
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 10,
+          "read": 0,
+          "correct": 0
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 0,
+          "correct": 0
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 16,
+          "read": 0,
+          "correct": 0
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 14,
+          "read": 0,
+          "correct": 0
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "provider": "null-floor",
+      "build": "none",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 0,
+      "foundAll": 0,
+      "empty": 100,
+      "recallAtK": 0,
+      "recallAllAtK": 0,
+      "mrr": 0,
+      "sessions": 0,
+      "turns": 0,
+      "meanContextChars": 0,
+      "correct": null,
+      "read": 0,
+      "accuracy": null,
+      "abstained": 0,
+      "answerer": "none",
+      "usage": null,
+      "skipped": [],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 0,
+          "read": 0,
+          "correct": 0
+        }
+      },
+      "ingestSkipped": 0,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": false,
+          "correct": false
+        }
+      ]
+    },
+    {
+      "provider": "letta",
+      "build": "embedding",
+      "questions": 100,
+      "measured": 100,
+      "unmeasurable": 0,
+      "found": 98,
+      "foundAll": 5,
+      "empty": 0,
+      "recallAtK": 0.98,
+      "recallAllAtK": 0.05,
+      "mrr": 0.8561230158730159,
+      "sessions": 4713,
+      "turns": 47861,
+      "meanContextChars": 6377.24,
+      "correct": 65,
+      "read": 100,
+      "accuracy": 0.65,
+      "abstained": 38,
+      "answerer": "shared",
+      "usage": null,
+      "skipped": [
+        "passages 0-63 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 128-191 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 192-255 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 0-63 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 448-483 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 128-191 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 192-255 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 192-255 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 384-447 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 256-319 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 320-383 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 320-383 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 64-127 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 0-63 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 320-383 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 128-191 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 320-383 refused: {\"detail\":\"An unknown error occurred\"}",
+        "passages 0-63 refused: {\"detail\":\"An unknown error occurred\"}"
+      ],
+      "byCapability": {
+        "ABS": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 20,
+          "correct": 17
+        },
+        "IE": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 20,
+          "correct": 14
+        },
+        "KU": {
+          "questions": 20,
+          "measured": 20,
+          "found": 20,
+          "read": 20,
+          "correct": 14
+        },
+        "MR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 20,
+          "correct": 9
+        },
+        "TR": {
+          "questions": 20,
+          "measured": 20,
+          "found": 19,
+          "read": 20,
+          "correct": 11
+        }
+      },
+      "ingestSkipped": 18,
+      "records": [
+        {
+          "id": "031748ae_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "001be529",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "01493427",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "00ca467f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "08f4fc43",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0862e8bf_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "06878be2",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "031748ae",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0100672e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0bb5a684",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "09ba9854_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "06f04340",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "06db6396",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "078150f1",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0bc8ad92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0ddfec37_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "07b6f563",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "07741c44",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "099778bb",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0bc8ad93",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "15745da0_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0862e8bf",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "07741c45",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "09ba9854",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0db4c65d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "19b5f2b3_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "09d032c9",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "08e075c7",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0a995998",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2a1811e2",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2133c1b5_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0a34ad58",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0977f2af",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0ea62687",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2c63a862",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2311e44b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0e5e2d1a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0ddfec37",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "10d9b85a",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2ebe6c90",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2698e78f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0edc2aef",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "0e4e4c46",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1192316e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2ebe6c92",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "29f2956b_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "118b2229",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "0f05491a",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "129d1232",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "370a8ff4",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "60bf93ed_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1568498a",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "10e09553",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "157a136e",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf7",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "6456829e_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "15745da0",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "184da446",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1a8a66a6",
+          "capability": "MR",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "4dfccbf8",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6aeb4375_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "16c90bf4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "18bc8abd",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1c549ce4",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "5e1b23de",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "80ec1f4f_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "18dcd5a5",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1cea1afa",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1f2b8d4f",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6613b389",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "88432d0a_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1903aded",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2133c1b5",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "21d02d0d",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "6e984301",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "982b5123_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "195a1a1b",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "22d2cb42",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "2311e44b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "6e984302",
+          "capability": "TR",
+          "found": false,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "a96c20ee_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "19b5f2b3",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2698e78f",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2318644b",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "71017276",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "ba358f49_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1a1907b4",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "26bdc477",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "27016adc",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "71017277",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "bc8a6e93_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1b9b7252",
+          "capability": "IE",
+          "found": true,
+          "foundAll": true,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "3ba21379",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "2788b940",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "8077ef71",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "c8090214_abs",
+          "capability": "ABS",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "1c0ddc50",
+          "capability": "IE",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        },
+        {
+          "id": "41698283",
+          "capability": "KU",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "28dc39ac",
+          "capability": "MR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": false
+        },
+        {
+          "id": "8c18457d",
+          "capability": "TR",
+          "found": true,
+          "foundAll": false,
+          "read": true,
+          "correct": true
+        }
+      ]
+    }
+  ]
+}
