@@ -40894,3 +40894,81 @@ token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 �
 > 本轮最值钱的一句：**三个"通过"里最危险的不是一个错误数字，而是一个由零次测量凑出来的满分。
 > 修复不是换一个更聪明的平均值，而是让裁决函数在结构上拒绝它本就不该命名的东西——comparable:false
 > 与 neither 不是失败，是这套测评体系终于学会说"我没有测到"。**
+
+### 236.21 预算确认轮（一）：先审 Runner 前置，拒绝在错误方向上烧钱
+
+**用户指令**：确认预算，推进所有可并行项。本轮据此把"此前需 Runner 的 P0 项"与"本地不需等待项"
+同时纳入评估。开工门禁：两仓 tree 一致（cortex `7746922c` / docs `d643858a`）、工作树干净、
+dependabot 0/0、PAT 有效。
+
+**Runner 前置审查（note 4/8/13/15/17）——结论：此刻没有"低风险、能产出新结论"的派发项，故不派**：
+
+| P0 候选 | 前置核实（读预注册 + 证据，不靠假设） | 决定 |
+|---|---|---|
+| reasoning reader 同台 | `PREREGISTRATION-READER-RUNG`：`R1` run `44507560716` **已作废**（prompt 身份 119/121，净 −3 题，p=0.3754）；`PREREGISTRATION-READER-FAMILY`：`R2` run `44575952564` 走到 q22 **死在智谱速率/额度**，§7「读数」仍「待回填」 | **不重派**：R1 已证伪，R2 需"额度+吞吐同时达标"（§34800 降级第五），重派大概率撞 429 白烧 |
+| letta passage 级对照 | `letta_driver` 已是 passage 级（每 turn 一 passage）；"产品侧引入 passage 检索"是架构级改造，非 workflow 现成 input | **不派**：需先本地设计与 TDD，非"不需等待工作流"的可派发项 |
+| mem0 同台 | §23/§25 已同台（run `43199357450` 等，100 题，配对 11/2/0/7）；账本已含 | **不重复**（note 15） |
+| memcog / mastra 同台 | 无同台读数，但历史 run `45002769709` 因超时被 kill；memcog 需更长 job | **不盲派**：需先确认超时预算与成本上限，否则重演丢失整轮 |
+| Zhipu 额度探针 | §40104/§40016 记录缓存 key 改动触发智谱 429 成本红线 | **不试探**：把预算留给零成本的本地可证伪修复 |
+
+> 这是 note 4「不在错误方向上重复」与 note 8/17「成本最小化」的直接执行：确认预算不等于必须花掉。
+> 当所有 Runner 候选要么已证伪、要么被额度挡住、要么需架构改造时，诚实的做法是记录阻塞并转本地轨，
+> 而不是为"看起来在推进"而派发一次注定 no-result 或撞 429 的 run。
+
+### 236.22 预算确认轮（二）：本地三处可证伪修复（1×P1 + 2×P2）
+
+并行只读审查竞品 driver 与 paired 统计，找到 5 处候选，逐条回源码复核后采纳 3 处（其余 2 处：
+`paired-delta-census` 页首声称的判据与实现不符但 self-test 同改两值不可分辨、`competitor-sut.mjs`
+失败臂 usage 丢失——后者需自建 stub driver，作为下一轮有界待办记录）：
+
+| # | 缺陷 | 证据 | 修复 |
+|---|---|---|---|
+| 1（P1） | `compareRuns` 只读门禁仅校 baseline：未读臂被判全面退步 delta −1 | `paired-test.ts:346` 与 `compareArmsInRun:325` 同源门禁不对称，本地实跑复现 | 两侧 read 都校，对称跳过 |
+| 2（P2） | letta 批次插入失败在已有 empty-session skip 时被 `if not skipped` 吞掉，turn 从 turns/skipped 双消失 | `letta_driver.py:258`，Recorder 复现 turns=1、无 refused 行 | 独立 `refusal_reported` 标志去重 |
+| 3（P2） | mem0 先 `[:limit]` 后过滤，wrapper 元数据占掉预算，合法命中静默丢失 | `mem0_driver.py:325`，limit=2 over `[score-only,a,b]` 只回 `[a]` | 先过滤后截断 |
+
+严格 TDD：3 条红测未改源码时精确失败 → 修复后 paired 21/21、letta 53/53、competitor-sut 27 passed/1
+skipped 全绿 → 逐一反向突变（恢复单侧门禁 / `if not skipped` / 早 `[:limit]`）各自重新失败。
+第 4 处（`competitor-sut.mjs:554` 失败臂 usage 丢失，`memcog_driver.py:492`/`mastra_driver.mjs:284`
+的 refusal 带 usage 却未记）以精确文件行号与复现路径登记为下一轮有界待办——不为凑数仓促修改。
+英文外部审计文档 `docs/AUDIT-SYMMETRIC-GATES-AND-DRIVER-ACCOUNTING.md` 落 cortex 仓。
+
+**六问更新**：
+1. **榜单完备?** 账本 56 条不变、两仓同步、dependabot 0/0；Runner 前置审查确认现有榜单足够定位本轮阻塞。
+2. **竞品穷举** 无新可比行；mem0 已同台（§23/§25）、letta 已同台（§48），memcog/mastra 未同台但有超时/成本前置。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 未穷尽，但本轮价值不在新增复刻：一是先审掉三条会在错误方向上烧钱的 Runner 派发，
+   二是修复三处使竞品对照与配对统计可信的计量缺陷——这是"同台数字可采信"的前提。
+5. **SOTA 剩余路径** 见下节；本轮本地花费 ¥0，Runner 预算因前置阻塞未动用（如实记录，不虚报消耗）。
+6. **自我审查** 三处以可证伪契约验收（未读臂必跳过、被拒批次必报、先过滤后截断），红→绿→反向突变全过；
+   方向正确（先审前置再花钱，避免 R1/R2 式作废与 429），机制（对称门禁、独立标志、顺序修正）自洽；
+   评估侧统计修复与产品侧 driver 修复同轮完成，无割裂。
+
+### 236.23 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @ 7,346
+token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 领先，Mem0 94.4 @ ~6,800
+支配成本轴）。letta 同台 65/100 打平、1/21 成本（§48）。**未达 100%，不发可发布信号**（阻塞仍是
+仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：无已发布读数移动；修复三处计量缺陷（1×P1 + 2×P2），使"未读臂 / 丢 turn / 元数据占预算"
+三类隐形错误从此可证伪；并首次把"预算确认后的 Runner 前置审查"制度化——确认预算 ≠ 必须派发。
+
+**最优路径（P0→P3，据本轮前置审查重排）**：
+
+| 优先级 | 项 | 前置条件（本轮新核实） | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 本地修 `competitor-sut.mjs` 失败臂 usage 丢失 | 需建 stub driver（拒绝 answer 且带 usage） | ~1.5h | ¥0 |
+| P0 | 智谱额度/吞吐恢复后重派 `R2`（glm-4.6 reader，判官钉住） | **需先确认额度达标**；§34800 列为第五轴但 reader 是唯一量级够大的杠杆 | ~2h | ¥6–10 |
+| P0 | memcog / mastra 同台（note 18 缺口） | 需先确认 job 超时预算 + `sut_infer` 成本上限 | ~2h | ¥8–15 |
+| P1 | letta passage 级 vs session 窗口同台对照 | 需产品侧 passage 级检索的架构设计 + TDD | ~3h | ¥0（本地）+ ¥8–12（派发） |
+| P1 | LoCoMo cat1 282 题 gold-wired + 431 题 unpaired certify | Runner（已具备派发条件） | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（计量/入口对称/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+**为何这样排**：此前 P0 的 reasoning reader 与 letta passage 对照被本轮前置审查证明各有阻塞（额度 /
+架构），故把"有明确复现路径、零成本、可证伪"的本地 P0 修复移到队头；需 Runner 的项全部标注前置条件，
+避免再次出现 R2 式"花完钱才知道撞额度"或 memcog 式"超时丢整轮"。
+
+> 本轮最值钱的一句：**确认预算之后最有价值的动作不是立刻派发，而是先花几分钟核实每一条 pending 实验的
+> 前置条件——R1 早已作废、R2 死在额度、mem0 早已同台。把这三件"看起来该跑"的事查清楚，省下的是三次
+> 注定 no-result 的账单；而本轮真正推进的，是三处让同台数字可采信的计量缺陷。**
