@@ -40490,17 +40490,43 @@ multi-session 题。LongMemEval-M 是与 S 相同的 500 题、相同的 121 MR�
 
 1. **榜单完备?** 账本 54 条不变；本轮是扩展自有数据集管线 + 定性外部语料，非竞品读数。
 2. **竞品穷举** 无新可比行；LoCoMo 语料质量缺陷（9/2815 不可解析）与领先竞品口径无关。
-3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；本轮读数待 run `46225363204` 完成后补入，暂不新增坐标点。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；LoCoMo 是不同仪器（见 §236.7），不并入该图，不新增坐标点。
 4. **竞品价值穷尽?** 与机制复刻无关；本轮价值是把"外部语料能在同一仪器上跑"从零变成可派发 seam。
-5. **SOTA 剩余路径** 431 人口仍需真实 held-out 语料（用户给出 URL/数据再接 selector）；M 已定性为硬阻塞，不再盲目重派发。LoCoMo cat4 300 题实测进行中。
-6. **自我审查** 类别过滤在转换前、不可解析 gold 透明报告、`CORTEX_MEMORY` 结构门禁、digest 路径校验——四处均为"日志/结构可证伪"，不靠信任；LME-M 不伪造人口，431 不混谈。
+5. **SOTA 剩余路径** 431 人口仍需真实 held-out 语料（用户给出 URL/数据再接 selector）；M 已定性为硬阻塞，不再盲目重派发。LoCoMo cat4 300 题实测已完成，见 §236.7。
+6. **自我审查** 类别过滤在转换前、不可解析 gold 透明报告、`CORTEX_MEMORY` 结构门禁、digest 路径校验、报告 corpus 名随选择器——五处均为"日志/结构可证伪"，不靠信任；LME-M 不伪造人口，431 不混谈。
+
+### 236.7 LoCoMo 实测读数与第五处缺陷：报告身份串味
+
+run `46225363204`（master `ff179f82`）`conclusion=success`，产出 `locomo-report` artifact
+（11.7MB）。LoCoMo **单跳（cat4 → IE）300 题 × 4 runs** 读数：
+
+| 字段 | 值 |
+|---|---|
+| cortex-memory accuracy | 首轮 40.33%；4 轮均值 41.33%（min 40.33 / max 41.67） |
+| reference-pipeline 基线 | 3.33%（10/300） |
+| Δ（feature − baseline） | +38.00 点，McNemar p=7.704e-34，显著 |
+| feature 拒答率 | 48.00%；拒答正确率 0.00% |
+| 每正确答案 prompt token | 31,516（13,027/题 ÷ 41.33%） |
+| 前缀缓存命中 | 96.02%（15,619,182 / 16,267,385） |
+| 重试 / 429 | 3,669 次调用中 0 / 0 |
+
+**41% 是 LoCoMo 单跳、与 LongMemEval 的 93.40% 不同仪器，不可比较**，只作为独立轴记录，
+不是 SOTA 点。证据落盘 `evidence/locomo/readout-46225363204.json`。
+
+本次暴露第五处缺陷：**报告头写成 `dataset: longmemeval`，但 fingerprint 是 LoCoMo sha、
+300 题全 IE**。`loadLongMemEval` 对所有适配语料硬编码 `name: 'longmemeval'`，不查会让读者把
+41% 读成 LongMemEval 分数——与 §234 同类静默身份替换。修复：`loadLongMemEval(instances, name?)`
+默认仍为 `longmemeval`（存档 artifact 逐字节不变）、`datasetName(kind)` 单一真相源、
+runner 增 `datasetName` 选项、两个 bench 入口传选择器名字。红测→实现→反向突变（恢复硬编码）
+确认测试失败。本次已发布 artifact 早于修复，按原样保留并记录 caveat，修复作用于后续派发。
 
 ### 236.6 产品成熟度与 SOTA 判定
 
-能力 28 项 / 19 product / 0 blocked·gap 不变；位置仍 **93.40% @ 7,346 token/题，非 SOTA**；
+能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 位置仍 **93.40% @ 7,346 token/题，非 SOTA**；
 领先者 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配。
-本轮不移动公开读数——它交付的是"第二数据集可派发"这一工程能力，并把 LME-M 从"以为是 431"纠正为
-"实测硬阻塞且不是 431"。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+本轮不移动 LongMemEval 公开读数——它交付的是"第二数据集可派发"这一工程能力，把 LME-M 从"以为是 431"
+纠正为"实测硬阻塞且不是 431"，并在独立仪器上取得 LoCoMo 单跳 41.33%（见 §236.7，不与主榜混谈）。
+**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
 
 > 本轮最值钱的一句：**"能不能通过 Runner 获取 LongMemEval-M"的答案是"能下载，但跑不动"——2.7GB
 > 超过 Node 2GiB 单 buffer，且它不是 431。把'下载成功'当成'评测可行'，和把'需你触发'当成'权限不够'

@@ -6788,7 +6788,12 @@ ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6
 | LongMemEval-M | 与 S 相同 500 题 / 121 MR，haystack 扩到 ~500 session | 题数不变，不是 431 题 held-out 人口；且 2.7GB 文件在本 runner 上 `readFileSync` 超限，无有效读数 |
 | LoCoMo（原始语料） | 2,815 gold evidence 中 9 条不可解析 | 语料自身质量缺陷，非竞品 accuracy；适配时跳过并报告，不作为可比分数 |
 
+LoCoMo cat4 实测 run `46225363204` 已完成：cortex-memory 单跳（IE）300 题 4 轮均值 **41.33%**，
+基线 3.33%，Δ +38.00pp（McNemar p=7.7e-34），31,516 prompt token/正确答案，96.02% 前缀缓存命中，
+3,669 次调用 0 重试 0 限流。证据 `evidence/locomo/readout-46225363204.json`。该读数与 LongMemEval
+主榜是**不同仪器**（不同语料、不同题目数、不同难度），不可并入 `position-2026-11-27i.png`，
+也不与账本 54 条中的任何 LongMemEval 行比较；按 note 14 的"同一仪器比较"原则，它单独成轴。
+
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
-93.40% @ 7,346 token 仍非 SOTA。LoCoMo cat4 实测 run `46225363204` 进行中，读数落盘后再单独记录，
-本条不预判分数。不派发竞品测评（note 15：按需触发）。
+LongMemEval 93.40% @ 7,346 token 仍非 SOTA。不派发竞品测评（note 15：按需触发）。

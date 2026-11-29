@@ -1,0 +1,70 @@
+{
+  "runId": "46225363204",
+  "workflow": "LoCoMo benchmark",
+  "revision": {
+    "sha": "ff179f8273649ba14ad6a597b481951c0ddd5b5d",
+    "runId": "46225363204",
+    "runAttempt": "1",
+    "workflow": "LoCoMo benchmark"
+  },
+  "datasetFieldAsPublished": "longmemeval",
+  "datasetFingerprint": "sha256:79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "questionCount": 300,
+  "accuracyEstimator": "first-repetition",
+  "runs": 4,
+  "baseline": {
+    "accuracy": 0.03333333333333333,
+    "abstentionRate": 0.9066666666666666,
+    "correct": 10,
+    "total": 300
+  },
+  "feature": {
+    "accuracy": 0.4033333333333333,
+    "abstentionRate": 0.48,
+    "correct": 121,
+    "total": 300
+  },
+  "featureAllRuns": {
+    "min": 0.4033333333333333,
+    "max": 0.4166666666666667,
+    "avg": 0.41333333333333333,
+    "median": 0.4166666666666667
+  },
+  "baselineAllRuns": {
+    "min": 0.03333333333333333,
+    "max": 0.03333333333333333,
+    "avg": 0.03333333333333333,
+    "median": 0.03333333333333333
+  },
+  "delta": 0.38,
+  "pValue": 1.4881129699820292e-06,
+  "mcnemarPValue": 7.70371977754875e-34,
+  "significant": true,
+  "costEfficiency": {
+    "perCorrectAnswerPromptTokens": 31516.395161290322,
+    "promptTokensPerQuestion": 13026.776666666667,
+    "accuracy": 0.41333333333333333,
+    "accuracySource": "all-runs"
+  },
+  "llmUsage": {
+    "calls": 3100,
+    "unpricedCalls": 0,
+    "promptTokens": 16267385,
+    "completionTokens": 34860,
+    "cacheHitPromptTokens": 15619182,
+    "answerChars": 155304,
+    "truncatedCalls": 0
+  },
+  "transportRetry": {
+    "calls": 3669,
+    "retriedCalls": 0,
+    "cleanCalls": 3669,
+    "rateLimited": 0,
+    "retryRate": 0
+  },
+  "capabilities": [
+    "IE"
+  ],
+  "unresolvedEvidenceReportedByLoader": "dispatch log: 1 unresolvable evidence id skipped from gold (conv-42#0:D)",
+  "identityCaveat": "dataset field says longmemeval but corpus is LoCoMo cat4 (single-hop IE) 300 questions; loader name fixed after this run"
+}
