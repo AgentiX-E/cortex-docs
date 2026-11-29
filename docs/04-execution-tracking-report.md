@@ -41094,3 +41094,12 @@ token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 �
 > 之间的间距在指数级变宽，20 分钟爬不完。真正的修复不是再加级，而是给每级间距封顶。从这里
 > 学到的不是某个数值，而是：当「加参数」没带来读数变化时，先去查是不是另一个参数早已悄悄
 > 成了约束。**
+
+**R2 带 cap 重派实证（本轮末）**：run **`46323076567`**（2026-11-29T23:23:36Z，head `ca38ba7d`，
+含 backoff cap 接线；repo variable `CORTEX_LLM_MAX_BACKOFF_MS=60000`、interval 12000 /
+retry budget 1200000 / max retries 16 / reader timeout 600000 / judge `deepseek-chat`）——
+输入 `capability=MR`、`model=zhipu:glm-4.6`、`ablation_runs=4`、`thinking=multi-session+temporal`。
+派发成功、status=in_progress。读数按 R2.1–R2.4 判据复核（MR 配对净正确 ≥+5、拒答 ≤5、p 显著）；
+若因 cap 生效后 run 完成，则以真实读数回填；若仍失败则据 transport 记录（尤其
+`rateLimited` / `retryAfterHonoured` / `budget-exhausted` 是否消失）继续诊断，不虚报。此为 note 15
+按需单次派发，不随提交自动触发。
