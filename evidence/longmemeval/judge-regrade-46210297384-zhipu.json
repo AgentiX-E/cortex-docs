@@ -1,0 +1,53 @@
+{
+  "what": "How often the judge changes its verdict on the same answer, re-read with the same template.",
+  "artifact": "readings/artifact/benchmark-cortex-memory-ablation-report.json",
+  "generatedAt": "2026-11-29T01:20:30.836Z",
+  "passes": 1,
+  "scorer": "judge",
+  "channels": null,
+  "judge": {
+    "artifact": {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "temperature": 0,
+      "judgeSource": "reader"
+    },
+    "regrade": {
+      "selection": "zhipu:glm-4.6",
+      "providerId": "zhipu",
+      "source": "pinned",
+      "temperature": "0",
+      "thinking": "disabled"
+    },
+    "matchesArtifact": false,
+    "parse": {
+      "calls": 71,
+      "unrecognised": 0,
+      "samples": []
+    }
+  },
+  "reading": {
+    "judged": 71,
+    "varianceMeasured": false,
+    "passes": 1,
+    "flips": null,
+    "rate": null,
+    "up": null,
+    "down": null,
+    "p": null,
+    "recordedCorrect": 68,
+    "agreesWithArtifact": 71,
+    "regradedCorrect": 68,
+    "artifactOnlyCorrect": 0,
+    "regradeOnlyCorrect": 0,
+    "ties": 0,
+    "byCapability": {
+      "KU": {
+        "n": 71,
+        "flips": 0,
+        "rate": 0
+      }
+    },
+    "flippedIds": []
+  }
+}

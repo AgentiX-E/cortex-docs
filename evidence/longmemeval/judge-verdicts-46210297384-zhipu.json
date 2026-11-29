@@ -1,0 +1,570 @@
+[
+  {
+    "questionId": "6a1eabeb",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "6aeb4375",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "830ce83f",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "852ce960",
+    "capability": "KU",
+    "recorded": false,
+    "verdicts": [
+      false
+    ]
+  },
+  {
+    "questionId": "945e3d21",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "d7c942c3",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "71315a70",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "89941a93",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "ce6d2d27",
+    "capability": "KU",
+    "recorded": false,
+    "verdicts": [
+      false
+    ]
+  },
+  {
+    "questionId": "9ea5eabc",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "07741c44",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "a1eacc2a",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "184da446",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "031748ae",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "4d6b87c8",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "0f05491a",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "08e075c7",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "f9e8c073",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "41698283",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "2698e78f",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "b6019101",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "45dc21b6",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "5a4f22c0",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "6071bd76",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "e493bb7c",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "618f13b2",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "72e3ee87",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "01493427",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "6a27ffc2",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "2133c1b5",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "18bc8abd",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "db467c8c",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "7a87bd0c",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "e61a7584",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "1cea1afa",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "ed4ddc30",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "8fb83627",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "b01defab",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "22d2cb42",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "0e4e4c46",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "4b24c848",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "7e974930",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "603deb26",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "59524333",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "5831f84d",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "eace081b",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "affe2881",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "50635ada",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "e66b632c",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "0ddfec37",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "f685340e",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "cc5ded98",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "dfde3500",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "69fee5aa",
+    "capability": "KU",
+    "recorded": false,
+    "verdicts": [
+      false
+    ]
+  },
+  {
+    "questionId": "7401057b",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "cf22b7bf",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "a2f3aa27",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "c7dc5443",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "06db6396",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "3ba21379",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "9bbe84a2",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "10e09553",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "dad224aa",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "ba61f0b9",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "42ec0761",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "5c40ec5b",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "c6853660",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "26bdc477",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "0977f2af",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "89941a94",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  },
+  {
+    "questionId": "07741c45",
+    "capability": "KU",
+    "recorded": true,
+    "verdicts": [
+      true
+    ]
+  }
+]

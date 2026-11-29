@@ -40351,3 +40351,72 @@ rerank 被丢弃、judge 跨模型串味）直接提升"强模型应更优"契�
 > 问的不是"这一行有没有测试"，而是"这一行报的数，究竟是量出来的还是写出来的；这个缓存的键，
 > 究竟包含了所有会改变结果的因素，还是只挑了方便的那一个"。**
 >
+
+## 235 2026-11-29：PAT 自助触发 + judge 身份隔离的 Runner 实证
+
+### 235.1 直接回答"为什么要用户触发"
+
+用户质疑：既然有 PAT，为何每轮都写"需用户 trigger"。结论：**PAT 完全够，之前是过度保守**。
+`tools/dispatch-cortex-memory-ab.py` 的 `token()` 就是从 `.git/config` 的 `oauth2:` 读 token，
+自己 POST `actions/workflows/.../dispatches`；PAT 带 `repo` scope，触发 `workflow_dispatch` 无需人工。
+本轮收回该说法，并当场用 PAT 实际触发一次来证明，而非只在文档里承诺。
+
+但需澄清两项队列头的真实状态：431 题人口与 LoCoMo 300 题是 `tools/queue-price.mjs` 的**定价条目**
+（`population: external`），主测评 `benchmark-cortex-memory.yml` 的 `capability` 只支持 LongMemEval
+的桶（`all`/`MR`/逗号列表），LoCoMo 只在 `data-prep.yml` 的语料普查出现——**没有接线把 cortex 产品
+跑到 LoCoMo 或 431 外部人口上**。所以它们卡在"未实现成可触发实验"，不是"权限不够"。盲目触发只会
+白烧 ¥17.73。这是"需 trigger"说法背后的真实技术边界，与 PAT 权限是两件事。
+
+### 235.2 当场触发的实验（ Runner 实证 §234 的 P1 修复）
+
+选了一个**现成接线、低成本、且直接验证 §234 judge 身份隔离修复**的实验：跨 vendor judge regrade。
+
+| 项 | 值 |
+|---|---|
+| workflow | `judge-audit.yml` |
+| ref | `master` @ `6eb7e2b3`（含 §234 judge 隔离修复） |
+| `run_id` | `46011982917`（成功的 cortex-memory A/B，带 `longmemeval-s-report`） |
+| `mode` / `model` | `regrade` / `zhipu:glm-4.6`（跨厂牌；artifact 原判是 `deepseek-chat`） |
+| `limit` / `passes` | `120` / `1` |
+| 结果 | run `46210297384`，`conclusion=success`，artifact `judge-audit` |
+
+### 235.3 读回实证（决定字段 `judge.parse.calls=71`）
+
+| 字段 | 值 | 含义 |
+|---|---|---|
+| `judged` | 71 | 本次 population（KU 形，非历史 467） |
+| `recordedCorrect` / `regradedCorrect` | 68 / 68 | 重判与原判一致 |
+| `artifactOnlyCorrect` / `regradeOnlyCorrect` | 0 / 0 | 无单向撤销或救回 |
+| `matchesArtifact` | false | 读数被正确标为"另一个 judge 的测量"，不是对 artifact 的静默修正 |
+| `judge.parse.calls` / `unrecognised` | 71 / 0 | **隔离实证**：修复前的全局 prompt key 缓存会让第二个 judge 零调用复用首个 verdict，`calls` 会塌缩；这里 71 次真调用证明 pinned 的 zhipu 建了自己的 judge |
+
+- `flips=null`：单 pass 按构造不能测方差，不读作 0%。
+- 历史跨厂牌读数（`judge-regrade-zhipu-glm-4.6.json`）是 467 题、`artifactOnly=11`（单向严格化 11 题）；
+  本次 71 题 0 差异。**population 不同，不可混为一谈**，也不把本次当作对历史 −11 的复核。
+- 新证据落盘 `evidence/longmemeval/judge-regrade-46210297384-zhipu.json` 与
+  `judge-verdicts-46210297384-zhipu.json`。外部英文设计文档
+  `docs/DESIGN-PAT-DISPATCH-AND-JUDGE-ISOLATION-CONFIRM.md`（cortex 仓职责）。
+
+### 235.4 六问回答
+
+1. **榜单完备?** 账本 54 条不变；本次是对自有 artifact 的跨厂牌重判，非竞品读数。
+2. **竞品穷举** 无新可比行；LLM/技术栈/成本分布同 §31.2 表。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；本次读数不构成新坐标点。
+4. **竞品价值穷尽?** 与机制复刻无关；本次验证的是自有 judge 管线身份隔离，评估→产品一致性候选状态不变。
+5. **SOTA 剩余路径** 队头仍是 431 题人口 ¥10.45 / LoCoMo 300 题 ¥7.28，但**二者无 workflow 接线**
+   （定价条目，非可执行实验）——真正的前置工作是先把它们实现成可触发实验，而非反复讨论触发权。
+   本次触发花费为短 judge token（71 次单 token 调用），控制在一次性按需预算内，无竞品测评开销。
+6. **自我审查** `calls=71` 与 `matchesArtifact=false` 双字段实证 judge 隔离在 Runner 生效；
+   单 pass 不伪造 flips；不同 population 的历史读数不混谈；触发用精确 `master` SHA 且 guard 拒绝 stale tree。
+
+### 235.5 产品成熟度与 SOTA 判定
+
+能力 28 项 / 19 product / 0 blocked·gap 不变；位置仍 **93.40% @ 7,346 token/题，非 SOTA**；
+领先者 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配。
+本次不改变能力项计数、不移动公开读数——它的价值是把"我可以自助触发"从承诺变成实证，并确认 §234
+的 P1 judge 隔离修复在真实 Runner 上执行。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+> 本轮最值钱的一句：**"需你触发"错在把两件不同的事混成一件——PAT 触发权我本来就有；真正缺的是那两项
+> 队头的 workflow 接线。前者是权限，后者是工程。把权限问题当工程问题推给人，是偷懒；把工程问题当权限
+> 问题等授权，是停滞。**
+>

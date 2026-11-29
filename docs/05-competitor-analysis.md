@@ -6754,3 +6754,22 @@ ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6
 93.40% @ 7,346 token 仍非 SOTA。本轮修复的 rerank / judge 缺陷提升的是"我们自己的评分与比较是否
 可信"——它们不移动 cortex 的公开读数，但决定了后续竞品对标与 SOTA 冲击所依赖的数字是否真实。
 不新增行、不改图、不派发测评（note 15：竞品测评按需触发）。
+
+## 46 2026-11-29：跨厂牌 judge 重判 Runner 实证——无新可比行，账本维持 54 条
+
+本轮用 PAT 触发 `judge-audit.yml`（run `46210297384`）对自有 artifact `46011982917` 做跨厂牌
+judge 重判（`zhipu:glm-4.6` 重判 `deepseek-chat` 的原判）。这是对 §234 judge 身份隔离 P1 修复的
+Runner 实证，不是竞品测评，不引入新的可比读数，不改变任何榜单位置。
+
+| 项 | 值 |
+|---|---|
+| population | 71 题（KU 形；历史跨厂牌读数为 467 题，**不可混谈**） |
+| `recordedCorrect` / `regradedCorrect` | 68 / 68 |
+| `artifactOnlyCorrect` / `regradeOnlyCorrect` | 0 / 0 |
+| `judge.parse.calls` | 71（隔离实证：pinned judge 真实调用，非缓存复用） |
+
+结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
+ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
+93.40% @ 7,346 token 仍非 SOTA。本次证明的是"我们自己的 judge 管线在跨厂牌重判时身份隔离正确"——
+它决定了后续竞品对标与 SOTA 冲击所依赖的判官数字是否可信，但本身不是竞品分数，也不派发竞品测评
+（note 15：按需触发，一次即止）。证据：`evidence/longmemeval/judge-regrade-46210297384-zhipu.json`。
