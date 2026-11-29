@@ -40558,3 +40558,36 @@ skip-and-report 透明记录）。红测→实现→反向突变（删字段）�
 > 样本量误认成外部数据集，后者把一个从没接上的 id 字段当成已接好。两者都是"看起来有、其实没有"：
 > 把工程责任推给人，和把空 gold 当成有 gold，都是用表象代替核查。真正该做的只有一件事——下载、
 > 接线、验证覆盖率、派发，全部自己完成。**
+
+### 236.9 第一次真实 LoCoMo MR 读数（gold 已接线）
+
+修复前的无 gold run `46234631581` 已取消（避免白烧 LLM）。修复后 run `46235836667`
+（master `290c64ee`）`conclusion=success`，artifact `locomo-report`。LoCoMo cat1
+（multi-hop→**MR**）全部 **282 道 × 4 runs**，gold 真实解析：
+
+| 字段 | 值 |
+|---|---|
+| cortex-memory accuracy | 首轮 36.17%；4 轮均值 **35.02%**（min 32.98 / max 36.17） |
+| reference-pipeline 基线 | 0.00%（0/282） |
+| Δ / McNemar | +35.02 点，p=3.944e-31，显著 |
+| 拒答率 | 首轮 22.70% |
+| 每正确答案 prompt token | 37,806（13,239/题 ÷ 35.02%） |
+| 前缀缓存命中 | 97.10%（14,724,548 / 15,161,515） |
+| 重试 / 429 | 0 / 0 |
+
+**gold 接线性由产物证明，不靠假设**：282/282 题有 `evidenceTurns`、282/282 有 `goldOverlap`，
+17,235 个 gold turn 中 9,504 个被带进 prompt（55%——这正是多跳检索的缺口），102 题
+`grounded=true` 与 102 道 feature 答对一致。报告头 `dataset: locomo`（身份修复生效）。
+证据 `evidence/locomo/readout-46235836667-mr.json`、`corpus-population-46235836667.json`。
+
+**这是与 LongMemEval 93.40% 不同的仪器，不是 SOTA 声明。** 但 LoCoMo 确有权威榜
+（OmniMemEval：MemOS 88.83 / Cognee 83.48 / Hindsight 81.99 / Mem0 77.68，均 GPT-4.1-mini+
+GPT-4o-mini），第三方 korely 0.1.36（86.9%，cat1-4）用的是**同一份** `locomo10.json`。
+我方 35.02% 是 DeepSeek reader + cortex-judge，reader/judge 不同，**不可直接排名**——按
+note 14/18，需在 Runner 上用我方 pinned LLM 跑竞品 harness 才能同台。这是下一轮 note 18 的
+具体派发项，不是本轮可下的结论。
+
+**六问更新**：①榜单完备——LoCoMo 权威榜已确认且账本 54 条已含 9 条 LoCoMo 行；②无新可比行
+（reader/judge 不同）；③同图暂不更新（等 note 18 同台读数）；④竞品价值——已确认 korely/OmniMemEval
+用同一语料，可复刻其 harness；⑤剩余路径——note 18 竞品 Runner 对标（优先级升为 P0，因它直接回答
+"35% 是系统差距还是 reader 差距"）；⑥评估→产品——gold 接线修复已在共享 loader，产品侧同样生效。

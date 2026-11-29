@@ -1,0 +1,68 @@
+{
+  "runId": "46235836667",
+  "workflow": "LoCoMo benchmark",
+  "revision": {
+    "sha": "290c64ee12f84ba34353ee2552833d531ec1c30d",
+    "runId": "46235836667",
+    "runAttempt": "1",
+    "workflow": "LoCoMo benchmark"
+  },
+  "dataset": "locomo",
+  "datasetFingerprint": "sha256:79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+  "capability": "MR",
+  "questions": 282,
+  "runs": 4,
+  "baseline": {
+    "accuracy": 0,
+    "abstentionRate": 1,
+    "correct": 0,
+    "total": 282
+  },
+  "feature": {
+    "accuracy": 0.3617021276595745,
+    "abstentionRate": 0.22695035460992907,
+    "correct": 102,
+    "total": 282
+  },
+  "featureAllRuns": {
+    "min": 0.32978723404255317,
+    "max": 0.3617021276595745,
+    "avg": 0.350177304964539,
+    "median": 0.3546099290780142
+  },
+  "delta": 0.350177304964539,
+  "mcnemarPValue": 3.944304526104871e-31,
+  "pValue": 1.7584730778603514e-05,
+  "significant": true,
+  "costEfficiency": {
+    "perCorrectAnswerPromptTokens": 37806.22784810126,
+    "promptTokensPerQuestion": 13238.882978723404,
+    "accuracy": 0.350177304964539,
+    "accuracySource": "all-runs"
+  },
+  "llmUsage": {
+    "calls": 2806,
+    "unpricedCalls": 0,
+    "promptTokens": 15161515,
+    "completionTokens": 72021,
+    "cacheHitPromptTokens": 14724548,
+    "answerChars": 331916,
+    "truncatedCalls": 1
+  },
+  "transportRetry": {
+    "calls": 3814,
+    "rateLimited": 0,
+    "retryRate": 0
+  },
+  "goldWiringProof": {
+    "questionsWithEvidenceTurns": 282,
+    "questionsWithGoldOverlap": 281,
+    "goldTurnsCarried": 9504,
+    "goldTurnsTotal": 17235,
+    "avgEvidenceTurns": 594.7,
+    "avgEvidenceChars": 102515,
+    "groundedTrue": 102,
+    "note": "goldOverlap is emitted only after the haystack_session_ids fix; pre-fix cat4 run had no gold field at all"
+  },
+  "comparability": "LoCoMo MR (282 multi-hop), deepseek-chat reader, cortex-judge; NOT comparable to LongMemEval 93.40%;账本 LoCoMo rows use GPT-4.1-mini/GPT-4o-mini (OmniMemEval) so reader/judge differ"
+}

@@ -6816,6 +6816,20 @@ Mem0 77.68 / Zep 63.83；自报口径：Zep 94.7 / Mem0 92.5）。本轮联网�
 可与账本 LoCoMo 行放在同一张图上（需注明 reader/judge 差异）。本轮不新增行、不改图、不派发竞品
 测评（note 15：按需触发，一次即止）。
 
+### 47.2 第一个有 gold 的 cortex LoCoMo MR 读数（不可直接排名）
+
+run `46235836667`（master `290c64ee`，gold 修复后）在 LoCoMo cat1（multi-hop→MR）282 题 × 4 runs
+上测得 cortex-memory **35.02%**（4 轮均值）/36.17% 首轮，baseline 0%，Δ+35.02pp（p=3.9e-31），
+37,806 prompt token/正确答案，97.10% 前缀缓存命中，0 重试/0 限流。gold 接线性已由产物证明
+（282/282 题有 `goldOverlap`，17,235 个 gold turn 中 9,504 个被带入）。证据
+`evidence/locomo/readout-46235836667-mr.json`。
+
+该读数**不进账本、不与账本 LoCoMo 行比较**：账本 9 条 LoCoMo 行用的是 GPT-4.1-mini reader +
+GPT-4o-mini judge（OmniMemEval），我方是 DeepSeek reader + cortex-judge——reader 与 judge 都不同，
+按 note 14"同一仪器比较"原则不可排名。此前 cat4 的 41.33% 因 gold 全空更不能进账。真正能进账的
+前提是 note 18：在 Runner 上用我方 pinned LLM 跑 korely/OmniMemEval harness（同一 `locomo10.json`
+digest），得到同 reader/judge 的对照读数后，再把 cortex 与竞品放同一张图。
+
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
 LongMemEval 93.40% @ 7,346 token 仍非 SOTA。不派发竞品测评（note 15：按需触发）。
