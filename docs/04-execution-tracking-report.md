@@ -41103,3 +41103,26 @@ retry budget 1200000 / max retries 16 / reader timeout 600000 / judge `deepseek-
 若因 cap 生效后 run 完成，则以真实读数回填；若仍失败则据 transport 记录（尤其
 `rateLimited` / `retryAfterHonoured` / `budget-exhausted` 是否消失）继续诊断，不虚报。此为 note 15
 按需单次派发，不随提交自动触发。
+
+### 236.29 R2 派发序列订正：两次坏派发 + 一次合规派发
+
+回读后如实订正 §236.28 末记录的 run `46323076567`——它并非一次有效重派：
+
+| run | 结果 | 根因 |
+|---|---|---|
+| `46276146752` | 2h13m 后 `budget-exhausted` @ attempt 11 | 指数回退失控吞掉预算（本轮修复对象） |
+| `46323076567` | 7s 死在 registration preflight | 我用通用 dispatcher 裸派发，workflow 默认值把 `limit`（0→60）和 `cortex_memory_max_prompt_chars`（预算图→空）变成未声明的 departures；门禁按设计拒绝。**关键佐证**：日志 env 确认 `CORTEX_LLM_MAX_BACKOFF_MS=60000` 已随推送生效——接线正确，失败与本轮修复无关 |
+| `46323429480` | in_progress（head `ca38ba7d`） | 改用合规入口 `tools/dispatch-cortex-memory-ab.py --set model=zhipu:glm-4.6 --set capability=MR --set ablation_runs=4 --budget 30`，填满全部注册输入、declare departures `['capability','model']`，投影 ¥11.74（measured） |
+
+**为何第二次才算数**：通用 dispatcher 只转发我给的四个键，其余走 workflow 默认，于是 `limit` 与
+`cortex_memory_max_prompt_chars` 悄悄偏离注册值；注册门禁在跑任何 token 之前就把它拦下——
+这正是它存在的意义（note 3/13：拒绝静默偏离）。合规 dispatcher 从注册配置表填满每个输入，
+只把我显式 `--set` 的项记为 departures，因此这次是可 comparer 的实验派发。
+
+**判官口径差异（如实记录）**：合规 dispatcher 把 `CORTEX_JUDGE_MODEL` 重置为 unset（判官跟随
+reader），故本次 departures 为 `['capability','model']`，与上一轮记录的 `['capability','judge','model']`
+（判官钉 `deepseek-chat`）不同。若 R2.1–R2.4 读数接近判据边界，须在结论中说明判官口径这一差异，
+不能当作完全同台复现；若需要钉判官，应通过合规入口提供的判官变量显式声明后再派，而非裸派发。
+
+**读数纪律**：`46323429480` 尚未完成，按 R2.1–R2.4 判据复核后才回填结论；不虚报、不因两次坏派发
+移动任何已发布读数。本轮本地花费仍为 ¥0，两次失败预检未消耗 token。
