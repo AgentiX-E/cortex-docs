@@ -40278,3 +40278,76 @@ judge 不同口径）。账本维持 **54 条**、图不变，领先者格局与
 > 声称了它没做的检查。判据的对称性要跟断言的措辞对齐：只要句子里出现"both / 两侧 / 都"，就回去数一数
 > 到底校验了几次。artifact 门禁的可信度不在它检查了多少，而在它宣称的每一项都真的检查了。**
 >
+
+## 234 2026-11-29：从门禁边界转向核心算法——六处"静默伪造值/身份串味"缺陷
+
+### 234.1 方向决策（note 13/4：停止在工具链边界打转，改读核心评分/缓存/成本路径）
+
+§230–§233 连续四轮都在工具链边界与记录正确性上，本轮按 note 13 换轴：不再找 flag/字段守卫，
+而是直接读 `cortex-ai` / `cortex-core` / `cortex-eval` / `cortex-memory` 的评分、缓存、成本路径，
+以"一个被测量出来的值被换成了方便常量，或一个本应分区缓存的身份被丢掉"为检索目标。开工门禁：
+两仓 tree 一致（cortex `3b3c842a`、docs `c93fcf4c`）、dependabot 0 PR / 0 alert。并行派三路只读
+深度审查（评分/成本路径、core/memory 核心算法、provider 契约与 LLM 调用）定位候选，逐条回到源码
+与测试核实——其中四条现有测试 pin 住了缺陷行为，故修法必须精确区分合法契约与真实缺陷，
+不硬凑。六处全部确认后按严格 TDD 红→绿→反向突变逐个修复。
+
+### 234.2 修复的六处（每处：真实函数红测 → 修复 → 反向突变恢复缺陷确认测试失败）
+
+| # | 文件:行 | 缺陷 | 为什么是 BUG | 修法 | 级别 |
+|---|---|---|---|---|---|
+| 1 | `packages/cortex-ai/src/rerank/llm-reranker.ts` `parseListwiseScores` | 花括号判据用"前缀/后缀任意位置含 `{`/`}`"判断对象成员 | reasoning 模型先在思考里输出 `{"scores":[...]}` 再闭合对象给出结论时，最终正确数组被当成对象成员丢弃，整桶 fallback，A/B 读作"rerank 无效"而 rerank 从未运行 | 改为 `objectDepthAt` 测"是否仍在未闭合对象内"：已闭合的早对象是装饰，只有数组仍在开放对象内才拒绝；原对象成员测试与新 reasoning 测试同时通过 | P1 |
+| 2 | `packages/cortex-eval/src/judge.ts` `judgeCache` | verdict 全局按 prompt 缓存，不含 judge 的 LLM 身份 | re-grade 绑定不同模型（`CORTEX_JUDGE_MODEL`），第二个 judge 命中第一个的 verdict、从不调用自己的 LLM，judge-sensitivity 读到未测量的差距 | 改 `WeakMap<LLM, Map<prompt, verdict>>`：同一 judge 内复用不增成本，跨 LLM 隔离；`clearJudgeCache` 重绑整表保留全局清空语义 | P1 |
+| 3 | `packages/cortex-eval/src/natural-language-memory.ts` `maxHitScore` | max 初始化为 0，全负 cosine 返回伪造 0 | dispatch 用阈值 0，全负相似度本应弃答却被作答，且决策 trace 写入了从未测到的置信度 0 | max 从首个 hit 起算可为负；空集仍返回 0（`respondWith` 对空 `retrieved` 单独处理） | P2 |
+| 4 | `packages/cortex-eval/src/cost-per-capability.ts` `repeats` | 无逐轮 mask 时 `repeats=1`，而 `runs` 已解析为声明轮次 | flat+runs>1 时 chars/token 少乘 runs 倍（实测 0.96 vs 3.85），与同函数 `totalQuestionRuns=runs` 自相矛盾 | `repeats` 用已解析的 `runs`，密度与分摊同一轮次口径 | P2 |
+| 5 | `packages/cortex-memory/src/parse.ts` `voteAnswers` | split 分支 `agreed=1`，agreement 恒为 1/n | 2/5 多数份额被报成 1/5，self-consistency 读数与分布无关的常数；契约是"达成一致的最大份额" | 独立跟踪最大 count 并用于 agreement；split 时 chosen 仍为首个 pass（可与最大份额持有者不同） | P2 |
+| 6 | `packages/cortex-core/src/cache/embedding-cache.ts` `EmbeddingMemo.embed` | 无 in-flight 合并，并发同文本各判 miss 各付费 | 两个同时到达、发生在写回之前的 embed 各调用一次上游，内容寻址 memo 在网络往返窗口内失效（note 17 成本） | 每个 pending miss 在调用上游前登记共享 batch promise；后来者 join；owner await 批次处理失败、joiner await 派生 promise；noop catch 防止无 joiner 时的未处理拒绝；`finally` 清理；join 计入 batchRepeats 保持计数分区等式 | P2 |
+
+### 234.3 测试与覆盖率（每维 ≥95%，无 mock，真实函数）
+
+- 每处先写针对**真实函数**的红测（无 Runner secrets、不触发竞品测评），记录缺陷态；修复到绿；
+  反向突变恢复缺陷，确认新测试重新失败、恢复后重新绿——证明测试检验的是修复本身而非碰巧通过。
+- #6 额外补"joiner 收到上游失败"用例，覆盖新增的错误传播分支（两条路径都 reject、上游只调一次、
+  in-flight 不残留污染重试）。
+- 四受影响包完整测试：`cortex-ai/ai` 28、judge 19、natural-language-memory 324、cost 37、
+  self-consistency 21、embedding-cache 36 全部绿。
+- 覆盖率 ratchet：`206 files × 4 维 / 0 ratcheted`；stat 99.59–100%、bran 98.42–100%、
+  func 99.79–100%、line 99.79–100%，六处改动所在包维度无退化。
+
+外部英文设计文档 `docs/DESIGN-SIX-SILENT-VALUE-AND-IDENTITY-DEFECTS.md` 已写（cortex 仓职责）。
+
+### 234.4 联网竞品前沿复核（note 5，本轮）
+
+权威源读数与 §38–§44 一致：ContextStream 96.8%（484/500 官方 GPT-4o judge、held-out 96.0%）、
+agentmemory 96.2%、Mem0 94.4%@~6,800、Synap 95.6%@7,400。本轮新候选仍不满足入账门禁
+（同一仪器、全量、可比五元组）：子集口径（PersonaMem / oracle-50 / recall@5）、不同 judge 口径
+（Zep 71.2% GPT-4o）、不同 harness 一律不新增可比行。账本维持 **54 条**、图不变，领先者格局与
+cortex 非 SOTA 判定不变。本轮属内部实现正确性提升，与竞品机制复刻无关。
+
+### 234.5 六问回答
+
+1. **榜单完备?** 账本 54 条不变；新候选均为子集/不同口径，不新增可比行。
+2. **竞品穷举** 54 条不变，LLM / 技术栈 / 成本分布同 §31.2 表；无新可比读数。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 本轮六处均为内部评分/缓存/成本正确性，与竞品机制采用无关；评估→产品
+   一致性四候选（assemble policy / queryExpansion=llm / 字段转发 / S19 偏好路由）状态不变，无新增
+   adoption 缺口。
+5. **SOTA 剩余路径** 队头仍是 431 题人口 ¥10.45、LoCoMo 300 题 ¥7.28（依赖 Runner secrets，需用户
+   trigger，note 15 不自动派发），约 **¥17.73 / 3.5h**；本轮花费 **¥0**（本地单测 + 突变 + 联网复核）。
+6. **自我审查** 六处缺陷先由真实函数红测复现，修法逐条区分"合法契约 vs 缺陷"（两条测试 pin 住的
+   行为都保留：rerank 真对象成员仍拒、judge 同 LLM 内仍复用、空 retrieved 仍报 0），反向突变复现
+   失败、恢复后绿；计算（密度用同一 runs）、身份（缓存按 LLM 分区）、机制（in-flight 计数分区、
+   失败传播）自洽；方向从门禁边界切到核心算法，符合 note 13/4。
+
+### 234.6 产品成熟度与 SOTA 判定
+
+产品能力 28 项 / 19 product / 0 blocked·gap 不变；位置仍为 **93.40% @ 7,346 token/题，非 SOTA**；
+领先者 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2（均高于我们），成本轴被 Mem0 94.4 @ ~6,800
+支配。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。本轮修复两处 P1（reasoning 模型
+rerank 被丢弃、judge 跨模型串味）直接提升"强模型应更优"契约（note 12）与公平比较（note 7/14）的
+可信度，四处 P2 提升成本与指标读数真实性，属成熟度增强，不改变能力项计数。
+
+> 本轮最值钱的一句：**覆盖率 100% 和测试全绿都不保证数字是真的——六个缺陷都在被测试覆盖的
+> 函数里。共同模式不是"忘了写测试"，而是"把该测的值换成了常量、把该分区的身份丢了"。判据要
+> 问的不是"这一行有没有测试"，而是"这一行报的数，究竟是量出来的还是写出来的；这个缓存的键，
+> 究竟包含了所有会改变结果的因素，还是只挑了方便的那一个"。**
+>
