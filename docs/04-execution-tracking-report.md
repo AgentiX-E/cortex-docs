@@ -40972,3 +40972,51 @@ token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 �
 > 本轮最值钱的一句：**确认预算之后最有价值的动作不是立刻派发，而是先花几分钟核实每一条 pending 实验的
 > 前置条件——R1 早已作废、R2 死在额度、mem0 早已同台。把这三件"看起来该跑"的事查清楚，省下的是三次
 > 注定 no-result 的账单；而本轮真正推进的，是三处让同台数字可采信的计量缺陷。**
+
+### 236.24 用户纠正：429 是限速不是额度，三处限速杠杆就位
+
+**关键纠正**：上一轮据 §6.2 把 R2 定性为"死在智谱额度、不重派"。用户本轮明确纠正——**有余额，
+429 是限速（错误码 1302「控制请求频率」），应控制速率、增加重试、增大工作流超时**。这是对
+"empirical readback 优先于假设"的反向执行：诊断文本写的是额度曲线，但账户事实是限速，须据实
+改造而非按旧定性搁置。开工门禁：两仓 tree 一致（cortex `bfd77656`/docs `af23a6c`）、工作树干净、
+dependabot 0/0、PAT 有效。
+
+**逐条核实三处杠杆的真实约束（不拍脑袋）**：
+
+| 杠杆 | 核实结论 | 决定 |
+|---|---|---|
+| 降速 | `CORTEX_LLM_MIN_INTERVAL_MS=6000`×共享 gate≈10 req/min，R2 每问 8–12k prompt token，466 调用 33 次 429（7.1%）→ 约束是 TPM 非 RPM | 变量 6000→**12000**；job-budget.py 实测 floor 194min<340 预算，"run can finish"，EXIT=0 |
+| 重试预算 | 因 `CORTEX_READER_TIMEOUT_MS=600000`，有效 budget 实为 720000ms；须 > deadline 否则首慢尝试耗尽预算 | 变量（unset）→**1200000** |
+| 重试次数 | R2 是 `attempts-exhausted`（attempts=9 retried=8），8 次全被限流；`maxRetries` 默认 8 且 `resolveReaderTransport` 未接线，加 budget 无法加 rung | **新增** `CORTEX_LLM_MAX_RETRIES` 接线 → 变量→**16** |
+| 工作流超时 | `timeout-minutes:360` 是 GitHub hosted 硬顶，`test_job_budget.py` 钉死 360；改 540 既无效又失败测试 | **不改**；真正闸门是绑定预算 340min + pace floor，如实记录 |
+
+**严格 TDD（两条改动线）**：
+1. `CORTEX_LLM_MAX_RETRIES` 接线：9 条红测（读取/grammar/透传/日志）→ 修复 → 撤销读取/透传/日志
+   三处反向突变各自失败；reader-transport 46/46 全绿。新增 `test_workflow_max_retries_wiring.py`
+   把"workflow 转发名"与"resolver 读取名"钉成同名，删注入行即 2 测失败。
+2. 失败臂 usage：`answer()` 的 `!ok` 分支未 `noteUsage`，被拒问题定价为免费；stub driver 加
+   `STUB_REFUSE_ANSWERS` 返回带 usage 的拒绝，红测确认 `usage=None`→修复后 calls≥1→反向突变失败。
+英文外部设计文档 `DESIGN-RETRY-LADDER-AND-REFUSAL-COST.md` 落 cortex 仓。
+
+### 236.25 派发 R2 前的顺序纪律
+
+代码改动必须先提交推送——Runner 从远端 master 拉代码，若先派发则跑的是旧代码、maxRetries 接线
+不生效。故本轮顺序：本地全量门禁 → 两仓提交推送 → 再派发 R2。repo variables 已就位并复核
+（12000 / 1200000 / 16 / timeout 600000 不变）。
+
+### 236.26 六问更新
+
+1. **榜单完备?** 账本 56 条不变、两仓同步、dependabot 0/0；限速改造不涉榜单。
+2. **竞品穷举** 无新可比行；LLM/技术栈/成本分布同 §31.2 表。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 本轮价值不在复刻，而在让 reasoning reader 这条轴从"被限速挡住"变为"可重跑"：
+   maxRetries 是借鉴 retry ladder 常识的国产化补齐，失败臂定价是成本可信的前提。
+5. **SOTA 剩余路径** R2 重派是队头（判据 R2.1–R2.4 原样保留）；本轮本地花费 ¥0，配置改造零成本。
+6. **自我审查** 两条改动均以可证伪契约验收（rung 能加/日志可证、被拒臂必计价），红→绿→反向突变全过；
+   方向正确（先改传输杠杆再重派，避免第 N 次 no-result），机制（变量+接线+日志+workflow 四端同名）、
+   计算（floor 194<340、budget 1200000>deadline 600000）自洽；评估侧 transport 与产品侧 reader 共用
+   同一 `resolveReaderTransport`，修复同时作用两侧，无割裂。
+
+> 本轮最值钱的一句：**同一条 429，上一轮读成"额度耗尽"而搁置，这一轮读成"限速"而改造。区别不在
+> 日志，在是否接受用户的账户事实覆盖自己的推断——把八次耗尽的梯子加到十六级、把每分钟请求减半、
+> 把失败臂的花费记回账上，然后才配得起一次重派。**
