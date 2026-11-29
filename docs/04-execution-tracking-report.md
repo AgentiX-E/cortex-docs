@@ -41028,3 +41028,69 @@ dependabot 0/0、PAT 有效。
 （interval 12000 / retry budget 1200000 / max retries 16）。**读数待回填**：按预注册 §5 的 R2.1–R2.4
 判据（MR 配对净正确 ≥+5、拒答 ≤5、p 显著）复核；若仍 429/attempts-exhausted，则据新产物诊断
 （限速是否已降到可完成区间），不虚报结论。此 run 是 note 15 的按需单次派发，不随提交自动触发。
+
+### 236.27 R2 重派读数：count 已加但 budget 先耗尽，暴露第四处限速杠杆
+
+**回读 R2 run `46276146752`（failure）**：上一轮把 `CORTEX_LLM_MAX_RETRIES` 从 8 加到 16、预算
+1200000ms、interval 12000ms，但 run 仍在 q41/121 死于
+`budget-exhausted ... after 11 attempt(s) and 0 s was left`。transport 记录
+`attempts=538 retried=32 rateLimited=29 retryAfterHonoured=0`——29 次限流全被吸收，但某一调用在
+第 11 次尝试时预算归零，整轮随之失败。这是**实证读数覆盖上一轮假设**：加 count 修的是
+`44575952564` 那种「rung 用尽、时间有余」；本轮是「count 有余、时间先尽」，两者需不同杠杆。
+
+**根因（算术）**：默认 base 1000ms 的指数回退，前 10 次重试累计睡眠
+`1+2+4+…+512=1023s≈17min`，20 分钟预算在第 11 次前就被吃光，`maxRetries=16` 的后 5 级根本没有
+机会走。Zhipu `1302` 是分钟级限速窗口，`Retry-After` 头部为 0 次被采纳（该供应商不发布），
+只能靠计算回退——而计算回退一旦失控就吞掉预算。
+
+**修复：每级回退上限 `CORTEX_LLM_MAX_BACKOFF_MS`（第四杠杆，opt-in）**。仅钳制客户端计算出的
+指数等待 `min(base*2^(i-1), cap)`，**绝不钳制服务端 `Retry-After`**（那是供应商自报窗口，缩短
+就等于在仍关闭的窗口内重试）。cap=60000ms 时等待序列为 `1,2,4,8,16,32,60,60,…` 秒，16 级全部
+落在 20 分钟预算内。四端同名接线：retry.ts 钳制 → openai-compatible.ts 透传 →
+reader-transport.ts 严格语法读取+打印 `maxBackoffMs=` → workflow 从 repo variable 转发。
+repo variable 已通过 Actions API 设为 `CORTEX_LLM_MAX_BACKOFF_MS=60000`（运行参数，非密钥、不入库）。
+
+**严格 TDD（红→绿→反向突变）**：retry.test.ts 4 条（钳制可达级数／缺省保持几何序列原样／
+`Retry-After` 不被 1s cap 钳制／0 立即重试）；llm.test.ts 1 条（经 fetchFn seam 观察适配器透传）；
+reader-transport.test.ts 8 条（解析/缺省/空白/0/透传/日志）；workflow 接线测试 +4 断言。逐一撤销
+钳制、撤销 workflow 转发行，相关红测各自重新失败。两包 `tsc --noEmit` 全过（覆盖 esbuild 变换
+漏掉的类型漂移）。英文外部设计文档 `DESIGN-BACKOFF-CEILING-AND-RETRY-COUNT-REACH.md` 落 cortex 仓。
+
+**六问更新**：
+1. **榜单完备?** 账本 56 条不变、两仓同步、dependabot 0 PR/0 alert；本轮不涉新读数。
+2. **竞品穷举** 无新可比行；LLM/技术栈/成本分布同 §31.2 表。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** 本轮价值不在复刻，而在修复「加了 count 却仍跑不完」的传输实现错误——
+   这是任何 reasoning reader 同台读数可信的前提：run 若在第 11 次尝试被预算掐死，谈不上 SOTA。
+5. **SOTA 剩余路径** R2 需带 cap 再派一次（判据 R2.1–R2.4 原样保留）；本轮本地花费 ¥0，
+   配置与变量改造零成本，重派投影仍约 ¥11.74。
+6. **自我审查** 四处接线以可证伪契约验收（钳制可达级数、缺省不变、header 不钳、四端同名），
+   红→绿→反向突变全过；方向正确（区分 count 与 wait 两种约束，不再盲目加杠杆）、机制
+   （只钳计算回退不动 header，pacer 等待不计入预算）、计算（cap 序列 663s<1200s）自洽；
+   评估侧 retry 与产品侧转发共用同一 `maxBackoffMs` 字段，修复同时作用两侧，无割裂。
+
+### 236.28 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @ 7,346
+token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 领先，Mem0 94.4 @
+~6,800 支配成本轴）。letta 同台 65/100 打平、1/21 成本（§48）。**未达 100%，不发可发布信号**
+（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：无已发布读数移动；修复第四处限速杠杆（每级回退上限），使「提高重试次数」
+真正能走完——上一轮加的 16 级 ladder 在 run `46276146752` 中只走到第 11 级即被预算掐死。
+
+**最优路径（P0→P3，本轮据 R2 读数确认）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 带 `CORTEX_LLM_MAX_BACKOFF_MS=60000` 重派 R2 | 代码已推送 + repo variable 已设 | ~2h | ¥6–12 |
+| P0 | 本轮本地传输修复 + 全量门禁 | 无 | 已完成 | ¥0 |
+| P1 | memcog / mastra 同台（note 18 缺口） | 需确认 job 超时预算 + `sut_infer` 成本上限 | ~2h | ¥8–15 |
+| P1 | letta passage 级 vs session 窗口同台对照 | 需产品侧 passage 级检索架构设计 + TDD | ~3h | ¥0（本地）+ ¥8–12 |
+| P1 | LoCoMo cat1 282 题 gold-wired + 431 题 unpaired certify | Runner（已具备派发条件） | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（计量/入口对称/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**上一轮给梯子加了五级，run 却只爬到第十一级就摔下来——因为梯子每级
+> 之间的间距在指数级变宽，20 分钟爬不完。真正的修复不是再加级，而是给每级间距封顶。从这里
+> 学到的不是某个数值，而是：当「加参数」没带来读数变化时，先去查是不是另一个参数早已悄悄
+> 成了约束。**
