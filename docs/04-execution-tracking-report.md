@@ -40744,3 +40744,79 @@ kind=ours，可彼此排序）；③同图不更新（理由见上）；④竞�
 上下文效率的真实差距（评估→产品待办：审阅 letta 的 passage 粒度检索与 our session 级窗口的取舍）；
 ⑤剩余路径——见下节总结；⑥评估→产品——同台证据已产出，产品侧是否引入 passage 级检索须按 note 13/14
 另立对照实验，不直接照搬（letta all-gold 仅 5%，多跳全证据覆盖弱于我方 73%）。
+
+### 236.17 无工作流轮：修复 LoCoMo 问题身份随类别过滤漂移 + 两入口不对称
+
+**范围判定**：本轮按 note "不等待工作流结果的可推进项" 执行——不开 Runner、不派发竞品、不移动任何已发布读数。
+开工门禁先复核：cortex `469ea027` / docs `45d50518` 两仓 tree 一致、工作树干净、dependabot 0 PR /
+0 alert、PAT 有效、基线 `pnpm check` EXIT=0（7519 tests：core 966 / ai 427 / storage 165 /
+eval 3874 / memory 1987；208 files × 4 dims，0 ratcheted）。
+
+**并行审查（三路只读）**：为落实 note 4/8/13 的"自我审查是否走在错误方向"，并行派三路只读审查：
+①LLM/Embedding token 成本；②强弱模型（reasoning）契约；③本地可复现 bug。逐条回到源码复核后，
+只有第三路的一个**耦合缺陷对**被确认并本轮修复，其余按证据原则暂缓、不硬凑：
+
+| 候选 | 源码复核结论 | 处理 |
+|---|---|---|
+| `reasoning_content` 只读 `content` | DeepSeek `content` 承载答案、思考链单独计费且我方**刻意只要答案**；缺 artifact 证明答案落在思考字段 | 暂缓，避免引入"思考链当答案"的新错误 |
+| `#consult` 无 `maxTokens` 上限 | 属实，但改默认值会改变产品准确率，须 Runner 同台验证（note 14） | 归入 note 18 待办，本轮不动 |
+| session-relevance 绕过共享缓存 | P2 eval 侧优化，须先证明重复调用 | 下轮 |
+| **question_id 随过滤漂移 + `loadLoCoMo` 未透传 categories** | **确认真实、本地可复现、两入口自相矛盾** | ✅ 本轮修复 |
+
+**确认的缺陷（证据）**：
+1. `sampleToInstances` 用**过滤后** ordinal 生成 `question_id`。它是 `paired-test.ts` / `sampling.ts`
+   的配对 join key：同一 `cat1` 题在不过滤时是 `s#1`、`categories=[1]` 时是 `s#0`，不同类别选择的两次
+   运行无法配对、paired n 静默缩水——与 §234 报告身份串味同型（身份看似正确、实则随仪器变化）。
+2. `loadLoCoMo` 先把所有 qa 转换、再过滤结果行；转换会跑 `categoryToCapability`，故语料含未选的
+   `cat3` 时抛 `LoCoMoCategoryError`，而另一公开入口 `selectDatasetInstances` 已正确"转换前过滤"。
+   且该路径未透传 `onUnresolved`，静默丢弃真实语料的 9 个不可解析 gold id（另一入口会打印）。
+
+**修复（严格 TDD 红→绿→反向突变）**：先写 3 条红测（英文注释），未改源码时精确失败——
+`expected 'sample-0#0' to be 'sample-0#1'`、`LoCoMoCategoryError: category 3`、无日志行。修复：
+①`question_id` 锚定到**原始** `qa` 下标（过滤前记录 ordinal）；②`loadLoCoMo` 与 `selectDatasetInstances`
+走同一 seam，把 `categories` 传入转换器并透传 `onUnresolved`。修后 18/18 绿。逐一撤销三处修复做
+**反向突变**，三条红测各自重新失败，证明测试锁定行为而非空洞断言。两缺陷耦合：若只修②不修①，
+两入口会在一个"随选择变化"的错误 id 上达成一致，反而掩盖①——故先修身份再修入口对称。
+
+**门禁**：`pnpm --filter eval build` 通过；coverage:gate 208 files × 4 dims、0 ratcheted，
+cortex-eval 分支 98.68% / 行 99.79%（远高于 95% 底线）；export census 无新增 orphan；
+docs cross-check 226 文档、75/80 markers（5 skip 与基线一致）；prettier 全通过。
+英文外部设计文档 `docs/DESIGN-LOCOMO-IDENTITY-STABILITY.md` 已落 cortex 仓。
+
+**六问更新**：
+1. **榜单完备?** 账本 56 条不变、open PR 0、两仓 tree 一致；本轮不涉竞品读数。
+2. **竞品穷举** 无新可比行；LLM/技术栈/成本分布同 §31.2 表。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；图不变。
+4. **竞品价值穷尽?** token 成本三候选经源码复核：一项需 Runner 同台（note 18），一项属刻意设计、
+   一项 P2 排期——无硬凑复刻；本轮价值在修正配对 join key 的可靠性，是类别级消融可信的前提。
+5. **SOTA 剩余路径** 队头仍是需 Runner 的项：letta 上下文效率差距（33,310 vs 1,594 tok/题）的
+   产品侧 passage 级检索对照、431 题/ LoCoMo cat1 全量同台、reasoning reader 同台验证；本轮本地
+   花费 ¥0。具体步骤与成本见下节总结。
+6. **自我审查** 三路并行审查后只采纳源码可证的一条；修复以"id 跨选择不变 / 两入口一致 / 静默日志
+   变可证伪"三条可证伪契约为验收，红→绿→三处反向突变全过；方向正确（身份与入口对称是测量可信的
+   前提，不是边缘样式），计算（下标锚定）、机制（同一 seam）自洽。
+
+### 236.18 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 公开读数仍为
+**93.40% @ 7,346 token/题，非 SOTA**（ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2 领先，
+成本轴 Mem0 94.4 @ ~6,800 支配）。letta 同台 65/100 打平、1/21 成本（§236.16）暴露上下文效率差距。
+**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**最优路径（按证据重排，P0→P3）**：
+
+| 优先级 | 项 | 为何在此位 | 依赖 | 预计时间 | 预计成本 |
+|---|---|---|---|---|---|
+| P0 | letta passage 级检索 vs 我方 session 窗口的同台对照 | 唯一已被同台数据暴露的真实差距（21× 上下文），决定产品侧是否引入 | Runner + DeepSeek/GLM | ~2h | ¥8–12 |
+| P0 | reasoning reader 同台验证（强模型应更好） | note 12 验收项；`AUDIT-READER-THINKING-REVERSES` 已有 +23.5 本地证据，需同台复核 | Runner + DeepSeek reasoner | ~1.5h | ¥6–10 |
+| P1 | LoCoMo cat1 282 题 gold-wired 全量 + 431 题 unpaired certify | 类别级消融可信前提（本轮已修其 join key），闭环 §236.8/236.9 | Runner | ~3.5h | ¥17.73 |
+| P1 | 本机可继续的本地审计（token 预算、入口对称、门禁健壮性） | 不依赖 Runner、零成本、可并行 | 无 | 每轮 ~1h | ¥0 |
+| P2 | session-relevance 共享缓存接入 | eval 侧 P2 优化，先证明重复调用 | 无 | ~1h | ¥0 |
+| P3 | reasoning_content 响应字段兼容 | 须先取得"答案落在思考字段"的 artifact，避免引入新错误 | 竞品 reasoner 读数 | ~1h | ¥0 |
+
+**口径纪律**：竞品测评只在按需派发时触发一次并记录，不随每次提交自动跑（note 15）；任何回归实测
+即按证据 revert（用户既定纪律）；评估侧验证的最佳组合须经 `note 16` 机制确认产品侧已交付后再声明。
+
+> 本轮最值钱的一句：**三个并行审查里只有一个缺陷经源码复核站得住。追求 SOTA 不是把每个候选都改成
+> "修复"，而是让"哪些是真的、哪些只是看起来像"由可证伪的测试来裁决——本轮的产出不只是三处代码改动，
+> 更是一条配对 join key 从此不再随类别选择漂移的测量可信线。**
