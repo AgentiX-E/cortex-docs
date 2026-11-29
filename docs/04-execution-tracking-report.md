@@ -40700,3 +40700,22 @@ workflow 因此改用 pgvector 镜像、新增迁移步骤（clone pinned tag、
 **六问更新**：①榜单完备——账本 54 条不变；②无新可比行（五次 race 均失败）；③同图不变；
 ④竞品价值——五处缺口全部靠派发定位、靠本地完整部署实测封堵，无一是我方代码缺陷；
 ⑤剩余路径——第六次重派 letta race（P0），这是本地验证过部署链后的首次派发；⑥评估→产品——不影响产品代码。
+
+### 236.15 note 18 第六次：letta 全部就绪，卡在我方 proxy 派发条件遗漏
+
+第六次在完整迁移部署上重派（run `46255243644`）：安装、alembic 迁移、server 启动、语料下载、
+retrieval-only 的 SUT 对比**首次全部成功**。失败越过了 letta，推进到 "Read and grade (2.8k budget)"：
+`SutFailure: the metering proxy at http://127.0.0.1:8399/stats could not be read before letta started`。
+读臂 harness 在启动每个竞品臂前要读该 SUT 的计量计数器 baseline，而 "Start the metering proxy" 步骤的
+条件只列了 mem0/memcog/mastra 和 `product`，漏了 letta——于是 `sut=letta` 且无 product 臂时 proxy 根本没起来。
+这是我方 workflow 的派发条件遗漏，不是竞品缺陷。安装/迁移/启动全过证明 SUT 可启动，但 artifact 显示本次 letta
+**没有读臂分数**（`competitor-sut-letta.txt: skipped`、`competitor-read.txt` 为空），因此本轮不声明任何读数。
+
+修复：proxy 条件加入 letta，并注释说明 baseline 读取是刻意不可跳过的。repo-gates 测试要求安装 letta tag 的
+workflow 必须让 proxy 步骤覆盖 letta，红→绿→反向突变（删条件，测试失败）→恢复。修复后须第七次重派 letta race；
+前六次无竞品分数，但 retrieval 阶段已跑通。
+
+**六问更新**：①榜单完备——账本 54 条不变；②retrieval 臂已有可比读数（证据 recall，非答案准确率），同台读臂分数待第七次；
+③同图不变（retrieval 不是 QA accuracy）；④竞品价值——六轮缺口中最后一个是我方 proxy 条件，已修；
+⑤剩余路径——第七次重派 letta race（P0），读臂用 DeepSeek reader + cortex-judge 出同台分数；此前六次
+无读数，但直到读臂前的所有基础设施步骤均已通过；⑥评估→产品——不影响产品代码。
