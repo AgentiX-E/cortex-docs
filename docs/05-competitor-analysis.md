@@ -6773,3 +6773,22 @@ ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6
 93.40% @ 7,346 token 仍非 SOTA。本次证明的是"我们自己的 judge 管线在跨厂牌重判时身份隔离正确"——
 它决定了后续竞品对标与 SOTA 冲击所依赖的判官数字是否可信，但本身不是竞品分数，也不派发竞品测评
 （note 15：按需触发，一次即止）。证据：`evidence/longmemeval/judge-regrade-46210297384-zhipu.json`。
+
+## 47 2026-11-29：第二数据集轴复核——LoCoMo/LME-M 非新可比行，账本维持 54 条
+
+本轮把 LoCoMo（cat4 300 题）接成可派发实验，并实测定性 LongMemEval-M。二者是**扩展自有测评管线
+与外部语料**，不是新的竞品分数：LoCoMo 读数若产出，是 cortex 自己的读数；LME-M 因 2.7GB 硬阻塞
+未产出读数。两者都不改变任何榜单位置。
+
+联网复核（note 5）权威源读数与 §38–§46 一致，无新候选满足入账门禁。特别确认两条本轮被提及的口径
+不能入账，理由记录在此以防后续误收：
+
+| 候选 | 读数 | 不满足门禁的理由 |
+|---|---|---|
+| LongMemEval-M | 与 S 相同 500 题 / 121 MR，haystack 扩到 ~500 session | 题数不变，不是 431 题 held-out 人口；且 2.7GB 文件在本 runner 上 `readFileSync` 超限，无有效读数 |
+| LoCoMo（原始语料） | 2,815 gold evidence 中 9 条不可解析 | 语料自身质量缺陷，非竞品 accuracy；适配时跳过并报告，不作为可比分数 |
+
+结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
+ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex
+93.40% @ 7,346 token 仍非 SOTA。LoCoMo cat4 实测 run `46225363204` 进行中，读数落盘后再单独记录，
+本条不预判分数。不派发竞品测评（note 15：按需触发）。

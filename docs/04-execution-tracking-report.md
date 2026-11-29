@@ -40420,3 +40420,89 @@ rerank 被丢弃、judge 跨模型串味）直接提升"强模型应更优"契�
 > 队头的 workflow 接线。前者是权限，后者是工程。把权限问题当工程问题推给人，是偷懒；把工程问题当权限
 > 问题等授权，是停滞。**
 >
+
+## 236 2026-11-29：第二数据集轴——LoCoMo 全流程落地 + LongMemEval-M 硬阻塞定性
+
+### 236.1 方向决策（用户"都做"/"全套含派发实测"）
+
+用户在 §235 基础上给出两条明确指令：一是"为什么我来触发，你有 PAT 你也可以触发"（已由 §235 收回
+保守说法并实证），二是"都做"+"全套含派发实测"+"你能不能通过 GitHub Runner 获取 LongMemEval-M"。
+据此把上轮卡在"定价条目、无 workflow 接线"的两个队头（LoCoMo 300 题 ¥7.28、431 题人口 ¥10.45）
+真正接成可派发实验，并按用户要求实际派发、读回、定性。
+
+**核心设计决策：共享 dataset seam，不 fork harness。** 把外部语料适配为 `LongMemEvalInstance[]`，
+复用同一套 `loadLongMemEval` / runner / judge / report。理由：任何"第二套实现"都会让 LoCoMo 的读数
+无法与 LongMemEval 可比，也就无法回答 note 14 的"同一仪器比较"。适配器只做三件事：字段映射、类别
+过滤、corpus 归并；reader / judge / cost 路径零改动。
+
+### 236.2 落地清单（10 项，含依赖分层）
+
+| # | 文件 | 职责 | 优先级 |
+|---|---|---|---|
+| 1 | `cortex-eval/src/datasets/locomo-loader.ts` | LoCoMo 样本→`LongMemEvalInstance[]`；cat1→MR / cat2→TR / cat4→IE；cat3/5 拒绝映射 | P0 |
+| 2 | `cortex-eval/src/datasets/select-dataset.ts` | 数据集选择边界；`undefined`/`longmemeval` identity，`locomo` 走适配器，未知 kind 拒绝 | P0 |
+| 3 | `cortex-eval/src/datasets/longmemeval-loader.ts` | `LongMemEvalInstance` 增可选 `corpus`；共享推理表纳入 `locomo-catN` | P0 |
+| 4 | `cortex-memory/bench/run-ablation.ts` | 主测评入口读 `CORTEX_DATASET` / `CORTEX_DATASET_CATEGORIES` | P0 |
+| 5 | `cortex-eval/bench/run.ts` | eval 侧 bench 入口同样支持选择器（复用既有 `LIMIT`） | P1 |
+| 6 | `.github/workflows/benchmark-locomo.yml` | 独立 workflow（主 workflow 已占 24/25 dispatch input 上限） | P0 |
+| 7 | `.github/workflows/benchmark-longmemeval-m.yml` | M 派发入口，文档明确声明 M≠431 | P1 |
+| 8 | `tools/dispatch-locomo.py` / `tools/dispatch-longmemeval-m.py` | PAT 自助派发；AST 门禁校验 inputs 与 workflow 一致 | P1 |
+| 9 | `tools/export-census-baseline.json` | 7 个新增公共 API 记入 debt ledger（group `locomo-dataset-public-api`） | P1 |
+| 10 | `docs/DESIGN-SECOND-CORPORA-LOCOMO-AND-LME-M.md` | 英文外部设计文档（cortex 仓职责） | P1 |
+
+依赖分层：`cortex-eval`（适配器 + 选择器）→ `cortex-memory`（bench 入口消费）→ workflow（编排 + secrets）。
+eval 侧与产品侧共用同一 loader，因此"评估侧证明的能力 = 产品侧交付的能力"（note 16）在 seam 层成立。
+
+### 236.3 四次真实派发暴露的四个缺陷（P0–P3 优先级）
+
+静态检查与绿单测都没抓到，只有真派发暴露。全部按红→绿→反向突变验证。
+
+| # | run | 现象 | 根因 | 修复 | 优先级 |
+|---|---|---|---|---|---|
+| 1 | `46219796473` | LoCoMo 失败：`sha256sum: locomo10.json: No such file` | 语料下载到 `data/locomo10.json`，digest 校验用裸文件名 | 校验路径改 `data/locomo10.json` | P1 |
+| 2 | `46219796473`/`46219803794` | job 绿但无 artifact | `bench/run-ablation.ts` 仅当 `CORTEX_MEMORY==='1'` 才跑 arm，两个 workflow 都没设 → 静默 no-op | 两 workflow 加 `CORTEX_MEMORY: '1'`；新增 repo-gates 静态测试，任何跑 cortex-memory bench 的 workflow 必须声明该变量 | **P0** |
+| 3 | `46220957371` | LoCoMo 失败：`LoCoMo category 3 is not mapped` | `categories=4` 的过滤发生在转换后，未选中的 cat3 仍被 `categoryToCapability` 检查并抛错 | 过滤提前到 `sampleToInstances` 内部、转换前；红测复现 + 突变验证 | **P0** |
+| 4 | `46222120944` | LoCoMo 失败：`conv-42#0 has unresolvable evidence "D"` | 真实语料 2,815 条 gold evidence 中 9 条不可解析（`"D"`、`"D8:6; D9:17"`、`"D:11:26"`、超范围 session）；旧策略"不可解析即抛错"过严 | 改为保留题目、仅跳过该 gold session、通过 `onUnresolved` 写日志透明报告；红测 + 突变验证 | **P0** |
+
+缺陷 2 是**最危险的一类**：它不报错、job 绿、无 artifact，若不看日志就会被误记为"跑过且通过"。
+新增的 repo-gates 测试把"green bench ⇒ arm 真的跑了"变成结构约束，突变（删掉 `CORTEX_MEMORY`）验证失败。
+
+缺陷 4 的取舍：抛错会让整个 batch 在答题前 abort；静默丢弃会把坏分母伪装成完整证据。选择
+"保留题目 + 跳过 gold + 透明报告"——题目仍可答可判，只是少了它无法命名的那一条 gold；日志明确
+写出 `LoCoMo: N unresolvable evidence id(s) skipped from gold: ...`，分母诚实。真实语料本地验证
+300 行转换成功（`RESULT rows= 300 corpora= 4 types= [ 'locomo-cat4' ]`）。
+
+### 236.4 LongMemEval-M：Runner 可下载，但是实测硬阻塞（不是 431）
+
+用户问"能不能通过 GitHub Runner 获取 LongMemEval-M"——能。run `46219803794` 下载成功
+（`longmemeval_m_cleaned.json`，2,737,100,077 bytes，MIT）。但启用 arm 后的 run `46220963507`
+失败：`RangeError [ERR_FS_FILE_TOO_LARGE]: File size (2737100077) is greater than 2 GiB`——
+超过 Node `readFileSync` 单 buffer 上限。即便流式读取，全量 `JSON.parse` 2.7GB 仍逼近/超过 Runner
+内存；每题约 500-session haystack × ~1.5M token × 121 题的 ingest 成本在已有限流（§智谱 429）的
+provider 上不可控。这是**基础设施 + 成本的实测硬阻塞，不是未实现的功能**，不能用一个更小的文件
+冒充 M 来掩盖。若未来要做，须先设计流式逐题解析 + 成本上限，而非 `readFileSync` 全量。
+
+**431 人口的真实定义**：它是"为解决 4.96 点 under-count 上界所需样本量"推得的 431 道 held-out
+multi-session 题。LongMemEval-M 是与 S 相同的 500 题、相同的 121 MR，只是 haystack 从约 48 session
+扩到约 500 session——题数不变，**不能替代 431**。把 M 重标为 431 是伪造人口，本轮明确拒绝。
+
+### 236.5 六问回答
+
+1. **榜单完备?** 账本 54 条不变；本轮是扩展自有数据集管线 + 定性外部语料，非竞品读数。
+2. **竞品穷举** 无新可比行；LoCoMo 语料质量缺陷（9/2815 不可解析）与领先竞品口径无关。
+3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；本轮读数待 run `46225363204` 完成后补入，暂不新增坐标点。
+4. **竞品价值穷尽?** 与机制复刻无关；本轮价值是把"外部语料能在同一仪器上跑"从零变成可派发 seam。
+5. **SOTA 剩余路径** 431 人口仍需真实 held-out 语料（用户给出 URL/数据再接 selector）；M 已定性为硬阻塞，不再盲目重派发。LoCoMo cat4 300 题实测进行中。
+6. **自我审查** 类别过滤在转换前、不可解析 gold 透明报告、`CORTEX_MEMORY` 结构门禁、digest 路径校验——四处均为"日志/结构可证伪"，不靠信任；LME-M 不伪造人口，431 不混谈。
+
+### 236.6 产品成熟度与 SOTA 判定
+
+能力 28 项 / 19 product / 0 blocked·gap 不变；位置仍 **93.40% @ 7,346 token/题，非 SOTA**；
+领先者 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配。
+本轮不移动公开读数——它交付的是"第二数据集可派发"这一工程能力，并把 LME-M 从"以为是 431"纠正为
+"实测硬阻塞且不是 431"。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+> 本轮最值钱的一句：**"能不能通过 Runner 获取 LongMemEval-M"的答案是"能下载，但跑不动"——2.7GB
+> 超过 Node 2GiB 单 buffer，且它不是 431。把'下载成功'当成'评测可行'，和把'需你触发'当成'权限不够'
+> 是同一种错误：混淆了手段与目的。真正的新闻不是 M 拿不到，而是 M 根本不是我们要的那 431 题。**
+>
