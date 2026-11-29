@@ -40678,3 +40678,25 @@ sqlite 只用于 archival/recall 向量库，元数据 store（组织/用户/工
 **六问更新**：①榜单完备——账本 54 条不变；②无新可比行（四次 race 均失败）；③同图不变；
 ④竞品价值——四处缺口（Python 版本 / extras+asyncpg / pydantic 上界 / Postgres service）全部靠派发定位、
 靠源码与本地实测封堵；⑤剩余路径——第五次重派 letta race（P0）；⑥评估→产品——基础设施修复不影响产品代码。
+
+### 236.14 note 18 第五次失败：Postgres schema 从未迁移（本地完整复现）
+
+第五次带 Postgres service 重派（run `46251153670`）：service 起来、server 连上 Postgres，但在 lifespan
+死于 `relation "organizations" does not exist`——容器给了数据库，但没建表；wheel 不含 alembic 脚本，
+passage 表还需要 `vector` 类型。
+
+不再靠"再派一次撞下一个坑"，而是在本地对 `pgvector/pgvector:pg16` 容器 + pinned 安装完整复现部署链，
+靠运行确定三个事实：alembic 脚本在源码 tag 里（不在 wheel），且 import `postgres` extra 的
+`pgvector.sqlalchemy`/`pg8000`；`vector` 类型即使在 pgvector 镜像上也须在 letta 库里 `CREATE EXTENSION`；
+`alembic/env.py` 只在设了 `LETTA_PG_URI` 时才迁 Postgres——与 `db.py` 建 server engine 用的是同一个变量，
+两者必须设成同一 URI。补齐后 `alembic upgrade head` 成功、server 进入 lifespan（只剩 NLTK 数据下载，
+Runner 可联网、本沙箱不可）。
+
+workflow 因此改用 pgvector 镜像、新增迁移步骤（clone pinned tag、装 pgvector+pg8000、建扩展、
+带 LETTA_PG_URI 跑 `alembic upgrade head`）、server 步骤设同一 URI。repo-gates 测试要求 pgvector 镜像 +
+迁移 + 两处 URI 声明，红→绿→反向突变（删迁移，测试失败）→恢复。修复后须第六次重派 letta race；
+前五次 attempt 都不产生竞品分数。
+
+**六问更新**：①榜单完备——账本 54 条不变；②无新可比行（五次 race 均失败）；③同图不变；
+④竞品价值——五处缺口全部靠派发定位、靠本地完整部署实测封堵，无一是我方代码缺陷；
+⑤剩余路径——第六次重派 letta race（P0），这是本地验证过部署链后的首次派发；⑥评估→产品——不影响产品代码。
