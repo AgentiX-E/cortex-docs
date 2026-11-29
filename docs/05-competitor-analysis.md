@@ -6793,6 +6793,8 @@ LoCoMo cat4 实测 run `46225363204` 已完成：cortex-memory 单跳（IE）300
 3,669 次调用 0 重试 0 限流。证据 `evidence/locomo/readout-46225363204.json`。该读数与 LongMemEval
 主榜是**不同仪器**（不同语料、不同题目数、不同难度），不可并入 `position-2026-11-27i.png`，
 也不与账本 54 条中的任何 LongMemEval 行比较；按 note 14 的"同一仪器比较"原则，它单独成轴。
+**caveat**：本 run 的 gold evidence 全空（适配层漏接 `haystack_session_ids`，见执行追踪 §236.8），
+A/B 对照成立但不是"依据证据回答"的准确率；gold 已修复，可信读数须重派，本条不作为可比分。
 
 结论：**账本维持 54 条不变**，`position-2026-11-27i.png` 不更新；领先者格局不变（准确率轴
 ContextStream 96.8 / Exabase 96.40 / agentmemory 96.2，成本轴 Mem0 94.4 @ ~6,800 支配），cortex

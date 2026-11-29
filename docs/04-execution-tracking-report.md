@@ -40492,7 +40492,7 @@ multi-session 题。LongMemEval-M 是与 S 相同的 500 题、相同的 121 MR�
 2. **竞品穷举** 无新可比行；LoCoMo 语料质量缺陷（9/2815 不可解析）与领先竞品口径无关。
 3. **同图** 沿用 [position-2026-11-27i.png](../evidence/longmemeval/position-2026-11-27i.png)；LoCoMo 是不同仪器（见 §236.7），不并入该图，不新增坐标点。
 4. **竞品价值穷尽?** 与机制复刻无关；本轮价值是把"外部语料能在同一仪器上跑"从零变成可派发 seam。
-5. **SOTA 剩余路径** 431 人口仍需真实 held-out 语料（用户给出 URL/数据再接 selector）；M 已定性为硬阻塞，不再盲目重派发。LoCoMo cat4 300 题实测已完成，见 §236.7。
+5. **SOTA 剩余路径** 431 不需要用户提供任何东西——它是样本量不是数据集（见 §236.8）；LoCoMo cat1 282 道 MR 公开可下载，已用 PAT 派发。M 已定性为硬阻塞，不再盲目重派发。LoCoMo cat4 300 题实测已完成，见 §236.7。
 6. **自我审查** 类别过滤在转换前、不可解析 gold 透明报告、`CORTEX_MEMORY` 结构门禁、digest 路径校验、报告 corpus 名随选择器——五处均为"日志/结构可证伪"，不靠信任；LME-M 不伪造人口，431 不混谈。
 
 ### 236.7 LoCoMo 实测读数与第五处缺陷：报告身份串味
@@ -40513,6 +40513,9 @@ run `46225363204`（master `ff179f82`）`conclusion=success`，产出 `locomo-re
 **41% 是 LoCoMo 单跳、与 LongMemEval 的 93.40% 不同仪器，不可比较**，只作为独立轴记录，
 不是 SOTA 点。证据落盘 `evidence/locomo/readout-46225363204.json`。
 
+> **重要 caveat（§236.8 补充）**：该 run 在 gold 全空的语料上测得（A/B 对照仍真实，但不是"依据证据
+> 回答"的准确率）。gold 接线缺陷已修复，可信读数须重派。
+
 本次暴露第五处缺陷：**报告头写成 `dataset: longmemeval`，但 fingerprint 是 LoCoMo sha、
 300 题全 IE**。`loadLongMemEval` 对所有适配语料硬编码 `name: 'longmemeval'`，不查会让读者把
 41% 读成 LongMemEval 分数——与 §234 同类静默身份替换。修复：`loadLongMemEval(instances, name?)`
@@ -40528,7 +40531,30 @@ runner 增 `datasetName` 选项、两个 bench 入口传选择器名字。红测
 纠正为"实测硬阻塞且不是 431"，并在独立仪器上取得 LoCoMo 单跳 41.33%（见 §236.7，不与主榜混谈）。
 **未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
 
-> 本轮最值钱的一句：**"能不能通过 Runner 获取 LongMemEval-M"的答案是"能下载，但跑不动"——2.7GB
-> 超过 Node 2GiB 单 buffer，且它不是 431。把'下载成功'当成'评测可行'，和把'需你触发'当成'权限不够'
-> 是同一种错误：混淆了手段与目的。真正的新闻不是 M 拿不到，而是 M 根本不是我们要的那 431 题。**
->
+### 236.8 自我纠错：431 是样本量不是数据集；LoCoMo gold 曾全空
+
+用户直接指出"431 题 held-out 人口应该全都是你通过 Runner 获取并推进的任务，怎么需要我提供"。
+这是对的，我上一轮把工程任务当外部依赖推给了用户。核查后确认两件事：
+
+**（1）431 的真相。** 它不是要人提供的数据集，而是一个样本量：LongMemEval 只有 121 道 MR，
+paired McNemar 在 c=0 时 6 题转换即 4.96 点，而 unpaired 口径在 n=121 时要 9.37 点，
+故 `121×(9.37/4.96)²≈432` 道题才能用 unpaired certify 同样机制。`tools/queue-floor.mjs`
+还明确 unpaired 是"错误的仪器"（对 paired dispatch 而言 6 题已够）。公开 LoCoMo 的 cat1
+（multi-hop→MR）就有 **282 道**、cat2（temporal→TR）有 321 道，加 LongMemEval 121 道 MR
+即 403，再加 cat2 就超过 431。语料已经用 workflow 里的公开 URL（SHA256 `79fa87e9…`）
+下载并 digest 校验，并通过 PAT 派发了 cat1 282 道全量 run `46234631581`。**不需要用户给任何东西。**
+
+**（2）更严重的 gold 缺陷。** 准备 cat1 派发时发现：`sampleToInstances` 只写 `answer_session_ids`
+不写 `haystack_session_ids`，而共享 loader 的 `goldTurnsOf` 靠这两个 id 数组求交集——缺一个就返回
+空。真实语料修复前：cat4 841/841、cat2 321/321、cat1 282/282 **gold 全空（0%）**。这意味着
+run `46225363204` 的 41.33% 是在"无 gold 标注"下测的：A/B 对照（同输入 feature vs baseline）
+仍是真实测量，但**不是"依据证据回答"的 LoCoMo 单跳准确率**。修复：从同一份排序后的 `bodies`
+同时产出 `haystack_session_ids` 与 `haystack_sessions`，索引天然对齐。修复后真实语料 gold
+覆盖率 cat4 100% / cat2 99.7% / cat1 99.6%，唯一缺口正是 evidence 全不可解析的那道题（已由
+skip-and-report 透明记录）。红测→实现→反向突变（删字段）确认测试失败。run `46234631581`
+起于修复前 master，是无 gold 对照；可信的 cat1 MR 读数须在修复后重派。
+
+> 本轮最值钱的一句：**"431 需要用户提供"和"LoCoMo gold 有标注"是同一个错误的两个面——前者把
+> 样本量误认成外部数据集，后者把一个从没接上的 id 字段当成已接好。两者都是"看起来有、其实没有"：
+> 把工程责任推给人，和把空 gold 当成有 gold，都是用表象代替核查。真正该做的只有一件事——下载、
+> 接线、验证覆盖率、派发，全部自己完成。**
