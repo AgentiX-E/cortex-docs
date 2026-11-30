@@ -41492,3 +41492,69 @@ reader family 的效果，就必须让 treatment 与 control 的 reader **真的
 **这不是改判据，而是认错实验类型**：R2 的判据（R2.1–R2.4）原样保留（PREREG §6），恢复路径仍只有
 "zhipu 跑满"或"第三个家族凭据"两条；本条仅作为下一轮若要重构 reader 轴实验时的设计参考，不构成
 本轮派发动作，不移动任何读数。
+
+### 236.46 用户"智谱有余额"：探针实证 → 重派合法 R2（纠正 §236.42 的方法论错误）
+
+用户本轮明确"智谱有余额"。与上一轮 §236.42（切 DeepSeek 消除 reader 变量、把 R2 跑成同 reader
+A/B）不同，本轮按**实证优先**处理：先用最小成本探针验证 zhipu reader 当前是否真能跑通，再决定是否
+砸完整 R2 预算（注意项 8 预算可预计可控制最小化）。
+
+**探针口径与结果**：dispatcher `--set model=zhipu:glm-4.6 --set limit=3 --set ablation_runs=1`、
+judge pin `deepseek-chat`、预算 ¥5、投影 ¥0.02。第一次带 `capability=MR` 被门禁正确拒绝
+（"limit 与 capability 不可同用：sampler 跨七桶轮转，存活数是桶序函数"）——去掉 capability 后派发成功。
+
+| run | 用途 | 结果 |
+|---|---|---|
+| `46415454739` | zhipu 可用性探针（3题×1轮） | **success**（job `cortex-memory A/B` success，无 1113） |
+| `46416614554` | 合法 R2（treatment=zhipu:glm-4.6、judge pin deepseek-chat、MR、4轮） | in_progress，待读回 |
+
+关键纠正：`46416614554` 的 departures 自动回到 `['capability','judge','model']`——**与原始 R2 完全一致**，
+即真正的 reader family 实验（treatment reader 与 control 不同）。这正面修正了 §236.42 的错误：上一轮
+切 DeepSeek 把 `reader.model` 改回 control 值消掉了实验变量；本轮 zhipu treatment 恢复了变量，才是在
+检验 H2「换读者家族能否填 MR 差距」。探针 success 也实证反驳了此前三次 `1113` 的"仓库外余额阻塞"
+结论——至少在当前时点 zhipu 可用，问题更可能是限速/瞬时资源包而非账户无余额（与用户判断一致）。
+
+**判据不变**：R2.1 净 ≥+5 题（四轮多数票）、R2.2 McNemar p<0.05、R2.3 identical=121/differ=0、
+R2.4 弃权 ≤5。run 出数前不移动任何已发布数字，不虚报。
+
+### 236.47 本地审计：缓存负份额与非有限数字令牌两处拒绝缺陷（P1/P2，已修）
+
+并行只读审计读价/读数路径，最小复现后 TDD 修复（红→绿→反向突变）：
+
+1. **`cache-credit.creditedShare()` 接受负缓存份额（P1）**：只拒 `cacheHit>prompt`，不拒负数；
+   兄弟 `cost-per-capability.ts` 早已把同一份额守卫到 `[0,1]`。`cacheHit=-50/1000` → `credit=-0.05`
+   仍判 `verdict=position`——一个物理不可能的读数产出了定价结论。修复：拒 `cacheHit<0`，措辞对齐上界守卫。
+2. **`readout-arm-run._as_int()` 非有限令牌崩溃（P2）**：`1e999`/`inf` 经 `float()` 得无穷，`int()`
+   抛 `OverflowError`，原 except 只捕 TypeError/ValueError → 一条畸形答案使整个 readout traceback 崩溃。
+   修复：`math.isfinite()` 预检 + except 增补 `OverflowError`，返回 `None`（与函数对 `1/48` 的既有承诺一致）。
+
+两项严格 TDD：`cache-credit.test.ts` 36→37、`test_readout_arm_run.py` 246 全绿；反向突变各自精确失败
+1 项、还原全绿。英文外部文档 `AUDIT-CACHE-CREDIT-AND-NUMERIC-TOKEN-REFUSALS.md` 落 cortex 仓。
+不移动已发布读数（只在物理不可能的计数/畸形令牌触发）。
+
+另有 4 个审计候选（reader-rung 重复 id、scoped-spend 重复 capability、efficiency-frontier noiseFloor.delta
+未校验、arm-verdict 排序注释与实现不符）经评估优先级低或涉设计语义，本轮不强行修改，留待后续有确凿
+复现影响读数时再处理——坚持"先证明是 bug 再修"，不为修而修。
+
+### 236.48 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @
+7,346 token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0
+94.4 @ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：zhipu 探针 success 推翻"账户无余额"的旧结论，合法 R2（zhipu treatment）已派发并在跑
+——这是第一次口径正确、变量完整的 reader family 实验；修 2 处读价/读数拒绝缺陷；dependabot 0/0。
+
+**最优路径（P0→P3）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | **合法 R2 读回 + 按 R2.1–R2.4 判据复核**（run `46416614554` 进行中） | Runner，已派发 | ~1h | ¥11.74 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 上限 | ~2h | ¥8–15 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P1 | letta passage 级 vs session 窗口同台 | 产品侧 passage 检索架构 + TDD | ~3h | ¥0 本地 + ¥8–12 |
+| P2 | 本地持续审计（读价/读数/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"有余额"不能靠断言，要靠探针。¥0.02 的探针把"仓库外余额阻塞"这个卡了三轮的
+> 判断证伪了，也让第 4 次 R2 第一次以正确的实验变量跑起来。先花最少的钱确认前提，再花该花的钱做实验——
+> 这是把"反复试"变成"一次对准"的关键。**
