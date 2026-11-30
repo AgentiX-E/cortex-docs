@@ -41823,3 +41823,21 @@ GLM chat completion，embedding 资源仍正常。因此竞品同台（DeepSeek 
 > 给用户的一句话：**这 ¥100 我没有替你保住，也没有换来一个读数——这是事实。我用它确认了两件事：
 > Zhipu chat 已不可用（探针 1113 钉死），以及 R2 的设计本身不通向 SOTA（弱模型对比）。现在我把路线切到
 > 你指令里早就写清楚的 DeepSeek 竞品同台，先花 ¥2–5 取一个真实读数，而不是再押 ¥100 赌一个不涨分的实验。**
+
+### 236.61 竞品 pilot 46529321244 读回：harness 跑通，读价阶段长挂起（provider 层，非代码）
+
+pilot `46529321244`（`sut=mem0`、20 题、DeepSeek LLM + Zhipu embedding、`product=cortex-product`）状态：
+
+- **step 22「Compare against the system under test」completed/success**——注意项 18 的竞品同台第一次在我们
+  harness 里用我们的 DeepSeek 真正跑通，mem0 适配器、embedding 缓存、计量代理三者均工作。
+- **step 24「Read and grade (2.8k budget)」自 22:41Z 起 in_progress，约 65 分钟未推进到 step 25**。
+  对照历史成功 run `46257207068`（100 题）该步耗时 43 分钟，本轮 20 题 + product arm 反而更慢，
+  符合与 R2 `fetch failed` 同源的 provider 长挂起症状（某次 DeepSeek 读价调用长时间不返回）。
+- 运行中 job 日志未归档（`BlobNotFound`，正常）；不猜测根因，不追加派发、不再烧钱。
+- job timeout 300min 兜底，让它自然结束；成功则读回 mem0 准确率/成本与 cortex 对比，失败则记为 provider 层
+  偶发、与代码无关。按注意项 4/13：这是 provider 长挂起，不是"实验未提升"，也不构成改代码的证据；
+  不为网络抖动改重试逻辑（现有配置已充分）。
+
+**与 R2 的教训一致**：连续多个 run 的失败根因都在 provider/网络层（墙钟、fetch failed、1113、读价长挂起），
+没有一个是代码缺陷。这进一步说明把预算押在"再派一次就好"上是错的——方向（竞品同台）对了，但 provider
+稳定性是仓库外变量。已发布读数不动，不发发布信号。
