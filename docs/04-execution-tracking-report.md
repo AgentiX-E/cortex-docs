@@ -41126,3 +41126,66 @@ reader），故本次 departures 为 `['capability','model']`，与上一轮记�
 
 **读数纪律**：`46323429480` 尚未完成，按 R2.1–R2.4 判据复核后才回填结论；不虚报、不因两次坏派发
 移动任何已发布读数。本轮本地花费仍为 ¥0，两次失败预检未消耗 token。
+
+### 236.30 R2 带 cap 回读：ceiling 生效，死因转为余额耗尽（1113）
+
+**回读 run `46323429480`（head `ca38ba7d`，合规派发，含 `CORTEX_LLM_MAX_BACKOFF_MS=60000`）**：
+上一轮的回退上限**实证生效**——run 跑满约 82 分钟、`attempts=565`、`exhaustedCalls=0`、
+`retryRate=3.40%`（17/500 调用重试）、58 次 `1302` 限速全被吸收。上一轮
+`budget-exhausted @ attempt 11` 的预算吞噬**已消失**，第四杠杆得到验证。
+
+**新死因（如实记录，与用户前提冲突）**：run 在 q39/121 死于
+`code 1113 "余额不足或无可用资源包,请充值。"` —— 这是**账户余额耗尽**，不是限速。
+`isQuotaExhausted` 已正确识别为不可重试并停止阶梯（`not retried (quota-exhausted) after 2
+attempt(s)`；2 = 第一次普通 `1302` 限速 + 第二次余额响应，非 off-by-one）。partial 记录保存
+baseline 121 / feature 35 个未评分答案、`llmUsage` 完整入账（1,042,591 prompt + 152,468
+completion token），失败账单计价链工作正常。
+
+**结论**：cap 不是阻塞项；**余额才是**。在账户充值或 reader 切 DeepSeek 之前，重派 R2 必然再死，
+故本轮不重派、不消耗 token（本地花费 ¥0）。这纠正了"只要控速加重试就能出数"的假设——限速已被
+解决，剩下的是供应商账户状态，代码无法修复。
+
+### 236.31 本地审计：refused search 计价不对称（P2，已修）
+
+**并行只读审计**在 `tools/competitor-sut.mjs` 找到一个真实计量缺陷：同一 provider 内 `answer()`
+的 `ok:false` 拒绝臂已 `noteUsage`（上一轮修复），但 `search()` 的拒绝臂只记 refusal、直接
+`return []`，**漏掉 `noteUsage`**。带 `usage` 的 query-rewriting 拒绝 search 被计价为免费，
+而 `answer()` 的同类拒绝却计费——同一 provider 内部的计价不对称。当前 census 中拒绝 search 的
+driver 都不携带 usage，故属潜在缺陷，一旦 query-rewriting retriever 入册即显现。
+
+**严格 TDD 修复**：stub driver 加 `STUB_REFUSE_SEARCH` 夹具（真实协议往返、无 key、无账单）→
+写红测 `test_a_refused_search_still_reports_the_calls_it_spent`（`usage=None` 失败）→ 在
+`search()` 拒绝臂加 `noteUsage(response)` 与 `answer()` 对称 → 绿（29 passed/1 skipped）→
+反向突变（删除该行）红测重新失败。`noteUsage` 对无 usage 响应是 no-op，纯检索 driver 不受影响。
+不移动任何已发布准确率/delta；仅修正拒绝臂的 cost 列。
+
+**刻意不修的次级项**：driver 顶层异常 catch（mastra/mem0/memcog）的 `ok:false` 不带 usage——
+经核实父进程 `noteUsage` 对无 usage 响应是 no-op，这些兜底会**保留**上次成功的 usage 而非清零，
+不会把已计费的臂变成免费臂。为"显得彻底"而改属于无证据编辑，拒绝。英文外部审计文档
+`AUDIT-REFUSED-SEARCH-METERING.md` 落 cortex 仓。
+
+### 236.32 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @ 7,346
+token/题，非 SOTA**（ContextStream 96.8 / Exabase M-1 96.40 / agentmemory 96.2 领先，Mem0 94.4 @
+~6,800 支配成本轴）。letta 同台 65/100 打平、1/21 成本（§48）。**未达 100%，不发可发布信号**
+（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：无已发布读数移动。① 实证 cap 修复有效（run 46323429480 跑满 82 分钟、
+`exhaustedCalls=0`）；② 定位新死因为账户余额耗尽（1113），纠正"控速即可出数"假设；③ 修复
+refused search 计价不对称（P2，TDD 红→绿→反向突变）。
+
+**最优路径（P0→P3，据本轮回读重排）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 充值智谱账户 或 reader 切 DeepSeek 后重派 R2 | **账户状态（仓库外）**；DeepSeek 路径代码已就绪 | ~2h | ¥6–12 |
+| P0 | 本轮本地 cap 验证 + refused search 计价修复 + 全量门禁 | 无 | 已完成 | ¥0 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 成本上限 | ~2h | ¥8–15 |
+| P1 | letta passage 级 vs session 窗口同台 | 产品侧 passage 级检索架构设计 + TDD | ~3h | ¥0 本地 + ¥8–12 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner（已具备派发条件） | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（计量/入口对称/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**上一轮把"跑不完"归因为回退失控并修好，run 这次跑满了 82 分钟却死于一个
+> 我们从未建模的事件——账户没钱了。控速、重试、封顶都解决之后，真正的约束浮出水面。工程上
+> 诚实的做法不是再调一个参数，而是如实记录阻塞在仓库外，并把本地能证伪的计价缺陷顺手修掉。**
