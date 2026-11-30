@@ -41558,3 +41558,78 @@ R2.4 弃权 ≤5。run 出数前不移动任何已发布数字，不虚报。
 > 本轮最值钱的一句：**"有余额"不能靠断言，要靠探针。¥0.02 的探针把"仓库外余额阻塞"这个卡了三轮的
 > 判断证伪了，也让第 4 次 R2 第一次以正确的实验变量跑起来。先花最少的钱确认前提，再花该花的钱做实验——
 > 这是把"反复试"变成"一次对准"的关键。**
+
+### 236.49 R2 run 46416614554 回读：死于墙钟预算，不是余额也不是限速失控
+
+合法 R2（zhipu treatment、judge pin、MR、4轮）跑完 334 分钟后 **failure**。严谨读回 job log 与
+partial artifact，根因清楚且与余额无关：
+
+| 检查 | 证据 | 结论 |
+|---|---|---|
+| 失败点 | `census-unit FAIL: 480 outcomes, 484 question-answers (121×4)` | 最后 4 个答案未产出，artifact 审计拒绝发布 |
+| 墙钟 | 12:14Z→17:48Z = 334min，预算 `CORTEX_MEMORY_BUDGET_MINUTES=340` | **撞预算上限**（非 1113、非 attempts-exhausted） |
+| 429 | `attempts answered 429: 226/3081 (7.3%)`，`exhausted=0`、`declined=0` | 429 **全被重试吸收**，账户有余额、重试有效 |
+| 注册门禁 | `2 field(s) departed and every one declared`（reader.model、judge.source） | 实验口径正确，不是 §236.42 的错口径 |
+
+关键对照：§236.24 在 `minInterval=6000` 下实测 429 率 33/466=**7.1%**；本次 `12000` 下 **7.3%**——
+**降速一倍并没有降低 429 比例**（约束是 TPM 不是 RPM，每问 8002 token），却把墙钟从 PREREG §6 预期的
+110–130min 翻倍到 334min，直接撞线。这是注意项 13 说的"在错误方向上努力"。
+
+partial 读数（**不发布**，仅方向性）：zhipu reader 下 first-rep baseline(reference)=95/121、
+feature(cortex-memory)=100/121（+5），与上一轮 DeepSeek run 的 104/103 方向不同——但 run 判 failure、
+census-unit 失败，不能进 §7，也不移动任何已发布数字。
+
+### 236.50 Evidence-based reversal：pacing 12000→6000，重派合法 R2
+
+§236.24 把 6000→12000 的理由是"TPM 约束下降速控 429"，但 §236.49 实证推翻了"降速能控 429"
+这一前提（率不变、墙钟翻倍）。按"empirical readback 优先于盲目修复"与用户"429 是限速、要控速加
+重试"的本意——控速的正确目标是让 run **能在预算内完成**，而不是把墙钟推到撞线——本轮把
+`CORTEX_LLM_MIN_INTERVAL_MS` 从 12000 **调回 PREREG 原始假设 6000**（探针在 6000 下 35 调用零限流，
+历史 arm 均在 6000 下产出）。这是 `pipe` 不是 `arm`（workflow 明确注释三者不进 memoryArmConfig、
+registration gate 不比较），不改变读数可比性。
+
+`job-budget.py` 复核：floor 12000→194min、6000→**97min**，预算 340 均可完成；叠加本次约 140min
+的 429 重试墙钟，@6000 预计 ~237min，留 ~100min 余量。重派 run `46503692608`
+（departures `['capability','judge','model']`、判据 R2.1–R2.4 不变、预算 ¥30/投影 ¥11.74），
+in_progress 待读回。不虚报、不移动已发布数字。
+
+### 236.51 本地审计：渲染器未定义字段与伪造裁定两处缺陷（P1/P2，已修）+ 一处假阳性（已拒）
+
+1. **`report.ts formatPValue/formatEffectSize` 未定义字段崩溃（P1）**：注释承诺 `undefined` 与 `null`
+   同走 fallback，但只判 `null || Number.isNaN`（`Number.isNaN(undefined)=false`）→ 早期产物缺字段时
+   `undefined.toExponential()` / `.toFixed()` 抛 `TypeError`。修复：显式判 `undefined`。
+2. **`arm-verdict` 伪造未执行的证据比对（P2）**：`requireIdenticalEvidence` 下，已有前置拒绝
+   （如 question-sets-differ）时仍加入 `evidence-not-identical`，声称"证据不一致"但证据根本没被配对。
+   修复：仅在 `refusals.size === 0`（两臂可比）时才执行 evidence 检查并emit该拒绝。
+
+均严格 TDD（红→绿→反向突变各自精确失败 1 项）→ `report-arm-shapes` 17、`arm-verdict` 28 全绿。
+英文外部文档 `AUDIT-RENDERER-UNDEFINED-AND-VERDICT-CLAIMS.md` 落 cortex 仓。
+
+**拒绝一处假阳性**：审计建议给 `job-budget.py` 的 pacing floor 加 retry 模型（194min 预测 vs 334min 实际）。
+但工具文档明确说它**故意只报理想 floor**（"the provider's rate limit, the per-attempt retry ladder...
+none of them appear in a workflow file... the gap between it and a measurement is visible"）——差距是
+设计使然，加模型会改变一个已文档化的读数而非修 bug。据"先证明是 bug 再修"拒绝，与 §236.36 重复键、
+§236.47 低优先候选同理。
+
+### 236.52 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @
+7,346 token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0
+94.4 @ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：R2 第一次合法跑完但撞墙钟预算 failure（429 全吸收证明有余额）；evidence-based
+reversal 把 pacing 调回 6000 并重派（run `46503692608`）；修 2 处渲染/裁定缺陷、拒绝 1 假阳性；
+dependabot 0/0。
+
+**最优路径（P0→P3）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | **合法 R2 读回 + R2.1–R2.4 判据复核**（run `46503692608`, pacing 6000） | Runner，已派发 | ~2h | ¥11.74 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 上限 | ~2h | ¥8–15 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（渲染/裁定/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**R2 死了两次，两次都不是余额。第一次是我自己切 DeepSeek 消掉了实验变量；
+> 第二次是过度降速把 110 分钟的路走成 334 分钟撞了预算。429 率在 6000 和 12000 下几乎一样（7.1%
+> vs 7.3%）——这条证据直接推翻了"降速控 429"的前提。控速不是越慢越好，是让实验刚好在预算内完成。**
