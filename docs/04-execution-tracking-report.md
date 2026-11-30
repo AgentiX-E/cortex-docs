@@ -41378,3 +41378,24 @@ Runner 派发前并行推进本地可证伪项。只读审计 `cost-per-capabili
 > 本轮最值钱的一句：**"有余额"与三次 `1113` 冲突时，正确动作不是再调参数，而是换一条不依赖
 > 该账户的路径。用户一句"用 DeepSeek"把仓库外阻塞变成了可派发项——工程上，解除依赖比反复
 > 证明前提更省力。**
+
+### 236.41 本轮竞品位置图与六问结论摘要（2026-11-30）
+
+本轮按注意项 5 联网复核 LongMemEval-S 榜单，新增/确认 Hindsight（Gemini 3 Pro 91.4）、
+HMS-self-evolve（92.8）、Memind（86.9/多基准）、Agent Zero Memory（95.60，8 backbone 成本跨度
+30x）等条目；与 `COMPETITOR-MECHANISMS-2026-11.md`、`COMPETITOR-CODE-AVAILABILITY.md` 对照，
+榜单顶部多数仍无公开代码（只能阅读、不能同台），可同台集合未扩大到改变"非 SOTA"结论。
+
+产出双维位置图：`evidence/longmemeval/position-2026-11-30-deepseek.png`
+（文件实体在 workspace `charts/cortex-position-2026-11-30-deepseek.png`）。面板 A 为准确率×
+prompt token/题散点（形状/颜色区分自托管 TypeScript、开源 Python、闭源云），面板 B 为全领域
+准确率排序（红虚线=cortex shipped 93.40，红实线=previous arm 91.20）。
+
+**六问结论**：①权威集（LongMemEval-S / LoCoMo / PersonaMem / BEAM）与竞品榜已完备且在文档中
+逐行标注证据等级；②榜单各行已标注是否用 LLM、技术栈与 token 成本（见 `SOTA-LANDSCAPE.md`
+§表与 `COMPETITOR-MECHANISMS`）；③位置图见上；④领军竞品机制（Graphiti/Mastra/Mem0/TEPA/
+MemStrata/Agent Zero）已逐一分析并给出采纳/拒绝结论，可借鉴价值在代码可用者范围内基本穷尽，
+无代码顶部只能阅读；⑤cortex 非 SOTA（93.40，头部 95.6–98.4，且多为不同 reader 的 grade-C 声称），
+夺 SOTA 的可行路径是固定 Harness 同台后攻 MR/TR 机制（见最优路径表）；⑥本轮两处定价守卫与
+判官口径均经自检，`costPerCapability` 不产生非有限数、R2 判官 pin DeepSeek 与原 R2 一致，
+评估侧读数与产品侧实现无割裂（注意 16）。
