@@ -41189,3 +41189,22 @@ refused search 计价不对称（P2，TDD 红→绿→反向突变）。
 > 本轮最值钱的一句：**上一轮把"跑不完"归因为回退失控并修好，run 这次跑满了 82 分钟却死于一个
 > 我们从未建模的事件——账户没钱了。控速、重试、封顶都解决之后，真正的约束浮出水面。工程上
 > 诚实的做法不是再调一个参数，而是如实记录阻塞在仓库外，并把本地能证伪的计价缺陷顺手修掉。**
+
+### 236.33 R2 恢复派发（判官口径复位，run 46358033155）
+
+用户再次确认预算且智谱账户已充值（429 仍是限速语义，控速杠杆保持）。本轮据 §236.30 的
+结论——cap 已验证有效、唯一阻塞是仓库外余额——恢复 R2 派发，并通过 dispatcher 进程环境变量
+`CORTEX_JUDGE_MODEL=deepseek-chat` **复位判官口径**：上一轮合规派发（`46323429480`）把判官设为
+跟随 reader（departures `['capability','model']`），与原始 R2 的 `['capability','judge','model']`
+不同，本轮恢复为钉 `deepseek-chat`，使读数可与原始 R2 同台比较。
+
+| 项 | 值 |
+|---|---|
+| run | **`46358033155`**（2026-11-30T05:12:32Z，head `b73cbed7`，含 cap + refused-search 计价修复） |
+| 派发入口 | `tools/dispatch-cortex-memory-ab.py --set model=zhipu:glm-4.6 --set capability=MR --set ablation_runs=4 --budget 30` |
+| departures | `['capability','judge','model']`（判官钉 `deepseek-chat`，复现原始口径） |
+| 投影 | ¥11.74（measured，484 question-runs），预算 ¥30 |
+| 状态 | in_progress，读数待按 R2.1–R2.4 复核 |
+
+派发为 note 15 按需单次，不随提交自动触发。**读数纪律**：run 未出数前不虚报、不移动任何已发布
+数字；若再次死于 1113 则如实记录余额仍未恢复，若出数则按 R2.1–R2.4 判据逐条复核后回填。
