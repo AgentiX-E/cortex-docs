@@ -41633,3 +41633,65 @@ dependabot 0/0。
 > 本轮最值钱的一句：**R2 死了两次，两次都不是余额。第一次是我自己切 DeepSeek 消掉了实验变量；
 > 第二次是过度降速把 110 分钟的路走成 334 分钟撞了预算。429 率在 6000 和 12000 下几乎一样（7.1%
 > vs 7.3%）——这条证据直接推翻了"降速控 429"的前提。控速不是越慢越好，是让实验刚好在预算内完成。**
+
+### 236.53 本轮起点：两仓 clean、R2 仍在跑、dependabot 0/0
+
+本轮开始时两仓均 clean（cortex HEAD `3ff54e6a`、cortex-docs HEAD `91e7bff`，均 2026-12-01 04:26 Lambertyan），
+上一轮 r36 的讨论/结论/进度已同步完毕，无需重复同步。R2 合法重派 run `46503692608`（pacing 6000）自 UTC
+20:13 起仍在 step 13「Run cortex-memory A/B」in_progress（已约 1h，历史节奏约 5h 墙钟），属早期、健康，
+不干等——按 §236.52 的最优路径转向**不依赖工作流结果**的 P2 本地审计。dependabot 巡检：两仓 PR 0、
+alert 0、code-scanning/secret-scanning 均无分析结果（404），维持 0/0。
+
+### 236.54 本地审计：未校验的 noiseFloor 策略与非有限缓存信用两处拒绝缺陷（P1/P2，已修）
+
+并行只读审计 verdict/读价路径，最小复现后 TDD 修复（红→绿→反向突变）：
+
+1. **`compareEfficiency` 未校验 `noiseFloor.delta`（P1）**：`efficiency-frontier.ts` 入口校验了
+   `margin`/`tokenTolerance`/`alpha` 三个策略字段，唯独第 4 个 `noiseFloor.delta` 零校验，却直接进
+   promotion 规则 `delta > noiseFloor`。负 delta 使任何领先都成立→把落在实测 runner 噪声内的 arm
+   误 certify 为 `leading`（不安全方向，放行本应拦住的机制）；NaN/±Infinity 使任何领先都不成立→
+   把确证赢面吞进 `belowNoise`（压制方向）。两者都不报错，产出下游会信任的完整 verdict。
+   修复：与其余三字段并列校验，拒非有限与负值，消息 `the noise floor delta must be a non-negative
+   finite number`。
+2. **`creditedShare` 接受非有限令牌（P2）**：`cache-credit.ts` 三处范围守卫全是比较，而与 NaN 的任何
+   比较均为 false，且无 `Number.isFinite`。`promptTokens=NaN` 产出 credited NaN→残差 NaN→verdict 静默
+   变 `neither`（探针自己定义为"信用不是复用度量、价格比不能当账单"）——一个畸形账本数字被提升为
+   定价结论；`promptTokens=Infinity` 静默 credited 0 读成合法 no-hit。修复：在范围比较前拒非有限
+   `promptTokens` 与 `cacheHitPromptTokens`。这与上一轮 `readout-arm-run._as_int` 修的是同类缺陷，
+   但此路径此前被漏掉。
+
+两项严格 TDD：`efficiency-frontier.test.ts` 63→65、`cache-credit.test.ts` 37→39 全绿；反向突变各自
+精确失败 2 项、还原全绿。英文外部审计文档 `AUDIT-UNVALIDATED-POLICY-AND-CREDIT.md` 落 cortex 仓。
+不移动已发布读数（两守卫只对真实产物不会发出的输入触发）。另有 reader-rung 重复 id、scoped-spend
+重复 capability 两个候选经核对：重复 id 已有集合比较覆盖、重复 capability 在 `costPerCapability`
+的 Map 去重下不可达，均不构成有确凿复现的真 bug，按"先证明是 bug 再修"拒绝强行修改。
+
+### 236.55 门禁：208 文件×4 维覆盖率全绿、docs crosscheck 238 文档/75 marker
+
+`pnpm check` 基线读数为 208 文件 gated on 4 dimensions、18 exempt、0 ratcheted；docs crosscheck
+238 文档、75/80 marker 验证（5 跳过因本 checkout 无对应值）。基线退出码 1 的唯一原因是 check 运行
+途中我写入了测试改动触发 Prettier 格式告警（2 个测试文件），与逻辑无关；已对改动文件执行
+`prettier --write` 并复核全仓 `packages/cortex-eval/src/**/*.ts` 格式全绿，随后重跑完整 check 作为
+包含全部改动的最终门禁（结果见 §236.57）。
+
+### 236.56 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @
+7,346 token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0
+94.4 @ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：不依赖工作流的 P2 本地审计修 2 处 verdict/读价拒绝缺陷（未校验 noiseFloor、
+非有限信用），严格 TDD + 反向突变；dependabot 0/0；R2 run `46503692608` 仍在跑待读回。
+
+**最优路径（P0→P3）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | **合法 R2 读回 + R2.1–R2.4 判据复核**（run `46503692608`, pacing 6000） | Runner，进行中 | ~2h | ¥11.74 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 上限 | ~2h | ¥8–15 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（verdict/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"校验"要做到字段级穷举，而不是"大部分都校验了"。四个策略字段校验了三个，
+> 漏的那个正好是唯一能同时向两个相反方向扭曲 verdict 的字段；三处范围守卫看着齐全，却全败在同一个
+> 前提——NaN 和任何数比较都返回 false。缺陷不在"忘了哪一种坏值"，而在"用错了判断坏值的工具"。**
