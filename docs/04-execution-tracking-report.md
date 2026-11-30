@@ -41399,3 +41399,96 @@ MemStrata/Agent Zero）已逐一分析并给出采纳/拒绝结论，可借鉴�
 夺 SOTA 的可行路径是固定 Harness 同台后攻 MR/TR 机制（见最优路径表）；⑥本轮两处定价守卫与
 判官口径均经自检，`costPerCapability` 不产生非有限数、R2 判官 pin DeepSeek 与原 R2 一致，
 评估侧读数与产品侧实现无割裂（注意 16）。
+
+### 236.42 R2 run 46372682147 回读：切 DeepSeek 消除了实验变量（方法论文错误，已识别并纠正）
+
+run `46372682147`（切 DeepSeek reader 派发）于 07:18Z 完成、08:21Z success（~63 分钟，首次非
+1113 失败的 cortex-memory run），artifact 已读回。但严谨复核揭示一处**我自己造成的方法论错误**，
+必须如实记录，不能把这次成功当成 R2 成功：
+
+| 检查项 | 证据 | 结论 |
+|---|---|---|
+| report 的两个 arm | `baseline.name=reference-pipeline`、`feature.name=cortex-memory` | 这是**同 reader 下 reference vs product** 的 A/B，不是 reader family 配对 |
+| reader 身份 | `reader.model=deepseek-chat`、`judge.model=deepseek-chat(source=pinned)` | treatment 与 control 的 reader **相同** |
+| PREREG §2 的实验变量 | `reader.model: deepseek-chat → zhipu:glm-4.6`；判官 pin 只是让变量单一 | 切 DeepSeek 把 `reader.model` 改回原值，**实验变量被消掉** |
+| PREREG §6 恢复路径 | 仅两条：①能答 121×8 调用的账户（treatment 仍 zhipu）；②第三个 reader 家族（custom 前缀，缺凭据） | "切 DeepSeek"**不属于**任何一条合法路径 |
+
+**根因**：上一轮我用"绕过智谱 1113 余额"的工程便利去救 R2，却牺牲了它的科学效力——R2 要证的是
+H2「换读者家族能填 MR 差距」，而 treatment/control 用同一个 deepseek-chat 时，这个命题根本没被检验。
+
+**这次 run 的真实读数**（按四轮多数票、与 R2.1/R2.2 同口径复核，但**不判 R2**）：
+
+| 量 | 值 |
+|---|---|
+| MR 四轮多数票 | baseline(reference)=106/121、feature(cortex-memory)=104/121 |
+| 配对四格 | both=96、onlyBaseline=10、onlyFeature=8、neither=7 |
+| 净正确 | **−2 题**（feature 相对 baseline） |
+| 精确 McNemar | p=0.8145（不显著） |
+| first-rep 口径 | 103 vs 104（−1，p≈1） |
+
+即：**在 DeepSeek reader + pinned judge 下，cortex-memory 产品管线与 reference 管线在 MR 上无显著差异**
+（两条口径一致）。这是一个合法的 S 系列 A/B 点，说明产品的自索引管线没有劣于参考管线，但它**回答不了
+reader family 的问题**，不能写进 §7 的 R2 读数，也不移动任何已发布准确率。
+
+**决策**：① §7「读数」维持「待回填」，R2 仍**未验证**；② 不重派——没有新的 reader 家族凭据，重派只会
+重复烧钱；③ 纠正最优路径表述（见 §236.43）；④ 本地零成本的可证伪项继续推进。
+
+### 236.43 本地审计：三个工具拒绝缺陷（P1/P2，已修）
+
+并行只读审计 `tools/`，逐条最小复现后 TDD 修复（红→绿→反向突变）：
+
+1. **`arm-reading-ledger.paired()` 对不齐向量崩溃（P1）**：`paired()` 直接调 `majority()`，后者
+   `bits[index]` 无对齐校验，短向量触发 `IndexError` 而非拒绝。与 `accuracy()` 中已有的对齐守卫
+   不一致。修复：提取共享 `_aligned_vectors()`，两读者共用。
+2. **`accuracy()` 空 roster 除零（P1）**：`questions=[]` + 零长向量绕过长度校验，`/len(questions)=0`
+   触发 `ZeroDivisionError`。修复：同一 helper 显式拒绝空 roster。附带修正一个 fixture
+   （`test_a_pair_across_two_rosters_is_refused` 原只截断 roster 不截断向量，因新守卫而"为错误原因
+   通过"，现同步截断向量）。
+3. **`job-budget.py` 能力 census 大小写单向匹配（P2）**：查询 upper 化、census 键原样存，
+   `{mr:121}` 配 `MR` 被误拒，与文档承诺的 case-insensitive 相反，导致两个 pre-flight 对同一派发
+   给出不同结论。修复：census 键入库即 upper 归一化。
+
+三项严格 TDD（红→绿→反向突变各自精确失败）→ `test_arm_reading_ledger.py` +
+`test_job_budget.py` 98→101 tests 全绿。英文外部文档 `AUDIT-READING-TOOL-REFUSALS.md` 落 cortex 仓。
+不移动任何已发布读数（只在畸形工件或合法拼写触发）。
+
+### 236.44 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @
+7,346 token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0
+94.4 @ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：R2 首次跑完但被识别为口径错误（切 DeepSeek 消除 reader 变量），真实读数是
+reference vs product 的 −2 题/不显著，不冒充 R2；修 3 处工具拒绝缺陷；dependabot 0/0。
+
+**最优路径（P0→P3，据本轮纠正更新）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 恢复 R2：智谱账户充到能答 121×8 调用（treatment 仍 zhipu:glm-4.6） | **仓库外账户** | ~2h | ¥6–12 |
+| P0 | 或：提供第三个 reader 家族凭据（custom OpenAI 兼容端点） | **仓库外凭据** | ~2h | ¥6–12 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 上限 | ~2h | ¥8–15 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（工具拒绝/定价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"跑通了"不等于"测到了"。我让 R2 第一次跑完，却把它的实验变量一起跑没了——
+> 教训不是再派一次，而是承认这个 run 回答的是另一个问题。真正的恢复路径文档 §6 早就写死了：要么
+> 让 zhipu 跑满，要么给第三个家族的凭据；靠换 control 的 reader 去"绕过"从来不在选项里。**
+
+### 236.45 联网复核（注意项 5）：LongMemEval-V2 的「固定 reader」协议正是 R2 的正面解法
+
+本轮联网复核（2026-11-30）确认榜单无改变"非 SOTA"结论的新条目：Maximem Synap 95.6 @7.4K、
+Mem0 94.4 @6.8K、Exabase M-1 96.40、agentmemory 96.20 仍是各轴参照；可复现头部仍集中在 65–86%
+（nex-local-bench、LongMemEval-V2 官方基线佐证），厂商头条分数多为不同 reader/判官的 C 级声称。
+
+一条与 §236.42 直接相关的文献值得记下：`LongMemEval-V2`（arXiv 2026，笔记见
+`wu2026-longmemeval-v2`）的评测协议只允许记忆系统实现 `Insert(h)` / `Query(q)` 两个 API，
+**判官与 reader 固定、截断到统一预算后交给同一个 reader**，目的是"把 reader 从变量里删掉——同题同
+reader，分数差异只能来自记忆系统交出的证据"。这与我本轮踩的坑是同一条原理的两面：R2 要测的是
+reader family 的效果，就必须让 treatment 与 control 的 reader **真的不同**（而判官、提示词、检索全部
+相同）；反过来，若要测记忆系统本身（reference vs product），reader 就必须**相同**——这正是
+`46372682147` 无意中做对、但被我错标成 R2 的那类比较。
+
+**这不是改判据，而是认错实验类型**：R2 的判据（R2.1–R2.4）原样保留（PREREG §6），恢复路径仍只有
+"zhipu 跑满"或"第三个家族凭据"两条；本条仅作为下一轮若要重构 reader 轴实验时的设计参考，不构成
+本轮派发动作，不移动任何读数。
