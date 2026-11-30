@@ -41296,3 +41296,79 @@ token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95
 > 本轮最值钱的一句：**审计提了四条"缺陷"，三条经复现成立、一条看似最整齐的"重复键"规则反而会
 > 砍掉合法的版本漂移数据。修 bug 的前提是先证明它是 bug——拒绝一个错误建议和修对一个真 bug
 > 同等重要。**
+
+### 236.38 用户授权"用 DeepSeek"：R2 阻塞解除与切 reader 派发口径
+
+用户本轮明确指令"**用 DeepSeek 吧**"，这是对 §236.34 决策的正面回应——此前连续三次
+R2 派发（`46276146752`/`46323429480`/`46358033155`）均死于 Runner 智谱 key 的
+`code 1113`（余额/资源包耗尽），判定阻塞在仓库外。用户此前坚持"有余额、429 是限速"，
+本轮改为授权切 DeepSeek,而 DeepSeek 的 `DEEPSEEK_API_KEY` 同为 Org secret 且
+provider-agnostic 适配器早已就绪（`reader-provider.ts`：`deepseek-chat` 为默认 provider/model）。
+**切换后 reader 与判官都走 DeepSeek，彻底不依赖智谱余额，P0 前置条件解除。**
+
+派发口径（本地纯函数预检，未花 token 即确认）：
+
+| 项 | 原 R2（智谱） | 本轮切 DeepSeek |
+|---|---|---|
+| `model` input | `zhipu:glm-4.6`（偏离注册值） | 不覆盖 → 默认 `deepseek-chat`（注册值） |
+| `CORTEX_JUDGE_MODEL` | `deepseek-chat`（pin） | `deepseek-chat`（pin，不变） |
+| `capability` | `MR` | `MR`（不变） |
+| `ablation_runs` | 4 | 4（不变） |
+| departures | `['capability','judge','model']` | `['capability','judge']`（唯一差别：不再偏离 model） |
+
+repo variables 复核到位：`CORTEX_JUDGE_MODEL=deepseek-chat`、`CORTEX_LLM_MAX_BACKOFF_MS=60000`、
+`CORTEX_LLM_MAX_RETRIES=16`、`CORTEX_LLM_MIN_INTERVAL_MS=12000`、
+`CORTEX_LLM_RETRY_BUDGET_MS=1200000`、declared departures 由 dispatcher 自动改写为本次值。
+判官口径与原始 R2 一致（pin `deepseek-chat`），读数仍按 R2.1–R2.4 判据复核。
+
+**顺序纪律**（§236.25）：本地门禁 green → 两仓提交推送 → 再派发；派发为 note 15 按需单次，
+不随提交自动触发。run 出数前不移动任何已发布数字。
+
+### 236.39 本地审计：`costPerCapability` 两处非有限数缺陷（P1，已修）+ 一处假阳性（已拒）
+
+Runner 派发前并行推进本地可证伪项。只读审计 `cost-per-capability.ts`（把 feature 侧 token 账本
+定价为每能力成本表的 join，任何读数发布前都经过它），经最小复现确认两处真缺陷：
+
+1. **缓存份额越界产生负价格（P1，已修）**：`cacheHitShare = cacheHitPromptTokens / promptTokens`
+   无校验，当 `cacheHit > prompt` 时 `(1-share)` 为负；因 miss 单价更高，`promptCost` 变负——
+   账本报告"读 prompt 反而赚钱"。兄弟模块 `cache-credit.ts`/`efficiency-frontier.ts` 对同一字段
+   早有 `[0,1]` 守卫，唯独定价 join 缺失。修复：计算后立即校验有限性与 `[0,1]`，抛
+   `COST_REFUSALS.cacheShareOutOfRange`。
+2. **空重复掩码除零（P1，已修）**：`featureCorrectByRun: []` → `runs=0` → `totalQuestionRuns=0`
+   → `apportionedCompletionTokens=NaN`、`promptTokensPerQuestionRun=Infinity`，带价格时 NaN 传播进
+   `cost`/`ratioToCheapest`。兄弟 `arm-verdict.ts` 以 `no-repetitions` 区分"零次测量"与"一题零分"。
+   修复：mask 存在但零行时抛 `COST_REFUSALS.emptyRepetitionMask`。
+
+两项均**严格 TDD**：先加精确消息红测（37→39，红 2）→ 实现 → 绿 39 → **反向突变**（逐个删守卫，
+各自精确失败 1 项、其余 38 通过）→ 还原 39/39。cortex-eval 全包 169 文件 / 3900 tests 全绿无回归。
+英文外部文档 `AUDIT-COST-PER-CAPABILITY-DENOMINATORS.md` 落 cortex 仓。
+
+3. **拒绝一处假阳性（已拒）**：审计另建议拒绝 `questions=0` 的能力行。但该行不可能产生——
+   `byCapability` 由遍历 question list 构建，每个 key 必有 `questions>=1`，代码已用 cast 而非
+   为不可达分支加守卫。加守卫只会是死代码、拉低分支覆盖率而不改变任何读数。据"先证明是 bug
+   再修"原则拒绝，不写测试——与 §236.36 的"重复键"同理。
+
+**不移动已发布读数**：两守卫只在畸形账本（`cacheShare∉[0,1]` 或零行 mask）触发，无归档工件命中。
+
+### 236.40 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @
+7,346 token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0
+94.4 @ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：用户授权切 DeepSeek，R2 的 P0 阻塞由"仓库外智谱余额"转为"可立即派发"；
+本地修复 2 处定价非有限数缺陷、拒绝 1 处假阳性审计建议；两处均 TDD 红→绿→反向突变闭环。
+
+**最优路径（P0→P3）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 切 DeepSeek reader 派发 R2（判官 pin deepseek-chat） | 本轮已具备（用户授权 + 代码就绪） | ~2h | ¥6–12 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 成本上限 | ~2h | ¥8–15 |
+| P1 | letta passage 级 vs session 窗口同台 | 产品侧 passage 检索架构设计 + TDD | ~3h | ¥0 本地 + ¥8–12 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（定价/计量/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"有余额"与三次 `1113` 冲突时，正确动作不是再调参数，而是换一条不依赖
+> 该账户的路径。用户一句"用 DeepSeek"把仓库外阻塞变成了可派发项——工程上，解除依赖比反复
+> 证明前提更省力。**
