@@ -41324,6 +41324,12 @@ repo variables 复核到位：`CORTEX_JUDGE_MODEL=deepseek-chat`、`CORTEX_LLM_M
 **顺序纪律**（§236.25）：本地门禁 green → 两仓提交推送 → 再派发；派发为 note 15 按需单次，
 不随提交自动触发。run 出数前不移动任何已发布数字。
 
+**派发实证**：run **`46372682147`**（2026-11-30T07:18:15Z，head `9913aa69` / tree `bd581c18`，
+含本轮两处定价修复），status=in_progress。`model=deepseek-chat`（DeepSeek reader）、
+判官 pin `deepseek-chat`、departures `['capability','judge']`、投影 ¥11.74 / 预算 ¥30、
+484 question-runs。读数按 R2.1–R2.4 判据复核后才回填；run 未出数不移动任何数字。两仓在本轮
+提交推送后 tree 与远端一致（cortex `bd581c18`、cortex-docs `2bdbec5`）、均 clean、作者 Lambertyan。
+
 ### 236.39 本地审计：`costPerCapability` 两处非有限数缺陷（P1，已修）+ 一处假阳性（已拒）
 
 Runner 派发前并行推进本地可证伪项。只读审计 `cost-per-capability.ts`（把 feature 侧 token 账本
