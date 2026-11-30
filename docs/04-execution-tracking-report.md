@@ -41236,3 +41236,63 @@ workflow，不虚报读数。本地花费仍为 ¥0；两次本轮派发均未�
 不以重复派发去"证明"前提。连续三次 `1113` 是三个独立证据点，足以判定这是账户状态而非偶发
 限速；把预算花在"再试一次"上不是坚持，是拒绝看数据。正确动作是把阻塞精确定位到仓库外，
 并把本地零成本的可证伪项做尽。
+
+### 236.35 本地评分门禁缺陷：负数答案被判错（P1，已修）
+
+用户连续确认预算与余额，但 Runner 智谱 key 三次实测 `code 1113`（§236.34），故本轮不再派发
+工作流，全力推进本地可证伪项。审计评分核心 `numericAnswerVerdict` 时发现真实缺陷：
+`extractLeadingNumber` 用 `-?\d` 读出负数（`-5`→`-5`），而 `statedNumbers` 的 token 正则
+`\d[\d,]*` 无负号（`-5`→`[5]`）。判定为 `statedNumbers(predicted).includes(e)`,于是**相同负数
+答案 `-5` vs `-5` 被判错**,而正数 `5` vs `5` 判对——违反本仓已钉死的不变量"单数字答案的判定应
+等于 leading number 相等"。本地 probe 实证复现。
+
+**修复**（严格 TDD）：加红测 `grades a negative answer by the number it states, sign included`
+（相同负数为对、负 total 在自身操作数中、错误 signed total 仍错、带空格减法 `440 - 250 = 190`
+不误读为 phantom 负号）→ 红（`expected false to be true`）→ `statedNumbers` 正则加 `-?` 与
+`extractLeadingNumber` 契约对齐 → 63/63 绿 → 反向突变（去掉负号）红测再失败。**不移动任何已发布
+读数**：扫描 LongMemEval + LoCoMo,counting 题无负数 gold；这是潜在缺陷（首个带符号答案，
+如温度变化/负余额，即触发）。英文外部文档 `AUDIT-NEGATIVE-NUMERIC-VERDICT.md` 落 cortex 仓。
+
+### 236.36 成本工具两缺陷 + 一次基于实证的 revert（P1，已修/已拒）
+
+并行只读审计 `tools/` 成本脚本，逐条本地复现后分项处置：
+
+1. **空账本假绿（P1，已修）**：`competitor-ledger.mjs --check` 对空 entries 打印
+   `0 entries, every group agrees with itself` 并 exit 0——空集的不真陈述。`problems()` 新增空
+   ledger 显式问题，红→绿→反向突变确认；34 条 ledger 测试全过。
+2. **重复键（审计建议，实证判定为假阳性，已 revert）**：审计建议拒绝同 `(groupKey, system)`
+   两分数。实现后 3 条既有测试报错——源码显示仓库**刻意**用同 harness 两分数建模版本漂移
+   （mem0 93.4→94.4、drifty 84.4→93.4），`spreads()` 还要把版本漂移排在跨 harness 效应之下。
+   账本未记录任何可区分"重复行"的字段，故该判定不可实现。据"回归即实证 revert"原则撤销，
+   并加回归测试 `two_scores_for_one_system_are_a_legitimate_version_difference` 钉死为合法。
+   这是本轮自我审查最有价值的一处:**看似合理的规则若破坏合法语义，证据优先于直觉**。
+3. **scoped-spend 除零（P1，已修）**：`observedRuns=0` → `reps/observedRuns=Infinity`,
+   questions 全 0 → `questionRuns/allQuestionRuns=NaN`（序列化 null，调用方 `cost===null`
+   无法区分）。新增 `noObservedRuns`/`noQuestions` 两个拒绝常量与除法前校验；selfTest 红→绿
+   （23 checks）→反向突变；`test_spend_projection.py` 36 passed 无回归。
+
+三项均不移动已发布准确率/成本数字（只在畸形或空工件触发）。英文外部文档
+`AUDIT-LEDGER-EMPTY-AND-SPEND-DENOMINATORS.md` 落 cortex 仓。
+
+### 236.37 本轮总结：位置、最优路径、剩余步骤与成本
+
+**当前位置**：产品能力 28 项 / 19 product / 0 blocked·gap 不变；LongMemEval 仍 **93.40% @ 7,346
+token/题，非 SOTA**（Exabase M-1 96.40 / agentmemory 96.2 / Maximem Synap 95.6 领先，Mem0 94.4
+@ ~6,800 支配成本轴）。**未达 100%，不发可发布信号**（阻塞仍是仓库外 `NPM_TOKEN`）。
+
+**本轮净变化**：无已发布读数移动；修复 3 处本地真实缺陷（负数评分、空账本、除零），并实证
+拒绝 1 处假阳性审计建议。R2 维持阻塞于智谱账户余额（§236.34），不重复派发。
+
+**最优路径（P0→P3，不变）**：
+
+| 优先级 | 项 | 前置条件 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 给 Runner 智谱 key 充值 或 reader 切 DeepSeek 后重派 R2 | **账户状态（仓库外）** | ~2h | ¥6–12 |
+| P1 | memcog / mastra 同台（note 18 缺口） | job 超时预算 + `sut_infer` 成本上限 | ~2h | ¥8–15 |
+| P1 | letta passage 级 vs session 窗口同台 | 产品侧 passage 检索架构设计 + TDD | ~3h | ¥0 本地 + ¥8–12 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（评分/计量/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**审计提了四条"缺陷"，三条经复现成立、一条看似最整齐的"重复键"规则反而会
+> 砍掉合法的版本漂移数据。修 bug 的前提是先证明它是 bug——拒绝一个错误建议和修对一个真 bug
+> 同等重要。**
