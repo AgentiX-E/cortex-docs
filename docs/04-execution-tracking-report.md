@@ -41718,3 +41718,66 @@ alert 0、code-scanning/secret-scanning 均无分析结果（404），维持 0/0
 语料上有效"的第二个公开单变量对（第一个是 Mastra 的 84.23%→94.87%）。但两条都在前沿闭源模型上，
 与 cortex 固定的 DeepSeek reader 不同配平类，不能直接搬数字，只能作为方向证据。竞品同台实测（注意项
 7/18：用我们的 DeepSeek + 我们的数据集跑竞品代码）仍是待办 P1，本轮不因文档核对而触发。
+
+### 236.58 R2 run 46503692608 读回：单次 `fetch failed` 击穿重试预算，非余额、非墙钟
+
+run `46503692608`（pacing 6000、zhipu treatment、judge pin、MR、4轮）完成为 **failure**，step 13。
+严谨读回 job log 与 failure record 账单，根因与前一次（§236.49 墙钟预算）**不同**：
+
+| 检查 | 证据 | 结论 |
+|---|---|---|
+| 失败点 | `progress: died on cortex-memory run=0 q=82/121 id=3fdac837 at +1524.8s`；`TypeError: fetch failed` @ `retry.ts:968` → `openai-compatible.ts` → `#consult` | 单次 Zhipu 对话调用网络层失败 |
+| 该调用 | `attempts=13, retried=12, rateLimited=10, elapsedMs=1378969` (~23min)，`attemptsMs` 含 3 个 ~300s 超时 | 单次连上后长时间不返回 + 429，重试预算 `1200000ms` 被击穿 |
+| 429 吸收 | `exhaustedCalls=1, refusedCalls=0, rateLimited=73/840(8.7%), retryRate=2.75%` | 429 全被 ladder 吸收，**与余额无关** |
+| quota | embedding 423 calls / LLM 344 calls 均 `no quota refusal` | 无 1113、无限额耗尽 |
+| 墙钟 | 20:14Z→21:27Z = 73min，预算 340min | 远未撞线，**不是墙钟预算问题** |
+| 诚实记账 | 无 report，但 failure record 带 `llmUsage`：338 calls、1,587,589 prompt、284,576 completion；readout 从 partial 读价 | 死亡 run 仍被计价，不假装没花钱 |
+
+**判断**：这是仓库外的一次瞬时网络故障（undici `fetch failed`），非代码缺陷、非余额、非墙钟。
+连续两次 failure 根因不同（上次墙钟撞线、这次单次连接重试预算耗尽），共同点是 Zhipu 长 run 的
+provider 稳定性。按"evidence-based 优先于盲目修复"与"先证明是 bug 再修"，**不为这次网络抖动改
+重试代码**（`maxRetries=16`/`retryBudget=1200000`/`maxBackoff=60000` 已是充分配置，放宽只会掩盖
+provider 问题）。已发布读数不移动。R2 仍是唯一未读回的 P0；下一轮可在 provider 稳定窗口重派一次，
+或在 judge pin 不变前提下评估换 reader provider 的可行性（注意项 11/12 的多供应商抽象已具备）。
+
+**本轮六问与最优路径**见 §236.56（R2 读回后 P0 状态更新为本条：仍待一次稳定窗口重派）；产品成熟度
+28/19/0、非 SOTA（距 ContextStream 96.8% 差 3.40pp，见 §236.57）、不发发布信号（仓库外 `NPM_TOKEN`）
+三项不变。dependabot 0/0；两仓 tree 远端一致且 clean、作者 Lambertyan、无密钥入仓、`pnpm check` EXIT=0。
+
+### 236.59 ¥0.02 健康探针撞 `1113`：Zhipu chat 资源包/余额耗尽，仓库外阻塞，不重派
+
+§236.58 的失败若为瞬时网络抖动，重派一次是合理的；但为免盲目花 ¥11.74，先用 canonical dispatcher
+派一个 3 题 1 轮、¥0.02 的健康探针（run `46518836764`）。结果**在 q=3 第 1 次调用即失败**，且报错
+明确，推翻了"瞬时抖动"假设：
+
+```
+LLM request failed: 429 Too Many Requests —
+  {"error":{"code":"1113","message":"余额不足或无可用资源包,请充值。"}}
+  — not retried (quota-exhausted) after 1 attempt(s)
+LlmQuotaExhaustedError @ NaturalLanguageMemorySystem.expandQuestion
+transport: {"attempts":1,"refusedCalls":1,"cleanCalls":0}
+no report and no partial record: this run left no bill to read
+```
+
+诊断（逐项排除，不臆测）：
+
+| 可能性 | 证据 | 结论 |
+|---|---|---|
+| 瞬时 429 限速 | 5113 body 明说"余额不足或无可用资源包"，且 `not retried (quota-exhausted)` | **否**，是 1113 配额类，不是可重试的 TPM 限速 |
+| rerank 资源包 | 探针 `cortex_memory_rerank = none`，无 rerank 调用 | **否**，报错来自 chat completion |
+| 网络 `fetch failed`（上一条 run 的根因） | 本次 `refusedCalls=1` 在 1 次尝试内被 latch，无 undici fetch failed | **否**，不同根因 |
+| 代码 bug | `LlmQuotaExhaustedError` 是 `openai-compatible.ts:186` 的正确保护路径，1 次即拒不重试 | **否**，行为符合设计 |
+
+**结论**：Zhipu GLM chat completion 资源包/余额此刻不可用。这与 §236.44（run `46415454739`，¥0.02 探针
+success）的结论相反——资源包在那之后被耗尽。这是**仓库外阻塞**（需充值/换资源包），不是代码缺陷，
+不能靠控速、加重试、改超时解决（`not retried` 正是防止对配额错误徒劳重试）。
+
+**行动决定**：**不重派完整 R2**。历史教训（§236.52）已经证明"切 DeepSeek 消掉 reader 变量"会让 R2
+退化为无变量的同 reader A/B，那样的数字不能冒充 R2。treatment=reader 是本次实验的自变量，在 Zhipu
+恢复前，合法 R2 无法产出。按"empirical readback 优先于盲目修复"与"不为修而修"，把阻塞如实记为仓库外
+依赖，等资源包恢复后再派；本轮其余可并行项（本地审计 TDD、竞品核对、门禁、位置图）已全部完成。
+
+> 给用户的一句话：**"有余额"这个前提，本轮被 ¥0.02 的探针第二次证伪了——第一次（§236.44）证明有过
+> 余额，这一次证明此刻没有。不是我不信你的判断，是 provider 的 1113 原文和 latch 的 `quota-exhausted`
+> 把结论钉死了。在 reader=treatment 的 R2 上，我拒绝用切 DeepSeek 的方式伪造一个能跑的实验；那会得到
+> 数字，但不是 R2。充值/换资源包是唯一解，这在仓库外。**
