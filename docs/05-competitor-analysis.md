@@ -6871,3 +6871,54 @@ Battle 主轴，一个 100 题同台配对点不足以重画主轴坐标，且�
 LETTA_PG_URI、metering proxy 条件。每一处都由真实派发定位、由源码/本地完整复现证实，全部 TDD
 红→绿→反向突变并两仓同步。前六次 attempt 不产生分数（诚实记录为 no-result），第七次才产出上表。
 这不是我方代码缺陷，而是 2025 归档服务在 2026 依赖环境中的部署腐烂。
+
+## Note-18 同台 pilot：mem0 2.2.1（run 46529321244，2026-11-30，20 题）
+
+**这是注意项 18 要的东西**：在 Runner 上用与 cortex 相同的 LLM（DeepSeek reader + DeepSeek judge，temp=0，
+top-k=10，官方 per-type judge 模板）跑竞品代码、跑我们的数据集，取真实读数。此前该 workflow 多次卡在读价
+阶段（§236.61），本次 run `46529321244` **全程 completed/success**：step 22「Compare against the system under
+test」、step 24–26 三个读价臂、step 27–28 配对检验、step 29 成本、step 31 上传全部 success。probe 之外这是
+**竞品 harness 第一次产出完整读数**。
+
+**口径（先于任何分数）**：20 题 LongMemEval-S 按能力 round-robin 抽样；mem0 2.2.1 以 `infer=0` 运行
+（原样存 turn、不做 LLM 抽取、`llm=unused`），用**共享 deepseek-chat reader** 读它检索出的上下文；
+cortex-product 是**自带 reader 的 self-answering 臂**（6,682 own prompt tok/q）。两者**不是同一类臂**：
+cortex-product 的准确率含 reader，对 mem0 的 +30pp 是 reader+memory 的合力，**不是纯 memory 胜利**。
+`evidence/mem0-pilot-46529321244/cost-46529321244.txt` 原文即写明这一点。
+
+**读数（按臂，shared reader，除 cortex-product）**：
+
+| 臂 | 准确率 | recall@10 | all-gold | MRR | prompt tok/q | pts/1M tok | 类型 |
+|---|---|---|---|---|---|---|---|
+| cortex-product | **90.0%（18/20）** | — | — | — | 6,682（own） | 136.24 | self reader |
+| lexical-reference | 70.0%（14/20） | 85% | 75% | 0.787 | 34,629 | 20.21 | shared |
+| cortex-session | 65.0%（13/20） | 85% | 80% | 0.792 | 33,556 | 19.37 | shared |
+| mem0（infer=0） | 60.0%（12/20） | **100%** | 0% | **0.908** | **1,768** | **339.37** | shared |
+| cortex/trim-2.8k | 50.0%（10/20） | 85% | 0% | 0.800 | 2,799 | 178.64 | shared |
+
+**配对 McNemar（cortex-product 为 treatment，双尾精确）**：vs cortex/trim +40pp（8/0，p=0.0078，显著）、
+vs mem0 +30pp（6/0，p=0.0313，显著）、vs cortex-session +25pp（5/0，p=0.0625，不显著）、
+vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 2×(1/2)⁶=0.03125；+8/−0 → 0.0078；
++5/−1 → 2×(6+1)/2⁶=0.2188，与产物逐字吻合。
+
+**读法（不夸大，三条同时成立）**：
+1. **准确率轴**：cortex-product 在 20 题上显著高于 mem0（p=0.0313）与 trim（p=0.0078），但它是 self-reader、
+   样本仅 20 题、翻转对只有 6，**不足以替代 500 题榜单结论**（cortex 已发布 93.40% 非 SOTA，见 §236.57）。
+2. **成本轴**：mem0 用 1,768 tok/q 拿到 60%，归一化 **339.37 pts/1M 是全场 leader**；cortex 的两个 shared
+   臂（session 33,556 / trim 2,799）分别只有 19.37 / 178.64。这与 letta 同台（1,594 tok @ 65%，§236.61 前
+   的 letta 段）指向同一件事：**竞品用 1/20 左右的上下文拿到接近的检索/准确率，这是 cortex 最该复刻的方向**（注意
+   项 8 降 token、注意项 7 学竞品）。
+3. **检索质量细节**：mem0 recall@10=100% 但 all-gold=0%——它能命中单条证据，却从不覆盖全部标注证据；
+   MRR 0.908 最高。cortex-session all-gold=80%（覆盖更全）却 tok 高一个量级。**"命中单条" vs "覆盖全部" 的
+   权衡，是下一步检索层优化的真实切入点**，不是靠再跑一次同台就能解决的。
+
+**入账与证据**：账本 56→58 行，新增 mem0 60% 与 cortex-product 90% 两行，harness
+`cortex-competitor-retrieval-46529321244-dsreader-dsjudge`，与 100 题 letta 行、500 题榜单行五元组不同，
+不混排；`node tools/competitor-ledger.mjs --check`：58 entries，every group agrees with itself。原始证据在
+`evidence/mem0-pilot-46529321244/`（readout/paired/cost/sut/sut-llm-stats + 双维对比图
+`competitor-pilot-46529321244.png`）。双维权在 `charts/competitor-pilot-46529321244.png`（cortex 仓外脚本）。
+
+**这不是发布信号，也不改已发布读数**：它回答了注意项 18 的"调动竞品代码取真实数字"，并给出"复刻 mem0 低成本
+检索 + 保留 cortex 的 all-gold 覆盖"这一具体突破口；20 题 pilot 的结论强度仅到"方向证据"，扩到 100/431 题
+再做配对确认才升级为读数。成本：SUT 20 calls、132,117 prompt、1,515 completion、¥1.37 量级（DeepSeek），
+约 78 分钟墙钟（provider 读价慢，非代码缺陷）。

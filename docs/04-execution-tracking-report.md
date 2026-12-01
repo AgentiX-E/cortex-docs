@@ -41841,3 +41841,64 @@ pilot `46529321244`（`sut=mem0`、20 题、DeepSeek LLM + Zhipu embedding、`pr
 **与 R2 的教训一致**：连续多个 run 的失败根因都在 provider/网络层（墙钟、fetch failed、1113、读价长挂起），
 没有一个是代码缺陷。这进一步说明把预算押在"再派一次就好"上是错的——方向（竞品同台）对了，但 provider
 稳定性是仓库外变量。已发布读数不动，不发发布信号。
+
+### 236.62 竞品同台 pilot 46529321244 成功读回：注意项 18 首次产出完整读数，cortex 领先准确率、mem0 领先成本效率
+
+上一轮 §236.61 记录的读价长挂起的 pilot `46529321244` 最终 **completed/success**（created 22:39Z →
+updated 23:59Z，约 80 分钟墙钟），step 22/24–31 全绿，产物 artifact `15436257360`（15KB）。监听脚本在
+成功前几分钟超时，但 run 本身跑完——本轮读回并逐项复核（详见 `05-competitor-analysis.md` 新增段与
+`evidence/mem0-pilot-46529321244/`）。
+
+**复核后的核心事实**（20 题 LongMemEval-S，DeepSeek reader + DeepSeek judge，temp=0，top-k=10）：
+
+| 臂 | 准确率 | 类型 | prompt tok/q | pts/1M |
+|---|---|---|---|---|
+| cortex-product | 90.0%（18/20） | self reader | 6,682 | 136.24 |
+| lexical-reference | 70.0%（14/20） | shared | 34,629 | 20.21 |
+| cortex-session | 65.0%（13/20） | shared | 33,556 | 19.37 |
+| mem0（infer=0） | 60.0%（12/20） | shared | 1,768 | **339.37** |
+| cortex/trim-2.8k | 50.0%（10/20） | shared | 2,799 | 178.64 |
+
+配对 McNemar（cortex-product 为 treatment）：vs trim +40pp p=0.0078（显著）、vs mem0 +30pp p=0.0313
+（显著）、vs session +25pp p=0.0625、vs lexical +20pp p=0.2188。p 值经独立复核（精确双尾）逐字吻合产物。
+账本 56→58（`--check` 全绿）；双维图 `evidence/mem0-pilot-46529321244/competitor-pilot-46529321244.png`。
+
+**三条同时成立的诚实解读**：①准确率轴 cortex-product 显著高于 mem0，但它是 self-reader、20 题、翻转对仅 6，
++30pp 是 reader+memory 合力，**不是纯 memory 胜利，也不替代 500 题榜单**（cortex 已发布 93.40% 仍非 SOTA）；
+②成本轴 mem0 用 1/20 上下文拿到 60%，339 pts/1M 是全场 leader——与 letta 同台指向同一突破口，**复刻 mem0
+低成本检索**是注意项 7/8 的明确方向；③mem0 recall@10=100% 但 all-gold=0%（单条命中强、全证据覆盖弱），
+cortex-session all-gold=80% 但 tok 高一个量级——"单条命中 vs 全证据覆盖"的权衡是检索层优化的真实切入点。
+
+**绘制双维图时发现并修正一处计算 bug**：初版 `pts = acc/tok*1e6` 把百分数当小数，标出 13,469 而非 136.24
+（差 100 倍）；改为 `(acc/100)/tok*1e6` 后复核每个标注点与 `sut-cost.txt` 逐字一致，并调整图例位置。这是本轮
+"自我审查计算正确"（六问第 6 问）抓到的真实错误——**它只影响图注、不影响任何已发布读数**，但若不修正会
+误导"成本效率"的判断。
+
+**六问与最优路径（本轮更新）**：
+
+1. **测评集与榜单完备**：LongMemEval-S（500）、LoCoMo、本轮 20 题同台三者覆盖；竞品榜单 ContextStream
+   96.8% 为公开最高（§236.57）。**完备**。
+2. **竞品技术栈/成本**：见 `05-competitor-analysis.md` 与本轮表；mem0 用 embedding+faiss（infer=0 时无 LLM
+   抽取），共享 DeepSeek reader；cortex 自托管 TS、self reader。
+3. **双维图**：本轮同台图 `evidence/mem0-pilot-46529321244/competitor-pilot-46529321244.png`（左准确率×成本、
+   右配对净变化）；主位置图 `evidence/longmemeval/position-2026-11-30-deepseek.png`（500 题榜单口径）不变。
+4. **是否穷尽竞品价值**：否。本轮确认 mem0 的"低成本检索"是可复刻方向，但其 infer=1（LLM 抽取）配置、Mastra
+   /MemCog 的同口径 pilot 尚未跑；Synap 强 reader 策略（+1.4pp）仍未验证。
+5. **夺 SOTA 可能/路径**：可能但未实现。P0 R2 被 Zhipu 1113 卡（仓库外）；P1 已转向 DeepSeek 同台并产出首读数。
+6. **自我审查**：两处 bug（账本/图注）已修并复核；评估侧读数经账本 `--check` 固化，产品侧能力台账 28/19/0
+   无 gap，无割裂。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 仍非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴
+Maximem Synap 95.6% 差 2.20pp。**本轮成本**：DeepSeek 同台 ¥1.37 量级（SUT 20 calls），零新增 Zhipu 消耗。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | Zhipu 资源包恢复后重派合法 R2（reader=zhipu treatment） | **仓库外** | ~2h | ¥12–27 |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先是否稳健） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 cortex all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（verdict/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"烧了 100 元没拿到 R2，但花了 ¥1.37 拿到一张能指导下一步的同台表——cortex 的准确率领先
+> 来自 reader，mem0 的成本领先来自检索。真正该抄的不是谁的分数，而是 mem0 用 1/20 token 做检索这件事。"**

@@ -1,0 +1,26 @@
+cost and accuracy — read from competitor-read.json
+prices: ¥2/M prompt, ¥8/M completion (list, 2026-11-22); cache hits not modelled, so this over-reports
+
+provider            by    acc      read  ctx tok/q own tok/q own ¥/q   
+lexical-reference   shared70.0%    20    34629     —         —         
+cortex-session      shared65.0%    20    33556     —         —         
+cortex/whole-8t     none  —        0     3003      —         —         
+cortex/trim-8t      none  —        0     2712      —         —         
+cortex/trim-2.8k    shared50.0%    20    2799      —         —         
+null-floor          none  —        0     0         —         —         
+mem0                shared60.0%    20    1768      0         0.000     
+cortex-product      self  90.0%    20    0         6682      0.014     
+
+self-answering arms (own generator, shared judge): cortex-product — their accuracy includes a reader, so a gap against a shared arm is reader plus memory, not memory.
+shared-reader arms: lexical-reference, cortex-session, cortex/trim-2.8k, mem0
+an arm printing `—` for its own tokens did not report them; that is "not measured", not "free".
+
+normalised: accuracy per million prompt tokens the system caused to be read
+provider            prompt tok/q acc      pts / 1M tok can it draw?
+mem0                1768         60.0%    339.37       — (leader)
+cortex/trim-2.8k    2799         50.0%    178.64       drawable at 95.0%
+cortex-product      6606         90.0%    136.24       cannot, needs 224%
+lexical-reference   34629        70.0%    20.21        cannot, needs 1175%
+cortex-session      33556        65.0%    19.37        cannot, needs 1139%
+
+the leader is mem0 at 339.37 points per million tokens. A row that cannot draw needs more than 100% accuracy, so its position does not depend on the sample size; a row that can is a question for a paired test, not for this table.

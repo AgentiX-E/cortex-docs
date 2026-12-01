@@ -1,0 +1,1 @@
+skipped: the reading stage measures mem0 at the same top-k and re-ingests it anyway; its recall columns are in competitor-read*.json

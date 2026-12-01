@@ -1,0 +1,49 @@
+baseline : competitor-read.json  (longmemeval/s/20)
+treatment: competitor-read-dispatch.json  (longmemeval/s/20)
+alpha    : 0.05
+
+provider            n     +     -     delta    p         verdict
+lexical-reference   20    2     0     10.0%    0.5000    not significant
+cortex-session      20    2     0     10.0%    0.5000    not significant
+cortex/trim-2.8k    20    2     0     10.0%    0.5000    not significant
+mem0                20    0     1     -5.0%    1.0000    not significant
+
+'+' is a question the treatment got right and the baseline did not; '-' is the reverse. The p-value is the
+two-tailed exact McNemar test over those two counts only, so a run where nothing moved reads 'no change'
+rather than 'significant'.
+baseline : competitor-read-dispatch.json  (longmemeval/s/20)
+treatment: competitor-read-dispatch2.json  (longmemeval/s/20)
+alpha    : 0.05
+
+provider            n     +     -     delta    p         verdict
+lexical-reference   20    0     0     0.0%     1.0000    no change
+cortex-session      20    1     0     5.0%     1.0000    not significant
+cortex/trim-2.8k    20    0     1     -5.0%    1.0000    not significant
+mem0                20    1     0     5.0%     1.0000    not significant
+
+'+' is a question the treatment got right and the baseline did not; '-' is the reverse. The p-value is the
+two-tailed exact McNemar test over those two counts only, so a run where nothing moved reads 'no change'
+rather than 'significant'.
+=== arms in competitor-read.json ===
+run      : competitor-read.json  (longmemeval/s/20)
+alpha    : 0.05
+arms read: lexical-reference 14/20, cortex-session 13/20, cortex/trim-2.8k 10/20, mem0 12/20, cortex-product 18/20
+excluded : cortex/whole-8t, cortex/trim-8t, null-floor — not read, so every question scores as
+           wrong and a pair would report the floor as a difference
+
+baseline->treatment                 n     +     -     delta    p         verdict
+lexical-reference->cortex-session   20    1     2     -5.0%    1.0000    not significant
+lexical-reference->cortex/trim-2.8k 20    0     4     -20.0%   0.1250    not significant
+lexical-reference->mem0             20    1     3     -10.0%   0.6250    not significant
+lexical-reference->cortex-product   20    5     1     20.0%    0.2188    not significant
+cortex-session->cortex/trim-2.8k    20    1     4     -15.0%   0.3750    not significant
+cortex-session->mem0                20    1     2     -5.0%    1.0000    not significant
+cortex-session->cortex-product      20    5     0     25.0%    0.0625    not significant
+cortex/trim-2.8k->mem0              20    3     1     10.0%    0.6250    not significant
+cortex/trim-2.8k->cortex-product    20    8     0     40.0%    0.0078    improved
+mem0->cortex-product                20    6     0     30.0%    0.0313    improved
+
+Pairing comes from the run, not from matching provider names: one invocation hands every arm the same
+questions, so each pair is the same questions under two systems. 'delta' is the treatment's accuracy minus
+the baseline's, and '+'/'-' count the questions that changed direction. The p-value is the two-tailed
+exact McNemar test over those two counts only.
