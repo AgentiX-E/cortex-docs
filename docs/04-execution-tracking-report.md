@@ -42024,3 +42024,45 @@ R2 run `46622832653` 仍 in_progress（本轮多次探查均 so，创建于 10:0
 | P2 | 本地持续审计（证据工具/计量/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
 
 > 本轮最值钱的一句：**"`overlap()` 已经诚实地说了 '无一致率'（None），是渲染端又把 None 格式化成了崩溃——证据工具的可信度不仅在算对数，也在无数据时不伪造、不崩溃地拒绝。"**
+
+### 236.66 R2 合法重派失败读回（429 限速，非余额）+ 证据 note 自洽校验（P1，已修）
+
+**P0 R2 读回（诚实，不当成果）**：run `46622832653`（合法重派：treatment=`zhipu:glm-4.6`、判官 pin `deepseek-chat`、MR、4 轮、budget 20）于 11:32Z `completed|failure`。失败步骤是 A/B 主步（85 分钟），随后 artifact/读价步骤均 success。根因日志逐字：
+`LLM request failed: 429 Too Many Requests — {"code":"1302","message":"您的账户已达到速率限制"}`，
+`not retried (budget-exhausted) after 16 attempt(s) and 0 s was left`；`died on cortex-memory run=0 q=72/121`。
+transport：817 请求 / 111 次 429 / 31 calls 触发重试 / retryRate 4.42%。这是**限速（429）不是余额耗尽（1113）**——
+与用户判断一致，重派本身合法。partial 记录只到 68/121，无报告、无 delta、无准确率，按纪律**不读回当中期结论、不重派**。
+账单仍在失败记录里：328 calls、1,459,822 prompt + 258,308 completion tok。下一步 P0 是**降并发/加间隔重派**（把
+`CORTEX_LLM_MIN_INTERVAL_MS` 从 6000 上调、或减 MR 轮次），而非盲目重试同一配置。
+
+**缺陷（P1）：`tools/competitor-ledger.json` 的 cortex-product note 自相矛盾。** note 写
+"6,682 own prompt tokens/question → 136.24 pts/1M"，但 6,682 是**总** token/问（prompt 6,606 + completion 76），
+136.24 是用 prompt-only 6,606 算的（`0.9/6682×10⁶=134.69 ≠ 136.24`）。同源 mem0 note（1,768→339.37 @60%）自洽。
+本轮严格 TDD：RED（新增两条：矛盾 note 应拒绝、自洽 note 应通过）→ GREEN（`competitor-ledger.mjs` 新增
+`noteCostClaim()` + `problems()` 规则，容差 0.5pt 吸收打印取整；并把 note 改为 "6,606 own prompt tokens/question
+(6,682 incl. completion)"）→ **反向突变**（删规则恰好 1 测失败、其余 35 绿）→ 恢复 GREEN（36 passed，真实 ledger 58 条 clean）。
+英文外部审计见 `cortex/docs/AUDIT-LEDGER-NOTE-ARITHMETIC.md`。**不改任何已发布准确率/成本/图数字**——136.24 与 339.37 本就正确。
+
+**全门禁**：`pnpm check EXIT=0`——`test:tools` 3,669 passed/19 skipped（293 subtests）；5 包 vitest 全绿（cortex-core 966、cortex-storage 165、cortex-ai 432、cortex-eval、cortex-memory）；覆盖 208 文件×4 维 / 18 exempt / 0 ratcheted；docs crosscheck 241 文档 / 75 marker + 5 skip；Prettier 全绿。两仓 dependabot 0/0，作者 Lambertyan。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是。LongMemEval(-S/V2) + LoCoMo + 三微服务集已登记，ledger 58 条读数含五元组与可信分级。
+2. **穷举测评集/竞品排行榜**：`cortex/docs` 表已列 Mem0/Zep/Mastra/MemCog/Synap/Hindsight/ContextStream 等，标注 LLM、技术栈、准确率与 token 成本；本轮未新增数据集，修的是自有证据 note 的自洽性。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 的同台双维图仍为最新（cortex 90% 准确率轴领先、mem0 1,768 tok/q 成本领先）；本轮零数字变更（note 修正只统一口径，136.24/339.37 不变），图读数不变。
+4. **是否穷尽竞品价值**：否。mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：可能但未实现。P0 R2 合法重派**因 429 限速失败**（非余额，非设计缺陷），需降并发/加间隔重派；P1 同台扩容 + mem0 检索复刻 + LoCoMo certify 可并行；本轮 P1 证据 note 校验已完成。
+6. **自我审查**：本轮一处真实证据矛盾（note 自带 token 与 pts/1M 打架）已修并反向突变复核；评估侧（`cortex-eval`）与产品侧（`cortex-core`/`cortex-memory`）能力台账 28/19/0 无 gap，评分经门禁固化，无割裂；"最佳组合自动用到产品侧"由 `arm-config` + 已发布 evaluator 配置承接，本轮无新机制上线故无需改接线。R2 失败已诚实读回、未当成果、未盲目重派。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）；R2 失败run自身烧掉 328 calls（1.46M prompt + 258K completion tok），已入账失败记录。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 降并发/加间隔重派 R2（raise MIN_INTERVAL 或减轮次，避开 429） | 可立即 | ~2h | ¥11.74 |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先稳健性） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（证据自洽/计量/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"R2 死在 429 而不是 1113——限速是节奏问题不是钱的问题，重派要改的是并发间隔；而一条 note 里的两个数字自己打架，比一句错话更危险，因为它看起来像数据。"**
