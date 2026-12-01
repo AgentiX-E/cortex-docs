@@ -42162,3 +42162,43 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 （runs=2、judge pin `deepseek-chat`、MR、zhipu treatment、departures 四项）重派，按 R2.1–R2.4 复核。
 已发布准确率/成本/图数字全部不动。本轮其余可并行项（paired-test alpha 校验修复，§236.67）已完成并
 推送，两仓 clean/tree 一致、dependabot 0/0、作者 Lambertyan。
+
+### 236.70 智谱余额耗尽后的诚实复盘：模型选择根因、成本真相与预算门禁异模型定价缺陷（P1，已修）
+
+用户就 R2 两次失败与智谱账户余额耗尽提出质询。本节按证据逐条回答，不把失败读成成果、不为盲调找借口。
+
+**问：为什么用 glm-4.6，为什么不能继续用 DeepSeek？** R2 的设计是 treatment（带 LLM reader 的 pipeline）对 control（reference-pipeline），judge 钉死 `deepseek-chat` 以保证裁判不随选手漂移。treatment 选 `zhipu:glm-4.6` 是"跨厂商外部 generator"的设计选择，不是技术强制——但 judge 已经是 DeepSeek，若 treatment 也换 DeepSeek 就变成"同模型既当选手又当裁判"，引入 self-judging 偏差，R2 的结论不可信。所以"直接换 DeepSeek"不是免费午餐：要么 self-judge 无效（路径 C），要么连 judge 一起换、实验问题随之改变（路径 B，须重注册 departures）。站在事后看，为"跨厂商验证"这个次要目标去烧智谱通用余额，性价比不成立——这是判断失误，已认。
+
+**关键澄清：`1113` 与 Embedding-3 资源包无关。** 用户仍有 Embedding-3 资源包，但 `46652319719` 的逐字错误是 `{"code":"1113","message":"余额不足或无可用资源包,请充值。"}`，来自**文本生成**调用（控制臂首个 LLM 请求）。Embedding 资源包抵扣不了 GLM-4.6 的文本 token——两套计费域。充值 Embedding 无助于恢复 R2。
+
+**成本真相：之前的 ¥5.87 投影是错的。** 派发日志第 28 行逐字 `prices: deepseek-chat as of 2026-11-09, which is the price the bill was rendered at`——那个 5.87 是 **DeepSeek 单价**，而 treatment 实际跑 `zhipu:glm-4.6`。用实测 zhipu 偏跑（`r2-zhipu-partial`，121 题 × 4 runs）的 6,878,801 prompt + 1,496,360 completion token、`cacheHit=0`，按 GLM-4.6 公开价（约 ¥3.36/M 输入、¥13.42/M 输出，第三方折算，官网直标以控制台为准）折算 2 runs treatment 约 **¥21.7**，加 judge 约 ¥2–4，**一次完整 A 约 ¥24–26**，比投影高约 4 倍。根因是 GLM-4.6 常开思考、reasoning token 全按输出计费且无缓存命中。
+
+**结论：不按路径 A 充值。** 一次成功跑约 ¥25 看似不贵，但这是第三次尝试、前两次均白烧（一次 429 限流 85 分钟、一次 1113 首调用即拒）、TPM 约束仍在、且实验本身只验跨厂商次要目标。继续投等于拿预算赌一个已知不稳的路径。冻结 A；若要推进 R2，走路径 B（换 treatment provider + 独立 judge、带预算门禁与账单闭环）。
+
+**本轮发现的真实缺陷（P1，已修）：预算门禁把异模型定价成基线模型的账单。** `tools/dispatch-cortex-memory-ab.py` 的 `projected_spend()` 读了 `limit/ablation_runs/capability/thinking`，**唯独不读 `model`**。基线 `spend-baseline.json` 的 `MR` 实测费率来自 `deepseek-chat` 账单（`armConfig` 逐字写明），于是 `--set model=zhipu:glm-4.6` 仍被按 DeepSeek 单价投影成 ¥5.87，并打印 `prices: deepseek-chat ... which is the price the bill was rendered at`——把约 ¥24 的真实成本伪装成 ¥5.87，还把账单归属说成另一个模型。预算门禁本为阻止买不起的 run，反而认证了一个 4 倍低估的 run。这正命中注意项 8/13/17（写死参数、成本失真、LLM 调用全面审查）。
+
+**严格 TDD**：RED（新增 `test_dispatch_spend.py::TestPricingModelCoupling` 5 测，断言命名预算下异模型被拒、不打印虚假价格、`--no-budget` 诚实 unpriced、同模型不变、带 provider 前缀拼写不算异模型；未修门禁上 3 测失败）→ GREEN（新增 `bare_model`/`pricing_model_of` helper，`projected_spend` 在打印任何价格前比较派发模型与基线定价模型：同模型不变；异模型+命名预算 `SystemExit` 并点名两模型与 `--no-budget`/`capabilityRates.measured` 两条出路；异模型+`--no-budget` 放行但打印 unpriced、不打印任何价格）→ **反向突变**（守卫谓词改 `if False:`，恰好那 3 测失败）→ 恢复 GREEN。dispatch 测试组 122 passed + 61 subtests，含既有 `--no-budget --set model=zhipu:glm-4.6` departure 测试——逃生口保留。英文外部审计见 `cortex/docs/AUDIT-DISPATCH-PRICING-MODEL-COUPLING.md`。
+
+**不改任何已发布准确率/成本/图数字**；修的是今后预算审批不再把 A 模型的账单安到 B 模型头上，不追溯重定价历史 artifact。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是。LongMemEval(-S/V2)、LoCoMo、SockShop/TrainTicket/OnlineBoutique 已登记，ledger 读数含五元组与可信分级。
+2. **穷举测评集/竞品排行榜**：`cortex/docs` 表已列 Mem0/Zep/Mastra/MemCog/Synap/Hindsight/ContextStream，标注 LLM 使用、技术栈、准确率与 token 成本；本轮未新增数据集，修的是派发预算工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新（cortex 准确率轴领先、mem0 1,768 tok/q 成本领先）；本轮零数字变更，图读数不变。
+4. **是否穷尽竞品价值**：否。mem0 低成本检索仍未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：可能但未实现。P0 R2 路径 A 已冻结（需充值或改路径 B）；P1 同台扩容 + mem0 检索复刻 + LoCoMo certify 可并行；本轮 P1 预算门禁异模型定价缺陷已修。
+6. **自我审查**：本轮一处真实成本工具缺陷已修并反向突变复核；评估侧与产品侧能力台账 28/19/0 无 gap，无割裂；"最佳组合自动用到产品侧"由 `arm-config` + 已发布 evaluator 配置承接，本轮无新机制上线故无需改接线。R2 失败已诚实读回、未当成果、未重派、未烧探针。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）；R2 失败 run 账单已在 §236.66/§236.69 入账。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | R2 路径 B：换 treatment provider + 独立 judge，带预算门禁与账单闭环 | 需重新注册 departures | ~2h | ¥8–15（DeepSeek 体系内） |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先稳健性） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（判据/证据自洽/计量/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"把 A 模型的账单安到 B 模型的 run 上，比没有账单更危险——因为错误的成本躲在正确的门禁旁边，看起来像被审批过的预算。模型和它的账单必须耦合，正如计数和它的显著性必须校验。"**
