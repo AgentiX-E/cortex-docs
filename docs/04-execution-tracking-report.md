@@ -41931,3 +41931,64 @@ run `46622832653` 已 in_progress（created 10:04Z），后台监听中。**这�
 
 **状态不变项**：已发布读数 93.40% @ 7,346 tok 非 SOTA（ContextStream 96.8% 领先 3.40pp）；产品成熟度
 28/19/0、不发发布信号（仓库外 `NPM_TOKEN`）；dependabot 两仓 0/0；两仓 clean/tree 一致/作者 Lambertyan。
+
+### 236.64 等待 R2 期间的并行推进：竞品成本计量拒绝畸形 usage（P1，已修）+ 全门禁绿
+
+R2 run `46622832653` 仍 in_progress（本轮多次探查均 so），按纪律不重派、不读回失败当中期成果。本轮做**不依赖
+R2 结果**的并行项：按注意项 8/17（全面审查所有 LLM 调用、成本最小化）与注意项 5（严谨检验数字）审计同台竞品
+成本路径，发现一处真实可达缺陷并严格 TDD 修复。
+
+**缺陷（P1）：`tools/competitor-product.mjs` 的 `chatClient` 用 `Number(usage.prompt_tokens ?? 0)` 裸强转，无
+有限/非负守卫。** 该 meter 直接序列化进 artifact 的 `usage` 块，`competitor-harness.mjs` 据此打印成本列
+`(promptTokens + completionTokens)/measured`。两种畸形形状产生相反但同等错误的读数：
+- `{"prompt_tokens":"abc"}` → `NaN` → `JSON.stringify` 写成 `null`，与 harness 打印"未测量"的字节相同——
+  坏账单被读成没账单；
+- `{"completion_tokens":-5}` → 负总额，使最贵的 arm 看起来"赚了钱"，除以题数后打印负成本。
+
+仓库对此问题已有两处定论（`cortex-ai/usage.ts` 的 `parseUsage` 要求非负整数、`sut-cost-report.mjs` 的
+`efficiency()` 拒绝非有限/非正总数），meter 是唯一未跟上的一处。**先证明确属 bug 再修**：新测试用本地 HTTP
+stand-in 返回这两种畸形字段，走真实 `product-arm-smoke.mjs` fixture，修复前 meter 序列化为
+`{calls:1, promptTokens:null, completionTokens:-5}`，确认是工作流同路径可达、非测试臆造。
+
+**严格 TDD**：RED（2 测失败，精确暴露 null/负值）→ GREEN（新增 `tokenCount()` 只接受 `typeof number` +
+整数 + 非负；畸形块计入新增 `unpricedCalls`，既不加 NaN 也不加负值）→ **反向突变**（还原两行 `Number()`，
+恰好这 2 测失败）→ 恢复 GREEN。既有 `test_product_arm_wiring.py`（合法账单 137 tok/call）与
+`test_competitor_product.py` 保持绿，钉死合法计价路径未变。英文外部审计见
+`cortex/docs/AUDIT-COMPETITOR-METER-GUARD.md`。**不改任何已发布准确率/成本数字**；保护的是下一次同台读数的
+成本列完整性。
+
+**全门禁**：`pnpm check EXIT=0`——`test:tools` 3,666 passed/19 skipped；5 包 vitest 全绿（cortex-core 966、
+cortex-eval/cortex-memory/cortex-ai/cortex-storage 全通过）；覆盖 208 文件×4 维 / 0 ratcheted
+（cortex-ai 与 cortex-storage 100×4，core 99.63/98.42/99.79/99.83，eval 99.60/98.69/99.85/99.79，
+memory 99.84/99.64/100/99.93）；docs crosscheck 239 文档 / 75 marker + 5 skip；Prettier 全绿。两仓 dependabot
+0/0，clean/tree 一致，作者 Lambertyan。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是。LongMemEval(-S/V2) + LoCoMo + SockShop/TrainTicket/OnlineBoutique 已登记，
+   竞品 ledger 58 条读数含五元组，榜单源逐条标注可信级别。
+2. **穷举测评集/竞品排行榜**：`cortex/docs` 的表已列 Mem0/Zep/Mastra/MemCog/Synap/Hindsight/ContextStream 等，
+   标注是否用 LLM、技术栈、准确率与 token 成本；本轮未新增数据集，修的是自有计量工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 的同台双维图仍为最新（cortex 90%、
+   mem0 60% 准确率轴；mem0 1,768 tok/q 成本领先）；本轮成本口径修正后图读数不变（合法账单未受影响）。
+4. **是否穷尽竞品价值**：否。mem0 低成本检索仍未复刻，Mastra/MemCog 同口径 pilot、Synap reader 策略未跑。
+5. **夺 SOTA 路径**：可能但未实现。P0 R2 在跑（等待，不重派）；P1 同台扩容与 mem0 检索复刻可并行；本轮 P1
+   计量健壮性已完成。
+6. **自我审查**：本轮一处真实缺陷（计量强转）已修并反向突变复核；评估侧（`cortex-eval`）与产品侧
+   （`cortex-core`/`cortex-memory`）能力台账 28/19/0 无 gap，评分经门禁固化，无割裂；"最佳组合自动用到产品侧"
+   仍由 `arm-config` + 已发布 evaluator 配置承接，本轮无新机制上线故无需改接线。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴
+Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）；R2 仍按其自身 ¥11.74 预算在跑。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 读回合法 R2 `46622832653`（reader=zhipu treatment，判官 pin） | 运行中 | ~2h | ¥11.74（已派） |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先稳健性） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（计量/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"同台表的成本列是 SOTA 判断的另一半刻度；一个 `Number()` 裸强转能让最贵的系统打印出负成本，
+> 也能让坏账单和'未测量'长得一模一样——先把计量修到可信，再谈抄谁的检索。"**
