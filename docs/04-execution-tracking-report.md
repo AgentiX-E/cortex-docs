@@ -42226,3 +42226,31 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 **本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）。
 
 > 本轮最值钱的一句：**"一个能被 NaN 关掉的预算门，比没有预算门更危险——因为它带着'已审批'的外观。阈值和计数一样，必须 validated rather than assumed。"**
+
+### 236.72 并行审计：regrade 的 `--max-calls` / 价格畸形值绕过预算门（P1，已修）
+
+沿用 §236.70/§236.71 的"写死参数/校验缺失"审计线索，对工具层做只读扫描，`tools/competitor-regrade.mjs` 命中两处同类缺陷：
+
+**缺陷一（P1）**：`--max-calls` 用 `Number(flag(...))` 裸转换，门禁是 `population.length > maxCalls`。`Number('abc')`/`NaN`/`Infinity` 均为 `NaN`，任何比较恒假——`--max-calls abc` 会**静默移除 600 次 judge 调用上限**，而日志仍显示这是一个受预算约束的 run。`0`/`-1`/`2.5` 也不是合法上限却同样不拒。这个工具把竞品答案过我们的 judge 重判，正是注意项 15"竞品测评按需触发、绝不随提交自动触发"要求保持有界的那种按成本运行——一个拼错字就能关掉的调用上限，等于没有上限。
+
+**缺陷二（P1）**：`--price-cny-per-mtok` 也是裸 `Number()`，`NaN` 经 `JSON.stringify` 变成 `null`，于是成本对象写出 `estimatedCny: null` / `priceCnyPerMtok: null`，读起来像"未定价"而非"价格无效"——成本行被静默污染。
+
+**严格 TDD**：RED（参数化坏值：上限 `abc/NaN/Infinity/-1/0/2.5`、价格 `abc/NaN/Infinity/-1`，断言非零退出、stderr 点名坏 flag、上限案例不出现 `budget is`（必须在解析处拒绝而非比较处）、不写 plan；未修工具上 NaN 案例 exit 0 并写出 plan，全部失败）→ GREEN（新增 `requireCeiling`（正整数 safe integer）/`requirePrice`（有限非负，**零合法**——免费/内部模型 0 CNY/Mtok 是真实配置，拒之属过度扩张）；合法值不变）→ **反向突变**（两个谓词改 `if (false)`，恰好那 10 个坏值案例失败）→ 恢复 GREEN。`test_competitor_regrade.py` 全组 19 passed。英文外部审计见 `cortex/docs/AUDIT-REGRADE-NUMERIC-GUARDS.md`。
+
+**语义澄清**：价格 `0` 刻意合法（免费/内部模型），上限 `0`/负数/小数刻意拒绝——避免"为修 bug 引入新 bug"的过度拒绝。
+
+**不改任何已发布准确率/成本/图数字**；修的是今后每一次重判的调用上限与价格不会被畸形输入静默废掉或污染。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举测评集/竞品排行榜**：未变，本轮修的是自有重判工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新，零数字变更。
+4. **是否穷尽竞品价值**：否，mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结（§236.70）；P1 同台扩容 / mem0 检索复刻 / LoCoMo certify 可并行；本轮 P1 重判数值守卫已修。
+6. **自我审查**：本轮一处双缺陷（调用上限 + 价格）已修并反向突变复核；评估侧/产品侧 28/19/0 无 gap，无割裂；本轮无新机制上线，接线不变。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`；`C1`/`S14` 两条 aim 未达）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）。
+
+> 本轮最值钱的一句：**"调用上限和价格都是用数字表达的承诺；用裸 Number 解析它们，等于让一个拼错的字把承诺变成空话——而且日志会告诉你'已预算'。凡是表达承诺的数值，都必须在解析处 validated rather than assumed。"**
