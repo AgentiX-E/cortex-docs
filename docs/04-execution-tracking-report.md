@@ -41902,3 +41902,32 @@ Maximem Synap 95.6% 差 2.20pp。**本轮成本**：DeepSeek 同台 ¥1.37 量�
 
 > 本轮最值钱的一句：**"烧了 100 元没拿到 R2，但花了 ¥1.37 拿到一张能指导下一步的同台表——cortex 的准确率领先
 > 来自 reader，mem0 的成本领先来自检索。真正该抄的不是谁的分数，而是 mem0 用 1/20 token 做检索这件事。"**
+
+### 236.63 智谱充值后：¥0.02 探针复验恢复 → 重派完整合法 R2（run 46622832653）
+
+用户告知智谱已充值。上轮 §236.59 的 ¥0.02 探针曾以 1113 证伪"有余额"，本轮按同一方法复验、不盲目花
+¥11.74：canonical dispatcher 派 3 题 1 轮探针（run `46621719510`），结果 **completed/success**，3/3 全对、
+`calls that exhausted every attempt = 0`、无 1113/quota refusal——充值生效，chat completion 恢复。
+
+随后重派完整合法 R2。派发时遇到两个真实门禁，均按其提示正确处置（不是绕过）：
+1. **成本预算门禁**：默认 ¥3.00 上限拒绝 ¥11.74 投影，提示"A full pass costs 14.26 CNY: pass --budget 20"。
+   这是明确的完整 R2，显式 `--budget 20`（保留门禁，不 `--no-budget`）。
+2. **departures 污染**：上一轮探针把 `CORTEX_DECLARED_DEPARTURES` 写成 `ablation_runs,limit,model`（含 limit）、
+   judge 置为 unset。重派时以环境变量 `CORTEX_JUDGE_MODEL=deepseek-chat` 显式 pin judge，
+   dispatcher 自动把 departures 重算为**正确的 `capability,judge,model`**——完全复刻 r36 配置：
+   `model=zhipu:glm-4.6`（treatment reader）、`capability=MR`、`ablation_runs=4`、`limit=0`（全量 121×4=484
+   question-runs）、judge=deepseek-chat pin、pacing 6000、maxRetries 16 / retryBudget 1200000 / backoff 60000。
+
+run `46622832653` 已 in_progress（created 10:04Z），后台监听中。**这是唯一未读回的 P0**；按 R2.1–R2.4
+判据复核：净 ≥+5pp、McNemar p<0.05、prompts identical=121、弃权 ≤5。若 provider 再出长挂起，job timeout
+兜底、如实读回，不为网络抖动改代码。
+
+**本地并行审计（不依赖 R2）**：按注意项 8/17 系统搜查"百分数/小数单位混淆"（本轮双维图刚出过 100 倍 bug），
+代码库所有归一化均为显式 `*100`/`/100`，`arm-verdict.ts` 的 `(armRate-controlRate)*100` 正确——**该类 bug 只在
+我新写的绘图脚本里，已修，主代码库无同类缺陷**。按注意项 8 查 `sut-cost-report.mjs` 的"cache hits not modelled"，
+确认是**刻意的诚实设计取舍**（注释原文：低报且不说明比高报且说明更糟），且归一化列有测试
+`test_the_normalised_column_charges_the_ingest_not_only_the_reader` 钉死"防最贵 arm 显最便宜"——不是 bug，不改。
+按"先证明是 bug 再修"拒绝强行制造改动。
+
+**状态不变项**：已发布读数 93.40% @ 7,346 tok 非 SOTA（ContextStream 96.8% 领先 3.40pp）；产品成熟度
+28/19/0、不发发布信号（仓库外 `NPM_TOKEN`）；dependabot 两仓 0/0；两仓 clean/tree 一致/作者 Lambertyan。
