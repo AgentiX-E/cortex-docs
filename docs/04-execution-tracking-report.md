@@ -42066,3 +42066,53 @@ transport：817 请求 / 111 次 429 / 31 calls 触发重试 / retryRate 4.42%�
 | P2 | 本地持续审计（证据自洽/计量/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
 
 > 本轮最值钱的一句：**"R2 死在 429 而不是 1113——限速是节奏问题不是钱的问题，重派要改的是并发间隔；而一条 note 里的两个数字自己打架，比一句错话更危险，因为它看起来像数据。"**
+
+### 236.67 批准后的并行推进：paired-test 显著性阈值 alpha 未校验（P1，已修）+ 全门禁绿
+
+本轮按"批准继续推进所有可并行推进项 / 只做不需要等待工作流结果的可推进项"推进。**不重派 R2**——重派需等待
+工作流结果，不在本轮授权范围；合法重派 `46622832653` 已于 §236.66 诚实读回（429 限速，非余额），保持结论不变。
+本轮按注意项 5/13（严谨检验数字、自查实现错误）审计显著性判据工具链，发现一处真实可达缺陷并严格 TDD 修复。
+
+**缺陷（P1）：`tools/paired-test.mjs` 的显著性阈值 `alpha` 没有有限性/范围校验。** `alpha = Number(flags.get
+('--alpha') ?? 0.05)`——alpha 是工具 usage 头里明文声明的选项，但 `--alpha abc` → `NaN`、`--alpha 2/0/-1` →
+超范围，全被静默接受并原样打印。`verdictOf()` 是 `if (p >= alpha) return 'not significant';`，`p >= NaN` 恒为
+false，于是 **p=0.125 本应"not significant"却被判成 "improved"**，p 值打印正确、旁边的结论却是假的，且 exit 0。
+实测对照：`--alpha 0.05` → `0.1250 not significant`（正确）；`--alpha abc` → `alpha: NaN ... 0.1250 improved`（错）。
+这正是 R2.2（McNemar p<0.05）判据所依赖的工具——阈值能被畸形输入改写，判据就不可信。仓库对同类问题早有定论
+（`cortex-eval` 的 `mcnemarExact()` 明确"validated rather than assumed"，拒绝非整数/负计数，因"披着'无证据'外衣的
+错误答案"是显著性检验绝不能意外产生的结局），唯独 CLI 阈值这一处没跟上。
+
+**严格 TDD**：RED（新增测试用真实 CLI 跑 p=0.125 比较，对 6 个坏阈值 abc/2/0/-1/NaN/Infinity 断言均被拒绝；
+未修工具上 `--alpha abc` 被接受、打印 `alpha: NaN` 与 `improved`、exit 0）→ GREEN（解析处加 `Number.isFinite
+(alpha) && alpha>0 && alpha<1` 守卫，否则 stderr 说明原因 + exit 2，先于任何表格打印；合法值 0.05/0.01/0.1 不变）
+→ **反向突变**（删守卫恰好这 1 测失败、其余 10 测绿）→ 恢复 GREEN。英文外部审计见
+`cortex/docs/AUDIT-PAIRED-TEST-ALPHA-VALIDATION.md`。**不改任何已发布准确率/成本/p 值**；保护的是今后每一次配对
+读数（含 R2 重派）的结论列不被畸形阈值改写。
+
+**全门禁**：`pnpm check EXIT=0`——`test:tools` 3,670 passed/19 skipped（293 subtests）；5 包 vitest 全绿
+（cortex-core 966、cortex-storage 165、cortex-ai 432、cortex-eval、cortex-memory）；覆盖 208 文件×4 维 /
+18 exempt / 0 ratcheted；docs crosscheck 242 文档 / 75 marker + 5 skip；Prettier 全绿。两仓 dependabot 0/0，
+clean/tree 一致，作者 Lambertyan。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是。LongMemEval(-S/V2) + LoCoMo + SockShop/TrainTicket/OnlineBoutique 已登记，ledger 58 条读数含五元组与可信分级。
+2. **穷举测评集/竞品排行榜**：`cortex/docs` 表已列 Mem0/Zep/Mastra/MemCog/Synap/Hindsight/ContextStream 等，标注 LLM 使用、技术栈、准确率与 token 成本；本轮未新增数据集，修的是自有显著性判据工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 的同台双维图仍为最新（cortex 90% 准确率轴领先、mem0 1,768 tok/q 成本领先）；本轮零数字变更，图读数不变。
+4. **是否穷尽竞品价值**：否。mem0 低成本检索仍未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：可能但未实现。P0 R2 因 429 失败需改并发策略重派（需等工作流结果，不在本轮授权）；P1 同台扩容 + mem0 检索复刻 + LoCoMo certify 可并行；本轮 P1 判据工具健壮性已完成。
+6. **自我审查**：本轮一处真实判据缺陷（阈值 NaN 翻转 verdict）已修并反向突变复核；评估侧（`cortex-eval`）与产品侧（`cortex-core`/`cortex-memory`）能力台账 28/19/0 无 gap，评分经门禁固化，无割裂；"最佳组合自动用到产品侧"由 `arm-config` + 已发布 evaluator 配置承接，本轮无新机制上线故无需改接线。R2 失败已诚实读回、未当成果、未重派。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）；R2 失败 run 自身账单已在 §236.66 入账。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 降并发/加间隔重派 R2（raise MIN_INTERVAL 或减轮次，避开 429；需等工作流结果） | 待确认 | ~2h | ¥11.74 |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先稳健性） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（判据/证据自洽/计量/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"p 值对了、结论错了，比两个都错更危险——因为错误的结论躲在正确的数字旁边，看起来像证据。
+> 显著性阈值和计数一样，必须 validated rather than assumed。"**
