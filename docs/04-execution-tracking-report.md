@@ -41992,3 +41992,35 @@ Maximem Synap 95.6% 差 2.20pp。
 
 > 本轮最值钱的一句：**"同台表的成本列是 SOTA 判断的另一半刻度；一个 `Number()` 裸强转能让最贵的系统打印出负成本，
 > 也能让坏账单和'未测量'长得一模一样——先把计量修到可信，再谈抄谁的检索。"**
+
+### 236.65 等待 R2 期间的并行推进：judge-agreement 空向量渲染崩溃（P1，已修）+ 全门禁绿
+
+R2 run `46622832653` 仍 in_progress（本轮多次探查均 so，创建于 10:04Z），按纪律不重派、不把失败读回当中期成果。本轮继续做**不依赖 R2 结果**的并行项：按注意项 5（严谨检验数字）与注意项 13（自查实现错误）审计证据工具层，发现一处真实可达崩溃并严格 TDD 修复。
+
+**缺陷（P1）：`tools/judge-agreement.py` 渲染路径在 `judged==0` 时除零崩溃。** 两个空 verdict 向量（`[]`）是同一个（空）人口，`compare()` 放行，`overlap()` 诚实地返回 `judgeAgreementRate: None`（`judged==0`）。但 `main()` 的打印路径无条件算每格 `count / judged` 并把 rate 交给 `percent(None)`——`judged==0` 时先撞 `ZeroDivisionError`，一个"合法但空"的证据文件对得到的不是拒绝而是 traceback。复现：`judge-agreement.py --a [].json --b [].json` 稳定抛 `ZeroDivisionError: division by zero`。仓库对空比较早有定论（`test_an_empty_vector_is_not_a_table` 断言单空人口错配应拒绝；`overlap()` 用 `None` 而非 `0`，因 0 会被读成"完全不一致"），渲染端是唯一没跟上的一处——与此前 `efficiency-frontier.ts`/`cache-credit.ts`/`sut-cost-report.mjs`/`competitor-product.mjs` 的守卫缺口同一类。
+
+**严格 TDD**：RED（新增 `test_two_empty_vectors_refuse_instead_of_dividing_by_zero`，断言 exit 1、无 Traceback、无 ZeroDivisionError、含 `no questions`，在未修工具上精确失败于真实崩溃）→ GREEN（`main()` 在 `compare()` 后加 `if not reading['judged']` 干净拒绝，先于任何除法/百分比格式化）→ **反向突变**（删掉守卫，恰好这 1 测失败、其余 7 测绿，证明测试钉住缺陷而非空过）→ 恢复 GREEN。英文外部审计见 `cortex/docs/AUDIT-JUDGE-AGREEMENT-EMPTY-RENDER.md`。**不改任何已发布准确率/成本/一致性数字**；保护的是跨厂商 judge 重叠表的空输入读数。
+
+**全门禁**：`pnpm check EXIT=0`——`test:tools` 3,667 passed/19 skipped（293 subtests）；5 包 vitest 全绿（cortex-core 966、cortex-storage 165、cortex-ai 432、cortex-eval 3,907、cortex-memory 1,987）；覆盖 208 文件×4 维 / 18 exempt / 0 ratcheted；docs crosscheck 240 文档 / 75 marker + 5 skip；Prettier 全绿。两仓 dependabot 0/0，clean/tree 一致，作者 Lambertyan。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是。LongMemEval(-S/V2) + LoCoMo + SockShop/TrainTicket/OnlineBoutique 已登记，竞品 ledger 58 条读数含五元组，榜单源逐条标注可信级别。
+2. **穷举测评集/竞品排行榜**：`cortex/docs` 表已列 Mem0/Zep/Mastra/MemCog/Synap/Hindsight/ContextStream 等，标注 LLM 使用、技术栈、准确率与 token 成本；本轮未新增数据集，修的是自有证据工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 的同台双维图仍为最新（cortex 90% 准确率轴领先、mem0 1,768 tok/q 成本领先）；本轮零数字变更，图读数不变。
+4. **是否穷尽竞品价值**：否。mem0 低成本检索仍未复刻，Mastra/MemCog 同口径 pilot、Synap reader 策略未跑。
+5. **夺 SOTA 路径**：可能但未实现。P0 R2 在跑（等待，不重派）；P1 同台扩容 + mem0 检索复刻 + LoCoMo certify 可并行；本轮 P1 证据工具健壮性已完成。
+6. **自我审查**：本轮一处真实崩溃（渲染除零）已修并反向突变复核；评估侧（`cortex-eval`）与产品侧（`cortex-core`/`cortex-memory`）能力台账 28/19/0 无 gap，评分经门禁固化，无割裂；"最佳组合自动用到产品侧"仍由 `arm-config` + 已发布 evaluator 配置承接，本轮无新机制上线故无需改接线。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距公开最高 ContextStream 96.8% 差 3.40pp，距同成本轴 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）；R2 仍按其自身 ¥11.74 预算在跑。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 读回合法 R2 `46622832653`（reader=zhipu treatment，判官 pin） | 运行中 | ~2h | ¥11.74（已派） |
+| P1 | 同台扩到 100/431 题（验证 cortex-product 领先稳健性） | DeepSeek，可立即 | ~2h | ¥8–15 |
+| P1 | 复刻 mem0 低成本检索：保留 all-gold 覆盖 + 降 tok | 本地 TDD | ~1–2h/轮 | ¥0 |
+| P1 | LoCoMo cat1 282 题 + 431 题 certify | Runner | ~3.5h | ¥17.73 |
+| P2 | 本地持续审计（证据工具/计量/读价/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
+
+> 本轮最值钱的一句：**"`overlap()` 已经诚实地说了 '无一致率'（None），是渲染端又把 None 格式化成了崩溃——证据工具的可信度不仅在算对数，也在无数据时不伪造、不崩溃地拒绝。"**
