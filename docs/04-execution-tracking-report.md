@@ -42116,3 +42116,49 @@ clean/tree 一致，作者 Lambertyan。
 
 > 本轮最值钱的一句：**"p 值对了、结论错了，比两个都错更危险——因为错误的结论躲在正确的数字旁边，看起来像证据。
 > 显著性阈值和计数一样，必须 validated rather than assumed。"**
+
+### 236.68 P0 批准派发：R2 减轮次重派 `46652319719`（evidence-based 选配置，非盲调）
+
+用户"派发"指令批准了 §236.66/§236.67 队头的 P0。派发前**先 evidence-based 选配置**，避免重复历史错误方向：
+
+| 杠杆 | 历史实证 | 本轮决定 |
+|---|---|---|
+| 加间隔 6000→12000 | §236.49 证伪：429 率 7.1%→7.3% 未降（约束 TPM 非 RPM），墙钟 110→334min 撞 340 线 | **不加**，保持 6000 |
+| 增大 retry budget/retries | §236.58 定性：16/1200000/60000 已充分，放宽只掩盖 provider 问题 | **不改** |
+| 增大 job timeout | 360min 是 GitHub hosted 硬顶，`test_job_budget.py` 钉死 | **不改** |
+| **减轮次 4→2** | 唯一未触碰、直接减半总 TPM 消耗的杠杆；screening 配置注释明确"2 repetitions keeps the pairing McNemar needs"；判据 `dᵢ=(correctA−correctB)/runs` 对任意 runs 有效（scale factor 相消），R2.1–R2.4 按题计数不按轮次 | **采用** |
+
+**判据可比性**：`ablation_runs` 是 run-level 参数，不进 `memoryArmConfig`、registration gate 不比较；读出的
+R2.1（MR 配对净正确 ≥+5）、R2.2（McNemar p<0.05）、R2.3（prompt 121/121 同一）、R2.4（弃权 ≤5）
+口径均不变。墙钟地板 `job-budget.py` 实测 4 passes @6000 = **48min**（vs 4 轮 97min），留足余量吸收
+429 重试；成本投影 ¥5.87（242 question-runs，实测费率 0.0243/question-run），预算 ¥20 门禁通过。
+
+**派发实证**：run **`46652319719`**（2026-12-01T13:03:09Z，head `76bcf167` / tree `0a4383dd`，
+含 r44 的 paired-test alpha 校验修复），status=in_progress，`CORTEX_JUDGE_MODEL=deepseek-chat`（pin 不变）、
+`model=zhipu:glm-4.6`（treatment）、`capability=MR`、`ablation_runs=2`、departures
+`['ablation_runs','capability','judge','model']`。派发前门禁全绿：两仓 SYNC_OK/dirty=0、无并发 run、
+dependabot 0/0、作者 Lambertyan。受管后台监听已挂；读数按 R2.1–R2.4 复核后才回填，**run 出数前不移动
+任何已发布数字**。本轮派发动作 ¥0（工作流自身预算 ¥5.87 投影）。
+
+### 236.69 R2 重派 `46652319719` 读回：`1113` 余额耗尽（仓库外阻塞，非 429、非配置）
+
+run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配置）于 13:04:38Z
+`completed|failure`，全程仅 83 秒。严谨读回 job log，根因与上次（§236.66 sustained 429）**不同**：
+
+| 检查 | 证据 | 结论 |
+|---|---|---|
+| 失败步骤 | step 13 A/B 主步 failure；但 step 5 注册门禁、step 6 预算门禁全 success | **不是配置错误**，departures 声明正确 |
+| 逐字根因 | `LLM request failed: 429 Too Many Requests — {"code":"1113","message":"余额不足或无可用资源包,请充值。"} — not retried (quota-exhausted) after 1 attempt(s)` | **`1113` 余额/资源包耗尽**（HTTP 429 是外壳，业务码 1113 才是真相） |
+| 失败位置 | `died on reference-pipeline run=0 q=4/121` | 死在**控制臂** reference-pipeline，与 treatment 的 zhipu reader 无关 |
+| 用量 | `{"calls":1,"refusedCalls":1,"retryRate":0}`；embedding 1 调用无拒绝 | 第 1 次 LLM 调用即拒绝，`quota-exhausted` 不重试 |
+| 产物 | 无 report、无 partial record、`no bill to read` | 本次几乎未花钱，不假装读过数 |
+
+**判断**：这是**仓库外阻塞**——智谱账户在派发窗口再次欠费（资源包/余额耗尽），与减轮次配置、与
+429 限速均无关（§236.66 是 429 被重试吸收后 budget 耗尽，本次是 1113 首调用即拒）。按纪律：
+**不重派、不当成果、不烧探针**（日志已逐字给出 1113，§236.59 的 ¥0.02 探针无需重复）。减轮次配置
+本身已被本次验证为**合法可执行**（注册/预算门禁全过），无证据表明需再调整——下次仅差一个充值。
+
+**下一步 P0 前置**：智谱账户充值（仓库外，需用户操作，本次派发动作 ¥0）。充值后用**本次同一合法配置**
+（runs=2、judge pin `deepseek-chat`、MR、zhipu treatment、departures 四项）重派，按 R2.1–R2.4 复核。
+已发布准确率/成本/图数字全部不动。本轮其余可并行项（paired-test alpha 校验修复，§236.67）已完成并
+推送，两仓 clean/tree 一致、dependabot 0/0、作者 Lambertyan。
