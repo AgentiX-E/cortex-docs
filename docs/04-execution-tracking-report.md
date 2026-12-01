@@ -42202,3 +42202,27 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P2 | 本地持续审计（判据/证据自洽/计量/门禁健壮性） | 无 | ~1h/轮 | ¥0 |
 
 > 本轮最值钱的一句：**"把 A 模型的账单安到 B 模型的 run 上，比没有账单更危险——因为错误的成本躲在正确的门禁旁边，看起来像被审批过的预算。模型和它的账单必须耦合，正如计数和它的显著性必须校验。"**
+
+### 236.71 并行审计：spend-projection 的 `--budget` 畸形值静默废掉预算门（P1，已修）
+
+沿用 §236.70 的"写死参数/校验缺失"审计线索，对工具层做只读扫描，`tools/spend-projection.mjs` 命中与已修 alpha 缺陷同形的一处：
+
+**缺陷（P1）**：`--budget` 用裸 `Number(next())` 解析，预算门是 `total > options.budget`。`Number('abc')`/`Number('NaN')`/`Number('Infinity')` 均为 `NaN`，而与 `NaN` 的任何比较恒假——于是 `--budget abc` 打印完整价格表、不报 `BUDGET EXCEEDED`、exit 0，**门禁被静默关闭而日志看起来像 enfor 过**。`--budget 0`/`-1` 只是碰巧用 `BUDGET EXCEEDED` 拒绝（任何正 total 都超过非正 ceiling），退出码对但理由错，且抓不住真正危险的 NaN。这是统计门绝不能"披着无证据外衣给错答案"原则在成本侧的孪生：`paired-test.mjs` 的 alpha、`mcnemarExact()` 的计数都已校验，唯独 CLI 预算阈值没有下游校验（`limit/runs/windows` 由 `project()` 的 `requireCount` 兜底）。
+
+**严格 TDD**：RED（参数化 `abc/NaN/Infinity/-1/0` 五值，断言 exit 1、stderr 含 budget、不含 `BUDGET EXCEEDED`、回显坏值；未修工具上 NaN 三值 exit 0 全部失败；配套测试确认有限正值 1000 仍合法）→ GREEN（parse 时 `Number.isFinite(value) && value > 0` 守卫，否则抛错回显坏值，CLI 既有 try/catch 打印到 stderr 并 exit 1）→ **反向突变**（谓词改 `if (false)`，恰好那 5 测失败）→ 恢复 GREEN。`test_spend_projection.py` 全组 42 passed。英文外部审计见 `cortex/docs/AUDIT-SPEND-BUDGET-NAN-GUARD.md`。
+
+**不改任何已发布准确率/成本/图数字**；修的是今后每一次预算审批不会被畸形阈值静默绕过。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举测评集/竞品排行榜**：未变，本轮修的是自有预算工具。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新，零数字变更。
+4. **是否穷尽竞品价值**：否，mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结（§236.70）；P1 同台扩容 / mem0 检索复刻 / LoCoMo certify 可并行；本轮 P1 预算阈值校验已修。
+6. **自我审查**：本轮一处真实预算门缺陷已修并反向突变复核；评估侧/产品侧 28/19/0 无 gap，无割裂；本轮无新机制上线，接线不变。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）。
+
+> 本轮最值钱的一句：**"一个能被 NaN 关掉的预算门，比没有预算门更危险——因为它带着'已审批'的外观。阈值和计数一样，必须 validated rather than assumed。"**
