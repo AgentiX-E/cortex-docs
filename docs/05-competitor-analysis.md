@@ -6951,3 +6951,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 **读法（严格）**：四篇均为 2026 预印本，数字是各自 harness 下的 F1/准确率，**六元组不齐、不与 cortex 93.40% 混排**；价值在机制形状而非数字本身。最值得复刻的两点：① **SF-AMS 的动态 utility survival**——把刚接通的 feedback→credit 从"改 value"扩展为"决定记忆存活"，与 déjà-vu/consolidation 方向一致；② **HORMA 的检索侧独立奖励 + 轻量 backbone**——直接对应注意项 8/12 的降 token 与强弱模型路由。二者都可在固定 DeepSeek 的前提下做消融，无需闭源前沿云 API。
 
 **成本**：本轮联网复核 ¥0，无 runner、无 LLM/Embedding 调用。
+
+## 附录 T（2026-12-02）：SF-AMS 复刻落地记录（核心已实现，非数字声明）
+
+按附录 S 登记的方向，本轮完成 SF-AMS（arXiv:2607.22562）动态 utility survival 的本地复刻。与附录 S "只登记方向"不同，本条记录**已落地的代码事实**：
+
+- **联网核实**：原文真实存在（Ning Yang 等，2026-05-29），数字与附录 S 一致（多跳 +9.65 F1 / 时间 +6.91 / 开放域 +6.53；对手 LightMem/Mem0/A-Mem）。从全文 146 条公式中精确提取四条核心方程，先有公式再写代码，不凭摘要猜机制。
+- **实现**：`cortex-core/src/value/utility-survival.ts` 提供 `compositeImportance`（CIS + ε 归一化）、`diversityFactor`（有界 tanh novelty/redundancy）、`survivalPotential`（非负钳制 + 二值 usage gate）、`strategicEvict`（确定性 capacity 淘汰）。provider-agnostic、纯函数、零 LLM/时钟/网络。
+- **验证**：33 RED/GREEN 测 + 两次反向突变 + 100/100/100/100 覆盖率；门禁构建捕获两个 `noUncheckedIndexedAccess` 真实类型错误并强化守卫修复。
+- **边界纪律**：+9.65 F1 属论文 harness，六元组不齐，**不与 Cortex 93.40% 混排、不作为 Cortex 已发布数字**。这是机制复刻骨架，尚无比对消融证明 on/off 净贡献，价值函数未接线。英文审计见 `cortex/docs/AUDIT-STRATEGIC-FORGETTING.md`。
+
+**下一步**：把 survival potential 接入价值函数子集 + 注册消融（固定 DeepSeek 配对，需 runner），拿到净贡献数字后再谈产品侧接线与数字更新。

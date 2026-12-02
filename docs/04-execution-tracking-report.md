@@ -42562,3 +42562,49 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | 转向需 runner 的注册实验 / 架构级复刻（下一轮，不再挤边界） | 正确性已加固 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"门口的校验再严，只要有一个 barrel 导出的纯函数肯直接吃你构造的数组，NaN 就能从后门溜进来——TypeScript 在编译期说'这是 FeedbackEvent'，运行时却拿它毫无办法。三个入口对同一类型必须同一套校验，否则'已验证'就只是'走了某一扇门'的同义词。"**
+
+### 236.82 本轮：从边界修复转向架构级复刻——落地 SF-AMS 动态 utility survival 纯数学核心（严格 TDD 双突变，P1，完成）
+
+前四轮连续加固 issue #1 三段链的正确性（arrival-order / 空候选 / 投影校验 / maxIterations 文档一致性），并在 §236.81 明确"边界缺陷已基本穷尽，下一轮不再挤边界"。本轮按该结论**转向架构级复刻**：联网核实并落地 SF-AMS 的动态 utility survival 机制——这是"不需等待工作流结果"的本地可推进项（纯数学、无 LLM/时钟/网络调用），也是从固定价值函数走向动态效用的第一个实质机制。R2 路径 A 继续冻结（智谱余额/资源包未明，不重派、不烧错方向）。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（cortex `1025a63a`、docs `532eedb`）。注意项 3 满足，无后台残留进程。
+
+**联网核实（注意项 4/5，拒绝幻觉）**：WebFetch 到 arXiv:2607.22562 原文，确认 SF-AMS 真实存在（Ning Yang 等，2026-05-29 提交），且登数字准确——多跳 +9.65 F1（Qwen2.5-7B）、时间 +6.91（GPT-4o-mini）、开放域 +6.53；对手为 LightMem/Mem0/A-Mem。进一步下载 HTML 全文，从 146 条公式中精确提取四条核心方程（CIS 式1、Norm 式2、Diversity 式6、Survival 式5）与 eviction 规则，**先有公式再写代码**，不凭摘要猜机制。
+
+**落地实现（provider-agnostic，纯函数）**：新增 `packages/cortex-core/src/value/utility-survival.ts`：
+1. `compositeImportance`：`I(mᵢ)=Norm(α·S(salience)+(1−α)·entityWeight)`，`Norm=(x−min)/(max−min+ε)`，min-max 到 [0,1]；**ε 分母守卫**是全相等时免于 NaN 的关键——一个 NaN potential 会穿过后续每次 `max(0,…)` 静默污染整个 store；
+2. `diversityFactor`：`Ψ=1+α_div·tanh(β·(τ−Sim))`， novelty 增强 / redundancy 惩罚，tanh 保证严格落在 `(1−α_div, 1+α_div)`；
+3. `survivalPotential`：`Φᵗ⁺¹=max(0, Φᵗ+I·Γ_usage·Ψ−λ)`，**usage 严格二值**（Fractional usage 会夹带未校验权重、破坏 bounded-potential 保证），非负钳制；
+4. `strategicEvict`：`|M|≤N_max` 下保留高 potential、淘汰低 potential，并列按索引升序，**确定性可审计**。
+所有信号由宿主注入（salience / entity prior / similarity / usage），零 LLM、零时钟、零 I/O——不锁定任何模型供应商（注意项 11），可接 Zhipu GLM embedding、离线 ONNX embedder 或手工信号。
+
+**严格 TDD**：先写 33 测，对故意错误的 stub 跑 RED（29 失败 / 4 通过——stub 空数组恰好满足空输入用例）；再 GREEN 全过。**两次反向突变**：删 ε 分母守卫 → 全相等测试产生 NaN 失败；删非负钳制 → clamp 测试失败；每次后恢复 GREEN，无残留。覆盖率 **100/100/100/100**。过程中门禁构建捕获**两个真实类型错误**（`noUncheckedIndexedAccess` 下索引读为 `number|undefined`）：把 `requireFinite` 改为返回窄化后的 number 并绑定本地常量、min/max 用 ±Infinity 初始化替代 `raw[0]`——强化守卫而非放宽约束。
+
+**接线与债务诚实**：导出到 cortex-core barrel；`rebuild-export-census-baseline.py` 新增 `strategic-forgetting-api` group 与 rationale，记录 9 个新导出为 host-facing debt 及真实 payoff（价值函数未接线、增益待注册消融证明），`census:check` 报 "no new orphans beyond the recorded baseline"。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-STRATEGIC-FORGETTING.md`（含四条公式、API 示例、TDD 证据、non-claims）+ `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**机制复刻**不是准确率结果——尚无注册消融证明 survival potential 对 Cortex 数字 on/off 的净贡献，+9.65 F1 属于论文 harness、六元组不与 Cortex 93.40% 混排。不重复 issue #1 的 `MemoryLearningLoop`（loop 用 verdict 调 value；本模块改变 value 如何演化并竞争留存，互补且都不进默认答案路径）。默认答案、prompt、任何已发布数字字节不变。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。本轮不修 issue #1 的边界，而是新增一个独立机制骨架；reachable ≠ effect，触发增益仍需 runner 上的注册实验。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变；竞品台账 `node tools/competitor-ledger.mjs --check` 58 entries 自洽。
+2. **穷举榜单/竞品**：本轮联网新增核实 SF-AMS（LoCoMo/LongMemEval-s，多跳 +9.65 F1），机制已登记并实现核心；六元组不齐，不与 Cortex 混排。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——本轮复刻 SF-AMS 核心（继四轮边界修复后第一个架构级机制）；mem0 低成本检索、Mastra/MemCog 同口径 pilot、Synap reader 策略、HORMA 检索侧奖励仍未跑；且 SF-AMS 增益未接入价值函数、未做消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。本轮不提升数字，但完成一个可消融的机制骨架。下一步 P1 = 把 survival potential 接入价值函数子集 + 注册消融量化净贡献（固定 DeepSeek 配对，需 runner）；P1/P2 并行 = HORMA 检索侧奖励复刻（本地可推进）/ mem0 检索复刻 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：四条公式逐条对照论文原文（非摘要），两个病态边界（除零、钳制）经双反向突变复核；门禁捕获的两个类型错误以强化守卫修复、不放宽约束；纯加法实现，不改 `decideRetrieval`/prompt 字节、不动任何已发布数字；机制为 provider-agnostic 注入式（注意项 11/16），增益不伪造、待评估侧消融验收后再谈产品侧接线。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；SF-AMS 核心已实现但 reachable ≠ effect、未接线、无消融，不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + 联网核实 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 联网核实 SF-AMS 公式 + 本地复刻核心（33 RED/GREEN 测 + 双突变 + 文档 + census） | 边界已穷尽 | ~75min | ¥0 |
+| P1 | 接入价值函数子集 + 注册消融量化净贡献（下一轮，需 runner） | 核心已实现 | 待估 | 需 runner |
+| P2 | HORMA 检索侧奖励复刻（本地可推进）/ mem0 复刻 / 同台扩容 | 核心已实现 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"前四轮都在补 issue #1 的洞——那些是防守；SF-AMS 是第一次真正进攻：把'一段记忆该不该留'从写死的 `confidence×trust×recency` 变成随使用、冗余和实体一致性演化的动态效用。论文 +9.65 F1 属于它的 harness，不是我们的数字；但四条公式、两个病态边界（除零的 NaN、漏钳制的负 potential）现在已在我们仓库里被 33 个测试钉死——这才是一切消融的地基。"**
