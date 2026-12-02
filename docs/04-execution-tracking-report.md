@@ -42701,3 +42701,42 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P2 | 浏览器轴产品成熟度 / 同台扩容 / LoCoMo certify | 三核心已实现 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"mem0 在同台 pilot 上用 1,768 token 拿到 100% recall@10，cortex 用 33,556 token 只有 85%——差的不是模型，是检索评分的形状。它把 BM25 用 sigmoid 归一化到 [0,1]，把 semantic/BM25/entity 按激活信号动态归一化后相加，最难的是那道'前置门控'：semantic 不够，BM25 再高也进不来。少这一道，高词频噪声就会从后门溜进上下文——24 个 RED 失败和两次反向突变把它钉死在仓库里。"**
+
+### 236.85 本轮：浏览器轴产品成熟度——修复 browser platform 适配器的两个真实并发 bug（严格 TDD 双突变，P0，完成）
+
+上一轮 §236.84 明确"按注意项 9 优先浏览器轴产品成熟度"。本轮不追新分数，而是**审查浏览器轴产品侧代码找真实 bug**（注意项 4：多轮无提升时审查实现错误）——在 `packages/cortex-ai/src/web/platform-language-model.ts`（`./web` 入口，无 provider / 无 key / 无自带头weights 的平台模型适配器，注意项 11 供应商可移植的核心）定位并修复两个并发缺陷。R2 路径 A 继续冻结（智谱余额/资源包未明），本轮零 LLM/Embedding 调用、零 runner。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（远端 cortex `85da80c6`、docs `24da3337`）。注意项 3 满足。
+
+**Bug A——失败 prompt 销毁了并发调用已替换的 session**：`complete()` 的失败路径无条件 `this.#discard()`，但"本调用用的 session"与"错误到达时槽位里的 session"可以不同。复现序列：(1) 调用 A 拿到 session 1，prompt 仍在进行；(2) 调用 B 以不同采样参数（temperature/maxTokens/topK/system prompt）合法重建——session 1 被销毁、session 2 装入；(3) A 的 prompt 此刻 reject，`catch` 无条件 `this.#discard()` 销毁了 **B 正在用的 session 2**。一次调用的瞬时错误变成另一次调用的被毁 session。**修复**：调用方持有 `Lease`（session + 解析后的 key + 单调 generation token），失败时仅当该 lease 仍是槽内当前 session 才 discard；generation 在每次 discard 时递增，晚到的失败绝不会把更新的 session 误认成自己的。真正抛错的 session 照旧释放（下次调用干净开始，语义不变）。
+
+**Bug B——两个并发调用各造一个 session、泄漏一个**：`#acquire()` 先后 await `availability()` 和 `create()`，两者皆异步；同一 tick 的两个调用在第一个 await 处交错，都看到 `#session === null`，都调 `platform.create()`，第二个安装时销毁第一个。一次 create（连同平台侧真实开销与副作用）被浪费，且 A 持有的是已被 B 销毁的引用——典型 check-then-act 竞态。**修复**：单个 `#creating` promise 把 check-then-act 串行化——后续调用先 await 未完成 create，再重跑复用检查、接手第一个调用装入的 session；`finally` 无条件清空槽位（串行化保证同一时刻只有一个 create 持有它）。曾写过 `=== creation` 守卫，但它按构造不可达，删除而非用 mock 硬凑覆盖率。
+
+**严格 TDD**：新增 2 个测试到 `packages/cortex-ai/src/__tests__/web.test.ts`，用真实 async 交错 + gate 驱动的 platform double（无 mock 被测代码）：(1) A 卡在 pending prompt、B 换 temperature 重建、A 被 reject，destroy 日志只能是 session 1；(2) 同一 tick 两个 prompt，`create` 必须恰好调用一次。对未修复代码跑 RED：`expected [1, 2] to deeply equal [1]` 与 `expected 2 to be 1`——两个 bug 都复现且原因正确；修复后 GREEN 29/29。**两次反向突变**：改回无条件 discard → bug A 测试以 `[1,2]` 失败；删掉 in-flight `#creating` await → bug B 测试以 `2 to be 1` 失败；各只击穿自己的测试，恢复后 GREEN。覆盖率 **100/100/100/100**（statements/branches/functions/lines），全门禁复跑确认其余四包无回归。
+
+**接线与债务**：纯内部 bug 修复，`PlatformLanguageModelAdapter` 公开 `./web` 面不变，无新导出 → 不改 barrel、不改 export census。英文外部审计 `cortex/docs/AUDIT-BROWSER-SESSION-RACE.md` + `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**正确性修复**不是准确率/token 结果——不动任何 benchmark 数字、prompt 字节、已发布指标；不声称真实端侧模型跑过（本仓无该模型，见模块 "what has not been measured"）；generation token 与 in-flight promise 是记账，不构成新供应商耦合（platform 对象仍注入式）。与 SF-AMS/HORMA/mem0 三个检索侧机制核心无关。
+
+**issue 处置（诚实）**：issue #1 **保持 open**；本轮修的是浏览器轴独立 bug，与学习链 reachable≠effect 无关。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：本轮无新增竞品数字（纯 bug 修复），台账不变。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 三核心仍未接线消融；浏览器轴本轮修了两个真实并发 bug，但真端侧模型、第二浏览器引擎（gate 2）、false-share 上界（gate 3）仍未闭合。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮提升产品正确性不提升数字。下一步 P1 = 三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器轴 gate 2/3 闭合 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：两个 bug 用真实 async 交错复现（非 mock），反向突变各精确击穿对应测试；branch 覆盖曾出现一处不可达守卫（98.21%），删除死代码后达 100%，不放宽门槛、不登记 debt；纯内部修复，公开 `./web` 面与任何已发布数字字节不变；注入式 platform 不变（注意项 11）。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect；浏览器 gate 2/3 未闭合；本轮 bug 修复不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审查 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P0 | 审查浏览器轴产品代码 + 修复两个真实并发 bug（2 RED/GREEN 测 + 双突变 + 文档） | 无 | ~45min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P1/P2 | 浏览器 gate 2（第二引擎）/ gate 3（false-share 上界）/ 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"三个检索机制能把分数往上推，但一个被并发调用摧毁的 session 能把产品体验直接拉到零——A 的一次超时把 B 正在用的 session 销毁，B 的下一次 prompt 带着莫名其妙的失败返回；两个同 tick 的请求各造一个模型 session，泄漏的那个连错误日志都没有。它们不是算法问题，是 check-then-act 和'丢弃的到底是谁'这两个最基础的并发问题。generation lease 和 `#creating` 串行化把它们钉死，两个反向突变证明测试真的会变红——产品成熟度不是等分数追上来才有的，是这种地方一点一点补出来的。"**
