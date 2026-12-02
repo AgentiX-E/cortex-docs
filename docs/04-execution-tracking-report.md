@@ -42740,3 +42740,85 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1/P2 | 浏览器 gate 2（第二引擎）/ gate 3（false-share 上界）/ 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"三个检索机制能把分数往上推，但一个被并发调用摧毁的 session 能把产品体验直接拉到零——A 的一次超时把 B 正在用的 session 销毁，B 的下一次 prompt 带着莫名其妙的失败返回；两个同 tick 的请求各造一个模型 session，泄漏的那个连错误日志都没有。它们不是算法问题，是 check-then-act 和'丢弃的到底是谁'这两个最基础的并发问题。generation lease 和 `#creating` 串行化把它们钉死，两个反向突变证明测试真的会变红——产品成熟度不是等分数追上来才有的，是这种地方一点一点补出来的。"**
+
+### 236.86 本轮：产品侧 LLM 调用正确性——修复 LLM-as-reranker 解析器的"解释型误杀"真实 bug（严格 TDD 双突变，P0，完成）
+
+上一轮 §236.85 修了浏览器轴两个并发 bug，明确"真正 SOTA 杠杆是把三机制接入评估侧做注册消融；在那之前本地最高价值是继续产品侧代码审查"。本轮按注意项 4/13/17 审查产品侧 LLM 调用通用机制，在 `packages/cortex-ai/src/rerank/llm-reranker.ts`（provider-agnostic 的 LLM-as-reranker，注意项 11/12 的核心适配层）定位并修复一个真实解析 bug。R2 路径 A 继续冻结（智谱余额/资源包未明），本轮零 LLM/Embedding 调用、零 runner。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（远端 cortex `3e1c511f`、docs `1bfe4fb5`）。注意项 3 满足。审查过程中先排除了两个"看似 bug 实为设计意图"的点：`pacing.ts` 的 `sharedRequestGate` 是纯同步（无 await）不存在 check-then-act 竞态；`usage.ts` 的 `observeUsage` 是单 pipe + AsyncLocalStorage 分工、注释已论证。不为凑数报告假 bug（注意项 13 自我审查）。
+
+**Bug——reasoning 模型的一段 JSON 解释静默取消了一次正确 rerank**：`parseListwiseScores` 的定位步骤从尾部扫描 bracket-balanced 数组（"last array wins" 匹配 reasoning 模型先思考后结论）。判断一个数组是否为 keyed payload（`{"scores":[...]}`）有两道守卫：数组前有未闭合 `{`、数组后有 `}`。后一道守卫实现为 `reply.slice(candidate.end + 1).includes('}')`——但**它自己的注释说该守卫应检测 unmatched `}`**（开括号因截断丢失的 keyed payload `[...]}`）。实现比声明严格得多：`includes('}')` 命中任何闭合括号，包括 prose 里**完整配对**的 JSON 对象。复现回复：`Final scores: [0.9, 0.1]. I discarded the {"draft": 1} guess.`——数组 `[0.9,0.1]` 前无未闭合 `{`（前缀守卫正确放过），但后面的 `{"draft":1}` 含 `}`，被误跳过 → 返回 null。
+
+**为什么危害大于一次解析失败**：失败 bucket 不补位，`LLMReranker.score` 返回短数组，`rerankHits` 读短数组为失败并返回输入原序。不看 fallback 计数的 A/B arm 看到的准确率与基线相同——`0.00pp`，读成"reranking 无效"，而实际 rerank 根本没跑。模块 docstring 把这种失败命名为 fallback 计数存在的原因。本 bug 让**正确**的排名落进这个陷阱，且恰好对"先答后解释"的强/reasoning 模型（注意项 12 预期得分最高的配置）更频繁触发。
+
+**修复——扫平衡而非查存在**：新增模块私有 `hasUnmatchedClosingBrace`，遍历尾部文本跟踪对象深度，仅对"没有对应 `{` 的 `}`"返回 true。守卫改用它：prose 里配对的 `{"draft":1}` 是装饰、保留结论向量；孤立 `}`（`[0.9,0.1]}`——开括号截断丢失）仍判为疑似 keyed payload 并拒绝，保留原契约。区分的正是邻注一直声称、代码此前未兑现的那条。
+
+**严格 TDD**：新增 1 个回归测试钉死复现回复，对未修复代码跑 RED（`expected null to deeply equal [0.9,0.1]`）；修复后全文件 GREEN 31/31。**两次反向突变**：退回 `includes('}')` → 新测试以 `expected null` 失败（过拒被抓）；删掉整道守卫 → 既有截断测试 `[0.9,0.1]}→null` 以 `expected [0.9,0.1] to be null` 失败（欠拒被抓）；各只击穿自己的测试，恢复后 GREEN。覆盖率 statements 97/97 · branches 47/47 · functions 15/15，新扫描器每条分支均由真实测试覆盖，无 mock。
+
+**接线与债务**：纯内部 bug 修复，公开 `LLM`/`RerankScoreFn` 面不变，无新导出 → 不改 barrel、不改 export census。英文外部审计 `cortex/docs/AUDIT-RERANK-UNMATCHED-BRACE.md` + `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**正确性修复**不是准确率结果——不动任何 benchmark 数字、prompt 字节、已发布指标；不接入新路径；不声称本仓跑过 reasoning 模型（本轮零 LLM 调用，回复形状由测试字符串钉死）。声称的只是可检验的一点：结论向量后跟含配对 JSON 对象的 prose 不再被丢弃，截断 keyed payload 仍被丢弃。
+
+**issue 处置（诚实）**：issue #1 **保持 open**；本轮修的是 LLM reranker 独立 bug，与学习链 reachable≠effect 无关。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：本轮纯 bug 修复，无新增竞品数字，台账不变。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 三核心仍未接线消融；浏览器 gate 2/3 未闭合；本轮修了 rerank 解析 bug，但三核心 on/off 净贡献仍待 runner 消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮提升产品正确性不提升数字。下一步 P1 = 三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器 gate 2/3 闭合 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：先排除两个"看似 bug 实为设计"的误报，不凑数；真 bug 用可复现字符串 + 双突变钉死，覆盖率满维；纯内部修复，`LLM`/`RerankScoreFn` 公开面与已发布数字字节不变；无新导出、不动 census；机制增益不伪造、待评估侧消融验收后再谈接线。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect；浏览器 gate 2/3 未闭合；本轮 bug 修复不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审查 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P0 | 审查产品侧 LLM 调用机制 + 修复 rerank 解析误杀 bug（1 RED/GREEN 测 + 双突变 + 文档） | 无 | ~40min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"守卫的注释说要检测 unmatched `}`——开括号被截断丢失的 keyed payload——代码却写成 `includes('}')`，命中任何闭合括号。差一个字，reasoning 模型先给出正确向量、再在解释里提到 `{"draft":1}`，那次 rerank 就被静默降级成'输入原序'；A/B 只看准确率会说'reranking 没用'，而真相是 rerank 从没跑过。扫一遍括号平衡就把'装饰'和'截断'分开——产品成熟度就是这种'实现没兑现注释'的地方一点一点补出来的。"**
+
+### 236.87 本轮（续 §236.86）：独立审查 agent 模块——修复 reader 回复解码的三个真实 bug（严格 TDD 三突变，P0，完成）
+
+§236.86 修完 rerank 解析误杀后，并行启动独立审查 agent 扫描产品侧 `agent/` 全部模块（loop/stop/trace/tools/compose/probe/prompt/parse）。报告了 `parse.ts` 三个候选 bug。按纪律"证据而非假设"，我先用独立 esbuild 转译脚本（不碰仓库文件、不影响正在跑的门禁）亲自复现三者当前行为，确认全部真实后修复；其余模块审查未发现可复现的真实逻辑错误，不为凑数报告假 bug。
+
+**实证复现（当前错误行为）**：`Thinking: {"action":"search"...} example. Final: {"action":"sea` → `answer`（把 echo 的 example 当成"证据足够"，直接误导是否派发昂贵 dispatch，注意项 8）；`turn:""` / `"   "` → `session turn:0`（`Number("")===0` 通过 isInteger，打开会话 0 吸收未点名证据，stop 失真为 corpus-exhausted）；`query:"a,} b",}` → `a} b`（全局 replace 改写字符串内容）；`query:"say "hi""` → `not-json`（花引号在字符串内被全局替换成直引号，破坏 JSON，丢掉有效决策）。
+
+**Bug A——尾部截断决策被当成 echo example**：`objectSlices` 丢弃未闭合对象（无法解析，正确），但 reasoning 模型 max_tokens 截断时未闭合的恰是它真正的决策；于是最后一个"闭合"决策是模型明确标注"only an example"的 echo。若 echo 是 `answer`，循环就判"证据足够"、停在读者本要发起的检索之前——契约失败被伪装成 stop。**修复**：新增 `endsWithTruncatedDecision`（brace/string/depth 扫描），raw 结尾处于未闭合且含 `action` 的对象时返回 `not-json`；不含 action 的 `{"note":` 尾部不触发，避免 prose 抹掉已完成决策。与既有测试 `{"action":"sea` → not-json 语义一致。
+
+**Bug B——空 session id 打开会话 0**：`{"action":"session","turn":""}` 因 `Number("")===0`、`Number("   ")===0` 通过 `Number.isInteger` → `session turn:0`。**修复**：字符串 turn 先 `trim()` 且非空才转数字，空/空白一律 `session-without-turn`。
+
+**Bug C——repair 改写字符串内字节**：`parseObject` 原用两个全局 replace（`,\s*([}\]])`→`$1`、`[“”]`→`"`）修 trailing comma 与花引号，但两者字符串盲：`query:"a,} b"` 里的 `,}` 被改成 `}`（检索词被静默改写），字符串内花引号被改成直引号后 JSON 不平衡、整个决策丢失。**修复**：`repairJson` 字符级扫描，记录当前字符串由哪种引号（`"`/`“`）开启，字符串内字节原样复制；仅当逗号后第一个字符串外有效字符是 `}`/`]` 才删逗号；仅花引号在字符串边界才归一。显式处理转义引号与 trailing comma 后的空白。
+
+**严格 TDD**：三组回归测试（截断决策 / 空 turn / 字符串内容保护），对未修复代码 RED 三失败且原因正确；修复后 GREEN 13/13。**三次反向突变**：删截断守卫 → 仅截断测试失败；退回 `Number(turn)` → 仅空 turn 测试失败；退回全局 replace → 仅字符串保护测试失败；各精确击穿自己那组，恢复后 GREEN。覆盖率过程中出现 escape 路径与 trailing-comma 后空白路径两处未覆盖，分别补"trailing comma + 转义引号""逗号后有空格"真实测试，最终 **114/114 stmts · 92/92 branches · 6/6 funcs**，不放宽门槛、不登记 debt、无 mock。
+
+**接线与债务**：三个纯内部 bug 修复，公开 `Decision`/`parseDecision` 面不变，无新导出 → 不改 barrel、不改 export census。英文外部审计 `cortex/docs/AUDIT-READER-DECODE-EDGES.md` + `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：正确性修复不是准确率结果——不动任何数字/prompt/已发布指标、不接入新路径；本轮零 LLM 调用，所有回复形状由测试字符串钉死。声称的只是可检验的三点：空 id 报 `session-without-turn`、字符串内 `,}`/花引号保持原样、尾部截断决策报 `not-json`。
+
+**issue 处置（诚实）**：issue #1 保持 open；本轮修的是 reader 解码独立 bug，与学习链 reachable≠effect 无关。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：本轮纯 bug 修复，无新增竞品数字，台账不变。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 三核心仍未接线消融；浏览器 gate 2/3 未闭合；本轮修了 rerank + reader 解码共四个真实 bug，但三核心 on/off 净贡献仍待 runner 消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮提升产品正确性不提升数字。下一步 P1 = 三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器 gate 2/3 闭合 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：先独立复现确认三个候选均为真 bug 才动手（不靠 agent 结论、不凑数）；三组测试 + 三突变各精确对应；两处覆盖率缺口以补真实测试修复至满维；纯内部修复，公开面与已发布数字字节不变；无新导出、不动 census。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect；浏览器 gate 2/3 未闭合；本轮 bug 修复不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审查 + 复现 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P0 | 独立审查 agent 模块 + 修复 reader 解码三个真 bug（3 RED/GREEN 组 + 三突变 + 文档） | 无 | ~55min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"`parseDecision` 是回路里赌注最高的一次解码——别处解析错只是丢一道答案，这里解析错就是错的回路控制，而错的回路控制决定那次昂贵的检索派发到底发不发生。三个 bug 同源：'recover' 越了界，造出一个读者从没做过的决策，或者毁掉了它真正做的那个。echo 的 example 被当成 stop；空字符串 `Number` 成会话 0；一段本想救回回复的 replace 把检索词里的 `,}` 改成了 `}`。四个真实 bug（rerank 一个 + reader 三个）都在'解析模型输出'这条缝上——产品成熟度不是等分数追上来才有的，是这种地方一点一点补出来的。"**
