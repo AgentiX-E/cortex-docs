@@ -42306,3 +42306,25 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 **不改任何已发布准确率/成本/图数字**；依赖补丁只补安全漏洞，不改行为语义（`overrides` 不新增顶层依赖）。
 
 > 本轮最值钱的一句：**"推送不是终点，推送后的扫描才是——两轮之间新冒出的两个 critical alert 不会因为上一轮'已 0/0'就自动不存在。每轮重新 census，是注意项 3 的真实含义。"**
+
+### 236.75 处理 open issue #1：核实三缺口、实现 gap 3 弃权校准（TDD），诚实保留 issue（P1，部分完成）
+
+本轮注意项 3 新增"关注 open issues 并正确处理关闭"。cortex 有唯一 open issue #1（用户 11-30 自建，记录 memory learning loop 三缺口 + 五篇 2026 论文）。
+
+**先核实，不盲信**：对 master tree 源码复核确认三个缺口**全部真实存在**（`packages/**` 无 `FeedbackEvent`/`CreditEvent`；无 TD(λ)/eligibility traces；`ARCHITECTURE.md:300/303` 两行仍标 Not implemented）。这不是过期 issue，不能为清零数字而错误关闭。
+
+**gap 3（弃权校准）——本轮实现**：`value/value.ts` 的 `decideRetrieval` 注释声称阈值"calibrated"，实际是把调用方传入的常数施加在原始 utility 上——一个固定边界无法适配 base rate 不同的宿主，正是 issue 引用论文 MERIT（arXiv:2609.05441，"正确取回的值 45% 被忽略"）指出的问题。修复：
+- 注释改为诚实描述，明确指向 `decideRetrievalCalibrated`；
+- 新增 `cortex-core/src/math/platt.ts`：Platt sigmoid `p(f)=1/(1+exp(A·f+B))`，Newton-Raphson 最大似然拟合 A/B（A 约束非负保单调；L2 使 Hessian 严格负定 det≥λ²>0，避免可分数据发散——这是本轮先踩过 Newton 符号写反导致发散到 1e308、再由柯西不等式证明并修正的真实调试链），输入全校验（空/越界/非有限/非布尔），单类退化常数校准器；数值函数模块私有；
+- 新增 `cortex-core/src/value/calibration.ts`：`fitAbstentionCalibrator`/`fitAbstentionModel`/`decideRetrievalCalibrated`，阈值语义变为"最小校准概率"，跨宿主可比；现有 `decideRetrieval` 签名不变，零破坏。
+- 方法经联网核对 scikit-learn sigmoid/Platt 校准文档（p=1/(1+exp(A·f+B))、最大似然、单调、小样本友好）。
+
+**严格 TDD**：RED（模块不存在导入失败）→ 数学断言（分离数据正斜率、收敛、低分更低高分更高、log-loss 下降、单类退化、四类拒绝、sigmoid ±1e6 稳定、校准弃权 vs 原始取回、参数可审）→ GREEN（18 passed）→ **反向突变**（Newton 符号 `-` 改 `+`，5 个数学正确测试失败；文件恢复并复核）→ 覆盖率复核时又发现并删除一处死分支（L2 保证 Hessian 不奇异、梯度回退不可达）。新文件覆盖：`platt.ts` 98.14/95.12/100/100、`calibration.ts` 100×4（statements/branches/functions/lines），每维 ≥95%。
+
+**export census 债务登记**：5 个 host-facing 导出目前无仓内消费者（标签来自尚未实现的 gap 1 feedback），按基线账本规则在 `tools/rebuild-export-census-baseline.py` 新增专项组 `abstention-calibration-api` 并写明理由，重建 baseline（净增恰为这 5 项、无删除），`--check` 通过、重建工具测试 12 passed。**未伪造假 caller 来让 census 变绿**——那会把真实债务藏起来。
+
+**issue 处置（诚实）**：尝试用 PAT 发布基于证据的进展评论，返回 `GraphQL: Resource not accessible by personal access token (addComment)`——PAT 无 issue 评论权限，属仓库外权限限制，不伪造成功。**issue #1 保持 open**：gap 1/2 仍未实现，关闭即误报。进展改由本追踪节 + 英文 `AUDIT-ABSTENTION-CALIBRATION.md`（已在 cortex docs 索引）承载。下一步严格按 issue 顺序：gap 1 feedback 事件形状 → gap 2 读窗口内的 eligibility trace → 把 attributed values 接到 gap 3 校准器。
+
+**本轮成本**：¥0（纯本地审计 + TDD + 联网方法核对，零 LLM/Embedding 调用）。不改任何已发布准确率/成本/图数字。
+
+> 本轮最值钱的一句：**"'calibrated' 这个词如果没有实现撑着，就是一个会把固定常数伪装成自适应边界的谎言；补上它靠的是牛顿法的一个负号，和一句敢说'还没接线'的诚实。"**
