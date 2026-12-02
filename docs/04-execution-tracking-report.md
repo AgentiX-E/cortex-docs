@@ -42368,3 +42368,43 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | gap 2 eligibility trace → 归因值喂 gap 3（下一轮） | gap 1 done | 待估 | ¥0 |
 
 > 本轮最值钱的一句：**"反馈进来时若不做边界校验，NaN 权重会把一条记忆的信用永久钉成 NaN——它不会报错，只会让后续每一次价值更新都悄悄失真；append-only 的第一判若可被重复投递覆盖，'已记录'就只是'最后一次写入'的同义词。"**
+
+### 236.77 本轮：处理 issue #1 gap 2（延迟信用分配，严格 TDD），诚实保留 issue（P1，完成）
+
+沿用 §236.75/§236.76 确立的 issue #1 顺序 feedback → credit → calibration。上一轮完成 gap 3（弃权校准）与 gap 1（反馈摄入），本轮完成中间的 **gap 2**。R2 路径 A 继续冻结（智谱余额/资源包状态未明，不重派、不烧错方向），本轮只做不需要工作流结果的本地可推进项。
+
+**先核查状态再动手**：PAT 查询 cortex 与 cortex-docs 两仓 dependabot alerts / PR 均为 **0/0**；open issues 仅 cortex #1 一个；两仓 tree 干净且与远端同步（cortex `3a7e13f3`、docs `70af5ee`）。注意项 3 满足，无后台残留进程。
+
+**先核实缺口再实现**：只读 issue #1 原文 + 扫描 `packages/**` 确认 gap 2 真实存在——`ARCHITECTURE.md` 第 300 行明确写 TD(λ)「Not implemented / No eligibility traces exist in the codebase」；除无关 `AgentTrace` 插桩外无任何 eligibility/trace/credit-assignment 代码。价值函数仍是 `confidence × sourceTrust × recency` 固定先验、从未被经验更新。不是过期 issue，不能为清零数字而错误关闭。
+
+**实现（`packages/cortex-core/src/credit/eligibility.ts`）**：纯函数式延迟归因管线——`ReadEvent`（注入时钟 `at` + 读者实际看到的 utility `score`）；`eligibilityTrace` 按 `at` 稳定排序处理读窗口，每步对所有 trace 乘 `gamma*lambda`，被访问项置 1（replace 默认）或加 1（accumulate 显式）；`feedbackDelta` 把判定算成**奖励预测误差** `(outcome − score)×weight`（helpful=1、misled=0、neutral=预测值本身即无意外），直接消费 gap 1 的 `FeedbackEvent`；`assignCredit` 乘 delta 并对称 clamp；`applyCredit` 先整批校验再写入调用方 store、clamp 到 `[0,1]` 契约；`attributedCalibrationSamples`/`fitAttributedCalibrator` 把归因值变成标注样本并调用 gap 3 校准器，当天接通三段链。
+
+**缺陷靶点（三类"看着正常、静默损坏"）**：① 按到达顺序而非时间顺序处理会把 trace 错配给错误记忆；② accumulating trace 让高频读取项 eligibility >1、一次判定被放大压过真正致因项；③ NaN delta/credit 会在 `MemoryValue.value` 里永久粘住，未 clamp 的 credit 破坏 `[0,1]` 尺度。三者均在门口拒绝或 clamp，与 §236.70–73 与 gap 1 同一纪律。
+
+**严格 TDD**：RED（先写 38 测、模块不存在→导入失败）→ GREEN（38 passed）→ **两次反向突变**：删除时间排序恰好 1 个排序测失败；删除 credit clamp 恰好 1 个 clamp 测失败；每次后恢复 GREEN。`eligibility.ts` 覆盖 **100/100/100/100**（statements/branches/functions/lines），每维远超 95%。无 mock。发现并修掉两处真实类型问题（`exactOptionalPropertyTypes` 下测试用含 undefined 的联合类型、未使用的类型导入），而非放宽编译约束。
+
+**export census 债务账（诚实）**：12 个 host-facing 名称从 barrel 导出以便分发用户可达（注意项 16），但无已发布消费者把读窗口接入 trace，故记入新增专项组 `eligibility-credit-api`，不伪造 caller 让 census 变绿。桥接带来真实债务偿还：gap 2 的 `feedbackDelta` 导入 `FeedbackEvent`，使其获得 feedback 模块外的首个仓内 caller，`feedback-ingestion-api` 组从 8 缩到 7。净变化 512→524 known orphans（+12 新增、−1 偿还），全部理由入账；rebuild 二次运行稳定、census `--check` 绿。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-ELIGIBILITY-CREDIT.md` 并加入 `docs/README.md` 索引；`ARCHITECTURE.md` 第 300 行从「Not implemented」更正为已实现待宿主读窗口、gap 1 行同步更正为 7 项待消费（`FeedbackEvent` 已获 caller）。本中文节承载产品/追踪叙事。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。三缺口现已在代码中全部有实现（gap 1/2/3），但三者都没有已发布的产品消费者把链路真正接进运行中的 memory loop——`ARCHITECTURE` §8 的底层结论（"viable as a projection and cognitive-maintenance layer; not viable, as it stands, as the feedback store or the flywheel engine"）尚未被推翻。关闭即误报"飞轮已闭环"。PAT 此前证实无 issue 评论权限，注意项 3 的"正确处理"以本地账本 + 两仓文档承载，不伪造评论成功。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举测评集/竞品排行榜**：未变，本轮实现自有产品能力，不改榜单读数。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新（准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦 issue #1 内部缺口。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结（§236.70）；P1 本轮完成 gap 2；三段链在代码中已接通，下一步 P1 = 把 feedback→credit→calibration 真正接入产品侧 memory loop（cortex-memory 消费读窗口 + 应用归因值 + 用校准边界弃权），使 12+7+3 项 host-facing 导出获得真实 caller、让 ledger 从 19 product 向闭环飞轮推进。SOTA 冲击（同台扩容 / mem0 检索复刻 / LoCoMo certify）为其后 P1/P2，按预算择机并行。
+6. **自我审查**：三类缺陷经双重反向突变复核；本轮为纯加法能力，不改 `decideRetrieval`、不改任何已发布准确率/成本/图数字；`feedbackDelta` 消费 gap 1 类型、`fitAttributedCalibrator` 调用 gap 3 校准器，评估/产品无割裂；本轮无新 benchmark 数字，故不存在"评估最佳组合未自动用到产品"的情况；发现的类型问题以修正代码而非放宽约束解决。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`；`C1`/`S14` 两条 aim 未达；三段链已实现但均无产品消费者，飞轮未闭环）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | gap 2 信用分配（TDD + 双重反向突变 + census 债务账） | gap 1 done | ~50min | ¥0 |
+| P1 | 把三段链接入产品侧 memory loop（下一轮） | gap 1/2/3 done | 待估 | ¥0 |
+
+> 本轮最值钱的一句：**"反馈只是'谁对了'的证词，信用分配才把它变成'该记住谁'的账单。若按到达顺序而非时间顺序记账，或让高频出现的项反复累加额度，一次正确的证词就会被发错人、发多人——价值函数于是永远学不会Experience，只会把固定先验一遍遍重放。"**
