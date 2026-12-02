@@ -6962,3 +6962,16 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **边界纪律**：+9.65 F1 属论文 harness，六元组不齐，**不与 Cortex 93.40% 混排、不作为 Cortex 已发布数字**。这是机制复刻骨架，尚无比对消融证明 on/off 净贡献，价值函数未接线。英文审计见 `cortex/docs/AUDIT-STRATEGIC-FORGETTING.md`。
 
 **下一步**：把 survival potential 接入价值函数子集 + 注册消融（固定 DeepSeek 配对，需 runner），拿到净贡献数字后再谈产品侧接线与数字更新。
+
+## 附录 U（2026-12-02）：HORMA 检索侧奖励复刻落地记录（核心已实现，非数字声明）
+
+按附录 S 登记的方向，本轮完成 HORMA（arXiv:2606.11680）evidence-grounded retrieval reward 的本地复刻。与附录 S "只登记方向"不同，本条记录**已落地的代码事实**：
+
+- **联网核实**：原文真实存在（Hao-Lun Hsu 等，2026-06-10，标题 "Organize then Retrieve: Hierarchical Memory Navigation for Efficient Agents"）。数字与附录 S 一致——LongMemEval token 仅用基线 **1.24%–16.19%**、LoCoMo **3.07%–22.17%**；Qwen-GRPO 轻量检索器把 LoCoMo 从 32.6% 提到 42.2%，LongMemEval 达 58%（超过 Claude Sonnet 4.5 检索配置）。从全文精确提取 eq. 7 `J(C_t,E)=|C_t∩E|/|C_t∪E|`、select/done 动作空间与 GRPO 训练事实，先有公式再写代码。
+- **实现**：`cortex-core/src/retrieval/evidence-reward.ts` 提供 `evidenceRetrievalReward`（eq.7 Jaccard + precision/recall 分解 + 三个 vacuous 边界守卫）、`marginalRetrievalReward`（一次 select 的 Jaccard 增量，噪声为负/重复为 0）、`retrievalStopDecision`（select/done：sufficient > diminishing > budget）、`groupRelativeAdvantage`（GRPO 组相对优势，零方差 epsilon 地板）。provider-agnostic、纯函数、零 LLM/时钟/网络；证据单元由宿主注入。
+- **验证**：32 RED/GREEN 测（对错误 stub 24 失败 / 8 通过）+ 两次反向突变（删 union-zero 守卫、删 GRPO epsilon 地板各精确击穿对应测试）；全门禁 coverage:gate 抓到真实缺口（branches 31/33=93.94% < 95%），补 4 个越界 RangeError 测试后 **100/100/100/100**，不放宽门槛、不登记 debt。英文审计见 `cortex/docs/AUDIT-EVIDENCE-REWARD.md`。
+- **边界纪律**：1.24%–16.19% / 42.2% / 58% 属论文 harness，六元组不齐，**不与 Cortex 93.40% 混排、不作为 Cortex 已发布数字**。这是离线打分/训练信号（需要 ground-truth 证据 E），不是运行时答案路径；尚无比对消融证明 on/off 净贡献，评估侧 harness 未接线。
+
+**复刻价值对照（注意项 7：机制形状而非公开数字）**：HORMA 的 token 优势来自"检索侧独立奖励"与下游推理解耦——用 eq.7 同时惩罚漏读证据（低 recall）与多读废话（低 precision），再用轻量 backbone + GRPO 学导航策略。这与 cortex 的 reader-by-route（强/弱模型路由，注意项 12）和 evidence-ask 天然同构；一旦在固定 DeepSeek 的前提下做 on/off 消融，即可量化"检索侧奖励 + 轻量 reader"对准确率 × token 的净贡献，而无需闭源前沿云 API。
+
+**下一步**：把 SF-AMS survival potential 与 HORMA reward 接入 cortex-eval 子集 + 注册消融（固定 DeepSeek 配对，需 runner）；本地可并行的下一项 = mem0 低成本检索复刻。R2 路径 A 继续冻结（智谱余额/资源包未明）。

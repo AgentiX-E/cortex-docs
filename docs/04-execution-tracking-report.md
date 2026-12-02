@@ -42608,3 +42608,49 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P2 | HORMA 检索侧奖励复刻（本地可推进）/ mem0 复刻 / 同台扩容 | 核心已实现 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"前四轮都在补 issue #1 的洞——那些是防守；SF-AMS 是第一次真正进攻：把'一段记忆该不该留'从写死的 `confidence×trust×recency` 变成随使用、冗余和实体一致性演化的动态效用。论文 +9.65 F1 属于它的 harness，不是我们的数字；但四条公式、两个病态边界（除零的 NaN、漏钳制的负 potential）现在已在我们仓库里被 33 个测试钉死——这才是一切消融的地基。"**
+
+### 236.83 本轮：从写入侧进攻延伸到检索侧——落地 HORMA evidence-grounded retrieval reward 纯数学核心（严格 TDD 双突变，P1，完成）
+
+上一轮 §236.82 复刻 SF-AMS 解决了"一段记忆该不该留"（写入/存活侧），并明确"下一步把 survival potential 接入价值函数 + HORMA 检索侧奖励复刻（本地可推进）"。本轮按该结论完成**检索侧架构级复刻**：联网核实 HORMA 原文公式，落地 evidence-grounded retrieval reward 的 provider-agnostic 纯数学核心——不需 runner / LLM / Embedding 的本地项。R2 路径 A 继续冻结（智谱余额/资源包状态未明，不重派、不烧错方向），本轮零外部调用。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（远端 cortex `c3cd78a1`、docs `ed30cc4c`，对应本地最新内容）。注意项 3 满足，无后台残留进程。
+
+**联网核实（注意项 4/5，拒绝幻觉）**：WebFetch 到 arXiv:2606.11680 原文，确认 HORMA = "Organize then Retrieve: Hierarchical Memory Navigation for Efficient Agents"（Hao-Lun Hsu 等，2026-06-10），且登数字准确——LongMemEval token 仅用基线 1.24%–16.19%、LoCoMo 3.07%–22.17%；Qwen-GRPO 轻量检索器把 LoCoMo 从 32.6% 提到 42.2%，LongMemEval 达 58%。下载全文 HTML（560KB）转文本，从正文精确提取 eq. 7 检索奖励 `J(C_t,E)=|C_t∩E|/|C_t∪E|`、select/done 动作空间与 GRPO 训练事实，**先有公式再写代码**，不凭摘要猜机制。
+
+**落地实现（provider-agnostic，纯函数）**：新增 `packages/cortex-core/src/retrieval/evidence-reward.ts`：
+1. `evidenceRetrievalReward`：`J=|C∩E|/|C∪E|` + precision/recall 分解；**三个 vacuous 边界**（双空=完美匹配 J=1、空 C=无噪声 P=1/R=0、空 E=无需求 R=1/P=0）避免 0/0=NaN——一个 NaN reward 会像 feedback/calibration 模块里那样静默污染下游；
+2. `marginalRetrievalReward`：一次 `select` 的 Jaccard 增量，新证据为正、无关为负、重复恰为 0；
+3. `retrievalStopDecision`：`done` 判定 sufficient > diminishing > budget > continue，闭区间边界、全输入有限性校验；
+4. `groupRelativeAdvantage`：GRPO 组相对优势 `A_i=(r_i−mean)/(std+eps)`，**零方差 epsilon 地板**防 Infinity/NaN。
+所有证据单元由宿主注入（fact id / hash / claim），零 LLM、零时钟、零 I/O——不锁定任何模型供应商（注意项 11）。这是离线打分/训练信号，不是运行时答案路径（E 在运行时未知）。
+
+**严格 TDD**：先写 32 测，对故意错误的 stub 跑 RED（24 失败 / 8 通过——8 个 vacuous 用例 stub 恰好匹配），再 GREEN 全过。**两次反向突变**：删 eq.7 union-zero 守卫 → 双空测试以 NaN 失败；删 GRPO epsilon 地板 → 零方差/单成员测试以 NaN 失败；每次后恢复 GREEN。全门禁 `coverage:gate` 首次抓到真实缺口：branches 31/33=93.94% < 95%（新代码不许登记 debt）——定位为 `retrievalStopDecision` 的 coverage/sufficiency 越界 RangeError 分支未测，补 4 个真实测试覆盖 `<0`/`>1` 两侧，最终 **100/100/100/100**（刷 34→最终测试数），不删断言、不登记 debt、不放宽门槛。无 mock。
+
+**接线与债务诚实**：导出到 cortex-core barrel；`rebuild-export-census-baseline.py` 新增 `evidence-reward-api` 组与 rationale，登记 8 个新导出（4 函数 + 4 类型）为 host-facing debt 及真实 payoff（无 harness 用 reward 给 retriever 打分、无 on/off 消融），`census:check` 报 "no new orphans beyond the recorded baseline"。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-EVIDENCE-REWARD.md`（含 eq.7、四个函数、guard 理由、TDD 证据、non-claims）+ `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**机制复刻**不是准确率结果——尚无注册消融证明检索奖励对 Cortex 数字 on/off 的净贡献，1.24%–16.19% / +9.65 F1 属论文 harness，六元组不齐，不与 Cortex 93.40% 混排。默认答案、prompt、任何已发布数字字节不变。与 SF-AMS（写入侧"留谁"）和 issue #1 学习循环（"用后验重估"）互补，三者都不进默认答案路径。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。本轮新增一个独立检索侧机制骨架；reachable ≠ effect，触发增益仍需 runner 上的注册实验。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变；竞品台账 `node tools/competitor-ledger.mjs --check` 58 entries 自洽。
+2. **穷举榜单/竞品**：本轮联网新增核实 HORMA（LongMemEval token 1.24%–16.19%、LoCoMo 3.07%–22.17%），机制已登记并实现核心；六元组不齐，不与 Cortex 混排。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——本轮复刻 HORMA 检索侧奖励（继 SF-AMS 写入侧后第二个架构级机制）；mem0 低成本检索、Mastra/MemCog 同口径 pilot、Synap reader 策略仍未跑；且两个机制的增益均未接线、未做消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。本轮不提升数字，但完成检索侧可消融的机制骨架。下一步 P1 = 把 SF-AMS survival / HORMA reward 接入评估侧子集 + 注册消融量化净贡献（固定 DeepSeek 配对，需 runner）；P1/P2 并行 = mem0 检索复刻（本地可推进）/ 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：eq.7 与 GRPO 公式逐条对照论文原文（非摘要），两个病态边界（0/0 的 NaN、零方差的 Infinity）经双反向突变复核；门禁捕获的 93.94% branch 缺口以补真实测试修复，不登记 debt、不放宽门槛；纯加法实现，不改 `decideRetrieval`/prompt 字节、不动任何已发布数字；机制为 provider-agnostic 注入式（注意项 11/16），增益不伪造、待评估侧消融验收后再谈产品侧接线。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；HORMA 核心已实现但 reachable ≠ effect、未接线、无消融，不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + 联网核实 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 联网核实 HORMA 公式 + 本地复刻检索奖励（34 RED/GREEN 测 + 双突变 + 文档 + census） | 边界已穷尽 | ~70min | ¥0 |
+| P1 | SF-AMS survival / HORMA reward 接入评估侧子集 + 注册消融（下一轮，需 runner） | 两核心已实现 | 待估 | 需 runner |
+| P2 | mem0 检索复刻（本地可推进）/ 同台扩容 / LoCoMo certify | 两核心已实现 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"SF-AMS 决定一段记忆该不该留，HORMA 决定该读哪几段——一个是写入侧的效用，一个是检索侧的奖励。eq.7 的 Jaccard 之所以能把 token 压到基线的 1.24%，是因为它同时惩罚'漏读证据'和'多读废话'；而它唯一真正致命的边界是 C 和 E 都空时的 0/0——一个 NaN 奖励会像幽灵一样穿过之后每一次比较。34 个测试和两次反向突变现在把它钉死在仓库里，这是检索侧一切消融的地基。"**
