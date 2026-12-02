@@ -42452,3 +42452,39 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | 注册实验量化 loop on/off 净贡献（下一轮，固定 DeepSeek 配对） | loop reachable | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"三个纯函数再正确，没有持有状态与产品入口的组合层，就只是三份测试覆盖率漂亮的死代码。学习循环把' verdict 进来 → 归因到读窗口 → 写回 value → 拟合弃权边界'缝成一个宿主可注入、默认零成本的闭环——reachable 是第一步，effect 要等实验说话。"**
+
+### 236.79 本轮：根因审计发现并修复学习循环"到达顺序摧毁时序合法归因"缺陷（严格 TDD 双突变，P1，完成）
+
+前三轮把 issue #1 的 feedback→credit→calibration 三段链做成产品可达的 `MemoryLearningLoop`，但 reachable ≠ effect——本轮按注意项 4/13 "反复审查实现是否出现设计或实现错误"，对组合层做 root-cause 审计，发现并修复一个真实的静默损坏缺陷。R2 路径 A 继续冻结（智谱余额/资源包状态未明，不重派、不烧错方向），本轮只做不需工作流结果的本地项。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（cortex `9d66fcd9`、docs `7db491e`）。code-scanning/secret-scanning 为 404（未启用/无分析），非待办 alert。注意项 3 满足，无后台残留进程。
+
+**根因诊断（先结论后依据）**：`settle()` 对"无合法读窗口"的 verdict 当场 `settled.add(event.id)` 永久消费。但真正的时序倒挂防护本已由 `#eligibleWindow` 的 `window.latestAt > event.at → skip` 独立完成。这个多余的永久消费把**到达顺序（arrival order）误当成事件时序（time order）**，直接违反 gap 2 已确立的 "Time order, not arrival order" 纪律（§236.77）。缺陷靶点是"看着正常、静默损坏"类：宿主异步上报或批量 flush 时，verdict 先到、读窗口后登记，即使后登记的窗口时间戳合法（`latestAt <= verdict.at`），该 verdict 的信用也被永久丢弃——价值函数永远学不到这条反馈，而 `census().settled` 还把它算作已完成。不是设计意图：英文审计 `AUDIT-LEARNING-LOOP.md` 的时序倒挂防护明确写在 `#eligibleWindow`，永久消费与本意矛盾。
+
+**严格 TDD**：先写 2 个 RED 测试——① verdict 的合法窗口在其后登记时，下一次 settle 必须归因（当前 `processed=0` → 失败，`expected +0 to be 1`）；② 保持 pending 的 verdict 仍不得追溯捕获未来窗口（当前因已被消费，第二次 settle 的 `unattributable=0` → 失败）。GREEN：把 unattributable 分支改为"保持 pending、不消费"后 23 测全过，`learning-loop.ts` 覆盖 **100/97.5/100/100**。**两次反向突变**：恢复永久 `settled.add` 恰好使 2 个新测试失败；删除 `#eligibleWindow` 时序守卫恰好使 2 个时序测试失败；每次后恢复 GREEN（23/23）。无 mock。
+
+**修复机制**：unattributable verdict 保持 pending，下次 `settle()` 重试；时间合法但晚登记的窗口得以归因，而真正未来的窗口仍被 `#eligibleWindow` 拒绝，因此"保持 pending"不会引入倒挂。`settled` 集合现在只记真正归因过的 verdict，census 更诚实。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-LEARNING-LOOP.md` 追加根因修复节 + `docs/README.md` 索引更新；本中文节承载产品/追踪叙事。纯加法修复：默认路径、prompt 字节、任何已发布准确率/成本/图数字均不变。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。本轮修的是组合层正确性缺陷，不是效果证明——reachable ≠ effect，仍无注册实验证明 loop on/off 提升准确率/成本。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：未变，本轮为内部 bug 修复，无新榜单读数。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——mem0 低成本检索未复刻、Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦根因审计。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结；本轮修复学习循环正确性（不提升数字，但消除静默信用丢失）。下一步 P1 = 注册实验量化 loop on/off 净贡献（固定 DeepSeek 配对，需 runner）；P1/P2 并行 = 同台扩容 / mem0 检索复刻 / LoCoMo certify。
+6. **自我审查**：两类时序/到达顺序缺陷经双反向突变复核；纯加法修复，不改 `decideRetrieval`/prompt 字节、不动任何已发布数字；修复让评估侧归因链在产品侧更可靠（注意项 16）；发现缺陷以改实现 + 补测试解决，不放宽约束、不伪造效果。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；学习循环 reachable 且正确性增强，但无已测效果，issue #1 诚实保留 open）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 根因审计 + 到达顺序 bug 修复（2 RED 测 + 双突变 + 文档） | loop reachable | ~45min | ¥0 |
+| P1 | 注册实验量化 loop on/off 净贡献（下一轮，固定 DeepSeek 配对） | loop 正确 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"时序倒挂的守卫在 `window.latestAt > verdict.at` 那一句就已经完备；再在'当下没窗口'时补一刀'永久消费'，看似更严，实则把到达顺序误当成事件时序——一个晚到却时间合法的窗口，它的反馈信用就这样被静默判了死刑，价值函数永远学不会这一课。"**

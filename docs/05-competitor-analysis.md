@@ -6922,3 +6922,17 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 检索 + 保留 cortex 的 all-gold 覆盖"这一具体突破口；20 题 pilot 的结论强度仅到"方向证据"，扩到 100/431 题
 再做配对确认才升级为读数。成本：SUT 20 calls、132,117 prompt、1,515 completion、¥1.37 量级（DeepSeek），
 约 78 分钟墙钟（provider 读价慢，非代码缺陷）。
+
+## 附录 R（2026-12-02 联网复核）：新出现的记忆竞品口径，只登记不混排
+
+本轮 root-cause 审计间隙按注意项 5 联网复核赛道，出现三家此前台账未单列的口径。**三条都是 vendor 自报或第三方聚合，六元组不齐，不构成新榜单读数，也不改 cortex 已发布 93.40% 非 SOTA 的结论**；仅登记为后续同台 pilot 的候选对手与方向证据：
+
+| 系统 | 口径 | 数字 | 与其他来源是否一致 | 可借鉴方向 |
+|---|---|---|---|---|
+| EverMemOS (EverMind) | EverMemOS 论文自报，GPT-4.1-mini reader，LoCoMo 10 对话 1540 问 | LoCoMo 93.05% / LongMemEval 83.00%，avg 2.3k tok | 厂商自办榜单，Cohen kappa>0.89；与 p-0.io 第三方聚合的 90.1–91.1% 有约 2pp 差 | engram 启发的记忆生命周期 + 自组织，低功耗 token 路径 |
+| p-0.io | 第三方 leaderboard 聚合，单 GPU、零外部云 LLM 调用 | LoCoMo 90.1–91.1%（数据校正 92.6%），LongMemEval-S 88.0% | 与 EverMemOS 自报差 ~2pp；**宣称不依赖闭源前沿云 API** | 离线/单 GPU 低成本路径——与智谱配额耗尽后的离线 fallback 方向契合 |
+| Maximem Synap | vendor 页 2026-10-28，Gemini 3.8 Flash reader，公开逐问数据 | LongMemEval 95.6%（478/500）@ ~7.4k tok | 与台账已登记行一致；各家口径下 Mem0 94.4%、Zep 90.2% 均为自报 | 已登记为 S15/S16 的对照行，本轮无新动作 |
+
+**读法（严格）**：EverMemOS 与 p-0.io 的差（93.05 vs 90.1–91.1）正是"厂商自报 vs 第三方聚合"的系统性偏移；LongMemEval 上 Mem0 从 49%（同 harness）到 94.4%（自报）的 45pp 跨度再次说明六元组不齐全的数字不可排序。唯一对本轮有行动意义的是 **p-0.io 的单 GPU 零云调用路径**——它把"离线 fallback 也能接近 SOTA"从假设变成一条公开声明，值得在智谱配额明确后作为低成本 arm 的候选；但**不因此在余额未明时重派任何实验**（R2 路径 A 继续冻结）。
+
+**成本**：本轮联网复核 ¥0，无 runner、无 LLM/Embedding 调用。
