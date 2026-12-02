@@ -42254,3 +42254,34 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 **本轮成本**：¥0（纯本地审计 + TDD + 门禁，零 LLM/Embedding 调用）。
 
 > 本轮最值钱的一句：**"调用上限和价格都是用数字表达的承诺；用裸 Number 解析它们，等于让一个拼错的字把承诺变成空话——而且日志会告诉你'已预算'。凡是表达承诺的数值，都必须在解析处 validated rather than assumed。"**
+
+### 236.73 本轮：dependabot high alert 修复 + harness 数值 flag 统一守卫（P0/P1，均已修）
+
+**P0 — dependabot alert #11（minimatch 二次编译时间 DoS，high，已修）。** 每轮注意项 3 要求核查 dependabot：本轮 cortex 出现 1 个新 open alert（`GHSA` 摘要 `minimatch: Quadratic compile time for long wildcard patterns (regression in 11.0.0 mergeRows)`，严重度 high，受影响版本 `>=11.0.0,<=11.0.6`，补丁 11.0.7）。根因：`package.json` 的 `pnpm.overrides.minimatch = ^11.0.1` 把传递依赖锁在 11.0.3（scope development、manifest pnpm-lock.yaml、relationship transitive）。修复：override 提到 `^11.0.7`，用官方 registry 重新生成 lockfile（`pnpm install --lockfile-only` + `--frozen-lockfile` + `pnpm prune`），实际锁定 **11.0.10**，`.pnpm` 中 11.0.3 残留已清理、无任何包引用。未手动 dismiss alert——正确做法是通过升级让 GitHub 扫描在推送后自动关闭（手动 dismiss 需理由且掩盖问题）。`pnpm check` 全绿 EXIT=0（依赖树无回归）。注意：API Key/PAT 未入任何文件。
+
+**P1 — `tools/competitor-harness.mjs` 五个数值 flag 裸 Number（已修）。** 沿用审计线索，`limit/people/questions/offset/budget-tokens` 全部 `Number(flag(...))` 裸转换。`Number('abc')/NaN/Infinity` 为 `NaN`，与 NaN 的比较/算术恒假或 NaN：`--budget-tokens abc` 让 `charsForTokens(NaN)` 成为无效预算、trim 约束失效并打印误导标签 `cortex/trim-NaNk`；`--questions abc` 静默改变样本规模（正是该工具头部警告的"表格描述了一个无人意图的 run"）。这直接命中注意项 8/17（token 成本最小化、LLM 调用审查）。
+
+**严格 TDD**：RED（5 flag × 5 坏值 `abc/NaN/Infinity/-1/2.5` 共 25 测，断言非零退出、stderr 点名坏 flag；未修工具上 25 测全部通过即静默 corruption）→ GREEN（新增单一 `requireCount(name, raw, fallback, min)` helper，`Number.isSafeInteger` + `value >= min`，`offset` 用 min=0、其余 min=1；5 处解析统一替换，合法值不变）→ **反向突变**（谓词改 `if (false)`，恰好 25 测失败）→ 恢复 GREEN。`test_competitor_harness.py` 全组 44 passed。英文外部审计见 `cortex/docs/AUDIT-HARNESS-NUMERIC-FLAGS.md`。
+
+**语义要点**：`offset=0` 刻意合法（可选首块），`limit/people/questions/budget-tokens` 要求正整数；与 §236.70-72 的 alpha/budget/ceiling/price 守卫同一纪律——凡是承载读数规模的数值，都必须在解析处 `validated rather than assumed`。
+
+**不改任何已发布准确率/成本/图数字**；依赖升级只补安全补丁、数值守卫只影响今后的畸形输入。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举测评集/竞品排行榜**：未变，本轮修的是自有工具 + 依赖安全。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新，零数字变更。
+4. **是否穷尽竞品价值**：否，mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结（§236.70）；P1 同台扩容 / mem0 检索复刻 / LoCoMo certify 可并行；本轮 P0 dependabot + P1 harness 守卫已修。
+6. **自我审查**：本轮一处依赖安全 + 一处数值守卫缺陷已修并反向突变复核；评估侧/产品侧 28/19/0 无 gap；本轮无新机制上线，接线不变。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`；`C1`/`S14` 两条 aim 未达）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 依赖升级，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | dependabot minimatch high alert → override `^11.0.7`、lockfile 11.0.10 | 无 | ~15min | ¥0 |
+| P1 | harness 五数值 flag 统一 `requireCount` 守卫 | 无 | ~30min | ¥0 |
+
+> 本轮最值钱的一句：**"依赖漏洞要升级而不是 dismiss——dismiss 是把警报送进静默；数值 flag 要校验而不是裸转——裸转是把读数送进 NaN。两者都是'看起来正常'的失败，而看起来正常的失败最难被发现。"**
