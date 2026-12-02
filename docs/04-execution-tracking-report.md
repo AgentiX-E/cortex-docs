@@ -42524,3 +42524,41 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | 注册实验量化 loop/校准 on/off 净贡献（下一轮，固定 DeepSeek 配对） | 正确性已加固 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"校准把阈值从'原始分数'变成'概率'，但如果空候选时仍把 0 送进 sigmoid，一个全部反馈 helpful 的宿主就会得到 calibrator(0)>0.5——于是'没有任何证据'被翻译成'有 99% 把握该回答'。弃权机制最怕的从来不是阈值定错，而是把'无输入'当成了一个可以很高分的输入。"**
+
+### 236.81 本轮：根因审计发现并修复 host-facing 投影函数"绕过 ledger 校验"缺陷（严格 TDD 双突变，P1，完成）
+
+连续三轮对 issue #1 三段链做 root-cause 审计。本轮聚焦 gap 1 的宿主可达投影函数，发现并修复一个纵深防御缺口。R2 路径 A 继续冻结（智谱余额/资源包未明，不重派、不烧错方向），只做不需工作流结果的本地项。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步。注意项 3 满足，无后台残留进程。
+
+**根因诊断（先结论后依据）**：`FeedbackLedger.append` 在门口校验每个事件，但 `aggregateCredit` 与 `feedbackToCalibrationSamples` 是 barrel 导出的纯函数，直接接受公开类型 `FeedbackEvent[]`。宿主可用 JSON 反序列化构造该数组、完全绕过 ledger；TypeScript 运行时无法排除 NaN。未校验的 NaN weight 会变成 NaN credit 并在后续每次 value 更新中永久粘住——正是 gap 1 审计文档"defect class"点名要消灭的失败，也是 gap 2 `feedbackDelta` 已守卫的同类缺陷；未知 signal 则被静默当作 `neutral`，把坏判定误标成"无意见"。三个入口对同一类型的校验不一致，是真实的静默损坏。
+
+**严格 TDD**：先写 6 个 RED 测试（`expected [Function] to throw` 全部失败）——`aggregateCredit` 拒 NaN weight / 越界 weight / 未知 signal / 越界 score，`feedbackToCalibrationSamples` 拒 NaN score / 未知 signal。GREEN：抽取共享 `validateProjectionEvent`，在两个投影循环顶部复用 `normalise` 的同款字段校验（错误带字段名）。37 测全过，`ingest.ts` 覆盖 **98.78/98.57/100/98.71**（每维 ≥95%；未满 100 是因为 id/at 校验在 normalise 路径已测、投影路径未单独触发，不为凑数写重复测试）。**两次反向突变**：分别删两个投影的校验调用，精确使 4 个、2 个测试失败，每次后恢复 GREEN（37/37）。无 mock。
+
+**契约兼容性**：`validateProjectionEvent` 是内部函数，不改任何导出签名；`fitFeedbackCalibrator` 经 `feedbackToCalibrationSamples` 间接受益，行为一致（中性事件仍过滤成空集由 `fitPlatt` 拒绝）。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-FEEDBACK-INGESTION.md` 追加根因修复节 + `docs/README.md` 索引更新；本中文节承载产品/追踪叙事。纯加法修复：默认路径、prompt 字节、任何已发布准确率/成本/图数字均不变。顺带修正一处文档/代码不一致：`FitOptions.maxIterations` 注释写 default 100、实现 `?? 5000`，注释改为 5000 以匹配行为（纯注释改动，不改数值行为）。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。本轮修的是 gap 1 投影的校验一致性，不是效果证明——reachable ≠ effect，仍无注册实验证明三段链 on/off 提升准确率/成本。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**方向自检（注意项 13）**：连续三轮边界修复（arrival-order、空候选、投影校验）均属不同真实缺口（状态机 / 决策语义 / 输入校验一致性），非"在同一边界自我否定"。但 issue #1 的边界缺陷至此已基本穷尽——**下一轮不再挤边界**，必须转向需 runner 的注册实验（loop/校准 on/off 净贡献）或架构级复刻（SF-AMS 动态 utility survival / HORMA 检索侧独立奖励）。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：未变，本轮为内部 bug 修复，无新榜单读数。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——mem0 低成本检索未复刻、Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦根因审计。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结；本轮修复 gap 1 投影校验（不提升数字，但堵住 NaN 静默损坏后门）。下一步 P1 = 注册实验量化 loop/校准 on/off 净贡献（固定 DeepSeek 配对，需 runner）；P1/P2 并行 = SF-AMS utility survival 复刻 / HORMA 检索侧奖励复刻 / 同台扩容 / LoCoMo certify。
+6. **自我审查**：投影校验缺口经双反向突变复核；纯加法修复，不改基础决策路径、不动任何已发布数字；三段链输入校验在评估侧与产品侧一致（注意项 16）；发现缺陷以改实现 + 补测试解决，不放宽约束、不伪造效果。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；9 项属评估侧工具固有能力，非产品缺口；三段链 reachable 但无已测效果，issue #1 诚实保留 open）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 根因审计 + 投影校验缺口修复（6 RED 测 + 双突变 + 文档） | gap 1 done | ~40min | ¥0 |
+| P1 | 转向需 runner 的注册实验 / 架构级复刻（下一轮，不再挤边界） | 正确性已加固 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"门口的校验再严，只要有一个 barrel 导出的纯函数肯直接吃你构造的数组，NaN 就能从后门溜进来——TypeScript 在编译期说'这是 FeedbackEvent'，运行时却拿它毫无办法。三个入口对同一类型必须同一套校验，否则'已验证'就只是'走了某一扇门'的同义词。"**
