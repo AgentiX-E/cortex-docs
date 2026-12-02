@@ -42285,3 +42285,24 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | harness 五数值 flag 统一 `requireCount` 守卫 | 无 | ~30min | ¥0 |
 
 > 本轮最值钱的一句：**"依赖漏洞要升级而不是 dismiss——dismiss 是把警报送进静默；数值 flag 要校验而不是裸转——裸转是把读数送进 NaN。两者都是'看起来正常'的失败，而看起来正常的失败最难被发现。"**
+
+### 236.74 推送后 GitHub 扫描新暴露的两个 cross-spawn critical alert（P0，已修）
+
+§236.73 推送后重新核查 dependabot（注意项 3 每轮必查），发现 minimatch alert 已随升级自动关闭，但 GitHub 重新扫描又暴露 **2 个 cross-spawn critical alert**（前一轮尚未出现，非升级引入）：
+
+| alert | 严重度 | 包 | 来源 manifest | scope | 范围 | 补丁 |
+|---|---|---|---|---|---|---|
+| #12 | critical | cross-spawn 7.0.6 | 主仓 pnpm-lock.yaml（eslint 传递依赖） | development | >=7.0.0,<7.1.0 | 7.1.0+ |
+| #13 | critical | cross-spawn 7.0.6 | tools/competitor-sut/package-lock.json（@mastra 的 execa 传递依赖） | runtime | >=7.0.0,<7.1.0 | 7.1.0+ |
+
+漏洞：`cross-spawn: Command injection on Windows when spawning batch files`。两处独立依赖树，分别修：
+
+1. **主仓**：`package.json` 的 `pnpm.overrides` 增加 `"cross-spawn": "^7.1.0"`，官方 registry 重新生成 lockfile（解析到 7.1.2），`pnpm install --frozen-lockfile` + `pnpm prune` 同步磁盘，`.pnpm` 仅剩 7.1.2。
+2. **competitor-sut（独立 npm 项目）**：先用 `npm install cross-spawn@7.1.2` 试验，发现它会把 cross-spawn 加为**顶层依赖**（污染这个"竞品驱动依赖树"的语义——它不自用该包），于是 `git checkout` 回退，改用 `overrides`：`tools/competitor-sut/package.json` 加 `"overrides": {"cross-spawn": "^7.1.2"}`，`npm install --package-lock-only` 重新生成 lock（node_modules/cross-spawn 解析到 7.1.2），`npm ci` 同步磁盘，`npm audit` 报 **0 vulnerabilities**。lock 根 `packages[""]` 无顶层 cross-spawn 污染。
+
+未手动 dismiss 任何 alert——全部通过升级让扫描自动关闭。两处磁盘 node_modules 均已同步，`pnpm check` 全绿 EXIT=0（见本节门禁读数），依赖树无回归。注意项 3 的 0/0 目标需在推送后再次核查确认（GitHub 扫描可能延迟）。
+
+**本轮成本**：¥0（纯本地依赖升级 + 门禁，零 LLM/Embedding 调用）。
+**不改任何已发布准确率/成本/图数字**；依赖补丁只补安全漏洞，不改行为语义（`overrides` 不新增顶层依赖）。
+
+> 本轮最值钱的一句：**"推送不是终点，推送后的扫描才是——两轮之间新冒出的两个 critical alert 不会因为上一轮'已 0/0'就自动不存在。每轮重新 census，是注意项 3 的真实含义。"**
