@@ -42408,3 +42408,47 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | 把三段链接入产品侧 memory loop（下一轮） | gap 1/2/3 done | 待估 | ¥0 |
 
 > 本轮最值钱的一句：**"反馈只是'谁对了'的证词，信用分配才把它变成'该记住谁'的账单。若按到达顺序而非时间顺序记账，或让高频出现的项反复累加额度，一次正确的证词就会被发错人、发多人——价值函数于是永远学不会Experience，只会把固定先验一遍遍重放。"**
+
+### 236.78 本轮：把 issue #1 三段链接入产品侧（MemoryLearningLoop，严格 TDD），成熟度 28/19→29/20（P1，完成）
+
+前三轮分别完成 gap 3（弃权校准）、gap 1（反馈摄入）、gap 2（信用分配），但三者都是纯算法、无产品消费者。注意项 16 要求"评估侧证明的能力在产品侧已实现且分发后用户可用"；本轮补上组合层，把三段链做成**可达的产品能力**。R2 路径 A 继续冻结（智谱余额未明），只做不需工作流结果的本地项。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（cortex `c0aa8b58`、docs `03fdb57`）。无后台残留进程。
+
+**设计决策（先结论后 trade-off）**：不侵入改 3896 行的 `CortexMemory` 答案路径——那会触碰大量 baseline 字节等价门禁（`prompt-identity`/`arm-config`/`parity` 等）。改为**组合式最小侵入**：新建 `cortex-memory/src/learning-loop.ts` 的 `MemoryLearningLoop`，持有纯函数无法持有的状态（读窗口、verdict、已结算 id）；通过 `CortexMemoryOptions.learning` 注入、`CortexMemory.learning()` getter 返回。默认不注入 → 所有答案路径字节不变、零 LLM/Embedding 调用；注入后宿主与产品共享同一实例。权衡：能力默认关闭、需宿主 opt-in 才生效，换来零 baseline 风险与零默认成本。
+
+**实现**：`observeRead(id, reads)` 幂等登记读窗口（防御性快照、非有限时钟拒绝）；`recordFeedback` 委托 gap 1 `FeedbackLedger.tryAppend`；`settle(store)` 对每个未结算 verdict，选"最近且所有 read 早于 verdict、且含目标 memory"的窗口，用 gap 2 `eligibilityTrace`+`feedbackDelta`+`assignCredit`+`applyCredit` 把 clamp 后的 credit 写入调用方 `Map<string,MemoryValue>`；`calibrator()` 调用 gap 3 从 helpful/misled 标注拟合，无标注返回 undefined；`census()` 报告窗口/verdict/已结算/可用标注数。构造时校验 λ/γ/clamp。
+
+**缺陷靶点（组合层特有，纯函数看不到）**：① 重复 settle 会重复施加 credit、漂移 value——已结算 id 集保证幂等；② 时序倒挂——verdict 早于窗口时不得追溯捕获后观测的窗口；③ 错配主体——关于 m1 的 verdict 不能消费只含 m2 的窗口信用；④ 无标注时不伪造校准常数。发现并删除一处不可达分支（`#eligibleWindow` 已保证 trace 含目标 memory，settle 里的二次 membership 检查永不可达），按 §57.6 删除而非用注解掩盖。
+
+**门禁捕获并修复的两个真实缺陷（注意项 16 的自动化机制）**：首次全门禁 `manual:check` 失败——用户手册 §6.1.3 的 ts 示例用了未声明的 `llm`/`gate`/`t0`/`t1`/`values`（5 个编译错），且 `learning` option 未进 §6.1 契约表（"declared in the type and not documented"）。按工具的规则修：示例改自包含（`declare const` + 字面量时钟）、契约表补 `learning` 行（manual:check 复验 48 示例编译、79/79 options 匹配）。第二次全门禁 `guard:assemble` 失败——`learning` 在 options 声明但既未由 assemble.ts 转发也未登记原因。按工具的"要么转发、要么解释、要么计入 open"三选一，写入 EXPLAINED：assemble 是无状态 profile 工厂，转发一个已持有 verdict/settled 状态的对象会让一份组装配置依赖别的问题历史（复验 35 字段、33 forwarded + 2 explained、0 open）。两处都不是放宽容错而是补上真实决策，门禁第三次全绿。
+
+**严格 TDD**：`learning-loop.test.ts` 先写（RED 导入失败）→ GREEN（21 测）→ **两次反向突变**（删幂等守卫精确 1 测失败、删时序守卫精确 1 测失败）→ 恢复。`learning-loop.ts` 覆盖 **100/97.5/100/100**（四维全过 95%）。修正一处测试期望（TD(λ) 语义下最后读到的 m2 eligibility=1、先读的 m1 衰减到 0.5，最初期望写反，按语义更正而非改实现）与一处类型问题（readonly 数组 push 用显式断言，不放宽类型）。`learning-reach.test.ts` 加 3 个产品可达性测（默认无 loop 行为不变、注入实例同一、经产品入口 settle 落到宿主 store）；LLM 协作者为手写确定性对象、无 mock。
+
+**能力成熟度（真实提升，注意项 10）**：capability ledger 新增第 29 行 `post-hoc learning loop`，`expect: product`，D1/D2/D4 由代码派生通过、D3 诚实声明（结算用的是 loop 自持状态）。`pnpm ledger:write` 重生文档后 ledger 报 **29 项能力 / 20 product（7 gated）/ 0 blocked / 0 gap**——较上轮 28/19 真实 +1。仍**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`；`C1`/`S14` 未达）。
+
+**export census 债务账（诚实）**：`MemoryLearningLoop` 类本身有 caller（getter + option 类型），不记债；4 个 host-facing 类型（`LearningOptions`/`ReadWindow`/`SettlementReport`/`LearningCensus`）从 barrel 导出供分发宿主命名，记入新组 `learning-loop-api`。**桥接带来真实偿还**：组合层在生产中调用 `FeedbackLedger`/`feedbackToCalibrationSamples`/`eligibilityTrace`/`feedbackDelta`/`assignCredit`/`applyCredit`，使 feedback 组 **7→3**、eligibility 组 **12→7**；abstention 组仍 3（无宿主标注集）。净 524→519 known orphans（扣除新组 4 后实际偿还 9 项），全部理由入账，rebuild 稳定、`--check` 绿。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-LEARNING-LOOP.md` + `docs/README.md` 索引 + `USER-MANUAL.md` §6.1.3（用户使用手册，含注入用法与三条保证）；`PRODUCT-CAPABILITY-LEDGER.md` 由工具重生；本中文节承载产品/追踪叙事。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。三段链现已是产品可达能力，但**尚无注册实验证明它提升准确率/成本**——reachable ≠ effect，用户手册与审计都明示"no accuracy claim yet"。关闭即误报效果。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：未变，本轮为产品组合能力，无新榜单读数。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——mem0 低成本检索未复刻、Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦 issue #1 产品接线。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结；本轮把三段链从纯算法升为产品可达能力（成熟度 +1）。下一步 P1 = 用注册实验量化学习循环对准确率/成本的净贡献（固定 DeepSeek，消融 loop on/off，按记忆型 benchmark 配对检验），有效才默认开启并写入 arm baseline；P1/P2 并行 = 同台扩容 / mem0 检索复刻 / LoCoMo certify。
+6. **自我审查**：四类组合缺陷经双重反向突变复核；纯加法能力，默认关闭，`decideRetrieval`/prompt 字节不变，不动任何已发布准确率/成本/图数字；`learning()` getter 使评估侧三段链在产品侧可达且用户可注入使用（注意项 16 满足）；TD(λ) 期望按语义更正而非改实现，未放宽类型约束。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**（本轮 +1），**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；学习循环 reachable 但无已测效果，issue #1 诚实保留 open）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地 TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 产品侧 MemoryLearningLoop（TDD + 双反向突变 + 产品可达测 + 债务账） | gap 1/2/3 done | ~60min | ¥0 |
+| P1 | 注册实验量化 loop on/off 净贡献（下一轮，固定 DeepSeek 配对） | loop reachable | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"三个纯函数再正确，没有持有状态与产品入口的组合层，就只是三份测试覆盖率漂亮的死代码。学习循环把' verdict 进来 → 归因到读窗口 → 写回 value → 拟合弃权边界'缝成一个宿主可注入、默认零成本的闭环——reachable 是第一步，effect 要等实验说话。"**
