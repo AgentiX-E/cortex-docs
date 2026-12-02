@@ -42654,3 +42654,50 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P2 | mem0 检索复刻（本地可推进）/ 同台扩容 / LoCoMo certify | 两核心已实现 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"SF-AMS 决定一段记忆该不该留，HORMA 决定该读哪几段——一个是写入侧的效用，一个是检索侧的奖励。eq.7 的 Jaccard 之所以能把 token 压到基线的 1.24%，是因为它同时惩罚'漏读证据'和'多读废话'；而它唯一真正致命的边界是 C 和 E 都空时的 0/0——一个 NaN 奖励会像幽灵一样穿过之后每一次比较。34 个测试和两次反向突变现在把它钉死在仓库里，这是检索侧一切消融的地基。"**
+
+### 236.84 本轮：检索侧第二个架构级复刻——落地 mem0 混合检索评分核心（严格 TDD 双突变，P1，完成）
+
+上一轮 §236.83 完成 HORMA 检索侧奖励，明确"下一本地可并行项 = mem0 低成本检索复刻"。本轮按该结论推进：联网核实 mem0 源码的评分管线，把其**加性融合 + 前置阈值门控 + top-k** 复刻为 provider-agnostic 纯数学核心——不需 runner / LLM / Embedding 的本地项。R2 路径 A 继续冻结（智谱余额/资源包未明），本轮零外部调用。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步（远端 cortex `3ee4dcbe`、docs `0b104bc`）。注意项 3 满足，无后台残留进程。竞品台账 `node tools/competitor-ledger.mjs --check` 58 entries 自洽。
+
+**实测先行（注意项 18：先测竞品再决定复刻什么）**：读本仓 `evidence/mem0-pilot-46529321244/` 同台 pilot——mem0 2.2.1 embedding-only（`infer=0`，零 LLM 抽取）在 LongMemEval/s/20 上 **recall@10=100%、MRR=0.908、仅 1,768 tok**，而 cortex-session 用 33,556 tok 只有 85%/0.792；但 mem0 的 answer accuracy 只有 60%——**检索极好、读侧是瓶颈**，这正是值得单独复刻"检索评分"的证据。仓内 `tools/competitor-sut/mem0_driver.py` 已能驱动 mem0 自身代码。
+
+**联网核实（注意项 4/5，拒绝幻觉）**：WebFetch 到 mem0 源码 `mem0/memory/main.py` 与 `mem0/utils/scoring.py`，精确提取三条公式后才写代码：`get_bm25_params`（词数自适应分段 midpoint/steepness）、`normalize_bm25`（logistic sigmoid）、`score_and_rank`（加性融合 `combined=min((s+b+e)/maxPossible,1)`，maxPossible 按激活信号取 1/1.5/2/2.5，threshold 前置门控，top_k 截断）。不凭摘要猜机制。
+
+**落地实现（provider-agnostic，纯函数）**：新增 `packages/cortex-core/src/retrieval/hybrid-scoring.ts`：
+1. `bm25SigmoidParams`：`≤3→(5,0.7)/≤6→(7,0.6)/≤9→(9,0.5)/≤15→(10,0.5)/>15→(12,0.5)`，0 词当 1；
+2. `normalizeBm25`：`1/(1+exp(-s(raw-mid)))`，**exp 指数钳制**防极端值 NaN；
+3. `scoreAndRank`：**全局 maxPossible**（非逐候选）、**threshold 前置门控**（高 BM25 救不了低 semantic）、降序 + 首次出现 tie-break、top_k 截断、`explain` 明细、NaN/越界/boolean topK 全拒绝。
+所有分数由宿主注入，零 LLM/时钟/I/O——不锁定模型供应商（注意项 11）。与 cortex 现有 RRF（排序融合）互补：mem0 是归一化加性评分融合。
+
+**严格 TDD**：先写 27 测，对错误 stub 跑 RED（24 失败），再 GREEN 全过 27/27。**两次反向突变**：删前置阈值门控 → 高 BM25 救援测试失败；删 clamp@1.0 → clamp 测试失败；每次后恢复 GREEN。覆盖率 **100/100/100/100**（70 stmts / 59 branches / 6 funcs），无 mock。
+
+**接线与债务诚实**：导出到 cortex-core barrel；census 新增 `hybrid-retrieval-scoring-api` 组登记 9 个导出（3 函数 + 1 常量 + 5 类型）为 host-facing debt，`census:check` 报 "no new orphans beyond the recorded baseline"。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-HYBRID-RETRIEVAL-SCORING.md` + `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**机制复刻**不是准确率结果——100% recall@10/1,768 tok 属 mem0 在**本仓 pilot 20 题样本**上的读数，不与 Cortex 93.40% 混排；输入分数由宿主注入，本模块不算 embedding/BM25 本身。尚无比对消融证明 on/off 净贡献，评估侧 harness 未接线。默认答案、prompt、已发布数字字节不变。与 SF-AMS（留谁）、HORMA（奖励）互补，三者都不进默认答案路径。
+
+**issue 处置（诚实）**：issue #1 **保持 open**；本轮新增独立检索评分骨架，reachable ≠ effect。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变；竞品台账 58 entries 自洽。
+2. **穷举榜单/竞品**：本轮联网核实 mem0 源码评分公式（非公开数字），实测 pilot 100% recall@10/1,768 tok；六元组不齐，不与 Cortex 混排。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 评分三个核心已落地但均未接线消融；Mastra/MemCog 同口径 pilot、Synap reader 策略、mem0 `infer=1` 抽取路径仍未跑。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮不提升数字，但完成检索评分可消融骨架。下一步 P1 = 三个机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器轴产品成熟度 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：三条公式逐条对照 mem0 源码，两个语义边界（前置门控、全局分母）经双突变复核；覆盖率满维；纯加法实现，不改 `decideRetrieval`/prompt、不动已发布数字；机制 provider-agnostic 注入式（注意项 11/16），增益不伪造、待评估侧消融验收后再谈产品侧接线。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect、未接线、无消融，不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + 联网核实 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 联网核实 mem0 评分公式 + 本地复刻（27 RED/GREEN 测 + 双突变 + 文档 + census） | 实测先行 | ~65min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P2 | 浏览器轴产品成熟度 / 同台扩容 / LoCoMo certify | 三核心已实现 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"mem0 在同台 pilot 上用 1,768 token 拿到 100% recall@10，cortex 用 33,556 token 只有 85%——差的不是模型，是检索评分的形状。它把 BM25 用 sigmoid 归一化到 [0,1]，把 semantic/BM25/entity 按激活信号动态归一化后相加，最难的是那道'前置门控'：semantic 不够，BM25 再高也进不来。少这一道，高词频噪声就会从后门溜进上下文——24 个 RED 失败和两次反向突变把它钉死在仓库里。"**

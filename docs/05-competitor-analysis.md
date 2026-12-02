@@ -6975,3 +6975,17 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 **复刻价值对照（注意项 7：机制形状而非公开数字）**：HORMA 的 token 优势来自"检索侧独立奖励"与下游推理解耦——用 eq.7 同时惩罚漏读证据（低 recall）与多读废话（低 precision），再用轻量 backbone + GRPO 学导航策略。这与 cortex 的 reader-by-route（强/弱模型路由，注意项 12）和 evidence-ask 天然同构；一旦在固定 DeepSeek 的前提下做 on/off 消融，即可量化"检索侧奖励 + 轻量 reader"对准确率 × token 的净贡献，而无需闭源前沿云 API。
 
 **下一步**：把 SF-AMS survival potential 与 HORMA reward 接入 cortex-eval 子集 + 注册消融（固定 DeepSeek 配对，需 runner）；本地可并行的下一项 = mem0 低成本检索复刻。R2 路径 A 继续冻结（智谱余额/资源包未明）。
+
+## 附录 V（2026-12-02）：mem0 混合检索评分复刻落地记录（核心已实现，非数字声明）
+
+按附录 S/R 登记的 mem0 方向，本轮完成 mem0（mem0ai/mem0，`mem0/utils/scoring.py`）混合检索评分的本地复刻。与"只登记方向"不同，本条记录**已落地的代码事实**：
+
+- **实测先行**：本仓 `evidence/mem0-pilot-46529321244/` 同台 pilot（LongMemEval/s/20，固定 DeepSeek reader/judge）——mem0 2.2.1 embedding-only（`infer=0`，零 LLM 抽取）**recall@10=100%、MRR=0.908、仅 1,768 tok**；cortex-session 85%/0.792 @ 33,556 tok；mem0 answer accuracy 60%（检索强、读侧瓶颈）。仓内 `tools/competitor-sut/mem0_driver.py` 已能驱动 mem0 自身代码，遵守注意项 7。
+- **联网核实**：WebFetch mem0 源码 `main.py` + `utils/scoring.py`，精确提取三条公式后才写代码（非摘要）：`get_bm25_params` 词数自适应分段、`normalize_bm25` logistic sigmoid、`score_and_rank` 加性融合 + 前置阈值门控。
+- **实现**：`cortex-core/src/retrieval/hybrid-scoring.ts` 提供 `bm25SigmoidParams`（分段 midpoint/steepness）、`normalizeBm25`（exp 钳制的 sigmoid）、`scoreAndRank`（`min((s+b+e)/maxPossible,1)`，全局 maxPossible 1/1.5/2/2.5，semantic 前置门控，确定性 tie-break top_k）。provider-agnostic、纯函数、零 LLM/时钟/网络；分数由宿主注入。与 cortex 现有 RRF（排序融合）互补。
+- **验证**：27 RED/GREEN 测（对错误 stub 24 失败）+ 两次反向突变（删前置门控、删 clamp@1.0 各精确击穿对应测试）；覆盖率 **100/100/100/100**（70 stmts/59 branches/6 funcs），全门禁退出 0。英文审计见 `cortex/docs/AUDIT-HYBRID-RETRIEVAL-SCORING.md`。
+- **边界纪律**：100% recall@10 / 1,768 tok 属 mem0 在**本仓 20 题 pilot 样本**上的读数，六元组不齐，**不与 Cortex 93.40% 混排、不作为 Cortex 已发布数字**。尚无比对消融证明 on/off 净贡献，评估侧 harness 未接线。
+
+**复刻价值对照（注意项 7/8：机制形状而非公开数字）**：mem0 的 token 优势不是黑魔法——它把检索拆成"语义候选 + BM25 归一化 + 实体 boost"三路加性融合，用 sigmoid 把无界 BM25 压到 [0,1] 再与 semantic 同量纲相加，并用前置 semantic 阈值挡住"高词频噪声"。这与 cortex 已有 RRF 是两种融合哲学（排序 vs 归一化评分），可同台消融比较哪种在 LongMemEval/LoCoMo 上给出更好的准确率×成本前沿。mem0 自报 94.4 与第三方复现 49.0 的 45.4 分 spread（见 §附录主表）说明**口径比名次更重要**——这就是为什么我们先复刻机制、再在固定 DeepSeek 下做受控消融，而不是引用任何一方的公开分数。
+
+**下一步**：把 SF-AMS survival / HORMA reward / mem0 评分三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek 配对，需 runner）；注意项 9 要求优先产品成熟度（浏览器轴），SOTA 冲击后置。R2 路径 A 继续冻结（智谱余额/资源包未明）。
