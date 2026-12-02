@@ -42869,3 +42869,51 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"四个 bug 分两条缝。一条是数值的：先平方再求和看着天经地义，但 Float64 在 1e200 把平方溢成 NaN、在 1e-200 把平方压成零——检索打分的比较器于是拿到 NaN 或 0，排名静默失效。除以峰值把每一项钉在 [0,1]，问题消失。另一条是循环的：守卫只查首个匹配，于是一句可引用的预算把后面那句不可引用的房贷一起报成了 'clear'。两条缝都不是算法问题，是' reductions 的顺序'和'循环有没有走完'这种最基础的东西。三次突变证明测试真的会变红，ratchet 逼着我把空白折叠那条老分支也用真实测试补上——产品成熟度就是这么一点一点抠出来的。"**
+
+### 236.89 本轮：三路并行审计未审查模块——修复解析/复活/抹除/连接状态四缝六个真 bug（严格 TDD 六突变，P0，完成）
+
+§236.88 修完向量/披露层后，再启动三路独立只读审计，分别扫描此前未审查的 core knowledge/domain/triage、memory aggregation/retrieval、storage sql/browser。按纪律"证据而非假设"，六路候选我全部用自己的 esbuild harness（scratchpad，不碰仓库）逐个做输入/输出复现，确认六个真 bug、排除 `?!` 之外的 design-contract 假阳性后才动手（实际还排除了 execute sum 空数值——它需 plansFor 生成无 number 谓词的 sum plan 才可达，影响面待证，本轮不纳入）。R2 路径 A 继续冻结，本轮零 LLM/Embedding 调用、零 runner、成本 ¥0。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓本地树与远端 tree 哈希逐一比对**完全一致**。注意项 3、15 满足。
+
+**四缝六 bug（均实证复现）**：
+
+- **缝一·解析**：
+  - Bug 1 `reader-search.ts:254`——`parseSecondLookQuery` 用字符类 `/^[-*>\d.)\s]+/` 清洗模型写的一行查询，`\d` 无条件吞行首数字：`5k run last summer`→`k run last summer`、`2023 half marathon`→`half marathon`。second-look verdict 直接进第二轮检索（有计费），等于拿被 mutilated 的词排序。修复：结构化识别标记（`-`/`*`/`>` 或"数字+`.`/`)`+空白"如 `1. boots`），可重复匹配堆叠标记。
+  - Bug 2 `triage/claims.ts:169`——`isClaim` 用 `endsWith('?')` 拒问句，`?!`/`!?` 以 `!` 结尾漏过：`Are you coming to the party?!` 判为论断，CardQueue 把它发布给同事。正是模块头写的失败类（73.6% deferral 含问号）。修复：读整个尾部 `[!?]+` 簇，含 `?` 即问句，纯 `!` 仍是断言。
+- **缝二·复活**：Bug 3 `knowledge/revision.ts:106-120`——agreement pass 注释明写 "Support, not state change" 且在 declared invalidation **之后**跑，保证"declared refutation is never overturned"；但 `apply` 无条件 `status=statusFor(verdict)`，于是"第二条相同观察"把已失效事实的 `persistence` 改回 `confirmed`（同时 `support=1, contradict=1`）。经 `semantic-facts.ts→context/assemble.ts→assumptionPenalty` 让退休事实重新答题。修复：`confirmed` 只加 support，绝不把 `refuted` 翻回；`open→confirmed` 正常路径不变。
+- **缝三·抹除**：Bug 4 `cache/embedding-cache.ts:411-417`——`forget()` 删 store 条目，但当该文本的 embed 仍在 flight 时，batch settle 的写回（351-356）在 `forget` 返回之后把向量写回，`held()` 又变 1。披露层抹除报成功却重新持有——正是模块禁止的"cache 不是文本副本的例外"。修复：`#erased` key 集合，forget 标记在途 key、写回跳过、flight 的 finally 清标记（后续 embed 可重新缓存）。调用者仍拿到向量，store 不再持有。
+- **缝四·连接状态**：
+  - Bug 5 `storage/sql-storage.ts:168-170`——`#open=true`、`await #ready`、`await exec('BEGIN')` 全在 `try` 外，BEGIN 失败（零配额 OPFS 的 storage-level 故障被翻译给调用者）跳过 `finally`，`#open` 永久为真；此后每次 put/del/transaction 都被 `TransactionOpenError` 拒绝，谎称"事务开着"。修复：`#open` 只在 BEGIN 成功后、在 `try` 内设置；未开事务时跳过 ROLLBACK（干净连接上 ROLLBACK 也失败，曾把真错误藏在 AggregateError 后）。
+  - Bug 6 `storage/sql.ts:154`——`kvQuery` 把 `prefix.length`（UTF-16 码元）绑进 `substr(key,1,n)`，而 SQLite 按 Unicode 字符计：`substr('😀start',1,2)='😀s'`，emoji 前缀在两条 SQLite 路径上永远查不到，pg/idb 的 `startsWith` 却找得到。`pg.ts` 注释还明确声称三后端"exactly equal"。修复：绑 `[...prefix].length`（码点数），新增跨后端 parity 测试 seed emoji 键断言三后端一致。
+
+**排除的假阳性**：`unit.ts` 的 marker 许可（agent 建议）经查 `relationMarkers` 与 `foldedInto` 的 span 语义属设计，非本轮；`execute.ts` sum 空数值需 plansFor 可达性证据，本轮不动（注意项 13：不为凑数修未证 bug）。
+
+**严格 TDD**：六组 RED/GREEN（断言修复前错误输出）+ **六次反向突变**：恢复字符类清洗→只击穿 digit 测试；恢复 `endsWith('?')`→只击穿 `?!` 测试；恢复无条件 `statusFor`→只击穿复活测试；恢复无条件写回→只击穿两个 in-flight 抹除测试；`#open` 移到 BEGIN 前→只击穿 BEGIN 失败测试；恢复 `prefix.length`→只击穿 emoji parity 测试。各精确对应，恢复后全绿。六个文件均 **100/100/100/100**，ratchet 未放宽、无 debt、无 mock。全包测试：cortex-core 1168、cortex-memory 2014、cortex-storage 167。
+
+**接线与债务**：六个纯内部/边界修复，公开面不变，无新导出 → 不改 barrel、不动 export census。英文外部审计 `cortex/docs/AUDIT-PARSE-AND-STATE-EDGES.md` + README 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：正确性修复不是准确率结果——不动任何 benchmark 数字/prompt/已发布指标；零 LLM/Embedding 调用；每个 bug 只声称"该输入/输出对现在正确"，经修复前后独立复现验证；不声称六 bug 对 benchmark 分数有任何影响（无 runner，未测）。
+
+**issue 处置（诚实）**：issue #1 保持 open；本轮六个 bug 与学习链 reachable≠effect 无关。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：本轮纯 bug 修复，无新增竞品数字，台账不变。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`），本轮零数字变更。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 三核心仍 reachable≠effect；浏览器 gate 2/3 未闭合；本轮修了解析/复活/抹除/连接四缝，但三核心 on/off 净贡献仍待 runner 消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮提升产品正确性不提升数字。下一步 P1 = 三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：六候选全部先独立 esbuild 复现、排除 design-contract 与未证可达性者；六突变各精确对应；ratchet 满维；纯内部修复，公开面与已发布数字字节不变；无新导出、不动 census；机制增益不伪造。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect；浏览器 gate 2/3 未闭合；本轮 bug 修复不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审查 + esbuild 复现 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 + 两仓 tree 一致 | 无 | ~5min | ¥0 |
+| P0 | 三路并行审计 + 修复四缝六个真 bug（6 RED/GREEN + 六突变 + 文档） | 无 | ~75min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"六个 bug 分四条缝，全是'边界处一个字符/一个标志/一次 settle 的语义'。查询清洗的字符类把 `5k` 的 `5` 当列表符号吃掉；问句判断只看最后一个字符，`?!` 的 `!` 骗过了它；一致性 pass 的 'confirmed' 把已判死的 persistence 又写活，support 和 contradict 同时为 1 自相矛盾；缓存的抹除被在途写回反悔；事务标志在 BEGIN 之前就立起来，失败后再也放不下去；SQLite 的 substr 按字符数、JS 的 length 按码元数，emoji 前缀永远差一个字符。没有一个是算法深度问题——都是最基础的'这个字符/这个标志到底是什么时候写的'。六次突变证明每个测试真会变红；满维 ratchet 逼着每条新分支都有真实测试。产品成熟度就是在这四条缝上一寸一寸抠出来的。"**
