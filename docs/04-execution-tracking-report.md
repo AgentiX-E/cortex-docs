@@ -42328,3 +42328,43 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 **本轮成本**：¥0（纯本地审计 + TDD + 联网方法核对，零 LLM/Embedding 调用）。不改任何已发布准确率/成本/图数字。
 
 > 本轮最值钱的一句：**"'calibrated' 这个词如果没有实现撑着，就是一个会把固定常数伪装成自适应边界的谎言；补上它靠的是牛顿法的一个负号，和一句敢说'还没接线'的诚实。"**
+
+### 236.76 本轮：处理 issue #1 gap 1（下游反馈摄入，严格 TDD），诚实保留 issue（P1，完成）
+
+沿用 §236.75 确立的 issue #1 顺序 feedback → credit → calibration。上一轮完成 gap 3（弃权校准），本轮完成 **gap 1**。R2 路径 A 继续冻结（智谱余额/资源包状态未明，不重派、不烧错方向），本轮只做不需要工作流结果的本地可推进项。
+
+**先核查状态再动手**：PAT 查询 cortex 与 cortex-docs 两仓的 dependabot alerts / PR 均为 **0/0**；open issues 仅 cortex #1 一个；两仓 tree 干净且与远端同步（cortex `32d3fe81`、docs `ba5fb8a`）。注意项 3 满足。
+
+**先核实缺口再实现**：只读扫描 `packages/**` 确认 issue #1 gap 1 真实存在——无任何 `FeedbackEvent`/`CreditEvent`/`Correction`/`Edit` 类型；triage 队列只在 admission 时刻做 yes/no 策展，没有任何 post-hoc 信号从消费任务回流到存储。不是过期 issue，不能为清零数字而错误关闭。
+
+**实现（`packages/cortex-core/src/feedback/ingest.ts`）**：append-only、边界校验的 `FeedbackLedger`——冻结记录、`byId`/`byMemory`/`events` 返回防御性快照、重复 id 拒绝（首判不可覆盖）、`tryAppend` 给不可信流返回 typed reason 而非抛错；NaN/越界 score 与 weight、非有限时钟、空 id、非闭合 signal 全部在门口拒。两个投影：`aggregateCredit`（有向加权信用，gap 2 的输入）与 `fitFeedbackCalibrator`（直接接到 gap 3 校准器，当天接通 issue 链两端）。
+
+**缺陷靶点（两类"看着正常、静默损坏"）**：① NaN/越界 weight 若被接纳会变成某条记忆的 NaN 信用并随每次更新粘住；② `Map.set` 式 naive ledger 中重复投递会静默覆盖首判。两者在本轮被门口守卫消灭，与 §236.70–73 的数值守卫同一纪律。
+
+**严格 TDD**：RED（先写 31 测、模块不存在→导入失败）→ GREEN（31 passed）→ **两次反向突变**：把 weight 校验谓词改 `if (false)` 恰好 5 个坏 weight 测失败；删掉重复 id 守卫恰好 2 个重复测失败；每次后恢复 GREEN。达成满分支覆盖时删除一处不可达 `String(error)` 回退分支（append 只抛 `Error`，属死代码，按 de-gamification 规则删除而非用注解掩盖）。新文件覆盖 `ingest.ts` **100/100/100/100**（statements/branches/functions/lines），每维远超 95%。
+
+**export census 债务账（诚实）**：8 个 host-facing 名称从 barrel 导出以便分发用户可达（注意项 16），但信用消费方 gap 2 未实现，故记入新增专项组 `feedback-ingestion-api`，不伪造 caller 让 census 变绿。桥接带来真实债务偿还：`fitFeedbackCalibrator` 调用 `fitAbstentionCalibrator` 并以其 `Calibrator` 返回类型为签名，使 gap 3 的这两项获得首个仓内 caller，`abstention-calibration-api` 组从 5 缩到 3。净变化 507→513 known orphans（+8 新增、−2 偿还），全部理由入账。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-FEEDBACK-INGESTION.md` 并加入 `docs/README.md` 索引；`ARCHITECTURE.md` 能力表把 gap 3 行从"Not implemented"更正为已实现待宿主标注集、新增 gap 1 行（gap 2 仍标 Not implemented）。本中文节承载产品/追踪叙事。
+
+**issue 处置（诚实）**：issue #1 **保持 open**——gap 2（TD(λ)/eligibility trace 读窗口内信用分配）仍真实缺失，`aggregateCredit` 只是有向加权求和种子。关闭即误报 2/3 缺口为完成。PAT 此前证实无 issue 评论权限（注意项 3的"正确处理"以本地账本 + 两仓文档承载，不伪造评论成功）。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举测评集/竞品排行榜**：未变，本轮实现的是自有产品能力，不改榜单读数。
+3. **同图双维比较**：`charts/make_competitor_pilot_46529321244.py` 同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`），零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否，mem0 低成本检索未复刻，Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦 issue #1 内部缺口，未触碰竞品机制。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结（§236.70）；P1 本轮完成 gap 1；下一步 P1 = gap 2 eligibility trace → 把归因值喂给 gap 3 校准器 → 两仓其余 host-facing 导出获得真实 caller。SOTA 冲击（同台扩容 / mem0 检索复刻 / LoCoMo certify）仍为后续 P1/P2，待 gap 2 完成后按预算择机并行。
+6. **自我审查**：本轮两类边界缺陷已修并经双重反向突变复核；gap 1 为纯加法能力，不改任何已发布准确率/成本/图数字；评估侧/产品侧 28/19/0 账面未变（本能力尚无产品 caller，按 ledger 规则不计入 19 product，诚实）；`fitFeedbackCalibrator` 把 gap 1 输出直接喂给 gap 3 校准器，评估/产品无割裂；本轮无新 benchmark 数字，故不存在"评估最佳组合未自动用到产品"的情况。
+
+**产品成熟度**：28 项能力 / 19 product / 0 blocked·gap，**未达 100%，不发发布信号**（仓库外 `NPM_TOKEN`；`C1`/`S14` 两条 aim 未达；gap 1 本轮实现但无产品 caller，gap 2 仍缺）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok 非 SOTA，距 ContextStream 96.8% 差 3.40pp，距 Maximem Synap 95.6% 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | gap 1 feedback ingestion（TDD + 双重反向突变 + census 债务账） | gap 3 done | ~50min | ¥0 |
+| P1 | gap 2 eligibility trace → 归因值喂 gap 3（下一轮） | gap 1 done | 待估 | ¥0 |
+
+> 本轮最值钱的一句：**"反馈进来时若不做边界校验，NaN 权重会把一条记忆的信用永久钉成 NaN——它不会报错，只会让后续每一次价值更新都悄悄失真；append-only 的第一判若可被重复投递覆盖，'已记录'就只是'最后一次写入'的同义词。"**
