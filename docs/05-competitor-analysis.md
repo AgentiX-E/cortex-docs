@@ -6936,3 +6936,18 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 **读法（严格）**：EverMemOS 与 p-0.io 的差（93.05 vs 90.1–91.1）正是"厂商自报 vs 第三方聚合"的系统性偏移；LongMemEval 上 Mem0 从 49%（同 harness）到 94.4%（自报）的 45pp 跨度再次说明六元组不齐全的数字不可排序。唯一对本轮有行动意义的是 **p-0.io 的单 GPU 零云调用路径**——它把"离线 fallback 也能接近 SOTA"从假设变成一条公开声明，值得在智谱配额明确后作为低成本 arm 的候选；但**不因此在余额未明时重派任何实验**（R2 路径 A 继续冻结）。
 
 **成本**：本轮联网复核 ¥0，无 runner、无 LLM/Embedding 调用。
+
+## 附录 S（2026-12-02 前沿论文复核）：与 cortex 价值函数同构的可复刻机制
+
+按注意项 4/5 联网挖掘前沿论文，以下方向与 issue #1 的 feedback→credit→calibration 链及 cortex 价值函数直接同构，是后续打破 SOTA plateau 的候选突破口。**本轮只登记方向，不改任何已发布数字、不重派实验**（R2 路径 A 仍冻结）：
+
+| 论文 | 机制 | 与 cortex 的关系 | 可复刻价值 |
+|---|---|---|---|
+| SF-AMS (arXiv:2607.22562) | strategic forgetting：用 usage redundancy + temporal 信号做 utility-driven survival，Composite Importance Scoring 融合语义/实体信号 | cortex 的 value = confidence×trust×recency 是固定先验，本轮三段链刚让它开始从反馈学习；SF-AMS 把 importance 做成动态 survival 信号 | 多跳 +9.65 F1、时间 +6.91、开放域 +6.53（相对 SOTA baseline，跨 Qwen2.5/GPT-4o-mini 泛化）——**动态 utility 重要性是本轮信用分配的自然延伸** |
+| HORMA (arXiv:2606.11680) | 层级 organize-and-retrieve 解耦，retrieval agent 用 Bash 导航层级记忆树，select/done 迭代验证，evidence-grounded retrieval reward 做 RL | cortex 已有层级/room 路由与 evidence-ask；HORMA 的"检索侧独立奖励 + 轻量 backbone"可复刻 | LongMemEval token 仅用基线 **1.24%–16.19%**、LoCoMo 3.07%–22.17%，且 OOD 超过所有 baseline（注意项 8 降 token 的强证据）|
+| HyMem (arXiv:2602.13933) | 双粒度存储 + 两层检索，轻量摘要做常规、LLM deep module 仅复杂查询激活 + reflection | cortex 的 reader-by-route / room 路由已具雏形 | 相对 full-context 降本 92.6%，同时保持 SOTA 平衡——**"按需激活强模型"与注意项 12 的强弱模型契约同构** |
+| MemTier (arXiv:2605.03675) | 五信号加权检索（BM25+时间衰减+cognitive weight+tier boost）+ attention-attributed credit loop + 异步整合 | cognitive weight 用 logprob attribution 把工具结果连回记忆质量，与 cortex feedbackDelta 的 reward-prediction-error 同构 | 关键诊断："generator invariance + weight invariance 证明 BM25 架构是性能天花板"——提示 cortex 若要突破 recall 上限需上 dense retrieval，而非继续调权重 |
+
+**读法（严格）**：四篇均为 2026 预印本，数字是各自 harness 下的 F1/准确率，**六元组不齐、不与 cortex 93.40% 混排**；价值在机制形状而非数字本身。最值得复刻的两点：① **SF-AMS 的动态 utility survival**——把刚接通的 feedback→credit 从"改 value"扩展为"决定记忆存活"，与 déjà-vu/consolidation 方向一致；② **HORMA 的检索侧独立奖励 + 轻量 backbone**——直接对应注意项 8/12 的降 token 与强弱模型路由。二者都可在固定 DeepSeek 的前提下做消融，无需闭源前沿云 API。
+
+**成本**：本轮联网复核 ¥0，无 runner、无 LLM/Embedding 调用。

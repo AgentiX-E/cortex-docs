@@ -42488,3 +42488,39 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1 | 注册实验量化 loop on/off 净贡献（下一轮，固定 DeepSeek 配对） | loop 正确 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"时序倒挂的守卫在 `window.latestAt > verdict.at` 那一句就已经完备；再在'当下没窗口'时补一刀'永久消费'，看似更严，实则把到达顺序误当成事件时序——一个晚到却时间合法的窗口，它的反馈信用就这样被静默判了死刑，价值函数永远学不会这一课。"**
+
+### 236.80 本轮：根因审计发现并修复校准决策"高 base rate 下零候选误检索"缺陷（严格 TDD 双突变，P1，完成）
+
+上一轮修复学习循环 arrival-order 缺陷后，继续按注意项 4/13 对数值敏感区做 root-cause 审计。本轮聚焦 issue #1 gap 3 的 `decideRetrievalCalibrated`，发现并修复一个真实的语义缺陷。R2 路径 A 继续冻结（智谱余额/资源包未明，不重派、不烧错方向），只做不需工作流结果的本地项。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓 tree 干净同步。注意项 3 满足，无后台残留进程。
+
+**根因诊断（先结论后依据）**：`decideRetrievalCalibrated` 在候选为空时让 `best=0` 穿过 calibrator。基础版 `decideRetrieval` 在空候选时恒定 abstain（`0 < threshold`），但校准版的语义是"最小校准概率"——一个 post-hoc 反馈几乎全 helpful 的宿主会拟合出很高的截距 b，使 `calibrator(0)` 越过阈值，于是**零证据却被判为可检索**，恰是弃权机制要防止的"无证据却自信"。现有空候选测试恰好用了低 base rate 的 `separable()`（`calibrator(0)<0.5`），因此通过并掩盖了缺陷。不是设计意图：英文审计 `AUDIT-ABSTENTION-CALIBRATION.md` 的核心承诺就是"无证据不检索"，且基础版已锁定该不变量。
+
+**严格 TDD**：先写 RED 测试——用高 base rate calibrator（全 helpful），前置断言 `calibrator(0)>0.5`，空候选应 `retrieve=false`（当前 `retrieve=true`，`expected true to be false`）。GREEN：加显式空候选守卫返回 `reason:'no-candidates'`、`calibratedProbability:0`，并更新旧空候选测试的断言（无候选时不该报告 `sigmoid(0)`，0 更诚实）。19 测全过，`calibration.ts` 覆盖 **100/100/100/100**、`platt.ts` **98.14/95.12/100/100**（每维 ≥95%）。**两次反向突变**：删空候选守卫、把 reason 改回 `below-threshold`，各精确使 2 个空候选测试失败，每次后恢复 GREEN。无 mock。
+
+**契约兼容性**：`CalibratedRetrievalDecision` 的 reason 联合类型加 `'no-candidates'` 是纯加法，现有 caller 不破；未新增导出名，export census 不受影响。
+
+**文档分工**：英文外部审计 `cortex/docs/AUDIT-ABSTENTION-CALIBRATION.md` 追加根因修复节 + `docs/README.md` 索引更新；本中文节承载产品/追踪叙事。纯加法修复：默认路径、prompt 字节、任何已发布准确率/成本/图数字均不变。
+
+**issue 处置（诚实）**：issue #1 **保持 open**。本轮修的是 gap 3 校准决策的正确性缺陷，不是效果证明——reachable ≠ effect，仍无注册实验证明 loop/校准 on/off 提升准确率/成本。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：未变，本轮为内部 bug 修复，无新榜单读数。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更；看图：`/workspace/charts/competitor-pilot-46529321244.png`。
+4. **是否穷尽竞品价值**：否——mem0 低成本检索未复刻、Mastra/MemCog 同口径 pilot 与 Synap reader 策略未跑；本轮聚焦根因审计。
+5. **夺 SOTA 路径**：P0 R2 路径 A 冻结；本轮修复校准决策正确性（不提升数字，但消除"无证据误检索"）。下一步 P1 = 注册实验量化 loop/校准 on/off 净贡献（固定 DeepSeek 配对，需 runner）；P1/P2 并行 = 同台扩容 / mem0 检索复刻 / LoCoMo certify。
+6. **自我审查**：高 base rate 零候选缺陷经双反向突变复核；纯加法修复，不改 `decideRetrieval` 基础版、不动任何已发布数字；修复让评估侧校准契约更可靠（注意项 16）；发现缺陷以改实现 + 补测试解决，不放宽约束、不伪造效果。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；校准决策 reachable 且正确性增强，但无已测效果，issue #1 诚实保留 open）。
+**SOTA 差距**：cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审计 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 | 无 | ~5min | ¥0 |
+| P1 | 根因审计 + 校准零候选缺陷修复（RED 测 + 双突变 + 文档） | gap 3 done | ~40min | ¥0 |
+| P1 | 注册实验量化 loop/校准 on/off 净贡献（下一轮，固定 DeepSeek 配对） | 正确性已加固 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"校准把阈值从'原始分数'变成'概率'，但如果空候选时仍把 0 送进 sigmoid，一个全部反馈 helpful 的宿主就会得到 calibrator(0)>0.5——于是'没有任何证据'被翻译成'有 99% 把握该回答'。弃权机制最怕的从来不是阈值定错，而是把'无输入'当成了一个可以很高分的输入。"**
