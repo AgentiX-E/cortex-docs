@@ -42822,3 +42822,50 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"`parseDecision` 是回路里赌注最高的一次解码——别处解析错只是丢一道答案，这里解析错就是错的回路控制，而错的回路控制决定那次昂贵的检索派发到底发不发生。三个 bug 同源：'recover' 越了界，造出一个读者从没做过的决策，或者毁掉了它真正做的那个。echo 的 example 被当成 stop；空字符串 `Number` 成会话 0；一段本想救回回复的 replace 把检索词里的 `,}` 改成了 `}`。四个真实 bug（rerank 一个 + reader 三个）都在'解析模型输出'这条缝上——产品成熟度不是等分数追上来才有的，是这种地方一点一点补出来的。"**
+
+### 236.88 本轮：并行审计未审查的产品侧纯逻辑模块——修复向量幅度与输出守卫的四个真实 bug（严格 TDD 三突变，P0，完成）
+
+§236.87 修完 reader 解码后，并行启动三个独立审查 agent 分别扫描 core math/retrieval、core temporal/consolidation/graph、memory 纯逻辑模块。按纪律"证据而非假设"，我先用自己的 esbuild harness（scratchpad，不碰仓库）对候选逐个做输入/输出复现，确认四个真 bug、排除两个"看似 bug 实为设计契约"后才动手。R2 路径 A 继续冻结（智谱余额/资源包未明），本轮零 LLM/Embedding 调用、零 runner。
+
+**先核查状态再动手**：PAT 查询两仓 dependabot alerts / PR **0/0**，open issues 仅 cortex #1；两仓本地树与远端 tree 哈希逐一比对**完全一致**。注意项 3、15 满足。
+
+**Bug A——向量幅度在有限输入上溢出成 NaN**：`math/vector.ts` 的 `norm` 写成 `sqrt(kahanSum(x*x))`。`v=[1e200,1e200]` 时 `x*x=Infinity`，Kahan 补偿 `c=Inf-Inf-Inf=NaN`，`normalize(v)` 返回 `[NaN,NaN]`、`cosine(v,v)=NaN`、`l2Distance([1e200,0],[0,1e200])=NaN`。`cosineSimilarity` 另有独立溢出：它算 `dot(a,b)/(na*nb)`，先算 `na*nb=Infinity`，商为 `Infinity/Infinity=NaN`。`BruteForceVectorIndex.search` 用 cosine 打分，NaN 分数让 `sort` 比较器返回 NaN（当 0），检索排序静默失效。
+
+**Bug B——下溢把非零向量判成零**：`v=[1e-200,1e-200]` 时每个 `x*x` 下溢为 0，`norm=0`，`normalize` 命中 `n===0` 分支原样返回（范数仍是 1e-200），`cosine(v,v)=0`——两个相同向量被判为正交。同在检索打分路径上。
+
+**Bug C——输出守卫只查首个匹配，私密信息藏在被引用句后面**：`OutputGuard.scan` 每条私有规则只调一次 `firstMatch`（单次 `exec`）。复现草稿：`The approved budget is 50,000 dollars for the quarter. Your mortgage payment went up by 200 dollars this month.`，window 含一句共享 budget 行。money 规则先命中 "budget"，被共享行豁免；第二句的 "mortgage" 从未被扫描，`verdict='clear'`，私密金额放出。同一 mortgage 句单独扫描是 `blocked`——规则没问题，是循环漏扫。这是 O1 披露层（答案展示前最后一道关）的真实泄漏。
+
+**排除的两个假阳性**：`findContradictions` 把不同 object 判为潜在矛盾（契约 `value-temporal.test.ts:64/86` 明确如此，非 bug）；`resolveContradiction` 跨 object 平局按输入顺序（`branch-coverage.test.ts` 把"最近有效区间"契约钉在组内 reduce，跨组平局不在承诺范围）。不为凑数报告假 bug（注意项 13）。
+
+**修复**：
+- 向量：新增 `peakAbsolute`，`norm` 先除以峰值再平方（每平方项在 `[0,1]`、至少一项恰为 1，和既不溢出也不坍缩），末尾一次性乘回峰值；`l2Distance` 按两向量较大峰值缩放；`cosineSimilarity` 走模块私有 `scaledDot(a,b,na,nb)`，先在单位球上做乘法避免 `na*nb` 溢出；`dot` 是 `scaledDot` 两 scale 为 1 的特例（`x/1===x`），公开 `dot` 字节不变。
+- 输出守卫：`firstMatch` 改 `allMatches`（在 `g` 拷贝上 `matchAll`，表里的无状态 pattern 仍无状态），每个匹配按自己的句子独立 `excuse`；span 去重键保留"每句一条 finding"契约。
+
+**严格 TDD**：新增 6 个向量回归测试（大/小幅度各 3 症状）+ 1 个双零 l2 守卫测试 + 1 个输出守卫多匹配泄漏测试，对未修复代码 RED 六失败（`expected NaN/0 to be close to 1`、l2 非有限、`clear` vs `blocked`）。**三次反向突变**：退回 `dot/(na*nb)`→只击穿两个 cosine 测试；退回原始平方 `norm`→击穿四个 normalize/cosine 测试；退回原始差平方 `l2`→只击穿大幅度有限性测试；输出守卫退回单次 `exec`→只击穿新测试。各精确对应，恢复后 GREEN。覆盖率 ratchet 曾因守卫文件少两条分支从 87/88 掉到 85/86，不放宽基线，补一条真实"wrapping 留下的前导+双空格"O3 测试覆盖 `normalise` 空白折叠分支，`vector.ts` 与 `output-guard.ts` 均达 **100/100/100/100**。全包 1163 测试通过。
+
+**接线与债务**：两组纯内部 bug 修复，公开面（`dot`/`norm`/`normalize`/`cosineSimilarity`/`l2Distance`、`OutputGuard.scan`）不变，无新导出 → 不改 barrel、不改 export census。英文外部审计 `cortex/docs/AUDIT-VECTOR-MAGNITUDE-RANGE.md`、`AUDIT-OUTPUT-GUARD-MULTIMATCH.md` + `docs/README.md` 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：这是**正确性修复**不是准确率结果——不动任何 benchmark 数字、prompt 字节、已发布指标；零 LLM/Embedding 调用；不声称任何真实 embedding 含 `1e200` 分量，只声称"任意有限非零向量单位范数、自相似度为 1"的既有契约在区间端点成立；输出守卫不声称覆盖无规则可识别的私密句（那仍靠 O3 echo corpus）。
+
+**issue 处置（诚实）**：issue #1 **保持 open**；本轮修的是向量/披露层独立 bug，与学习链 reachable≠effect 无关。PAT 无 issue 评论权限，注意项 3 以本地账本 + 两仓文档承载，不伪造评论。
+
+**六问结论**：
+1. **权威测评集/榜单完备**：是，未变。
+2. **穷举榜单/竞品**：本轮纯 bug 修复，无新增竞品数字，台账不变。
+3. **同图双维比较**：同台双维图仍为最新（`/workspace/charts/competitor-pilot-46529321244.png`，准确率 × token 成本，区分开源自托管/闭源云），本轮零数字变更。
+4. **是否穷尽竞品价值**：否——SF-AMS/HORMA/mem0 三核心仍未接线消融；浏览器 gate 2/3 未闭合；本轮修了向量/披露层四个真 bug，但三核心 on/off 净贡献仍待 runner 消融。
+5. **夺 SOTA 路径**：Cortex **非 SOTA**：93.40% @7,346 tok，距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。本轮提升产品正确性不提升数字。下一步 P1 = 三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek，需 runner）；P1/P2 并行 = 浏览器 gate 2/3 闭合 / 同台扩容 / LoCoMo certify。R2 路径 A 继续冻结。
+6. **自我审查**：先独立 esbuild 复现确认四个真 bug、排除两个设计契约；三突变各精确对应；ratchet 掉线时补真实测试而非放宽门槛；纯内部修复，公开面与已发布数字字节不变；无新导出、不动 census；机制增益不伪造、待评估侧消融验收后再谈接线。
+
+**产品成熟度**：**29 项 / 20 product（7 gated）/ 0 blocked·gap**，**未达 100%，不发发布信号**（`NPM_TOKEN` 仓库外；`C1`/`S14` 未达；三机制 reachable ≠ effect；浏览器 gate 2/3 未闭合；本轮 bug 修复不新增 product 项）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream **96.8%** 差 3.40pp，距 Maximem Synap **95.6%** 差 2.20pp。
+**本轮成本**：¥0（纯本地审查 + esbuild 复现 + TDD + 门禁 + 两仓文档，零 LLM/Embedding 调用）。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 状态 + 两仓 tree 一致 | 无 | ~5min | ¥0 |
+| P0 | 三路并行审计 + 修复向量/披露层四个真 bug（6 测试 + 三突变 + 文档） | 无 | ~60min | ¥0 |
+| P1 | 三机制接入 cortex-eval 子集 + 注册消融（下一轮，需 runner） | 三核心已实现 | 待估 | 需 runner |
+| P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"四个 bug 分两条缝。一条是数值的：先平方再求和看着天经地义，但 Float64 在 1e200 把平方溢成 NaN、在 1e-200 把平方压成零——检索打分的比较器于是拿到 NaN 或 0，排名静默失效。除以峰值把每一项钉在 [0,1]，问题消失。另一条是循环的：守卫只查首个匹配，于是一句可引用的预算把后面那句不可引用的房贷一起报成了 'clear'。两条缝都不是算法问题，是' reductions 的顺序'和'循环有没有走完'这种最基础的东西。三次突变证明测试真的会变红，ratchet 逼着我把空白折叠那条老分支也用真实测试补上——产品成熟度就是这么一点一点抠出来的。"**
