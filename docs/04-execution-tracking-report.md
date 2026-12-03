@@ -43041,3 +43041,38 @@ cortex-product 自带 reader 产生 100 次调用（656,863 prompt + 7,039 compl
 **门禁与状态**：本轮无代码改动（纯 readback + 台账 + 文档 + 图），不触发 TDD/覆盖率门禁；两仓 ledger/census 结构未改。`competitor-ledger.mjs --check` 与 `pnpm docs:crosscheck` 在提交前复跑确认。
 
 **本轮成本**：本地读数/台账/图/文档 ¥0；同台实验 DeepSeek 调用已随 run 结算（self-reader 100 次 + shared-reader 臂，零 GLM-4.6 chat）。**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮不新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp；本轮同台读数不改变已发布数字（100 题 harness 榜，非 500 题产品榜）。**六问**：①权威测评集/榜单已完备，本轮未新增；②穷举台账见 `competitor-ledger.json`，本轮补 4 条 ours 六元组；③双维图见上链接；④未穷尽——三机制仪器方向信号待逐题分数导出才能上配对，浏览器轴已闭合但产品未达 100%；⑤夺 SOTA 剩余路径见下方；⑥自我审查：口径按 §236.92 更正，未把 self-reader 增益冒充记忆机制，未盲改核心检索，台账六元组隔离，无割裂。R2 路径 A 冻结。
+
+### 236.96 本轮：P1 落地前的三路只读审计 + recallOf 去重真 bug 修复（严格 TDD 两突变，P1，完成）
+
+**先核查状态**：两仓 tree 与远端逐一相等（cortex `9d53b3a3aa7a` / docs `ce691580cef7`），`SYNC=True`；dependabot alerts open **0/0**（cortex 11 条历史全 `fixed`）；open PR 0/0；open issue 仅 cortex #1；push 后 Verify run `47070832486` `completed/success`。注意项 3、15 满足。R2 路径 A 冻结，本轮零 GLM-4.6 chat。
+
+**P1 原计划与实证修正（注意项 13：避免错误方向）**：上轮最优路径 P1 是"workflow 导出逐题分数 → instrument 吃真实数据 → 只对非零 delta 上配对消融"。动手前先派三路只读 agent 审计「harness 数据契约」「LLM/Embedding 成本」「产品侧可达性/写死参数」，每条结论亲自复核源码。**元结论：三路均无新真 bug**（与 §236.94 一致），但发现 P1 原路径存在**契约障碍**，据此修正方向：
+1. `measureRetrieval` 的 `QuestionRecord` 只存 `found/foundAll/read/correct` 判定位，逐题 hits 及其分数被丢弃；`SearchHit`（`competitor.ts:60-65`）只有可选单一 `score`，**无 id、无 semantic/bm25/entity 三路信号**。instrument 的三个 adapter 恰需三路信号 → **盲目导出 hits 喂不进 instrument**。
+2. 产品检索是 `search-index.ts:1040-1045` 的 **RRF rank 融合**，mem0 additive-score 仅存在于 `hybrid-scoring.ts:147`、唯一调用者是 instrument 自身（`mechanism-ablation.ts:127`）——两者**机制层面不同**，接通核心检索会触发回归，违反"实证优先、回归即 revert"。
+3. 成本审计：`llm-factory`/`embedManyCached`/`embeddingStore`/retry ladder/judge WeakMap/prompt fitToBudget **全部已 guarded**；retrieval-diagnostics 对同一文本 embed 两次是 determinism 探针（有意）。**零可复现浪费**。
+4. 可达性审计：learning loop `CortexMemory.learning()` public 可达；写死常量（temp=0、权重 0.85）均有 `AUDIT-PARAMETER-SELF-EVOLUTION.md` 的设计记录，改它是调参非修 bug。产品 src 零 TODO/FIXME/HACK。
+
+**唯一真 bug：recallOf 不去重（recall 可 >1）**。三路审计之一指出、亲自复核确认：`mechanism-ablation.ts::recallOf` 用普通计数器累加注入 id 命中数再除以 `|gold|`，而 recall 是集合交 `|ids ∩ gold| / |gold |`。instrument 接受无唯一性约束的注入数据，重复 id 被重复计数——`ids=['e1'×3], gold={'e1'}` 返回 **3** 而非 1。两个调用点均可达：`compareMechanism`（retriever 原序 + 融合序）与 `sfamsRetentionReading.goldRecall`（keptIds）。这是**方向信号仪器**，recall>1 会伪造非零 delta、误导是否花 DeepSeek runner 的决策——非外观错误。
+
+**严格 TDD 修复**：
+- **RED 先行**：写两个回归测试（`compareMechanism` 单 gold 命中 ×2 @k=2；`sfamsRetentionReading` 两 candidate 同 id @capacity=2），对未修复代码均 `expected 1, received 2` 精确复现。
+- **GREEN**：`recallOf` 改为 `Set` 去重后计数（`found.size / gold.size`），空 gold 短路返回 1 不变；22/22 通过。
+- **反向突变**：恢复普通计数器 → **恰好这两个测试变红**（各 `expected 2 to be 1`），其余 20 个仍绿；恢复修复后 GREEN 复现。证明测试真会变红、非空洞断言。
+- **覆盖率**：修复不加分支；cortex-eval 全包 **170 文件 / 3,929 测全过**，覆盖率 **99.6% 语句 / 98.69% 分支 / 99.85% 函数 / 99.79% 行**，每维远超 95%；`mechanism-ablation.ts` 单模块 100%。
+
+**接线与债务**：纯内部正确性修复，公开面不变，无新导出 → 不动 barrel/census/ledger。英文审计 `cortex/docs/AUDIT-INSTRUMENT-RECALL-DEDUP.md` + README 索引；本中文节承载产品/追踪叙事。
+
+**范围与非声明（严格）**：方向信号正确性修复，不声称任何机制对已发布数字有增益；不改任何 metric/prompt/产品导出/六元组台账；零 LLM/Embedding/时钟/IO 调用；R2 路径 A 未触及。
+
+**六问结论**：①权威测评集/榜单已完备，未变；②本轮无新竞品数字，台账不变；③双维图仍为上轮 run 47027164906 图（本轮零数字变更）；④未穷尽——三机制仍 instrument-only，P1 真实数据路径因 `SearchHit` 无三路信号受阻，需架构级决策（是否给 SearchHit 加可选三路字段），按"多方案先征询"留待用户裁决；⑤夺 SOTA 路径见下方表；⑥自我审查：三路审计无新真 bug、元结论亲自复核，唯一真 bug 经 RED/GREEN/突变闭环，未盲目接 instrument、未改核心检索、公开面字节不变。
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮纯内部 bug 修复不新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**本轮成本**：¥0 本地（三路审计 + TDD + 全包门禁 + 两仓文档，零 LLM/Embedding）。**下一步**：instrument 真实数据路径存在架构分叉（给 `SearchHit` 加可选三路信号字段 + 导出逐题 hits vs 维持 instrument-only），按用户"多方案先征询"偏好需裁决；在此之前不盲改核心检索。R2 路径 A 冻结。
+
+| 优先级 | 项 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 核查 dependabot 0/0 + issue #1 + tree sync + CI（本轮已做） | 无 | ~5min | ¥0 |
+| P0 | 三路只读审计 + recallOf 去重真 bug（2 RED/GREEN + 2 突变 + 全包门禁） | 无 | ~50min | ¥0 |
+| P1 | instrument 真实数据路径架构裁决（SearchHit 加三路字段 vs instrument-only） | 用户征询 | 待估 | ¥0（本地） |
+| P1 | 浏览器轴发布信号就绪度 / 冲 SOTA reader 机制复刻 | P1 裁决 | 待估 | 需 runner |
+
+> 本轮最值钱的一句：**"P1 的计划写在纸上很顺：导出逐题分数喂 instrument、只对非零 delta 上 runner。但动手前的三路审计发现契约根本对不上——harness 的 SearchHit 只有一个可选 score，没有 id、更没有 instrument 要的 semantic/bm25/entity 三路信号；产品检索是 RRF rank 融合，而 mem0 是 additive-score，机制层面就不同。盲目接线不是推进而是制造回归。真正能被证据坐实的只有一个 bug：recall 是集合交，却被写成普通计数，重复 id 能读出 2.0。两个测试先红、修复后绿、一次突变精确击穿这两条——方向信号的地基先夯实，才有资格谈拿它去花 runner 的钱。"**
