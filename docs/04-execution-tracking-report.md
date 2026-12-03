@@ -42917,3 +42917,75 @@ run `46652319719`（runs=2 / judge pin / MR / zhipu treatment，减轮次新配�
 | P1/P2 | 浏览器 gate 2/3 / 同台扩容 / LoCoMo certify | runner | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"六个 bug 分四条缝，全是'边界处一个字符/一个标志/一次 settle 的语义'。查询清洗的字符类把 `5k` 的 `5` 当列表符号吃掉；问句判断只看最后一个字符，`?!` 的 `!` 骗过了它；一致性 pass 的 'confirmed' 把已判死的 persistence 又写活，support 和 contradict 同时为 1 自相矛盾；缓存的抹除被在途写回反悔；事务标志在 BEGIN 之前就立起来，失败后再也放不下去；SQLite 的 substr 按字符数、JS 的 length 按码元数，emoji 前缀永远差一个字符。没有一个是算法深度问题——都是最基础的'这个字符/这个标志到底是什么时候写的'。六次突变证明每个测试真会变红；满维 ratchet 逼着每条新分支都有真实测试。产品成熟度就是在这四条缝上一寸一寸抠出来的。"**
+
+### 236.90 本轮：runner 恢复后的第一批派发 + gate 2/3 口径的实证裁决（P1/P2，进行中）
+
+用户放行"工作流已可用，推进所有可推进项，包括 P1 和 P2"。**先核查再动手**：两仓 dependabot alerts / open PR **0/0**，`cortex` open issues 仅 #1；最近 15 次 CI 全 `success`；两仓 `HEAD^{tree}` 与远端 tree 哈希逐一相等（cortex `6d7b9b50d8df`、docs `500486b11fa4`）——runner 跑的是最新代码，无本地未推送树漂移。注意项 3、15 满足。
+
+**派发通道的供应商安全（注意项 11/16，铁律）**：R2 路径 A（`zhipu:glm-4.6` reader）继续冻结，本轮零 GLM-4.6 chat 调用。逐项确认两条派发链路都是 DeepSeek-only：仓库变量 `CORTEX_JUDGE_MODEL=deepseek-chat`（判官钉 DeepSeek）、`benchmark-locomo.yml:113` 硬编码 `DEEPSEEK_MODEL: 'deepseek-chat'`；`embedding-factory.ts:25` 的 embedding 是 `embedding-3`（用户明确持有资源包），且仓库变量 `CORTEX_MEMORY_INDEX_EMBEDDING=injected` 只决定向量通道是否进入检索、不新增供应商。无任何 `zhipu:` reader 路径被触及。
+
+**两个被 runner 阻塞的 P2 项已派发**：
+- LoCoMo cat1（multi-hop→MR）282 题全量 unpaired certify：`tools/dispatch-locomo.py --categories 1 --limit 0`（dry-run 先核对参数，HTTP 204 接受），run **`47008330663`** `in_progress`。闭环 §236.8 的 gold join-key 修复——修复前 run `46234631581` 已取消（无 gold），修复后 `46235836667` 成功，本次是该修复后的 cat1 全量读数。
+- 同台扩容 100 题：`competitor-retrieval.yml questions=100 read_questions=100 temperature=0 limit=10`（DeepSeek reader + DeepSeek judge，与 §236.62 的 20 题同配方）。**判据更正**：本派发用默认四臂（lexical-reference / cortex-session / cortex/trim-2.8k / 及其变体），**不含 cortex-product 与 mem0**——故它测的是 dispatch 提示词效应在同一 100 题上的稳健性，而**不是**"cortex-product 20 题 +30pp 领先是否稳健"（原判据写错，本次派发参数未覆盖 product/mem0，见 §236.92 读数）。
+
+两项均为 note 15 按需单次派发，不随提交自动跑。读数回来前不移动任何已发布数字。
+
+**gate 2/3 口径的实证裁决（P2，本地零成本）**：`03-execution-plan.md:435-448`（§10.2）标两条 gate 已关闭，而 `04` §236.85/§236.89 仍写"gate 2、gate 3 未闭合"——这是**过期口径**，与代码/CI 证据冲突，逐条裁决：
+- **gate 2（第二浏览器引擎）**：`verify.yml:228` 的 `browser`（Chromium）与 `:395` 的 `browser-firefox`（Playwright Firefox）两作业无 `if`，`on:push branches '**'` 每次 push 都跑；`packages/cortex-storage/test/browser/last-run.json` 与 `last-run-firefox.json` 均 `engine` 明确、2000 行、`opfs tier was obtained` 等 24/24 通过、重启摘要同为 `4000247205`。第二引擎是 **Firefox**；Safari/WebKit 从来不是该 gate（`:10776` 明确排除——WebDriver 无持久档案，需真机）。**判定：已闭合**。
+- **gate 3（false-share Wilson 95% 上界 ≤5%，普查非抽样）**：`tools/triage-publish-census.mjs` 固化在 `package.json:28` 的 `check`→`test:tools`（`:29`），`tools/__tests__/test_triage_publish_census.py:67-82` 钉死 0/189 → 上界 1.99%，`verify.yml:98-101` 每次 push 执行；退出码逻辑在 `triage-publish-census.mjs:192-196`（unjudged>0 或上界>5% → 1）。**判定：已闭合**。
+- **裁决**：以证据为准 gate 2/3 均已关闭；§236.85/§236.89 的"未闭合"是跨轮复制的过期陈述，在本节更正，不改历史轮次原文。此项不新增 product 项（两条本就计入台账的 gate 行）。
+
+**本轮成本**：¥0 本地（文档裁决 + 状态核查 + 参数 dry-run）；两个 runner 的 DeepSeek 调用在途，读数回来后据实记账。**产品成熟度**：29 项 / 20 product（7 gated）/ 0 blocked·gap，gate 2/3 闭合为口径更正、不新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**P1 状态**：三机制 eval 侧接线存在多方案架构分叉（纯离线 instrument vs 端到端 DeepSeek 配对消融、接哪个机制、workflow input 已达 24/25 需走仓库变量），按用户"多方案先征询"偏好征询后，用户选择**两者串联 + 三者并行接入**，见 §236.91 落地。R2 路径 A 继续冻结。
+
+### 236.91 本轮：P1 离线 instrument 落地——三机制从 reachable≠effect 到零成本方向信号（严格 TDD 三突变，P1，完成）
+
+用户确认方案：**两者串联**（先离线 instrument，只对正信号机制上 runner）+ **三者并行接入**（一次性把三个机制做成可测读取）。本轮按此落地离线 instrument——一个 provider-agnostic 纯函数模块 `packages/cortex-eval/src/mechanism-ablation.ts`，把已审计的三个 cortex-core 核心投影到固定的"hits + gold"实例上，产出可比读数。R2 路径 A 继续冻结，本轮零 LLM/Embedding/时钟/IO 调用。
+
+**先核查状态再动手**：两仓 dependabot alerts / open PR **0/0**，open issues 仅 cortex #1；两仓 tree 哈希与远端逐一相等（见 §236.90）。注意项 3、15 满足。
+
+**设计（证据而非假设）**：三个核心此前只被自己测试调用，无 harness 消费，reachable≠effect。盲目接 runner 会花 ¥20–60 却无方向证据。instrument 把同一份注入输入交给 baseline 与 treatment，唯一变量是排序/留存规则，于是 delta 可归因于机制而不是模型/embedder/时钟。四个 adapter 全部**委托** cortex-core 已审计原语（mem0 `scoreAndRank`、HORMA `evidenceRetrievalReward`/`groupRelativeAdvantage`、SF-AMS `compositeImportance`/`diversityFactor`/`survivalPotential`/`strategicEvict`），本模块只负责"注入实例→原语入参"投影与"原语输出→可比读数"回读，不重复实现任何数学。
+
+**一个真实接线 bug 在 GREEN 前被抓到**：首版把语义分数字段写成 `semantic`，但 `scoreAndRank` 读的是 `score`——所有候选被算作 0 分、被前置阈值门控全部丢弃。是"前置门控"测试暴露了它（treatment 变空）。改为 `score: h.semantic` 后正确。这正是"adapter 要端到端测、不能假设原语测试覆盖接线"的证据。
+
+**严格 TDD + 三突变**：先写 13 测对缺失模块跑 RED（`Cannot find module`），实现后 GREEN；补覆盖率分支到 **20 测**。**三次反向突变各精确击穿自己的测试**：① `score`→`semantic` 击穿 4 个 mem0 相关测；② HORMA advantage 用 `precision` 代替 `jaccard` 击穿"按 Jaccard 定价"测（先补了该测——第一轮突变未击穿暴露了只断言 finite 的盲点，这是自我审查抓到的真缺口）；③ SF-AMS usage 强制为 0 击穿留存测。恢复后 GREEN 20/20。新模块 **26/26 分支 · 48/48 语句 · 17/17 函数（100/100/100）**，全 eval 包 3927 测通过，未放宽 95% 门槛。覆盖率门禁曾在全量下报 `23/26 branches`（3 个 `??` fallback 分支未被默认 fixture 命中），以补真实边界测试（空 candidate 集 / 短 similarities 数组 / 无 options 调用）修复，不放宽门槛、不登记 debt。
+
+**接线与债务**：新模块导出到 cortex-eval barrel；census 新增 `mechanism-ablation-instrument-api` 组登记 13 个 host-facing 符号（4 函数 + 9 类型）为 debt，理由是它此刻是仪器而非用品路径、无 shipped 消费者，且下一个 runner 只由非零 delta 触发。英文审计 `cortex/docs/AUDIT-MECHANISM-ABLATION.md` + README 索引；本中文节承载产品/追踪叙事。
+
+**门禁**：`pnpm check` 首次因真实 `TS6133`（`mem0RetrievalReading` 的 `gold` 参数未使用——它只做重排，recall 由 `compareMechanism` 算）失败；按"删除死代码而非凑数"删掉冗余参数并同步 8 处调用点，重跑全绿（见本轮门禁日志）。
+
+**范围与非声明（严格）**：这是**方向信号**不是准确率结果——非零 delta 才授权一次注册 DeepSeek A/B，本身不更新任何已发布数字/prompt；三核心的论文数字（+9.65 F1、1.24%–22.17% tokens、100% recall@10）属各自 harness，六元组不齐，不与 Cortex 93.40% 混排；仪器只读注入/归档数据，不跑 reader/judge/embedder；R2 路径 A 未触及。零外部调用。
+
+**下一步**：只对 instrument delta 非零的机制派发固定 `deepseek-chat` reader+judge 的 control/treatment 配对臂（workflow input 已满，走仓库变量开关 + declared departures），读数回来后再谈产品接线与数字更新；delta 为零者不派发。两个在途 runner（§236.90）读数回来后据实记账。
+
+### 236.92 本轮：同台扩容 100 题读数回来——dispatch 提示词效应稳健，并据实更正一条写错的判据（P2，完成）
+
+同台扩容 run `47008366874` **completed/success**（artifact `15674442123`，经 `artifact_pull.py` 手 follow 302 下载）。DeepSeek reader + DeepSeek judge，temp=0，k=10，100 题 round-robin。读回 `competitor-read*.txt` 与 `competitor-paired.txt`。
+
+**真实读数（100 题，con → dispatch → dispatch2 三个 reader 提示词）**：
+- `cortex-session`：61% → 67% → **73%**（dispatch 对照 +6pp、dispatch2 对照 +12pp）
+- `lexical-reference`：65% → 72% → 72%（+7pp，之后持平）
+- `cortex/trim-2.8k`：54% → 53% → 52%（无增益，提示词救不了被裁掉证据的臂）
+- 配对 McNemar（alpha=0.05）：con→dispatch 的 lexical +7pp p=0.0156 **显著**、cortex-session +6pp p=0.1094 未达；dispatch→dispatch2 的 cortex-session +6pp p=0.0313 **显著**。
+
+**判据更正（诚实，不伪造结论）**：§236.90 派发时写的判据"验证 cortex-product 在 20 题上 +30pp 领先是否稳健"是**错的**——本次派发用默认四臂（lexical-reference / cortex-session / trim-2.8k 及其提示词变体），**未派 cortex-product 与 mem0**，故读数只能回答"dispatch 提示词效应在 100 题上是否稳健"，答案为**是**（cortex-session +12pp、两次独立配对各有一次显著）。它**不能**回答 product 领先是否稳健——那需要显式 `sut` 臂，留待后续。不把提示词增益冒充 product 领先。
+
+**稳健性结论**：20 题 pilot（§236.62）的 dispatch 方向在 100 题上复现且放大（cortex-session 的提示词增益从样本噪声变成显著），但**准确率绝对值不可与 20 题 self-reader 的 90% 混比**——本次是 shared-reader 口径（61%–73%），六元组不同。检索侧 recall@k 基本不变（cortex-session 87%–89%），增益来自读侧提示词而非检索——这与 §236.62 "mem0 recall 高、cortex 读侧瓶颈"的判断一致。
+
+**LoCoMo cat1 certify**（run `47008330663`）仍 `in_progress`，读数回来后单独记账，不提前下结论。
+
+**本轮成本**：同台扩容 DeepSeek 调用已结算（artifact 已发布）；零 GLM-4.6 chat。**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（`pnpm ledger:write` 重渲染后 "the record and the code agree"），gate 2/3 闭合为口径更正、不新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**下一步**：只对 instrument delta 非零的机制上 DeepSeek 配对；LoCoMo certify 读数待回；product/mem0 显式同台臂留作独立派发。R2 路径 A 继续冻结。
+
+### 236.93 本轮：LoCoMo cat1 282 题 certify 读数回来——gold join-key 修复闭环，且不与主榜混排（P2，完成）
+
+LoCoMo cat1（multi-hop→MR）282 题 unpaired certify run `47008330663` **completed/success**（artifact `15674504689`，2026-12-03T01:03Z→01:54Z，约 51min），DeepSeek reader (`deepseek-chat`, thinking disabled) + DeepSeek judge，embedding-3@1024，4 repetitions。读回 `benchmark-cortex-memory-ablation-report.{md,json}`。
+
+**真实读数**：
+- cortex-memory **avg 36.08%**（min 35.46 / max 36.52 / median 36.17），reference-pipeline 0.00%；Δ **+36.08pp**
+- 95% Wilson CI：feature [30.44%–41.57%]、baseline [0.00%–1.34%]；paired McNemar **p=7.889e-31**（101 次 baseline 错/feature 对，0 次反向），Welch p=8.830e-7，Cohen's d=95.931
+- 分能力：MR 35.82%（282 题），其余 IE/KU/TR/ABS 为 0 题（cat1 只映射到 MR）
+
+**这个数字到底证明了什么（诚实边界）**：①它闭环了 §236.8 的 **gold join-key 修复**——修复前 cat1 282/282 gold 全空（0%），run `46234631581` 被取消；修复后 gold 覆盖 cat1 99.6%，本轮是修复后首次 282 题全量读数，证明"LoCoMo cat1 能测出依据证据的真实准确率"这件事成立。②但 arm 配置是 `relevanceSignal=none` / `promptContract=abstention` / `goldAccount=none` 的 **baseline 档**，reference-pipeline 是空管线（故 0%）——所以 +36.08pp 是"有记忆系统 vs 无记忆系统"的下界证明，**不是** product arm 的准确率，也**不能**与 Cortex 93.40% @ LongMemEval 混排（不同数据集、不同配置、六元组不齐）。③它也不验证三机制的净贡献（本轮 instrument 与三机制都未进这条臂）。
+
+**runner 成本两条汇总**：同台扩容 100 题 + LoCoMo cat1 282 题均为 DeepSeek-only，零 GLM-4.6 chat；据实记账见各自 artifact。R2 路径 A 继续冻结。
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮两个 runner 均不新增 product 项（同台测提示词、LoCoMo 测 gold 修复闭环），未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**下一步**：只对 instrument delta 非零的机制上 DeepSeek 配对；product/mem0 显式同台臂留独立派发。R2 路径 A 冻结。
