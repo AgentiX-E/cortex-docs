@@ -42989,3 +42989,22 @@ LoCoMo cat1（multi-hop→MR）282 题 unpaired certify run `47008330663` **comp
 **runner 成本两条汇总**：同台扩容 100 题 + LoCoMo cat1 282 题均为 DeepSeek-only，零 GLM-4.6 chat；据实记账见各自 artifact。R2 路径 A 继续冻结。
 
 **产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮两个 runner 均不新增 product 项（同台测提示词、LoCoMo 测 gold 修复闭环），未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**下一步**：只对 instrument delta 非零的机制上 DeepSeek 配对；product/mem0 显式同台臂留独立派发。R2 路径 A 冻结。
+
+### 236.94 本轮：三路并行 root-cause 审计 + 注意项18 同台实验派发（不制造改动，P1/P2，进行中）
+
+**先核查状态**：两仓 dependabot alerts / open PR **0/0**，open issues 仅 cortex #1；两仓 `HEAD^{tree}` 与远端逐一相等（cortex `d64e41259e7f` / docs `24129411f1b8`）。`CORTEX_JUDGE_MODEL=deepseek-chat`、reader 默认 DeepSeek、mem0 的 embedding 走 `embedding-3`（资源包，非 GLM-4.6 chat）——派发通道全 DeepSeek/embedding-3，R2 路径 A 继续冻结。注意项 3、15 满足。
+
+**三路并行只读审计 + 亲自复核（注意项 4/13：避免错误方向）**。派出三路 agent 分别审计「三机制产品侧可达性」「LLM/Embedding 成本」「写死参数/自适应」，对每一条结论再用源码逐行复核（证据而非假设）。**元结论：agent 报出的全部"高置信 bug"经复核均为已修的有意设计，本轮不制造任何代码改动**：
+
+1. "assembly 每装配重复 embed 整个 corpus"——`assemble.ts:464-467` 的 `embeddingStore` option 已存在且 guarded（无 embedder/无 reader 时拒绝），默认进程内 map 是明确记录的取舍，非缺陷。
+2. "credit 写入 `memory.value` 无人读"——`learning-loop` 已通过 `CortexMemoryOptions.learning` 注入、`CortexMemory.learning()` 返回，产品可达；capability ledger 第 29 行 `post-hoc learning loop` 已登记为 product（D1/D2/D4 代码派生通过）。
+3. "单类样本 Platt 退化校准器"——`platt.ts:99` 的 `requireBothClasses` 是显式 opt-in，单类只拟合截距（base rate）是数学上正确的行为；`decideRetrievalCalibrated` 已对空候选 `no-candidates` 短路。非 bug。
+4. "RRF 融合 off-by-one"——`search-index.ts:1039-1048` 用标准 `1/(k+rank₁)`，rank 从 0 起加 1，并列靠稳定排序；语义正确。
+5. "COVERAGE_WEIGHT=0.85 写死"——`relevance.ts` 内一致性常数（互补权重不写成第二个字面量），且 `prompt.ts` 经 `relevanceFor` 注入不同 relevance 函数；改它是调参不是修 bug，会触发 benchmark 变动。按"实证优先、回归即 revert"不动。
+6. 唯一真实割裂仍是注意项 16 的 mem0：评估侧 instrument 有方向信号、产品侧零调用。但 mem0 的 additive-score 融合与产品 RRF rank 融合是**机制层面不同**，正确闭合不是盲改核心检索路径（会引发回归），而是按上一轮计划在**同台 runner 上量化**其净贡献后再决定是否接线。
+
+**竞品与论文完备性复核（注意项 4/5/7）**：联网确认权威榜单已覆盖 Hindsight（MIT 开源、三层记忆 Episodic/Semantic/Working、25+ provider 含 DeepSeek、91.4–94.6% 多配置）、Maximem Synap（arXiv:2607.21503 的 ACM 五原语 architect/ingest/scope/anticipate/compact，论文数字 **LongMemEval 92% / LoCoMo 93.2%**，gpt-5-mini）、TMCRA 82.2%、MemCog、Mastra。本仓 whitepaper 的 `01-product-whitepaper.md` 已逐条审计这些竞品（行 438/985/1073/2400-2422/2469-2473），Hindsight 的 H1 实验（DeepSeek reader + 官方 judge）已设计。**关键数字口径裁决**：台账 Synap **95.6%** 标注来源是 Gemini 3.8 Flash / 7.4K token / 2026-10-28，与论文的 92%（gpt-5-mini）是**不同配置、不同时间点**，文档反复强调"六元组不齐不可混排"——故**不改** 95.6%，用论文数字替换反而是"用假设代替证据"。带 affiliate 链接的 Hindsight 91.4% 营销文仅作待复核来源，不采信为正式数字。
+
+**注意项 18 同台实验已派发**：`competitor-retrieval.yml questions=100 read_questions=100 temperature=0 limit=10 sut=mem0 product=cortex-product sut_infer=0`（run `47027164906`，in_progress）。这是"固定我们的 LLM（DeepSeek reader + DeepSeek judge）测评领先开源竞品 Mem0，并与 cortex-product 同台"的公平比较——sut_infer=0 省去 Mem0 的 LLM 抽取（~275k token），embedding 走 embedding-3 资源包。读数回来后据实记录 cortex-product vs mem0 的准确率×token，据此判定是否复刻 mem0 机制。竞品测评仅按实验手动触发一次，不进 push 门禁（注意项 15）。
+
+**本轮成本**：三路审计 + 联网调研 + 文档均本地零成本；同台实验 DeepSeek-only 在途。**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮无代码改动、无新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**下一步**：等 run `47027164906` 读数，量化 cortex-product vs mem0 净差；若 mem0 在其强项（成本效率）上仍领先，评估是否把 additive-score 融合做成可注入 arm 再上配对消融。R2 路径 A 冻结。
