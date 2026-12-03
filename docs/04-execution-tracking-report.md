@@ -43008,3 +43008,36 @@ LoCoMo cat1（multi-hop→MR）282 题 unpaired certify run `47008330663` **comp
 **注意项 18 同台实验已派发**：`competitor-retrieval.yml questions=100 read_questions=100 temperature=0 limit=10 sut=mem0 product=cortex-product sut_infer=0`（run `47027164906`，in_progress）。这是"固定我们的 LLM（DeepSeek reader + DeepSeek judge）测评领先开源竞品 Mem0，并与 cortex-product 同台"的公平比较——sut_infer=0 省去 Mem0 的 LLM 抽取（~275k token），embedding 走 embedding-3 资源包。读数回来后据实记录 cortex-product vs mem0 的准确率×token，据此判定是否复刻 mem0 机制。竞品测评仅按实验手动触发一次，不进 push 门禁（注意项 15）。
 
 **本轮成本**：三路审计 + 联网调研 + 文档均本地零成本；同台实验 DeepSeek-only 在途。**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮无代码改动、无新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp。**下一步**：等 run `47027164906` 读数，量化 cortex-product vs mem0 净差；若 mem0 在其强项（成本效率）上仍领先，评估是否把 additive-score 融合做成可注入 arm 再上配对消融。R2 路径 A 冻结。
+
+### 236.95 本轮：注意项 18 同台实验读数回来——mem0 成本效率领先、准确率不显著，据此裁决"不盲改核心检索路径"（P1/P2，完成）
+
+**先核查再动手**：两仓 tree 哈希与远端逐一相等（cortex `d64e41259e7f` / docs `42a0f6e6e4ef`），`SYNC=True`；dependabot alerts cortex 11 条**全部 `fixed`**、`state=open` **0 条**，docs 0 条；open PR 0/0；open issue 仅 cortex #1（PAT 无评论权限，保持 open）；最近 8 次 CI 全 `success`（含本 run）。注意项 3、15 满足。run `47027164906` `completed/success`（artifact `15697665595`，job `retrieval` success），**不重复派发**，直接读回。
+
+**run 配置**：`competitor-retrieval.yml questions=100 read_questions=100 temperature=0 limit=10 sut=mem0 product=cortex-product sut_infer=0`；DeepSeek reader（`deepseek-chat` chain-of-note/con, temp=0）+ DeepSeek judge（longmemeval-official-per-type, temp=0），top-k=10，100 题 round-robin 覆盖五能力；mem0 infer=0（按输入存储、无 LLM 抽取，省 ~275k token），embedding-3 资源包。**R2 路径 A（`zhipu:glm-4.6`）继续冻结，本轮零 GLM-4.6 chat 调用**；`CORTEX_JUDGE_MODEL=deepseek-chat` 仓库变量钉死判官，reader/judge/embedding 全 DeepSeek/embedding-3（注意项 2、11）。
+
+**真实读数（100 题，重新从 artifact `competitor-read.json` / `sut-cost.txt` / `competitor-paired.txt` 逐位核对）**：
+
+| 臂 | 准确率 | prompt tok/q | recall@10 | answerer | pts/1M prompt tok |
+|---|---|---|---|---|---|
+| cortex-product | **86.0%** | 6,569 | — | **self**（自带 reader） | 130.92 |
+| lexical-reference | 65.0% | 34,563 | 89% | shared | 18.81 |
+| cortex-session | 64.0% | 33,310 | 87% | shared | 19.21 |
+| mem0 (infer=0) | 59.0% | **1,942** | **99%** | shared | **303.81（leader）** |
+| cortex/trim-2.8k | 52.0% | 2,799 | 73% | shared | 185.78 |
+
+cortex-product 自带 reader 产生 100 次调用（656,863 prompt + 7,039 completion tok，0 失败，¥0.014/题）；shared-reader 臂由同一 DeepSeek reader 读各自检索上下文，reader 成本相同，故 token 差来自**检索上下文长度**而非模型。
+
+**口径裁决（诚实，严格沿用 §236.92 陷阱更正）**：`competitor-paired.txt` 的 `mem0→cortex-product +27pp p=0.0000 improved` **不能**读作"cortex 记忆比 mem0 强 27pp"——cortex-product 是 self-answering（`answerer=self`），其 86% 含自带 reader，mem0 是 shared-reader；两者相减混入 reader 效应，是"reader+记忆"对"共享 reader 读 mem0 检索"的差，非纯记忆差。配对的正确用法是**同口径**臂之间：`cortex-session→cortex-product +22pp`（同为 cortex 生态但一个 shared 一个 self，仍含 reader）；真正公平的 shared-reader 两两对比是 `lexical-reference→mem0 −6pp p=0.3771`、`cortex-session→mem0 −5pp p=0.4421`、`cortex/trim-2.8k→mem0 +7pp p=0.2478`——**三者全部不显著**，即 mem0 在 shared-reader 口径下既未显著赢也未显著输 cortex-session/lexical-reference。
+
+**mem0 机制复刻决策（注意项 7、18：用数字而非公开数据裁决）**：
+- **mem0 的强项是成本效率，不是准确率**：1,942 tok/q 达 59% → 303.81 pts/1M，是全表 leader；cortex-session 用 **17×** 更多 token（33,310）换 64% → 19.21 pts/1M。mem0 recall@10 99% 高于 cortex-session 87%，说明它的检索把证据塞得更满、更省 token——这正是 §236.62/§236.92 反复出现的"mem0 检索强、cortex 读侧瓶颈"判断，本轮 100 题独立复现。
+- **复刻的净价值未建立**：mem0 的 additive-score 融合在 shared-reader 下没有显著准确率增益；cortex-product 的 86% 来自 self-reader + 记忆的组合，不能归因到某个可复刻的检索机制。按 §236.94 三路审计的结论，mem0 的 additive-score 融合（分数级相加）与产品 RRF（rank 级融合）是**机制层面不同**，盲改核心检索路径会触发回归，且"实证优先、回归即 revert"不允许无配对证据的改动。
+- **裁决：本轮不改核心检索路径，不新增产品项**。mem0 机制仍列 `instrument-only` boundary（9 符号，见 `PRODUCT-CAPABILITY-LEDGER.md`），把它做成可注入 arm 再上配对消融留作后续——**但必须有非零 instrument delta 才派发**（`AUDIT-MECHANISM-ABLATION.md` 的门槛），而现有 artifact 无逐题 hits+scores，离线 instrument 无法吃真实产物，故这一"后续"需要 workflow 额外导出逐题检索分数，不是本轮可支付项。
+
+**双维图（注意项 3）**：run `47027164906` 100 题真实数字生成 `/workspace/charts/competitor-same-llm-100q-47027164906.png`——左图准确率×token 双维（log x），区分 self-reader（红圆）/shared-reader（蓝方），标注每臂 pts/1M；右图配对 McNemar 分两组（蓝=shared 口径 mem0 vs 基线全不显著；红=self-reader 口径 cortex-product vs 基线显著但含 reader 效应）。全图所有臂均为**开源自托管、跑在我们 harness 上、DeepSeek reader+judge**，无闭源云服务上此榜（闭源数字见发布榜台账，六元组不齐不混排）。
+
+**竞品台账登记（英文数据台账 `cortex/tools/competitor-ledger.json`）**：新增 4 条 `ours` 六元组条目（cortex-product 86/100、cortex-session 64/100、mem0 59/100、lexical-reference 65/100），harness `cortex-competitor-retrieval-47027164906-dsreader-dsjudge`，`scoring=single`，与 20 题 pilot（46529321244）、100 题 letta race（46257207068）各为**不同六元组**、不互相排序。成本以 note 文字记载（同已有同台条目模式，非 cost block——不进 token-basis 比率比较）。
+
+**门禁与状态**：本轮无代码改动（纯 readback + 台账 + 文档 + 图），不触发 TDD/覆盖率门禁；两仓 ledger/census 结构未改。`competitor-ledger.mjs --check` 与 `pnpm docs:crosscheck` 在提交前复跑确认。
+
+**本轮成本**：本地读数/台账/图/文档 ¥0；同台实验 DeepSeek 调用已随 run 结算（self-reader 100 次 + shared-reader 臂，零 GLM-4.6 chat）。**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap，本轮不新增项，未达 100%，不发发布信号。**SOTA 差距**：Cortex 93.40% @ 7,346 tok **非 SOTA**——距 ContextStream 96.8% 差 3.40pp、距 Maximem Synap 95.6% 差 2.20pp；本轮同台读数不改变已发布数字（100 题 harness 榜，非 500 题产品榜）。**六问**：①权威测评集/榜单已完备，本轮未新增；②穷举台账见 `competitor-ledger.json`，本轮补 4 条 ours 六元组；③双维图见上链接；④未穷尽——三机制仪器方向信号待逐题分数导出才能上配对，浏览器轴已闭合但产品未达 100%；⑤夺 SOTA 剩余路径见下方；⑥自我审查：口径按 §236.92 更正，未把 self-reader 增益冒充记忆机制，未盲改核心检索，台账六元组隔离，无割裂。R2 路径 A 冻结。
