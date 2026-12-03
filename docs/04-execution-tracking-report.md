@@ -43076,3 +43076,12 @@ cortex-product 自带 reader 产生 100 次调用（656,863 prompt + 7,039 compl
 | P1 | 浏览器轴发布信号就绪度 / 冲 SOTA reader 机制复刻 | P1 裁决 | 待估 | 需 runner |
 
 > 本轮最值钱的一句：**"P1 的计划写在纸上很顺：导出逐题分数喂 instrument、只对非零 delta 上 runner。但动手前的三路审计发现契约根本对不上——harness 的 SearchHit 只有一个可选 score，没有 id、更没有 instrument 要的 semantic/bm25/entity 三路信号；产品检索是 RRF rank 融合，而 mem0 是 additive-score，机制层面就不同。盲目接线不是推进而是制造回归。真正能被证据坐实的只有一个 bug：recall 是集合交，却被写成普通计数，重复 id 能读出 2.0。两个测试先红、修复后绿、一次突变精确击穿这两条——方向信号的地基先夯实，才有资格谈拿它去花 runner 的钱。"**
+
+### 236.97 本轮：P1 架构裁决——用户选定"维持 instrument-only"（决策记录）
+
+就 §236.96 结尾的架构分叉（给 `SearchHit` 加可选三路信号字段 + 导出逐题 hits vs 维持 instrument-only）按用户"多方案先征询"偏好发起裁决，**用户选择「维持 instrument-only」**。裁决理由与本轮证据一致：
+1. `SearchHit` 三路字段会影响所有 provider、可能触发 benchmark 变动，而三路审计已证明 mem0 additive-score 与产品 RRF rank 融合是机制层面不同——改造不是复刻而是引入新路径，缺配对证据。
+2. 三机制的方向信号由离线 instrument 提供（已修复 recall>1、22 测全绿），在拿到非零 delta 前不值得花 DeepSeek runner（¥20–60）。
+3. 冲 SOTA 的更高杠杆在 **reader 机制**（M1 台账：Mastra OM gpt-4o→gpt-5-mini +10.6pp；Synap 用 Gemini 3.8 Flash 达 95.6%），而非在无准确率增益证据的检索机制上盲改。
+
+**据此确定后续方向**：三机制保持 instrument-only、不再投入数据管道改造；champion 的 3.40pp SOTA 差距改从 **reader 机制**（强模型/reasoning vs 弱模型，注意项 12）方向尝试，且必须先 preregister + 配对实验、按需单次派发 runner（注意项 15）。本轮无代码改动（纯决策记录），零 LLM/Embedding。产品成熟度与 SOTA 差距数字不变（29 项 / 20 product / 9 instrument；93.40% @7,346 tok 非 SOTA）。R2 路径 A 冻结。
