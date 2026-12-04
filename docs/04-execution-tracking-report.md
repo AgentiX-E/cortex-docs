@@ -43146,3 +43146,74 @@ cortex-product 自带 reader 产生 100 次调用（656,863 prompt + 7,039 compl
 **本轮成本**：¥0 本地（三路审计 + 2 bug TDD + 双突变 + 门禁 + 文档）；**零 runner 派发**（两条轴的实验均已实测裁决，重复派发违反注意项 15）、零 GLM-4.6 chat。R2 路径 A 继续冻结。
 
 > 本轮最值钱的一句：**"用户让我'推进 reader 实验'，但动手前的证据回溯发现三条路（reader/判定/抽取）里两条早已跑完并裁决——M1 强 reader −7.20pp 是 contract 缺陷、mem0 infer=1 花 73× token 却不胜出。真正的诚实不是照着指令再派一次 runner，而是把没被仪器看见的两处真 bug——金额被行首房间数定价成 −3、带音标的同一专名被当成两个人——用 RED/GREEN/双突变钉死。方向错误的路上，速度越快离目标越远。"**
+
+
+## 236.99 2026-12-04：推进 per-question 路由——唯一未注册机制的可行性证伪，零花费关闭三条复刻候选
+
+**先给结论**：用户指令"推进 per-question 路由"。证据回溯确认这是三条待复刻机制里**唯一真正未注册未测**的一条（另两条 reader/抽取已闭环，见 §236.98）。但复刻 ContextStream 的"reader 从问题文本选策略、不读类型标签"有一个致命前提：**cortex 的路由来自 gold label（`ABS` 甚至是文件名 `_abs` 后缀），产品侧根本没有 label**。动手前我用真实 500 题归档数据做了零成本可行性 instrument `tools/per-question-route.mjs`，严格 TDD（13 自测 + 6 CLI 测试 + 三次反向突变），读数是决定性证伪：**从文本只可推断 39/500（7.8%）的路由，461/500（92.2%）无文本信号，全部 30 道 ABS 无法推断**。据此**不派发配对 runner**（注意项 15），三条候选机制（per-question 路由 / Mem0 抽取 / reader swap）至此**全部以证据关闭、零 runner 花费**。`pnpm check` 全绿，两仓 tree sync。
+
+### 一、为什么这条轴与前两条本质不同
+
+| 轴 | §236.98 状态 | 本轮判断 |
+|---|---|---|
+| reader swap / thinking | 已闭环：M1 强 reader −7.20pp 是 contract 缺陷 | 不重复 |
+| Mem0 LLM extraction | 已实测：infer=1 花 73× tokens 不胜出 | 不重复 |
+| **per-question 路由** | §39186/§43143 标记"§215.4 识别，未注册" | **本轮推进**——唯一未碰 |
+
+机制定义（§39133/§8042）：ContextStream 96.8% 的 reader 从**问题文本**选策略；cortex 的 `ask` 按**能力路由固定**（`askRoutes`），是 per-route 不是 per-question。路由分派在 `benchmark.ts` `routeToWorker` 读 `q.capability`/`q.questionType`（都是 gold label），`toCapability` 把 `ABS` 定义为 `question_id.endsWith('_abs')`——**一个文件名，不是问题文本的属性**。产品侧 `CortexMemory.lastRoute()` 只记录走过的路由，无法读取用户从未提供的 label。这正是注意项16 的 reachable≠effect：**label 依赖是承重的**。
+
+### 二、决定性的可行性证据（`tools/per-question-route.mjs`）
+
+下界 instrument：只用显式的时间流逝/事件排序短语推断 `TR` 路由，其余一律**弃权**（decline）；若任何推断命中 gold `ABS` 则**抛错拒绝读数**（ABS 是"gold 无答案"，不是问题字符串的属性）。无模型、无 embedding、无网络、无时钟，同输入字节恒定。
+
+在归档 run `45923435343`（500 题 LongMemEval-S，含 question 文本 + gold capability）上的读数：
+
+| 指标 | 读数 | 判据 |
+|---|---:|---|
+| 文本可推断路由 | **39/500（7.8%）** | 远低于 90% 证伪线 |
+| 无文本信号 | **461/500（92.2%）** | 含全部 30 道 ABS |
+| 覆盖题上的 precision | 37/39（94.9%） | 标记在生效处精确 |
+| TR 召回 | 37/127（29.1%） | 时间标记稀疏 |
+| ABS 被推断数 | **0（必须 0）** | 守卫生效 |
+| 混淆 | `TR->MR:1`, `TR->IE:1` | 误伤可见 |
+
+**科学裁决**：时间标记精确但稀疏（只覆盖 29.1% 的 TR），且完全无法触达其他能力。92.2% 的弃权率才是关键数字——**产品侧无法从文本判定"该弃权"，而 `ABS` 恰恰由 label 定义**。一个 7.8% 覆盖率、看不见弃权的路由器，复刻不出当前架构缺少的任何新能力。
+
+### 三、严格 TDD 与反向突变（本轮工程交付）
+
+- **instrument**：`tools/per-question-route.mjs`，导出 `inferRouteFromText` / `scoreRouteReach`（后者推断器可注入，仅为能诚实测试 ABS 守卫）。
+- **self-test 13 条**：elapsed/long-ago/first-to-last 推断、纯提取弃权、ABS-looking 弃权、非流逝计数弃权、覆盖/精度/混淆/部分覆盖/空报告/ABS 拒绝。
+- **CLI 测试 6 条**（`test_per_question_route.py`）：下界读数、ABS 弃权、JSON 孪生、混淆记录、缺 report 拒绝、空报告不除零。
+- **三次反向突变**：①去掉 TR 推断→精确击穿 5 条；②移除 ABS 守卫→精确击穿 1 条；③错误覆盖分母→**首轮未被抓到**，暴露测试盲点，补"部分覆盖 1/2 必须为 0.5"测试后重做→精确击穿。恢复后 13/13 全绿。无 mock、真实归档数据。
+- **门禁收获**：`prereg-status.mjs` 强制预注册文档的 Status 必须是 `pending/decided/live`、`decided` 必须有 Result section + `run \d{8,}` 溯源——过程中修正了自由文本状态与缺 run id 两处真实契约违规。
+
+### 四、文档分配
+
+- **cortex（英文外部）**：`docs/PREREG-PER-QUESTION-ROUTE.md`（Status=decided，含假设/设计/预测证伪表/Result/裁决/剩余），README 索引登记；`tools/per-question-route.mjs` + `tools/__tests__/test_per_question_route.py`。
+- **cortex-docs（中文）**：本节 §236.99。
+
+### 五、六问结论
+
+1. **权威测评集/榜单完备？** 是，LongMemEval-S/LoCoMo/OmniMemEval/BEAM 及各自榜均覆盖，未新增。
+2. **穷举榜单/竞品+LLM/栈/成本？** 台账 `competitor-ledger.json` 62 条不变；本轮零新竞品数字（instrument 读归档数据）。
+3. **双维对比图？** 仍为 run 47027164906 图 `competitor-same-llm-100q-47027164906.png`（本轮零新数字）。
+4. **是否穷尽竞品价值？** 本轮**钉死最后一条**：per-question 路由从"未注册"变为"已测、7.8% 文本覆盖、ABS 不可读、不派发"。三条候选机制全部以证据关闭。
+5. **非 SOTA 最优路径与代价？** 见下方表。Cortex **非 SOTA**。
+6. **自我审查？** 计算/方向/机制正确：instrument 三次反向突变（含主动补一处测试盲点），ABS 守卫真实触发；以归档真实数据证伪而非臆测；未派发无意义 runner；预注册文档遵守状态门禁。无 eval→product 割裂（本轮纯可行性 instrument，不改公开面）。
+
+### 六、产品成熟度 / SOTA 差距 / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated，均为设计 feature flags）/ 9 instrument / 0 blocked·gap。本轮纯 instrument + 文档，不新增项，未达 100%，**不发发布信号**。
+
+**SOTA 差距**：Cortex 已发布 **93.40% @ 7,346 tok** 非 SOTA——距 Maximem Synap **95.6% @ 7,400** 差 2.2pp（≈11 题，成本几乎相同）、距 ContextStream 96.8% 差 3.40pp。三条"复刻"杠杆全部以证据关闭后，差距落在**检索/证据与答案形状**，而非读文本的路由器。
+
+| 优先级 | 剩余步骤 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 本轮 instrument + 文档提交 + CI 全绿 | 已修复 | — | ¥0 |
+| P1 | 三条复刻候选（路由/抽取/reader）全部关闭——**不再派发** | 已裁决 | — | ¥0 |
+| P1 | 浏览器轴发布信号就绪度核查（gate 2/3 已闭合） | 无 | ~30min | ¥0 |
+| P2 | 检索/证据侧：oracle 天花板 +1.00 点（§216），空间有限；答案形状见 §14.118 提示合同 37–93× 差距 | 需设计 | 待估 | 待估 |
+
+**本轮成本**：¥0 本地（可行性 instrument + 13 自测 + 6 CLI 测试 + 3 突变 + 全包门禁 + 两仓文档）；**零 runner 派发**、零 LLM/Embedding 调用、零 GLM-4.6 chat。R2 路径 A 继续冻结。
+
+> 本轮最值钱的一句：**"用户让我'推进 per-question 路由'，而它是三条候选里唯一没跑过的。但我没有直接写路由器、更没有派 runner——先用 500 道真实题问了一个更便宜的问题：'路由到底是问题的属性，还是标签的属性？'答案是 92.2% 的题在文本里根本没有路由信号，全部 30 道弃权题一个都看不见——因为 ABS 本来就由文件名定义。一个看不见弃权的路由器不是缺的机制，是缺的前提。把三条候选全部用证据关掉、一分钱不花，比在错误方向上跑一个配对臂更接近 SOTA。"**
