@@ -43351,3 +43351,54 @@ oracle 条件给每题完整 gold sessions（严格强于任何渲染的信息�
 | P2 | `MR` 计数/枚举（§13.332 typed-query）或 `KU` 日期帧——需先做可行性 instrument，同样先问"上界 vs 分辨率" | 待设计 |
 
 > 本轮最值钱的一句：**"用户让我'推进读取侧承诺轴'，而它已经花过三次钱、三次都输，注册裁决明写'不欠第四次'。我没有再派一次，而是问了一个更便宜的问题——'就算这次转化 100%，能把 headline 移动多少？'答案是 2 道错题 / 500 题 = 0.4 point，低于 harness 自己 0.90 point 的抽样噪声。purity 100% 和 census 那行 'yes worth dispatching' 都没错，它们测的是人群纯度；错的是把纯度当成了收益。一个信息增益为零、lift 又低于分辨率的机制，不需要第四次实验来证明它不该存在——它需要的是一条能从报告复算的判据，让'值得派发'再也翻不过三次实测的案。"**
+
+## 236.102 2026-12-05：推进 MR 枚举可行性——注册判据门槛高于当前臂人口，构造不可达
+
+**先给结论**：用户指令"推进 MR 枚举可行性"。这条轴（TallyMem 事件 ledger，§13.332/§13.333）此前从未在本仓派发，但注册判据（§13.333.2）是 **paired ≥6 conversions / ≤1 loss**，且明说"net-delta bar 不适用于本轴、永远不会适用"、"headline 沉默是 expected outcome"。我没有派 runner，而是用采纳臂 `45923435343` 的真实产物 + product 自己的 `mr_residual_census` 分类器做了零成本可行性 instrument `tools/mr-enumeration-feasibility.py`：**当前臂集合成员错题只有 4 道（selection 2 + aggregation 2），判据门槛 6 > 可达上界 4 → `verdict: closed`**。关键 nuance 如实标注：人口从注册时的 9 缩到 4，是因为 MR 准确率提升（109/121）——这是好消息让判据过时，不是机制失败。
+
+### 一、证据回溯：这条轴注册了什么、没派发什么（注意项 4/13）
+
+| 项 | §13.333.2 注册内容 |
+|---|---|
+| 机制 | 题前建事件 ledger，带"什么算一个 item / 什么算合法排除"的 schema；读者写 scope/predicate/operation，count 被执行而非叙述 |
+| 人口 | **集合成员** MR 错题（gold ∈ [2,10]），注册时 9 题（7 selection + 2 aggregation） |
+| 判据 | paired mask **≥6 conversions / ≤1 loss**（4 repetitions）；net-delta bar **永不适用** |
+| 后果 | "+1.8 points at absolute perfection"，本轴单独到不了 95.6%，不得当作唯一杠杆派发 |
+| falsifier | 9 题全转、corpus 沉默 = **预期结果**，不是机制失败 |
+
+§13.333.1 记着两个分类器的分歧：`numeric_mismatch`（任何数值 gold 答错，含余额/时长/百分比操作数，旧臂 15/21）vs `mr-residual-census`（gold ∈ [2,10] 的集合，旧臂 9/30）。TallyMem 针对的是后者，注册时已钉死"引用 15 却把机制放在集合上是错的"。
+
+### 二、可行性 instrument：判据可达性而非 headline
+
+核心命题：**转化数的上界 = 集合人口里当前错误的题数**。转化不了不存在的题。工具 import product 自己的 `mr_residual_census.census()`（不是副本）取人口，钉死三个"花过钱才学到"的缺陷：
+
+| 缺陷 | 由来 | 处理 |
+|---|---|---|
+| 集合人口 ≠ numeric_mismatch | §13.333.1 操作数不是成员 | 用 product census 的 wrong；excluded numeric 单独报（当前臂 5 道） |
+| 判据是 paired conversions ≠ headline delta | §13.333.2 明禁 net-delta，沉默是 expected | 工具无 `resolutionPoints`/`detectable` 字段（与前两轮故意不同） |
+| 已正确题不可转化 | 26 道 in-window 正确，翻了只能亏 | 只取 census 的 wrong；correct 并列展示 |
+
+**采纳臂读数**：500 题、set-window 30 / correct 26 / **wrong 4**（selection 2 + aggregation 2）、excluded numeric 5、判据 ≥6、`reachable=false`、**`verdict: closed`**。门槛 6 > 上界 4：就算 TallyMem 把 4 题全转对，也拿不到 6。
+
+### 三、TDD 闭环
+
+- **RED→GREEN**：10 CLI 测试（缺失时 10 红）+ 13 self-test；fixture 校准中发现散文 gold（"visited 3 places"）被 `count_of` 读成 None，直接探测 product 确认 `[2,10]` 裸数字才进窗口，修 fixture 不放宽断言（沿用承诺轴纪律）。
+- **反向突变 ×3**：①人口用全 numeric MR 错题（§13.333.1 错误）→ 击穿集合人口/self-test/真实臂 3 条；②判据改 headline-lift-vs-resolution（错误 gate）→ 击穿 conversions-gate/阈值/self-test 3 条；③correct 算进人口 → 击穿 classifier/correct-not-target/self-test/真实臂 4 条。恢复后 10/10 全绿。
+- 无 mock、无模型/Embedding/网络/时钟；产物分类器按路径 import；无产品/提示改动、无 runner，R2 路径 A 冻结，本轮 ¥0。
+
+### 四、六问结论
+
+1. **权威测评集/榜单完备？** 是，未新增（TallyMem/MINTEval 为 §13.332 既有来源）。2. **竞品台账？** 本轮零新数字（读归档数据）。3. **双维图？** 仍为 run 47027164906，本轮新增判据-上界文本表 + JSON。4. **穷尽竞品价值？** 钉死 MR 枚举轴：从"注册未派发"变为"注册判据在当前臂构造不可达、可从报告复算"，且诚实标注人口缩小源于准确率提升。5. **非 SOTA 最优路径？** 见下表。6. **自我审查？** 用 product 分类器不写副本；判据用 paired conversions 不用 headline（尊重注册 falsifier）；excluded numeric 与集合人口并列；correct 不算 target；nuance（好消息让判据过时）如实写；不派一个满足不了注册判据的实验。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 gap，未达 100%，**不发发布信号**。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA，距 Synap 95.6% 差 2.2pp、距 ContextStream 96.8% 差 3.40pp。MR 枚举轴关闭后，读取侧已定价的具名机制（承诺/形状/路由/抽取/reader/枚举）全部以证据封死；§13.333.2 自己早已写明本轴 "+1.8 points at absolute perfection" 单独到不了 95.6%。
+
+| 优先级 | 下一步 | 成本 |
+|---|---|---|
+| P0 | 本轮 instrument + 两仓文档 + CI 全绿 | 已完成，¥0 |
+| P1 | 承诺/形状/路由/抽取/reader/枚举六轴——全部以证据关闭，不再派发 | 已裁决，¥0 |
+| P2 | 差距落在 20–23 题的多机制组合，单轴定价均 < 剩余 gap；下一个候选须先证"人口 ≥ 门槛 且 lift 可检测" | 待设计 |
+
+> 本轮最值钱的一句：**"用户让我'推进 MR 枚举可行性'，而注册文档自己早写了两条硬话：判据是 ≥6 conversions、headline 沉默是 expected outcome、+1.8 分绝对完美也到不了 SOTA。我没有像前两轮那样问'headline 能不能动'——那问的是注册明说不问的问题。我问的是更前面的一步：'当前臂还有几道可转化的集合错题？'答案是 4 道，门槛要 6 道。转化不了不存在的两道。而且人口从 9 掉到 4 不是机制变差，是 MR 准确率涨到 109/121 的好消息把判据熬过时了。一个自己承认到不了 SOTA、判据门槛又高于现存人口的机制，不需要派发来证明它不该派——它需要的是一条能从报告复算的 closed 判据。"**
