@@ -43085,3 +43085,64 @@ cortex-product 自带 reader 产生 100 次调用（656,863 prompt + 7,039 compl
 3. 冲 SOTA 的更高杠杆在 **reader 机制**（M1 台账：Mastra OM gpt-4o→gpt-5-mini +10.6pp；Synap 用 Gemini 3.8 Flash 达 95.6%），而非在无准确率增益证据的检索机制上盲改。
 
 **据此确定后续方向**：三机制保持 instrument-only、不再投入数据管道改造；champion 的 3.40pp SOTA 差距改从 **reader 机制**（强模型/reasoning vs 弱模型，注意项 12）方向尝试，且必须先 preregister + 配对实验、按需单次派发 runner（注意项 15）。本轮无代码改动（纯决策记录），零 LLM/Embedding。产品成熟度与 SOTA 差距数字不变（29 项 / 20 product / 9 instrument；93.40% @7,346 tok 非 SOTA）。R2 路径 A 冻结。
+
+
+## 236.98 2026-12-04：用户裁决判定轴+抽取轴并行；reader 轴已闭环的证据回溯；判定轴仪器两处真 bug 的严格 TDD 修复
+
+**先给结论**：本轮用户从四条路径中裁决「①判定轴（成员资格裁决）+ ②抽取轴（Mem0 LLM extraction）并行推进」。动手前的证据回溯得出两条诚实结论：（1）**reader 实验早已完整闭环**——M1 强 reader（`deepseek-v4-pro` vs `deepseek-chat`）配对实测 −7.20pp，根因是 prompt-contract/answer-shape 缺陷而非模型能力（`PREREG-READER-AXIS.md` §8、`AUDIT-READER-AXIS-ATTRIBUTION`、`AUDIT-READER-THINKING-REVERSES`）；thinking 轴、Step N 标题、replyRepair shape/echo/commitment 全部测过并裁决；§216 明确证据轴 +1.00 点天花板、呈现轴 KU 0 题——**reader 轴封死**，重跑是重复劳动（注意项 4/13）。（2）**抽取轴也已实测**——`MEASURE-COMPETITOR-MATCHED-MODEL.md` §7.2/§362 记录 mem0 `infer=1` 30 题配对读数：63.3%（与 `infer=0` 同），却花 **544,477 prompt tok/题、47.9 calls/题、¥1.295/题**（73× cortex-session 的 33,270 tok），裁决 **"Do not copy the extraction"**。因此**不派发新 runner**（注意项 15：不重复已裁决实验、不浪费钱）。本轮唯一实质交付是**判定轴仪器的两处真实可复现 bug，经严格 TDD 修复**。
+
+### 一、动手前的三路证据回溯（避免错误方向，注意项 4/13）
+
+派两名只读 agent 分别审计「判定轴成员资格实现」与「抽取轴 mem0 infer 实现与公平性」，每条结论亲自复核源码与文档：
+
+| 轴 | agent 报告 | 亲自复核后的裁决 |
+|---|---|---|
+| reader | （用户上条称"推进 reader 实验"） | **已闭环**，见上。M1 强 reader −7.20pp 是 contract 缺陷；§13.307.2 的 R5/R6/R7（answer-shape 归一化）虽注册未单独跑，但后续 `replyRepair shape/echo/commitment` 已以更精确形式实测并裁决（shape 是坏交易需重问 44 道够 12 道错、Step N 标题在交付配置里人口为 0 已撤回 §27、echo `attempted:0`）。不重复。 |
+| 判定 | 仪器 `membership-reach.mjs` 发现 5 处疑点 | **2 处真 bug 修复、2 处记录不盲改、1 处测试缺口**。见下。 |
+| 抽取 | agent 称"抽取轴从未测过"，建议派 ¥39 受控 runner | **证伪**：agent 只读代码未读实验台账。`MEASURE-COMPETITOR-MATCHED-MODEL.md` §7.2 + §362 + §460 + §584 已实测 infer=1（2 题 pilot + 30 题 matched），结论"不要复刻"。不派发。 |
+
+**文档漂移诚实标注**：cortex-docs 追踪报告 §39172/§39187/§39299 把「抽取式记忆（Mem0 LLM extraction）」列为「待复刻、未注册」三条机制之一，而 cortex 仓实验台账 §362 早已实测裁决"不要复制"。两者视角不同——前者说"产品侧无此机制且未正式注册为待做项"，后者说"竞品此机制已测且成本证据否决复刻"——**不矛盾但易被误读为未测**。本轮记录于此，后续引用抽取轴时以 §362 的实测裁决为准，不再重复派发。
+
+### 二、判定轴两处真 bug 的严格 TDD 修复（`tools/membership-reach.mjs`）
+
+判定轴仪器读归档制品 `rawOutput`，对数值型 MR 失败提出五件裁决（identity/duplication/boundary/attribution/possession）的 delta。审计发现两处**可复现的正确性 bug**：
+
+| bug | 现象 | 危害 | 修复 |
+|---|---|---|---|
+| **金额 magnitude 取错数字** | `magnitude(row, monetary=true)` 用 `/\$?\s?(\d...)/` 从左扫描；行 `3-bedroom townhouse \| event raised over $5,000 \| 2023/05/20` 取到 **3**（房间数）而非 5000 | 一笔 $5,000 的 attribution delta 被定价成 −3，reach 判定失真；归档 `d851d5ba` 恰因 `$5,000` 紧跟 `$` 才未暴露 | 有 `$` 时读 `\$\s*(\d...)` 紧跟的金额；无 `$` 才回退首个数字 |
+| **Unicode 音标丢字母** | `contentTokens` 的 ASCII 过滤把 `ë` 变空格，`Zoë's wedding` 与 `Zoe's wedding in Paris` 不被识别为同一专名 | identity 裁决漏合并带音标的同一物件，reach 被低估 | NFD 归一化 + 去 combining mark 后再过滤 |
+
+**TDD 闭环**：
+- **RED**：在 selfTest 加 3 条断言（金额取 5000、无 `$` 回退取 3、音标专名保留 zoe），`--self-test` 精确 2 红 1 绿（无 `$` 回退本就正确）。
+- **GREEN**：两处修复后 19/19 全过。
+- **反向突变 ×2**：分别还原 magnitude 与 contentTokens 的修复，**每次只有对应测试变红**（金额 bug 精确击穿 1 条、音标 bug 精确击穿 1 条），恢复后 GREEN。无 mock。
+- **门禁**：`--self-test` 19/19、`pytest test_membership_reach_args.py` 3/3、采纳臂核心用例读数不变（`d851d5ba` 类金额行修复前后同值，未推翻 §201 定价结论）。27 行改动、注释全英文。
+
+**另两处疑点记录不盲改**：`boundary` 锚点 `[^?.]+` 在 "before and after..." 措辞下可能吞掉 `and after`（contentTokens 去掉 and 后剩 ≥2 词可能误删）；`ACT` 写死 `{1,80}?` 在超长 act 时可能回退把日期当 act。两者都依赖特定语料措辞，且 boundary 谓词是**刻意保守的 lower bound**（§201 已定价掉的判定轴），盲改会改变已裁决 reach 读数、违反"回归即 revert"，故记录为审计发现、不在无配对证据下修改。
+
+### 三、六问结论
+
+1. **权威测评集/榜单完备？** 是。LongMemEval-S、LoCoMo、OmniMemEval、BEAM 及各自竞品榜均已覆盖，本轮未新增。
+2. **穷举榜单/竞品+LLM/技术栈/成本？** 台账 `competitor-ledger.json` 62 条含六元组+成本来源，不变。本轮补一条抽取轴裁决证据（mem0 infer=1 544,477 tok/题 ¥1.295，已实测于 §362，非新数字）。
+3. **双维对比图**？ 仍为 run 47027164906 图 `competitor-same-llm-100q-47027164906.png`（本轮零新竞品数字）。
+4. **是否穷尽竞品价值？** 否，但本轮**澄清一条**：抽取轴（Mem0 LLM extraction）从"待复刻未注册"的模糊状态被钉死为"已实测、成本否决复刻"。剩余待复刻：per-question 策略路由（ContextStream）、多步 ReAct（MemCog）；二者均未注册。
+5. **非 SOTA 的最优路径与代价？** 见下方表。Cortex **非 SOTA**。
+6. **自我审查**？ 计算/方向/机制正确：判定轴修复经 RED/GREEN/双突变闭环，未推翻已有读数；抽取轴以实测台账证伪 agent 的错误建议，未派发无意义 runner；reader 轴以闭环证据拒绝重复劳动；三路结论均亲自复核源码。无 eval→product 割裂（本轮为仪器正确性修复，公开面字节不变）。
+
+### 四、产品成熟度 / SOTA 差距 / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated，均为设计 feature flags）/ 9 instrument / 0 blocked·gap。本轮纯仪器 bug 修复，不新增项，未达 100%，**不发发布信号**。
+
+**SOTA 差距**：Cortex 已发布 **93.40% @ 7,346 tok**（`45760081761`，2 遍，`layered`）**非 SOTA**——距 Maximem Synap **95.6% @ 7,400** 差 2.2pp（≈11 题，成本几乎相同）、距榜首 Exabase M-1 96.40%（厂商稿 grade C）差 3.0pp。独立复现前沿仅 86.5%（Redis），cortex 在其上 7 点——"非 SOTA"仅在信厂商稿口径成立，须同时说明。
+
+| 优先级 | 剩余步骤 | 前置 | 时间 | 成本 |
+|---|---|---|---|---|
+| P0 | 本轮判定轴仪器修复提交 + CI 全绿 | 已修复 | — | ¥0 |
+| P1 | 判定轴：按 §201 定价结论，成员资格裁决天花板=地板（需 86% 转化而实测最高 30%）**被定价掉**，不再派发 | 已裁决 | — | ¥0 |
+| P1 | 抽取轴：mem0 infer=1 已实测 73× tokens 且不胜出，**不复制**；关闭该候选 | 已裁决 | — | ¥0 |
+| P2 | per-question 策略路由（ContextStream）——唯一未注册但可比的高价值机制，先零成本 preregistration | 需设计 | ~2h 设计 | 设计 ¥0 |
+| P2 | 多步 ReAct（MemCog MR 92.48）——cortex-ai/agent 已建，判读 ablation 未排期（oracle 天花板仅 1 点） | 需排期 | 待估 | 待估 |
+
+**本轮成本**：¥0 本地（三路审计 + 2 bug TDD + 双突变 + 门禁 + 文档）；**零 runner 派发**（两条轴的实验均已实测裁决，重复派发违反注意项 15）、零 GLM-4.6 chat。R2 路径 A 继续冻结。
+
+> 本轮最值钱的一句：**"用户让我'推进 reader 实验'，但动手前的证据回溯发现三条路（reader/判定/抽取）里两条早已跑完并裁决——M1 强 reader −7.20pp 是 contract 缺陷、mem0 infer=1 花 73× token 却不胜出。真正的诚实不是照着指令再派一次 runner，而是把没被仪器看见的两处真 bug——金额被行首房间数定价成 −3、带音标的同一专名被当成两个人——用 RED/GREEN/双突变钉死。方向错误的路上，速度越快离目标越远。"**
