@@ -43293,3 +43293,61 @@ oracle 条件给每题完整 gold sessions（严格强于任何渲染的信息�
 **本轮成本**：¥0 本地（可行性 instrument + 20 自测 + 17 CLI 测试 + 3 突变 + 全包门禁 + 两仓文档）；**零 runner 派发**、零 LLM/Embedding 调用、零 GLM-4.6 chat。R2 路径 A 继续冻结。
 
 > 本轮最值钱的一句：**"用户让我'推进答案形状审计'，而它唯一没被关闭的候选 C-cards 有一个致命前提：它只把已送达的 turn 换个排版，一个字的信息都不增加。于是我先用采纳臂的真实数据问了一个更便宜的问题——'这 5 道错题的 gold 到底有没有送进窗口？'答案是只有 1 道完整送达，其余 4 道被截到 1/20、4/14、5/12、7/12——渲染造不出窗口没送的 turn；而全量 +6 的判据又高于 oracle 完美证据的 +5 上界。两条门槛都坐在自己的上界之上，所以连派一个配对臂的钱都不用花：一个信息增益为零的机制，不可能修好一个信息没送达的人群。"**
+
+## 236.101 2026-12-04：推进读取侧承诺轴——三次实测已否决，用零成本上界仪器把裁决钉成可复算
+
+**先给结论**：用户指令"推进读取侧承诺轴"。证据回溯发现这条轴（§7.4 的 8 道散文式拒答 → `replyRepair=commitment`）**早已三次派发、三次否决、注册裁决为 `not adopted`**，且明文写明"不欠第四次同配置派发"（§13.358.6）。我没有派 runner，而是用采纳臂 `45923435343` 的真实产物 + product 自己的分类器，做了一个零成本上界仪器 `tools/commitment-axis-audit.mjs`，把散落在四份文档里的裁决变成一个可从报告复算、可回归的判据：**当前臂 prose-decline 只有 2 道（2/2 全错，purity 100%），即使 100% 转化，lift 上界也只有 0.4 point，低于 harness 自身 0.90 point 的 draw spread → `verdict: closed`**。这既与 E3 三次实测一致，也堵住了一个真实风险：`reply-shape-census.mjs` 至今仍在当前臂打印 `commitment: yes worth dispatching`，只看 purity 不看 lift，足以误导下一个代理重派一个花过三次钱才否决的机制。
+
+### 一、证据回溯：承诺轴为什么不需要第四次派发（注意项 4/13）
+
+三路实测逐一核对源码与产物，确认不是"没跑过"而是"跑过三次都输"：
+
+| 派发 | 读数 | 裁决 |
+|---|---|---|
+| `42539923976`（E3） | 15/15 散文拒答全转化，headline 落在 draw spread 内 | E3.1 达标，E3.2 不可评分 |
+| `43051879550` | 91.35%，9/9 转化 | 未达注册的 ≥92.0% 门槛 |
+| `42791109966`（同房间配对） | +0.25 point，McNemar p=0.607，6/6 转化 | E3.1′ 不达标，变动在 null 内 |
+
+- §13.358.6 明确：`replyRepair=commitment` **not adopted**，switch 保持 `off` 且 measured，"**What is not owed is a fourth dispatch of the same configuration**"。
+- 两个仪器缺陷在历史轮次里已修：readout 把字符串 `"false"` 与布尔 `false` 比对（§13.358.1）、产物无法命名被修的题（§13.358.4）。本轮不重复这些工作。
+- 当前采纳臂 `45923435343` 从未用 product 的 `classifyReply` 数过承诺 population——这是本轮唯一的真实空隙，也是仪器要做的事。
+
+### 二、上界仪器：把"转化≠lift"从散文变成判据
+
+核心命题：**承诺修复重问同一条回复、同一批证据，信息增益为零，最多只能翻转当前错误的 target**。lift 上界 = `(错误 target 数)/N` points。当这个上界 ≤ harness 分辨率时，任何读数都无法把机制与"同配置的又一次抽样"区分。
+
+`tools/commitment-axis-audit.mjs` 用 product 自己的 `classifyReply`/`planReplyRepair` 识别 target（不是副本），并钉死三个"花过钱才学到"的缺陷：
+
+| 缺陷 | 由来 | 仪器如何钉死 |
+|---|---|---|
+| purity ≠ lift | E3：100% 转化、headline 未动；census 工具却打 "yes worth dispatching" | verdict 只比 lift 与 resolution，purity 仅并列展示 |
+| population ≠ failure count | §13.333：把 population 当 failure 会高估 4× | lift 分子只取 `correct !== true` 的 target |
+| bare-decline 不是 target | ABS 30/30 正确，classifier 路由到 `bare-decline` | 单独计数、排除 population |
+
+分辨率是外部有源输入：§13.336.1 三次同配置派发 91.95/91.65/91.05，跨度 0.90 point，打印在 verdict 旁；等于或低于分辨率即 `closed`。
+
+**采纳臂读数**：500 题、population 2、wrong 2、purity 1.0、bare-decline 30（wrong 0）、lift 上界 0.4 < 0.9、`detectable=false`、**`verdict: closed`**。purity 100% 正是 census 打 "yes" 的条件，但 2/500 最多移动 0.4 point，落在噪声内——这就是 E3 结论的算术化。
+
+### 三、TDD 闭环
+
+- **RED**：先写 10 条 CLI 测试（工具缺失时 10 红），再 GREEN；24 条 self-test 断言。
+- **fixture 校准**：中途发现带 `Step 2:` 的 rawOutput 会被 `parseAnswer` 读成 `committed`，直接用 product dist 探测真实措辞（裸的 "Not specified in the evidence" 才是 prose-decline），修 fixture 而非放宽断言。
+- **反向突变 ×3**：①lift 分子改 population → 精确击穿分子测试 1 条；②verdict 改 `purity>0` → 击穿 purity-not-lift、self-test、真实臂 3 条；③bare-decline 算进 population → 击穿 classifier、bare、self-test、真实臂 4 条。每次恢复后 10/10 全绿。
+- 无 mock、无模型/Embedding/网络/时钟，真实归档产物；switch 保持 `off`，R2 路径 A 冻结，本轮 ¥0。
+
+### 四、六问结论
+
+1. **权威测评集/榜单完备？** 是，未新增。2. **竞品台账？** 本轮零新数字（读归档数据）。3. **双维图？** 仍为 run 47027164906，本轮为承诺轴审计读数（文本表 + JSON）。4. **穷尽竞品价值？** 钉死读取侧承诺轴：从"三次实测否决但散落散文"变为"可从报告复算、可回归的 `closed` 判据"，堵住 census "yes" 行误导重派的风险。5. **非 SOTA 最优路径？** 见下方表。6. **自我审查？** 用 product 自己的分类器而非副本；lift 分子取 wrong 不取 population；purity 与 lift 并列不混同；bare-decline 排除；分辨率有源且注明；不派第四次已否决实验；以归档真值证伪而非臆测。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 gap，未达 100%，**不发发布信号**（本轮纯仪器判据化，公开面字节不变）。
+**SOTA 差距**：Cortex 93.40% @ 7,346 tok 非 SOTA，距 Synap 95.6% 差 2.2pp、距 ContextStream 96.8% 差 3.40pp。承诺轴关闭后，读取侧 35.5 题损失里"承诺/形状 14 题"这一组也全部以证据封死；残余读数侧焦点回到 `MR` 计数/枚举（§13.332 的 TallyMem 型 typed-query 思路）与 `KU` 日期帧，二者均未派发。
+
+| 优先级 | 下一步 | 成本 |
+|---|---|---|
+| P0 | 本轮 instrument + 两仓文档 + CI 全绿 | 已完成，¥0 |
+| P1 | 承诺轴/形状轴/路由轴/抽取轴/reader 轴——全部以证据关闭，不再派发 | 已裁决，¥0 |
+| P2 | `MR` 计数/枚举（§13.332 typed-query）或 `KU` 日期帧——需先做可行性 instrument，同样先问"上界 vs 分辨率" | 待设计 |
+
+> 本轮最值钱的一句：**"用户让我'推进读取侧承诺轴'，而它已经花过三次钱、三次都输，注册裁决明写'不欠第四次'。我没有再派一次，而是问了一个更便宜的问题——'就算这次转化 100%，能把 headline 移动多少？'答案是 2 道错题 / 500 题 = 0.4 point，低于 harness 自己 0.90 point 的抽样噪声。purity 100% 和 census 那行 'yes worth dispatching' 都没错，它们测的是人群纯度；错的是把纯度当成了收益。一个信息增益为零、lift 又低于分辨率的机制，不需要第四次实验来证明它不该存在——它需要的是一条能从报告复算的判据，让'值得派发'再也翻不过三次实测的案。"**
