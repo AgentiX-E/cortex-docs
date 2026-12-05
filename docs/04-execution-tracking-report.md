@@ -43973,3 +43973,21 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
 
 > 本轮最值钱的一句：**"census 又抓到三个新孤儿，全是类型。最省事的做法是把它们塞进 baseline 当债务——但那是记账，不是修东西；上一轮 `ScoreProvenance` 我拒绝过一次，这轮照样拒绝。真正的缺口是：设计文档说 host 能供给信号，产品里却没这个入口，host 得照抄工具里的阈值和映射自己拼。我加了一个 `recordAdoption`，让 host 只交 answer 和 turns——类型有了真 caller，重复逻辑只有一份，结构里没有 `correct` 字段，循环论证进不来。然后 coverage gate 又抓到 adoption.ts 分支只有 86.84%：我逐分支看，其中一个 `index === 0 ? '' : charAt(-1)` 是死分支（charAt(-1) 本来就返回空串），删掉；另外四个是 total function 对畸形 JSON 的真实防御，补真实测试——还特意把 null-turn 测试的 answer 设成 `Berlin null`，不然去掉 guard 也测不出来。最后是 entry-guard 预算差 1442 字节：我没缩注释凑数，而是照自己三个月前 `01245605` 的先例，取三个读数、把规则从 ×1.12 收到 ×1.08 重标定，比原来更紧。三道门禁，三次都是'把机制修对'，没有一次是'把门调松'。"**
+
+
+## 236.112 2026-12-05：CI 抓到本地-pass/CI-fail 漂移——测试硬依赖被 gitignore 的 87 MB artifact
+
+**先给结论**：§236.111 推送后 CI `Verify library` 失败，本地 `pnpm check` 却是 EXIT=0——这正是纪律里绝不容忍的 local-pass/CI-fail 漂移。根因明确：`test_adoption_census.py` 与 `adoption-feedback-loop.test.ts` 都硬读 `benchmark-cortex-memory-ablation-report.json`，该文件 87 MB 且被 `.gitignore:benchmark-*` 忽略，CI 干净 checkout 里根本没有（日志：ENOENT，7 errors）。修复不是把两条测试改成 skip（那会让 CI 永久不验证 adoption），而是从真实归档数据抽取 10 行**提交进仓**的 fixture（`tools/adoption-census-fixture.json`），覆盖全部四个 adoption×correct 细胞：adopt+wrong 与 not-adopt+correct 两个非对角细胞都非零（正交性可证）、helpful 4 / misled 6 两类都在（Platt 可拟合）、provenance `host-observed` divergent=9/10。两条测试改读该 fixture，CI 与本地都跑真实编译的 `adoptionOf`/`scoreProvenance`，零 runner/模型/网络。模拟 CI（临时移走 87 MB 文件）后：pytest 7/7、vitest 3/3 全过。
+
+### 六问（增量）
+
+1. **榜单完备？** 否，延续 §236.110，无新数字。
+2. **竞品台账？** 零新数字。
+3. **双维图？** 仍 run 47027164906，本轮无新测评数字。
+4. **穷尽竞品价值？** 否，SAGE/TIDE/StaleBench 仍需注册判据。
+5. **非 SOTA 最优路径？** 本轮不动 SOTA；这是工程正确性修复——CI 不验证的代码等于没验证。
+6. **自我审查？** 先读 CI 失败日志定位到 ENOENT 与文件 gitignore 状态，不用 skip 掩盖；fixture 取自真实归档而非构造数据，四个细胞与两类 signal 都保留；模拟 CI 移除 artifact 后两测试通过才推送；零成本、零 runner。
+
+**成本 ¥0**；SOTA 差距不变（93.40%，距 Synap 11 题 / ContextStream 17 题）。
+
+> 最值钱的一句：**"CI 红了，本地全绿——这种漂移我一次都不放过。日志指向 ENOENT：两个新测试硬读一个 87 MB、被 gitignore 的归档报告，CI checkout 里压根没有。最省事是加 skip，但那等于让 CI 永远不验证这条链。我从真实归档里抽了 10 行提交进仓，专门保留 adopt+wrong 和 not-adopt+correct 两个非对角细胞、两类 signal、9/10 的分歧 provenance——正交性和可拟合性在干净 checkout 里照样能证。然后我把 87 MB 文件临时移走模拟 CI，pytest 7/7、vitest 3/3 全过才推送。测试要跑在消费者真实会跑的环境里，不是我本地有数据就假装它绿。"**
