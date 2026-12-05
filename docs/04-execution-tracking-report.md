@@ -43641,3 +43641,67 @@ oracle 条件给每题完整 gold sessions（严格强于任何渲染的信息�
 - 若要在 GitHub 关闭：需一个有 issues 写权限的 token（当前 PAT 物理受限），或由用户在网页端关闭；不伪造成功。
 
 **本轮成本 ¥0**：零 runner、零模型调用、零 GLM chat，R2 路径 A 冻结。
+
+## 236.107 2026-12-05：用户选 1——为 learning-loop 设计注册实验；零成本 instrument 证明当前 harness 上 effect 结构性不可达
+
+**先给结论**：用户回"1"，即选"为 learning-loop 设计一个注册实验（约 ¥3.57）真正验证 effect，这是关闭 issue #1 的诚实路径"。我先做付费前的零成本可达性 instrument，结论是决定性证伪：**在归档臂 `45923435343` 上，feedback→credit→calibration 链的输出（校准阈值）无法改变任何决策**——三道 gate 全关（`verdict: closed`）。因此 ¥3.57 的 effect 派发**现在不授权**：不是机制无效，而是当前 harness 没有让它运行的决策点。真正该做的是先把三道 gate 用产品接线打开（工程改动），而不是花一次注定归因不出 delta 的钱。预注册判据 E1–E5 已在看到任何读数前写死（`PREREG-LEARNING-LOOP-EFFECT.md`）。零 runner、零模型调用。
+
+### 一、为什么先做 instrument 而不是直接派发（注意项 8/15 成本最小化）
+
+issue #1 的三缺口已全部实现、测试、编排（`learning-loop.ts`）。但要验证 effect，必须有一个"消费 memory 的 host"产生 post-hoc verdict 并让校准阈值作用于真实决策。付费前我先问一个结构性问题：**这条链的输出在当前 harness 上能不能改变任何决策？** 如果不能，派发的 delta 必然归因失败，¥3.57 白花。这与前几轮"上界 vs 门槛"同构，是注意项 4/13 要求的付费前证伪。
+
+### 二、三道 gate 的实证读数决定性
+
+`tools/learning-loop-effect-reach.py` 从归档报告纯函数重算：
+
+| gate | 要求 | 归档臂读数 | 为什么关 |
+|---|---|---|---|
+| threshold_reachable | 校准阈值 ∈ (0, 0.5] | **0（恒开）** | `DEFAULT_SOURCE_TRUST=0.5`、`recency<1` → 效用上限 <0.5（bench-memory-arm.ts:1384）；阈值 ≤0 恒开、>0.5 恒关，都 inert（§10.10 的 `retrievalThreshold:0.25` 付过一轮学费）|
+| decision_point | `abstentionReasons.threshold > 0` | **0**（32 个弃答全是 `llm`）| `#retrievalAdmitted` 只在 `answerAbstention` 调用（:5424）；30 道 ABS 全靠 LLM 输出 `INSUFFICIENT_EVIDENCE`，阈值门从未触发 |
+| score_provenance | host-observed post-hoc score | **fixed prior** | `value/value.ts` 的 `confidence×trust×recency` 从未被经验更新——这正是 gap 2 的全部意义；用同一个固定先验既拟合又决策是循环，移不动任何决策 |
+
+一个关键驳斥写进预注册：归档的 `correct` 字段是 **evaluator 的判定，不是 host 的 post-hoc verdict**。拿它当 feedback、再在同一批答案上测，是用答案训练再在同一答案上考——循环论证，明确拒绝。
+
+### 三、翻转三 gate 需要的真实工程接线（不是花钱能解决的）
+
+gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节同一：
+1. **host-observed score（gate 3）**：消费应用记录读时真正观察到的效用，发 `FeedbackEvent.score`；benchmark runner 没有这种 host。
+2. **threshold 决策点（gate 2）**：校准阈值要接到 `answerAbstention` 里 `#retrievalAdmitted` 真正调用处，且臂要产生 `threshold>0` 的弃答。
+3. **阈值区间（gate 1）**：拟合阈值须落在 (0, 0.5]，派发前先验区间，inert 则不派发。
+
+三 gate 全开之前，effect 实验是**货架上的设计，不是可付的派发**。这就是"为什么不直接跑 ¥3.57"的诚实答案。
+
+### 四、预注册判据（读数前写死，不许事后改）
+
+`PREREG-LEARNING-LOOP-EFFECT.md` 钉死 E1–E5：配对准确率 up−down ≥+5（n=500 的 Wilson 分辨率地板 2.5 点）、精确 McNemar p<0.05、正确答案回退 ≤2、`learning:off` 与归档控制字节同一、成本 ≤1.05×。全过才允许关闭 issue #1 并记为"reachable 且 effect 已测"；任一不过则保持 open 并记录具体失败判据，**不在同一样本上重拟合、不看到数字后降门槛**；gate 仍关则根本不派发。成本：一次配对派发约 ¥3.57（③c 既有价格），本轮 ¥0。
+
+### 五、门禁 / 两仓 / CI
+
+- cortex 放 `docs/PREREG-LEARNING-LOOP-EFFECT.md` + 工具 + pytest + README 索引；cortex-docs 放本节 §236.107。
+- `pnpm check` 全绿；docs-crosscheck 通过；英文文档零 CJK；新文件无密钥泄漏。
+- 治理复查：两仓 alerts 0/PR 0；issue 仅 cortex #1（保持 open，理由见 §236.106）；英文 commit、作者 Lambertyan；Git Data API 推送；CI 全绿。
+- 三次反向突变（忽略阈值上限 / 把 llm 弃答算决策点 / 固定先验算非循环）各精确击穿目标测试，恢复后 11/11 全绿。
+
+### 六、六问
+
+1. **权威测评集/榜单完备？** 是，未新增。
+2. **竞品台账？** 本轮零新数字（读归档 + 源码判据）。
+3. **双维图？** 仍为 run 47027164906；本轮为 reach gate 文本表，无需新图。
+4. **是否穷尽竞品价值？** 本轮不涉及竞品机制，是 issue #1 内部链的可达性判定。
+5. **非 SOTA 最优路径？** 本轮不动 SOTA；这是产品成熟度（issue #1 effect 验证）的独立项，且已证明当前 harness 不可达。
+6. **自我审查？** 拒绝用 evaluator 的 correct 冒充 host feedback（循环论证）；三 gate 用源码行号定位、不臆造；阈值区间用源码常量 0.5 不从记忆取；预注册判据在看到读数前写死；不派发注定归因失败的实验。
+
+### 七、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项（20 product/7 gated/9 instrument/0 gap），本轮新增一件"货架设计"（PREREG + reach gate），未达 100%，不发发布信号。
+**SOTA 差距**：Cortex **93.40% @ 7,346 tok 非 SOTA**——距 Synap 95.6%（478/500）差 11 题、距 ContextStream 96.8% 差 17 题，本轮不动。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮 reach gate + 预注册 + 两仓文档 + CI 全绿 | 已完成 | ¥0 |
+| P1 | 三 gate 的产品接线（host-observed score / threshold 决策点 / 区间校验）——先做工程，不派发 | 待设计 | ¥0（工程） |
+| P2 | 三 gate 全开后按 E1–E5 派发一次配对 effect 实验，据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+
+**本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+> 本轮最值钱的一句：**"用户让我为 learning-loop 设计 effect 实验、花 ¥3.57 关闭 issue #1。我没有直接下单，而是先问：这条链的输出在当前 harness 上能不能改变任何决策？答案能否定的——校准阈值恒开（0）、32 个弃答全是模型自己拒的（threshold 门从未触发）、拟合用的还是那个从未被经验更新的固定先验（循环）。三道 gate 全关，派发的 delta 必然归因失败。所以 ¥3.57 不是'省下来'，是'现在花掉也买不到答案'。真正要关 issue #1，得先做工程接线把 host-observed score 和 threshold 决策点接出来——那是产品成熟度的活，不是 benchmark 的活。判据 E1–E5 我已经在看到任何数字前写死，等 gate 全开那天，一次 ¥3.57 就能给出诚实的 close 或 reject。"**
