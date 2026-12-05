@@ -43705,3 +43705,71 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
 
 > 本轮最值钱的一句：**"用户让我为 learning-loop 设计 effect 实验、花 ¥3.57 关闭 issue #1。我没有直接下单，而是先问：这条链的输出在当前 harness 上能不能改变任何决策？答案能否定的——校准阈值恒开（0）、32 个弃答全是模型自己拒的（threshold 门从未触发）、拟合用的还是那个从未被经验更新的固定先验（循环）。三道 gate 全关，派发的 delta 必然归因失败。所以 ¥3.57 不是'省下来'，是'现在花掉也买不到答案'。真正要关 issue #1，得先做工程接线把 host-observed score 和 threshold 决策点接出来——那是产品成熟度的活，不是 benchmark 的活。判据 E1–E5 我已经在看到任何数字前写死，等 gate 全开那天，一次 ¥3.57 就能给出诚实的 close 或 reject。"**
+
+## 236.108 2026-12-05：接线！——把 learning-loop 的校准概率接到唯一的机器弃答点
+
+**先给结论**：用户指令"接线！"。我把 `PREREG-LEARNING-LOOP-EFFECT.md` §2 的三 gate 工程接线实现完毕：一处 opt-in 字段、一处构造期区间校验、一处 `#retrievalAdmitted` 的校准分支。三道 gate 现在对**主动 opt-in 的 host 代码可达**，默认路径字节同一（不 opt-in 或无 labels 走原 raw 决策）。严格 TDD（RED→GREEN→三次反向突变，每次只击穿目标测试），全量 memory 包四维覆盖率 ≥95%。归档臂读数不变（它从未 opt-in），effect 实验仍待真实 host 派发，issue #1 保持 open。
+
+### 一、接线形状（最小、字节同一）
+
+三处改动，全部在 `cortex-memory`；`cortex-core` 的 `decideRetrievalCalibrated` / `MemoryLearningLoop` 已存在且测过，不动：
+
+| gate | 接线 | 位置 |
+|---|---|---|
+| gate 1 阈值区间 | `calibratedRetrieval: true` 时 `gate.retrievalThreshold` 必须在开区间 (0,1)，端点 inert / NaN 静默关门 → 构造期抛错；raw 模式 0 合法不变 | `memory.ts` 构造函数，且在 index 早退之前（否则部分配置跳过校验）|
+| gate 2 决策点 | `#retrievalAdmitted` 在 opt-in 且 loop 有拟合 calibrator 时改用 `decideRetrievalCalibrated(candidates, valueFn, calibrator, threshold)`；否则原 `decideRetrieval` | `memory.ts:2460` |
+| gate 3 host-observed score | 无产品改动——`FeedbackEvent.score` 本就由 host 经 `recordFeedback` 提供并校验 `[0,1]` | 既有 `MemoryLearningLoop` |
+
+关键是 gate 2 接到**唯一的机器弃答点**：`answerAbstention → #retrievalAdmitted`（bench-memory-arm.ts:5424 确认它只在这里调用）。校准器的输出第一次能真正决定"机器是否弃答"，而不是停在导出符号里。
+
+### 二、byte-identity 的三重保障（注意项 6/16）
+
+1. 无 `calibratedRetrieval` 字段 → `calibrator === undefined` → 原始 `decideRetrieval` 调用，参数与归档逐字相同；
+2. opt-in 但 loop 无 labels（`calibrator()` 返回 undefined）→ 也走 raw 路径，**绝不伪造常量边界**（gap 3 的核心禁令）；
+3. 构造期校验只在 calibrated 模式生效，raw 模式的 `retrievalThreshold: 0`（identity）完全不受影响。
+
+### 三、严格 TDD 与三次反向突变
+
+`calibrated-retrieval-wiring.test.ts` 五条行为断言，用真实 `MemoryLearningLoop` + 真实 labelled `FeedbackEvent` + 真实 Platt fit + 录制式 LLM（观测模型是否被咨询），零 mock：
+1. 拟合 calibrator 把 raw 0.3（≥阈值 0.2，raw 会答）映射到校准 0.054（<0.2）→ 机器弃答、模型零调用、`abstentionReasons().threshold=1`；
+2. 无 opt-in → 模型被咨询、raw 路径；
+3. 无 labels → 走 raw（fixture 精心设计：raw 0.6≥0.6 回答，伪造常量 0.5<0.6 会误拒，故能区分诚实回退与伪造边界）；
+4. 构造期只在 calibrated 模式拒绝 0/1/NaN 阈值，raw 模式 0 合法；
+5. 空证据仍以 `empty` 原因弃答，不计入 `threshold`。
+
+三次反向突变：①关闭校准分支 → 击穿测试 1；②去掉阈值校验 → 击穿测试 4；③把无-labels 回退改成伪造常量 → 击穿测试 3。恢复后 5/5 全绿。第一次做突变 3 时 fixture 无法区分（伪造值与真值在该阈值下同结果），我**加强 fixture** 后才让突变精确击穿——这是测试有效性本身的自我修正。
+
+### 四、门禁 / 覆盖率 / census
+
+- 全量 `@agentix-e/cortex-memory` coverage 四维 ≥95%（memory.ts / types.ts 100%），单文件 coverage 不能用来判门禁（阈值是全包的）；
+- `export-census --check`："no new orphans beyond the recorded baseline"——加 caller 只减少孤儿；
+- 新文件零 CJK、无密钥；docs-crosscheck 通过。
+- **三道中途门禁失败均如实修复，非绕过**：①新字段 `calibratedRetrieval` 未进用户手册 → `manual:check` 报"declared and not documented"且缺示例，补契约表一行 + §6.1.3 示例 fence 后 80/80 选项全有示例；②`guard:assemble` 报字段"unclaimed"，按与 `learning` 对称的理由登记为 explained（stateful 实例策略不进 stateless assemble profile）；③给 `decideRetrievalCalibrated` 加 caller 使孤儿 549→548，`export-census-gate` 要求 baseline 与 fresh census 完全相等，按生成器字节格式最小更新 baseline（totals / knownOrphans / orphanClass / locations / group count+declarationSites+rationale），24/24 gate 测试通过。三次 `pnpm check` 从 EXIT=1 到最终全绿，每一步都有据。
+
+### 五、这不是 effect（诚实边界）
+
+归档臂 `45923435343` 从未 opt-in，`learning-loop-effect-reach.py` 在它上面仍报 `verdict: closed`——这是**正确的**：接线让"未来 host 可达"，不改变历史臂。issue #1 保持 open 的实质原因（effect 未测）不变；关闭它仍需一个真实产生 post-hoc verdict 的 host 跑 E1–E5 配对派发（¥3.57，判据已在读数前写死）。GitHub 上仍关不了（Fine-grained PAT 无 issues 写权限，403 实测，§236.106）。
+
+### 六、六问
+
+1. **权威测评集/榜单完备？** 是，未新增。
+2. **竞品台账？** 本轮零新数字。
+3. **双维图？** 仍为 run 47027164906；本轮是产品接线，无新测评数字。
+4. **是否穷尽竞品价值？** 本轮是 issue #1 内部工程接线，不是竞品机制。
+5. **非 SOTA 最优路径？** 本轮不动 SOTA；这是产品成熟度项（注意项 9 优先），把"eval 侧已有能力未到产品侧"的缝补上。
+6. **自我审查？** 校验放在早退之前（否则部分配置漏检）；无 labels 不伪造边界（fixture 专门区分）；不用单文件 coverage 冒充门禁；归档臂读数不变如实报告；不声称 effect、不提前关 issue。
+
+### 七、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项（20 product/7 gated/9 instrument/0 gap），本轮把 learning-loop 从"已实现未接线"推进到"opt-in 产品可达"，未达 100%，不发发布信号。
+**SOTA 差距**：Cortex **93.40% @ 7,346 tok 非 SOTA**——距 Synap 95.6% 差 11 题、距 ContextStream 96.8% 差 17 题，本轮不动（默认路径字节同一）。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮接线 + 两仓文档 + CI 全绿 | 已完成 | ¥0 |
+| P1 | 让一个真实 host（runner 或外部应用）产生 post-hoc verdict 并 opt-in——这是 gate 3 的最后一块，属 host 侧 | 待设计 | ¥0（工程）|
+| P2 | host 就绪后按 E1–E5 派发一次配对 effect 实验，据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+
+**本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+> 本轮最值钱的一句：**"三道 gate 的算法其实早就写好了——`decideRetrievalCalibrated` 在 core 里测过，`MemoryLearningLoop.calibrator()` 在 memory 里测过，缺的只是一根线：校准概率从来没到过唯一的机器弃答点。我加了三处最小改动：一个 opt-in 字段、一个构造期区间校验（放在 early return 之前，否则部分配置会漏检）、一个 `#retrievalAdmitted` 的校准分支。默认不 opt-in、或 opt-in 但还没 labels，都逐字走原始路径——绝不伪造一个常量边界让门'看起来在工作'，那是 §10.10 付过学费的错。三次反向突变里有一次一开始没击穿：我把无-labels 回退换成伪造常量，测试还是绿的，因为那个 fixture 的阈值恰好让两者同结果。我没有放过它，而是加强 fixture 让伪造边界必然误拒——这一次它精确击穿。接线完成不等于 effect：归档臂没 opt-in，reach 读数仍是 closed，这是对的。要真的关 issue #1，还得有一个真实 host 产生 post-hoc verdict、跑一次 ¥3.57 的配对实验。"**
