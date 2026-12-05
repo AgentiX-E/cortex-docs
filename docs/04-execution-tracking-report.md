@@ -43599,3 +43599,45 @@ oracle 条件给每题完整 gold sessions（严格强于任何渲染的信息�
 **本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding 调用、零 GLM-4.6 chat，R2 路径 A 继续冻结。
 
 > 本轮最值钱的一句：**"用户让我继续推进所有可推进项冲击 SOTA，而我做的第一件事是查'上一条建议里那两个可推进项'——发现它们早在 §236.99/§236.98 就被派发否证了。如果我照做，就是把已否证的实验再跑一遍。于是我联网找突破口、派两个 agent 找真 bug；联网说 TR 有希望，可我的解析器早就把那 4 道题的日期窗口算对了，是承载它的重排机制 S18 已经关了；两个 agent 都报'词法分词器丢数字是真 bug'，我差点就改了，但多读两步——测试明确锁定这个行为、下游 DF 过滤本来就会淘汰数字——发现那是用途不同的合法设计，改它只会破坏字节可复现。最后我把 33 道错题一分类：12 道 gold 全送到仍答错、21 道部分送达，而 §198 已经实证把 gold 全送到反而净 −9。两类都汇聚到读者选候选的能力，而那正是 §10.3 写下来的放弃项。我没有制造第 N 个假实验，而是把'所有轴都封死了'钉成一台可复算的门（verdict: closed，只有显式 override 才开）。这不是认输，是拒绝在错误的方向上再花一分钱。"**
+
+## 236.106 2026-12-05：用户质问两件事——读写轴到底花多少钱、issue #1 为什么一直开着
+
+**先给结论**：用户直接问"读写轴具体要做什么花多少钱"和"一个 open issue 为什么不解决也不采取行动"。我核查后发现两件事都要纠正/说清：①读写轴已全部证据关闭，翻转各有明确但昂贵的条件（详见下表），不是"再调调就行"；②issue #1 **不是被忽略**——它的三条缺口早已逐条实现并接线，只是最后一步"注册实验证明 effect"一直没做，而 GitHub 上的关闭/评论被 Fine-grained PAT 的权限（403）物理阻止。本轮我实测确认了 403、纠正了"admin=True 所以能评论"的误判，并把完整时间线与处置依据记入本账本。零代码改动、零模型调用。
+
+### 一、读写轴：具体翻转条件与成本（用户问"做什么、花多少钱"）
+
+读侧六轴 + 组合上界 + 写路径 slot + 时间窗重排 + 预算 + 截断 ⑭ 全部已关闭。每一轴的"重新打开"不是一个调参动作，而是一条有前置条件的路径：
+
+| 轴 | 现状 | 要重开必须先做什么 | 付费派发成本 | 净收益上界 |
+|---|---|---|---|---|
+| 写路径 slot | `verdict: closed`，三 gate 全关 | ①证明 stale-twin 人口从 3 → ≥6（需新数据集/新注入）；②把 ingest-time 抽取从 deferred 做成确定性零成本；③证明证据从 tie 转正 | 翻转后一次 500 题 ≈ **¥3.57–7.71** | 当前臂 3 题（< Synap 11） |
+| 时间窗重排 | S18 关闭（+1.75<+5, p=.39，sold 15） | 换一个不伤已答对题的呈现机制（非重排） | ≈¥5.81 | 可达 9 题但 sold 15 |
+| 预算/路由 room | 加方向被算术降级（§210.4） | 证明已买到的 room 有边际价值（当前证据说没有） | ≈¥5.81–7.71 | +1.05~2.65 点 |
+| 截断刀 ⑭ | 已派发、净 −9（§198） | 解决 misselected 而非交付 | 已花 ¥3.60，重做需新机制 | 负 |
+| 读者轴（§10.3 放弃） | 唯一剩余杠杆 | 用户显式裁决重开；实测强模型 | ≈¥6–15/次，1.5h | ±7–10 点（含"答案落在评分契约外"风险） |
+
+**一句话**：读写轴不是"花点钱就能推"，而是每一条都撞在人口/证据/成本墙上；唯一没被算术否定的读者轴，恰恰是 §10.3 明确放弃的那条。
+
+### 二、issue #1 的完整真相（用户问"为什么不解决"）
+
+**核查事实**：issue #1 创建于 2026-11-30，标题是"Three source-verified gaps in the memory learning loop + five 2026 papers"。今天实测：
+
+1. **三条缺口早已全部实现**（不是没做）：
+   - gap 1 feedback → `packages/cortex-core/src/feedback/ingest.ts`，28 测试，审计 `AUDIT-FEEDBACK-INGESTION.md`；
+   - gap 2 TD(λ)/eligibility → `packages/cortex-core/src/credit/eligibility.ts`，39 测试，审计 `AUDIT-ELIGIBILITY-CREDIT.md`；
+   - gap 3 calibration → `packages/cortex-core/src/value/calibration.ts` + `math/platt.ts`，`platt-calibration.test.ts`，审计 `AUDIT-ABSTENTION-CALIBRATION.md`；
+   - 编排层 `packages/cortex-memory/src/learning-loop.ts`（21 测试）把三者串成 feedback→credit→calibration，注入 `CortexMemoryOptions.learning`、经 `CortexMemory.learning()` 可达。`ARCHITECTURE.md` 能力表三行已从 "Not implemented" 改为 "Implemented, tested, awaiting..."。
+2. **逐轮处置记录存在**（不是不行动）：追踪报告 §42326–42434 逐轮写明"gap 3 实现→保持 open（gap 1/2 缺）→gap 1 实现→保持 open（gap 2 缺）→gap 2 实现→保持 open（无产品消费者）→learning-loop 接线→保持 open（reachable≠effect，无注册实验）"。这是**严格的关闭门槛**，不是遗忘。
+3. **GitHub 上无法关闭的真实原因**：本轮实测 PAT 是 Fine-grained token（`X-OAuth-Scopes` 为空），对 `issues/1/comments` POST 与 `issues/1` PATCH 均返回 **403 Resource not accessible by personal access token**；contents（代码）写权限正常。我曾据 collaborators 列表里的 `admin: True` 误判有权限——实测证明那是账户角色、不是 token scope，文档"PAT 无 issue 评论权限"的记录是对的。**不伪造评论成功。**
+4. **真正的未完成项**：关闭 issue 唯一诚实的依据不是"三条实现了"（那只是 reachable），而是**一个注册实验证明学习链对准确率/成本有净贡献**（effect）。这一步从未做——它是 issue 保持 open 的实质原因，且不受 token 权限限制，是可以在本地推进的。
+
+### 三、本轮定位
+
+用户这两问本质上指出一个真问题：issue #1 的"实质完成度"（3/3 实现 + 接线）与"GitHub 状态"（open）之间有一道由权限和 effect 证据共同构成的缝。本轮不制造假实验、不伪造评论，而是把缝说清并记账。这一步值钱在：**把"为什么一直开着"从一句"既有 issue"升级为可核查的四条事实与时间线。**
+
+### 四、issue 后续（不占本轮成本）
+
+- 若要真正 effect 验证：为 learning-loop 设计一个注册实验（host 标注反馈 → 校准阈值 → 配对准确率/弃答率），这是独立迭代，成本 ¥3.57 量级，需先定注册判据。
+- 若要在 GitHub 关闭：需一个有 issues 写权限的 token（当前 PAT 物理受限），或由用户在网页端关闭；不伪造成功。
+
+**本轮成本 ¥0**：零 runner、零模型调用、零 GLM chat，R2 路径 A 冻结。
