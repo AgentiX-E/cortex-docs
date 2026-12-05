@@ -43465,3 +43465,61 @@ oracle 条件给每题完整 gold sessions（严格强于任何渲染的信息�
 **本轮成本 ¥0**：零 runner、零 LLM/Embedding 调用、零 GLM-4.6 chat，R2 路径 A 继续冻结。
 
 > 本轮最值钱的一句：**"用户让我'推进组合上界审计'，而我没有再找第七个机制——我把已关六轴的可达人口合并，问'它们加起来够不够到 SOTA'。答案是三轴并集 7 题，Synap 差距 11 题，ContextStream 17 题。更关键的是我严格分层：KU 的 stale-twin 要改 store 的 slot、undelivered 要改检索，这些不是'再写一句 prompt'能碰的——一旦把它们混进 ceiling，数字从 7 涨到 10，看起来就'快够了'，但那是把架构改动伪装成调参收益。组合上界真正价值不是'还差多少'，而是'差距根本不在这六轴里'——26 道错题它们一道都够不着。到这一步，继续在读侧找机制已是明确的死路；下一个决定是花钱改 store 和检索，还是承认这 2.2pp 的价格。"**
+
+## 236.104 2026-12-05：推进写路径 slot 可行性——设施写好了，不代表它能到达注册门槛
+
+**先给结论**：用户指令"推进写路径 slot 可行性"。这是组合上界审计（§236.103）点名的最后一条架构路径。我做的第一件事不是去接 slot，而是先核实一个被前几轮文档反复暗示、却没人正面确认的事实：**写路径 slot 的两个函数其实早就写好了**——`cortex-core/knowledge/edge.ts` 的 `deriveSupersedes`（从 subject/predicate/at 派生 supersedes 边）和 `cortex-memory/semantic-facts.ts` 的 `semanticUpdateFrom`（构造带槽的 KnowledgeFact 并调用前者）。所以正确的问题不是"设施有没有写"，而是"设施在采纳臂上能不能到达当年为它注册的判据、并且付不付得起那个成本"。答案是三个 gate 全关：`verdict: closed`，零 runner、零模型调用。
+
+### 一、为什么这是正确的收尾问题（注意项 4/13：不重复已裁决实验）
+
+读侧六轴已全关（§236.103），KU stale-twin 的 rendering 尝试也三度被拒（`MEASURE-KU-STALE` §7、`MEASURE-SUPERSEDE-REACH`）。剩下的就是那个"在 ingest 时抽 `(subject, predicate, value, serial)`、用代码解析 current"的写路径设计。注册判据在 `MEASURE-SUPERSEDE-REACH.md` §6.1 / §14.123.6 写得清清楚楚：**≥6/9 stale 值可解析、≥3/9 提升且成本不变**。本轮就用这三条原文判据做 gate，不另造门槛。
+
+### 二、口径即裁决：三道 gate（本轮最关键的设计决策）
+
+| gate | 注册条件 | 采纳臂 `45923435343` 读数 | 判定 |
+|---|---|---|---|
+| 1 resolvability | ≥6/9 stale 值可被 serial/timestamp 解析 | stale-twin **3**（另 2 undelivered、2 wrong-value）| fail |
+| 2 facility | 零成本 ingest-time slot 已接线 | entry 仍 gate 在已撤回的 reader 裁决后；ingest 抽取 "deferred, not refused" | fail |
+| 3 economics | ≥3/9 提升且**成本不变** | 每 turn 一次调用（275k 账单）；唯一同数据集跨基准检验是 **tie**（−6.6pp）| fail |
+
+- **gate 1 的口径**：slot 能解析的是"窗口里同时有旧值和新值、只是没排序"的 stale-twin。undelivered 的新值从未进窗口（检索侧的活），wrong-value 根本不是替换关系——把 7 道 KU 错题全当目标会把可达性虚高到 9/7。`tools/write-path-slot-probe.mjs` 通过 import 产品自己的 `ku-stale-census.mjs` 拿人口（不写副本），门槛 6 来自 §14.123.6。
+- **gate 2 的口径**：设施存在 ≠ 写路径可达。两个函数都真实存在且测试过，但 `semanticUpdateFrom` 的唯一调用点是 `#semanticAbsorb`，只有在 `adjudicateSupersession` 返回 `replace` 后才跑——而那次 reader 模型调用的两轮派发被拒、`mark`/`drop` 变体也撤回。真正零成本的 ingest 抽取在 `semantic-facts.ts:19` 标注为 "deferred, not refused"。写路径要通，必须 `entry: ingest-deterministic` 且 `ingestDeterministic: true`，出货状态是 `gated / false`，按构造就 fail。
+- **gate 3 的口径**：falsifier（§6）要成本不变，而 ingest 抽取是 per-turn 模型调用（`PROTOCOL.md` 为 Mem0 拒绝的 275k 账单）。即便撇开成本，许可这套设计的论文在同数据集 LongMemEval KU（n=45，真实时间戳）上的跨基准检验是 `max(timestamp)` 57.8% vs LLM 64.4%——**tie，还差 6.6 点**；它那 78%/94.8% 的 10.8 点收益来自另一个 split，不是对本臂的预测。成本和证据双双 fail。
+
+### 三、裁决读数与三个钉死的缺陷
+
+`tools/write-path-slot-feasibility.py`（Python 主工具）+ `tools/write-path-slot-probe.mjs`（薄适配器，import 产品 KU 分类器）在真实臂输出：
+- KU wrong 7：stale-twin 3 / undelivered 2 / wrong-value 2；resolvability 3<6、facility gated、economics per-turn+tie → `VERDICT: CLOSED`。
+
+三个缺陷各由一次付费实验学到，现均为回归测试：①**人口用 stale-twin 不用全部 KU wrong**（突变用 kuWrong=7 击穿测试）；②**设施存在 ≠ 写路径可达**（突变让 gate 只看函数存在击穿 3 条）；③**economics 要成本不变且证据为正**（突变忽略成本与 −6.6 tie 击穿 2 条）。13 CLI 测试 + 11 self-test，三次反向突变各自精确击穿目标，恢复后 13/13 全绿。
+
+### 四、门禁 / 两仓 / CI
+
+- cortex 放 `docs/AUDIT-WRITE-PATH-SLOT.md` + 工具 + pytest + README 索引；cortex-docs 放本节 §236.104。
+- `pnpm check` 全绿；docs-crosscheck 通过；英文文档无 CJK。
+- 英文 commit、作者 Lambertyan；Git Data API 推送，两仓 tree sync。
+- Dependabot alerts / PR / issue 每轮复查（沿用纪律）。
+
+### 五、六问
+
+1. **权威测评集/榜单完备？** 是，未新增（LongMemEval KU / MemoryAgentBench 为 §6.1 既有来源）。
+2. **竞品台账？** 本轮零新数字（读归档数据 + 已发表论文的原文读数）。
+3. **双维图？** 仍为 run 47027164906，本轮新增写路径 slot 三 gate 图（已展示）。
+4. **是否穷尽竞品价值？** 写路径 slot 从"最后一条架构路径"变为"按注册判据构造不可达"——不是设施没写，是设施 gate 在撤回的裁决后、人口低于门槛、成本与证据双败。
+5. **非 SOTA 最优路径？** 见下表；至此读侧六轴 + 写侧 slot 全部以证据封死，剩余差距落在检索补送 / 时间解析 / 成本重估。
+6. **自我审查？** 不把"函数存在"当"路径可达"（gate 2 独立钉死）；人口只算 stale-twin 不算全部 KU wrong；门槛用原文 §14.123.6/§6 不另造；尊重 tie 证据不派发重测；不声称轴在任何成本下都不可关闭（工具 override 明确展示翻转条件）。
+
+### 六、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项（20 product/7 gated/9 instrument/0 gap），未达 100%，不发发布信号。
+**SOTA 差距**：Cortex 93.40% @7,346 tok 非 SOTA，距 Synap 95.6% 差 2.2pp（11 题）、距 ContextStream 96.8% 差 3.40pp（17 题）。写路径 slot 关闭后，读侧六轴 + 写侧 slot 均无具名机制可达差距。
+
+| 优先级 | 下一步 | 成本 |
+|---|---|---|
+| P0 | 本轮 instrument + 两仓文档 + CI 全绿 | 已完成，¥0 |
+| P1 | 读侧六轴 + 写侧 slot 全关——不再派发任何已定价机制 | 已裁决，¥0 |
+| P2 | 检索补送（undelivered）、时间解析（TR）、或成本重估（若能证明 per-turn 抽取降到不变成本）——下一候选须先证"人口 ≥ 门槛 且证据为正" | 待设计 |
+
+**本轮成本 ¥0**：零 runner、零 LLM/Embedding 调用、零 GLM-4.6 chat，R2 路径 A 继续冻结。
+
+> 本轮最值钱的一句：**"用户让我'推进写路径 slot 可行性'，而我核实后发现这套设施根本不是'还没做'——两个函数都写好了、都测过了。所以真正的问题不是'做不做'，而是'做出来能不能到门槛'。三条原文判据逐条量：stale-twin 只有 3 道、门槛要 6；slot 入口还 gate 在两度被拒、已撤回的 reader 裁决后，零成本 ingest 抽取写着 deferred；更要命的是，许可这套设计的那篇论文自己在同数据集上的跨基准检验是 tie，57.8 对 64.4，还差 6.6 点——它那 10.8 点收益来自另一个 split。如果我只看'函数存在'就接 slot，那就是把'写好了'当成'可达'、把另一个 split 的收益当成对本臂的预测。三个 gate 全关，我一分钱模型调用都没花就把它关掉了。这不是说 slot 永远不可行——工具留了 override，哪天有人能证明确定性 ingest 且证据转正，三个 gate 一起翻。但在今天，它没有资格拿到一次派发。"**
