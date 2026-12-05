@@ -43843,3 +43843,73 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
 
 > 本轮最值钱的一句：**"审查 agent 报了 bug，我没有直接改——先用编译后的 dist 复现：`{0.7:false,0.6:true}` 给出 `b=-30,p≈0`，而正确答案应是 `b≈0,p≈0.5`；同一数据 1 次迭代给 +12.74、5000 次给 −30，相反符号。这不是推测，是三个机器读数。根因是 Newton 交叉项假设 a 走到了负值，而 a 被钉在 0——b 于是过冲到饱和，把'中等证据'判成'确定不确定'。这个校准器正是上一轮刚接进弃答点的东西：bug 不修，effect 实验的数据根本不可信。我用 active-set 让 b 在 a 固定后重解，再用 KKT 判据承认'边界上朝外的梯度=已收敛'，三次反向突变把两条修复各自钉死。竞品调研那边没有银弹——最可复刻的实体合并协议有虚高风险，我把它记成待注册候选，而不是又去撞已关闭的交付轴。"**
+
+## 236.110 2026-12-05：接线后二次审计——reach gate 是装饰性门；让 provenance 从数据可验证
+
+**先给结论**：用户批准继续推进所有可并行项。我没有派发 ¥3.57 实验，而是对上一轮刚接线的 learning-loop 做二次审计——这次盯的是"授权那笔钱的那个门本身是否可信"。结果抓到一个真 bug：`tools/learning-loop-effect-reach.py` 的 `score_provenance` 门只读报告里**自报的** `scoreSource: "host-observed"` 字符串（或 CLI `--score-source` override），任何人填个字符串就能翻门——哪怕校准分数其实是从固定先验 `confidence × sourceTrust × recency` 抄来的（循环论证，issue #1 gap 2）。这正是 §10.10 付过一轮学费的"看起来在工作"的装饰性机制：它确认的是一个标签，不是一个事实。修复方式是让 provenance 从数据关系派生、无法靠自报伪造：产品 loop 同时持有读时效用（`ReadEvent.score`）与事后反馈效用（`FeedbackEvent.score`），两者逐条比对——有标注反馈的分数**偏离**读时效用，才证明外部观察进入了链；照抄先验则是 `fixed-prior`，不可翻门。严格 TDD（三个模块共 15 条测试 + 三组三次反向突变），全量 coverage 达标，零 runner/模型成本。并行竞品调研确认 SAGE/TIDE 正是 host-adoption 闭环，StaleBench symmetric keying 是 reader-agnostic 可复刻机制（+42.5pt），记为后续候选、本轮不派发。
+
+### 一、为什么这次审计盯"门本身"（注意项 4/6/13 的自我审查）
+
+前几轮我把三道 gate 逐一接成 code-reachable，最后一道 `score_provenance` 我判为"host 的 `FeedbackEvent.score`，无产品改动"。这一轮我追问一个更狠的问题：**判定这道门的仪器，会不会本身是假的？** 读源码发现 `_gate_score_provenance(source)` 只比较字符串是否等于 `"host-observed"`——这是一个**声明**，不是一个**事实**。一个 runner 完全可以在报告里写这个字符串，同时把固定先验当作校准分数喂进去：拟合与决策在同一个值上，校准器移动不了任何决策，¥3.57 的配对派发差值必然归因失败。这就是装饰性门：它让实验"看起来被授权了"。按注意项 13，我不能一直在错误方向上尝试——先确认门是真的，再谈花钱。
+
+### 二、唯一的诚实判据：数据关系，不是声明
+
+产品里本就存在两个数，均由 `MemoryLearningLoop` 持有：
+
+| 数 | 来源 | 含义 |
+|---|---|---|
+| `ReadEvent.score` | `observeRead` 读窗口 | 读者在决策时看到的效用（先验）|
+| `FeedbackEvent.score` | `recordFeedback` ledger | host 在任务后观察到的效用 |
+
+逐 memory 比对得到一个调用方无法靠断言伪造的事实：标注反馈（helpful/misled）的分数若**等于**该 memory 的所有读时效用 → 循环（host 把先验原样反馈回来）；若**偏离**至少一个读时效用 → 证明外部观察（采纳/任务结果/纠正）进入了链。这正是 TIDE（arXiv:2609.37544）的信用分配原则——"检索到但未改变决策的记忆不给信用"，也是 MERIT（arXiv:2609.05441）"检索质量 ≠ 采纳"的产品形态。
+
+### 三、实现形状（三个模块，依赖方向不变）
+
+1. `cortex-core/src/feedback/provenance.ts`（新）：纯函数 `scoreProvenance(events, reads)`，输出 `labelled / comparable / divergent / unmatched / source` 五字段。`source = host-observed` 当且仅当 `divergent > 0`；中性反馈不算标注；按 memoryId 配对（到达顺序不是时间顺序）；用 `Object.is` 判等，`-0/+0/NaN` 无法伪装成相等。
+2. `cortex-memory`：`MemoryLearningLoop.scoreProvenance()` 聚合 `#windows` 与 `#ledger` 调 core 纯函数——这是产品中唯一能不依赖报告声明而回答该问题的对象。附加 accessor，默认路径不调用，字节不变。
+3. `tools/learning-loop-effect-reach.py`：`_gate_score_provenance` 优先读结构化 `scoreProvenance`；`host-observed` 且 `divergent>0` 才 reachable；`host-observed` 但 `divergent=0` 判 `claimed-without-divergence`；报告里只有裸字符串判 `unverifiable`。CLI `--score-source host-observed` override 保留为"知情 escape hatch"（操作者主动断言，不是报告里偷偷写的声明），向后兼容旧报告。
+
+### 四、诚实边界（注意项 5/16）
+
+- 归档臂 `45923435343` 无结构化 provenance，仍报 `closed`——正确。E1–E5 派发**仍未授权**：这次修的是"门是否被伪造"，不是"effect 是否存在"。
+- 声称 `host-observed` 但零分歧的结构化对象也被拒，两个字段无法互相打架。
+- 默认答案路径零改动；`scoreProvenance()` 是附加 accessor。关闭 issue #1 仍需真实 host 提供**有分歧的**事后反馈并跑配对派发，且 Fine-grained PAT 无 issues 写权限（403 实测，§236.106）。
+
+### 五、严格 TDD（RED→GREEN→三次反向突变）
+
+| 模块 | 测试 | 三次反向突变（每次只击穿目标）|
+|---|---|---|
+| core 分类器 | 6 | 中性算标注（1 红）· 判等反转（2 红）· unmatched 算 comparable（1 红）|
+| memory accessor | 4 | 丢 reads（2 红）· 丢 feedback（2 红）· 硬编码 host-observed（3 红）|
+| reach 工具 | 15 | 裸串翻门（2 红）· 零分歧翻门（2 红）· 忽略结构化（3 红）|
+
+三组突变恢复后各自全绿（core 6/6、memory 4/4、tool 15/15，self-test 12 项全过）。无 mock：真实 ledger、真实读窗口、真实 Platt fit、真实子进程调用仪器。
+
+### 六、竞品调研结论（并行路，诚实：有可复刻机制但非通用银弹）
+
+联网核对三个 arXiv 编号**全部真实**：2609.05441（MERIT，hard tier 正确值出现 55 次、采纳 30 次，Ignore=0.45；tracer 与人工 93% 一致，κ=0.63）、2611.14326（FGSE，39.8 WebArena / 78.8 AppWorld，伪造失败 5.0%）、2605.12978（GPT-5.4 在 54% 曾无记忆解出的 ARC-AGI 题上失败，保留原始轨迹使准确率翻倍）。**有 host-adoption 闭环的竞品**：SAGE（arXiv:2609.35568，显式采纳+执行结果做信用分配，95.5% vs 基线 84.1%，+11.4pt）、TIDE（arXiv:2609.37544，反事实重放——检索到但未改变决策的记忆不给信用，离线 +7.75pt MEG）。二者主流产品（Mem0/Mastra/Graphiti/Letta）均未见，是差异化空白，也是本轮 provenance 设计的学术依据。**可复刻 +2 分机制**：StaleBench symmetric keying（读写同一解析器 + 保留最新值）跨 qwen2.5:14b/glm-4.6 读者 0.558→0.983 / 0.611→0.979，contamination@5 0.998→0.000——但依赖可验证更新事实与时标；time-rerank current@1 +46pt 却对 qwen 读者 −22.9pt，非 reader-agnostic。未发现跨任意读者/任务稳定 +2pt 的通用方案。按注意项 13，这些记为需先写注册判据的候选，本轮不派发、不在已关闭轴上空转。
+
+### 七、六问
+
+1. **权威测评集/榜单完备？** 否，本轮发现新基准缺口：MERIT / StaleBench / STALE / BEAM / DolphinBench / ProactiveMemBench 均未在我方台账；LongMemEval-S 最高 96.8%（ContextStream，Claude Opus 5.5 读者＋官方 GPT-4o judge，held-out 96.0%）、LoCoMo 最高 95.7%（ContextStream，但独立审计发现 6.4% 金标错误、理论上限 93.6%）。已记录，判据待注册。
+2. **竞品台账？** 本轮零新测评数字（纯代码审计 + 论文核对）；SAGE/TIDE/StaleBench 的机制数字见上节。
+3. **双维图？** 仍为 run 47027164906；本轮是产品正确性修复，无新测评数字，不造图。
+4. **是否穷尽竞品价值？** 否——SAGE 采纳信用、TIDE 反事实重放、StaleBench symmetric keying 三个可复刻机制尚未接线消融；这是下一阶段候选，需先写注册判据。
+5. **非 SOTA 最优路径？** 本轮不动 SOTA（默认路径字节同一）；这是产品成熟度 + 授权门禁的正确性加固——门是假的，任何基于它的实验结论都不可信。
+6. **自我审查？** 先证明门是装饰性再动手（读源码行号 + 复现断言）；判据从数据关系派生而非自报；结构化对象的 source 与 divergent 一致性被断言；归档臂 closed 不变如实报告；三组反向突变确认每条测试承重；不因"想出成果"而在配判据前派发竞品实验。
+
+### 八、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：本轮把 gate 3 从"自报声明"升级为"数据可验证"，未达 100%，不发发布信号。
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距 ContextStream 96.8%（Claude Opus 5.5 读者，闭源云）差 17 题、距 Synap 95.6%（478/500，评测器开源）差 11 题；本轮不动。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮 bug 修复 + 两仓文档 + CI 全绿 | 已完成 | ¥0 |
+| P1 | 让真实 host 提供**有分歧的**事后反馈并 opt-in（gate 3 最后一公里，属 host 侧）| 待设计 | ¥0 工程 |
+| P2 | host 就绪后按 E1–E5 派发一次配对 effect 实验，据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+| P3 | SAGE 采纳信用 / TIDE 反事实重放 / StaleBench symmetric keying：先写注册判据再决定 | 待定 | 待定 |
+
+**本轮成本 ¥0**：零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+> 本轮最值钱的一句：**"前几轮我一直在把三道 gate 接通，这一轮我终于问了该问的问题——判定 gate 的那个仪器，本身是不是假的？答案是：是。`score_provenance` 只读报告里一句 `scoreSource: host-observed`，runner 写这个字符串就能领到 ¥3.57 的实验授权，而它的分数可能还是那个从没被经验更新的固定先验。拟合和决策在同一个值上，差值必然归因失败。我没有停在'又找到一个 bug'，而是把它改成从数据关系派生：产品 loop 同时握着读时效用和事后反馈，两者逐条比对——分数真的偏离了当时看到的证据，才算 host 观察到了新东西；照抄先验就是 `fixed-prior`，门不开。三个模块、15 条测试、三组三次反向突变，其中'硬编码 host-observed'那条被三条测试同时抓住——这才叫测试承重。归档臂仍然 closed，因为门修好了不等于有人真的走进来；要关 issue #1，还得有一个真实 host 交出有分歧的反馈。"**
