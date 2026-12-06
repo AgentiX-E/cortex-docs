@@ -45252,6 +45252,10 @@ lastIndexCensus()  →  runBenchmark 的 accessor 探测（每 worker、每问�
 
 我本地跑了 cortex-eval（3,962）与构建，全绿——**因为这个断言住在 cortex-core 里，而我只跑了五个包里的两个**。仓库自带的 `tools/rebuild-export-census-baseline.py` 拒绝执行（`mechanism-ablation-instrument-api` 的文案与生成文本各 1,319 字符、互不包含），所以两个派生数是手工改的，并在提交信息里写明原因。修正后 cortex-core **1,204 测试全绿**、该门 **24 测试全绿**。
 
+**第二处漏检，同一根因。** 修正基线后 `Verify library` 仍然红：全部测试都过了（1,204 / 167 / 439 / 3,962 / 2,042），却在 `pnpm check` 的最后一步 **prettier** 失败——我改的 `benchmark.ts` 与新测试文件没格式化。此后我改成本地跑完整 `pnpm check`（8 分钟，退出码 0）再推。**两次红都是"只跑了五个包里的两个 / 只跑了 check 的前一半"**，而 CI 的门是一条链，链上任何一环都算。
+
+这条不是流程抱怨，是读数：本轮 4 次推送里 2 次被 CI 打回，两次的缺陷都不在代码语义里。`pnpm check` 的 8 分钟是买"推一次就绿"的价格。
+
 ### 六、六问
 
 1. **权威测评集/排行榜完备？** 核心全集已登记；仍缺 LoCoMo cat2/cat4、LME-M（2.7GB 内存硬阻）。本轮不动。
