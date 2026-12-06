@@ -9,6 +9,12 @@
 > p = 0.0143），**图扩散激活已实测并回滚**（`p3b-graph-verdict.md`，TR 77.95% → 70.87%，
 > p = 0.039，`7780071`）。请以
 > [07 SOTA 推进计划](../07-sota-roadmap.md) 为当前权威路线；本文件保留其历史价值。
+>
+> **测评集覆盖已更新（2026-12-06 注）。** 本文件 §1–§4 只覆盖 LongMemEval / LoCoMo / BEAM。
+> MERIT、STALE、DolphinBench、STATE-Bench、LongMemEval-V2、LifeBench、PersonaMem v2 等
+> 2026 新增权威测评集、各集竞品榜与成本口径，已补入
+> [08 权威测评集与竞品台账完备性核查](../../docs/08-benchmark-and-competitor-completeness.md)。
+> 本文件的历史数字不动；需要当前完备榜单请读 08。
 
 ---
 

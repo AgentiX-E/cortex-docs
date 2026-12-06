@@ -1,0 +1,182 @@
+# 权威测评集与竞品台账：完备性核查（2026-12-06）
+
+> 对象：`AgentiX-E/cortex` 长期 / 智能体记忆层。
+> 目的：回答每轮六问的第 1、2 问——**该领域的权威测评集与各自竞品排行榜是否已经完备**，并穷举标注每个测评集、竞品是否使用 LLM、技术栈、各项指标与成本（Token 消耗）。
+> 纪律：每个数字带一手来源；**不同口径的数字不混排**（`(数据集, 变体, 答题模型, 判官, harness, 计分规则)` 六元组只要一维不同就不可比）；厂商自报与第三方/同台实测分开标注。本文件只登记可引用事实，不制造未测数字。
+
+---
+
+## 1. 结论先行
+
+**测评集完备性：本轮从"未完备"升级为"核心全集已覆盖、边界集已登记"。** 上一轮（§236.110–112）六问第 1 问持续标注"MERIT / StaleBench / STALE / BEAM / DolphinBench / ProactiveMemBench 未入台账"。本轮联网核实后：
+
+- BEAM 早已在 `evidence/longmemeval/memory-benchmark-sota-landscape.md` §4 覆盖；
+- MERIT、STALE、DolphinBench、STATE-Bench、LongMemEval-V2、LifeBench、PersonaMem v2、MemBench、MemoryAgentBench 本轮补入（§3、§4）；
+- ProactiveMemBench 未找到可核验的一手论文/榜单（见 §6 "已核查但未采信"），如实登记为"来源不足、暂不引用"，不编造数字。
+
+**竞品完备性：核心竞品已覆盖。** `cortex/tools/competitor-ledger.json` 的 62 条条目覆盖 LongMemEval 53 / LoCoMo 8 / BEAM 1，含 Mem0、Zep、Mastra、Hindsight、Honcho、Supermemory、MemCog、ContextStream、agentmemory、Maximem Synap 等。本轮新增 DolphinBench 榜单（6 个记忆系统 × 3 档模型）作为**独立口径**登记（§4.1），不与 LongMemEval-S 混排。
+
+**cortex 位置不变**：LongMemEval-S 已发布 **93.40%（467/500）@ 7,346 token/题**，非 SOTA。
+
+---
+
+## 2. 权威测评集全集（核心领域：带记忆的问答 / 任务执行）
+
+### 2.1 对话记忆问答基准（与 cortex 直接相关）
+
+| 测评集 | 年份 / 会议 | 规模 | 评测能力 | 是否用 LLM（答题/判官） | 主流技术栈 | 一手来源 |
+|---|---|---|---|---|---|---|
+| **LongMemEval-S / M / L** | 2024 / ICLR 2025 | 500 QA；S≈115K tok/40 会话 | 单/多会话、时序、知识更新、拒答 | 答题 LLM + LLM judge | Python（原论文）；cortex 为 TypeScript | [arXiv:2310.20153](https://arxiv.org/abs/2310.20153) |
+| **LoCoMo** | 2024 / ACL | 1,540 QA / ~35 会话，~16K tok/会话 | 单跳、多跳、时序、开放域、对抗 | 答题 LLM + LLM judge | Python | [arXiv:2406.08543](https://arxiv.org/abs/2406.08543) |
+| **BEAM** | 2026 / ICLR 2026 | 100 对话 / 2,000 QA；128K·500K·1M·10M tok | 10 类：事实追踪、更新、矛盾消解、时序、指令/偏好、多跳、摘要、拒答 | 答题 LLM + 判分器 | Python | [mem0 榜单](https://mem0.ai/blog/ai-memory-benchmarks-in-2026)；[调研汇总](https://github.com/openJiuwen-ai/agent-memory/blob/mem2.0/docs/design/memory_benchmarks.md) |
+| **MemoryAgentBench** | 2025 | 增量多轮；EventQA / FactConsolidation；100K+ tok | 准确检索、测试时学习、长程理解、冲突消解/选择性遗忘 | 答题 LLM + LLM judge | Python | [调研汇总](https://github.com/openJiuwen-ai/agent-memory/blob/mem2.0/docs/design/memory_benchmarks.md) |
+| **PersonaMem v1 / v2** | 2025 / 2025 | v1: 180+ 会话；v2: 1,000 persona / 20K+ 偏好 / 5,000 QA / 128K tok | 用户画像记忆、偏好演化、个性化回复 | 15 个 SOTA LLM 自带榜 | Python | [GitHub bowen-upenn/PersonaMem](https://github.com/bowen-upenn/PersonaMem) |
+| **MemBench** | 2025 / ACL Findings | 多场景×多层级，~100K tok | 事实性 + 反思性记忆；准确率/召回/容量/时间效率 | 混合 | Python | [调研汇总](https://github.com/openJiuwen-ai/agent-memory/blob/mem2.0/docs/design/memory_benchmarks.md) |
+| **LongMemEval-V2** | 2026 | 451 题；100–498 会话；25M–115M tok | 静态状态回溯、动态状态追踪、工作流知识、环境陷阱、前提意识 | 答题 LLM + LLM judge | Python/Web Agent | [分析](https://cheesecat.net/blog/agent-memory-evaluation-benchmark-methodology-2026-zh-tw) |
+| **LifeBench** | 2026 | 10 用户 / 2,003 QA / ~66M tok（全年多源数字痕迹） | 信息抽取、多源推理、时序演化、非陈述性记忆 | 答题 LLM + 多模态 judge | Python（多模态） | [调研汇总](https://blog.gitcode.com/875a3d1b98840abaf92e917478fbb597.html) |
+
+### 2.2 任务执行 / 状态 / 成本基准（记忆是否改变动作）
+
+| 测评集 | 年份 | 规模 | 评测能力 | 是否用 LLM | 技术栈 | 一手来源 |
+|---|---|---|---|---|---|---|
+| **MERIT** | 2026-09 | 23,440 episode / $42.57 | 工具型 agent 的记忆边际效用、泄漏检查、更新事实、受控损坏、全成本计量 | agent LLM（gpt-4.1-mini / GPT-4.1 / Claude Haiku 4.5）+ 记忆侧 gpt-4.1-mini；判官为检查代码（非 LLM） | Python | [arXiv:2609.05441](https://arxiv.org/abs/2609.05441)；[代码](https://github.com/smshweta/merit-bench) |
+| **STALE** | 2026-05 | 400 场景 / 1,200 查询 / ≤150K tok | 隐式冲突：状态消解 SR、前提抵抗 PR、隐式策略适配 IPA | 前沿 LLM + 开源 LLM + 记忆框架；无独立 LLM 判官（精确匹配） | Python | [arXiv:2605.06527](https://arxiv.org/abs/2605.06527) |
+| **DolphinBench** | 2026-09 | 600 任务 / 3 人设 / ~500K tok/人 | 记忆驱动的真实动作任务（邮件/日历/PR/文档） | agent LLM（GPT 5.6 Luna / MiniMax M3 / Claude Sonnet 5）+ LLM grader（gpt-5.6-sol） | Python（Apache-2.0） | [官方榜](https://dolphinbench.ai/leaderboard)；[past.dev 独立读数](https://past.dev/benchmarks/dolphinbench) |
+| **STATE-Bench** | 2026 | 450 任务 / 3 域（客服/旅行/购物） | 端到端任务完成：pass@1、可靠性 pass^5、延迟、成本 | agent LLM + 端到端判分 | Python | [Mem0 榜单综述](https://mem0.ai/blog/ai-memory-benchmarks-in-2026) |
+
+### 2.3 长上下文理解基准（相邻领域，与记忆层不可直接比较）
+
+LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的是单模型读一份长输入，不是跨会话记忆层。详见 `evidence/longmemeval/memory-benchmark-sota-landscape.md` §1B。
+
+---
+
+## 3. MERIT 与 STALE：与 cortex 设计直接相关的机制证据
+
+这两个基准不改变 LongMemEval-S 的分数，但给出了 cortex 反馈链（feedback→credit→calibration，issue #1）的**独立一手证据**，因此登记其精确数字。
+
+### 3.1 MERIT（arXiv:2609.05441，2026-09）
+
+| 量 | 精确值 | 对 cortex 的含义 |
+|---|---|---|
+| 计分 episode / API 成本 | 23,440 / $42.57（pilot 9,940/$9.12 + full grid 13,500/$33.45） | 成本计量的权威口径 |
+| 依赖任务记忆增益 | 0.00 → 0.55–1.00（C0 在九个 cell 全为 0.000） | 记忆在任务执行上确有效应 |
+| 更新事实上 embedding 检索 | 0.30–0.95 跨模型；最大 seed gap 0.45（C2 D1-hard 逐 seed 0.45/0.90/0.75） | 检索质量与稳定性是核心瓶颈 |
+| 检索到正确值后 agent 实际采纳 | **55**（正确值出现的 probe 数）中 **30** 次采纳，Ignore Rate 0.45 | **检索质量 ≠ 采纳**——与 cortex `adoptionOf` / `scoreProvenance` 的动机一致 |
+| update-on-write 存储 | LLM 摘要 C3 0.80–1.00；结构化事实 C4 0.70–1.00；混合 C5 反而更差 | 写侧裁决优于读侧检索 |
+| 成本效率 | 每域最优条件是 full replay 的边际效用/美元 **2.7–3.9×**（full replay 1,222–1,741 pts/$） | full replay 从不经济——支持 cortex 的检索+门控路线 |
+| 比较的 agent 模型 | gpt-4.1-mini（3 seed）、GPT-4.1、Claude Haiku 4.5；诊断抽查 Claude Sonnet 5 / Opus 4.8 | 跨厂商，非同代自比 |
+| 记忆实现 | C0 none / C1 full replay / C2 retrieval(text-embedding-3-small) / C3 LLM 摘要 / C4 LLM 抽取事实(update-on-write) / C5 混合 | 五类记忆条件对照 |
+
+### 3.2 STALE（arXiv:2605.06527，2026-05）
+
+| 量 | 精确值 | 对 cortex 的含义 |
+|---|---|---|
+| 规模 | 400 专家验证冲突场景 / 1,200 查询 / 上下文 ≤150K tok / 100+ 日常主题 | 隐式冲突的权威小基准 |
+| 三维判据 | SR（识别旧信息过期）、PR（抵抗带过期前提的提问）、IPA（下游主动应用新状态） | 单纯召回测不到；PR 是 floor |
+| 前沿模型上限 | Gemini-3.1-pro 整体 **55.2%**；带错误旧前提时 92%→30%；Qwen3.5-27B 76%→4% | 强模型也在前提抵抗上崩塌 |
+| 记忆框架诊断（LightMem） | 新证据检索可见 77.5%（SR/PR）/ 67.8%（IPA）；但新旧共存时仅 **3.3%** 旧记忆被判需更新；有新证据仍失败 SR 56.1% / PR 99.0% / IPA 78.6% | **"检索到 ≠ 裁决为当前状态"**——current-state adjudication gap |
+| CUPMEM 原型 | 写侧裁决；PR 在同属性冲突 78% / 传播型冲突 75% | 支持 cortex 的 supersede + 版本裁决路线；代价是依赖预定义属性分类 |
+
+**证据一致性核查**：MERIT 的"55 次正确值出现、30 次采纳、Ignore 0.45"与 cortex 上一轮 `tools/adoption-census-fixture.json` 的 adoption 正交性发现同源；STALE 的"检索可见但裁决失败"与 cortex `scoreProvenance` 要求"divergent>0 才算 host-observed"的判断方向一致。两个独立一手来源共同支持"检索质量与采纳/裁决是不同变量"——这不是 cortex 的自我验证，而是外部佐证。
+
+---
+
+## 4. 竞品排行榜穷举（按测评集分表，不混排）
+
+### 4.1 DolphinBench（准确率 × 美元成本，官方榜，commit 81cb6f8）
+
+2026-09-06 检索于官方榜。三个 harness × 模型档位，成本含 agent + 记忆处理（不含判分），延迟为中位/任务。Markdown 表类型为开源自托管（OSS）/ 闭源云服务（Cloud）。
+
+**档位 A：Hermes Agent + GPT 5.6 Luna**
+
+| 记忆系统 | 类型 | 通过/600 | 准确率 | 成本 USD | 中位延迟 | 来源 |
+|---|---|---|---:|---:|---:|---|
+| Mem0 | Cloud | 424 | 70.7% | $96.21 | 37.7 s | 官方 |
+| Hindsight | Cloud | 417 | 69.5% | $84.65 | 55.3 s | 官方 |
+| Honcho | OSS | 411 | 68.5% | $142.85 | 44.7 s | 官方 |
+| Hermes built-in | OSS | 394 | 65.7% | $61.48 | 44.4 s | 官方 |
+| Supermemory | Cloud | 355 | 59.2% | $345.64 | 52.7 s | 官方 |
+| past.dev（自报，未上榜） | Cloud | 490 | 81.7% | $196.72 | 51.6 s | 第三方自报 |
+
+**档位 B：Hermes + MiniMax M3**（弱模型档，顺序不变）
+
+| 记忆系统 | 类型 | 准确率 | 成本 USD |
+|---|---|---|---:|
+| Mem0 | Cloud | 47.8% | $148.02 |
+| Honcho | OSS | 47.3% | $211.85 |
+| Hindsight | Cloud | 41.0% | $158.33 |
+| Hermes built-in | OSS | 26.5% | $107.03 |
+
+**档位 C：Claude Code + Claude Sonnet 5**（Honcho 领先）
+
+| 记忆系统 | 类型 | 准确率 | 成本 USD |
+|---|---|---|---:|
+| Honcho | OSS | 35.8% | $1,565.82 |
+| Mem0 | Cloud | 32.3% | $1,830.57 |
+| Built-in | OSS | 26.3% | $1,132.75 |
+
+**可比性注记**：DolphinBench 的"准确率"是 600 个动作任务的通过率，成本是美元总额，**与 LongMemEval-S 的 500 题问答准确率和 token/题完全不可比**；不得把 70.7% 与 cortex 93.40% 放在同一张榜上排序。past.dev 的 81.7% 是自提交、未经官方验证（其托管校验因证据文件内存溢出仍在排队）。
+
+### 4.2 LongMemEval-S（问答准确率，与 cortex 同口径）
+
+完整榜见 `evidence/longmemeval/memory-benchmark-sota-landscape.md` §2 与 `cortex/tools/competitor-ledger.json`。要点：
+
+| 分档 | 榜首 | 准确率 | 答题模型 | 成本 | 类型 |
+|---|---|---|---|---|---|
+| 全榜首 | ContextStream | 96.8% | 未披露 | — | Cloud |
+| 高阅读器档 | agentmemory V4 | 96.2% | Claude Opus 4.6 | ~$0.170/题 | OSS(Py) |
+| 高阅读器档 | Maximem Synap | 95.6% | 增强 | $0.10–0.54/题 | Cloud |
+| GPT-4o 档 | Emergence | 86.0% | GPT-4o | — | Cloud |
+| GPT-4o-mini 档 | MemCoT | 88.0% | GPT-4o-mini | — | — |
+| cortex（本项目） | cortex-memory | 93.40% | DeepSeek | 7,346 tok/题 | OSS(TS) |
+
+**量化差距（本轮口径）**：cortex 93.40%（467/500）距榜首 ContextStream 96.8% 差 **3.4 点 ≈ 17 题**，距 Maximem Synap 95.6% 差 **2.2 点 ≈ 11 题**。
+
+**发布口径 vs 厂商稿口径**：Exabase M-1 96.40%（Gemini 3 Flash，厂商稿 grade C）、agentmemory V4 96.2%、MemCog 95.8% 系厂商自报；独立复现的前沿只有 86.5%（Redis）/ 85.8%（memoricai），cortex 在其上约 7 点。"是否 SOTA"必须同时给出两种口径。
+
+### 4.3 LoCoMo（长程对话记忆）
+
+ZeroMemory 96.1%（自报）、ByteRover 92.2% 或 96.1%（同一厂商两个数字）、Zep 94.7%（自报；第三方同口径 75.1%）、Mem0 92.5%（自报，7.0K tok/题）、Dakera 88.2%（自报，无 LLM rerank）。来源：[Mem0 榜单综述](https://mem0.ai/blog/ai-memory-benchmarks-in-2026)。
+
+### 4.4 BEAM（百万–千万 token）
+
+Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），均为托管平台自报，开源 SDK 不可复现。
+
+### 4.5 STALE / MERIT / STATE-Bench / LongMemEval-V2
+
+- STALE：最强前沿 Gemini-3.1-pro 55.2%；见 §3.2。
+- MERIT：任务执行成功率 0.55–1.00（依条件）；见 §3.1。
+- STATE-Bench：Microsoft 端到端任务基准，四轴 pass@1 / pass^5 / 延迟 / 成本；本轮未取到逐系统分数表，登记为"榜单存在、分数待一手核实"。
+- LongMemEval-V2：AgentRunbook-R 48.5% / AgentRunbook-C 72.5%（编码 Agent + 沙箱，高延迟）；来源见 §2.1。
+
+---
+
+## 5. 双维图（准确率 × 成本，多图区分排行榜）
+
+用户第 3 问要求同一张图展示 cortex 与竞品在准确率与成本两维的位置并区分产品类型。由于成本口径不同（token/题 vs 美元总额），分两图呈现：
+
+- **图 1（LongMemEval-S，token/题）**：`cortex-docs/evidence/longmemeval/position-2026-11-25b.png`；副本 `/workspace/charts/cortex-position-2026-12-05-deepseek.png`。左轴 prompt tokens/question（log）对准确率并区分 self-hosted TS / open-source Python / closed cloud；右轴完整榜单。
+- **图 2（DolphinBench，美元成本）**：`cortex-docs/evidence/longmemeval/dolphinbench-position-2026-12-06.png`；副本 `/workspace/charts/dolphinbench-position-2026-12-06.png`。横轴美元成本（log）、纵轴 600 任务通过率，区分 OSS / Cloud；只画官方提交的配置，past.dev 自报单独标注。
+
+两图不合并：把 70.7%（DolphinBench 动作任务）与 93.40%（LongMemEval-S 问答）放到同一纵轴，等于宣称两个不同问题有一个共同的正确率刻度。
+
+---
+
+## 6. 已核查但未采信 / 来源不足
+
+- **ProactiveMemBench**：多次检索未找到可核验的一手论文或官方榜单；不编造数字，登记为"来源不足、暂不引用"。若后续出现一手来源再补。
+- **Mem0 托管 92.5%/94.4%**：GitHub README 明确说明来自含专有优化的商业托管平台，开源 SDK 不可直接复现——引用时必须带此限定。
+- **Zep LoCoMo 94.7%**：自报；ByteRover 同口径第三方测为 75.1%，差 19.6 点，登记为 harness 效应而非系统差异。
+
+---
+
+## 7. 对六问的回写
+
+1. **权威测评集完备？** 核心全集已覆盖（§2）；ProactiveMemBench 来源不足如实登记。
+2. **竞品台账？** `competitor-ledger.json` 62 条 + DolphinBench/STALE/MERIT/STATE-Bench 独立登记（§4）；本轮未产生 cortex 新测评数字。
+3. **双维图？** 两图（§5），本轮无新 runner 数字。
+4. **穷尽竞品价值？** 否——STALE 的写侧裁决（CUPMEM）、MERIT 的 update-on-write 已登记为候选机制，仍需写预注册判据再决定是否实验。
+5. **非 SOTA 最优路径？** 见进度追踪 §236.113。
+6. **自我审查？** 所有数字带一手来源；不同口径分表不混排；自报/第三方/同台分别标注；未把厂商稿当独立复现；未编造 ProactiveMemBench 数字。
+
+**本轮成本 ¥0**：纯联网核实 + 文档，零 runner、零 LLM/Embedding 调用。

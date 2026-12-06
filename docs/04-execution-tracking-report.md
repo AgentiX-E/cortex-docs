@@ -43991,3 +43991,50 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **成本 ¥0**；SOTA 差距不变（93.40%，距 Synap 11 题 / ContextStream 17 题）。
 
 > 最值钱的一句：**"CI 红了，本地全绿——这种漂移我一次都不放过。日志指向 ENOENT：两个新测试硬读一个 87 MB、被 gitignore 的归档报告，CI checkout 里压根没有。最省事是加 skip，但那等于让 CI 永远不验证这条链。我从真实归档里抽了 10 行提交进仓，专门保留 adopt+wrong 和 not-adopt+correct 两个非对角细胞、两类 signal、9/10 的分歧 provenance——正交性和可拟合性在干净 checkout 里照样能证。然后我把 87 MB 文件临时移走模拟 CI，pytest 7/7、vitest 3/3 全过才推送。测试要跑在消费者真实会跑的环境里，不是我本地有数据就假装它绿。"**
+
+
+## 236.113 2026-12-06：先做方向核查再动手——产品侧无真 bug 就不硬凑；把六问第 1/2 问的测评集/竞品缺口真正补上
+
+**先给结论**：按 note 13"每次迭代检查方向是否正确、不在健康机制上边界试探"的纪律，本轮第一步不是找活干，而是系统性审查产品侧最可能被质疑的模块：`cortex-core` 的 embedding 缓存（`EmbeddingMemo` 的批内去重/顺序/in-flight/擦除写回）、`cortex-ai` 的 retry/quota（`isQuotaExhausted` 白名单、`Retry-After` 解析、余额耗尽闩锁）、agent 循环的 `decideStop`/`parseDecision`/`session` 工具，以及 `arm-config-guard` 的"发货即最优"门禁。**结论：全部健康，无真实可复现 bug**——`registered-arm.test.ts` 14/14 通过，arm-config-guard 四个工作流与注册臂一致、偏离均有申报理由，负数/越界 turn 在 `tools.ts` 的 `session()` 里已被拒（返回空），parse 的截断决策/尾逗号/弯引号修复都有测试与反向突变保护。按纪律，这里不制造一个假 bug 来"交差"。
+
+于是转到六问中**长期标记未闭合的真实缺口**：第 1/2 问的权威测评集与竞品台账。上一轮 §236.110–112 连续标注"MERIT / StaleBench / STALE / BEAM / DolphinBench / ProactiveMemBench 未入台账"。
+
+### 一、本轮做了什么（零成本、可核验）
+
+1. **联网核实一手来源**：从 arXiv 原文抓取 MERIT（arXiv:2609.05441）与 STALE（arXiv:2605.06527）的精确数字，从 DolphinBench 官方榜 + past.dev 独立读数抓取 accuracy×美元成本全表，从 Mem0 官方综述抓取 BEAM/STATE-Bench/LoCoMo 榜，从调研汇总抓取 PersonaMem v2 / MemBench / LifeBench / LongMemEval-V2 / MemoryAgentBench。
+2. **新建 `docs/08-benchmark-and-competitor-completeness.md`**（中文，归 cortex-docs）：穷举 15 个测评集，逐条标注年份/会议、规模、评测能力、**是否用 LLM（答题/判官）**、技术栈、一手来源；竞品按测评集分表（§4.1 DolphinBench 6 系统×3 档含准确率/美元成本/类型、§4.2 LongMemEval-S、§4.3 LoCoMo、§4.4 BEAM），**不同口径不混排**。
+3. **未采信的如实登记**：ProactiveMemBench 多次检索无可核验一手来源 → "来源不足、暂不引用"，不编造；Mem0 托管 92.5%/94.4% 标注"含专有优化、开源不可复现"；Zep LoCoMo 94.7% 标注"自报 vs 第三方 75.1%"的 harness 效应。
+4. **更新 landscape.md 过期注记**：指向新台账，历史数字不动。
+5. **第二张双维图**：`evidence/longmemeval/scripts/plot-dolphinbench-position.py` 用官方数据画 accuracy×美元成本，区分 OSS/Cloud/自报，副本 `/workspace/charts/dolphinbench-position-2026-12-06.png`。**不与 LongMemEval-S token 图合并**——两个问题没有共同正确率刻度。
+
+### 二、MERIT/STALE 对 cortex 反馈链的外部佐证（不是自我验证）
+
+- MERIT：正确值出现 55 次、agent 采纳 30 次、Ignore Rate 0.45；更新事实上 embedding 检索 0.30–0.95（最大 seed gap 0.45），update-on-write 的 LLM 摘要 0.80–1.00 / 结构化事实 0.70–1.00，混合反而更差；full replay 边际效用/美元比每域最优差 2.7–3.9×。
+- STALE：前沿 Gemini-3.1-pro 整体 55.2%，带错误旧前提时 92%→30%；LightMem 诊断新证据检索可见 77.5% 但仅 3.3% 旧记忆被判需更新——"检索到 ≠ 裁决为当前状态"。
+- 两组数字与上一轮 `adoption-census-fixture.json` 的 adoption 正交性、`scoreProvenance` 要求 divergent>0 的判断**方向一致**：检索质量、采纳、裁决是三个不同变量。这是独立一手来源的佐证，说明 issue #1 反馈链（feedback→credit→calibration）的设计方向正确；但**effect 仍未实测**，issue #1 继续保持 open（PAT 无 issues 写权限，不伪造关闭）。
+
+### 三、六问
+
+1. **权威测评集完备？** 核心全集已覆盖（15 个，§2）；ProactiveMemBench 来源不足如实登记；本轮从"未完备"升级为"核心已覆盖、边界已登记"。
+2. **竞品台账？** `competitor-ledger.json` 62 条 + 08 文档 DolphinBench/STALE/MERIT/STATE-Bench 独立登记；本轮零新 cortex 测评数字。
+3. **双维图？** 两图：LongMemEval-S token 图（沿用 run 47027164906）+ DolphinBench 美元成本图（本轮新，官方 commit 81cb6f8）；本轮无新 runner 数字。
+4. **是否穷尽竞品价值？** 否——STALE 的写侧裁决（CUPMEM PR 78%/75%）、MERIT 的 update-on-write（C3 0.80–1.00）已登记为候选机制，仍需写预注册判据再决定是否实验。
+5. **非 SOTA 最优路径？** 见下方表格；本轮不动 SOTA。
+6. **自我审查？** 先审查产品代码而非硬凑改动，确认健康后转真实缺口；所有数字带一手来源、不同口径分表、自报/第三方/同台分别标注、未把厂商稿当独立复现、未编造 ProactiveMemBench 数字；默认代码路径字节未变。
+
+### 四、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112 口径，本轮不动产品代码），未达 100%，**不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五个包首发凭据）。
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距 ContextStream 96.8% 差 17 题、距 Maximem Synap 95.6% 差 11 题；本轮不动。独立复现前沿仅 86.5%（Redis）/ 85.8%（memoricai），cortex 在其上约 7 点——"非 SOTA"只在信厂商稿口径下成立，此点同时声明。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮方向核查 + 测评集/竞品台账完备性 + 双维图 + 两仓文档 | 已完成 | ¥0 |
+| P1 | 真实 host 用 `recordAdoption` 供给**有分歧的**事后反馈并 opt-in（gate 3 最后一公里，host 侧）| 待设计 | ¥0 工程 |
+| P2 | host 就绪后 E1–E5 派发一次配对 effect 实验，据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+| P3 | STALE 写侧裁决 / MERIT update-on-write：先写注册判据再决定（零 runner 判据先行）| 待定 | ¥0 判据 / 实验另估 |
+| — | 派发 A `zhipu:glm-4.6`（§14.152.2）| **不执行** | 冻结 GLM chat 硬约束 |
+
+**本轮成本 ¥0**：纯联网核实 + 文档 + 绘图，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+> 本轮最值钱的一句：**"这一轮我先不找活干，先审查我负责的模块是不是真有 bug——embedding 缓存、retry/quota、agent 循环、'发货即最优'门禁，逐条看下来全健康。按纪律，健康机制上不硬凑改动。那就回到六问里一直标着'未完备'的第 1/2 问：MERIT、STALE、DolphinBench 这些 2026 新基准和它们的榜单从来没进过台账。我从 arXiv 原文和官方榜抓一手数字，按测评集分表，不同口径绝不混排——DolphinBench 的 70.7% 是 600 个动作任务的通过率、成本是美元，LongMemEval-S 的 93.40% 是 500 题问答、成本是 token，放同一张榜上排就是谎。ProactiveMemBench 搜不到一手来源，我就如实写'来源不足不引用'，不编。最有意思的是 MERIT 那个 55 次正确值出现、30 次采纳、Ignore 0.45，跟我们上一轮 adoption census 的发现完全同源——这是外部一手证据在支持我们的反馈链设计方向，但我不会拿它当成 effect 已验证：issue #1 继续开着。"**
