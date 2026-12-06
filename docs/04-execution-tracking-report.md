@@ -45369,7 +45369,7 @@ The transcript below is in the order it arrived, cut to fit the room. No relevan
 
 ### 八、位置与剩余步骤
 
-**产品成熟度：29 项（20 product / 7 gated / 9 instrument / 0 gap）→ 本轮 `P1` 为产品侧新增一项可测行为（证据来源陈述），登记后为 30 项。仍未达 100%，不发发布信号**；阻塞仍是仓库外的 `NPM_TOKEN` 与五包首发凭据。
+**产品成熟度：29 项（20 product / 7 gated / 9 instrument / 0 gap）不变。** `P1` 不是新能力项，是一处**正确性修复**：它没有增加任何 capability 的判据，只是让"证据从哪来"这件事在 prompt 里不再是假设。仍未达 100%，不发发布信号；阻塞仍是仓库外的 `NPM_TOKEN` 与五包首发凭据。
 
 **SOTA：Cortex 非 SOTA。** 登记臂 MR **82.64%**（`46416614554`）/ **83.47%**（四轮均值），Synap **92.6%**，差 **9.96 点 ≈ 13 题**；500 题总体 91.25%，SOTA 竞品 ContextStream **96.82%**、Recallium **98.41%**。
 
