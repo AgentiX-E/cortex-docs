@@ -44151,3 +44151,61 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：纯本地审计 + 接线 + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat。
 
 > 本轮最值钱的一句：**"用户问我 Host 侧要不要人类，我一开始把它说成'仓库外的真实 host 环境、需要你确认'——这是错的。host 是消费库的机器组件，`adoptionOf` 纯文本、零模型、结构上拒绝 `correct`，根本不需要人。用户又问'那为什么不能你自己推进'，我正要派 ¥3.57，但先做了一件事：核实 harness 到底能不能跑这个实验。结果它连 learning loop 都没注入——构造点 `run-ablation.ts:1131` 没传 loop，`assembleMemory` 没这个字段，reach gate 的 decision_point 永远 closed。这才是注意项 16 反过来的一侧：产品有学习链，评估测不到。我上一轮说'直接派 ¥3.57'是建立在错误前提上——在接线缺失时花钱，那才是真正的浪费。所以本轮不派——但也没有停着：我把 effect 实验里唯一能零成本、可严格验证的一环先落地了，就是 held-out split。in-sample 循环是 PREREG 拒绝的核心，我用 questionId 哈希把 roster 钉成 fit/measure 两半，三次反向突变证明这个守卫真会被击穿才敢说它有效，并在看任何结果之前把判据写进 PREREG 冻结。至于更深的 harness 接线（机器 host + loop 注入），它触及所有答题路径的汇聚点、牵动 byte-identity 契约，我不在本轮末尾仓促糊上去，而是留作独立完整迭代做扎实。承认错误不难，难的是在用户已经'全部授权花钱'时，还敢按证据说'这笔钱现在花是浪费'，并且马上用零成本的真交付把路往前推一步。"**
+
+## 236.116 2026-12-06：全部授权后先做方向自检——拒绝"合成 report 开门"的错误方向，用双路审计抓出真 BUG 并严格 TDD 修复
+
+**先给结论**：用户"全部授权继续推进所有可并行项"。我没有直接按上一轮 §236.115 的 P1/P2 字面执行——先做了两件自检：(1) 核实同步状态：两仓 tree 与远端完全一致（cortex `a0bf57d0` / docs `fa1b7ee5`），讨论与进度**早已同步完成**，CI 全绿、PR 0、alert 0、issue #1 因 PAT 无写权限保留 open；(2) 发现 §236.115 对 P2 的定义有方向错误——它写成"零成本合成 report 打开 reach gate"，但 `learning-loop-effect-reach.py` 的三个门全是**实证门**，合成 report 开门等于伪造实验条件，违背注意项 4/13。于是改为双路只读审计找真 BUG，抓到一条确凿缺陷并用严格 TDD 修复：零覆盖 adoption 在 `threshold=0` 时被误判为 `helpful`。零 runner、零模型调用。
+
+### 一、方向自检：纠正上一轮的 P2 定义（注意项 13）
+
+`tools/learning-loop-effect-reach.py` 的三门——`threshold_reachable`（阈值∈(0,0.5]）、`decision_point`（`abstentionReasons.threshold>0`）、`score_provenance`（host-observed 且 divergent>0）——都是**从真实数据派生**的门。§236.110 刚把它们从"自报字符串"升级为"数据可验证"，若本轮再"合成 report 打开它"，等于亲手撤销上一轮的修复。因此本轮拒绝伪造开门：接线让 report 承载**真实** learningConfig，由 gate 自己判定；判定仍是 closed 就如实报 closed。
+
+### 二、双路审计：区分真 BUG 与"看似缺陷、实为设计"
+
+并行审计学习闭环全链路（`adoptionOf`/`scoreProvenance`/`feedbackDelta`/`MemoryLearningLoop`/`#retrievalAdmitted`/reach gate/handout 工具），逐条核实、不轻信初判：
+
+| 审计指控 | 核实结论 | 依据 |
+|---|---|---|
+| repeated-read 分数不同即判 divergent 是缺陷 | **误判，正确设计** | `feedback-provenance.test.ts:97-107` 专门测试固化；divergence 需偏离"至少一个"读时效用 |
+| `--score-source host-observed` 可绕过 gate | **误判，显式逃生舱** | `learning-loop-effect-reach.py:109-113` 注释明示：针对旧报告的知情断言，非静默自报 |
+| Platt 单调性/截距修正错误 | **误判，正确** | §236.109 已修 active-set Newton + KKT |
+| 零覆盖在 `threshold=0` 判 `helpful` | **确凿真 BUG** | 见下 |
+| `FeedbackEvent.score` 域语义张力（覆盖率 vs 读时效用） | **真实但属架构级决策，不在本轮末尾改** | 与已冻结 gate 互锁，改动会牵动校准/信用数学，须独立决策 |
+
+### 三、真 BUG 的证据、修复与严格 TDD
+
+`MemoryLearningLoop.recordAdoption` → `adoptionSignal`（`learning-loop.ts:84-92`）：`reason='no-evidence'` 且 `hadEvidence=true`（turns 非空但答案 token 一个都没命中）时，`score=0`；若 host 显式配 `threshold=0`，`score >= threshold` 即 `0>=0` 为真 → 判 `helpful`。后果：`settle()` 的 `feedbackDelta=(1-0)=+1`，一条"答案完全没用证据"的判定把记忆 value 顶到 `[0,1]` 顶端。默认 `threshold=0.5` 路径不受影响，census 用 0.5 也覆盖不到该分支——只有 opt-in host 配 0 才触发，这是前几轮漏掉的原因。
+
+- **RED**：新增测试——turns 展示但零覆盖 + `threshold:0` 必须记 `misled`；修复前 `helpful=1`，测试失败。
+- **GREEN**：`adoptionSignal` 在阈值比较前加 `if (score <= 0) return 'misled'`。用 score 而非 reason 判断，因为 `no-evidence` 也覆盖"turns 从未展示"（已被 `!hadEvidence` 映射为 neutral），reason 单独无法承载该规则。
+- **三次反向突变**（逐条注入/恢复）：删守卫→新测试失败；改为 `neutral`→新测试+结构性非循环测试双失败；`<=0` 放宽为 `<0`→新测试失败。三次全被精确击穿，证明守卫承重而非装饰。
+- **全包**：cortex-memory 2033 测试 / 151 文件全绿；`learning-loop.ts` 100% stmts/lines/functions、96.61% branches；全包 99.84% stmts / 99.56% branches / 100% functions。`export-census --check` 无新孤儿（未改导出）、Prettier 绿。
+
+英文审计：`cortex/docs/AUDIT-ADOPTION-ZERO-COVERAGE.md`（含"域语义张力"作为下一轮架构决策的记录）。
+
+### 四、六问
+
+1. **测评集/榜单完备？** 核心集已覆盖；本轮联网核对新增竞品 **Recallium 98.41%**（GPT-4o 官方 judge、Claude Opus 5.5 reader，2026-09-30）为公开自报最高，ContextStream 96.82%、Synap 95.64%；均为自报、judge 不一，沿用"固定 DeepSeek 同 harness 实测"口径，不采信跨 harness 数字。
+2. **竞品台账？** 本轮零新 runner 数字；Recallium 记作待复刻候选（自报 98.41，需同 harness 核验），不伪造可比数字。
+3. **双维图**：沿用两图（LongMemEval-S token 图 `charts/cortex-position-2026-12-05-deepseek.png` + DolphinBench 美元图 `charts/dolphinbench-position-2026-12-06.png`）；本轮无新 runner 数字，不重画。
+4. **穷尽竞品价值？** 否——STALE 写侧裁决、MERIT update-on-write、SAGE 仍是待注册候选；Recallium 新增待核。
+5. **非 SOTA 最优路径？** 见下表；本轮不动 SOTA 数字（默认路径字节同一）。
+6. **自我审查？** 拒绝"合成 report 开门"的错误方向；审计指控逐条核实，误判不贸然改、真 BUG 才修；域语义张力如实记录而非末尾硬改；三次反向突变证明测试承重；无门禁绕过、无 mock、无 key 泄漏。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112–115），本轮修既有 product 能力（adoption 桥接）的正确性、不新增能力项，**未达 100%，不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五包首发凭据）。
+
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距公开自报最高的 Recallium 98.41% 差 25 题、距 ContextStream 96.82% 差 17 题、距 Synap 95.64% 差 11 题；均为不同 judge/harness 的自报数，不可直接相减，仅在同 harness 实测下才可比。本轮不动。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮方向自检 + 双路审计 + 零覆盖真 BUG 严格 TDD 修复 + 两仓文档 + CI 全绿 | ✅ 已完成 | ¥0 |
+| P1 | `FeedbackEvent.score` 域语义统一（覆盖率 vs 读时效用）——架构级决策，需先定契约再动校准/信用数学 | 待决策（独立迭代） | ¥0 工程 |
+| P2 | harness 构造层注入 loop + report 承载真实 learningConfig，由 gate 基于真实数据判定（不合成） | 待做（独立迭代） | ¥0 工程 |
+| P3 | gate 真开后按 E1–E6 派发一次配对 effect 实验，据此定 issue #1 的 close/reject | 1.5 h/次 | ¥3.57 |
+| — | 派发 `zhipu:glm-4.6` | **不执行** | 冻结 GLM chat 硬约束 |
+
+**本轮成本 ¥0**：纯本地审计 + TDD + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat。
+
+> 本轮最值钱的一句：**"用户说了'全部授权'，最 temptation 的就是照着上一轮写好的 P1/P2 字面往下冲。但我先停了一步——回头看 P2 的定义，发现上一轮把'合成 report 打开 reach gate'写成目标，这和 §236.110 刚做的'让 gate 从自报变数据可验证'正好相反：合成开门等于亲手撤销修复。方向错了，跑得越快偏得越远。于是换成双路审计找真 BUG。审计给了六条指控，我逐条核实——四条是'看似缺陷、实为设计'（有专门测试、有显式注释、有已修记录），一条是真实的架构张力但牵动已冻结的 gate 契约、不该在交付前夜硬改，只有一条是确凿的小 BUG：threshold=0 时'零覆盖'被判成'helpful'，一条没用任何证据的答案把记忆价值顶到满格。我把它按最严格的 TDD 修了：先写红测试，再改代码变绿，然后三次反向突变——删守卫、改类别、放宽边界——每次都精确击穿测试，证明这不是凑数的装饰代码。全包 2033 测试绿、覆盖率达标、census 绿。承认'用户全授权'不等于'照单全收'，敢在动手前先问方向对不对，才是对'绝不妥协'最诚实的执行。"**

@@ -149,8 +149,9 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 | ByteRover | LongMemEval-S **KU 子分** | 98.7 | 未披露 | sota2.com 聚合（单一子分，非 overall） | — |
 | DMF | LoCoMo overall | 77.53 | Average Judge Score | sota2.com 聚合 | — |
 | Memobase v0.0.37 | LoCoMo | 75.8% | 未披露 | p-0.io 榜引用 | OSS |
+| Recallium（2026-09-30） | LongMemEval-S overall | 98.41% | Claude Opus 5.5（agent reader）/ GPT-4o 官方 judge | corespeed.io 聚合的厂商自报，标注"90.2 with GPT-4o" | Cloud |
 
-**为何单列**：MemoryBear 95% 若与 cortex 93.40% 同为 LongMemEval overall，表面高 1.6 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
+**为何单列**：MemoryBear 95% 若与 cortex 93.40% 同为 LongMemEval overall，表面高 1.6 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**；Recallium 98.41% 同理——它是 Claude Opus 5.5 agent reader + GPT-4o 官方 judge 的厂商自报，同页同时给出"90.2 with GPT-4o"，说明 reading 模型一换分数就掉 8 点，与 cortex 固定 DeepSeek 的口径不可直接相减。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
 
 ### 4.3 LoCoMo（长程对话记忆）
 
