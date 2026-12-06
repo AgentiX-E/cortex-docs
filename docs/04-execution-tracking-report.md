@@ -44972,7 +44972,7 @@ G1 现在就能机械判定：`tools/failure-classes.mjs` 已输出 `ceiling/flo
 
 1. **权威测评集/排行榜完备？** 核心全集已登记；缺 LoCoMo cat2/cat4、LME-M（内存硬阻）。本轮不动。
 2. **竞品台账**：62 条，本轮无新数字。LoCoMo 53.90% 必须与"非登记臂"同时出现这一句仍然成立。
-3. **双维图**：本轮无新 LLM 数字，准确率×成本图不变（`evidence/longmemeval/cortex-position-2026-12-05-deepseek.png`）。新增一张**误差归因图**（不是准确率图）：`evidence/longmemeval/numeric-miss-buckets-2026-12-07.png`，把 19 道数字错题按「哪种修复能碰到它」分成 10 / 3 / 3 / 3。
+3. **双维图**：本轮无新 LLM 数字，准确率×成本图不变（`evidence/longmemeval/position-2026-11-30-deepseek.png`，2026-11-30 的 DeepSeek 同台读数）。新增一张**误差归因图**（不是准确率图）：`evidence/longmemeval/numeric-miss-buckets-2026-12-07.png`，把 19 道数字错题按「哪种修复能碰到它」分成 10 / 3 / 3 / 3。
 4. **穷尽竞品价值？** 否。但本轮把"数字轴"从"契约措辞"改成了"分类器入口人口"，这是 §14.153.4 里 `P3` 一直写着"尚无候选"的那一行的第一次可证候选。
 5. **还能 SOTA？** MR 口径：可达 **95.04%**（> Synap 92.6%），总体口径仍差。唯一入口是加宽派生检测，不是再改契约。
 6. **自审**：本轮零 LLM、零 embedding、零派发，`¥0`。三处更正里有一处（方向）是逐题读送达原文才发现的；工具的两个假阳性（时间戳、`goldTurns` 当送达）在写测试时被自己抓到。
