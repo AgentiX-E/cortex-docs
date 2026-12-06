@@ -44090,3 +44090,64 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：纯本地审计 + 修复 + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
 
 > 本轮最值钱的一句：**"两路审计报了四个候选，我没有见一个修一个——先逐个亲自复现：配额白名单是有意权衡、fuseRerank 是预留能力，这两处不动；浏览器 adapter 那个才是真 bug：换 temperature 时顺手 destroy 旧 session，而真实平台 destroy 会 abort 在途 prompt，等于一个人调采样把另一个人的答案打没了。generation token 管不着这条合法重建路径，我就把 Lease 换成引用身份+在途计数，让被替换的 session 活到最后一个调用离开。RRF 那个更隐蔽：三处都写 60，行为一模一样，但一个改了另俩没改的漂移测试永远抓不到——因为常量还是 60。这种结构属性只有源码守卫能锁，我就读三个真实源文件断言默认值引用同一个常量，四次突变逐个击穿。修 bug 的前提是先证明它真存在，守卫有效的前提是先证明它会被击穿。"**
+
+
+## 236.115 2026-12-06：用户追问"Host 侧需要人类吗"引出方向纠正——effect 实验的真实缺口是 harness 侧未接 learning loop，不是人类、也不是 held-out
+
+**先给结论**：用户问了两个直击要害的问题：(1) Host 侧需要人类参与吗？(2) 若不需要，为何不能是 EvalHarness 的一部分由我自行推进？我先用源码回答——`adoptionOf` 是纯文本确定性函数，输入只有 `answer`+`turns`，零模型零网络、结构上拒绝 `correct`/ground truth，所以**采纳信号完全不需要人类**；我上一轮把它归类为"仓库外 host 侧、需要你确认环境"是用词误导 + 过度保守，方向确实错了。但用户"全部授权"后，我没有直接派 ¥3.57——按证据优先纪律先核实 harness 是否真能跑这个实验，结果抓到一个更前置的事实：**harness 侧根本没接 learning loop，effect 实验当前结构上无法授权，直接派发就是浪费 ¥3.57**。
+
+### 一、Host 到底是什么（澄清）
+
+`host` 在本项目指**消费 cortex 库的应用（机器组件）**，与人类无关。`adoptionOf` 源码证据：`AdoptionInput` 只有 `answer` 与 `turns` 两个字段，没有 `groundTruth`/`correct`；计算的是"答案内容 token 被某一条检索轮次覆盖的比例"——纯文本、确定、可离线。`tools/adoption-census.mjs` 已经在用归档 artifact 的 `question.answer` + `featureRetrievedContexts[i]` 算 adoption，证明 harness 早有全部输入。
+
+### 二、PREREG §2 真正拦的是什么——不是人类，是 in-sample 循环
+
+`PREREG-LEARNING-LOOP-EFFECT.md` §2.1 拒绝的是：用 evaluator 的 `correct` 当 feedback，再在同一批 answers 上 re-test 准确率 —— 循环论证。`adoption` 结构上不是 `correct`，但若用 harness 自己的 answer+turns 算 adoption 喂 calibrator、又在同一批 answer 上测 paired delta，是**同构的 in-sample leakage**。正确解法是 held-out split（A 半拟合、B 半测量），这确实可以在 harness 内由我自行推进、零人类。
+
+### 三、但我核实后发现 held-out 之前还有三层更前置的缺口（注意项 13 自我审查）
+
+只读审计 + 亲自核实确认（带行号证据）：
+
+| 缺口 | 证据 | 后果 |
+|---|---|---|
+| harness 不构造 learning loop | `bench-memory-arm.ts:9-16` 明示"takes both systems already constructed"；`run-ablation.ts:1131` 的 `buildCortex` 未传 `learning`/`calibratedRetrieval` | feature 臂没有 loop，无从产 feedback |
+| `assembleMemory`（唯一公开安装入口）不接受 learning | `assemble.ts` 的 `AssembleOptions` 全字段无 `learning`/`calibratedRetrieval` | 产品侧接线无法从公开入口触达 |
+| reach gate 的 decision_point 恒 closed | `learning-loop-effect-reach.py:75-86` 要求 `abstentionReasons.threshold>0`；归档 arm 全 LLM 层 decline；`packages/cortex-eval` 全包 grep `learning/calibratedRetrieval` 零命中（除注释） | calibrated threshold 从未移动任何决策，delta 不可归因 |
+
+**这恰是注意项 16（eval→product 无割裂）在反方向的真实缺口**：产品侧 learning loop 已实现（§213 接线 done），但评估侧测不到它。补齐它，effect 才可测。
+
+### 四、本轮行动（零成本、确定有价值）
+
+1. ✅ 同步本讨论与方向纠正到两仓（`AUDIT-EFFECT-EXPERIMENT-READINESS.md` + 本节）。
+2. ✅ 落地零成本的 in-sample 守卫：**held-out split instrument**——`tools/heldout-split.mjs` 用 `questionId` 的 FNV-1a 奇偶把 roster 分成 fit/measure 两半，重算真实 `adoptionOf`，报告每半的 cells/Platt 类/fittability 与 `helpful==adopted≠correct` 数据关系；`tools/__tests__/test_heldout_split.py` 8 条测试（精确分区、disjoint、确定性、重排不变、每半可拟合、verdict 不用 correct），三次反向突变（index 分桶→击穿重排测试 / verdict-from-correct→击穿数据关系 / 两半重叠→击穿 disjoint+分区）各精确命中后恢复；8/8 绿。已接入 `pnpm test:tools`（全套 3829 passed / 19 skipped）。
+3. ✅ 在看任何 effect 结果**之前**把 held-out 判据冻结进 `PREREG-LEARNING-LOOP-EFFECT.md` §2.4 + 新判据 E6（fit/measure disjoint、重排不变、verdict 不来自 correct、测后不 re-fit），合法预注册。
+4. ⏳ 全量门禁、提交推送、六问汇报，如实给出 reach gate 剩余前置与 ¥3.57 派发条件。
+
+**本轮判定不做（诚实记录，非遗漏）**：机器-host 桥接（`CortexMemory` 在 `#recordOutcome` 自动记录 adoption）与 harness 构造层注入 loop 是完整工程——触及所有答题路径汇聚点、影响 byte-identity 契约（PREREG E4）、且需新 workflow dispatch 输入。按 note 13 与"极致完美绝不妥协"，把它作为**独立完整迭代**（P1）做扎实，不在本轮末尾仓促改核心答题路径。不在 harness 未接线时派 ¥3.57（注意项 8/17 抵制浪费）；不把裸 `scoreSource` 字符串当授权（§236.110 已修）；不伪造 issue #1 关闭（PAT 无写权限）。
+
+### 五、六问（简版）
+
+1. **测评集/榜单完备？** 沿用 §236.113：核心 15 个已覆盖，ProactiveMemBench 来源不足如实登记；本轮无新数字。
+2. **竞品台账？** 无新测评数字；本轮是 effect 实验前置工程。
+3. **双维图**：沿用两图（LongMemEval-S token 图 + DolphinBench 美元图），本轮无新 runner 数字，链接见 `cortex-docs/evidence/longmemeval/` 与 `/workspace/charts/`。
+4. **穷尽竞品价值？** 否——STALE 写侧裁决、MERIT update-on-write 仍为待注册候选。
+5. **非 SOTA 最优路径？** 见下表；本轮不动数字。
+6. **自我审查？** 用户两问逼我复核上一轮判断：承认"host=人类"的用词错误与"直接派 ¥3.57"的前提错误；用源码证明 adoption 无需人类、harness 未接线；不在错误前提上花钱。
+
+### 六、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112–113），本轮补 eval→product 反向缺口，**未达 100%，不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五包首发凭据）。
+
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距 ContextStream 96.8% 差 17 题、距 Maximem Synap 95.6% 差 11 题；独立复现前沿仅 86.5%（Redis）/85.8%（memoricai），cortex 在其上约 7 点。本轮不动。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮方向纠正 + 讨论同步 + held-out split instrument（TDD/突变/门禁）+ PREREG §2.4/E6 冻结 | ✅ 已完成 | ¥0 |
+| P1 | 机器-host 桥接：`CortexMemory` 答完自动把 answer+turns adoption 喂回 loop（opt-in，byte-identity 保持） | 待做（独立迭代） | ¥0 工程 |
+| P2 | harness 构造层注入 loop + calibratedRetrieval + report 暴露 learningConfig，零成本合成 report 打开 reach gate | 待做 | ¥0 工程 |
+| P3 | reach gate 真开后派发一次配对 effect 实验（E1–E6），据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+| — | 派发 `zhipu:glm-4.6` | **不执行** | 冻结 GLM chat 硬约束 |
+
+**本轮成本 ¥0**：纯本地审计 + 接线 + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat。
+
+> 本轮最值钱的一句：**"用户问我 Host 侧要不要人类，我一开始把它说成'仓库外的真实 host 环境、需要你确认'——这是错的。host 是消费库的机器组件，`adoptionOf` 纯文本、零模型、结构上拒绝 `correct`，根本不需要人。用户又问'那为什么不能你自己推进'，我正要派 ¥3.57，但先做了一件事：核实 harness 到底能不能跑这个实验。结果它连 learning loop 都没注入——构造点 `run-ablation.ts:1131` 没传 loop，`assembleMemory` 没这个字段，reach gate 的 decision_point 永远 closed。这才是注意项 16 反过来的一侧：产品有学习链，评估测不到。我上一轮说'直接派 ¥3.57'是建立在错误前提上——在接线缺失时花钱，那才是真正的浪费。所以本轮不派——但也没有停着：我把 effect 实验里唯一能零成本、可严格验证的一环先落地了，就是 held-out split。in-sample 循环是 PREREG 拒绝的核心，我用 questionId 哈希把 roster 钉成 fit/measure 两半，三次反向突变证明这个守卫真会被击穿才敢说它有效，并在看任何结果之前把判据写进 PREREG 冻结。至于更深的 harness 接线（机器 host + loop 注入），它触及所有答题路径的汇聚点、牵动 byte-identity 契约，我不在本轮末尾仓促糊上去，而是留作独立完整迭代做扎实。承认错误不难，难的是在用户已经'全部授权花钱'时，还敢按证据说'这笔钱现在花是浪费'，并且马上用零成本的真交付把路往前推一步。"**

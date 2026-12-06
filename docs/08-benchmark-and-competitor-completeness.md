@@ -134,6 +134,24 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 
 **发布口径 vs 厂商稿口径**：Exabase M-1 96.40%（Gemini 3 Flash，厂商稿 grade C）、agentmemory V4 96.2%、MemCog 95.8% 系厂商自报；独立复现的前沿只有 86.5%（Redis）/ 85.8%（memoricai），cortex 在其上约 7 点。"是否 SOTA"必须同时给出两种口径。
 
+### 4.2b 2026 年新出现的记忆系统（口径混杂，分列不混排）
+
+本节登记 2026-12-06 联网核查发现、此前台账未收录的系统。**这些数字口径各异（厂商稿 / 子分 / dataset-adjusted / 不同答题模型），不与 §4.2 的 cortex 同口径榜混排，也不得据此宣称 cortex 的新 SOTA 差距。**
+
+| 系统 | 测评集与口径 | 分数 | 答题模型 / 判官 | 来源性质 | 类型 |
+|---|---|---|---|---|---|
+| EverMemOS | LongMemEval overall（论文 Table 1–2） | 83.00% | GPT-4.1-mini / GPT-4o-mini+2 辅助判官 | 论文一手，但作者即厂商（self-published） | Cloud |
+| EverMemOS | LoCoMo overall（同论文） | 93.05% | GPT-4.1-mini | 同上 | Cloud |
+| MemoryBear（红熊 AI） | LongMemEval 总分 | 95% | 未披露 / 未披露 | 厂商稿（新闻发布），无一手论文 | Cloud |
+| MemoryBear | LoCoMo 总分 | 91.54% | 未披露 | 厂商稿 | Cloud |
+| p-0.io | LongMemEval-S overall | 88.0% | 单 GPU、无外部云 LLM | 厂商榜（self-reported） | OSS(单GPU) |
+| p-0.io | LoCoMo（dataset-adjusted） | 92.6%（137/148） | 同上 | 厂商榜，标注为 dataset-adjusted | OSS(单GPU) |
+| ByteRover | LongMemEval-S **KU 子分** | 98.7 | 未披露 | sota2.com 聚合（单一子分，非 overall） | — |
+| DMF | LoCoMo overall | 77.53 | Average Judge Score | sota2.com 聚合 | — |
+| Memobase v0.0.37 | LoCoMo | 75.8% | 未披露 | p-0.io 榜引用 | OSS |
+
+**为何单列**：MemoryBear 95% 若与 cortex 93.40% 同为 LongMemEval overall，表面高 1.6 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
+
 ### 4.3 LoCoMo（长程对话记忆）
 
 ZeroMemory 96.1%（自报）、ByteRover 92.2% 或 96.1%（同一厂商两个数字）、Zep 94.7%（自报；第三方同口径 75.1%）、Mem0 92.5%（自报，7.0K tok/题）、Dakera 88.2%（自报，无 LLM rerank）。来源：[Mem0 榜单综述](https://mem0.ai/blog/ai-memory-benchmarks-in-2026)。
@@ -173,7 +191,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 ## 7. 对六问的回写
 
 1. **权威测评集完备？** 核心全集已覆盖（§2）；ProactiveMemBench 来源不足如实登记。
-2. **竞品台账？** `competitor-ledger.json` 62 条 + DolphinBench/STALE/MERIT/STATE-Bench 独立登记（§4）；本轮未产生 cortex 新测评数字。
+2. **竞品台账？** `competitor-ledger.json` 62 条 + DolphinBench/STALE/MERIT/STATE-Bench 独立登记（§4）；§236.115 联网核查新增 EverMemOS / MemoryBear / p-0.io / ByteRover(KU 子分) / DMF / Memobase（§4.2b），口径混杂分列、不改写 SOTA 差距；本轮未产生 cortex 新测评数字。
 3. **双维图？** 两图（§5），本轮无新 runner 数字。
 4. **穷尽竞品价值？** 否——STALE 的写侧裁决（CUPMEM）、MERIT 的 update-on-write 已登记为候选机制，仍需写预注册判据再决定是否实验。
 5. **非 SOTA 最优路径？** 见进度追踪 §236.113。
