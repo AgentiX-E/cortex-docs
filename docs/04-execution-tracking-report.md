@@ -44038,3 +44038,55 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：纯联网核实 + 文档 + 绘图，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
 
 > 本轮最值钱的一句：**"这一轮我先不找活干，先审查我负责的模块是不是真有 bug——embedding 缓存、retry/quota、agent 循环、'发货即最优'门禁，逐条看下来全健康。按纪律，健康机制上不硬凑改动。那就回到六问里一直标着'未完备'的第 1/2 问：MERIT、STALE、DolphinBench 这些 2026 新基准和它们的榜单从来没进过台账。我从 arXiv 原文和官方榜抓一手数字，按测评集分表，不同口径绝不混排——DolphinBench 的 70.7% 是 600 个动作任务的通过率、成本是美元，LongMemEval-S 的 93.40% 是 500 题问答、成本是 token，放同一张榜上排就是谎。ProactiveMemBench 搜不到一手来源，我就如实写'来源不足不引用'，不编。最有意思的是 MERIT 那个 55 次正确值出现、30 次采纳、Ignore 0.45，跟我们上一轮 adoption census 的发现完全同源——这是外部一手证据在支持我们的反馈链设计方向，但我不会拿它当成 effect 已验证：issue #1 继续开着。"**
+
+
+## 236.114 2026-12-06：双路只读审计找真 bug——浏览器轴换采样配置打断在途 prompt + RRF 常量三处硬编码收敛为单一来源
+
+**先给结论**：本轮开工前派两路只读审计（eval→product 一致性 / 浏览器轴+多供应商契约），把带证据的候选逐个亲自复现后再动手。四处候选里排除两处误报（`isQuotaExhausted` 的白名单是"宽泛匹配比没有更糟"的有意权衡、`fuseRerank` 是已测试的预留能力且 registered arm='none' 接线需 runner），确认两处真问题并修复：(1) **浏览器轴 Bug C**——`PlatformLanguageModelAdapter.#create()` 在换采样配置时无条件 `destroy()` 被替换的 session，而真实 Chrome Prompt API 的 `destroy()` 会 reject 在途 `prompt()`，generation token 只防"失败回填"不防"替换打断"；(2) **eval→product 漂移风险**——RRF 常数 `60` 在 core/eval/memory 三处独立硬编码，无共享守卫。两处均严格 TDD（RED→GREEN→多次反向突变），零 runner、零 LLM/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+### 一、浏览器轴 Bug C（P0，真并发 bug）
+
+**根因**：`#create()` 末尾 `this.#session?.destroy?.()` 销毁被替换的 session，但调用 A 可能仍在该 session 上跑 prompt。真实平台 `destroy()` 中断在途 prompt ⇒ 一个调用的 temperature 变化把另一个调用的答案变成抛错。Bug A 的 generation token 保护的是失败路径，覆盖不到这条合法重建路径。
+
+**修复**：`Lease` 从"session + generation 计数"演进为"session + `inFlight` + `retired`"，活槽收敛为单一 `#current: Lease | null`，身份用对象引用（调用只能 retire 自己持有的 lease，天然取代 generation token）。调用 acquire 后 `inFlight++`、`finally` 里 `inFlight--`；替换走 `#retire`（仅当 `inFlight<=0` 立即销毁，否则由最后一个离开的调用在 `#release` 里销毁）。失败仍释放、换配置不再打断在途。
+
+**严格性**：新增 1 条 RED 测试（fake 的 destroy 记录 abort 以匹配真实 API 语义），RED=`expected [ 1 ] to deeply equal []`；GREEN 30/30；三次反向突变（eager destroy→破 4 条 / 去掉 inFlight 守卫→破 3 条 / 去掉 finally 递减→破 6 条）全被精确击穿后恢复。`platform-language-model.ts` 四维覆盖率 100/100/100/100。英文审计 `docs/AUDIT-BROWSER-SESSION-RACE.md` 追加 2026-12-06 Bug C 章节。
+
+### 二、RRF 单一常量（P1，eval→product 无割裂，note 16）
+
+**判定**：三份 RRF 算法实质相同、k 当前都是 60 ⇒ **不是精度 bug**；但三处独立字面量是结构性漂移风险（`k=60` 与 `k=DEFAULT_RRF_K` 在常量=60 时行为相同，任何行为测试都分不出谁会跟随未来改动）。按"优雅且完美"从根源消除：`DEFAULT_RRF_K=60` 在 cortex-core 定义一次并导出，core/eval 两处融合默认参数与 memory 搜索索引全部引用它；调用方仍可传显式 `k`（产品 `rrfK` 旋钮、报告 `fuseWithScores(...,k)`），仅默认值统一。
+
+**严格性**：源码守卫 `rrf-single-source.test.ts` 读三个真实源文件断言"定义一次=60 / core 两默认引用 / eval 默认引用且无裸 60 / product 导入且无本地副本"，配行为守卫（core `typed.test.ts` + eval `retrieval.test.ts`）。四次反向突变（core 默认回裸 60 / 常量改 61 / eval 默认回裸 60 / product 恢复本地副本）各被对应守卫击穿后恢复；恢复后三包 143/143 通过，typecheck 全绿。**export census 门禁抓到新导出**：`DEFAULT_RRF_K` 是真新增的 core 导出，声明点 1426→1427、有 caller 符号 878→879，orphan 分组不变（548/484/64，548 条已知 orphan 全匹配）。首次全量 `pnpm check` 正在此处失败（`expected 1426 to be 1427`）——真门禁在干活，非 flake。`rebuild-export-census-baseline.py` 因一处无关的既有 `RATIONALE` prose 冲突拒绝重写账本；我不为迁就工具去改那段 prose，而是按新鲜 census 报告手改两个 totals，`export-census-gate.test.ts`（24/24）+ `--check` 确认账本对账后重跑全量门禁。英文审计 `docs/AUDIT-RRF-SINGLE-SOURCE.md` 记录决策与非声明。
+
+### 三、治理（注意项 3）
+
+- PR：cortex 0 / cortex-docs 0；Dependabot alert：两仓均 0。
+- issue #1：仍 open。PAT 无 issues 写权限，不评论、不伪造关闭；本轮两处修复与学习链 effect（reachable≠effect）无关，继续以本地账本 + 两仓文档承载。
+- 竞品测评不随提交触发，本轮零 runner（注意项 15）。
+
+### 四、六问
+
+1. **权威测评集/榜单完备？** 沿用 §236.113：核心全集 15 个已覆盖、ProactiveMemBench 来源不足如实登记；本轮无新数字。
+2. **竞品台账？** 无新增测评数字；本轮是产品正确性 + 一致性工程。
+3. **双维图？** 沿用两图（LongMemEval-S token 图 run 47027164906 + DolphinBench 美元成本图官方 commit 81cb6f8）；本轮无新 runner 数字。图片链接见 `cortex-docs/evidence/longmemeval/` 与 `/workspace/charts/`。
+4. **穷尽竞品价值？** 否——STALE 写侧裁决（CUPMEM PR 78%/75%）、MERIT update-on-write（C3 0.80–1.00）已登记为候选机制，仍需预注册判据再决定是否实验；`fuseRerank` 接线需 runner 消融，未硬凑。
+5. **非 SOTA 最优路径？** 见下方表格；本轮不动数字。
+6. **自我审查？** 先双路只读审计 + 亲自复现再动手，排除两处误报不硬凑；两处修复均带反向突变证明测试有效；默认代码路径字节未变（仅 bug 修复 + 常量收敛）；eval/product 融合默认值结构性统一、无割裂；无误报关闭 issue。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112–113 口径，本轮修复浏览器轴一个真 bug + eval→product 一致性，不新增能力项），未达 100%，**不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五个包首发凭据）。
+
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距 ContextStream 96.8% 差 17 题、距 Maximem Synap 95.6% 差 11 题；本轮不动。独立复现前沿仅 86.5%（Redis）/ 85.8%（memoricai），cortex 在其上约 7 点——"非 SOTA"只在信厂商稿口径下成立，此点同时声明。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 本轮双路审计 + 浏览器轴 Bug C + RRF 单一常量 + 两仓文档 | 已完成 | ¥0 |
+| P1 | 真实 host 用 `recordAdoption` 供给有分歧的事后反馈并 opt-in（gate 3 最后一公里，host 侧） | 待设计 | ¥0 工程 |
+| P2 | host 就绪后 E1–E5 派发一次配对 effect 实验，据此关闭 issue #1 | 1.5 h/次 | ¥3.57 |
+| P3 | STALE 写侧裁决 / MERIT update-on-write：先写注册判据再决定（零 runner 判据先行） | 待定 | ¥0 判据 / 实验另估 |
+| — | 派发 A `zhipu:glm-4.6`（§14.152.2） | **不执行** | 冻结 GLM chat 硬约束 |
+
+**本轮成本 ¥0**：纯本地审计 + 修复 + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat，R2 路径 A 冻结。
+
+> 本轮最值钱的一句：**"两路审计报了四个候选，我没有见一个修一个——先逐个亲自复现：配额白名单是有意权衡、fuseRerank 是预留能力，这两处不动；浏览器 adapter 那个才是真 bug：换 temperature 时顺手 destroy 旧 session，而真实平台 destroy 会 abort 在途 prompt，等于一个人调采样把另一个人的答案打没了。generation token 管不着这条合法重建路径，我就把 Lease 换成引用身份+在途计数，让被替换的 session 活到最后一个调用离开。RRF 那个更隐蔽：三处都写 60，行为一模一样，但一个改了另俩没改的漂移测试永远抓不到——因为常量还是 60。这种结构属性只有源码守卫能锁，我就读三个真实源文件断言默认值引用同一个常量，四次突变逐个击穿。修 bug 的前提是先证明它真存在，守卫有效的前提是先证明它会被击穿。"**
