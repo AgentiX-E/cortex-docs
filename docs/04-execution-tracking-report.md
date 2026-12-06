@@ -44209,3 +44209,64 @@ gate 的翻转条件是产品侧改动，且对不 opt-in 的 host 保持字节�
 **本轮成本 ¥0**：纯本地审计 + TDD + 文档，零 runner、零 DeepSeek/Embedding、零 GLM-4.6 chat。
 
 > 本轮最值钱的一句：**"用户说了'全部授权'，最 temptation 的就是照着上一轮写好的 P1/P2 字面往下冲。但我先停了一步——回头看 P2 的定义，发现上一轮把'合成 report 打开 reach gate'写成目标，这和 §236.110 刚做的'让 gate 从自报变数据可验证'正好相反：合成开门等于亲手撤销修复。方向错了，跑得越快偏得越远。于是换成双路审计找真 BUG。审计给了六条指控，我逐条核实——四条是'看似缺陷、实为设计'（有专门测试、有显式注释、有已修记录），一条是真实的架构张力但牵动已冻结的 gate 契约、不该在交付前夜硬改，只有一条是确凿的小 BUG：threshold=0 时'零覆盖'被判成'helpful'，一条没用任何证据的答案把记忆价值顶到满格。我把它按最严格的 TDD 修了：先写红测试，再改代码变绿，然后三次反向突变——删守卫、改类别、放宽边界——每次都精确击穿测试，证明这不是凑数的装饰代码。全包 2033 测试绿、覆盖率达标、census 绿。承认'用户全授权'不等于'照单全收'，敢在动手前先问方向对不对，才是对'绝不妥协'最诚实的执行。"**
+
+## 236.117 2026-12-06：用户追问"配对法 vs 扩展字段法哪个更科学"——用语义角色矩阵定罪，扩展字段法严格 TDD 修复 P1，P2 载道同步打通
+
+**先给结论**：用户没有直接选 A/B 方案，而是问"配对拟合法和扩展字段法哪个更科学严谨、准确率最高"。我没有凭偏好作答，而是把 `FeedbackEvent.score` 的四个消费点逐一对照源码，做成语义角色矩阵——结论是**配对法是伪修复、扩展字段法才真正修复**，并且诚实澄清：这修的是"校准数学正确性 + effect 实验可归因性"，**不直接提升 93.40% 准确率**。随后按扩展字段法严格 TDD 完成 P1（read-time / post-hoc 分数分离），并同步完成 P2（report 承载真实 learningConfig，绝不合成）。零 runner、零模型调用。
+
+### 一、语义角色矩阵：为什么配对法是伪修复
+
+| 消费点 | 代码 | 需要的 score 语义 |
+|---|---|---|
+| Platt 校准 x 轴 | `calibration.ts:88-92` | read-time utility（与 `valueFn` 同域） |
+| TD error baseline | `eligibility.ts:158-170` `observed - score` | read-time utility（预测值） |
+| 决策输入 | `memory.ts:2469-2474` `valueFn(memory)` | read-time utility |
+| provenance gate 3 | `provenance.ts:94` `score ≠ ReadEvent.score` | post-hoc 观察值 |
+
+一个字段被要求同时是"read-time 预测"和"post-hoc 观察"——数学上互斥，这是 P1 根因。`recordAdoption`（`learning-loop.ts:229`）把 `adoption.score`（答案覆盖率，post-hoc 才有）写进 `score`，于是校准拟合在 coverage 轴、决策查在 utility 轴；`adoption-feedback-loop.test.ts:63-65` 里 label 还来自同一个 coverage（`signal = adoption.score >= 0.5`），x 与 label 同源，校准器只学到 threshold。
+
+**配对法伪在哪**（注意项 13 自我审查）：它想让 `calibrator()` 用 `ReadEvent.score` 当 x，但 (1) 生产代码 `observeRead` **零调用点**（grep 只有方法定义），read window 从不注册；(2) harness 决策用 `clockAwareValueFunction`（依赖 `Date.now()`），不是 `turns.length/45` 那类 proxy。配对拟合在 proxy、决策在真值——仍是两条轴，只是把错配藏起来。
+
+**扩展字段法对在哪**：权威注释 `ingest.ts:40` 已定义 `score = read-time utility`，增速/校准/决策三处本就正确；只有 provenance 是"后来加的洞察"劫持了该字段。正解是让 `score` 回归 read-time 语义，新增 `predictedScore` 专供校准 x 轴与 TD baseline，`score` 留作 post-hoc 给 provenance——四个角色各归其位。
+
+### 二、P1 严格 TDD（扩展字段法）
+
+- `FeedbackEvent` 新增可选 `predictedScore ∈ [0,1]`；`feedbackToCalibrationSamples` / `feedbackDelta` 用 `predictedScore ?? score`（回退保持 byte-identity）；`scoreProvenance` 不动。
+- `normalise` / `validateProjectionEvent` / `feedbackDelta` / `recordAdoption` 四处校验 `predictedScore`，杜绝 NaN 经反序列化混入 credit/校准。
+- `recordAdoption` 的 `AdoptionVerdictInput` 新增 `predictedScore?` 并透传，显式校验（非法值抛错而非静默丢弃）。
+- **RED→GREEN→三次反向突变**（逐条注入/恢复）：core 层——校准忽略 predictedScore / TD 用 post-hoc / provenance 误用 predictedScore，三次全精确击穿；memory 层——删透传 / 删校验 / 透传错值，三次全精确击穿。
+- **构建链陷阱**：memory 测试解析 `@agentix-e/cortex-core` 走 dist，改 src 后须先 `pnpm --filter cortex-core build`，否则测试读到陈旧 dist 误判——这是构建链正确行为，已记录避免后续误诊。
+- 新测试：`feedback-predicted-score.test.ts`（core，7 条）；`adoption-bridge.test.ts`（+2 条）。
+
+### 三、P2：report 承载真实 learningConfig，绝不合成
+
+gate 脚本 `learning-loop-effect-reach.py:177` 早已读 `report.learningConfig.{calibratedThreshold,maxUtility,scoreSource,scoreProvenance}`，只是 harness 从不写该字段 → 默认 `{}` → closed（判定正确）。P2 让 `AblationReport` / `AblationReportOptions` 承载可选 `learningConfig`，`runAblationReport` 原样透传、缺省则省略。**report 是被动载体，绝不合成 learningConfig**——合成等于用自报声明打开实证门，正是 §236.110 修掉的装饰性门缺陷；gate 仍要求结构化 `scoreProvenance.divergent>0`，裸字符串开不了门。
+
+- **RED→GREEN→三次反向突变**：删透传 / 伪造默认值 / 非枚举字段，三次全精确击穿。特别地，第一次"非枚举"突变用对象字面量 getter（默认 enumerable）构造失败、未击穿；改用 `Object.defineProperty(enumerable:false)` 后暴露了 `toEqual` 对非枚举字段不敏感的弱点，于是把 round-trip 测试改为**断言序列化字节**（`JSON.stringify` 含 `"learningConfig"`/`"calibratedThreshold":0.25`），才真正承重——这本身就是"测试真实有效、不凑数"的一次实证。
+- `LearningConfigReport` 保持非导出（内部结构类型），避免 export-census 新增孤儿债务；census `--check` 零新孤儿。
+
+### 四、六问
+
+1. **测评集/榜单完备？** 核心集已覆盖；本轮无新数字。
+2. **竞品台账？** 沿用 §236.116（Recallium 98.41% 待同 harness 核验）；本轮无新 runner 数字。
+3. **双维图**：沿用两图（LongMemEval-S token 图 `charts/cortex-position-2026-12-05-deepseek.png` + DolphinBench 美元图 `charts/dolphinbench-position-2026-12-06.png`），本轮无新数字不重画。
+4. **穷尽竞品价值？** 否——STALE / MERIT update-on-write / SAGE / Recallium 仍为待核候选。
+5. **非 SOTA 最优路径？** 见下表；本轮不动 SOTA 数字（默认路径字节同一）。
+6. **自我审查？** 用户问"哪个更科学"而非直接选方案，我用语义角色矩阵定罪、识破配对法伪修复、诚实澄清"不提准确率"；六次反向突变证明测试承重；发现并修正一次构造失败的突变与 `toEqual` 盲点；无门禁绕过、无 mock、无 key 泄漏。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112–116），本轮修复既有 product 能力（learning loop 校准）的正确性 + 补 eval→product 载道，**未达 100%，不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五包首发凭据）。
+
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距公开自报最高的 Recallium 98.41% 差 25 题、ContextStream 96.82% 差 17 题、Synap 95.64% 差 11 题；均为不同 judge/harness 自报，仅同 harness 实测可比。本轮不动。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 用户方向追问 → 语义矩阵定罪 → P1 扩展字段法严格 TDD + P2 载道 + 两仓文档 + CI 全绿 | ✅ 已完成 | ¥0 |
+| P1 | harness 真正注入 loop 且用 held-out fit half 喂真实 feedback（需新 workflow dispatch 输入，独立迭代） | 待做 | ¥0 工程 |
+| P2 | 三道 gate 真开后按 E1–E6 派发一次配对 effect 实验，据此定 issue #1 close/reject | 1.5 h/次 | ¥3.57 |
+| — | 派发 `zhipu:glm-4.6` | **不执行** | 冻结 GLM chat 硬约束 |
+
+**本轮成本 ¥0**：纯本地审计 + TDD + 文档，零 runner、零 DeepSeek/Embedding、零 GLM chat。
+
+> 本轮最值钱的一句：**"用户没有替我选 A 或 B，而是问'哪个更科学严谨、准确率最高'。这个问题逼我放弃凭直觉选边——我把 `FeedbackEvent.score` 的四个消费点摊开做成语义矩阵，才发现配对法根本是伪修复：它想借 `ReadEvent.score` 当校准轴，可生产代码里 `observeRead` 一次都没被调用，harness 决策用的是带真实时钟的 valueFn，配对拟合的是 proxy、决策的是真值，错配只是被藏得更深。扩展字段法才是把四个角色各归其位——预测归预测、观察归观察。更诚实的是我告诉用户：这不提准确率，只恢复校准的数学正确性。真正提准确率要等那次 ¥3.57 的 effect 实验，而它只有在三道实证门真开后才值得派。用户问的是'哪个更科学'，而不是'哪个听起来更高级'——用证据回答，而不是用偏好，这才是'绝不妥协'。"**
