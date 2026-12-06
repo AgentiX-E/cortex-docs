@@ -150,6 +150,13 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 | DMF | LoCoMo overall | 77.53 | Average Judge Score | sota2.com 聚合 | — |
 | Memobase v0.0.37 | LoCoMo | 75.8% | 未披露 | p-0.io 榜引用 | OSS |
 | Recallium（2026-09-30） | LongMemEval-S overall | 98.41% | Claude Opus 5.5（agent reader）/ GPT-4o 官方 judge | corespeed.io 聚合的厂商自报，标注"90.2 with GPT-4o" | Cloud |
+| Exabase M-1（2026-05） | LongMemEval-S overall | 96.43% | Gemini 3 Flash（reader+judge） | corespeed.io 聚合厂商稿，标注"95.4 with top 200" | Cloud |
+| Synap / Maximem（2026-10） | LongMemEval-S overall | 95.64% | Gemini 3.8 Flash / GPT-4o 官方 judge | corespeed.io 聚合，标注"95.7 on 470 answerable" | Cloud |
+| OMEGA（2026-02） | LongMemEval-S overall | 95.45% | GPT-4.1（reader+judge） | 厂商稿，type-average、466/500 正确 | Cloud |
+| CoreSpeed / Lore（2026-08） | LongMemEval-S overall | 94.2%（93.8% 无标签） | Gemini 3.5 Flash（reader+judge） | **开源引擎 github.com/corespeed-io/lore + 测试代码**，方法论最透明 | OSS(自托管) |
+| MemoryOS（2026-05, sota2） | LongMemEval-S **单用户子分** | 97.14% | GPT-4o-mini | sota2.com 聚合，是 SSU 子分非 overall | — |
+
+**CoreSpeed 方法论（本轮联网核查的核心增量，读者无关的机制与 cortex 直接可比）**：其开源页 `corespeed.io/bench/memory` 明确给出三条读者无关的实测杠杆——(1) **question-type label 选 instruction**：94.2% vs 统一 instruction 93.8%（+0.4pp）；(2) **整会话优于切块**：Top 10 sessions（28k tokens）94.2% vs extracted facts（2.8k）87.8% vs best chunks（13k）84.6%（+5.6~9.4pp）；(3) 全文+向量检索按 rank 融合，recall@10=0.99、0/500 泄漏。这三条是**已开源、可复刻**的机制，比前三名的闭源厂商稿更有核验价值。但 (1) 依赖数据集类型标签（产品侧用户不提供，§236.99 已证伪从文本推断路由）；(2)(3) 属检索/证据侧，§236.107 已判定"检索侧无读者无关 +2 点银弹"。故登记但不据此改写 SOTA 差距。
 
 **为何单列**：MemoryBear 95% 若与 cortex 93.40% 同为 LongMemEval overall，表面高 1.6 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**；Recallium 98.41% 同理——它是 Claude Opus 5.5 agent reader + GPT-4o 官方 judge 的厂商自报，同页同时给出"90.2 with GPT-4o"，说明 reading 模型一换分数就掉 8 点，与 cortex 固定 DeepSeek 的口径不可直接相减。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
 

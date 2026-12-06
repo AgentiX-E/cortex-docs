@@ -44270,3 +44270,64 @@ gate 脚本 `learning-loop-effect-reach.py:177` 早已读 `report.learningConfig
 **本轮成本 ¥0**：纯本地审计 + TDD + 文档，零 runner、零 DeepSeek/Embedding、零 GLM chat。
 
 > 本轮最值钱的一句：**"用户没有替我选 A 或 B，而是问'哪个更科学严谨、准确率最高'。这个问题逼我放弃凭直觉选边——我把 `FeedbackEvent.score` 的四个消费点摊开做成语义矩阵，才发现配对法根本是伪修复：它想借 `ReadEvent.score` 当校准轴，可生产代码里 `observeRead` 一次都没被调用，harness 决策用的是带真实时钟的 valueFn，配对拟合的是 proxy、决策的是真值，错配只是被藏得更深。扩展字段法才是把四个角色各归其位——预测归预测、观察归观察。更诚实的是我告诉用户：这不提准确率，只恢复校准的数学正确性。真正提准确率要等那次 ¥3.57 的 effect 实验，而它只有在三道实证门真开后才值得派。用户问的是'哪个更科学'，而不是'哪个听起来更高级'——用证据回答，而不是用偏好，这才是'绝不妥协'。"**
+
+## 236.118 2026-12-06：全部授权后先做决定性方向自检——零成本实证把 P1（harness 注入 loop）从"待做"钉死为"结构性不可达、不派发"
+
+**先给结论**：用户"全部授权继续推进所有可并行推进项"，按 §236.117 表格，下一项是 P1（harness 注入 loop + held-out fit half 喂真实 feedback，¥0 工程）。但我没有直接接线——按注意项 13（不在错误方向空转）与注意项 8/17（成本最小化），先用归档真实数据做一次**零成本可行性判定**，结果决定性：gate 2（decision_point）在当前数据上**结构性不可达**，即使 harness 注入 loop 也打不开；effect 实验既不可授权、派 ¥3.57 也是浪费。于是 P1 被实证关闭，本轮交付改为：严格 TDD 固化 reachability probe（11 测试 + 3 次承重突变）+ PREREG 冻结事实记录 + 两仓文档 + 竞品台账增量。零 runner、零模型调用。
+
+### 一、方向自检的证据链（为什么先不接线）
+
+归档真实 report（`art45989342121`，467/500 采纳臂，121 题）三个事实叠加：
+
+| 事实 | 读数 | 含义 |
+|---|---|---|
+| `abstentionReasons` | `{empty:0, threshold:0, llm:1, answered:241}` | retrieval gate 从未 decline，gate 2 恒 closed |
+| 归档 arm 配置 | `confidenceSignal:'none'`, `sourceTrust:0.5` | 所有 turn 的 utility 恒定，无区分度 |
+| §236.117 已交付 | report 能承载真实 `learningConfig` | 接线已在，缺的不是线 |
+
+所以问题不是"线没接"，而是"接了也没用"——必须先判定：切到 `confidenceSignal='length'` 后，是否存在一个 threshold 能**只 decline 该 decline 的题**。
+
+### 二、决定性 instrument：三道判据同时不成立
+
+`tools/learning-reachability.mjs`（真实 `adoptionOf`/`fitAbstentionCalibrator`/`confidenceFromLength`，FNV-1a fit half 拟合，零成本）：
+
+1. **read-time signal 对 adoption 全部随机**：length AUC=0.469、keyword-overlap=0.525、mean-overlap=0.519、retrieval-rank=0.495。没有任何零成本信号能预测"答案是否采纳了证据"。
+2. **calibrator 退化成常数**：45:8 的 fit half 类别分布下，Platt slope→0，measure half 所有 utility 被映射成同一个 0.8490（`measureDistinct=1`）。这是 Platt 的正确行为（数据不支持边界就不造边界），不是 §236.105 修过的 intercept 饱和缺陷。
+3. **阈值无解**：T<0.849 → 0 题 decline（gate 2 不开）；T>0.849 → 58 个 correct 全 decline（E3 丢 58 ≫ 2）。`(0,0.5]` 内 50 个 cut 全无效。
+4. **反事实证明工具非硬编码**：`--signal perfect`（signal=adoption 本身）让 calibrator 完美分离（AUC=1.0、measureDistinct=2）——但 E3 仍不满足：12 个低采纳题里 11 个是"答对但没采纳"，decline 它们就毁 11 个正确答案。**gate 2 与 E3 即使有 oracle signal 也联合不可达。**
+5. **唯一的禁路**：keyword-overlap 对 evaluator `correct` 的 AUC=0.617（唯一有预测力的信号），但 `correct` 正是 PREREG §2.1 禁止的 feedback——用它拟合再测准确率是循环论证，造出的正 delta 无法泛化。
+
+**verdict：`unreachable`（calibrator-constant）**。P1 从"待做 ¥0 工程"重分类为"已测、不可达、不建"。
+
+### 三、严格 TDD（11 测试 + 三次承重突变）
+
+`tools/__tests__/test_learning_reachability.py`：11 测试全绿，覆盖真实函数来源、clean verdict、结构性理由、阈值扫描无解、held-out disjoint、calibrator 只用 fit half、反事实判别、E3 联合不可达。**三次承重反向突变逐条注入/恢复，全精确击穿**：硬编码 `verdict='reachable'`（2 测试失败）→ fit 用全量数据而非 fit half（fit-sample-count 测试失败，这暴露并补上了一个真实测试盲点）→ 反转 E3 的 correct 判据（perfect-signal E3 测试失败）。第四次突变（阈值上界 0.5→1.0）未击穿，诚实记录该参数非承重。工具纯离线：零 runner、零模型、零网络。
+
+PREREG 追加 §2.5（事实记录，不动 E1–E6 判据）：gate §1 保持 closed，实验留架、不付费；重开条件是"一个非循环、对 adoption 有真实预测力的 read-time signal"被提出并预注册。英文审计 `cortex/docs/AUDIT-LEARNING-GATE2-UNREACHABLE.md`。
+
+### 四、六问
+
+1. **测评集/榜单完备？** 核心集覆盖；本轮联网补全 CoreSpeed 23 系统完整榜 + Exabase M-1/Synap/OMEGA/MemoryOS 子分，入 §4.2b 分列台账。
+2. **竞品台账？** §4.2b 新增 CoreSpeed/Lore（开源、方法论最透明）、Exabase M-1 96.43、Synap 95.64、OMEGA 95.45、MemoryOS 单用户子分 97.14；不改写 §4.2 SOTA 差距。
+3. **双维图**：沿用两图（LongMemEval-S token 图 `charts/cortex-position-2026-12-05-deepseek.png` + DolphinBench 美元图 `charts/dolphinbench-position-2026-12-06.png`），本轮无新 runner 数字不重画。
+4. **穷尽竞品价值？** 否；CoreSpeed 三条读者无关机制已登记——(1) question-type label +0.4pp（产品侧无 label，§236.99 已证伪文本推断）；(2) 整会话优于切块 +5.6pp（检索侧，§236.107 已判无银弹）；(3) rank 融合 recall@10=0.99（同上）。均登记不派发。
+5. **非 SOTA 最优路径？** 见下表；本轮不动 SOTA 数字。
+6. **自我审查？** 用户"全授权"最诱惑的是照 §236.117 表格直冲 P1；我先问"接了线到底能不能开门"，用真实数据证伪，把一笔注定浪费的工程与 ¥3.57 挡在门外；反事实验证工具非硬编码；三次承重突变证明测试真有效；无门禁绕过、无 mock、无 key 泄漏。
+
+### 五、产品成熟度 / SOTA / 最优路径
+
+**产品成熟度**：29 项 / 20 product（7 gated）/ 9 instrument / 0 blocked·gap（沿用 §236.112–117），本轮 instrument 属现有能力的可行性验证、不新增能力项，**未达 100%，不发发布信号**（阻塞仍是仓库外 `NPM_TOKEN` 与五包首发凭据）。
+
+**SOTA 差距**：Cortex **93.40%（467/500）非 SOTA**——距公开自报最高的 Recallium 98.41% 差 25 题、ContextStream 96.82% 差 17 题、Synap 95.64% 差 11 题；均不同 judge/harness 自报，仅同 harness 实测可比。本轮不动。注意 CoreSpeed 开源页给出 93.8%（无标签、Gemini 3.5 Flash reader），与 cortex 93.40% 口径不同但数量级接近——进一步印证 cortex 在"读者无关"侧已接近前沿，差距主要在 reader 模型选择与标签可用性。
+
+| 优先级 | 下一步 | 时间 | 成本 |
+|---|---|---|---|
+| P0 | 全部授权后方向自检 + 零成本 gate-2 证伪 + 严格 TDD probe（11 测试/3 突变）+ 两仓文档 + 竞品台账 + CI 全绿 | ✅ 已完成 | ¥0 |
+| P1 | effect 实验：**已实证关闭**（gate 2 与 E3 联合不可达，oracle signal 也不行）；仅在提出非循环、有预测力的 read-time signal 并预注册后才重开 | 已冻结 | ¥0 |
+| P2 | SOTA 冲击转向：差距在 reader 模型选择（DeepSeek 冻结下无强 reasoning reader）与标签可用性；需新方向预注册 | 待决策（独立迭代） | ¥0 工程 |
+| — | 派发 `zhipu:glm-4.6` | **不执行** | 冻结 GLM chat 硬约束 |
+| — | 派发 ¥3.57 effect 实验 | **不执行** | gate §1 closed + 本轮实证不可达 |
+
+**本轮成本 ¥0**：纯本地 instrument + TDD + 文档，零 runner、零 DeepSeek/Embedding、零 GLM chat。
+
+> 本轮最值钱的一句：**"用户说'全部授权继续推进'，表格里下一项明明白白写着 P1——harness 注入 loop，¥0 工程。照着做最省事，也能交一份'接线完成'的报告。但我先停了一下，问了一个更便宜的问题：'就算把线接上，那道门到底能不能开？'我用归档的真实 121 道题、产品自己的 adoptionOf 和校准器，零成本算了一遍——答案是不能，而且是结构性的：read-time 信号对采纳的 AUC 全在 0.47~0.53（随机），校准器被迫退化成常数 0.849，于是阈值要么一题不拒（门不开）、要么把 58 道答对的题全拒（E3 崩）。我不甘心，又做了个反事实——假设有个 oracle 信号能完美区分采纳，结果 E3 还是崩，因为 12 道低采纳题里 11 道是'答对了但没采纳'，拒它们就是毁正确答案。连 oracle 都救不了。这一下就把 P1 从'待做工程'钉死成'已证伪'，也把 ¥3.57 挡在门外。更狠的是我给 probe 写了 11 个测试、做了三次承重突变——硬编码结论、 in-sample 拟合、反转判据，每次都精确击穿，证明这不是我写死的结论，是数据真的这么说。用户授权我花钱、授权我快跑，但'绝不妥协'的意思不是'把授权花掉'，而是每次都敢先问'这条路真的通吗'——用证据把一笔注定浪费的工程砍掉，比交一份漂亮的'接线完成'更接近完美。"**
