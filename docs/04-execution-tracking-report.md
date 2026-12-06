@@ -45248,6 +45248,10 @@ lastIndexCensus()  →  runBenchmark 的 accessor 探测（每 worker、每问�
 - `guard:ci` 8 门全绿；`census:check` 无新孤儿；`pnpm build` 通过；两包 `tsc --noEmit` 干净。
 - Dependabot **0 alert**、**0 open PR**；issue #1 仍 open（PAT 无 `issues: write`，403）。
 
+**一次 CI 抓到我本地的漏检，值得记下。** 第一次推送（`43cc3da7`）后 `Verify library` **失败**：`expected 1427 to be 1429`。原因是导出普查的台账（`tools/export-census-baseline.json`）记的是 **1,427** 个符号，而我新增的两个导出让它变成 **1,429**——`searchCensusRecordOf` 被 `benchmark.ts` 引用、`SearchCensusRecord` 被五个模块引用，所以两者都算"有调用者"，`withCaller` 879 → 881，孤儿数 548 不动。
+
+我本地跑了 cortex-eval（3,962）与构建，全绿——**因为这个断言住在 cortex-core 里，而我只跑了五个包里的两个**。仓库自带的 `tools/rebuild-export-census-baseline.py` 拒绝执行（`mechanism-ablation-instrument-api` 的文案与生成文本各 1,319 字符、互不包含），所以两个派生数是手工改的，并在提交信息里写明原因。修正后 cortex-core **1,204 测试全绿**、该门 **24 测试全绿**。
+
 ### 六、六问
 
 1. **权威测评集/排行榜完备？** 核心全集已登记；仍缺 LoCoMo cat2/cat4、LME-M（2.7GB 内存硬阻）。本轮不动。
