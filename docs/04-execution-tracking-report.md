@@ -46588,3 +46588,134 @@ Maximem Synap 95.60%（−2.20）。**SOTA 竞品：Recallium。** 差 5.00 点�
 **最优路径的下一步是 `I11` 与 `I12`，而不是再派一次。** 理由是本轮唯一的硬结论：`MR` 的读数噪声
 （5/121 的窗口重排）大于它要测的效应下限（+5 题），所以在这一步修好之前，任何 `MR` 派发都只能产出
 一份会被自己的第三条判据作废的制品——`R1` 与 `R1c` 已经各交了一次学费（¥11.60 + ¥6.40）。
+
+## 236.139 2026-12-07：定位到「我们自己把已经付过钱的向量又买了一遍」；`D1` 派发（`47835013092`）
+
+本轮没有新读任何准确率。它解决的问题是上一轮留下的那句「`MR` 的读者轴不可判读」——**不可判读的原因找到了，
+而且是我们自己的接线**。
+
+### 一、同一批产物里一直有的一行
+
+`R1c`（`47795560434`）的日志开头与 `memoryArmConfig` 之间隔着这样两句：
+
+```text
+Restored 291294 embedding vectors from .../data/embedding-cache.bin
+...
+selfIndex=indexes:484+turns:117332+texts:81601+hits:35747+reuse:true+rerank:0/0+degraded:0
+```
+
+`Restored 291294` 说的是这一跑手上**已经有**这批向量；`texts:81601` 说的是它向 provider **又买了 81,601 条**。
+两者的差额不是噪声，是接线：`SearchIndex` 把 memo 的 miss 计数（`#embedTexts`），memo 是**每个
+`CortexMemory` 实例一个**（`memory.ts:1084`），而臂是**每道题每一轮**新建一个实例——`indexes:484` 正好是
+121 × 4。于是每一轮都从空 memo 开始，语料每轮重新要一遍。臂交给产品的 embedder 是
+`(texts) => embedding.embed(texts)`，而 `embedding` 是 `createEmbeddingWithProvenanceFromEnv` 返回的**裸
+provider 客户端**——`embedManyCached` 才是读缓存的那条路，产品的索引不走它。
+
+### 二、这解释了此前所有的「不可复现」
+
+provider 本来就不可复现（`run-ablation.ts` 在给答案缓存写注释时自己写着 "the endpoint is not reproducible
+across calls"）。四轮各买一遍 ⇒ 同一回合在四轮里拿到四个略有差别的向量 ⇒ 余弦差到 `1e-4` 网格之外的两个
+候选在窗口边界换位 ⇒ prompt 变了。产物里的证据是**同一条臂内部**的：
+
+| 运行 | 题数 × 轮 | `promptVariants == 2` 的题 |
+| --- | --- | ---: |
+| `R1c`（`v4-pro`，判官钉住） | 121 × 4 | **14** |
+| `R1d`（`chat`，同提交对照） | 121 × 4 | **7** |
+| `S16`（发运配置） | 500 × 4 | **15** |
+| 发运臂 `45760081761` | 500 × 2 | **14** |
+
+也就是说：**「四轮」在 3%–12% 的 `MR` 题上从来不是四轮**，而这正是「四轮多数票」这个读数的基础。`R1` 的
+2/121 与 `R1c` 的 5/121 是同一件事的两次采样，**不是**「121 题上的重排噪声大于效应下限」——后一种说法把
+接线缺陷写成了抽样属性，已在 `RETRACTIONS.md` §3.7 撤回。
+
+### 三、修复只动一处，而且不动产品
+
+`cortex-eval/src/process-embedding.ts`（新，**5 条测试、3 个反向突变各击穿一条**，语句 5/5、分支 2/2）：
+
+```ts
+export function withProcessEmbeddingCache(embedding: EmbeddingModel): EmbeddingModel {
+  const identity = embedding.identity?.bind(embedding);
+  return {
+    embed: (texts: string[]) => embedManyCached(embedding, texts),
+    dimension: () => embedding.dimension(),
+    ...(identity === undefined ? {} : { identity: () => identity() }),
+  };
+}
+```
+
+臂在索引处改用它一行。它不是第二个缓存：就是恢复时被填、持久化时被读的**同一个 `Map`**。
+
+**为什么不在产品里改。** `CortexMemory` 早就接受 `index.store`，`assembleMemory` 也早就「一次装配一个 store，
+索引与披露边界共用」。差别在装配次数：部署装配一次，臂**每道题装配一次**。所以这是**仪器的形状**，不是产品
+的缺陷；给产品再加一层缓存策略，是让尾巴摇狗。
+
+**产品侧的对照证据**（`index-reuse.test.ts` 新增一条）：两个实例共用一个**调用方传入**的 store 时，第二次
+装配买 **0** 条文本（`embedCalls: 0`、`memoHits: 5`）；不传时第二次装配把语料重买一遍（原有那条测试钉的）。
+反向突变：把第二个实例的 `store` 拿掉，恰好这一条失败。
+
+### 四、`D1`（`47835013092`，`f4179d8c`）
+
+负载与 `R1d` 逐字段相同（`capability=MR`、`limit=0`、`ablation_runs=4`、`model=deepseek-chat`、
+`CORTEX_JUDGE_MODEL=deepseek-chat`），departures `['capability', 'judge']`——与 `R1d` 相同，**不含 `model`**。
+判据写在 `PREREGISTRATION-DETERMINISM.md`，五条：
+
+| # | 断言 | 阈值 |
+| --- | --- | --- |
+| `D1.1` | 四轮发同一份 prompt | `promptVariants == 1`，**121/121** |
+| `D1.2` | memo 计数**不动**（对照组，不是目标） | `selfIndex.texts` 在 81,601 的 ±5% 内 |
+| `D1.3` | provider 少被问一个数量级 | 日志 `Embedding source:` 的 `liveTexts < 10,000` |
+| `D1.4` | 判定落在读者那一侧 | 合并准确率在 `R1d` 101/121 的 ±4 题内 |
+| `D1.5` | 判官仍被钉住 | `judge.source == "pinned"`、`judge.model == "deepseek-chat"` |
+
+`D1.2` 是这次登记里最容易被跳过的一条，也是最重要的：`texts` 数的是 **memo** 转发出去的量，memo 仍是每实例
+一个，所以它**应该**停在 81,601。如果它跟着掉下去，说明改动落到了登记没说的那一层，`D1.1` 就不再是在测这
+件事。
+
+### 五、成本与账单
+
+本轮至今 **¥0**（无竞品派发、无 GLM、工具与测试全在本地）。`D1` 派发时工具按已开票的 `MR` 费率报
+**¥11.74**（484 题·轮 × 0.0243），而 `R1d` 这个形状的实际账单是 **¥6.40**；申报上界 **¥12**。省下来的
+81,601 条嵌入按智谱公开rate不足 ¥3——**这次派发不是为了省钱，是为了让下一次读数有资格存在**。
+
+### 六、issue #1 的三处缺口已在源码里关闭（但 issue 仍开着）
+
+每轮都要看 issue。`#1`（2026-11-30）列了三个 `ARCHITECTURE.md` 标为 Not implemented 的能力，本轮逐条核对当前
+`master`：
+
+| 缺口 | 现状 | 证据 |
+| --- | --- | --- |
+| 没有下游反馈摄入 | **已实现** | `cortex-core/src/feedback/ingest.ts`、`feedback/provenance.ts`、`core/__tests__/feedback-ingestion.test.ts` |
+| 没有信用分配（TD(λ)） | **已实现** | `cortex-core/src/credit/eligibility.ts`、`core/__tests__/eligibility-credit.test.ts`、`cortex-memory/src/learning-loop.ts` 的 `MemoryLearningLoop` |
+| 弃权阈值是固定常量 | **已实现** | `cortex-core/src/math/platt.ts`、`value/calibration.ts` |
+
+所以这条 issue 的**实质已经做完**，剩下的是关闭动作：PAT 只有 `repo` 读权限，`PATCH /issues/1` 返回 **403**
+（`issues: write` 缺失），没有绕过。仓库维护者执行 `gh issue close 1 -c "<上述三行证据>"` 即可。
+
+### 七、把这件事变成仪器：`tools/repeat-identity.mjs`
+
+「一条臂的四轮是不是四轮」此前每轮都是**手工**从 `promptVariants` 里读出来的，而读到它的时候派发早已作为
+一次配对登记完毕。新工具读**一份**产物就回答这个问题，并对四份归档产物复算：
+
+| 产物 | `MR` 一题一 prompt | `MR` 移动的题 | 全能力 |
+| --- | ---: | ---: | ---: |
+| `S16`（500 × 4） | 116/121 | 5 | 485/500 |
+| 发运臂 `45760081761`（500 × 2） | 117/121 | 4 | 486/500 |
+| `R1c`（121 × 4） | 107/121 | 14 | 107/121 |
+| `R1d`（121 × 4） | 114/121 | 7 | 114/121 |
+
+**一个此前没被看见的结构**：`f35224e0` 在**四次派发里都移动**；`80ec1f4f` 三次（发运臂、`R1c`、`R1d`）；
+`36b9f61e`、`ef66a6e5`、`4bc144e2`、`c2ac3c61`、`d3ab962e`、`a08a253f`、`efc3f7c2` 各两次。也就是说这不是
+随机抽样——**同一批题每次都坐在预算边界上**，谁的分数差一丁点谁就进出窗口。这与「向量每轮重买、每轮略有不同」的机制一致，也说明修复不是把噪声压小，而是**让它不再
+每轮发生**。
+
+判据是四条互斥的：`one`、`moved`、`opaque`（`null`，系统没总是暴露 prompt）、`unmeasured`（产物早于该字段）。
+`opaque` 不算 `moved`，`unmeasured` 不算通过（`--require-one` 下 `exit 3`）。门槛是**可选**的：一份归档产物
+即使有 14 题移动仍然值得读，工具不印数字就失去了存在的理由；`--require-one` 留给「即将配对」的那一次。
+
+7 条测试、3 个反向突变各击穿不同集合（`>= 1`：5 failed；门槛永不触发：2 failed；`null` 当移动：2 failed）。
+已挂进 `check` 链（`guard:repeat-identity`），**尚未**接进 workflow 的 audit 步骤——这一条留到下一轮，
+本节的措辞不声称它已接。
+
+同时 `test_index_embedding_wiring.py` 收紧了一条：构造器传给索引的必须是
+`withProcessEmbeddingCache(embedding)`，不是裸客户端。改坏它时恰好一条失败——守卫咬住了这次修复，
+也就能咬住下一次回退。
