@@ -94,3 +94,56 @@
 归因于读者。因此本轮不采纳，且**不**以「读者轴关闭」结案——它降级为「读者没有买到 +5 题」，而把这条轴钉死
 需要下一轮的同 job 双格（两臂同判官）。后者需要先给 `benchmark-cortex-memory.yml` 一个
 `CORTEX_JUDGE_MODEL` 入口，那是下一轮的第一项，成本为零。
+
+---
+
+## 8. `R1c`：判官钉住之后的重跑（派发前写死）
+
+`R1` 作废于两处仪器缺陷，两处现在都已修：排序边界（`relevance-order.ts` 的 `1e-4` 网格）与判官入口
+（`benchmark-cortex-memory.yml` 转发 `vars.CORTEX_JUDGE_MODEL`，派发脚本从自己的环境读同一个名字并
+在**每次**派发写它，空值即删除）。**`R1c` 不是一个新的家族，它是 `R1` 的那一个变量，在判官不再是变量的
+条件下重读一次。**
+
+### 8.1 移动的是哪一个字段
+
+相对**同一份输入表**（`capability=MR`、`limit=0`、`ablation_runs=4`、`thinking=multi-session+temporal`、
+其余 17 个开关全部取登记值），`R1c` 只多一个东西：`CORTEX_JUDGE_MODEL=deepseek-chat`。所以
+
+| 臂 | `reader.model` | `judge.source` | `judge.model` |
+| --- | --- | --- | --- |
+| 对照 `44017278305` / `S16` | `deepseek-chat` | `reader` | `deepseek-chat` |
+| `R1` `44507560716`（作废） | `deepseek-v4-pro` | `reader` | `deepseek-v4-pro` |
+| **`R1c`（本次）** | `deepseek-v4-pro` | **`pinned`** | **`deepseek-chat`** |
+
+派发时申报的 departures 必须是 `['capability', 'judge', 'model']`。少一个 `judge` 就是一次**未声明的**
+读数，`readout-arm-run.py --registration` 会把它报成 UNDECLARED 并拒绝——那是既有的闸门，不是本次新增的。
+
+### 8.2 判据（四条，全部成立才算通过）
+
+| 行 | 指标 | 阈值 | 与 `R1` 的关系 |
+| --- | --- | --- | --- |
+| `R1c.1` | `MR` 配对净正确题数（四轮多数票） | **≥ +5 题** | 与 `R1.1` 同一阈值。两个方向都必须先过这条：差距 8.18 点 ≈ 10 题，+5 是一半 |
+| `R1c.2` | 精确 McNemar p | **< 0.05** | 与 `R1.2` 同一约定 |
+| `R1c.3` | 提示词同一性 | `identical = 121, differ = 0` | 与 `R1.3` 同一阈值；排序网格修好后这一条**必须**成立，不成立说明修没生效 |
+| `R1c.4` | 判官身份 | 产物 `judge.source == "pinned"` 且 `judge.model == "deepseek-chat"` | **新增**。这是本次重跑存在的全部理由：不成立则作废，且不比 `R1` 多知道任何事 |
+
+### 8.3 后果表（派发前写，读数后执行）
+
+| 读数 | 结论 | 动作 |
+| --- | --- | --- |
+| `R1c.1`–`R1c.4` 全成立 | **`MR` 的天花板是读者**，且现在可归因 | 采纳**路由级读者**（`multi-session` 路由用强读者，其余路由保持 `deepseek-chat`）；`USER-MANUAL` 增加「读者强度与成本」一节并写明每问 token 与账单；SOTA 口径重述为「同一判官下读者已对齐」 |
+| `R1c.1` 不成立、`R1c.2` 不显著 | **`MR` 不是读者的天花板**（在判官钉住的条件下第一次可读的否证） | 记入 `RETRACTIONS.md`；读者轴按判据关闭，剩余差距归因转向 `E4`（`MemoryBench` harness）与 **判官审计**（`MR` 20 道失败题上判官是否把正确但冗长的答案判错） |
+| `R1c.3` 不成立 | **作废** | 排序网格没有把边界稳住，先修仪器；`MR` 的读数继续不可得 |
+| `R1c.4` 不成立 | **作废** | 判官入口没有生效（`vars` 未设、或工作流没读到），修完再派发；本条不产生任何关于读者的信息 |
+| `MR` 弃权数 > 2× 对照（3 → 7） | **不采纳，即使准确率上升** | 与 `R1` 同一行：靠少弃权换来的分数不是更强的读者 |
+
+### 8.4 成本与墙钟（上界，不是估计）
+
+一次派发，121 题 × 4 轮 × 2 臂 + 判官。按 `spend-baseline.json` 已开票的 `MR` 费率
+（`billedCny 5.87 / (121 × 2)` = 0.0243 CNY/题·轮）计，chat 读者是 **11.74 CNY**；推理读者的输出 token
+不在那份价目里，所以 `R1c` 用 `--no-budget` 派发并在日志里记「未定价」，**人为承担的上界是 30 CNY**
+（与 `R1` 的 `--budget 30` 同一口径，便于两次读数直接比账单）。墙钟上限仍为 340 分钟；超时按作废处理并按
+`partial` 记账单。
+
+**run：`R1c` = 待回填**（`capability=MR`、`model=deepseek-v4-pro`、`judge=deepseek-chat`、`limit=0`、
+`ablation_runs=4`）。派发命令在 commit message 里，`departures` 由脚本打印到日志的第一屏。
