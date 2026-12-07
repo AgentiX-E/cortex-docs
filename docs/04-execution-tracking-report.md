@@ -46791,3 +46791,86 @@ memo 的位置，`D1.1` 就不再是在测这件事。
 代价说清楚：`D1` 测出的读者抖动是 7 题，而 `+5` 只有 7 的 0.7 倍。所以 `D2` 的**真正**判据将是**不和谐对的
 构成**（`p` 与净差一起看），而不是单看净差是否 ≥ 5；若净差在 ±7 之内，结论会是「在 `deepseek` 的两级读者
 之间，`MR` 读不出差异」，而这句话比此前任何一次都更可信，因为它背后的窗口是确定的。
+
+## 236.141 2026-12-07：把「重复同一性」从手读变成闸门；`E4` 的三条可行性结论（含一条否证）
+
+本轮**零派发、零模型调用**（`D2` 在跑，不在本轮读数内）。改动一处、测试一处、文档一处。
+
+### 一、先给结论
+
+1. **`repeat-identity` 有了真实调用者。** §236.140 结尾写明它「只挂进了 `check` 链，尚未进 workflow」；本轮
+   把它接进 A/B 作业的 `Audit the artifact against itself` 步骤，并作为**闸门**（`--require-one`）。CI 在
+   `1c93cce5` 上绿。
+2. **闸门在两端都被实测过，不是只测通过一侧。** 干净的 `D1` 产物：`121/121`，步骤退出 0；被作废的 `R1c`
+   产物：`107/121`，点名 14 道，步骤退出 1。这正好是「上一轮花了 12 小时才发现」的那个数，现在 1 秒内拒绝。
+3. **`E4` 的一条否证先记下**：`bun` 在本沙箱**装不上**（安装脚本取到 7.6 KB，二进制下载 4 分钟后超时），
+   所以 MemoryBench 不可能在本沙箱内被跑起来验证——`E4` 的验证必须在 CI 上，或者不叫验证。
+4. **`E4` 的两条正面结论**：上游 `Provider` 的五个方法与 `tools/competitor-sut/PROTOCOL.md` 的算子
+   **一一对应**（`initialize/ingest/awaitIndexing/search/clear` ↔ `manifest/ingest/search/reset`），所以
+   `bridge.mjs` 可原样复用；会话形状是 `{sessionId, messages[{role,content,timestamp}]}`（camelCase），
+   与 bridge 接受的 `{id, turns}` 之间只差一层字段映射。**未写适配器**，理由见第五节。
+
+### 二、闸门为什么放在那个步骤里
+
+`Audit the artifact against itself` 的章程是「一次运行的两个字段是否互相矛盾」（§13.107）。本轮的检查正是
+这一类：`ablation.featurePromptVariants`（折自每轮 digest 的向量）与 `questions[].promptVariants`（每题一份）
+必须讲同一件事——**四遍是不是四遍**。工具 1 秒打印 `121/121` 或点名移动的题；在它之前，这个数只能由人打开
+JSON 读出来，`R1c` 与 `R1d` 就是这样先被配对、再被作废的。
+
+三条承重属性，各自有测试：
+
+| 属性 | 不要它会怎样 | 断言位置 |
+| --- | --- | --- |
+| `--require-one` | 打印一句、作业仍绿，配对照旧成立，作废在写文档时才发现 | `test_the_gate_is_asked_for_explicitly` |
+| 在 partial 分支**之后** | 跑死的运行没有 `ablation` 块，工具答「未测」，于是「没跑完」被报成「重复性不可测」 | `test_the_gate_runs_only_where_there_is_a_report_to_read` |
+| 两个退出码都捕获再判定 | 步骤末尾是闸门，审计的码被覆盖；两个发现变一个，人被送去修错的那个 | `test_both_codes_are_reported_and_either_one_fails_the_step` |
+
+### 三、两端实测（整段步骤脚本，不是工具单跑）
+
+把 workflow 的 `run:` 原样取出，在 `/tmp/sim` 里以 `bash -e -o pipefail` 跑（`tools` 软链到仓库）：
+
+| 产物 | 审计 | `repeat identity` | 步骤退出 | 摘要页 |
+| --- | --- | --- | --: | --- |
+| `D1`（修后） | `PASS` 全绿 | `121/121` | **0** | 「one prompt per question」 |
+| `R1c`（作废） | `PASS` 全绿 | `107/121`，点名 14 道 | **1** | 「NOT A REPETITION (exit 1)」 |
+| 只有 partial 的记录 | `--partial` 自己的拒绝 | **未被调用** | 2 | 无 |
+
+第三行是关键：partial 分支在闸门之前 `exit`，所以「跑死」永远由审计那一步说话。
+
+### 四、三次反向突变
+
+| 突变 | 期望 | 实测 |
+| --- | --- | --- |
+| 去掉 `--require-one` | `gate_is_asked_for_explicitly` 红 | 1 failed / 4 passed |
+| 把闸门提前到 partial 分支之前 | `runs_only_where_there_is_a_report` 红 | 1 failed / 4 passed |
+| 只让闸门的码决定步骤（`if [ "$repeat" -ne 0 ]`） | `both_codes_are_reported` 红 | 1 failed / 4 passed |
+
+每次恰好一条红，说明三条断言各自钉住一件不同的事，不是同一句话的三份副本。`tools/__tests__` 全量：
+**3,891 passed / 19 skipped / 293 subtests**（4 分 45 秒）。
+
+### 五、`E4` 到哪一步为止，以及为什么停在这里
+
+已确认（可复现）：
+
+- `supermemoryai/memorybench` MIT，TypeScript，339 star，`pushed_at` 2026-12-05，默认分支 `main`；
+- `Provider` 接口五个方法，`search` 返回**提供方自定义**形状，本地两个 provider（`filesystem`、`rag`）返回
+  `{sessionId, content, score}`——所以本仓库的检索命中可以映射成 `{content: hit.text, score}` 而不必自带
+  answer prompt（自带就会把「我们的契约」混进「他们的 harness」这个单一变量里）；
+- `ProviderName` 联合类型与 `src/providers/index.ts` 的注册表各要加一行，`utils/config.ts` 要加一个 key。
+
+**没有做**：适配器代码。理由是 `bun` 装不上 ⇒ 这段 TypeScript 无法在本沙箱对着上游真实类型编译一次，而
+「未编译过的适配器」正是本项目反复拒绝的那类声明（`R1c`/`R1d` 就是「读数存在但没被验过」的代价）。下一步
+是**一个 CI 作业**：`oven-sh/setup-bun` + 按 SHA 克隆上游 + 拷入 provider 与 bridge + `tsc --noEmit` +
+20 题 smoke；第一次派发就是它的首次验证，成本按 20 题单遍估 **≈¥1（上界）**：answer 与 judge 都用 `deepseek-chat`，上下文约 7k token/题，
+无嵌入调用；`D1` 的实测是 121 题 × 4 遍 = ¥6.54，20 题 × 1 遍按此线性折算约 ¥0.27，上界取 ¥1。
+
+### 六、六问自审
+
+1. **权威集/榜完备性**：不变。本轮不产生新分数，只把一条已经存在的判据从「可读」变成「会拦」。
+2. **穷举竞品**：`E4` 从「未开工」推进到「接口已核实、路径已定、验证位置已定」，仍未跑。
+3. **双维对比图**：不变（无新读数）。
+4. **是否穷尽竞品可借鉴价值**：否。`MemoryBench` 与判官审计两项仍在，本轮各推进一格与零格。
+5. **能否夺 SOTA、剩余步骤与成本**：不变（93.40% 对 Recallium 98.40%）。`E4` 的首次派发成本 = ¥1。
+6. **自审计算/方向/机制/割裂**：**机制**上本轮没有新增产品机制，只新增一道闸门；**方向**上不是「再修一次
+   排序」，而是把「发现缺陷的手段」从人眼搬到流水线——这是同一类缺陷第二次由人先发现（第一次是 §13.107 的
+   三处），本轮是把它变成第三次不会再发生；**割裂**上无新增，`D2` 的读数才是下一处割裂的检验点。
