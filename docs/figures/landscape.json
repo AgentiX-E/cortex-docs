@@ -1,8 +1,8 @@
 {
  "dataset": "LongMemEval-S",
  "questions": 500,
- "asOf": "2026-11-20",
- "note": "Every competitor row is that vendor or paper’s own published figure under its own answer model and judge; only the cortex row is measured by this repository, and its two coordinates come from one artifact (`feature.metrics.correct` 456 of 500 and `.promptTokensPerQuestion` 7447.783, run 44017278305). The accuracy is the per-question count and **not** `costEfficiency.accuracy` 0.9125: that field divides 1,825 correct verdicts by 2,000 (four passes), while every competitor row here is a single pass over 500 questions (§172.5). Rows without a token count did not publish one. Self-reported accuracy is not comparable across rows -- the answer model alone moves Mastra from 84.23 to 94.87 -- which is why the cost axis is plotted rather than trusted alone. Re-checked 2026-11-20.",
+ "asOf": "2026-12-07",
+ "note": "Every competitor row is that vendor or paper’s own published figure under its own answer model and judge; only the cortex row is measured by this repository, and its two coordinates come from the shipped arm (`45760081761`: 93.40% over 2 repetitions, `.promptTokensPerQuestion` 7,346). The control arm still reads 91.20% at 7,448 (`S16`, run 44017278305) and is **not** plotted: it is the configuration the campaign dispatches as its baseline, not the one a customer gets. The accuracy is the per-question count and **not** `costEfficiency.accuracy` 0.9125: that field divides 1,825 correct verdicts by 2,000 (four passes), while every competitor row here is a single pass over 500 questions (§172.5). Rows without a token count did not publish one. Self-reported accuracy is not comparable across rows -- the answer model alone moves Mastra from 84.23 to 94.87 -- which is why the cost axis is plotted rather than trusted alone. Re-checked 2026-11-20.",
  "overall": [
   {
    "system": "Recallium",
@@ -106,11 +106,11 @@
   {
    "system": "cortex",
    "reader": "DeepSeek (deepseek-chat)",
-   "accuracy": 91.2,
+   "accuracy": 93.4,
    "type": "open-source",
-   "tokensPerQuery": 7448,
-   "source": "run 44017278305 (`S16`), 500 questions, official judge prompts, registered configuration; accuracy is `feature.metrics.correct` 456/500 -- a single pass over 500 questions, the denominator every competitor row here uses -- and the cost is `costEfficiency.promptTokensPerQuestion` 7447.783. `costEfficiency.accuracy` 0.9125 is 1,825/2,000 over four passes and is not the comparable figure",
-   "costNote": "prompt tokens per question, from the same artifact as the accuracy"
+   "tokensPerQuery": 7346,
+   "source": "run `45760081761`, 500 questions, 2 repetitions, `resolution: layered` -- the arm `tools/arm-adoptions.json` records as shipped (`45543010618`) -- read 93.40% with `costEfficiency.promptTokensPerQuestion` 7,346; the archived pair `45543010618` read 93.50% at 7,224. `MR` is 105/121 = 86.78% on the shipped arm against 99-100/121 on the `raw` control the campaign dispatches as its baseline, which is why every position quoted from a `raw` artifact understates the product by five to six `MR` questions",
+   "costNote": "prompt tokens per question, from the same artifact as the accuracy; the `raw` control spends 13,019 on the same 500 questions"
   },
   {
    "system": "Honcho",
