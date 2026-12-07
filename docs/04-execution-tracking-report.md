@@ -45425,6 +45425,8 @@ The transcript below is in the order it arrived, cut to fit the room. No relevan
 | 分隔空行 | 48,436 | 0.87% |
 | **格式合计** | **935,911** | **16.78%** |
 
+![证据块构成](evidence/longmemeval/evidence-density-2026-12-07.png)
+
 **"同一 stamp 会不会在另一个 stamp 之后再次出现" = 0 / 121。** 这个 0 是承重的：它说明每个 distinct stamp 恰好
 构成一段**连续区间**（24,339 个 turn / 5,546 个 stamp = 4.4，中位 5，最大 38），所以"变了才打"与"每 turn 都打"
 承载同一份 turn→日期映射。
