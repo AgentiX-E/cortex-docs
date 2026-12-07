@@ -45701,6 +45701,6 @@ Synap 92.6%；500 题总体 91.25% 对 ContextStream 96.82%、Recallium 98.41%�
 
 | # | 事项 | 成本 | 判据 |
 |---|---|---|---|
-| `P1` | `idf` 词项权重（五环已接线） | ≈¥14.26 | `PREREGISTRATION-LEXICAL-RECALL.md` §11.5 |
+| `P1` | `idf` 词项权重（五环已接线）——**已派发 `47746919575`**（500 题 × 4，`lexicalWeighting` 为唯一 departures） | ≈¥14.26 | `PREREGISTRATION-LEXICAL-RECALL.md` §11.5 |
 | `P3` | 500 题全量 + 密度契约（成本杠杆的准确率确认） | ≈¥13–20 | ≥95.64% 且 token/正确答案 ≤ 当前 |
 | — | 密度契约采纳为默认 | ¥0 | 以上两条同时成立后才改 `REGISTERED_ARM` |
