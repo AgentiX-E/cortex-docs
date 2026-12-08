@@ -47010,3 +47010,27 @@ CI 上的读数与它一致（run `48010474258`）：`first hit is Duarte`、`fi
    `3900 passed`）；方向上，四处修复里只有第 3、4 条是**产品/协议行为**，其余是仪器与格式；机制上新增
    「调用方下限按其单位生效」与「`shutdown` 真的结束进程」两条契约；割裂上，本轮没有把任何 eval 侧能力带进
    产品侧之说——`E4` 的产物本身是**测量工具**，它存在的前提是承认「我们的存储要先能被别人的 harness 读到」。
+
+### 八、补记（同日 15:35–15:55）：第五处红，是**我的注释**被自家门禁抓住
+
+写完上面七节后 `Verify` 又红了一次，原因值得单独记：
+
+`repo-gates.test.ts` 里有一条「workflow 不能调用不存在的包脚本」，它扫描的是 workflow 的**整段文本**（含注释），
+把每个 `pnpm --filter <pkg> <script>` 拿去 `packages/*/package.json` 里解析。我在第 2 处修复的注释里**写下了那条
+错的命令**（用来说明为什么不能那么写），于是门禁读到它、发现 `@agentix-e/cortex-memory` 没有 `build` 脚本、
+判红。原文：`benchmark-memorybench.yml runs @agentix-e/cortex-memory build., and no such script exists`。
+
+**处置**：不改成「门禁跳过注释」（那会削弱一条好门禁——一个写错的过滤调用要在派发后才被发现），而是把注释改写成
+**不构成调用**的表述，并在注释里写明「这里故意不写 `pnpm` 前缀，因为 `repo-gates` 会扫注释」。这样下一个人不会
+把它写回去。
+
+**终态**（同一提交 `3d41a692`）：
+
+| 作业 | run | 结果 |
+| --- | --- | --- |
+| `Verify` | `48013325526` | **success** |
+| `Benchmark (MemoryBench adapter)` | `48013325524` | **success** |
+| `Verify browser suites` / `… on Firefox` / `Verify against PostgreSQL` | 同上（`Verify` 内的并行作业） | **success** |
+
+本轮因此是「五处红、五处修复、零付费派发」：三处是上一轮遗留（prettier、过滤构建、workflow 的接线），两处是
+**只有真跑才会出现**的（下限被丢、`shutdown` 不结束进程），第五处是**门禁抓住了我自己的注释**。
