@@ -47562,3 +47562,65 @@ Projected spend for capability MR x 2 runs (scale 0.121 of the observed run, LOW
 
 读数（准确率、逐能力、`repeat-identity`、金标交付、账单）由 `run500_readout.py` 在 `48098500569` 落地后
 自动打印，写进下一节。
+
+## 236.149 2026-12-08：「注册的渲染」有三份副本，三份都还指着**控制组**
+
+**先给结论**：`45543010618` 采纳了 form list（`+1.8`、`MR +6.20`、`p = 0.0452`），`REGISTERED_ARM.resolution`
+从此是 `layered`，`tools/arm-adoptions.json` 也记了那一行。但仓库里有**三处**把「注册的渲染」写成 `raw`：
+
+| 位置 | 它自称是什么 | 它实际回答的是 |
+| --- | --- | --- |
+| `dispatch-cortex-memory-ab.py` 的 `resolution_switch` | 一次派发的默认渲染 | **控制组**（`raw`） |
+| `benchmark-cortex-memory.yml` 的 `vars.X \|\| 'raw'` | 变量缺失时的回退 | **控制组** |
+| `readout-arm-run.py` 的 `REGISTERED_CONDITIONS['resolution']` | 注册值 | **控制组** |
+
+三句话都是关于产品的，三个答案都是关于控制的。代价已经在账上：
+
+| 观测 | 读数 | 代价 |
+| --- | --- | --- |
+| `45636994046`（`RETRACTIONS.md` 第 28 行） | 一次 ask 被记成 **−4.96 点**，其真实效应是 **+0.83**；差值正是那次 `raw` 与归档控制组 `layered` 之间的 `+7` 道 `MR` | 一次 500 题的读数作废 |
+| 仓库变量 `CORTEX_DECLARED_DEPARTURES` 长期等于 `resolution` | 每一次「发运臂」的派发都在声明一个它**没有移动**的字段 | 「声明」从证据退化为噪音 |
+| `48097729235`（本轮） | 操作者的 shell 没有导出变量 → 派发器把 `raw` **写进**仓库变量，500 题 ×4 遍的臂成了控制组 | 第 1 分钟取消，¥0；若跑完则是 ¥14 与一个不能引用的数 |
+
+第三条是本轮亲手踩到的。前两条在 `RETRACTIONS.md` 第 28 行已经写过了，那一行的「处置」写的是：
+
+> 「现在的检查是机械的：pairing 工具拒绝未声明的臂漂移、workflow 把渲染作为输入、`repo-gates.test.ts`
+> 在「harness 读的变量没有任何派发能设置」时失败。」
+
+三句都成立，但**没有一句是关于值的**：pairing 工具在**事后**比较两个产物，workflow 的「输入」是一个仓库
+变量，`repo-gates` 检查的是可达性。一条**段落**记下的损失，三个月后以同一个形状回来——这是这个类的第三次。
+
+### 一、修的是「值从哪来」，不是「值是多少」
+
+`adopted_rendering()` 在**两个**工具里读 `tools/arm-adoptions.json` 的那一行，而不是把它抄一遍：
+
+| 位置 | 改动 |
+| --- | --- |
+| `tools/dispatch-cortex-memory-ab.py` | 变量缺席 → `adopted_rendering()`（`layered`）；显式 `raw` 仍是控制组；`declared` 以 `resolution != adopted_rendering()` 判定，所以跑发运臂不再声明任何东西，跑控制组才声明 |
+| `.github/workflows/benchmark-cortex-memory.yml` | 回退 `'raw'` → `'layered'`；网页端手动派发也不再落到控制组 |
+| `tools/readout-arm-run.py` | `REGISTERED_CONDITIONS['resolution']` 的值改为 `adopted_rendering()`，所以「是否偏离注册」以**产品做什么**为准 |
+| `packages/cortex-eval/src/bench-memory-arm.ts` | `DEFAULT_RESOLUTION` **保持 `raw`**，并把理由写清：它是**单旗配对的控制侧**（`semantic-carry.yml` 对 `pairing=resolution` 把整层设成 `layered`，控制侧由这个常量提供），移动它会让两侧都按 form 渲染、配对什么都测不到 |
+
+最后一行是这次改动里唯一「不动」的地方，也是唯一**必须**不动的地方。它同时说明为什么不能简单地把所有
+`raw` 改成 `layered`：三处里有的是「产品的默认」，有的是「仪器的零点」和「配对的一侧」。
+
+### 二、测试与突变
+
+新增 3 条（默认值 = 采纳记录 / workflow 回退 = 采纳记录 / 仪器零点与控制组之分），改 2 条把旧的
+「两个默认必须相等」换成分工明确的断言，四次反向突变各杀一条：
+
+| 突变 | 结果 |
+| --- | --- |
+| 派发器默认值退回 `raw` | 4 红 |
+| workflow 回退退回 `raw` | 1 红 |
+| 注册门改回 `raw` | 1 红 |
+| 声明里写死 `"layered"`（典型写死参数） | 1 红 |
+
+全量 `tools/__tests__` **3,926 passed / 19 skipped / 297 subtests**。
+
+### 三、这条不属于「配置调整」，属于「仪器的量程」
+
+注意项 6/16 要求「评测侧的最佳组合 100% 稳妥地用到产品侧，不存在割裂与偏差」。本轮发现的割裂方向是**反的**：
+不是产品没跟上评测，而是**评测的默认值没有跟上一个已经被采纳的评测结论**。三处副本里没有一处写错数字，
+每一处都写着 `raw` 并附一条当时正确的理由；错的是「理由过期之后没有任何机制让它重新回答」。
+`adopted_rendering()` 把值绑到**采纳记录**上，于是下一次采纳只有两种结局：三处一起动，或者有一个测试红。
