@@ -47186,3 +47186,26 @@ stopped working would make the checks below vacuous」。我的探针只有余�
 顺带修了自己的一处弱断言：第一版写的是 `'exit 1' in text`，而另外两步都有 `exit 1`，所以「比较不能失败」
 这个突变没被杀死。现在断言的是 `if total < budget: … sys.exit(1)` 这一对，与状态分支那次的错同一族——
 **断言一个存在，而不是断言那一个**。
+
+### 九、补记：四个子路径一起进账本（31 → 33 行）
+
+第四节写的是「29 → 31」。同一轮里把另外两个也做了，因为**只补浏览器那一半**会留下一个更难解释的状态：
+账本认浏览器持久化，却不认 `verify.yml` 里拿**真 PostgreSQL** 跑的那两个后端。
+
+| 量 | 修前 | 浏览器两行 | 四个子路径 |
+| --- | --: | --: | --: |
+| 账本行 | 29 | 31 | **33** |
+| product | 20 | 22 | **24** |
+| blocked / instrument / gap | 0 / 9 / 0 | 0 / 9 / 0 | **0 / 9 / 0** |
+| boundary exports | 64 | 64 | **64** |
+
+新增 `32 node persistence (SQLite)` 与 `33 node persistence (PostgreSQL)`。D3 两条都是**从构造器读出来的事实**，
+不是形容：`SqliteStorage` 打开 `options.filename` 命名的文件、并在每次写后清理过期行；`PgStorage` 查询一个
+**不是它创建**的连接池，所需 schema 就是 `ensurePgSchema` 按自己那份 DDL 建出来的。
+
+这两个类在 `cortex-memory/src` 里**一次都没被提名**——这正是端口的意义，也是为什么只有入口表能承载它们、
+而「查调用方」永远查不到。反向突变：两个入口删除 → row 32/33 报 blocked（2 failures）。
+
+`cortex-storage` 现在是**四个子路径、四行、全部 product**。这一包在账本里从不可见变成了完全可见，而它此前
+唯一被审计看见的方式，是 `boundary` 里那 64 个「只有 harness 调用」的导出——一个把**分发面**误报成
+**债务**的角度。
