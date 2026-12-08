@@ -47034,3 +47034,155 @@ CI 上的读数与它一致（run `48010474258`）：`first hit is Duarte`、`fi
 
 本轮因此是「五处红、五处修复、零付费派发」：三处是上一轮遗留（prettier、过滤构建、workflow 的接线），两处是
 **只有真跑才会出现**的（下限被丢、`shutdown` 不结束进程），第五处是**门禁抓住了我自己的注释**。
+
+## 236.143 2026-12-08：`402` 的对面是「充值了」；`D2` 的重派暴露了**有工具不用**；账本第一次看见浏览器轴
+
+本轮**零付费派发成功**（`D2` 在跑，读数未到），`¥0.0002` 用于一次探针。三件事：一个矛盾被证据settle、
+一条派发路径的缺陷被暴露并修正、一次真正的产品成熟度推进（账本从 29 行到 31 行）。
+
+### 一、先给结论
+
+1. **账号有钱，用户是对的。** 探针 `48026410325` 直读 DeepSeek 的余额端点：
+   ```json
+   {"is_available":true,"balance_infos":[{"currency":"CNY","total_balance":"118.92",
+                                          "granted_balance":"0.00","topped_up_balance":"118.92"}]}
+   ```
+   `chat/completions (deepseek-chat)` **HTTP 200**、`embeddings (embedding-3)` **HTTP 200**。三项全绿，`¥0.0002`。
+2. **但这不推翻 `D2` 的 402，因为它们是两个时刻。** `D2` 死在 **12-07 15:51**，那次报文的
+   `request_id 1b2584e2-…` 与 `type: insufficient_balance_error` 是 DeepSeek 官方错误体。余额在之后被充到
+   `118.92`。**「账号有钱」与「那一遍没钱」可以同时为真**，而唯一能分辨的不是任何一方的陈述，是一个直读余额的请求。
+   这正是本轮第一件事：把陈述换成证据。
+3. **`429` 与 `402` 的语义差在代码里已经写对，不需要改。** `retry.ts:76` 的 `isQuotaExhausted` 第一行是
+   `if (status !== 429 ...) return false`，所以 402 **不进重试阶梯**、直接抛出。它是对的：限流有窗口（`retry-after`），
+   余额没有窗口。上一轮把它读成「先不要派发」，方向对；把它读成「DeepSeek 在限流」，方向错。
+4. **`D2` 重派第一次失败在注册门，不是余额**：`3 field(s) departed and 1 was not declared:
+   ['cortex_memory_max_prompt_chars']`。原因是我**手工拼 JSON 派发**，22 个输入只给了 4 个。仓库自带
+   `tools/dispatch-cortex-memory-ab.py`，它会填满全部 22 项并把偏离写进 `CORTEX_DECLARED_DEPARTURES`。**有工具不用**是本轮的
+   流程缺陷，不是工具的缺陷。
+5. **第三次成功**（`48028126677`）：`capability=MR`、`model=deepseek:deepseek-v4-pro`、`limit=0`、`runs=4`，
+   step 5「Check the dispatch against the registration」**success**、step 6 预算门 **success**、step 13 已在跑。
+6. **账本第一次看见浏览器轴**：29 行 → **31 行**，product 20 → **22**，`0 blocked / 9 instrument / 0 gap`，boundary 仍 64。
+
+### 二、`D2` 派发路径上的三个真实约束（都读出来了，不是猜的）
+
+| 约束 | 原文/证据 | 处置 |
+| --- | --- | --- |
+| 22 个输入必须全给 | `3 field(s) departed and 1 was not declared` | 用 `dispatch-cortex-memory-ab.py` |
+| 能力域派发不能用默认预算上界 | `projected 1.73 CNY but billed 5.87 … Pass --budget N` | `--budget 30`（`D2` 预注册上界） |
+| 换模型就没有计费基线 | `the spend baseline was billed at model 'deepseek-chat', but this dispatch runs 'deepseek:deepseek-v4-pro'` | `--no-budget`，并把它列为 P1 |
+
+第三条要单独说：预算闸拒绝的是**给另一个模型贴这张价签**，而不是拒绝花钱。`spend-projection.mjs` 的价目表只有
+`DEEPSEEK_PRICES`（`deepseek-chat`），把 v4-pro 按 chat 单价投影会得到一个**低了约 4 倍**的数
+（`46652319719` 的 glm 案例就是 5.87 对真实 ~24）。`--no-budget` 是它自己写明的逃生门，日志如实打印
+`this run is unpriced (--no-budget), no bill is claimed for it`。**待办 P1**：为第二个模型记一份实测费率，
+否则每次换模型都在放弃预算控制——这直接违反「成本可预计可控制」。
+
+### 三、`D2` 的 4 遍里已经死掉的 2 遍：只能当标尺，不能当读数
+
+| 项 | 值 |
+| --- | --- |
+| 完整遍数 | **2**（partial 的 `completed`） |
+| 断点 | 第 3 遍 `q=53/121`（`bf659f65`），`+760.3s` |
+| 该遍调用 | **878**，`rateLimited 0`、`exhaustedCalls 0`、`refusals 0` |
+| 嵌入 | 20 次调用，无配额拒绝 |
+| 这 2 遍的 `llmUsage` | `calls 858`、`promptTokens 4,630,828`、`completionTokens 1,204,980`、`cacheHit 4,434,944` |
+
+**不读它。** §9.3 的判据写在「四遍平均」上，两遍不是四遍的一半，是另一种统计量。这两遍唯一的用途是给下一次
+重派一个 token 标尺（858 次调用 / 约 2.44 遍）。
+
+### 四、账本从 29 行到 31 行：一个语义缺口，不是两行凑数
+
+**缺口是**：`packages/cortex-storage/src/browser/` 有 7 个模块、5 个专属测试
+（`opfs-startup` / `rpc` / `second-tab-policy` / `storage-failure` / `writer-claim`）、三个 `exports` 子路径
+（`/opfs`、`/idb`、`/opfs/worker`），而账本里**一行都没有**。也就是说：浏览器用户真正会 `import` 的那部分，
+是审计唯一看不见的部分。
+
+**根因是可达性规则的一个语义错位**：`reachableNames` 里有一条
+`if (declared.get(token)?.has(file) === true) continue`，注释写着「A declaration is not a reference」。它对
+**内部文件**完全正确——否则 `DisclosureSession` 会凭自己的 `export class` 一行变成可达。但它对**入口**不成立：
+入口的定义就是「客户的代码从这里开始」，客户 `import { openOpfsStorage }` 这件事本身就是可达性证明。
+
+**修法**（`!isEntry` 一个条件），并写清了为什么不与既有的 barrel 测试冲突：barrel 里
+`export { A } from './loop.js'` 的 `A` **声明在被 re-export 的文件里**，不在 barrel 里，所以
+「声明在本文件且本文件是入口」这条规则天然不覆盖它。
+
+| 量 | 修前 | 修后 |
+| --- | --: | --: |
+| 账本行 | 29 | **31** |
+| product | 20 | **22** |
+| blocked / instrument / gap | 0 / 9 / 0 | **0 / 9 / 0** |
+| boundary exports | 64 | **64**（未变） |
+
+新增两行：`30 browser persistence (OPFS)` / `31 browser persistence (IndexedDB)`。第 31 行的
+`product callers` 显示为 `opfs.ts`——这不是瑕疵，是真实信息：无 OPFS 时 `openBrowserStorage` 回退到 IDB。
+
+### 五、这一节的诚实部分：我的测试假绿了两次
+
+| 假绿 | 表现 | 根因 | 修法 |
+| --- | --- | --- | --- |
+| 探针测试（第一版） | 两次突变（花在余额前 / 429 说成余额）未杀死 | 断言搜**全文**，头部注释里同时含 `/user/balance` 与 `429 … throttle`，`index()` 命中注释 | 只读 `run:` 块，再剥 `#` 整行注释 |
+| 账本测试（第一版） | 「放宽为任何文件自身可达」未杀死 | 选的 `dead.ts` **无人 import**，不进 BFS，测不到「被访问但导出未引用」 | 换成 `admission.ts` 的第二个导出 |
+| 账本突变（第一版） | 移除 `idb.ts` 入口后 `--check` 仍绿 | `idb.ts` 已通过 `opfs.ts` 的引用可达，移除它不构成突变 | 同时移除两个入口 → row 30/31 变 blocked，2 failures |
+
+三处都是同一族：**一个通过的测试，测的不是它以为的那件事**。本轮把它们全部改成「读被执行的东西」而不是
+「读文档里的句子」。修完后五次突变各杀一条。
+
+### 六、位置与剩余步骤
+
+| 序 | 项 | 前置 | 成本 | 状态 |
+| --: | --- | --- | --: | --- |
+| 1 | `D2` 读数（`48028126677`，4 遍，v4-pro，判官随读者） | — | ≤¥30（未定价，按 token 记账） | **在跑** |
+| 2 | 为 v4-pro 记实测费率（`spend-baseline.json` 的 per-model 结构） | 1 的 `llmUsage` | ¥0 | **P1 待办** |
+| 3 | 500 题验证「修后应 500/500」的闸门预测 | 1 | ≈¥13 | 待 |
+| 4 | `cortex-storage` 的 Node 侧两个子路径（`sqlite` / `pg`）进账本 | 本轮的入口机制已就位 | ¥0 | 待（下一批，同一机制） |
+| 5 | MemoryBench 20 题计分跑 | — | ≈¥1 | 待 |
+| 6 | `E2c`（500×2 路由级读者） | 1 为正 | ≈¥25 | 待 |
+| 7 | 发布 `E5` | 仓库外凭据 | — | 阻塞 |
+
+余额 `¥118.92` 足以覆盖 1、3、5、6（合计上界 ≈¥69），但**先读 1 再决定 6**：`E2c` 的条件是 `D2` 为正。
+
+### 七、六问自审
+
+1. **权威集/榜完备性**：不变。本轮不产生新分数。
+2. **穷举竞品**：不变（Recallium 98.4 / ContextStream 96.8 / agentmemory V4 96.2 / Maximem Synap 95.6 /
+   Mastra OM 94.87 / Hindsight 94.6 / Mem0 94.4）。本轮推进的是**测量与记账基础设施**。
+3. **双维对比图**：无新读数，不重绘。
+4. **是否穷尽竞品可借鉴价值**：否。MemoryBench 计分跑仍待。
+5. **能否夺 SOTA、剩余步骤与成本**：不变（`93.40%` 对 `98.40%`）。本轮买到的是「能不能安全地花钱做实验」——
+   一次探针、一条正确的派发路径、一条被修好的账本规则。**这三件都不产生分数，但缺了它们，后面的分数都不成立。**
+6. **自审计算/方向/机制/割裂**：计算上，`118.92`、`878 calls`、`4,630,828 prompt tokens`、`31 rows / 22 product`
+   都可复算；方向上，不再猜「429 还是 402」，而是去问提供方；机制上新增一条账本规则（入口导出可达）与一个
+   探针；割裂上，本轮**修的是一个真实的割裂**——浏览器能力存在、被测试、被分发，但账本不认，于是「产品成熟度」
+   报 20/29 时把浏览器用户当成不存在。
+
+### 八、补记：探针从 3 步变 4 步，因为一道既有门禁拒绝 3 步
+
+提交探针后 `tools/__tests__` 全量跑出**一处失败**，不是我的断言，是既有门禁：
+
+```
+AssertionError: probe-quota.yml: only 3 steps found
+assert 3 > 3
+  test_embedding_cache_key.py::test_the_parser_finds_the_steps
+```
+
+`test_embedding_cache_key.py` 要求**每个** workflow 至少 4 个 `run:` 步骤——「Guard the guard: a split that
+stopped working would make the checks below vacuous」。我的探针只有余额、chat、embedding 三步。放低门槛或豁免
+它都是削弱一道**本身就在守门禁**的门禁，所以正确的处置是让探针多一步**本来就该有**的。
+
+那一步是 `D2` 用两次失败买来的：**`is_available` 回答「key 会不会被接受」，不回答「这个账户付不付得起即将派发的这一轮」**。
+3 CNY 的账户 `is_available: true`，然后在 30 CNY 派的第 53 题死掉，留下两遍读不了的产物。所以新步骤接收
+`budget_cny`（默认 30，读数组的上界），把 `total_balance` 与之比较，**按币种桶求和**而不是信第一个。
+
+两端实测（取该步骤自己的 `run:` 原文，在 `bash -e -o pipefail` 下跑）：
+
+| 余额 | 预算 | 输出 | 退出 |
+| --: | --: | --- | --: |
+| 118.92 | 30 | `the balance covers the budget with 88.92 CNY to spare` | **0** |
+| 3.00 | 30 | `the balance (3.00 CNY) does not cover the stated budget (30.00 CNY); this dispatch would die mid-pass with 402` | **1** |
+
+两次反向突变各杀一条：把比较后的 `sys.exit(1)` 改成 `pass`；把余额读成 `granted_balance`（充值账户上它是 `0.00`，
+那会让每次探针都绿、每次派发都 402）。
+
+顺带修了自己的一处弱断言：第一版写的是 `'exit 1' in text`，而另外两步都有 `exit 1`，所以「比较不能失败」
+这个突变没被杀死。现在断言的是 `if total < budget: … sys.exit(1)` 这一对，与状态分支那次的错同一族——
+**断言一个存在，而不是断言那一个**。
