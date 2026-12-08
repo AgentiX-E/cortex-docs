@@ -46893,3 +46893,120 @@ JSON 读出来，`R1c` 与 `R1d` 就是这样先被配对、再被作废的。
 顺带把 §236.140 的一处措辞收窄了（`RETRACTIONS.md` §3.8）：`f35224e0` 在四份**修前**产物里都移动，
 在 `D1` 上读 **1**。所以那个「结构」属于缺陷，不属于题目——两者对未来的含义相反，而这一条只有拿到
 `D1` 才能判。
+
+## 236.142 2026-12-08：`D2` 的死因是 **402 余额不足**（不是 429）；`E4` 的适配器在 CI 上第一次编译通过并 smoke 全绿
+
+本轮**零付费派发**（`D2` 死在前一天 15:54，其花费已计入上一轮）。本轮把三处红全部修到绿，并在修的过程中
+发现并修掉两处**只有真跑才会暴露**的接线缺陷。
+
+### 一、先给结论
+
+1. **`D2` 死于 `402 Payment Required — Insufficient Balance`**，`request_id 1b2584e2-abe0-418d-812f-f9d1b9eb08b4`。
+   它跑完了 **2 个完整遍**（每遍 121 题 × 两臂），第 3 遍到 **q=53/121**、`+760.3s` 处断掉。这一遍共 **878 次
+   调用，`rateLimited = 0`**，嵌入侧 `no quota refusal in 20 call(s)`，LLM 侧 `no quota refusal in 862 call(s)`。
+   所以：**不是限流，不是预算闸，是账户余额**。§236.141 留下的那个「具体异常待读」到此有答案。
+2. **后果：所有付费派发停摆**，不是「本轮暂缓」。`D2` 重派（≤¥30）、`E2c`（≈¥25）、500 题验证（≈¥13）全部
+   条件于充值；在没有余额之前派发它们只会再买一次 402。本轮因此只做 ¥0 的工作。
+3. **`Verify` 从红回绿的原因只有一个**：`899c4669`／`d958939f` 两次红都是 `prettier --check` 打在两份适配器
+   文件上。撤回落红改动**并不能**让它变绿——撤回只撤了 workflow 与测试，两份 `.ts` 还在树里。这是我上一轮
+   说「撤回后应回绿」时的判断错误，本轮按实际日志改正。
+4. **`E4` 第一次真正跑起来了**：`Benchmark (MemoryBench adapter)` 在 `e2401d43` 上 **success**（run
+   `48010474258`）。`tsc --noEmit` 跑的是**他们整棵树**，干净；smoke 四行全过，作业在 1 秒内退出。
+5. **为了让那四行变成真的，修了两处接线缺陷**（都不是 smoke 写错，是我们自己没接）：其一是 `bridge.mjs`
+   **读到了 `threshold` 却不用**——调用方设的下限永远砍不掉任何东西，于是「没有词重叠的查询」会把整个库返回，
+   smoke 的故意 miss 因此报 `returned a hit containing Framework`；其二是适配器**没有 `close()`**、而桥的
+   `shutdown` **只结束循环不结束进程**——两者合起来，smoke 会打印 `smoke passed` 然后挂到作业超时。
+6. **顺带改正一处文档错误**：`CORTEX_ADAPTER_THRESHOLD` 一直被写成「the relevance floor」，它不是。它进的是
+   `admitSessions`，判的是 turn 的**价值**（`confidence × sourceTrust × (0.5 + 0.5 × recency)`，可达上限 0.5），
+   而相关性只负责**排序**。两个数、两个单位——正是 25.4% recall 那次单位错的同一族。
+
+### 二、`D2` 的四遍里只活下来两遍（证据与含义）
+
+| 项 | 值 | 出处 |
+| --- | --- | --- |
+| 死因 | `402 insufficient_balance_error` | 作业日志第 725 行 |
+| 断点 | `run=2`（第三遍）`q=53/121`，`died at +760.3s` | `benchmark-error.log` |
+| 完整遍数 | **2**（`121 + 121` 答案，两臂各一遍） | `benchmark-cortex-memory-partial.json` 的 `completed` |
+| 这一遍调用 | 878 次，`rateLimited 0`、`exhaustedCalls 0` | 同上 `transportRetry` |
+| 嵌入 | 20 次调用，无配额拒绝 | `benchmark-error.log` |
+
+**我不读它。** §9.3 的六条判据写在「四遍平均」上，两遍不是四遍的一半，是另一种统计量；用两遍去对判据，等于
+在事后挑一个更宽松的检验。这两遍的用途只有一个：它们是**下一次重派时序列化成本的标尺**（878 次调用/遍）。
+
+### 三、四处缺陷、四处修复、六次反向突变
+
+| # | 症状（原文） | 根因 | 修复 | 守住它的测试 |
+| --: | --- | --- | --- | --- |
+| 1 | `Verify library` 红：`[warn] tools/memorybench-adapter/cortex-provider.ts` | 撤回落红改动时留下两份未格式化的 `.ts` | `prettier --write` | `pnpm format` 本身 |
+| 2 | `Build the store the bridge loads` 红：15 条 `TS2307` + 34 条其他（共 49） | `pnpm --filter @agentix-e/cortex-memory build` 只编一个包，而它经 `dist/index.d.ts` 依赖 `cortex-core` | 改 `pnpm build`（根脚本 `pnpm -r build`，拓扑序） | `test_the_build_builds_the_packages_the_store_imports`（两半：步骤用它、根脚本仍是递归的） |
+| 3 | smoke 红：`"what is the capital of Portugal?" returned a hit containing Framework` | 适配器把 `SearchOptions.threshold` 抄进请求，**桥丢掉了它**；无词重叠时全库返回、分数 0 | 桥按 `score` 过滤（调用方的单位），在产品排序与截断**之后** | `test_search_returns_nothing_when_the_caller_s_floor_excludes_every_hit` + `test_the_smoke_can_fail_on_a_store_that_answers_everything` |
+| 4 | 本地实跑：四行都打印完，进程**不退出**（`exit=124`） | 适配器无 `close()`；桥 `shutdown` 只 `break` 循环，stdin 由调用方持有 → 进程常驻 | 适配器加 `close()`；桥在循环后 `lines.close(); process.stdin.destroy()` | `test_shutdown_ends_the_process_while_the_parent_still_holds_its_pipe`（**故意**不关 stdin）+ `test_the_smoke_stops_the_bridge_it_started` |
+
+第 4 条要单独说一句：既有的 `test_shutdown_answers_and_then_stops` 一直是**绿的，且绿得没有意义**——
+`converse()` 发完就把 stdin 关了，子进程从 EOF 退出，与被测的 `break` 无关。新测试把写端一直握在手里，才看得见
+这个挂起。这是本项目反复记的那类缺陷：**一个通过的测试，测的不是它以为的那件事**。
+
+六次反向突变，每次恰好一条红：
+
+| 突变 | 期望 | 实测 |
+| --- | --- | --- |
+| 步骤改回 `--filter … build` | 构建断言红 | 1 failed / 4 passed |
+| 递归构建之外再加一条 `--filter … build` | 同上 | 1 failed / 4 passed |
+| 根脚本 `build` 去掉 `-r` | 同上（第二半） | 1 failed / 4 passed |
+| 桥丢掉 `threshold` 过滤 | 下限用例红 | 1 failed / 8 passed |
+| smoke 去掉 `await provider.close()` | close 用例红 | 1 failed / 6 passed |
+| smoke 把「第一条」改成「任意一条」 | 排名用例红 | 1 failed / 6 passed |
+
+`tools/__tests__` 全量：**3,900 passed / 19 skipped / 295 subtests**（5 分 22 秒）。
+
+### 四、没有 bun 也能验的那一半：本地端到端
+
+沙箱装不上 bun 这条仍然成立，但它只挡住「用 bun 跑 TS」这一件事。本轮用 `esbuild` 把适配器打成 ESM，配
+`CORTEX_BRIDGE` 指向真桥、桥再 `import` 已构建的 `packages/cortex-memory/dist`，等于把 smoke 的五条断言在
+**同一份代码**上跑了一遍（少的只有「在他们的树里编译」这一项，而那正是 CI 的活）：
+
+| 调用 | 结果 |
+| --- | --- |
+| `who is my landlord?` | 2 hits，第一条是 Duarte |
+| `what laptop do I use?` | 2 hits，第一条是 Framework |
+| miss + `threshold 0.01` | **0 hits** |
+| 同一条下限下的真命中 | 1 hit |
+| `clear` 之后 | 0 hits |
+| `close()` | 进程 **exit 0**（修前 124） |
+
+CI 上的读数与它一致（run `48010474258`）：`first hit is Duarte`、`first hit is Framework`、
+`a 0.01 floor drops the miss and keeps the hit`、`clear left nothing behind`、`smoke passed`，07:25:54 起
+07:25:55 止——`close()` 在 bun 下同样有效。
+
+### 五、这一格买到了什么，以及它不能说什么
+
+**买到**：`E4` 从「接口已核实、路径已定」推进到「**在他们的树里编译通过、在他们的 loader 下被解析、返回正确的
+会话**」。这是「我们的存储能被别人的 harness 读」第一次不是推断，而是有一次可复算的绿。
+
+**不能说的**：任何准确率。这个作业 `¥0`，桥是词法的（`build: 'none'`），一次模型调用都没有。要出数字必须
+另派一次带定价 reader + judge 的 20 题跑——而那一次现在**被 402 挡住**。
+
+### 六、位置与剩余步骤
+
+| 序 | 项 | 前置 | 成本 | 判据 |
+| --: | --- | --- | --: | --- |
+| 1 | DeepSeek 充值 | 仓库外（账户） | — | 一次 `deepseek-chat` 调用返回 200 |
+| 2 | `D2` 重派（4 遍，`deepseek-v4-pro`，判官 pinned） | 1 | ≤¥30 | §9.3 六条 |
+| 3 | 500 题验证「修后应 500/500」的闸门预测 | 1 | ≈¥13 | `repeat identity` 绿 |
+| 4 | MemoryBench 20 题计分跑（answer+judge 定价） | 1 | ≈¥1（上界） | 与 `S9` 逐题配对 |
+| 5 | `E2c`（500×2 路由级读者） | 2 为正 | ≈¥25 | 配对净增益 |
+| 6 | 发布（`E5`） | 仓库外凭据 | — | 五包首发 |
+
+### 七、六问自审
+
+1. **权威集/榜完备性**：不变。本轮不产生新分数。
+2. **穷举竞品**：不变（Recallium / ContextStream / agentmemory V4 / Maximem Synap / Mastra OM / Hindsight /
+   Mem0）。`E4` 的推进是「同一份桥被第二个 harness 读懂」，属于**工具**侧，不是新竞品行。
+3. **双维对比图**：无新读数，`docs/figures/` 重绘后**零 diff**（确定性已验证）。
+4. **是否穷尽竞品价值**：否。`MemoryBench` 的计分跑与判官审计仍未做，两者都被余额挡。
+5. **能否夺 SOTA、剩余步骤与成本**：不变（`93.40%` 对 `98.40%`）。**本轮推进的是「能不能公平地测」，不是
+   「测得多少」**——这一点必须说清楚，否则会读成本轮的进展。
+6. **自审计算/方向/机制/割裂**：计算上，本轮每个数字都可复算（日志行号、`request_id`、878 次调用、
+   `3900 passed`）；方向上，四处修复里只有第 3、4 条是**产品/协议行为**，其余是仪器与格式；机制上新增
+   「调用方下限按其单位生效」与「`shutdown` 真的结束进程」两条契约；割裂上，本轮没有把任何 eval 侧能力带进
+   产品侧之说——`E4` 的产物本身是**测量工具**，它存在的前提是承认「我们的存储要先能被别人的 harness 读到」。
