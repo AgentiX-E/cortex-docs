@@ -48403,7 +48403,7 @@ Mastra 94.87、Mem0 94.40@6,787、Hindsight 94.60@43.6K、Zep 90.20@4,408）。
 
 ### 九、这轮买到的不是分数，是「能不能被第三方计分」这个前提
 
-### 九、两次探针：前置全绿，分数没出来，而原因不是语料
+### 十、两次探针：前置全绿，分数没出来，而原因不是语料
 
 **探针 1（LongMemEval，`limit=3`，run `48306375666`）。** 全部前置 success：三处注册补丁、两处 `baseURL`
 断言（说明 `process.env.MEMORYBENCH_OPENAI_BASE_URL` 真的被读到了）、`Refuse a bill nobody priced` 的上限
@@ -48434,7 +48434,7 @@ haystack 比 LongMemEval 少一个数量级。到本报告写作时它同样仍�
 能读 checkpoint，但 job 没有在中途打印它。所以下一步不是加 timeout，是**先让阶段可观测**——在每个阶段
 边界打印 `bun run src/index.ts status -r "$RUN_ID"`，或直接读 checkpoint 的 `phases[*].completedAt`。
 
-### 十、六个固定问题（本轮增量）
+### 十一、六个固定问题（本轮增量）
 
 **① 权威测评集/排行榜完备？** 账本 54 条不变。本轮新增的不是数据集，是**第三方 harness 的入口**：
 MemoryBench（MIT，`supermemoryai/memorybench`，pinned `063b86bf`）。在这之前，本仓在该 harness 里
@@ -48481,7 +48481,7 @@ LongMemEval 读数；把一条 MemoryBench 分数画进 LongMemEval 的图会是
 - **割裂**：本轮改的是评估侧的仪器，产品侧零改动。因此**没有**新增「评估侧已证明、产品侧未实现」的风险；
   反过来说，本轮也没有让任何一条产品能力前进一格——这是优先级的诚实代价。
 
-### 十一、留下的债
+### 十二、留下的债
 
 1. **计分 job 的阶段可观测性**（P0，¥0）：两次探针都停在 `Score` 内、都无法回答「慢在哪」。修法是在各阶段
    边界打印 `bun run src/index.ts status -r "$RUN_ID"`，或读 checkpoint 的 `phases[*].completedAt` 逐阶段计时。
@@ -48494,3 +48494,169 @@ LongMemEval 读数；把一条 MemoryBench 分数画进 LongMemEval 的图会是
 
 
 
+
+## §236.155 四轮无分的真因不是慢：三个缺陷，和一条单变量读数
+
+### 一、起点：§236.154 第十二节的第一条债
+
+那一节把「计分 job 的阶段可观测性」列为 P0，理由是两次探针都停在 `Score` 内、都无法回答「慢在哪」。
+这一轮把它做完了，而它做出来的第一件事是证明「慢」这个前提本身是错的：**run 在第 2 个 session 就已经
+死了，只是没人读得到那一行**。
+
+### 二、读取器：两个单位，三种时间来源
+
+`tools/memorybench-progress.py` 读 harness 自己每次阶段切换都会重写的 `checkpoint.json`，每个 tick 打一行
+摘要 + 每题一行。不调模型、不开 socket、不写文件。
+
+两个单位回答两个问题，这是它有用的全部原因：
+
+| 单位 | 来源 | 回答 |
+| --- | --- | --- |
+| `elapsed`（秒） | `durationMs` → `completedAt-startedAt` → `now-startedAt` | 一个阶段花了多久 |
+| `oldest`（分钟） | 最久未完成阶段的年龄 | 卡在它里面多久了 |
+| `stale`（分钟） | `now-updatedAt` | 文件还在不在动 |
+
+`stale` 是唯一能把「慢」和「卡死」分开的字段，而它不需要第二次派发。
+
+11 条断言里最要紧的三条：缺席的 checkpoint 与半写的 checkpoint 都只打一行并退出 0（诊断工具不该杀死它要
+诊断的 run）；`failed` 阶段报时间但不算 active（harness 写 `error` 不写 `completedAt`，报 0 会隐藏出错的
+那一个）；`startedAt` 在未来时读 0 不读负数（时钟回拨，读数里夹紧，文件不动）。
+
+覆盖率 **100%**（124 语句 / 38 分支，含子进程）。
+
+### 三、三处断言被别处的文本满足
+
+突变验证找出三处「测试自己在骗自己」，全部同型：断言搜的是整段文本，而目标形状在文中出现两次。
+
+| 断言 | 被谁满足 | 收紧为 |
+| --- | --- | --- |
+| `&\s*$` | watcher 自己那行的 `&` | `bun run … --force &` 绑定到 harness |
+| `^\s*wait\b` | `wait "$watcher"` | `wait "$harness"` 按名字绑定 |
+| `-gt\s+180` | job 级 `timeout-minutes: 180` | `$MINUTES -gt 180` 绑定到变量 |
+
+这已是本文件第三次记录同一类缺陷（§236.154 第四节两次）。结论不是「更仔细读」，而是**断言必须绑定到
+产生该形状的那一行**。
+
+### 四、墙钟预算：job 级会连证据一起杀掉
+
+`timeout-minutes` 放在 job 上为 180：触发时 GitHub 取消整个 job，`always()` 步骤不再执行，checkpoint 随
+runner 一起消失——这正是两次探针（111 分钟 / 170 分钟）都没有 artifact 的原因。
+
+改到 step 级后，harness 被杀、`Upload the checkpoint even when the score never arrives` 仍然执行。
+
+第一次派发证明这个改动**一个字都没生效**，而证据是 run 自己打的：
+
+```
+##[error]The template is not valid. benchmark-memorybench.yml (Line: 310, Col: 26): Unexpected value '25'
+##[error]An error occurred when attempting to determine the step timeout.
+```
+
+workflow input 是字符串，`timeout-minutes` 要数字。GitHub 求值得到 `"25"` 后拒绝，记一条 error，然后**继续
+无界执行**。所以 12 分钟的派发在第 17 分钟还在跑。
+
+修法是 `fromJSON(inputs.minutes || '15')`。shell 里的范围校验保留——它是唯一能说出「为什么被拒」的检查。
+
+### 五、本地复现：第 2 个 session 就抛
+
+把 harness 拉到本地（GitHub API tarball，pinned `063b86bf`）、打上同样五处补丁、拷入适配器与 bridge，跑
+全量 LoCoMo ingest：
+
+```
+error: the bridge ingested 2 of 1 session(s)
+```
+
+`ProviderIngestReport.sessions` 按本仓契约是**库存**（每个 distinct id 一个，绝不是每次调用一个），而
+MemoryBench 是**一次一个 session** 地调：
+
+```ts
+for (const session of sessions) {
+  const result = await provider.ingest([session], { containerTag })
+```
+
+适配器拿库存数去比对批次大小——第一次侥幸相等，第二次必然不等。**每道题的第 2 个 session 都会抛**，ingest
+阶段失败，harness 记 `Ingest failed at …`，而被取消的 run 不发布任何一行。
+
+修法是两个数：`sessions`（库存，本仓契约，报告引用它）与 `accepted`（本批，调用方要的就是它）。
+`PROTOCOL.md` 的响应表同步加 `accepted`，并写明两者只在空库上相等。
+
+### 六、事件循环：跑完了也不退出
+
+同一个本地复现里还有第二个：
+
+```
+{"docs":1,"hits":1}          # 打印了
+EXIT=124                     # 40 秒仍在
+```
+
+`CortexProvider` spawn 的 bridge 用的是 `pipe` stdio，管道是句柄，句柄让 event loop 不空。harness 写完
+report、打完分数，进程仍然活着——在 runner 上就是**产出结果之后烧完整个 timeout**：没有回读、没有
+artifact、没有日志。
+
+他们的 `Provider` 没有 `close()`，所以没有任何代码会来问。适配器改为「有请求时 `ref`，无在途请求时
+`unref`」：写之前持有，最后一个应答之后释放。
+
+修好后同一套本地流程：**全量 1986 题 / 10 container，3 分 46 秒，`EXIT=0`，`✓ Run complete!`**。
+
+### 七、第三个缺陷：日期在 session 上，不在 message 上
+
+第一个出分的 run（`48376598082`，3 题）把缺陷写进了 reader 自己的话里：
+
+> Since the memory timestamp (at) is 0 and represents the conversation date, ...
+
+`byQuestionType` 打出 `temporal: 0/2`。LoCoMo 的 `UnifiedSession` 把日期放在 `metadata.date`
+（`session_N_date_time` 解析成 ISO），它的 `UnifiedMessage` **没有** `timestamp` 字段。适配器只读
+`messages.find(m => m.timestamp !== undefined)`，一个也找不到，于是每一段对话的每一个 session 都被定到
+1970 年。LongMemEval 不暴露它，因为那边的 message 确实带 timestamp——**同一个适配器，93.05% 与 33.33% 的
+差别就在这里**。
+
+兜底保留（未知日期记 epoch 0，让它在每个 `asOf` 之前，而不是编一个时间让时间题去排序），但它现在是最后
+手段，不是第一个字段。
+
+### 八、单变量读数：40.00% → 65.00%，增量全在 temporal
+
+同一段对话的前 20 题、同一个 DeepSeek reader、同一批语料，两次派发之间**只改了日期映射**：
+
+| 指标 | `48377894164`（改前） | `48379125662`（改后） | Δ |
+| --- | ---: | ---: | ---: |
+| accuracy | 8/20 = **40.00%** | 13/20 = **65.00%** | **+25.0pp** |
+| temporal | 3/10 | **8/10** | **+5** |
+| multi-hop | 4/8 | 4/8 | 0 |
+| open-domain | 1/2 | 1/2 | 0 |
+| context tokens / 题 | 4,393 | 4,414 | +0.5% |
+| 总 token / 题 | 4,849 | 4,870 | +0.4% |
+
+形状比数字更值钱：**增量全部落在改动够得着的类别里，其余两格一格未动**——这是单变量实验应有的样子。
+
+还有一处反向：`recallAtK` 从 0.70 **降到** 0.65，而准确率涨了 25 点。这说明失败原因不是「没检索到证据」，
+而是「证据在 prompt 里被标成 `0`」。检索指标与答案指标在这里指向相反方向，恰好互相解释。
+
+这是 20/1986 题、一段对话、一个 store、一个 reader 的读数，**不是 LoCoMo 分数**。把它们当排行榜数字引用
+的人，引用的东西这次从没测过。
+
+### 九、六个固定问题（本轮增量）
+
+1. **权威集完备？** 账本 54 条不变；本轮新增的是**第二个 harness 的第二条轴**从「有入口」变成「有读数」：
+   LoCoMo 20 题 65.00%、4,414 context token/题。LongMemEval 主榜仍是 93.05%，未重跑。
+2. **竞品穷举？** 未穷尽，且本轮第一次有了**同 harness 内**的可比位置：本仓 store 在 MemoryBench 的
+   LoCoMo 上 65.00%（lexical-only，4.4K token/题），不再只有厂商自报数字。
+3. **双维图？** 不变——没有新的 LongMemEval 读数，坐标不动：
+   [position-2026-11-30-deepseek.png](https://github.com/AgentiX-E/cortex-docs/blob/master/evidence/longmemeval/position-2026-11-30-deepseek.png)、
+   [evidence-density-2026-12-07.png](https://github.com/AgentiX-E/cortex-docs/blob/master/evidence/longmemeval/evidence-density-2026-12-07.png)。
+4. **穷尽竞品价值？** 否。本轮买到的是「读数存在」这个前提，并顺手证伪了四轮以来的错误解释。
+5. **能否 SOTA？** 见汇报；LoCoMo 20 题 65% 与公开的 Mem0/Zep 数字**不可直接比**（reader、judge、子集、
+   抽取方式全不同），本轮不据此宣称任何排名。
+6. **自审**：计算——`temporal 10 + multi-hop 8 + open-domain 2 = 20`，改前 3+4+1=**8**、改后 8+4+1=**13**，
+   与两次 report 的 `summary.correctCount` 逐一闭合；方向——没有把 `+25pp` 记成产品能力提升，它是**一个映射
+   缺陷的修复**，且 `recallAtK` 反向下滑 0.05 正好排除「更多证据换来更多分」的解释；机制——改的是「日期读错
+   字段」，不是调参，也不是换 reader；割裂——三处修复全在评估侧适配器，产品侧 `cortex-core`/`cortex-memory`
+   **零改动**，因此本轮没有新增「评估证明但产品未实现」的风险，代价是产品成熟度一格未进。
+
+### 十、留下的债
+
+1. **LoCoMo 全量**（P1，¥6–10）：20 题 65% 只覆盖一段对话的 temporal/multi-hop/open-domain。全量 1986 题
+   在 4.4K token/题下约 ¥6–10，能给出第一个可与公开 LoCoMo 数字**同 harness** 对照的读数。
+2. **`multi-hop` 4/8 未动**（P1，¥0–2）：日期修复对它零影响，说明瓶颈在检索（`precisionAtK` 0.223、
+   `recallAtK` 0.65）。下一步是查 session budget 与 top-k 的取值，而不是改 prompt。
+3. **LongMemEval 主榜未重跑**（P2，¥5–8）：适配器改了两处，93.05% 是旧适配器读数，需复跑确认无回归。
+4. **`S16` layered 复读**（P3，¥17）：仍未动。
+5. **`E5` 五包首发**（P3，¥0）：阻塞于 `NPM_TOKEN` 与组织级 secret scanning，仓库外。
