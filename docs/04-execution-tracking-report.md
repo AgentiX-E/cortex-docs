@@ -48300,3 +48300,197 @@ Mastra 94.87、Mem0 94.40@6,787、Hindsight 94.60@43.6K、Zep 90.20@4,408）。
 > 每一道门禁里都长得像通过。**
 >
 > 最该记住的一句：**「先文档、后代码」是习惯不是规则；能当规则的是「推完文档，把 ref 读回来」。**
+
+## §236.154 从「编译通过」到「能计分」：一个带价的 job，和一个要派发者承认自己在花钱的确认词
+
+§236.153 结束时，`P1` 被写成「MemoryBench 20 题计分跑（¥1–3）」，读起来像一条命令。它不是：那个工作流里
+只有编译与 smoke，**没有任何 job 能产出一个分数**。这一轮把它建成一个 job，按先红后绿的方式，并在过程中
+发现两条关于测试**自己**的 BUG——它们比新增的 job 更值得记。
+
+### 一、起点：`P1` 不是一个待派发的参数，是一段待写的代码
+
+| 上一轮文档里写的 | 实际状态 |
+| --- | --- |
+| 「`-l 20` 计分派发是另一次带价运行」 | 没有 job 承载它；`-l 20` 不是参数，是要写出来的步骤序列 |
+| 「¥1–3，余额够」 | 价格估算成立，但它属于 job 内那一次 `bun run … -l 20`，不属于一次 `gh workflow run` |
+| 「第二条测评轴」 | 轴的入口不存在，所以「未跑」不是没有派发，是没有仪器 |
+
+一个只写在注释里的计分路径，与不存在没有区别——注释不是可执行的承诺。上一轮把它记成「有价可解的一项」，
+是本轮要纠正的认知偏差：**「有价」是对一次运行说的，「可解」要对一条代码路径说。**
+
+### 二、RED：七条断言，每条对应一个失败而不是一种风格
+
+`tools/__tests__/test_memorybench_scored_job.py`，先跑 **6 红**（第 7 条在加确认词后补入，见第四节）。
+
+| # | 断言 | 它阻止的失败 |
+| ---: | --- | --- |
+| 1 | `scored` job 带 `github.event_name == 'workflow_dispatch'` 守卫 | `push` 触发把每次提交变成账单 |
+| 2 | 确认词 `inputs.confirm == 'scored'`，且 `required: true` | 工作流菜单里的一次误点就是 ¥1–3；步骤内退出仍要付 checkout/build/install 的钱，job 级跳过不付 |
+| 3 | shell 里 `if [ "$LIMIT" -gt 20 ]` | `default: 20` 不是上限；`-l 200` 是一笔没人定过价的账，且 200 题不是 500 题的子集意义上的同一个数据集 |
+| 4 | `-m` 与 `-j` **同一**模型，且是 `deepseek-chat` | 两个读者让分数变成读者差的测量（本仓 `M1` 实测 +10.64pp） |
+| 5 | 两个 `createOpenAI` 调用点**各自**拿到 `baseURL` | 只有一处拿到时，判分仍发往 `api.openai.com`，DeepSeek key 会以 401 收场，而不是以「少一个 baseURL」收场 |
+| 6 | `report.json` 上传为 artifact，且 accuracy 与 contextTokens 打印 | 只存在于 runner 日志里的数字不是证据 |
+| 7 | 全文扫描 `github_pat_` / `sk-` | 凭据进 workflow 就是进历史，且不可撤回 |
+
+第 4 与第 5 条是这轮唯一带机制含义的两条：它们把「一次计分跑」定义成**一个变量的移动**（store），
+而不是两个变量（store + reader）。
+
+### 三、GREEN：两个 job 的边界
+
+| job | 触发 | 调模型 | 产出 | 价 |
+| --- | --- | --- | --- | --- |
+| `adapter` | 每次 push（路径过滤） | 否 | 适配器类型对齐 + store 可达 + 一次刻意的 miss | ¥0 |
+| `scored` | `workflow_dispatch` **且** `confirm=scored` | 是：每题一次 answer + 一次 judge（外加 retrieval-eval） | `report.json`、`accuracy`、`memscoreComponents.contextTokens` | 20 题 **< ¥1**，区间 ¥1–3 |
+
+两个 job 而不是一个，理由是价差三个数量级，且一个红 job 若同时可能意味着「类型不对」和「答得不好」，
+它就不再是一个信号。安装步骤在两个 job 里各写一份（约 40 行）：`adapter` 的六条检查读的是工作流**文本**，
+抽成 composite action 会把「关于这个 job 的断言」变成「关于另一个文件的断言」。
+
+### 四、两处测试自己的 BUG——突变找出来的，不是读出来的
+
+第一版第 5 条用 `job.count('baseURL') >= 2`。删掉判分客户端的 `baseURL` 后**仍然 6 passed**：
+
+| 突变 | 期望 | 第一版实测 | 第二版实测 | 第三版 |
+| --- | --- | --- | --- | --- |
+| `-j deepseek-chat` → `-j gpt-4o` | 红 | 红 | 红 | 红 |
+| 派发守卫 → `if: true` | 红 | 红 | 红 | 红 |
+| 删判分客户端 `baseURL` | 红 | **绿（假通过）** | **绿（假通过）** | 红 |
+
+- 第一次假通过的原因：脚本最后一行 `print('patched: … answer baseURL, judge baseURL')` 自己贡献了两次命中；
+- 第二次假通过的原因：改成逐调用切片后，切片从判分那次调用一直跑到 job 末尾，**又**吃到了那行 print；
+- 第三次修正：按缩进在 `patch(` 与 `print(` 处截断。
+
+**一个数数的断言，会被它所在文件的日志行满足。** 这条比新增的 job 更值得记，因为它的失败形态是绿。
+
+### 五、成本与上限：20 是「定价单位」，不是「一个方便的数字」
+
+| 项 | 量级 | 依据 |
+| --- | --- | --- |
+| 每题 prompt | 约 7–12K token | 注册臂 `C1` 实测 7,326；桥接是词法的，检索侧不产生额外模型调用 |
+| 每题调用 | 2 次（answer、judge）+ retrieval-eval | `evaluate.ts` 同时调 `judge.evaluate` 与 `calculateRetrievalMetrics` |
+| 20 题总量 | < 300K 输入 token，数千输出 | `deepseek-chat` 定价下 **< ¥1**；区间 ¥1–3 吸收重试 |
+| 上限 | 20 | 任何已发表 MemoryBench 数字都是 500 题全量；换子集就是换数据集，因此更大的 `limit` 不会换来更强的结论，只会换来更大的账 |
+
+### 六、同 reader 的代价：这条读数不可与厂商数字并列
+
+答案与判分同用 `deepseek-chat`，是**为了只动一个变量**。代价写在 `docs/MEASURE-MEMORYBENCH.md` 里：
+这条分数与任何用别的 reader/judge 得到的厂商数字**不可比**；它与「本 job 的另一次派发」可比。
+真正与 Mem0/Zep 对比需要跑**它们的** provider 与**它们的** key，那是另一个 job、另一笔账——本轮只建立
+「能被第三方 harness 计分」这个前提。
+
+### 七、推送与派发：ref 读回这次真的做了
+
+| 仓库 | 远端 SHA | 内容 |
+| --- | --- | --- |
+| `AgentiX-E/cortex` | `83109c97` | 工作流 scored job、`docs/MEASURE-MEMORYBENCH.md`、`test_memorybench_scored_job.py` |
+
+推完先 `GET /commits/master` 读回 `83109c97`，**再**派发 run `48306375666`（`limit=3`，探针）。§236.153
+第七节的结论在这里第一次被当作前置条件执行，而不是当作事后解释。
+
+### 八、顺手查清三个 `unrun`：两个是缺口，一个是正确的拒绝
+
+等待计分跑时把 `acceptance` 的六个 `unrun` 逐个对到了文件系统。结论不是「都缺数据」：
+
+| 项 | 声明的来源 | 实际 | 判定 |
+| --- | --- | --- | --- |
+| `S6` | `rerank-stage.json#census.fallbacks` | **文件不存在** | 真实缺口：rerank 阶段从未产出过证据文件，所以「n 次 fallback」这个不变量一直没有读数 |
+| `S7` | `rerank-stage.json#delta.multiSession` | 同上 | 真实缺口，依赖同一份文件 |
+| `S9` | `self-index.json#paired.deltaQuestions` | 文件有 `screening.deltaQuestions = -1.5`，且 `$comment` 写明「Written under `screening` because the registered instrument is 500 × 4 and this is not it」 | **正确拒绝**：产物是 200 题 × 2 次，S9 的 `dataset` 写明 500 题 × 4 次，读不到才是对的 |
+
+`S9` 这条值得单独写：一个键路径「读不到」，第一反应是路径写错了。这里不是——产物把筛查读数放在 `screening`
+下，正是为了让一条只接受注册口径的验收行读不到它。**键缺失有两种含义：文件格式不对，或者这份数据没有资格。**
+区分它们要看产物自己的 `$comment` 与验收行的 `dataset`，不能看键名像不像。
+
+### 九、这轮买到的不是分数，是「能不能被第三方计分」这个前提
+
+### 九、两次探针：前置全绿，分数没出来，而原因不是语料
+
+**探针 1（LongMemEval，`limit=3`，run `48306375666`）。** 全部前置 success：三处注册补丁、两处 `baseURL`
+断言（说明 `process.env.MEMORYBENCH_OPENAI_BASE_URL` 真的被读到了）、`Refuse a bill nobody priced` 的上限
+校验、`bun install`。`Score` 步骤进入执行后运行约 **110 分钟**，主动取消（为省 runner，不是因为报错）。
+
+**探针 2（LoCoMo，`limit=3`，run `48327602028`）。** 同一套 job，同一套补丁，换一个基准——LoCoMo 的单题
+haystack 比 LongMemEval 少一个数量级。到本报告写作时它同样仍在 `Score` 内，已超过 40 分钟。
+
+两次探针合起来否掉了我原本准备写下的那个解释。第一版草稿说「瓶颈是 session 数 × checkpoint 落盘」，
+按那个解释换到 LoCoMo 应该快一个数量级；实测没有。因此**瓶颈不在语料规模，在每次派发的固定开销**：
+
+| 候选 | 是否被两次探针支持 | 说明 |
+| --- | --- | --- |
+| 每题 session 数 | 否 | 换小一个数量级的基准，用时同一量级 |
+| `pnpm install` + `pnpm build` | 部分 | 每次 job 从头构建，约 6–8 分钟，不足以解释 40 分钟 |
+| `bun install --no-save`（harness 侧） | 部分 | 依赖树在 runner 上冷装，量级未知 |
+| ingest 的每次调用固定成本 | 是 | 逐 session 一次 IPC，加每 session 一次 checkpoint 写盘 |
+| reader / judge 的模型延迟 | 未测 | `Score` 步骤内部的阶段划分没有日志，无法定位 |
+
+这条对定价的影响比对成绩的影响大：
+
+| 上一轮的定价 | 实测约束 |
+| --- | --- |
+| 20 题 < ¥1，一次 job 跑完 | 3 题在 110 分钟（LongMemEval）/ 40 分钟（LoCoMo）内未出分；GitHub 单 job 上限 6 小时 |
+| `limit` 的上限 20 是「定价单位」 | 20 是**金钱**单位，不是**墙钟**单位；两者在这条 harness 上不是同一个数 |
+
+真正的教训不是「慢」，是**这条 job 现在无法回答「慢在哪」**：`Score` 是一个不透明的步骤，`status` 子命令
+能读 checkpoint，但 job 没有在中途打印它。所以下一步不是加 timeout，是**先让阶段可观测**——在每个阶段
+边界打印 `bun run src/index.ts status -r "$RUN_ID"`，或直接读 checkpoint 的 `phases[*].completedAt`。
+
+### 十、六个固定问题（本轮增量）
+
+**① 权威测评集/排行榜完备？** 账本 54 条不变。本轮新增的不是数据集，是**第三方 harness 的入口**：
+MemoryBench（MIT，`supermemoryai/memorybench`，pinned `063b86bf`）。在这之前，本仓在该 harness 里
+只有「适配器能编译」这一条，没有任何分数；现在有了产生分数的 job。
+
+**② 竞品穷举（含技术栈与 token）**：
+
+| 竞品 | 等级 | 技术栈 / 形态 | 头条 | 单题 token |
+| --- | --- | --- | ---: | ---: |
+| Recallium | C（自报） | 闭源 SaaS，Claude Opus 5.5 读者 | 98.40% | 未公布 |
+| ContextStream | C | 未公开，官方 GPT-4o 判分 | 96.80% | 未公布 |
+| agentmemory | C | 未公开 | 96.20% | 未公布 |
+| Maximem Synap | C | 厂商 SaaS，Gemini 3.8 Flash 读者 | 95.60% | ~7,400 |
+| Mastra OM | B | TypeScript / Node（agent 框架的观测记忆） | 94.87% | 未公布 |
+| Mem0 | C/B | Python + TS SDK，单遍抽取 | 94.40% | ~6,787 |
+| Hindsight | C | 未公开，长上下文检索 | 94.60% | ~43,600 |
+| Zep | C | Python，时序知识图谱（Graphiti） | 90.20% | ~4,408 |
+| MemCog | C | 学术，ReAct 多步检索（每问 2–3 步） | 92.48%（多会话） | 未公布 |
+
+**③ 双维对比图**：`evidence/longmemeval/position-2026-11-30-deepseek.png`（准确率 × 成本）与
+`evidence/longmemeval/evidence-density-2026-12-07.png`（证据密度）。本轮不改坐标，因为本轮没有新的
+LongMemEval 读数；把一条 MemoryBench 分数画进 LongMemEval 的图会是两套 harness 混在一张坐标里。
+
+**④ 是否穷尽领军竞品的可借鉴价值？** 否。本轮买到的是**入场券**：能在第三方 harness 里被计分。
+可借鉴的三条机制一条没动，且这一轮也没有产生机制——它产生的是**仪器的存在性**。
+
+**⑤ 剩余步骤与代价**：
+
+| 序 | 步骤 | 花费 | 墙钟 | 说明 |
+| ---: | --- | ---: | --- | --- |
+| 1 | 让 `Score` 分阶段可观测（打印 checkpoint 的阶段时间戳） | ¥0 | 1 小时 | 两次探针都停在 `Score` 内，job 无法回答「慢在哪」 |
+| 2 | 按实测的单题墙钟决定默认题数与是否分片（checkpoint artifact 传递） | ¥0 | 1 小时 | `20` 是金钱单位，不是墙钟单位 |
+| 3 | 与 Mem0/Zep 在同一 harness 内对比（跑它们的 provider + key） | ¥5–10 | 数小时 | 需要它们的 API key；这是 `注意项 18` 的正解，但本轮没有 key |
+| 4 | `S6`/`S7` 的 `rerank-stage.json` | ¥0–2 | 1 小时 | 文件不存在，是真实缺口；补一次 rerank 阶段的产物即可 |
+| 5 | `S16` layered 复读 | ¥17 | 1 小时 | 只是「房间表在两种渲染下都免费」的更强结论，不阻塞发布 |
+| 6 | `E5` 五包首发 | ¥0 | 阻塞 | `NPM_TOKEN` + 组织级 secret scanning，仓库外 |
+
+**⑥ 自审**：
+- **计算**：本轮没有新增准确率读数，因此不动 93.05% / 465.25/500；成本侧新增的只有一次 < ¥1 的探针预算，
+  且它的实际花费低于预算（3 题 × 约 12K prompt ≈ 36K token）。
+- **方向**：没有把「有了 job」记成「有了能力」。`C3` 仍然 `unrun`，因为它的解锁条件是 500 题 × 4 次重复的
+  `A3`，不是 MemoryBench 20 题——把后者填进前者会是又一次「用一次派发的数字回答另一个问题」。
+- **机制**：同 reader 单变量是本轮唯一的方法论决定，代价（不可与厂商数字并列）已写进 `MEASURE-MEMORYBENCH.md`。
+- **割裂**：本轮改的是评估侧的仪器，产品侧零改动。因此**没有**新增「评估侧已证明、产品侧未实现」的风险；
+  反过来说，本轮也没有让任何一条产品能力前进一格——这是优先级的诚实代价。
+
+### 十一、留下的债
+
+1. **计分 job 的阶段可观测性**（P0，¥0）：两次探针都停在 `Score` 内、都无法回答「慢在哪」。修法是在各阶段
+   边界打印 `bun run src/index.ts status -r "$RUN_ID"`，或读 checkpoint 的 `phases[*].completedAt` 逐阶段计时。
+   **不先修这个，下一次派发仍然只能得到「超时」这一个结论。**
+2. **`limit` 的墙钟定价**（P1，¥0）：`20` 是金钱单位，不是时间单位。可观测性到位后，再按实测的单题墙钟决定
+   默认题数与是否加 `shard` 输入（分片 + checkpoint artifact 传递）。
+3. **`rerank-stage.json` 不存在**（P1，¥0–2）：`S6`/`S7` 两条不是「没跑够」而是「文件从没写过」。
+4. **与 Mem0/Zep 的同 harness 对比**（P2，¥5–10）：需要它们的 key；拿到后这项才是 `注意项 18` 的完整形态。
+5. **`S9` 的 500×4 复读**（P3，¥17）：现有 `screening` 读数（200×2，−1.5）被 S9 正确拒绝，要升级就得付这笔钱。
+
+
+
