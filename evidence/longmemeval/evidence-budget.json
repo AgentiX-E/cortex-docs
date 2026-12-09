@@ -5,25 +5,25 @@
     "required": "tokens per question, one repetition"
   },
   "density": {
-    "charsPerToken": 4.0,
-    "charsPerCall": 35447.3,
-    "tokensPerCall": 8863.7,
-    "retryShare": 0.0366,
+    "charsPerToken": 4.05,
+    "charsPerCall": 29188.3,
+    "tokensPerCall": 7210.8,
+    "retryShare": 0.0157,
     "band": "2.5-6.0 characters per token",
     "status": "measured"
   },
   "readings": {
-    "medianEvidenceChars": 23538.5,
-    "medianEvidenceTokensPerQuestion": 5885.0,
-    "medianPromptChars": 23994.0,
-    "medianPromptTokensPerQuestion": 5998.0,
-    "instructionShareOfMedian": 0.019,
-    "medianInstructionShare": 0.0233
+    "medianEvidenceChars": 23132.0,
+    "medianEvidenceTokensPerQuestion": 5712.0,
+    "medianPromptChars": 23811.5,
+    "medianPromptTokensPerQuestion": 5879.0,
+    "instructionShareOfMedian": 0.0285,
+    "medianInstructionShare": 0.028
   },
   "cap": {
     "rooms": {
       "multi-session": 48460,
-      "temporal": 48000,
+      "temporal": 24000,
       "flat": 24000,
       "knowledge-update": 24000,
       "abstention": 24000,
@@ -32,48 +32,54 @@
     "roomSource": "effectivePromptChars",
     "minRoom": 24000,
     "maxRoom": 48460,
-    "medianUtilisation": 0.9998,
-    "medianUnspentChars": 6.0,
+    "medianUtilisation": 0.9921,
+    "medianUnspentChars": 247.0,
     "resolved": true,
+    "questionsPricedAtNarrowest": 0,
     "unspentByCapability": {
       "ABS": {
         "n": 30,
-        "medianUnspentChars": 603.0,
-        "maxUnspentChars": 3005
+        "bounded": 0,
+        "medianUnspentChars": 745.0,
+        "maxUnspentChars": 6258
       },
       "IE": {
         "n": 150,
-        "medianUnspentChars": 716.0,
-        "maxUnspentChars": 23515
+        "bounded": 0,
+        "medianUnspentChars": 1043.0,
+        "maxUnspentChars": 13817
       },
       "KU": {
         "n": 72,
-        "medianUnspentChars": 812.0,
-        "maxUnspentChars": 2906
+        "bounded": 0,
+        "medianUnspentChars": 1004.0,
+        "maxUnspentChars": 9577
       },
       "MR": {
         "n": 121,
-        "medianUnspentChars": -24334,
-        "maxUnspentChars": -24074
+        "bounded": 0,
+        "medianUnspentChars": 116,
+        "maxUnspentChars": 358
       },
       "TR": {
         "n": 127,
-        "medianUnspentChars": -23850,
-        "maxUnspentChars": -23608
+        "bounded": 0,
+        "medianUnspentChars": 116,
+        "maxUnspentChars": 443
       }
     }
   },
   "quantisation": {
-    "medianCharsPerEvidenceTurn": 55.3,
-    "turnsPerThousandChars": 18.08,
+    "medianCharsPerEvidenceTurn": 54.9,
+    "turnsPerThousandChars": 18.22,
     "evidenceTurnsMedian": 417.5
   },
   "ratio": {
     "ratio": 1.0,
-    "numeratorEvidenceTokens": 5885.0,
-    "referenceEvidenceTokens": 5885.0,
+    "numeratorEvidenceTokens": 5712.0,
+    "referenceEvidenceTokens": 5712.0,
     "paired": false
   },
   "reference": null,
-  "run": "42533236864"
+  "run": "48098500569"
 }
