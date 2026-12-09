@@ -47699,3 +47699,194 @@ workflow 缺省是 4 遍，`--check` 立刻红在 `ablation_runs: the run applie
   不是「模型变贵了」这种不可检验的说法。
 - **割裂**：本轮产物**没有**进产品侧任何默认值（组合根未动），也没有进 `landscape.json`（图的读数是发运臂的两遍均值，
   仍成立）；它进的是「四遍分布」与「重录的原料」两件事，下一轮取用时按 §236.149 的口径声明。
+
+## 236.151 2026-12-09：投影第一次按**渲染**定价；重录基线被自己的验收拦下，回退并写清级联（代码 ¥0）
+
+本轮不等待任何工作流结果。两仓 tree 与远端一致后，做了两件 ¥0 的事：把成本模型从「一份账单缩放到所有渲染」改成
+「每种渲染各有自己的形状」，以及尝试把 §236.150 的产物录成新基线。第二件**做通了但当轮回退**，因为它的级联比
+「删一行采纳记录」大一个数量级——下面第四节把它逐项写清，作为下一轮的队头。
+
+### 一、起点与实测
+
+| 项 | 值 | 怎么读的 |
+| --- | --- | --- |
+| 两仓远端 tree | 与本地一致 | Git Data API |
+| `pnpm check`（改动前） | **EXIT=0** | 全量门禁 |
+| Dependabot | **11 条 alert，0 PR** | 逐条核对下表 |
+| 余额探针 `48255072440` | **¥55.54**（`is_available: true`） | `GET /user/balance` |
+
+Dependabot 的 11 条 alert **全部是陈旧读数**：锁文件里每一个包都已经在修复版本之上，扫描只是还没重跑。逐条如下
+（`installed` 是 `pnpm-lock.yaml` / `tools/competitor-sut/package-lock.json` 里的实际版本，`patched` 是 advisory 的
+`first_patched_version`）：
+
+| # | 包 | ranged | patched | installed | 结论 |
+| --: | --- | --- | ---: | ---: | --- |
+| 12/13 | `cross-spawn`（critical） | `>=7.0.0,<7.1.0` | 7.1.0 | **7.1.2**（两份锁） | 已修复，待重扫 |
+| 11 | `minimatch`（high） | `>=11.0.0,<=11.0.6` | 11.0.7 | **11.0.10** | 同上 |
+| 10 | `minimatch`（medium） | `>=11.0.3,<=11.0.7` | 11.0.8 | **11.0.10** | 同上 |
+| 7 | `moment` | `>=2.29.2,<2.31.0` | 2.31.0 | **2.31.0** | 同上 |
+| 5 | `source-map-js`（high） | `>=1.0.0,<1.2.2` | 1.2.2 | **1.2.2** | 同上 |
+| 4 | `brace-expansion`（medium） | `<1.1.21` | 1.1.21 | **5.0.12** | 同上 |
+| 3 | `js-yaml`（high） | `>=4.0.0,<4.3.2` | 4.3.2 | **4.3.2** | 同上 |
+| 1/2/6 | `vitest` / `@vitest/mocker` | `<4.1.11` / `<4.1.12` | 4.1.11 / 4.1.12 | **5.0.5**（两者） | 版本已高于区间上界，advisory 的 range 不含 5.x |
+
+没有一条需要改代码：两份锁里的版本都已越过错配区间。**推一次 master 会触发重扫**；若重扫后仍挂着，那就是
+GitHub 的 advisory 区间把 5.x 也算进去了，届时要处理的是 advisory 而不是锁。本轮不为了把 alert 清零去改锁——
+把已修复的包降级回「advisory 认为安全」的版本，是让锁去迎合扫描器而不是反过来。
+
+### 二、BUG：投影把 `layered` 的账单按 `raw` 的形状算
+
+§236.150 留下的那句「投影低估 20.6%」不是一个数字上的偏差，而是一个**结构**上的错误。`spend-projection.mjs`
+的文件级分支只做一件事：把 `spend-baseline.json` 里**一份**被计费的用量按 `(题数/题数) x (遍数/遍数)` 缩放。
+两个轴都精确，第三个轴（渲染）根本没有出现在算术里——而它让同样 500 题 x 4 遍的账单在**prompt 少 35%** 的情况下
+**贵 20%**：
+
+| 量 | `42467`（`raw`） | `48098500569`（`layered`） |
+| --- | ---: | ---: |
+| 每问每遍 prompt | 13,617 | **8,821** |
+| 前缀缓存命中率 | 96.0% | **76.9%** |
+| 未命中 prompt（唯一按 2 CNY/M 计价的那部分） | 1.09M | **4.08M** |
+| 每问每遍输出 | 1,146 | 1,049 |
+| 500x4 的账单 | 14.26 | **17.16**（余额差 17.97） |
+
+SOTA 无小事：一个把控制组的缓存混比套在实验组头上的投影，会在**派发前**给出一个偏低 20% 的上界，然后由预算闸门
+自信地放行——§236.150 那次 17.97 就是这么花出去的。
+
+### 三、修复：形状按渲染入库，投影必须说出它在给谁定价
+
+四处改动，各自有先红后绿的用例（`tools/__tests__/test_spend_rendering.py`，17 条）：
+
+1. **`spend-baseline.json` 增加 `renderings.shapes`**：每种渲染一份被计费的形状（题数、遍数、prompt、命中、输出、
+   来源 dispatch）。`raw` 必须与文件顶层的 `llmUsage` **逐字节相等**——同一份账单两份拷贝会漂移，所以是断言而不是
+   约定；`layered` 是 `48098500569` 的五个数，pin 在测试里，刷新它必须在同一个提交里改那一节。
+2. **`spend-projection.mjs` 新增 `selectRenderingShape` 与 `--rendering`**：基线带形状时，不指定渲染就 **REFUSED**
+   并列出已计费的渲染；指定一个没有账单的渲染同样 REFUSED。artifact 路径相反——`llmUsage` 本身就是那次运行的形状，
+   所以 flag 只被用来和 artifact 自己记录的 `resolution` **对照**，两者不一致即拒绝（「一份派发不能按两个声明定价」）。
+   故意**不**默认成 `raw`：`raw` 正是仪器数月未命名的状态，也是控制组被当成发运臂发布的那条路。
+3. **能力级账单必须自带 `rendering`**：`MR` 的 5.87 来自 `42659283427`（§13.348.2），早于 `45543010618` 采纳形列表，
+   所以它是 `raw` 的缓存混比。缺字段或与请求不符一律 `null`，退回 `LOWER BOUND` 地板——与 §236.147 对 `model`
+   的规则完全同构，只是换了一个轴。
+4. **两个派发器都传 `--rendering`**：`dispatch-cortex-memory-ab.py` 用 `resolution_switch()`（它本来就要写这个变量）；
+   `dispatch-semantic-carry.py` 按 `pairing` 派生（`resolution`/`ask` → `layered`，其余 `raw`），并且新增一条**漂移
+   守卫**：测试从 `semantic-carry.yml` 里正则出 `CORTEX_MEMORY_RESOLUTION:` 表达式所点名的 pairing 集合，与本文件
+   的 `LAYERED_PAIRINGS` 断言相等——一边加了 pairing 而另一边没加，是红构建而不是一次按错渲染的派发。
+
+连带两个必须动的常量，都有理由写在原地：
+
+- **默认预算 3.00 → 4.00**。3.00 存在的理由是「它正好放行 screening（2.85）」。渲染一变，同一 screening 在注册渲染下
+  是 **3.43**，3.00 会开始拒绝它存在的目的，而全量在 17.16 上照旧需要人写上限。4.00 保持这条线：screening 默认过，
+  publish 要打字。
+- **拒绝阶梯不再写死「2.85 / 14.26」**：那两个数字是一个渲染的价格。文案改成指向 `--screening` / `--budget N`，
+  并说明「上面的投影就是这次派发在 `{rendering}` 下的价格」——工具已经在同一份输出里给了准确数字，再抄一份就是第二个
+  会漂移的副本。
+
+### 四、重录基线：做通了，但当轮回退（这是本轮最重要的发现）
+
+`48098500569` 是 500 题 x 4 遍、`layered`、`deepseek-chat`，正是 `docs/01-product-whitepaper.md` 第七节说的「路 A」
+的产物（前半段已付费、90 天保留期内）。机械上它一次就通过了：
+
+```
+python3 tools/arm-config-record.py --record .../benchmark-cortex-memory-ablation-report.json \
+  --run 48098500569 --commit 779b207c --adopted-by 32 --why "..."
+  -> recorded 20 input(s) from run 48098500569
+python3 tools/arm-config-record.py --check
+  -> ok: 20 input(s) recorded from run 48098500569 agree with the dispatch table
+```
+
+基线的 `memoryArmConfig.resolution` 变成 `layered`，`run` 变成 `48098500569`；采纳表里那一行随之**退休**（`retired`
++ `retiredBy: 48098500569`，证据一条不丢），两个 Python 工具的 `adopted_rendering()` 在没有 live 行时改读基线的
+`resolution`。这一套机制本轮全部落地并有用例（`test_arm_adoptions.py` 8 条，含两个夹具态：无 live 行时读基线、
+两者皆无时读 `raw`）。
+
+**然后验收把这套改动拦下了，拦得对**：
+
+```
+1 evidence file(s) describe a configuration that is not registered   (实际上是 2 个)
+  cortex-docs/evidence/longmemeval/route-room.json#configurationFingerprint
+  cortex-docs/evidence/longmemeval/categories.json#configurationFingerprint
+```
+
+`route-room.json` 与 `categories.json` 被 `CONFIGURATION_ATTESTED` 点名，是因为 `S1`/`S3`/`S4`/`S5` 的**等级**从它们
+里读。它们记录的指纹是「没有 `resolution` 这个字段的配置」——也就是控制组。基线一旦带上 `resolution`，指纹就变，
+这两个文件立刻是「另一个配置的读数」。
+
+这不是一条可以顺手改掉的行，而是一次**改变已发布等级含义**的迁移：
+
+| 级联项 | 现状 | 重录后必须 |
+| --- | --- | --- |
+| `route-room.json`（`S1`/`S3`/`S4`/`S5` 的等级） | 91.3% / 83.7% / 94.7% / 100%（`raw` 时代） | 从 `48098500569` 重生成；`S1` 应读 **93.00**、`S3` **90.91** |
+| `categories.json`（按能力的分布） | 同上 | 同上（`capability-ledger.py --write --arm ...`） |
+| `landscape.json` / 白皮书 / 位置图 | 93.40% @ 7,346（发运臂两遍均值） | 需要与新等级并排说明，不能只改一处 |
+| `S3` 判据 | 83.7% vs ≥ 85%（**aim**） | 90.91% → **pass**（这是真实的等级变化，必须写清是渲染带来的） |
+| 采纳表 / `registered-arm.test.ts` | 一行 live | 一行 retired + 两个方向的不变量 |
+
+也就是说，重录不是「让基线更真」这么便宜的事：它会同时把三条已发布等级从控制组的数字换成发运臂的数字，并让一条
+`aim` 变成 `pass`。**这必须是单独一轮**，因为「生成 `route-room.json` 的工具」本身还需要先确认（`capability-ledger.py`
+写的是 `categories.json`；`route-room.json` 的 `$comment` 写的是 `S16`，图标与文件名已经不一致），而图与文档要一起动。
+
+所以本轮**回退**了基线、采纳表与那六条字段分类，只留下成本模型与退休机制。回退不是失败：它把「重录」从一个 ¥0 的
+顺手动作，重新定价成「一次等级迁移 + 一次证据重生成 + 一次文档同步」，并把队头从「重录」改成「重录的**工具**先查清」。
+
+### 五、测试与门禁
+
+| 组 | 结果 |
+| --- | --- |
+| `tools/__tests__` 全量 | **3956 passed / 19 skipped / 297 subtests**（本轮 +30） |
+| 新增 `test_spend_rendering.py` | 17 条，先红后绿（16 红） |
+| 新增 `test_arm_adoptions.py` | 8 条，先红后绿；重录回退后以夹具验证两个状态 |
+| `test_spend_projection.py` | 50 条（+渲染轴参数，raw 账单的算术不变） |
+| `test_dispatch_spend.py` | 31 条（+1 条「另一渲染下的同一账单是地板」） |
+| `test_semantic_carry_spend.py` | 15 条（+4 条，含 YAML 漂移守卫） |
+| `test_resolution_wiring.py` | 15 条（`adopted()` 改为「基线优先、否则 live 行」） |
+| `registered-arm.test.ts` | 15 条（+1 条退休/在用两向不变量） |
+| `pnpm check` | 全绿（提交前复核） |
+
+### 六、六个固定问题（本轮增量）
+
+**① 权威测评集/排行榜完备？** 账本 54 条不变；本轮没有新增可入库数字。LongMemEval-S 仍是主榜，MemoryBench 是
+下一个待接的轴（20 题计分跑 ≈¥1–3）。
+
+**② 竞品穷举**：不变（Recallium 98.40、ContextStream 96.80、agentmemory 96.20、Maximem Synap 95.60@7,400、
+Mastra 94.87、Mem0 94.40@6,787、Hindsight 94.60@43.6K、Zep 90.20@4,408）。
+
+**③ 准确率×成本同图**：沿用 `evidence/longmemeval/position-2026-11-27i.png`；本轮无新读数，图不变。
+
+**④ 是否穷尽领军竞品价值？** 三条待复刻机制（per-question 路由 / 抽取式记忆 / 多步 ReAct）状态不变。本轮修的是
+「成本轴的可比性」——一个把实验组按控制组缓存混比定价的投影，会让「同成本更高分」这类比较整体失真。
+
+**⑤ 最优路径剩余步骤与代价**：
+
+| 序 | 步骤 | 花费 | 说明 |
+| ---: | --- | ---: | --- |
+| 1 | 重录的**工具**先查清：`route-room.json` 由谁生成、`categories.json` 重生成脚本、图与 `landscape.json` 的同步点 | ¥0 | 本轮已把级联列成表 |
+| 2 | 重录 + 重生成两份证据 + 等级迁移（`S1` 91.3→93.0、`S3` 83.7→90.9，`aim`→`pass`） | ¥0 | 产物已在手，90 天保留期内 |
+| 3 | MemoryBench 20 题计分跑（`createOpenAI({baseURL})` 指向 DeepSeek） | **¥1–3** | 第二条测评轴 |
+| 4 | `I7` 两格（`relevance=none` @48K、`self-index` @24K） | **≈¥28.5** | 每格 ≈1h10m；余额 ¥55.54 够 1→4 |
+
+本轮花费 **¥0**（探针的余额端点不计费）。
+
+**⑥ 自我审查**：
+
+- **计算**：14.26 / 17.16 / 17.97 三个数与 §236.150 逐位一致；3.43 是 screening 在 `layered` 下按同一算术缩放的
+  结果（0.2 倍），与 4.00 默认预算的关系单独写了理由。
+- **方向**：没有把「重录」做完，是因为它改变的是已发布等级而不是一个内部记录；先做工具勘察再迁移，符合「不在
+  错误方向上努力」。
+- **机制**：`--rendering` 缺失即拒绝、`rendering` 缺失即 `null`、`raw` 形状必须等于 `llmUsage`，三条都是可检验的
+  结构约束，不是文档承诺。
+- **割裂**：成本模型是评估侧工具，但**派发闸门**读它，所以「投影按渲染定价」直接决定下一次产品实验能不能获批；
+  这条链路有端到端用例（`test_the_screening_configuration_passes_at_the_default_budget` 打印 `rendering: layered`
+  与 3.43）。
+
+### 七、产品成熟度与 SOTA 判定
+
+**产品成熟度：33 项（24 product / 9 instrument / 0 gap），boundary 64，未达 100%，不发发布信号。** 唯一阻塞仍是
+仓库外凭据（`NPM_TOKEN` 与五包首发）。
+
+位置仍是 **93.40% @ 7,346 token/题，非 SOTA**：Maximem Synap 95.60@7,400 在两维上同时压过（+2.2 点、成本相当），
+Mem0 94.40@6,787 在成本轴上压过，榜首 Recallium 98.40。**本轮没有改变这个判定**——它改的是我们**怎么算钱**，
+不是我们考了多少分。
+
+> 本轮最值钱的一句：**投影给 `layered` 的派发按 `raw` 的缓存混比定价，于是 17.97 的账单被 14.26 的「上界」放行——
+> 一个让上界偏低的仪表，比没有仪表更危险。**
+>
+> 最该记住的一句：**重录基线做通了，却被自己的验收拦下；这不是失败，是那件事第一次被正确估价为「一次等级迁移」。**
