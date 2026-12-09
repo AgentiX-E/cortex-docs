@@ -1,18 +1,18 @@
 {
   "primary": "perQuestionPerRun",
   "readings": {
-    "perCall": 7168.222329162656,
-    "perQuestionPerRun": 7447.783,
-    "perQuestion": 29791.132
+    "perCall": 7210.79970472441,
+    "perQuestionPerRun": 7326.1725,
+    "perQuestion": 29304.69
   },
   "inputs": {
-    "promptTokens": 14895566,
-    "calls": 2078,
+    "promptTokens": 14652345,
+    "calls": 2032,
     "questionCount": 500,
     "runs": 4,
-    "cacheHitPromptTokens": 14472828
+    "cacheHitPromptTokens": 11320569
   },
-  "retries": 78,
+  "retries": 32,
   "comparableTo": "prompt tokens delivered for one question, one repetition",
   "cap": {
     "maxPromptChars": 48460,
@@ -27,7 +27,7 @@
       "assistant": 24000
     },
     "roomSource": "effectivePromptChars",
-    "impliedCharsPerToken": 3.35,
+    "impliedCharsPerToken": 3.33,
     "reading": "indeterminate",
     "band": "3.5-4.7 characters per token, English prose",
     "status": "inferred",
@@ -35,10 +35,10 @@
   },
   "efficiency": {
     "state": "measured",
-    "accuracy": 0.9125000000000001,
-    "accuracySource": "all-runs",
+    "accuracy": 0.9305,
     "correct": null,
-    "perCorrectAnswerPromptTokens": 8161.95397260274
+    "perCorrectAnswerPromptTokens": 7873.37184309511,
+    "accuracySource": "artifact"
   },
-  "run": "44017278305"
+  "run": "48098500569"
 }

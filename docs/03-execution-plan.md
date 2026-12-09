@@ -489,9 +489,9 @@ IE 1/150、TR 0/127，是一份"产品默认长什么样"的读数，不是治�
 
 | 维度                              | 值                                                                                   | 出处                                |
 | --------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
-| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->91.3%（**456.25/500**，7,448 token/问，`S16` 出货配置）           | `evidence/longmemeval/route-room.json` |
-| 已过线的能力                      | KU <!-- reading:S2 -->92.4%、ABS <!-- reading:S5 -->100.0%、TR <!-- reading:S4 -->94.7% | `evidence/longmemeval/categories.json` |
-| 未过线的能力                      | MR <!-- reading:S3 -->83.7%（分辨率 9.41 点）            | 同上                                |
+| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.0%（**465.25/500**，7,326 token/问，`48098500569` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
+| 已过线的能力                      | KU <!-- reading:S2 -->90.6%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->89.5%、TR <!-- reading:S4 -->94.5% | `evidence/longmemeval/categories.json` |
+| 未过线的能力                      | 无（`MR` 4.5 点余量小于该人口的 7.8 点分辨率下限，故仍留 `aim`）                        | 同上                                |
 | 验收判据                          | 18 条（13 gate / 5 aim，其中 1 条 accepted）                                         | `cortex/docs/ACCEPTANCE-MATRIX.md`  |
 | 受控集                            | 17 例，8 家族，三臂 + 8 消融                                                         | `tools/assumption-ablation.mjs`     |
 | 测试                              | 全仓 3,932（+ 575 条 tools 测试），四维覆盖率每包 ≥95%（core / ai / memory 全 100%） | `pnpm check`                        |

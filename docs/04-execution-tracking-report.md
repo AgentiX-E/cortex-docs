@@ -47924,3 +47924,191 @@ Mem0 94.40@6,787 在成本轴上压过，榜首 Recallium 98.40。**本轮没有
 > 一个让上界偏低的仪表，比没有仪表更危险。**
 >
 > 最该记住的一句：**重录基线做通了，却被自己的验收拦下；这不是失败，是那件事第一次被正确估价为「一次等级迁移」。**
+
+## 236.152 2026-12-09：基线重录做成了，三行已发布等级一起搬家；迁移路上挖出两个「渲染」级 BUG（代码 ¥0）
+
+上一轮把重录定价成「一次等级迁移 + 一次证据重生成 + 一次文档同步」，并把三个 writer 的位置查清。本轮把它执行完，
+过程中发现：**要迁移这件事本身就有两个 BUG 挡在路上**，两个都在「渲染」这一层，且都属于同一种形状——**工具把一个
+`raw` 产物当成了发运臂**。
+
+### 一、起点与实测
+
+| 项 | 值 | 怎么读的 |
+| --- | --- | --- |
+| `48098500569` 产物 | 63,019,094 B zip / 207,395,094 B report | Actions artifact `16192601138`，90 天保留期内 |
+| 该产物的 `llmUsage` | `17,642,247 / 2,097,265 / 13,566,241` | 与 `tools/spend-baseline.json` 的 `layered` 形状**逐字节相等** |
+| 该产物的配置 | `resolution: layered`、房间表 `48460/24000×5`、`self-index`+`injected` | 与发运臂的注册表一致，只差渲染 |
+| 池化读数 | **465 / 470 / 461 / 465** = **93.05%** | `ablation.featureCorrectByRun`，四遍均值 |
+| 余额 | **¥55.54**（探针 `48255072440`，`is_available: true`） | 本轮**未派发任何工作流**，花费 **¥0** |
+
+### 二、六步操作，以及每一步改变了什么
+
+1. **重录**：`arm-config-record.py --record <artifact> --run 48098500569 --commit 779b207c --adopted-by 32 --why ...`
+   → `recorded 20 input(s)`；`--check` → `ok: 20 input(s) recorded from run 48098500569 agree with the dispatch table`。
+   基线的 `resolution` 从「没有这个键」变成 `layered`，`memoryArmConfigFingerprint` 从 `a49e6f8d…` 变成 `f823a493…`。
+2. **采纳表退休**：`tools/arm-adoptions.json` 的 `resolution` 行移进 `retired`，`retiredBy: 48098500569`，证据一条不丢
+   （`readings`、`withdrawnObjection`、`caveat`、`recordedIn` 全保留，另加 `retiredBy`）；`adoptions` 变空。
+   `registered-arm.test.ts` 的两个方向（在用行必须是基线还没有的差异／退休行必须正是基线的值）全绿。
+3. **能力分布重生成**：`capability-ledger.py <artifact> --run 48098500569 --arm route-room --write categories.json`
+   → `pooled.mean` 0.9305，`categories`：`IE 94.50 / MR 89.46 / KU 90.62 / TR 94.49 / ABS 100.00`。
+4. **`S1` 换源**：`route-room.json#overall.accuracy` → `categories.json#pooled.mean`。理由在第五节。
+5. **`route-room.json` 降级为反事实并重生成**：`arm-reading-ledger.py ... --control-run 43778036604 --departs resolution`，
+   文件自述 `arm.resolution: raw`、`tier: declared-departure`、`declaredDepartures: ["resolution"]`，
+   **所有数字逐字节不变**（指纹仍是 `a49e6f8d…`，`deltaQuestions` 仍是 −1，`p = 1.0`）。它从
+   `CONFIGURATION_ATTESTED` 移到 `CONFIGURATION_COUNTERFACTUAL`（`departs: resolution=raw`）。
+6. **成本账本重生成**：`cost-ledger.py <artifact> --run 48098500569 --write cost.json` → `C1` 7,448 → **7,326**，
+   `efficiency.accuracy` 0.9125 → 0.9305。
+
+### 三、BUG 1：配对工具会把**跨渲染**的两份产物配成一对
+
+想在 `layered` 上重生成 `route-room.json`，唯一能用的控制是 `43778036604`——而它是 `raw` 的。工具当时只拒绝三种
+不匹配：语料指纹、名单、遍数。**配置一栏根本不看。**
+
+这三条全过得去，于是一份「`S16` 房间表 @ layered」对「`S9` 房间表 @ raw」的配对会被写进文件，`deltaQuestions` 里
+躺着渲染的 +1.8 点（9 题），而文件名和 `row` 都在说「这是房间表的代价」。这正是 `efficiency-frontier.mjs` 的
+`confounded` 要拦的形状，只是换了一个工具。
+
+修法是**类**而不是这一例：两份产物的**声明式字段**差异集，必须被 `row.requires` 覆盖。
+
+- `declarative_fields()` 用 `arm-config-record.classification()` 排除 `derived`／`census`／`identity` 三类——**不写第二份清单**，
+  那张表本来就是「每个字段属于哪一类」的唯一陈述；`resolution` 属于 `condition`，所以被比较。
+- `paired(treatment, control, control_run, row)` 拒绝时**点名**字段，并说明唯一的两条出路：把字段写进 `requires`
+  （那是在声明这个行就是关于它的），或换控制。
+- 连带事实：**`S16` 已经无法在 layered 上重读**，因为它的控制是 raw 的 `S9`，而 `layered` 的 `S9` 从未派发过。
+  这条限制被写进了文件（`tier: declared-departure`）与验收表（`CONFIGURATION_COUNTERFACTUAL.departs`），而不是靠一句话。
+
+四条用例（先红后绿）：跨渲染拒绝并点名 `resolution`；换一个行不点名的字段（`ask`）同样拒绝；只差本行字段的配对
+仍然接受；以及文件必须自述渲染（`raw` 与 `layered` 各写一次，老产物读作 `raw`）。
+
+### 四、BUG 2：`resolution` 的「缺席＝注册值」让一个 raw 对照伪装成 layered 发运臂
+
+`registration-attest.condition_differences()` 对九个条件统一用一条规则：「产物缺这个字段，就按注册值读」。
+这条规则对八个成立——写入方从字段引入起每次都写，而且值此后没动过。**对 `resolution` 不成立**：字段引入时的
+默认是 `raw`（渲染器只有一种形态），注册值却在 §236.152 搬到了 `layered`。
+
+于是 `44017278305`（根本没有这个键的 raw 产物）被读成「layered」，注册门禁一声不响。这正是
+`REGISTERED_CONDITIONS` 自己注释里称为**更坏方向**的那种假通过：一个渲染对照的数字被当成发运臂的数字发布出去，
+而文件里没有任何一处能反驳它。§236.149 修过一次同族问题（那次是注册值写错），这次是**读取规则**没跟上注册值的移动。
+
+修法是给缺席一个自己的值：
+
+- `readout-arm-run.py` 新增 `CONDITION_ABSENCE = {'resolution': 'raw'}`，并让条件比较读它；
+- `arm-config-record.condition_absence(field, registered)` 是唯一入口（两个读取方共用，避免第三份拷贝）；
+- `registration-attest.condition_differences()` **两侧**都用它——记录早于字段时，它描述的也是一次 `raw` 运行。
+
+连带 21 条红：`test_registration_diff.py` 里「控制组不是差异」的那批用例断言的**正是旧假通过**。修法是把
+`resolution` 加进 `registered_config()`（值从 `adopted_rendering()` 读，不写字面量）与 `DEPARTS_41222844945`
+（历史产物确实在它上面离场，`41222844945` 从 3 处离场变成 4 处）。
+
+### 五、为什么 `S1` 换源，而不是让 `route-room.json` 跟着注册走
+
+`S1` 从 §32 起读 `route-room.json#overall.accuracy`，当时的理由是「这是注册配置写自己的文件」。现在它不再是：
+它是 **`S16` 的配对**，而配对不能跨渲染跟随注册（第三节：工具现在直接拒绝这种配对，`S16` 的 `aim` 也不敢在没有
+控制的情况下重读）。
+
+同时，`pooled.mean` 与 `overall.accuracy` **本来就是同一统计量的两次实现**：两个工具、同一批 masks、四遍均值，
+在两边都绿的时候都等于 0.9125。**「一个数，一份拷贝」这条规矩这个仓对账单用过很多次，对等级也一样。**
+
+所以：`S1` 改读 `categories.json#pooled.mean`，与 `S2`–`S5` 同一个文件、同四条 attestation（把 `S2` 的清单拿来
+对照断言，而不是复制一份）；`CONFIGURATION_ATTESTED` 从两份文件缩到一份；`route-room.json` 进反事实清单。
+顺带一个副作用：`S1` 的门禁条款不再绑在「某个 row 的名字」上，而是在「注册配置自己的文件」上。
+
+### 六、等级迁移表（本轮真正改动已发布事实的部分）
+
+| 行 | 迁移前 | 迁移后 | 判 | 说明 |
+| --- | ---: | ---: | --- | --- |
+| `S1` | 91.25% | **93.05%** | `pass`（≥91.0） | 余量 0.05 → **2.05 点**；阈值**不动**，见下 |
+| `S2` | 92.36% | **90.62%** | `pass`（≥85.0） | `KU` −1.74，采纳配对记的是 −1.39（两题） |
+| `S3` | 83.68% | **89.46%** | **`aim` → `pass`** | 但仍留 `aim`：121 题在 p=0.895 处分辨率 **7.8 点**，4.5 点余量在一倍分辨率内 |
+| `S4` | 94.69% | **94.49%** | `pass`（≥94.0） | 余量 0.49 点，最窄的一格 |
+| `S5` | 100% | **100%** | `pass` | 30 题全对，四遍 |
+| `C1` | 7,448 | **7,326** | `aim`（≤6,000） | 同一张房间表，少 1.6% 的 prompt |
+| `S16` | −1 题 | **−1 题** | `pass`（≥−5） | 配对两边都是 raw，数字不变 |
+
+**四个能力增量加权和 = (2.33×150 + 5.78×121 − 1.74×72 − 0.20×127) / 500 = +1.80 点**，与 `45543010618` 的配对
+读数 **+1.8** 逐点相符。这是「能力行与头条行来自同一份派发」的算术证明，也是这一轮唯一一个能自我校验的数字。
+
+三条**不动**的判断，理由都写在原地：
+
+- **`S1` 的阈值不因迁移而上调。** 0.91 是从 `91.95` 减 2.2 个标准误推出来的，它描述的是机制，不是渲染；一次免费
+  换来的 2 点如果顺手换成更高的门槛，等于把渲染写进门槛，下一个机制实验会被它误杀。
+- **`S3` 不升 `gate`。** 判据写进了 `ACCEPTANCE-MATRIX.md` §5.1：升格条件是「第二次读数仍 ≥85.0」或「余量超过该
+  人口的分辨率下限」。`S1` 在 0.05 点余量时升格是相反的理由——那是头条，一个不可能失败的头条正是这张矩阵存在的理由。
+- **`S16` 不重读。** 见第三节；重读需要一个 layered 的 `S9`，那是一整次 500×4 派发（≈¥17），而它测的变量（房间表）
+  在这两个渲染下都没变。
+
+### 七、证据与文档的同步（`rows: 15 处 marker`）
+
+`docs:crosscheck` 一开始报 **15 of 80** 个 marker 不一致，逐条改完后 **74 verified / 5 skipped / 0 disagree**：
+
+| 文件 | 改了什么 |
+| --- | --- |
+| `cortex/docs/ACCEPTANCE-MATRIX.md` | 表格四行 + 排行榜一行 + §5.1 整段重写（含 `S3` 留在 `aim` 的判据与升格条件） |
+| `cortex-docs/docs/01-product-whitepaper.md` | 排行榜 Cortex 行、缺口段第三条、TR 错误均值 6.75→7 |
+| `cortex-docs/docs/03-execution-plan.md` | 状态表三行（含出处从 `route-room.json` 改为 `categories.json#pooled`） |
+| `cortex-docs/docs/figures/landscape.json` | cortex 行 (93.40, 7,346) → **(93.05, 7,326)**，`asOf: 2026-12-09`，note 写明为何换读数 |
+| `cortex-docs/docs/figures/*.png` | `plot-landscape.py` 重绘四张中的三张（cortex 点动了）；`position-2026-11-27i.png` 是带日期的快照，不动 |
+
+**位置因此从 93.40 @ 7,346 变成 93.05 @ 7,326**：成本轴略好（−0.3%），准确率轴略低（−0.35 点，同一个臂、遍数
+从 2 变 4）。与 SOTA 的相对位置**不变**：`Maximem Synap` 95.60 @ 7,400 仍是「同成本更高分」，`Mem0` 94.40 @ 6,787
+仍是「更便宜且更高分」，榜首 `Recallium` 98.40 自报未复现。
+
+### 八、测试与门禁
+
+| 组 | 结果 |
+| --- | --- |
+| `tools/__tests__` 全量 | **3962 passed / 19 skipped / 297 subtests**（本轮 +6） |
+| 新增 `arm-reading-ledger` 4 条 | 跨渲染拒绝／非本行字段拒绝／只差本行字段接受／文件自述渲染 |
+| 新增 `capability-ledger` 1 条 | `rendering` 字段（`resolution` 在本文件已被统计分辨率占用，故用 `rendering`） |
+| 新增 `registration-attest` 1 条 | raw 产物不被读成注册渲染（两个方向） |
+| 改写 `test_registration_diff.py` 21 条 | 全部是旧假通过的断言：`registered_config()` 补 `resolution`、`DEPARTS_41222844945` 补一项、计数 3→4 |
+| `acceptance-check` | **EXIT=0**，`S1 93.0 / S2 90.6 / S3 89.5 / S4 94.5 / S5 100 / S16 −1` |
+| `docs:crosscheck` | 74 verified / 5 skipped / **0 disagree** |
+| `pnpm check` | 见下 |
+
+### 九、六个固定问题（本轮增量）
+
+**① 权威测评集/排行榜完备？** 账本 54 条不变。LongMemEval-S 主榜的**读数**本轮整体搬家（同一臂、两种渲染、两种遍数），
+这是账本第一次出现「同一行的两个数字都属于发运臂」的状态，`landscape.json` 的 note 与 `categories.json#rendering`
+现在都把它写明。
+
+**② 竞品穷举**：不变（Recallium 98.40、ContextStream 96.80、agentmemory 96.20、Maximem Synap 95.60@7,400、
+Mastra 94.87、Mem0 94.40@6,787、Hindsight 94.60@43.6K、Zep 90.20@4,408）。
+
+**③ 准确率×成本同图**：`landscape.json` + 三张 `fig-longmemeval-*.png` 已按新坐标重绘（¥0）；
+`position-2026-11-27i.png` 作为 2026-11-27 的快照保留。
+
+**④ 是否穷尽领军竞品价值？** 三条待复刻机制不变。本轮修的两件事都属于**可比性**：一个跨渲染的配对会伪造出
+「房间表免费」的结论；一个缺席即注册的规则会把 raw 对照的数字发布成发运臂。两条都不产生新机制，但都会让
+「同成本更高分」这类比较整体失真。
+
+**⑤ 最优路径剩余步骤与代价**：
+
+| 序 | 步骤 | 花费 | 说明 |
+| ---: | --- | ---: | --- |
+| 1 | ~~重录 + 重生成证据 + 等级迁移~~ | **¥0** | 本轮完成 |
+| 2 | MemoryBench 20 题计分跑（`createOpenAI({baseURL})` 指向 DeepSeek） | **¥1–3** | 第二条测评轴；工作流仍只编译 + smoke |
+| 3 | `E5` 发布：`NPM_TOKEN` + 五包首发 + 组织级 secret scanning | ¥0 | 阻塞在凭据，不在代码 |
+| 4 | 基线再录一次时必须同时处理：`unprojected_differences` 把「记录多出的字段」当作**可声明**的离场 | ¥0 | 见第十节的债 |
+
+**⑥ 自审**：计算——能力增量加权和 +1.80 与配对 +1.8 对上，池化 465.25/500 = 93.05 与 `accuracy` 一致；
+方向——本轮没有把任何「渲染换来的分」记成机制收益，`S3` 明确留在 `aim`；机制——两处修复都指向「工具不能把一个
+渲染当成另一个」，与 §236.151 的成本模型同构；割裂——`eval` 与 `product` 之间只多了「同一份派发」这条约束，
+即 `S1`–`S5` + `C1` 现在全部来自 `48098500569`。
+
+### 十、留下的债（下一轮队头，按代价排序）
+
+1. **`unprojected_differences` 的「记录多出字段」方向**：现在它把「记录有、产物没有」的字段列成**可声明的离场**，
+   而一份早于字段的产物无从声明。可复现：用 `44017278305` 对旧基线跑 `--write` 会得到六行 `undeclared`
+   （`censusKeys`/`factTimeline`/`goldAccount`/`lexicalWeighting`/`readerSearch`/`sessionClock`），声明它们等于
+   写一份假的离场记录。两条出路：给这一类加一个 `predates` 通道（不进 `undeclared`），或让产物侧的分类表决定
+   「缺席是否可能是一种值」。**修在下一轮，因为本轮它已被 `resolution` 那条真实离场挡住，不再阻塞任何写入。**
+2. **`evidence-budget.json` 仍是 `42533236864`**（`C2` 48.7%）。它不是 attested 文件、自带 run id，但它描述的是
+   `raw` 时期的房间使用率，与新的 `cost.json`（layerd）并排读会跨渲染。重生成需要一次 `layered` 的预算派发或
+   直接用 `48098500569` 重算（后者可行，成本 ¥0）。
+3. **`S16` 的 layered 复读**（¥17）：只有在需要「房间表在两种渲染下都免费」这个更强结论时才值得花。
+
+> 本轮最值钱的一句：**基线重录不是一个 ¥0 的顺手动作，它把三行已发布等级从控制组的数字换成发运臂的数字，
+> 而挡在路上的两个 BUG 都在说同一件事——工具分不清「这个字段它没有」和「这个字段它是别的值」。**
+>
+> 最该记住的一句：**一个把 raw 对照读成 layered 发运臂的门禁，和没有门禁的区别，是它会给你一份签过字的错数字。**

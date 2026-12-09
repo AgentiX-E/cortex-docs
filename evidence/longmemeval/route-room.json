@@ -2,7 +2,9 @@
   "$comment": "S16. The middle of the room curve: `multi-session` back at 48,460, the other five routes at 24,000. `S15` priced the cut and put the whole of it on one route, so this arm is the cheapest table that is expected to keep the registered accuracy -- and its number is the *pair*, because \"same score for 17% fewer tokens\" is a claim about two arms and a level cannot state it. Paired against `S9` question by question.",
   "row": "S16",
   "run": "44017278305",
-  "declaredDepartures": [],
+  "declaredDepartures": [
+    "resolution"
+  ],
   "arm": {
     "name": "cortex-memory",
     "relevanceSignal": "self-index",
@@ -19,7 +21,8 @@
       "assistant": 24000
     },
     "turnCutMarker": "none",
-    "promptContract": "evidence-blocks-unsourced"
+    "promptContract": "evidence-blocks-unsourced",
+    "resolution": "raw"
   },
   "dataset": {
     "name": "longmemeval",
@@ -40,7 +43,7 @@
     "accuracySource": "recomputed from ablation.featureCorrectByRun; not questions[].correct"
   },
   "configurationFingerprint": "sha256:a49e6f8d47f72d972e644661c10093bfe3ff88e4059a2ff8f0fd6bb424addd55",
-  "tier": "registered",
+  "tier": "declared-departure",
   "paired": {
     "byCapability": {
       "ABS": {
