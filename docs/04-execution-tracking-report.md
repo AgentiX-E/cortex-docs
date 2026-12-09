@@ -47825,6 +47825,18 @@ python3 tools/arm-config-record.py --check
 `aim` 变成 `pass`。**这必须是单独一轮**，因为「生成 `route-room.json` 的工具」本身还需要先确认（`capability-ledger.py`
 写的是 `categories.json`；`route-room.json` 的 `$comment` 写的是 `S16`，图标与文件名已经不一致），而图与文档要一起动。
 
+**下一轮的操作序列（本轮已把三个工具的位置查清）**：
+
+1. `python3 tools/arm-config-record.py --record <artifact> --run 48098500569 --commit 779b207c --adopted-by 32 --why ...`
+   → `--check` 必须 `ok: 20 input(s) ... agree with the dispatch table`（本轮已验证通过）。
+2. 采纳表把 `resolution` 行移入 `retired`（`retiredBy` 指向新 `run`），两个 Python 工具的 `adopted_rendering()` 自动改读基线。
+3. `node tools/efficiency-frontier.mjs --ship route-room ...` 重写 `route-room.json`（`ACCEPTANCE-MATRIX.md` §297 记的就是它）；
+   `python3 tools/capability-ledger.py <artifact> --run 48098500569 --arm route-room --write .../categories.json` 重写能力分布。
+   两者都先过 `require_registered(report)`：指纹与新基线不符即拒绝写入，所以**顺序不能反**。
+4. `pnpm check` 里的 `acceptance:check` / `readings:check` / `docs:crosscheck` 会告诉你还剩哪几处等级引用没同步。
+5. 同步 `landscape.json`、白皮书第七节与位置图，并在追踪报告里把「`S1` 91.25→93.00、`S3` 83.7→90.9、`aim`→`pass`」
+   写成一次**渲染**带来的迁移，而不是一次机制改进。
+
 所以本轮**回退**了基线、采纳表与那六条字段分类，只留下成本模型与退休机制。回退不是失败：它把「重录」从一个 ¥0 的
 顺手动作，重新定价成「一次等级迁移 + 一次证据重生成 + 一次文档同步」，并把队头从「重录」改成「重录的**工具**先查清」。
 
