@@ -48064,7 +48064,18 @@ Mem0 94.40@6,787 在成本轴上压过，榜首 Recallium 98.40。**本轮没有
 | 改写 `test_registration_diff.py` 21 条 | 全部是旧假通过的断言：`registered_config()` 补 `resolution`、`DEPARTS_41222844945` 补一项、计数 3→4 |
 | `acceptance-check` | **EXIT=0**，`S1 93.0 / S2 90.6 / S3 89.5 / S4 94.5 / S5 100 / S16 −1` |
 | `docs:crosscheck` | 74 verified / 5 skipped / **0 disagree** |
-| `pnpm check` | 见下 |
+| `pnpm check` | **EXIT=0**（本地；10 分 39 秒） |
+
+**CI 第一次红，而红得有用：一次跨仓竞态。** `Verify` 的 `Verify library` 作业在
+`test_reading_render.py::test_a_piped_document_parses` 上失败——那是一个把 `acceptance-check.mjs --json`
+当子进程跑的用例，它读的是**另一仓**的 `categories.json`。而这一次推送的顺序是「先代码、后文档」：代码 push 在
+09:55:26 触发 `Verify`，`actions/checkout` 拉 `AgentiX-E/cortex-docs` 的默认分支是在几秒之后，文档 push 落地
+在此之前或在此之间——于是 CI 拿着**新的基线指纹**去比**旧的 `categories.json`**，`registry` 非空，退出码 1，
+红得完全正确。
+
+本地无法复现（本地两仓都已是最新），所以证据只能是时序与那条错误信息本身；修法不是改代码，是**推送顺序**：
+**先推文档仓，再推代码仓**——触发 CI 的永远是后者，它读到的一定是已经落地的前者。重跑失败作业（attempt 2）
+即为验证。
 
 ### 九、六个固定问题（本轮增量）
 
@@ -48107,6 +48118,8 @@ Mastra 94.87、Mem0 94.40@6,787、Hindsight 94.60@43.6K、Zep 90.20@4,408）。
    `raw` 时期的房间使用率，与新的 `cost.json`（layerd）并排读会跨渲染。重生成需要一次 `layered` 的预算派发或
    直接用 `48098500569` 重算（后者可行，成本 ¥0）。
 3. **`S16` 的 layered 复读**（¥17）：只有在需要「房间表在两种渲染下都免费」这个更强结论时才值得花。
+4. **跨仓推送顺序写成规则**：`Verify` 检出 `cortex-docs` 的默认分支，所以「先文档、后代码」不是偏好而是
+   CI 能否读到一致快照的前提。本轮已在此处付过一次学费（第八节）。
 
 > 本轮最值钱的一句：**基线重录不是一个 ¥0 的顺手动作，它把三行已发布等级从控制组的数字换成发运臂的数字，
 > 而挡在路上的两个 BUG 都在说同一件事——工具分不清「这个字段它没有」和「这个字段它是别的值」。**
