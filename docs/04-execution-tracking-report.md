@@ -49083,12 +49083,19 @@ turn 自己的头部里：
 
 1. **权威集完备性？** 否。`C1` 的权威定义仍是 `usageBySide.feature.promptTokens / (questionCount × runs)`，
    本轮没有碰它的口径；新仪器与它读同一个字段，交叉一致（7,326.2 vs 7,326）。
-2. **穷举竞品（含技术栈与 token 成本）？** 否。本轮未新增竞品条目；账本仍是 62 条，5 个新条目（ContextStream /
-   MIRIX-2.0 / PolarDB / p-0.io / MemJudge）仍未按六元组录入。
+2. **穷举竞品（含技术栈与 token 成本）？** 否，但本轮把最重要的 5 家补齐了 —— 账本 **62 → 73 条**：
+   MIRIX-2.0（LoCoMo 91.4 / LongMemEval-S 72.6，自报，Python + 溯源超图 + 向量库）、PolarDB Agent Memory
+   （LoCoMo 91.2 = 1404/1540，qwen-flash 自答自判，REST + PolarDB 向量库，**每题约 1.4k prompt token**）、
+   p-0.io（LoCoMo 90.1 / LongMemEval-S 88.0，单 GPU 零云调用）、MemJudge Season 1 六行（检索召回榜，
+   BM25 基线 70.7@1,331、Recalld 87.8@460、Mem0 OSS 85.8@1,357、Supermemory 80.9@2,334、Letta 61.5@1,439、
+   Zep Graphiti 53.3@1,200）。ContextStream 上一轮已在账本内（96.8，Opus 5.5 读者，官方 GPT-4o 判，留出半 96.0）。
 3. **双维对比图链接？** 无新增。现有的位置图仍是 `cortex-position-45314580164.png`（准确率 × token）。
 4. **是否穷尽竞品价值？** 否。**ContextStream 的机制价值本轮被精确化了一次**：它的 4.4K token 不是靠
    「打印得更省」得到的，而是靠**少投 turn**；这正是本轮结论指向的方向 —— 省 token 的机制必须删事件，
-   所以它必须同时是一条准确率机制，否则不值得派发。
+   所以它必须同时是一条准确率机制，否则不值得派发。而新录的两家把这条线钉得更死：**PolarDB 用约 1.4k
+   prompt token 换到 91.2%**（LoCoMo），说明省 token 的机制是**抽取**（每会话约 424 条时间锚定记忆），
+   不是渲染；**MIRIX-2.0 在 LongMemEval-S 上只有 72.6%**，比本仓 93.05 低 20 个点，说明 LoCoMo 领先不等于
+   在这条轴上领先 —— 同一系统、两个数据集、两种排序，这正是六元组存在的理由。
 5. **能否夺 SOTA 及剩余步骤成本？** 能，但不在本轮路径上。同 reader 档我们 90.40 vs 90.20（+0.20pp，并列不领先）；
    跨档差距 5.35pp 主要是一次 reader 换人（Mastra 单变量 10.6pp）。剩余步骤与成本见第八节。
 6. **自审（计算/方向/机制/割裂）？**
@@ -49113,7 +49120,9 @@ turn 自己的头部里：
 
 ### 八、留下的债
 
-1. **竞品账本 5 条未录**（P1，¥0）：六元组录入规则已经明确，本轮未做。
+1. **~~竞品账本 5 条未录~~ 已闭环**（§236.159）：62 → 73 条，六元组自洽，`--check` 通过；
+   唯一未做的是给它们加 `cost` 块 —— 本仓的 token 投影是 LongMemEval 臂，拿 LoCoMo 的 prompt 数去除就是
+   `token-basis.py` 存在理由本身，所以口径与「拒绝做除法」都写在 note 里。
 2. **`idf` 未测**（P1，¥4）。
 3. **`C1` 只剩一条活路**（P1）：`C6` 的按题窗口（`MEASURE-COST-FLOOR.md` §7，上界 3,703）；渲染族已关闭。
 4. **`rerank` 的 turn 数尚未量，且词法重排已经量过是坏的**（P1，¥0）：`S6`/`S7` 之所以 `unrun`，是因为
@@ -49122,3 +49131,64 @@ turn 自己的头部里：
    所以能降 turn 数的不是排序规则，而是**稠密通道**；离线仪器要能替它试算，得先有 cross-encoder 的分数，
    这一步在沙箱里做不了，只能派发。
 5. **LoCoMo 全量**（P2）、**`S16` layered 复读**（P3）、**`E5` 五包首发**（P3，阻塞于 `NPM_TOKEN`）。
+
+## §236.159 竞品账本 62 → 73：两家把「省 token」这件事讲清楚了
+
+### 一、结论先行
+
+§236.158 判死了「渲染族到不了 `C1`」，理由是本仓自己的算术。这一轮用**别人的公开数字**给同一个结论补了
+一条外部证据：真正把每题 token 压到千级的是**抽取**，不是打印。
+
+| 系统 | 数据集 | 分数 | 每题 token | 路线 | 账本 kind |
+| --- | --- | ---: | ---: | --- | --- |
+| PolarDB Agent Memory | LoCoMo 1,540 | **91.2%**（1404/1540） | **~1.4k prompt** | 抽取（每会话约 424 条时间锚定记忆）+ 混合召回 + 重排 | self |
+| MIRIX-2.0 | LoCoMo | 91.4% | 未披露 | 六 agent 写全量记录，超图只做索引 | self |
+| MIRIX-2.0 | LongMemEval-S | **72.6%** | 未披露 | 同上 | self |
+| p-0.io | LoCoMo | 90.1%（92.6% 数据集调整） | 未披露 | 单 GPU、零云调用、原文召回 | self |
+| p-0.io | LongMemEval-S | **88.0%** | 未披露 | 同上 | self |
+| Recalld | LoCoMo 检索召回@30 | 87.8% | 460 context | LLM 选择遍 | self |
+| BM25 over raw turns | LoCoMo 检索召回@30 | **70.7%** | 1,331 context | 无记忆系统 | harness |
+| Mem0 OSS | LoCoMo 检索召回@30 | 85.8% | 1,357 context | in-process | harness |
+| Supermemory | LoCoMo 检索召回@30 | 80.9% | 2,334 context | 托管 | harness |
+| Letta | LoCoMo 检索召回@30 | 61.5% | 1,439 context | 托管 | harness |
+| Zep Graphiti | LoCoMo 检索召回@30 | 53.3% | 1,200 context | in-process | harness |
+
+三件事值得单独记：
+
+1. **1.4k prompt token 换 91.2%**：`C1` 的 6,000 因此是**宽**而不是紧。差的不是「能不能更省地打印」，
+   而是「用什么单位存证据」。
+2. **MIRIX-2.0 在 LongMemEval-S 上 72.6%**，比本仓 93.05 低 20 个点，而它在 LoCoMo 上领先自己的对照。
+   **同一系统、两个数据集、两种排序** —— 这就是本仓拒绝跨榜排序的理由，现在有了自报数据的实例。
+3. **MemJudge 是检索召回榜，不是答案准确率榜**：1,986 题、top-30、证据 id 判分、无 reader 无 judge。
+   它被录成 `variant: "full, retrieval recall@30"`，**不**并入 `full | OmniMemEval` —— 口径不同就是
+   「问的不是同一个问题」，合并一张表就是把召回摆在准确率旁边。它的 BM25 基线 70.7 高于 Letta 61.5 与
+   Zep Graphiti 53.3，这是这条轴上任何记忆系统必须先跨过的线。
+
+### 二、为什么没有加 `cost` 块
+
+五家都公开了 token 数，但**本仓的 token 投影是一个 LongMemEval 臂**（`tools/token-basis.json` 钉在
+run `42533236864`，9,200 prompt token/题）。拿 LoCoMo 的 1,400 去除它，正是 `token-basis.py` 存在的
+原因 —— §13.340.3 为此撤回过一个 1.64x。所以：
+
+- 账本里**没有新增任何 `cost` 块**，`token-basis.py --check` 仍是 6 行、268 篇文档一致；
+- token 数字写在每条的 `note` 里，**口径（prompt / context）写明，并明写拒绝做除法**；
+- `C1` 竞品行里「最便宜的公开点」那句加了限定：它说的是**账本的 `cost` 行**这块板，
+  PolarDB 不在板上，理由写在 `COST-AND-ACCURACY.md` §15.4。
+
+### 三、顺带修掉的一个陈旧前提
+
+`competitor-ledger.json` 的 `$comment` 第一段写「unit of comparability is a **five**-tuple」，
+而 `groupKey()` 从 `scoring` 进场起就是**六个字段**。同一文件里自相矛盾的纪律描述，比没有描述更糟 ——
+它会让下一个录入者按五个字段分组。本轮改成六个，并补一句 `scoring` 为什么是第六个（98.6 的 pass@k 事件）。
+
+另有一处：`AUDIT-NOTE18-SAME-LLM-100Q.md` 引用「`--check` passes (62 entries …)」，本轮账面变成 73，
+于是加了「at the time of this run」—— 引一次运行的输出不该被读成对文件的常设断言。
+
+### 四、六问（本节新增部分）
+
+- **穷举竞品？** 否。仍有未录者（VikingMem 88.83 只在 PolarDB 表里出现、Korely、Memobase、EverMemOS 93.0/83.0、
+  MemMachine 91.69 等），但它们大多缺可判的口径。**新增 11 行里只有 7 行有明确的 reader/judge 或
+  明确的「无 reader」**，其余用 `unknown` 记，而不是猜。
+- **能否夺 SOTA？** 结论不变。但这一轮让「怎么夺」更具体：不是把同一批 turn 打得更短，而是换存储单位。
+- **自审**：本轮**没有**动任何注册值，也没有因为「别人 1.4k」就去改 `C1` 的目标 —— 6,000 是榜单口径，
+  改它就等于改题。账本扩张只增加可比对的邻居，不增加可比对的排名。
