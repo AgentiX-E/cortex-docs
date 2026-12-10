@@ -49904,3 +49904,97 @@ prompt 字节不变），但它会改变 memo 的命中时序与 `census.calls`�
    `extraction_lines` 会在非数字份额上抛 `TypeError` —— 这是写测试时发现的，不是跑测试时发现的，
    所以补了第三态与两例（含 `True` 的 `int` 陷阱）。四个变异各被对应测试抓住。
    方向自审：本轮没有改动任何已发布数字的默认配置；派发用的还是 `172d0bf8` 那一份字节。
+
+## §236.165 派发失败：不是慢了，是买错了
+
+### 一、结论先行
+
+`48575420551` 跑完 3 小时 44 分后**失败**，没有产出任何读数。它不是「慢」，是**账单买在了错的地方**：
+
+| 读数 | 值 |
+| --- | ---: |
+| LLM 调用 | 48,928 |
+| prompt token | 49.97M |
+| completion token | 6.29M |
+| 派发时余额 | 94.78 CNY |
+| 死亡时余额 | 0（`402 Insufficient Balance`） |
+| 预注册给八趟的预算 | 15–22 CNY |
+
+死在**八趟里的第一趟**、150 题里的第 100 题。也就是说，这一轮买到的是「一次失败」，而不是「一个更贵的读数」。
+
+但这次失败是本轮最有价值的产出：它同时证明了两件事——**实现没有做到自己 docstring 写的事**，以及**治疗臂根本不是单变量**。两件事都已在 ¥0 内修好、测好、推送（`deeebdfc`）。
+
+### 二、根因：两个缺陷，一个原因
+
+`extraction.ts` 开头就写明设计意图：「呼叫是懒的、在渲染时按措辞 memo，**账单因此与印出来的东西成正比**」。而实现把替换放在 **width 之前**，而 width 正是决定「印哪些」的那一步。于是：
+
+**缺陷一：账单是干草堆，不是 prompt。** 提议者被问了**路由准入的每一个 turn**，包括永远不会进入 prompt 的那些。48,928 次调用 ÷ 96 题 ≈ **每题 506 次**，而 7,326 token 的 prompt 只装得下几十个 turn。这正是那份设计 §2 自己写出来要避免的浪费，被两句代码的先后顺序重新引入了。
+
+**缺陷二：治疗臂动了两个变量。** 抽出原子后每个 turn 变短，而 width 按「渲染字符数」购买相关性质量份额，于是同样的预算装进了**更多** turn。在 120-turn 的夹具上：对照印 39 个，先替换再 width 的臂印了**全部 120 个**。这样的 delta 会是「蒸馏 + 三倍证据」，而预注册卖的是**渲染方式**。
+
+### 三、修法：把替换放到 width 之后
+
+替换现在作用在 `AssembledPrompt.carried` 上——**prompt 真正印出来的那些 turn**——然后用这批身份重新装配一次：
+
+- 印出的集合**按构造**等于对照的集合（第二次装配被直接递上第一次选中的身份，而不是从更短的文本重新推导）；
+- 账单等于 prompt（提议者只被问 `carried`）；
+- 第二次装配**无法增加**证据（它的候选只有已经选中的那些）；
+- 对照臂一个字节都不变（没有 pipeline 时第一次装配就是最终装配）。
+
+顺带两个来自同一次失败的改动：
+
+1. **`render` 并发，输出不并发到 prompt 里。** 原来是逐轮串行，一题印一百个 turn 就是一百次串行往返。现在按 `concurrency`（默认 8）分批，原子**按句子归位**而不是按到达顺序——按到达顺序回填会让 prompt 的证据顺序变成网络时序的函数，那种 run 仍能跑完，而它产出的每个读数都是关于另一个 prompt 的。同一句话在同一次 render 里出现两次只问一次（否则并发会让两份同时在飞、都未命中）。
+2. **死掉的 run 也要报出提议者花了多少。** `AblationReport.extraction` 此前只在成功路径写；现在 `PartialAblation.extraction` 也带同一个读数，由臂在 throw 处附上（runner 是对系统泛型的，不可能知道某个系统的一个可选阶段）。**没有这个字段，下一次同形状的失败仍然是一张没有解释的账单。**
+
+### 四、测试与门禁
+
+七个测试**全部先写后实现**，其中两个是这次缺陷的直接复现：
+
+| 测试 | 断言 |
+| --- | --- |
+| `asks the proposer about the turns the reader is shown` | 被问的句数 == **读者真的看到**的 turn 数（在交付的 prompt 上数） |
+| `holds the evidence set still` | 治疗臂印出的集合 == 对照臂印出的集合（120 题夹具上 39 vs 39，修复前是 39 vs 120） |
+| `has more than one call in flight` | 峰值在飞 >1 且 ≤ 并发上限，且输出顺序与串行逐字节相同 |
+| `asks once for a sentence that appears twice` | 同一次 render 内同文只问一次 |
+| `counts a provider error and does not cache` | `provider-error` 不缓存（可重试） |
+| `counts a malformed reply as its own kind` | `malformed` 与 `provider-error` 分开计数 |
+| 四个 `attachExtractionCensus` 用例 | 有 partial 才写；无 partial 不造；对照臂不写；非对象不抛 |
+
+覆盖率（逐文件、四维）：`cortex-memory` **100 / 100 / 100 / 100**（`memory.ts` 与 `extraction.ts` 均为 100，基线是 100，未降）；`cortex-eval` 99.61 / 98.70 / 99.85 / 99.79。`coverage-per-file` 输出 **225 files gated · 0 ratcheted**。
+
+全量：`cortex-eval` **3,990 passed**（173 文件，+8）；`cortex-memory` **2,111 passed**（+2）。门禁 `guard:prereg`（22 份 15/7）、`guard:arm-config`、`guard:stale-queue`、`ledger:check`（38 行）、`manual:check`（51 例 / 84-84）、`readings:check`（28 条）、`acceptance:check`、`docs:crosscheck`（74/79）全绿。
+
+自审抓到两处自己的问题：`#rendered` 里那个「pipeline 为 undefined 就返回原样」的 guard 在我改完调用点后变成**不可达死分支**（覆盖率掉到 99.84 才暴露），已删除并内联；`extraction.ts` 的 `provider-error` 理由此前没有测试，补了两例后回到 100。
+
+### 五、阻塞：DeepSeek 余额为 0
+
+`402 Payment Required — Insufficient Balance` 是账户级事实，不是代码问题。**在充值之前无法再派发任何 LLM 实验。** 这也解释了上一轮 Zhipu 429 与这一轮的 402 是同一类问题的两个供应商版本。
+
+必须同时记录的第二个事实：**余额闸门当时比的是 ¥10 的地板，不是估算。** 日志写着「balance 94.78 CNY covers the 10.00 CNY this dispatch is projected to spend」——那条 `10.00` 是 `balance-check.py` 的 `--min-cny 10` 回退值，因为这次派发**根本没有被定价**（`spend-projection.mjs` 不认识抽水臂的提议者调用）。所以闸门放行了一次它无法定价的派发，而账户成了真正的上限。
+
+这不是靠调大常数能修的。正确顺序是：先让抽水臂**可被定价**——它的 `extraction.calls` 现在会写进 artifact（成功路径与失败路径都写），下一趟派发就有真实数字可用，届时 `spend-projection.mjs` 才能给出估算而不是地板。**一个不能为自己的失败定价的预算，不是预算**（本仓自己的话）。
+
+### 六、位置与剩余步骤
+
+当前位置：**产品成熟度 32/45 = 71.1%，`blocking` 0，可发布信号 = 否。** 与 SOTA 的差距不变（cortex 93.05 @ 7,326 token；跨档 SOTA Recallium 98.40 闭源自报，同 reader 类最好 Mastra 94.87 vendor-run）。
+
+| 顺序 | 步骤 | 花费 | 状态 |
+| ---: | --- | --- | --- |
+| 0 | **充值 DeepSeek**（探针先跑一次，确认 402 消失） | ¥50–100 | **阻塞一切实验** |
+| 1 | 重派 `extraction`（`capability=IE`，4 趟），读 bar 1/2/3 与 `D1` | ~¥15–22 | 被 0 阻塞 |
+| 2 | 若 bar 1 达成 → 全量 500 复读，看 `MR` 是否退 | ~¥17 | 被 1 阻塞 |
+| 3 | 让 `spend-projection.mjs` 认识提议者调用（用 1 的 `extraction.calls`） | ¥0 | **新增，优先级上调**：否则下一次仍是地板价放行 |
+| 4 | 验收矩阵 `D1` 改源（从「reviewed page 44.1%」换成派发读数） | ¥0 | 被 1 阻塞 |
+| 5 | numeric 机构机制（队列首位，30% 转换即可认证） | ¥0 + ¥17 | 未开始 |
+| 6 | 竞品同 LLM 带 reader 对比（Mastra / Mem0 / MemCog） | ¥30–60 | 未开始，被 0 阻塞 |
+
+时间估计：1 约 80 分钟（并发后每趟从 3h44m 降到 ~20 分钟量级），2 约 40 分钟，3 约 1.5 小时开发，5 约 3 小时开发 + 40 分钟跑。
+
+### 七、六问
+
+1. **权威集完备？** 未变（LongMemEval-S/LocoMo/MemBench）。本轮没有新增数据集，但把「失败也带读数」补齐了——这是完备性里最容易被忽略的一半：**能测成功的那一半，和能解释失败的那一半**。
+2. **穷举竞品？** 未变（第 15 条：按需触发）。图里 20 行，含技术栈与 reader 类型。
+3. **双维图？** 无新读数，四张图未变（`plot-landscape.py --check` 字节不变）。
+4. **穷尽竞品价值？** 否。Mem0/GPT-5 的 94.4、Mastra 的 94.87 在同 reader 类上仍高于我们 1.8 点。
+5. **还能夺 SOTA？** 能，但两条轴不同：准确率轴要先有读数（本轮证明我们连「买到读数」都还没做到），成本轴我们本来就领先（3.4K vs Hindsight 43.6K token）。**本轮把「实验不可负担」这个隐藏前提挖出来了**——在此之前，所有关于 bar 1 能否达成的讨论都建立在一个错误的花费假设上。
+6. **自审？** 计算：48,928 ÷ 96 ≈ 506 次/题，与「7,326 token 装几十个 turn」矛盾，矛盾本身就是证据。方向：替换位置从「before width」改为「after width」，这是**机制**修正而不是参数调整。产品侧一致性：`memory.ts` 的第二次装配走的是同一个 `buildPrompt`，`carried` 的身份贯穿修复/提交/证据记录三个下游，评估侧与产品侧没有第二个实现。
