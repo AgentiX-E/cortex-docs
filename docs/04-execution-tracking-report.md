@@ -49966,6 +49966,19 @@ prompt 字节不变），但它会改变 memo 的命中时序与 `census.calls`�
 
 自审抓到两处自己的问题：`#rendered` 里那个「pipeline 为 undefined 就返回原样」的 guard 在我改完调用点后变成**不可达死分支**（覆盖率掉到 99.84 才暴露），已删除并内联；`extraction.ts` 的 `provider-error` 理由此前没有测试，补了两例后回到 100。
 
+### 四之二、补记：CI 连红两次，两次都是我自己的检查方式有问题
+
+上面那句「全绿」说的是**我在本地跑的门禁**，不是 CI。CI 随后连红两次，都是 `pnpm -r typecheck`：
+
+| 运行 | 报错 | 我的错 |
+| --- | --- | --- |
+| `48662624810` | `extraction-arm.test.ts(99)`：`extractionCensus` 收紧后测试夹具仍是 `() => unknown` | 只跑了 `tsc -p tsconfig.build.json`（不含测试），而门禁跑的是 `tsconfig.json` + `tsconfig.bench.json` |
+| `48663812097` | `extraction.test.ts(382)`：`ProposalFailure` 的字段叫 `detail`，我写成 `message` | vitest 不做类型检查，测试本地是绿的 |
+
+第二次尤其该被记住：我跑的是 `pnpm -s -r typecheck 2>&1 | tail -12`，看到**空输出**就当成通过。管道的退出码是最后一个命令的，所以那次是 `tail` 在替 `tsc` 表态。这一轮我在 `cortex-memory` 和 `cortex-eval` 上各犯了一次同样的事——同一个坑，两次。修法是把输出重定向到文件再看 `$?`，而不是让 `tail` 代言。
+
+这两次红灯没有掩盖任何产品缺陷，但它们说明**「我本地跑过」永远不等于「门禁跑过」**：两者是两套命令，而我很长时间里把它们当成一套。
+
 ### 五、阻塞：DeepSeek 余额为 0
 
 `402 Payment Required — Insufficient Balance` 是账户级事实，不是代码问题。**在充值之前无法再派发任何 LLM 实验。** 这也解释了上一轮 Zhipu 429 与这一轮的 402 是同一类问题的两个供应商版本。
