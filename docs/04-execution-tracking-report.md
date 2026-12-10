@@ -49585,3 +49585,101 @@ packages/cortex-core/src/index.ts:285
 6. **自审？** 本轮的自审是**结构性**的：分子=分母这种形状让「记录与代码一致」这句话为真而无关。
    抓到它靠的是给台账加一个**不同的分母**，而不是再读一遍行。改动过程中同一形状又出现一次（排除全部七个入口，
    20 对 24），被当场发现并写进文档 —— 两次都是同一类错误：**用清单代替被清单描述的整体**。
+
+## §236.162 把「没有调用方」写成设计与注册，并抓到一次自己造成的红
+
+### 一、结论先行
+
+§236.161 的第 37 行是 `blocked`：`buildProposerPrompt` 从 `cortex-core` 的 barrel 导出、全树没有调用方。
+本轮把它落成两份英文文档 —— 一份设计、一份预注册 —— 并且**没有**写实现。理由写在设计第 7 节：
+接进 `assembleMemory` 是机制变更，机制变更先有注册；而且这条路径会动**擦除不变量**（`C7`/`C8`），
+不能顺手做。
+
+| 产物 | 仓库 | 状态 |
+| --- | --- | --- |
+| `docs/DESIGN-EXTRACTION-PATH.md` | cortex | 设计，含三条失败模式与代价模型 |
+| `docs/PREREGISTRATION-EXTRACTION.md` | cortex | `pending`，`Blocked on: extraction`，含三条门槛与撤销规则 |
+| `tools/prereg-knobs.mjs` 收紧 | cortex | 注释与 docstring 不再算「旋钮存在」 |
+| `assemble-reach-gate.test.ts` 放宽 | cortex | 「转发」的第二种形态被承认 |
+
+### 二、设计的一句话
+
+**抽取把成本从读时挪到写时。** 每个 turn 在 ingest 时抽一次，按 `(turn, promptVersion)` 记忆，问题侧零额外调用；
+渲染时印原子而不是 turn，每个原子带 `turn` 与 `span` 以便引用与擦除。
+
+三条必须回答的失败模式，写进设计而不是留给实现：
+
+1. **畸形提案**：拒绝而不是修补，且拒绝要计数（`rerankDegraded` 与 `truncatedCalls` 的形状）。
+2. **热缓存下的版本漂移**：key 里带 prompt 版本，否则 A/B 测的是缓存（`DESIGN-EMBEDDING-CACHE-DIMENSION-KEY.md`
+   的同一类缺陷）。
+3. **原子丢掉来源 turn**：不能擦除、也不能引用；而不可引用的原子是「带收据的幻觉」。投影拒绝 span 不是
+   turn 子串的提案 —— 这一条同时让 `D1` 的「逐字片段」可测，而不是被断言。
+
+门禁：`D1`（≤45%）在 `IE` 派发时顺带读出，超了即**作废**而不是失败 —— 因为窗口已被测过（`S10`，+3），
+一个叫「原子」的窗口是同一个结果换了个名字。
+
+### 三、`prereg-knobs` 的假通过：注释算不算旋钮
+
+新注册里写 `extraction=atoms`，门禁读它 **buildable**，而 `assembleMemory` 没有这个选项。原因是
+`present` 的定义是「这个名字在派发路径的文件里出现过」，而文件包含全部注释：
+
+- `types.ts`：「zero extraction」
+- `abstention-recovery.ts`：「the reader's own extraction」
+- `memory.ts`：「extraction, so re-sending would make this a second sample」
+
+本轮把注释与 Python docstring 从 haystack 里去掉（保留字符串，因为旋钮大多以字符串到达 harness：
+`--set limit=0`、环境变量名、workflow 输入默认值）。三条测试钉住边界：注释里的名字算 `missing`，
+docstring 里的名字算 `missing`，**字符串里的名字仍然算 `buildable`**。三个突变全部变红。
+
+**它没有关掉整类。** 去掉注释后 `extraction` 仍读 `buildable`：这个词还以**数据**形态出现在派发路径里
+（workflow 的 `description:` 值、对比脚本里的 JSON 块、一串轴名）。**文本分不出旋钮与词汇**，
+要分就得给「构建真正能收到的选项」建符号表，那是 `guard:arm-config` 对一次运行的提问，不是这里对一份计划的提问。
+所以预注册文档里明写了一句：**这个阻塞是声明的，不是检出的** —— 与台账「行 vs 派生」的分野同一个道理。
+
+### 四、一次自己造成的红，以及它是如何被抓住的
+
+推上去的 `3ffc3ec8` **Verify library 失败**，红在 `assemble-reach-gate.test.ts`：
+
+```
+expected [ 'inline superseded rendering', …(1) ] to deeply equal [ 'inline superseded rendering' ]
++   "the second look: one query written after the first pass has ranked",
+```
+
+两个错误叠在一起：
+
+1. 第 34 行的 `gate` 我写成了 `#secondLookOptions` —— 那是**字段**，不是选项。测试的 `gateOption()` 只认
+   `options.<name>` 与 `#options.<name>`，所以这一行被当成「不是关于选项的门」，要求进豁免表。
+   正确的字面量是 `options.readerSearch === undefined`，选项名是 `readerSearch`。
+2. 改对之后同一测试的**下一条**又红：`assemble.ts` 里这个选项是**解析后**转发的
+   （`{ readerSearch: readerSearchOptions(options.readerSearch) }`），而门禁只承认原样透传
+   （`{ x: options.x }`）。这是门禁自身的缺陷 —— 解析后转发也是转发 —— 于是放宽正则并在注释里写明为什么。
+
+**教训不是「CI 会抓」，而是我没有跑它。** 上一轮我跑的是 `tools/__tests__` 与各 guard，而
+`pnpm test`（155 个文件、2,084 条）在这台机器上是 25 秒。为了省 25 秒，我付出了一次红 + 一次返工。
+已改：本轮起，涉及 `packages/*/src` 的任何改动，提交前跑包级全量，而不是只跑被点名的那条。
+
+### 五、位置与剩余步骤
+
+产品成熟度：**32/45 = 71.1%**，`blocking` 0，可发布信号 **否**。台账 37 行 / 27 product / 1 blocked。
+
+| 顺序 | 步骤 | 花费 | 状态 |
+| ---: | --- | --- | --- |
+| 1 | 抽取路径的四步实现（atom / cache / extraction / renderer 分支） | ¥0 开发 | **下一步**，设计已就位 |
+| 2 | `D1` 的 A3 重跑（有了发送方之后） | ¥2–4 | 被 1 阻塞 |
+| 3 | `IE` 上的抽取派发（预注册 §2，+9/120，账单 ≤0.85×） | ¥12–18 | 被 1 阻塞 |
+| 4 | 单变量 `idf` 确认 | ¥17.16 | 可立即执行，但只能给方向 |
+| 5 | 配对 `flat` vs `idf` | ¥34.32 | 可判定形态 |
+| 6 | 竞品同 LLM 带 reader 的对比 | ¥30–60 | 未开始 |
+
+本轮花费：**¥0**。
+
+### 六、六问（本节收口）
+
+1. **权威集完备性？** 否。`D1` 从「缺一次运行」变成了「缺一个发送方，而发送方的实现与注册已就位」。
+2. **穷举竞品？** 否，未增删条目。
+3. **双维对比图？** 无新增。
+4. **穷尽竞品价值？** 否。本轮的进展是**把差距归因到管线上**：Mem0 的 94.4% @ 6.8K 来自抽取，
+   我们的抽取器没有调用方 —— 这不是调参差距。
+5. **能否夺 SOTA？** 结论不变。路径更具体了：先补管线，再谈排序。
+6. **自审？** 见第四节：一次真实的自伤（没跑包级全量）+ 一次门禁自身的过窄（转发形态）。两者都写进文档，
+   且第二个是**测试先红、我才去改门禁**，不是反过来。
