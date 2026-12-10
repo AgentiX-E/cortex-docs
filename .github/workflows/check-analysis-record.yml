@@ -1,0 +1,30 @@
+name: check-analysis-record
+
+# The checker that guards this repository's own conventions has existed since round 65 and nothing
+# ran it. On 2026-12-11 that cost four days: `docs/PREREGISTRATION-DETERMINISM.md` was written in
+# English, which breaks the one rule this repository exists for -- `cortex` carries the English
+# external documents, this repository carries everything else, in Chinese -- and no gate noticed,
+# because the script was only ever run by hand.
+#
+# What it checks, all from committed files and with no network: every document under `docs/` is in
+# Chinese; the analysis record's structure is intact; every document under `evidence/longmemeval/`
+# is present. The numeric-fidelity pass needs a source directory and is skipped here for the same
+# reason it is skipped locally -- there is nothing to compare against in this checkout.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run the analysis-record checker
+        run: bash tools/check-analysis-record.sh

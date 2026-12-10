@@ -1,15 +1,13 @@
-# Pre-registration: `D1` — the arm reads the vectors it restored
+# 预注册：`D1` —— 臂读回它恢复的那些向量
 
-Written **before** the dispatch. Criteria, thresholds and the consequence table are below; the run id is
-filled in afterwards.
+**派发之前**写成。判据、阈值与后果表都在下面；run id 事后回填。
 
-## 1. What moved
+## 1. 动了什么
 
-One line of the arm's assembly: the product's index is handed `withProcessEmbeddingCache(embedding)` instead
-of the bare provider client. Nothing about the reader, the judge, the prompt contract, the rooms, the window
-or the dataset.
+臂的组装里的一行：产品侧索引拿到的是 `withProcessEmbeddingCache(embedding)`，而不是裸的 provider 客户端。
+读者、判官、prompt 契约、房间、窗口、数据集，一概不动。
 
-**Why it had to move.** `47795560434` (`R1c`) printed
+**为什么必须动。** `47795560434`（`R1c`）印出：
 
 ```text
 Restored 291294 embedding vectors from /home/runner/work/cortex/cortex/data/embedding-cache.bin
@@ -17,51 +15,49 @@ Restored 291294 embedding vectors from /home/runner/work/cortex/cortex/data/embe
 selfIndex=indexes:484+turns:117332+texts:81601+hits:35747+reuse:true+rerank:0/0+degraded:0
 ```
 
-`Restored 291294` says the run had the corpus' vectors on disk. `texts:81601` says it bought 81,601 of them
-again: `SearchIndex` hands the memo's *misses* to `counted`, and the memo is per `CortexMemory` — which the arm
-builds **once per question per pass**, 484 times in this dispatch. The provider is not reproducible across
-calls (this repository says so where it priced it), so each pass ranked the same corpus on slightly different
-numbers, and a boundary moved: `promptVariants` was `2` on **14 of 121** `MR` questions *inside one arm*, and
-`5 of 121` prompts differed between the arm and its same-commit control.
+`Restored 291294` 说明这次运行**磁盘上确实有语料的向量**。`texts:81601` 说明它又把其中 81,601 条买了一遍：
+`SearchIndex` 交给 `counted` 的是 memo 的**未命中**，而 memo 是**每** `CortexMemory` 一份 ——
+臂**每题每趟**构建一次 `CortexMemory`，这次派发里是 484 次。provider 跨调用不可复现（本仓在给它定价的地方
+已经这么写了），于是每一趟用略微不同的数字给同一份语料排序，边界就动了：`promptVariants` 在**一个臂内部**
+有 **14/121** 道 `MR` 题是 `2`，而臂与它同 commit 的对照之间有 `5/121` 的 prompt 不同。
 
-## 2. The payload
+## 2. 载荷
 
-Identical to `R1d` (`47815613441`) in every field the dispatcher takes: `capability=MR`, `limit=0`,
-`ablation_runs=4`, `model` at its registered value (`deepseek-chat`), `CORTEX_JUDGE_MODEL=deepseek-chat`,
-`thinking=multi-session+temporal`, the other 17 switches at their registered values.
+与 `R1d`（`47815613441`）在调度器接收的每一个字段上相同：`capability=MR`、`limit=0`、
+`ablation_runs=4`、`model` 取注册值（`deepseek-chat`）、`CORTEX_JUDGE_MODEL=deepseek-chat`、
+`thinking=multi-session+temporal`，其余 17 个开关取注册值。
 
-Departures declared at dispatch: `['capability', 'judge']` — the same two `R1d` declared. `model` is **not** among
-them, which is the point: `D1` is the control arm of `R1c`/`R1d` with the instrument repaired underneath it.
+派发时声明的偏离：`['capability', 'judge']` —— 与 `R1d` 声明的同样两个。`model` **不在**其中，而这正是要点：
+`D1` 是 `R1c`/`R1d` 的对照臂，只是在它下面把仪器修好了。
 
-## 3. Criteria (all five, or the dispatch does not count)
+## 3. 判据（五条全中才算数）
 
-| # | Claim | Threshold | Why this number |
+| # | 主张 | 阈值 | 为什么是这个数 |
 | --- | --- | --- | --- |
-| `D1.1` | The four passes of a question send one prompt | `promptVariants == 1` on **121/121** | 14 questions failed this on the same payload. A repair that leaves 2 is a repair that did not reach the ranking |
-| `D1.2` | The memo counter did **not** move | `selfIndex` `texts` within ±5% of 81,601 | Control, not a goal. `texts` counts what the *memo* forwarded, and the memo is still per instance. If it moved, the change reached a different layer than the one this registration names and `D1.1` would be measuring something else |
-| `D1.3` | The provider was asked for an order of magnitude fewer texts | log line `Embedding source: <liveTexts> text(s) bought` with `liveTexts < 10,000` | The restored cache holds 291,294 vectors for this dataset; the arm asked for 81,601. A run that still buys them did not read the cache |
-| `D1.4` | The verdicts land where the reader puts them | pooled accuracy within **±4 questions** of `R1d`'s 101/121 (83.47%) | The change moves *which* vector the ranking used, not the reader. A larger move means the endpoint's per-call noise was worth accuracy — a finding, not a pass |
-| `D1.5` | The judge is still pinned | artifact `judge.source == "pinned"`, `judge.model == "deepseek-chat"` | The standing condition since `R1c.4`; a run that cannot say who graded it is void |
+| `D1.1` | 一道题的四个 pass 发出同一个 prompt | `promptVariants == 1`，**121/121** | 同样载荷下有 14 道题没过。修完还剩 2 的，就是没修到排序那一层 |
+| `D1.2` | memo 的计数**没有**动 | `selfIndex` 的 `texts` 在 81,601 的 ±5% 内 | 这是对照，不是目标。`texts` 计的是**memo** 转发了多少，而 memo 仍是每实例一份。它若动了，说明改动落到了这次注册没有指名的另一层，那么 `D1.1` 量到的就是别的东西 |
+| `D1.3` | 向 provider 买的文本少了一个数量级 | 日志行 `Embedding source: <liveTexts> text(s) bought`，且 `liveTexts < 10,000` | 恢复的缓存里这个数据集有 291,294 条向量；臂要了 81,601 条。还在买，就是没读缓存 |
+| `D1.4` | 判决落在读者放它的位置 | 合并准确率在 `R1d` 的 101/121（83.47%）**±4 题**以内 | 这个改动换的是**哪一个**向量参与排序，不是换读者。更大的移动意味着端点的逐调用噪声值这么多准确率 —— 那是发现，不是通过 |
+| `D1.5` | 判官仍被钉住 | artifact 里 `judge.source == "pinned"`、`judge.model == "deepseek-chat"` | 自 `R1c.4` 起的常设条件；说不清谁判的这次运行作废 |
 
-## 4. Consequence table (written before the reading)
+## 4. 后果表（读之前写成）
 
-| Reading | Conclusion | Action |
+| 读数 | 结论 | 动作 |
 | --- | --- | --- |
-| All five hold | **The window is a function of the question.** `MR`'s reader axis becomes readable for the first time, and the two invoices already paid (`R1c` ¥11.60, `R1d` ¥6.40) bought an instrument rather than a result | Re-dispatch the treatment (`v4-pro`) on the same commit; `R1c.3`'s 121/121 becomes evaluable and the `+5` threshold is read on a pair that can carry it |
-| `D1.1` fails, `D1.3` holds | The cache is read and the prompt still moves — the noise is **not** the provider's | Open the ranking digest (`I12`): per question per pass, a 16-hex digest of the ordered ids, so a flip is localisable to (question, pass, position) without a second 40-minute run |
-| `D1.3` fails | The decorator is not on the path the index takes | The registration's premise is wrong and no conclusion about the reader follows; fix the wiring before dispatching anything else |
-| `D1.4` fails by more than four questions | Accuracy depended on the noise | Record it: a reading taken on a non-reproducible ranking was partly a lottery, and every earlier `MR` number inherits that caveat |
-| `D1.5` fails | Void | The judge pin did not survive the workflow run; fix and re-dispatch |
+| 五条全中 | **窗口是问题的函数。** `MR` 的读手轴第一次变得可读，而已经付掉的两张账单（`R1c` ¥11.60、`R1d` ¥6.40）买到的是仪器而不是结果 | 在同一 commit 上重派治疗臂（`v4-pro`）；`R1c.3` 的 121/121 变成可评估，`+5` 阈值在一个扛得住它的配对上读 |
+| `D1.1` 失败、`D1.3` 成立 | 缓存被读了而 prompt 仍在动 —— 噪声**不是** provider 的 | 打开排序摘要（`I12`）：每题每趟一个 16 位十六进制摘要，对有序 id 计算，于是翻转可以定位到 (题, 趟, 位置)，不必再跑一次四十分钟 |
+| `D1.3` 失败 | 装饰器不在索引实际走的那条路径上 | 注册的前提错了，关于读者的任何结论都不成立；先把接线修好，再派发别的 |
+| `D1.4` 超出四题 | 准确率依赖了噪声 | 记下来：在读在不可复现的排序上得到的读数，有一部分是抽签，而此前每一个 `MR` 数字都继承这个限定 |
+| `D1.5` 失败 | 作废 | 判官钉住没扛过 workflow 运行；修好再派 |
 
-## 5. Cost and wall clock
+## 5. 花费与墙钟
 
-One dispatch, 121 questions × 4 passes × 2 sides (feature + reference), the same shape as `R1d`, whose invoice
-was **¥6.40** at 40 minutes. Upper bound declared: **¥12** (`--no-budget`, with the bound stated in the log as
-the two prior `MR` runs' pattern). The predicted saving is the 81,601 embedding texts; at this dataset's
-average turn length that is roughly 5M tokens, which at Zhipu's published rate is under ¥3 — so the dispatch is
-not justified by its saving, it is justified by `D1.1`.
+一次派发，121 题 × 4 趟 × 2 侧（治疗 + 参考），形状与 `R1d` 相同，后者账单 **¥6.40**、四十分钟。
+声明的上界：**¥12**（`--no-budget`，上界在日志里按前两次 `MR` 运行的模式写明）。预期省下的是那 81,601 条
+embedding 文本；按这个数据集的平均 turn 长度约 5M token，按智谱公开价不到 ¥3 ——
+所以这次派发不是靠省钱成立的，是靠 `D1.1` 成立的。
 
-## 6. Run
+## 6. 运行
 
 `D1` = `47835013092`（commit `f4179d8c`，2026-12-07T13:50:44Z 派发；`capability=MR`、`limit=0`、
 `ablation_runs=4`、`model=deepseek-chat`、判官 `pinned`/`deepseek-chat`）。读数回填在

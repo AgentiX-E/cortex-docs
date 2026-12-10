@@ -131,14 +131,16 @@
       "cards": 1,
       "releases": 0,
       "vectors": 1,
-      "turns": 1
+      "turns": 1,
+      "atoms": 0
     },
     "released": {
       "facts": 1,
       "cards": 0,
       "releases": 1,
       "vectors": 1,
-      "turns": 1
+      "turns": 1,
+      "atoms": 0
     },
     "total": 4,
     "vectors": 2,
