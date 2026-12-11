@@ -1,146 +1,199 @@
 {
-  "$comment": "D1, and the first reading of PREREGISTRATION-EXTRACTION.md. Dispatch 48704774588 at master 1552fd4f (tree d586280e), capability=IE, four repetitions, pairing=extraction. It answers all three bars, and it answers bar 1 in the negative: atoms cost 22.5 questions on the capability the mechanism was aimed at. Written here rather than left in a 7.9 MB artifact so the numbers D1 and the report quote are readable from the file they name.",
-  "run": "48704774588",
-  "row": "D1",
-  "revision": "1552fd4f",
-  "tree": "d586280e",
-  "dispatchedAt": "2026-12-11T03:18:21Z",
-  "generatedAt": "2026-12-11T03:33:35Z",
-  "workflow": "benchmark-cortex-memory.yml",
-  "registration": "docs/PREREGISTRATION-EXTRACTION.md",
-  "dataset": {
-    "name": "longmemeval",
-    "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
-    "population": "IE (single-session-user 70, single-session-assistant 56, single-session-preference 24)",
-    "questions": 150,
-    "repetitions": 4
+ "$comment": "D1, and the first reading of PREREGISTRATION-EXTRACTION.md. Dispatch 48704774588 at master 1552fd4f (tree d586280e), capability=IE, four repetitions, pairing=extraction. It answers all three bars, and it answers bar 1 in the negative: atoms cost 22.5 questions on the capability the mechanism was aimed at. Written here rather than left in a 7.9 MB artifact so the numbers D1 and the report quote are readable from the file they name.",
+ "run": "48704774588",
+ "row": "D1",
+ "revision": "1552fd4f",
+ "tree": "d586280e",
+ "dispatchedAt": "2026-12-11T03:18:21Z",
+ "generatedAt": "2026-12-11T03:33:35Z",
+ "workflow": "benchmark-cortex-memory.yml",
+ "registration": "docs/PREREGISTRATION-EXTRACTION.md",
+ "dataset": {
+  "name": "longmemeval",
+  "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "population": "IE (single-session-user 70, single-session-assistant 56, single-session-preference 24)",
+  "questions": 150,
+  "repetitions": 4
+ },
+ "arm": {
+  "pairing": "extraction",
+  "treatment": "extraction=atoms",
+  "control": "the registered configuration printing turns",
+  "reader": "deepseek-chat",
+  "judge": "deepseek-chat",
+  "rendering": "layered",
+  "rooms": "multi-session:48460, the other five:24000",
+  "promptVersion": "triage-proposer/v4"
+ },
+ "accuracy": {
+  "control": {
+   "firstRepetition": 0.9533333333333334,
+   "aggregateAvg": 0.95,
+   "aggregateMin": 0.94,
+   "aggregateMax": 0.9533333333333334,
+   "correctOfFirstRepetition": 143
   },
-  "arm": {
-    "pairing": "extraction",
-    "treatment": "extraction=atoms",
-    "control": "the registered configuration printing turns",
-    "reader": "deepseek-chat",
-    "judge": "deepseek-chat",
-    "rendering": "layered",
-    "rooms": "multi-session:48460, the other five:24000",
-    "promptVersion": "triage-proposer/v4"
+  "treatment": {
+   "firstRepetition": 0.8066666666666666,
+   "aggregateAvg": 0.8,
+   "aggregateMin": 0.7933333333333333,
+   "aggregateMax": 0.8066666666666666,
+   "correctOfFirstRepetition": 121
   },
+  "deltaPoints": -15.0,
+  "deltaQuestions": -22.5,
+  "mcnemarP": 0.00011307420209050012,
+  "mcnemarSignificant": true,
+  "discordant": {
+   "controlCorrectTreatmentWrong": 27,
+   "controlWrongTreatmentCorrect": 5
+  },
+  "flips": {
+   "missed": 25,
+   "declined": 2,
+   "corrected": 5,
+   "recovered": 0
+  },
+  "declineFlow": 2,
+  "contentFlow": 30,
+  "welchP": 6.24e-08,
+  "cohensD": -24.648
+ },
+ "bars": {
+  "bar1": {
+   "statement": "net >= +12 correct on IE",
+   "reading": -22.5,
+   "verdict": "fail",
+   "note": "27 questions sold against 5 bought. The bar was +12; the reading is 34.5 questions below it, and the sign is the one the mechanism needed to avoid."
+  },
+  "bar2": {
+   "statement": "prompt tokens per question <= 0.85x the control's, i.e. at most 6,227 against 7,326",
+   "readingRatio": 0.542,
+   "controlTokensPerQuestion": 5161,
+   "treatmentTokensPerQuestion": 2799,
+   "verdict": "pass",
+   "note": "Two instruments, each stated. The control is the provider's own usage on this run: 3,096,823 prompt tokens over 150 questions x 4 repetitions = 5,161 per question-run. The treatment is the delivered prompt the artifact records, mean 11,504.5 characters per question, at the repository's own 4.11 characters per token = 2,799. The treatment's reader prompt is 54.2% of the control's, so the mechanism does what its design says it does to the bill -- it halves it."
+  },
+  "bar3": {
+   "statement": "the control's prompts are byte-identical to the registered arm's (promptDigest)",
+   "verdict": "unread",
+   "note": "It needs the archived artifact of the registered arm (48098500569) and that artifact has expired, so no digest pair exists to read. What this run can say is that the control's own four passes resent one identical prompt per question (e.g. e47becba: 14,982 bytes at every one of the four), and that its accuracy (95.00% on IE) is consistent with the registered arm's level. Consistency is not identity, and this row does not claim it."
+  },
+  "d1": {
+   "statement": "verbatimShare <= 45.0%",
+   "reading": 0.0710128055878929,
+   "verdict": "pass",
+   "note": "671 of 9,449 published atoms are verbatim runs of their frame. The guard the registration built for 'a window wearing a different name' therefore passes -- and it passes for the reason the arm failed: these atoms are paraphrases, and a paraphrase is where a named entity goes missing."
+  }
+ },
+ "extraction": {
+  "turns": 11912,
+  "calls": 2974,
+  "atoms": 9449,
+  "verbatim": 671,
+  "verbatimShare": 0.0710128055878929,
+  "withoutAtoms": 824,
+  "atomsPerTurn": 0.7931,
+  "turnsPrintedWhole": 0.0692,
+  "failed": {
+   "provider": 8,
+   "malformed": 0
+  },
+  "refused": {
+   "empty": 1,
+   "unattested": 1
+  },
+  "cache": {
+   "hits": 8938,
+   "misses": 2974,
+   "drifted": 0,
+   "evicted": 0
+  }
+ },
+ "spend": {
+  "calls": 4627,
+  "promptTokens": 8128999,
+  "completionTokens": 429016,
+  "cacheHitPromptTokens": 6470196,
+  "cacheHitShare": 0.7959,
+  "truncatedCalls": 8,
+  "bySide": {
+   "control": {
+    "calls": 617,
+    "promptTokens": 3096823,
+    "completionTokens": 14519
+   },
+   "treatment": {
+    "calls": 3678,
+    "promptTokens": 4955666,
+    "completionTokens": 414165
+   },
+   "neither": {
+    "calls": 332,
+    "promptTokens": 76510
+   }
+  },
+  "cnyAtListPrice": 5.9,
+  "note": "0.2 / 2 / 3 CNY per million cached, uncached and output tokens: 6,470,196 x 0.2e-6 + 1,658,803 x 2e-6 + 429,016 x 3e-6 = 5.90. The proposer's calls are inside the treatment side and are not separable from it in this artifact -- 2,974 of its 3,678 calls are proposer calls, which is the number the next projection needs and the reason `extraction.tokens` is the missing field."
+ },
+ "wallClockMinutes": 16,
+ "whatTheReadingMeans": [
+  "Atoms halve the prompt and cost 22.5 questions on IE. That is not a trade on the frontier, it is a different frontier: the campaign's own cost target (C1, <= 6,000 prompt tokens per question) is MET at 2,799 by a configuration that is 15 points worse.",
+  "0.79 atoms per turn is the number behind the loss. The proposer is `triage-proposer/v4`, an admission prompt: it decides what is worth remembering, and what an admission filter discards is exactly the incidental detail an IE question asks about -- where a coupon was redeemed, what a sister said, which store sent the promotion.",
+  "D1 passed at 7.1%, which means the guard the registration wrote was aimed at the other failure. It looked for slices (an atom that is the first N characters of a turn); it found paraphrases instead, and a paraphrase is where 'Target sends coupons to its email subscribers' becomes 'coupons are sent to email subscribers'. The question asked where; the atom answered through which channel.",
+  "27 sold against 5 bought is not noise: exact McNemar p = 1.1e-4, 30 content flips against 2 abstention flips, so this is the reader answering differently rather than declining more."
+ ],
+ "replication": {
+  "$comment": "The entity-retention diagnosis: the same population, the same registration, the same pairing, run again after the withdrawal landed and after two determinism fixes (the in-flight memo and the provider-error decision). It is a replication of the accuracy reading and the first reading of MEASURE-ENTITY-RETENTION.md.",
+  "run": "48728455590",
+  "revision": "6c9a8907",
+  "dispatchedAt": "2026-12-11T06:26:00Z",
+  "questions": 150,
+  "repetitions": 4,
   "accuracy": {
-    "control": {
-      "firstRepetition": 0.9533333333333334,
-      "aggregateAvg": 0.95,
-      "aggregateMin": 0.94,
-      "aggregateMax": 0.9533333333333334,
-      "correctOfFirstRepetition": 143
-    },
-    "treatment": {
-      "firstRepetition": 0.8066666666666666,
-      "aggregateAvg": 0.8,
-      "aggregateMin": 0.7933333333333333,
-      "aggregateMax": 0.8066666666666666,
-      "correctOfFirstRepetition": 121
-    },
-    "deltaPoints": -15.0,
-    "deltaQuestions": -22.5,
-    "mcnemarP": 0.00011307420209050012,
-    "mcnemarSignificant": true,
-    "discordant": {
-      "controlCorrectTreatmentWrong": 27,
-      "controlWrongTreatmentCorrect": 5
-    },
-    "flips": {
-      "missed": 25,
-      "declined": 2,
-      "corrected": 5,
-      "recovered": 0
-    },
-    "declineFlow": 2,
-    "contentFlow": 30,
-    "welchP": 6.24e-8,
-    "cohensD": -24.648
-  },
-  "bars": {
-    "bar1": {
-      "statement": "net >= +12 correct on IE",
-      "reading": -22.5,
-      "verdict": "fail",
-      "note": "27 questions sold against 5 bought. The bar was +12; the reading is 34.5 questions below it, and the sign is the one the mechanism needed to avoid."
-    },
-    "bar2": {
-      "statement": "prompt tokens per question <= 0.85x the control's, i.e. at most 6,227 against 7,326",
-      "readingRatio": 0.542,
-      "controlTokensPerQuestion": 5161,
-      "treatmentTokensPerQuestion": 2799,
-      "verdict": "pass",
-      "note": "Two instruments, each stated. The control is the provider's own usage on this run: 3,096,823 prompt tokens over 150 questions x 4 repetitions = 5,161 per question-run. The treatment is the delivered prompt the artifact records, mean 11,504.5 characters per question, at the repository's own 4.11 characters per token = 2,799. The treatment's reader prompt is 54.2% of the control's, so the mechanism does what its design says it does to the bill -- it halves it."
-    },
-    "bar3": {
-      "statement": "the control's prompts are byte-identical to the registered arm's (promptDigest)",
-      "verdict": "unread",
-      "note": "It needs the archived artifact of the registered arm (48098500569) and that artifact has expired, so no digest pair exists to read. What this run can say is that the control's own four passes resent one identical prompt per question (e.g. e47becba: 14,982 bytes at every one of the four), and that its accuracy (95.00% on IE) is consistent with the registered arm's level. Consistency is not identity, and this row does not claim it."
-    },
-    "d1": {
-      "statement": "verbatimShare <= 45.0%",
-      "reading": 0.0710128055878929,
-      "verdict": "pass",
-      "note": "671 of 9,449 published atoms are verbatim runs of their frame. The guard the registration built for 'a window wearing a different name' therefore passes -- and it passes for the reason the arm failed: these atoms are paraphrases, and a paraphrase is where a named entity goes missing."
-    }
+   "control": {
+    "firstRepetition": 0.9466666666666667,
+    "aggregateAvg": 0.9483333333333334,
+    "aggregateMin": 0.94,
+    "aggregateMax": 0.9533333333333334,
+    "correctOfFirstRepetition": 142
+   },
+   "treatment": {
+    "firstRepetition": 0.8333333333333334,
+    "aggregateAvg": 0.8266666666666667,
+    "aggregateMin": 0.8133333333333334,
+    "aggregateMax": 0.8333333333333334,
+    "correctOfFirstRepetition": 125
+   },
+   "deltaPoints": -12.166666666666666,
+   "deltaQuestions": -18.25,
+   "sold": 22,
+   "bought": 5,
+   "mcnemarP": 0.001513719558715813
   },
   "extraction": {
-    "turns": 11912,
-    "calls": 2974,
-    "atoms": 9449,
-    "verbatim": 671,
-    "verbatimShare": 0.0710128055878929,
-    "withoutAtoms": 824,
-    "atomsPerTurn": 0.7931,
-    "turnsPrintedWhole": 0.0692,
-    "failed": {
-      "provider": 8,
-      "malformed": 0
-    },
-    "refused": {
-      "empty": 1,
-      "unattested": 1
-    },
-    "cache": {
-      "hits": 8938,
-      "misses": 2974,
-      "drifted": 0,
-      "evicted": 0
-    }
+   "turns": 11912,
+   "calls": 2968,
+   "atoms": 9578,
+   "verbatim": 670,
+   "verbatimShare": 0.06995197327208186,
+   "entityRetention": {
+    "tokens": 26018,
+    "retained": 9259,
+    "share": 0.3558690137597048
+   },
+   "withoutAtoms": 812,
+   "failed": {
+    "provider": 4,
+    "malformed": 0
+   },
+   "cache": {
+    "hits": 8944,
+    "misses": 2968,
+    "drifted": 0,
+    "evicted": 0
+   }
   },
-  "spend": {
-    "calls": 4627,
-    "promptTokens": 8128999,
-    "completionTokens": 429016,
-    "cacheHitPromptTokens": 6470196,
-    "cacheHitShare": 0.7959,
-    "truncatedCalls": 8,
-    "bySide": {
-      "control": {
-        "calls": 617,
-        "promptTokens": 3096823,
-        "completionTokens": 14519
-      },
-      "treatment": {
-        "calls": 3678,
-        "promptTokens": 4955666,
-        "completionTokens": 414165
-      },
-      "neither": {
-        "calls": 332,
-        "promptTokens": 76510
-      }
-    },
-    "cnyAtListPrice": 5.9,
-    "note": "0.2 / 2 / 3 CNY per million cached, uncached and output tokens: 6,470,196 x 0.2e-6 + 1,658,803 x 2e-6 + 429,016 x 3e-6 = 5.90. The proposer's calls are inside the treatment side and are not separable from it in this artifact -- 2,974 of its 3,678 calls are proposer calls, which is the number the next projection needs and the reason `extraction.tokens` is the missing field."
-  },
-  "wallClockMinutes": 16,
-  "whatTheReadingMeans": [
-    "Atoms halve the prompt and cost 22.5 questions on IE. That is not a trade on the frontier, it is a different frontier: the campaign's own cost target (C1, <= 6,000 prompt tokens per question) is MET at 2,799 by a configuration that is 15 points worse.",
-    "0.79 atoms per turn is the number behind the loss. The proposer is `triage-proposer/v4`, an admission prompt: it decides what is worth remembering, and what an admission filter discards is exactly the incidental detail an IE question asks about -- where a coupon was redeemed, what a sister said, which store sent the promotion.",
-    "D1 passed at 7.1%, which means the guard the registration wrote was aimed at the other failure. It looked for slices (an atom that is the first N characters of a turn); it found paraphrases instead, and a paraphrase is where 'Target sends coupons to its email subscribers' becomes 'coupons are sent to email subscribers'. The question asked where; the atom answered through which channel.",
-    "27 sold against 5 bought is not noise: exact McNemar p = 1.1e-4, 30 content flips against 2 abstention flips, so this is the reader answering differently rather than declining more."
-  ]
+  "reading": "Entity retention is 35.6%: the atoms kept a third of the names in the turns they replaced, and the arm lost 12.2 points of IE accuracy. The instrument that was defined before this run (D1 reads 7.0% here, a pass) separates the two findings the first dispatch could not: the atoms are not slices, and they are lossy in exactly the way a question notices."
+ }
 }
