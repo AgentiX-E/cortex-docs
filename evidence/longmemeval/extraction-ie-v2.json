@@ -1,0 +1,135 @@
+{
+ "$comment": "The coverage question: the same renderer, the same gates, the same population and pairing, with the prompt asking 'write down what the message says' instead of 'what is worth remembering'. Registered before the run in cortex docs/PREREGISTRATION-EXTRACTION-V2.md with three bars; this file is the reading. It is the second and last attempt at this mechanism: retention did not move, so the bar that fired was the mechanism bar, and the decision rule closes the line rather than inviting a third prompt.",
+ "run": "48738429745",
+ "revision": "d9616736",
+ "tree": "b2dbb25c",
+ "dispatchedAt": "2026-12-11T07:41:40Z",
+ "generatedAt": "2026-12-11T07:55:06Z",
+ "workflow": "benchmark-cortex-memory.yml",
+ "registration": "docs/PREREGISTRATION-EXTRACTION-V2.md",
+ "dataset": {
+  "name": "longmemeval",
+  "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "population": "IE (single-session-user 70, single-session-assistant 56, single-session-preference 24)",
+  "questions": 150,
+  "repetitions": 4
+ },
+ "arm": {
+  "pairing": "extraction",
+  "treatment": "extraction=atoms-coverage",
+  "control": "the registered configuration printing turns",
+  "reader": "deepseek-chat",
+  "judge": "deepseek-chat",
+  "rendering": "layered",
+  "rooms": "multi-session:48460, the other five:24000",
+  "promptVersion": "extraction-proposer/v1"
+ },
+ "accuracy": {
+  "control": {
+   "correctOfAllRepetitions": 566,
+   "of": 600,
+   "aggregateAvg": 0.9433333333333334,
+   "perRepetition": [
+    143,
+    141,
+    141,
+    141
+   ],
+   "wilson": [
+    0.9218571623874485,
+    0.9591685900615383
+   ]
+  },
+  "treatment": {
+   "correctOfAllRepetitions": 483,
+   "of": 600,
+   "aggregateAvg": 0.805,
+   "perRepetition": [
+    120,
+    120,
+    121,
+    122
+   ],
+   "wilson": [
+    0.7713984417486244,
+    0.8347207789211673
+   ]
+  },
+  "deltaPoints": -13.833333333333334,
+  "deltaQuestions": -20.75,
+  "sold": 26,
+  "bought": 3,
+  "net": -23,
+  "mcnemarP": 1.5236437320709256e-05
+ },
+ "bars": {
+  "bar1": {
+   "statement": "entity retention >= 0.70 of the names in the turns the renderer replaced",
+   "reading": 0.35621545185756526,
+   "tokens": 31116,
+   "retained": 11084,
+   "verdict": "fail",
+   "note": "Against the admission prompt's 0.3558 (9,259 of 26,018) on the same population. The denominator grew because fewer turns fell back (667 without atoms against 822), not because the recogniser changed."
+  },
+  "bar2": {
+   "statement": "net >= -3 correct of 600 paired repetitions (non-inferiority within 0.5 points)",
+   "reading": -23,
+   "verdict": "fail",
+   "note": "26 sold against 3 bought, exact McNemar p = 1.5e-5. The previous two runs of the same pairing lost 22.5 and 18.25 questions by a different count; this one is 23."
+  },
+  "bar3": {
+   "statement": "prompt tokens per question <= 1.00x the control's",
+   "readingRatio": 0.495,
+   "controlTokensPerQuestion": 5151,
+   "treatmentTokensPerQuestion": 2549,
+   "verdict": "pass",
+   "note": "Read the way the earlier registration read the same bar: the treatment is the delivered prompt the artifact records (mean 10,477.5 characters) at 4.11 characters per token, the control is the provider's own usage (3,090,881 over 600 question-runs). At the repository's 3.8528 constant the ratio is 0.528 -- same verdict, different divisor."
+  },
+  "void": {
+   "statement": "D1 verbatimShare <= 45%",
+   "reading": 0.17987442728661124,
+   "verdict": "pass",
+   "note": "2,120 of 11,786 atoms are slices of their turn, against 7.0% on the admission prompt: the coverage question did make the model quote more."
+  }
+ },
+ "extraction": {
+  "promptVersion": "extraction-proposer/v1",
+  "turns": 11912,
+  "calls": 2968,
+  "atoms": 11786,
+  "atomsPerTurn": 0.9894,
+  "verbatim": 2120,
+  "verbatimShare": 0.17987442728661124,
+  "entityRetention": {
+   "tokens": 31116,
+   "retained": 11084,
+   "share": 0.35621545185756526
+  },
+  "withoutAtoms": 667,
+  "failed": {
+   "provider": 4,
+   "malformed": 0
+  },
+  "refused": {
+   "empty": 1,
+   "unattested": 3
+  },
+  "cache": {
+   "hits": 8944,
+   "misses": 2968,
+   "drifted": 0,
+   "evicted": 0
+  }
+ },
+ "spend": {
+  "promptTokens": 8313160,
+  "cacheHitPromptTokens": 5734396,
+  "cacheHitShare": 0.6898,
+  "completionTokens": 529001,
+  "calls": 4625,
+  "cnyAtListPrice": 7.89,
+  "note": "The customer's bill is 13,855 prompt tokens per question against the control's 5,151, i.e. 2.7x, because the proposer's 3.1M prompt tokens ride on top and per-question evidence loses the prefix cache (96.1% on the control side against 53.6% on the treatment side). Bar 3 measures the reader's prompt and passes; this is the number it does not measure."
+ },
+ "wallClockMinutes": 9.4,
+ "whatTheReadingMeans": "The question was not the defect. A prompt that names names, numbers and amounts keeps the same 35.6% of them as one whose fourth rule already said to keep names exactly as written, and the accuracy is 1.7 points worse than the admission prompt -- inside the drift this repository prices. The atoms did change (0.79 -> 0.99 per turn, 7.0% -> 18.0% slices), so the model complied with the writing instruction and not with the enumeration. The line is closed at the renderer: no third prompt, and the two variants left open by the earlier design are answered here (one measured, one -- print the turn and the atoms -- only adds tokens at 2.7x)."
+}
