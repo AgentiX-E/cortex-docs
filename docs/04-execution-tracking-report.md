@@ -50639,3 +50639,146 @@ bar 1 是**容差而不是胜利**，这一点在第一次派发之前就写死�
 | 4 | 竞品同 LLM 带 reader 复跑（Mastra / Mem0 / MemCog） | ¥30–60 | 半天 | 余额不足，押后 |
 
 **不在列表里的**：抽取路径的任何第三种问法（§236.171）、数字机构（本节）。
+
+---
+
+## §236.174 `S9` 变读数：产品自己的索引 +3.25 题，且便宜 25%；一次 ¥0.04 的冒烟找出一个 ¥17 的空转
+
+### 一、结论先行
+
+`S9` 从 `unrun` 变 **pass**：同一棵树（`caadeae2`）、同一天、同一份语料（500 题 × 4 遍）上，**产品自己建索引** 92.85%、**采纳的 harness 索引** 92.20%，配对净 **+3.25 题**（McNemar 16/16，p = 1.0）。三条 bar 全过：
+
+| # | bar | 值 | 门槛 | 判定 |
+| --- | --- | ---: | --- | --- |
+| 1 | 配对净正确题数 | **+3.25** | ≥ −15 | pass |
+| 2 | 每题每条语料轮嵌入的文本数 | **0.6912** | ≤ 1.00 | pass |
+| 3 | 治疗侧 `rerankCalls` / `rerankDegraded` | **0 / 0** | 0 / 0 | pass |
+
+而账单是反方向的：**11.68 元 vs 15.58 元**（`spend-projection.mjs` 的 2026-11-09 价目，缓存 0.2 / 未命中 2 / 输出 3 元每百万）。原因是前缀缓存命中率 93.5% 对 82.3%——产品的索引每题建一次、语料同一批，缓存前缀比 harness 的排序更稳。**准确率更高的那一侧，也是更便宜的那一侧。**
+
+### 二、逐能力：赢在三格，输在两格，都不显著
+
+| 能力 | 对照（retrieval-anchored） | 治疗（self-index） | Δ 题 |
+| --- | ---: | ---: | ---: |
+| `TR` | 118.00 | **121.25** | **+3.25** |
+| `KU` | 62.75 | **65.00** | **+2.25** |
+| `ABS` | 30.00 | 30.00 | 0.00 |
+| `MR` | **108.75** | 107.75 | −1.00 |
+| `IE` | **141.50** | 140.25 | −1.25 |
+
+16 题赢、16 题输、其余相同——**这不是"产品比测试台好"，是"两条通道在 500 道真题上打平，净差落在噪声里"**。这正是注册时把 bar 1 写成容差而不是胜利的原因：那一行说的是"产品会排序"，不是"产品排得比先看过语料的测试台更好"。
+
+### 三、两个免费读数，都不设 bar
+
+1. **渲染未动**：`promptDigest` 只在交付字符数相同的题上可比，本轮有 **2 题**可比，**2 题摘要相同、0 题不同**。所以 +3.25 题属于**顺序**，不属于渲染——这是 §236.172 那条"两侧只有 `relevanceSignal` 一个变量"在产物里的第二次自证。
+2. **跨时的 91.40% 不可比**：`43778036604`（2026-11-16，self-index，91.40%）与今天同配置差 **+1.45 点**，但中间采纳了 `ask`、`reviewPass`、`evidenceRoles`、`renderResolution` 等一串机制——它**不是**同一份配置的漂移读数，是 campaign 的差。把它当作漂移会给出错误的误差带。
+
+### 四、一次 ¥0.04 的冒烟，找到一个会让 ¥17 空转的产品缺陷
+
+重排对的第一发是**冒烟**（6 题 × 2 遍，投影 0.10 元），因为它要验证的不是准确率而是**仪器**。日志给了答案：
+
+> `Rerank stage: Configured, but the index did not report what it did... Treat the arm as unmeasured.`
+
+`memoryArmConfig.rerank.census` 是 **harness 索引**写的，只在 `retrieval-anchored` 下存在。`self-index` 下索引在**产品里**，五个计数器一个都没进产物——于是 `S6` 的一行"重排回复被丢弃的题数 ≤ 0"在产物上无从读起，而这一趟 500×4 会花掉 17 元。**冒烟花 4 分钱，买回的是 17 元。**
+
+顺带查出产品侧三处缺口，全部在 `SearchIndex` 上，与 harness 的 `relevance-index.ts` 对照即见：
+
+| 缺口 | 后果 | 修法 |
+| --- | --- | --- |
+| 没有 `rerankMaxDocumentChars`，不截断 | Zhipu `/rerank` 对超过 4,096 字符的文档**拒整次调用**，本语料有 15,369 字符的轮，阶段会在技术性上降级，而产物记成 `fallbacks`——注册里那叫**装配失败** | 在边界处截断并计 `rerankClipped`，读者仍看到整轮 |
+| 没有 `rerankMaxDocuments`，不拒绝过宽 pool | harness 在构造时拒绝 `topK > 128`；`self-index` 没有 harness 索引可拒绝它 | 构造时拒绝，消息写明后果 |
+| 只数 `rerankCalls` / `rerankDegraded` | `calls` 是题数、`pairs` 才是账单；`changed` 与 `fallbacks` 是"阶段做没做事"的两半 | 新增 `rerankPairs` / `rerankChanged` / `rerankClipped`，`foldIndexCost` 一并累加 |
+
+产品侧 `SearchCensus` / `IndexCost` 各加三字段，eval 侧的 `MemoryArmConfig.selfIndex` 结构副本同步（本仓的产物形状是**刻意的第二份**，改一份不改另一份就是两个读者看两份字节）。报告渲染改为：`rerank.census` 缺省时读产品的 `selfIndex` 账单，并**写明是哪个仪器数的**——一条"没有计数"的结论，在计数器就在同一个文件里的时候，是错的。
+
+测试：产品 4 条（截断并计数、pairs、changed 的真/假两侧、构造拒绝），报告 2 条（读产品账单、产品从未重排不算普查），工具 5 条（账单来源、仪器名、pairs、拒绝零调用账单），全部先红后绿；memory 99.82/99.51/100/99.93、eval 99.60/98.71/99.85/99.79，四维仍 ≥95%。
+
+### 五、位置与账
+
+验收矩阵 **34 pass / 7 fail / 4 unrun = 45**，成熟度 **75.6%**（+2.3 点），`blocking` 0，**不可发布**。剩余 `unrun`：`S6`、`S7`（重排，仪器本轮补齐）、`C3`（降预算账单比）、`P1`（provider 可移植）。
+
+| 顺序 | 步骤 | 钱 | 时间 | 状态 |
+| ---: | --- | ---: | --- | --- |
+| 1 | `S9` 同树对 | ¥34.32 | 2h | **完成，pass** |
+| 2 | 重排对（128 宽，两侧各 500×2） | ¥17.20 | 1.5h | 冒烟已过第一关，待第二发 |
+| 3 | `C3` 降预算账单比 | ¥17.16 | 1h | 未派发 |
+| 4 | 竞品同 LLM 带 reader 复跑 | ¥30–60 | 半天 | 余额不足，押后 |
+
+余额估计约 **45 元**（97.5 − 34.32 − 0.04 − 0.10）。第 2 项之后余约 28 元，`C3` 与竞品复跑只能二选一。
+
+### 六、与 SOTA 的量化差距（读数后）
+
+cortex **93.05% @ 7,326 token**（注册臂，`48098500569`）——本轮 `S9` 不是更高的准确率，而是**证明产品自己的索引能顶住测试台的索引**，这是产品可交付性而不是 SOTA 分。仍然：同成本段 **Maximem Synap 95.6 @ 7,400**（−2.55 点）；跨档 **Recallium 98.40**（Claude Opus 5.5、自报、未报成本）。
+
+## §236.175 一个假失败吃掉一次冒烟，和一个答不上来的 4/12
+
+### 一、止损先于推进：注册门把一次成功的重排冒烟判成红
+
+冒烟 `48781032069`（6 题、投影 0.10 元）走完了全部 24 步里的 21 步：重排真的跑了，产物完整，第 22 步「Read the artifact against the registration」红。红的原因是**仪器的类别错误**，不是运行：
+
+> `cortex_memory_rerank='none' cannot be read as the type the artifact holds at rerank.bounds.maxDocuments (int), so the registration cannot be compared.`
+
+`--registration` 把派发表里的 `cortex_memory_rerank: none` 逐字段比到产物上，而产物的 `rerank` 不是**一个值**：`provider` + `model` + `host` + `bounds.{maxDocuments,maxDocumentChars}` + `census.{calls,pairs,fallbacks,changed,clipped}`。`int('none')` 于是炸在第一个整数上。
+
+两种"顺手"的修法都比崩溃更糟：
+
+| 修法 | 后果 |
+| --- | --- |
+| `try: coerce() except ValueError: continue` | 九个字段**一个都不比**，然后打印"this run is the registered configuration, field for field"——§13.191 的形状，而且是对那趟马上要被引用的读数说的 |
+| 逐字段一对一比较 | `rerank.model: none -> rerank-2` 变成每次重排派发都"未声明"，一个永远红的门就是一个被无视的门 |
+
+`none` 不是模型名，是关于**开关**的陈述。所以开关就在它被记录的地方比，两个方向都比：
+
+| 注册 | 产物 | 判定 |
+| --- | --- | --- |
+| `none` | 无块 / `provider: none` | 一致——对照跑了 |
+| `none` | 任一 provider | 偏离——治疗跑了 |
+| `on` | 任一 provider | 一致；身份与边界计为 derived |
+| `on` | 无块 / `none` | 偏离——对照跑了 |
+
+开关之后的九个字段逐条**打印为 derived** 并计入表头（`11 derived`），分两种理由：`rerank.model/host/bounds.*` 读的是 `CORTEX_MEMORY_RERANK_*`（派发表不送），`rerank.census.*` 是**阶段做过什么**而不是被要求做什么。未登记的路径也不会掉：落不到 `RERANK_DERIVED_FROM` 的走"run time"那句。
+
+测试 8 条先红后绿（含"边界永远不是偏离字段"、"注册 `on` 且产物带 provider 是一致"、"无块的老产物是 `none`"），另加一条钉住开关词汇的**跨语言**测试：`RERANK_OFF_VALUES` 与 `rerank-factory.ts` 的 `DISABLED_VALUES` 必须相同——Python 导不进一个 TS 集合，两份分开就会有一天一份说 off、另一份跑的是 on。
+
+### 二、4/12 降级：计数器说了它不知道原因
+
+同一份产物，`selfIndex` 账单：
+
+```
+rerankCalls 12 | rerankPairs 1536 | rerankDegraded 4 | rerankChanged 8 | rerankClipped 8
+```
+
+报告按 §13.115 写了那句话，一个字都没错：
+
+> **Assembly failure, not a null result.** 4 of 12 invocations returned nothing usable, so the questions behind them were ranked by the retriever and this arm did not administer its treatment.
+
+问题是它**不可行动**。`fallbacks` 把三件事数在一起——抛出的请求、短回复、非有限分数——而三者要的下一步相反：收窄 pool、换模型、还是充值。计数器说不出，因为计数的包装层 rethrow 时不读原因，日志里也没有一行错误（12 次调用，8 次改了序，所以不是账号被拒）。
+
+**所以去问服务端。** 四个请求，几分钱，问四个假设：
+
+| 梯队 | 一个 200 之外的状态意味着 |
+| --- | --- |
+| 8 × 200 | 账号、密钥或模型名——除此之外什么都没问 |
+| 128 × 400 | pool 宽度本身 |
+| 127 × 400 + 1 × 4096 | **一个长段落**就足以丢掉这道题（臂是按文档截断的，这正是 `clipped: 8` 的形状） |
+| 128 × 4096 | 总量，在臂允许的天花板上 |
+
+状态码在这个供应商身上不够用：智谱对"慢一点"和"余额没了"**都回 429**——正是 `402` 那一轮把两者读反的同一个坑。所以打印响应体里的 `code`（`1113` 是余额）。**唯一会 fail job 的是对照梯队**：天花板被拒是一个读数（臂允许的上限高于端点接受的），不是故障；把旋钮报成故障，操作者就学会无视它。
+
+判定句逐条写明下一步：`narrow relevance_top_k` / `lower CORTEX_MEMORY_RERANK_MAX_DOCUMENT_CHARS` / `the total` / `credit is the next thing to check`。而且这些句子**被执行过**：测试把 YAML 里的 Python 抠出来，用假传输喂四组状态，断言每组只出自己那句（含"200 但字数不足"也算降级——状态看不见短回复）。
+
+顺带修掉一条会咬人的：job `timeout-minutes` 从 2 提到 8，单次请求 90 秒。四个梯队 × 90 秒 = 6 分钟，2 分钟会把"慢端点"报成"挂住的步骤"。
+
+### 三、这对计划意味着什么
+
+`S6`/`S7` 的正式两发（¥17.20）**还没有派**，而且现在有一条硬前提：`fallbacks > 0` 时注册里那一行是装配失败，`S6` 的结构性 bar（`fallbacks ≤ 0`）不可能过。**在知道 4/12 是什么之前派 500×2，就是花 17 元买一句"装配失败"。**
+
+| 顺序 | 步骤 | 钱 | 状态 |
+| --- | ---: | --- | --- |
+| 1 | 注册门的开关修复 | ¥0 | **完成**，4204 条 tools 测试全绿 |
+| 2 | 重排梯队探针（4 请求） | ≈¥0.3 | **待派发**（需先推上 master） |
+| 3 | 按梯队答案二选一：收窄 pool / 充值 | ¥0 或充值 | 取决于第 2 步 |
+| 4 | 重排对 500×2 | ¥17.20 | **阻塞于第 3 步** |
+| 5 | `C3` 降预算账单比 | ¥17.16 | 未派发 |
+
+验收矩阵不变：**34 pass / 7 fail / 4 unrun = 45**，成熟度 **75.6%**，`blocking` 0，**不可发布**。本轮改的是"能不能读"，不是"读到了什么"——但一条把成功判成红的门，和一条答不上原因的计数器，都会让下一趟 17 元变成空转。
