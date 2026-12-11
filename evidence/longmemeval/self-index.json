@@ -1,114 +1,155 @@
 {
-  "$comment": "S9. The product builds the index for each question (treatment) against the harness building it before the run (control), same 22 inputs apart from the signal and the two departures both sides carry (limit=200, ablation_runs=2). Paired by question id, per-question mean over the repetitions. Written under `screening` because the registered instrument is 500 questions x 4 repetitions and this is not it.",
-  "arm": "cortex-memory",
-  "dataset": {
-    "name": "longmemeval",
-    "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
-    "questions": 200,
-    "repetitions": 2
+ "$comment": "S9 at its registered instrument: one dispatch per signal at one commit, 500 questions x 4 repetitions, paired by question id. control = retrieval-anchored (48752804671), treatment = self-index (48764692445), both at caadeae2. Bars and decisions were written before the runs in cortex/docs/PREREGISTRATION-SELF-INDEX-REGISTERED.md.",
+ "registration": "cortex/docs/PREREGISTRATION-SELF-INDEX-REGISTERED.md#3-the-bars",
+ "control": {
+  "corpus": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "questions": 500,
+  "repetitions": 4,
+  "reader": "deepseek:deepseek-chat",
+  "judge": "deepseek:deepseek-chat#reader",
+  "relevanceSignal": "retrieval-anchored",
+  "runId": "48752804671",
+  "sha": "caadeae26a42b42651d09483ee05d6ffc4aa93e2",
+  "generatedAt": "2026-12-11T10:24:45.472Z"
+ },
+ "treatment": {
+  "corpus": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "questions": 500,
+  "repetitions": 4,
+  "reader": "deepseek:deepseek-chat",
+  "judge": "deepseek:deepseek-chat#reader",
+  "relevanceSignal": "self-index",
+  "runId": "48764692445",
+  "sha": "caadeae26a42b42651d09483ee05d6ffc4aa93e2",
+  "generatedAt": "2026-12-11T11:36:04.382Z"
+ },
+ "dataset": {
+  "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "questions": 500,
+  "repetitions": 4
+ },
+ "accuracy": {
+  "control": {
+   "mean": 0.922,
+   "firstRepetition": 0.916,
+   "wilson95": [
+    0.8951,
+    0.9424
+   ]
   },
-  "runs": {
-    "control": "2026-11-13T09:42:39.743Z",
-    "treatment": "2026-11-13T09:15:15.989Z"
-  },
-  "configDelta": [],
-  "selfIndex": {
-    "indexes": 400,
-    "turns": 170110,
-    "embedCalls": 2921,
-    "embedTexts": 153636,
-    "memoHits": 16230,
-    "reuse": true,
-    "rerankCalls": 0,
-    "rerankDegraded": 0
-  },
-  "cost": {
-    "corpusTurnsPerIndex": 425.27,
-    "textsPerIndex": 384.09,
-    "memoHitsPerIndex": 40.58,
-    "textsPerQuestion": 768.2,
-    "turnsPerQuestion": 850.5,
-    "textsPerAttempt": 0.9045
-  },
-  "screening": {
-    "control": {
-      "run": "2026-11-13T09:42:39.743Z",
-      "relevanceSignal": "retrieval-anchored",
-      "meanCorrect": 0.8975
-    },
-    "treatment": {
-      "run": "2026-11-13T09:15:15.989Z",
-      "relevanceSignal": "self-index",
-      "meanCorrect": 0.89
-    },
-    "deltaQuestions": -1.5,
-    "deltaQuestionsFirstRepetition": -1,
-    "discordant": {
-      "controlCorrectTreatmentWrong": 8,
-      "treatmentCorrectControlWrong": 7
-    },
-    "mcnemarP": 1.0,
-    "byCapability": {
-      "KU": {
-        "total": 28,
-        "controlMean": 24.0,
-        "treatmentMean": 24.5,
-        "b": 2,
-        "c": 2,
-        "deltaQuestions": 0.5,
-        "mcnemarP": 1.0
-      },
-      "ABS": {
-        "total": 29,
-        "controlMean": 29.0,
-        "treatmentMean": 29.0,
-        "b": 0,
-        "c": 0,
-        "deltaQuestions": 0.0,
-        "mcnemarP": 1.0
-      },
-      "IE": {
-        "total": 86,
-        "controlMean": 77.0,
-        "treatmentMean": 76.5,
-        "b": 3,
-        "c": 3,
-        "deltaQuestions": -0.5,
-        "mcnemarP": 1.0
-      },
-      "MR": {
-        "total": 29,
-        "controlMean": 23.5,
-        "treatmentMean": 22.5,
-        "b": 2,
-        "c": 2,
-        "deltaQuestions": -1.0,
-        "mcnemarP": 1.0
-      },
-      "TR": {
-        "total": 28,
-        "controlMean": 26.0,
-        "treatmentMean": 25.5,
-        "b": 1,
-        "c": 0,
-        "deltaQuestions": -0.5,
-        "mcnemarP": 1.0
-      }
-    },
-    "instrument": "per-question mean over 2 repetitions, paired by question id",
-    "verdict": {
-      "thresholdQuestions": -15.0,
-      "deltaQuestions": -1.5,
-      "withinThreshold": true,
-      "costCondition": {
-        "textsPerIndex": 384.09,
-        "turnsPerIndex": 425.27,
-        "limit": "at most one text per corpus turn per question",
-        "met": true
-      },
-      "ruleSatisfied": true,
-      "adopted": false,
-      "adoptionBlocker": "measured on 200 questions x 2 repetitions; S9 is registered on 500 x 4, where -15 questions is -3.0 points rather than -7.5"
-    }
+  "treatment": {
+   "mean": 0.9285,
+   "firstRepetition": 0.93,
+   "wilson95": [
+    0.9025,
+    0.948
+   ]
   }
+ },
+ "paired": {
+  "deltaQuestions": 3.25,
+  "deltaQuestionsFirstRepetition": 7.0,
+  "discordant": {
+   "controlCorrectTreatmentWrong": 16,
+   "treatmentCorrectControlWrong": 16
+  },
+  "mcnemarP": 1.0,
+  "byCapability": {
+   "IE": {
+    "total": 150,
+    "control": 141.5,
+    "treatment": 140.25,
+    "deltaQuestions": -1.25
+   },
+   "ABS": {
+    "total": 30,
+    "control": 30.0,
+    "treatment": 30.0,
+    "deltaQuestions": 0.0
+   },
+   "MR": {
+    "total": 121,
+    "control": 108.75,
+    "treatment": 107.75,
+    "deltaQuestions": -1.0
+   },
+   "TR": {
+    "total": 127,
+    "control": 118.0,
+    "treatment": 121.25,
+    "deltaQuestions": 3.25
+   },
+   "KU": {
+    "total": 72,
+    "control": 62.75,
+    "treatment": 65.0,
+    "deltaQuestions": 2.25
+   }
+  },
+  "readableQuestions": 500
+ },
+ "selfIndex": {
+  "indexes": 2000,
+  "turns": 742080,
+  "embedCalls": 10001,
+  "embedTexts": 512911,
+  "memoHits": 228565,
+  "queries": 2000,
+  "reuse": true,
+  "rerankCalls": 0,
+  "rerankDegraded": 0,
+  "embedDegraded": 0,
+  "textsPerTurn": 0.6912,
+  "turnsPerIndex": 371.04
+ },
+ "promptDigest": {
+  "comparedOnEqualDeliveredChars": 2,
+  "identical": 2,
+  "differing": 0,
+  "note": "S9 moves the order of evidence, so a differing digest is the signal working wherever the evidence set differs. On questions whose delivered length is identical, a differing digest is the one shape that would make the delta un-attributable to the ranking, which is why the two counts are printed rather than one verdict."
+ },
+ "spend": {
+  "control": {
+   "calls": 5680,
+   "unpricedCalls": 0,
+   "promptTokens": 18216303,
+   "completionTokens": 2045995,
+   "cacheHitPromptTokens": 14996534,
+   "answerChars": 830349,
+   "truncatedCalls": 0
+  },
+  "treatment": {
+   "calls": 5659,
+   "unpricedCalls": 0,
+   "promptTokens": 17795632,
+   "completionTokens": 2018096,
+   "cacheHitPromptTokens": 16647522,
+   "answerChars": 763005,
+   "truncatedCalls": 1
+  }
+ },
+ "inputs": {
+  "control": "19063877d598592e",
+  "treatment": "d5e957c847d96307"
+ },
+ "verdict": {
+  "bar1_pairedDeltaQuestions": {
+   "value": 3.25,
+   "bar": ">= -15",
+   "verdict": "pass"
+  },
+  "bar2_textsPerTurn": {
+   "value": 0.6912,
+   "bar": "<= 1.00",
+   "verdict": "pass"
+  },
+  "bar3_rerankCalls": {
+   "value": {
+    "calls": 0,
+    "degraded": 0
+   },
+   "bar": "0 / 0",
+   "verdict": "pass"
+  }
+ }
 }
