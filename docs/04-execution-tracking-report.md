@@ -50027,3 +50027,94 @@ prompt 字节不变），但它会改变 memo 的命中时序与 `census.calls`�
 4. **穷尽竞品价值？** 否。Mem0/GPT-5 的 94.4、Mastra 的 94.87 在同 reader 类上仍高于我们 1.8 点。
 5. **还能夺 SOTA？** 能，但两条轴不同：准确率轴要先有读数（本轮证明我们连「买到读数」都还没做到），成本轴我们本来就领先（3.4K vs Hindsight 43.6K token）。**本轮把「实验不可负担」这个隐藏前提挖出来了**——在此之前，所有关于 bar 1 能否达成的讨论都建立在一个错误的花费假设上。
 6. **自审？** 计算：48,928 ÷ 96 ≈ 506 次/题，与「7,326 token 装几十个 turn」矛盾，矛盾本身就是证据。方向：替换位置从「before width」改为「after width」，这是**机制**修正而不是参数调整。产品侧一致性：`memory.ts` 的第二次装配走的是同一个 `buildPrompt`，`carried` 的身份贯穿修复/提交/证据记录三个下游，评估侧与产品侧没有第二个实现。
+
+---
+
+## §236.166 闸门从来没被喂过：`CORTEX_DISPATCH_PROJECTION` 每次派发都被删除
+
+### 一、结论先行
+
+上一轮报告 §5 把「余额闸门退化为 ¥10 地板」记为阻塞的第二个事实，并说「这不是靠调大常数能修的」。本轮把它挖到了底部：**不是常数选错了，是那个变量从来没有被写入过值。**
+
+`tools/dispatch-cortex-memory-ab.py` 的 `projected_spend()` 在每一条不抛错的路径上都 `return None`。它的 docstring 写的是「Returns the projection so the caller can print it beside the inputs」，它的调用点写的是
+
+```python
+projection = projected_spend(inputs, finance["budget"], finance["named"])
+...
+write_variable(PROJECTION_VARIABLE, "" if projection is None else f"{projection:.2f}")
+```
+
+于是 `vars.CORTEX_DISPATCH_PROJECTION` **每一次派发都是一次删除**，`benchmark-cortex-memory.yml` 第 406 行读到空值就落到 `--min-cny 10`，而 `tools/balance-check.py` 尽职地拿账户和 ¥10 比较。
+
+这是本仓最熟悉的一类缺陷：**仪器造好了、接线写好了、读它的地方也写好了，而喂它的地方返回 `None`**——与「导出了但没有任何调用方」同一形状，只是这次它烧掉了一整趟实验的预算。
+
+### 二、证据链：三处都在说同一件事
+
+| 位置 | 它说了什么 | 它实际做了什么 |
+| --- | --- | --- |
+| `PROJECTION_VARIABLE` 常量注释 | 「the number the operator was shown and then chose to spend … the workflow's new pre-flight compares the account against *this* number」 | 变量被删除 |
+| `projected_spend` docstring | 「Returns the projection so the caller can print it beside the inputs」 | `return None` |
+| `benchmark-cortex-memory.yml:406` | 有值就 `--projection`，无值才落到 `--min-cny 10` | 永远走 else 分支 |
+
+第三条在 `48575420551` 的日志里留下了原话：
+
+```
+balance: 94.78 CNY across 1 currency bucket(s); budget: 10.00 CNY
+::notice::the balance covers the budget with 84.78 CNY to spare
+```
+
+那一趟的真实账单是 94.78 CNY，死在 150 题里的第 100 题。**闸门说「够」，是因为它被问了错的问题。**
+
+还有第四个证据，也是最难看的：`tools/__tests__/test_balance_check.py` 里有一条测试专门守这件事——
+
+```python
+assert 'projection = projected_spend(' in text
+assert spend < write, 'the variable has to be written from the projection, not before it'
+```
+
+它断言的是**字符串**。字符串确实存在，顺序也确实正确，而函数什么都不返回。一条文本断言能证明调用被写下来了，不能证明它返回了什么——这就是它绿着放行了一次 95 元派发的原因。
+
+### 三、修法：让数字带着「它是什么说法」一起走
+
+一个投影和一个下界是两个不同的判断。`capability=IE` 只报 5.15 CNY，因为逐题成本是路由相关的、人口普查只能按题数缩放；而同一次派发还要买「每印一个 turn 一次提议者调用」。把 5.15 写进一个决定「要不要开始」的闸门，正是账户变成上限的那条路。
+
+```python
+class SpendQuote(NamedTuple):
+    total: float
+    lower_bound: bool
+
+
+def projection_for(quote, budget):
+    if quote is None:                     # 没法定价：删除，让 workflow 用它自己的地板
+        return None
+    if quote.lower_bound and budget is not None:
+        return max(quote.total, budget)   # 下界低于真实成本，写操作员声明的天花板
+    return quote.total                    # 实测值写它自己
+```
+
+三处细节值得记：
+
+1. **总数是从工具的 stdout 解析出来的，不是在这里重算的。** 重算就是「同一次派发的第二个意见」，而操作员在日志里读到的是哪一个数，闸门就必须检查哪一个数。
+2. **`LOWER BOUND` 是工具自己的用词**，被读成结构字段而不是被吞进字符串里——上一轮的报告已经写过，`true` 被 `isinstance(v, (int, float))` 当成 `100%` 的教训。
+3. **下界写天花板，不是写下界。** 闸门回答的问题是「这个账户能不能开始这条 run」，不是「这条 run 要花多少钱」；一个低于 run 的数字在贵的那个方向上答错，而这次答错的代价是 94.78 元。
+
+### 四、测试：一条能咬住接线的，五条能咬住算术的
+
+先写测试再看实现，六条里有五条在实现前是红的：
+
+| 测试 | 断言 |
+| --- | --- |
+| `a_priced_dispatch_returns_the_number_it_printed` | 返回的报价 == 日志里印出的那个数字（实现前返回 `None`） |
+| `a_lower_bound_projection_is_written_as_the_stated_ceiling` | IE × 4 的下界 → 写 25.00 |
+| `a_measured_projection_is_written_as_itself` | 实测 3.43 + 预算 4.00 → 写 3.43（**天花板只替换下界**） |
+| `an_unpriced_dispatch_writes_nothing` | 无基线/无定价模型 → 删除 |
+| `main_writes_the_figure_where_the_gate_reads_it` | 跑 `main`，断言 `CORTEX_DISPATCH_PROJECTION == '25.00'` |
+| `test_the_dispatcher_records_the_projection_it_quoted`（重写） | 顺序 `projected_spend → projection_for → write_variable`，并在 docstring 里写明它上一版为什么绿着放行 |
+
+第五条是这轮唯一一条**行为级**测试：把 `projection = projection_for(...)` 改回 `projection = None`，它立刻红。前四条证明的是算术，第五条证明的是接线——`attachExtractionCensus` 那次「四个单元测试证明函数、不证明接线」的教训，这轮被用在了正确的地方。
+
+### 五、影响面与下一次派发
+
+下一次派发，闸门会拿 **25.00** 而不是 **10.00** 去比账户；如果账户只有 12 元，它会在 checkout 之后、装依赖之前就拒绝，而不是跑到第 100 题再 402。
+
+仍未解决的一半：**闸门知道了「最多花 25」，仍然不知道「大概花多少」。** 这一半只能由 `extraction.calls` 喂——本轮的 `48704774588` 正在跑，它的 artifact 会带 `extraction.calls` 与 `llmUsage`，两者相减就是提议者的真实单价；届时 `spend-projection.mjs` 才能把提议者调用纳入定价，`CORTEX_DISPATCH_PROJECTION` 也才会第一次写下一个**实测**而不是下界。
