@@ -50198,4 +50198,4 @@ def projection_for(quote, budget):
 | 5 | 竞品同 LLM 带 reader 对比（Mastra / Mem0 / MemCog） | ¥30–60 | 未开始 |
 | 6 | `S6`/`S7`/`C3`/`P1` 仍 unrun；`S9` 需要一次 500×4 的双信号配对 | ¥17–36 | 未开始 |
 
-余额：账户 **143.61 CNY**（本轮开跑前读到），本轮花费 5.90，剩余约 137。Zhipu embedding 可达（HTTP 200），DeepSeek 可达（HTTP 200）。
+余额：**143.61 CNY**（`48706084903` 在本轮跑完之后读到，所以这 5.90 已经在里面；03:15 那次探针读的是 52.28，说明两次读数之间有充值）。DeepSeek 可达（HTTP 200），Zhipu embedding 可达（HTTP 200，上一轮的 429 已经消失）。
