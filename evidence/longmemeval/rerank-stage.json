@@ -63,19 +63,133 @@
     "S7": "fail"
   },
   "confirmation": {
-    "note": "A fresh extraction of the treatment side, dispatched to check that the reading above is not a property of one draw. The control side of this extraction is 48922111488 at the same commit; its numbers are not here yet, so this block publishes the treated arm alone and forms no delta.",
+    "note": "A fresh extraction of both sides at one commit. The pairing, census, delta and verdict below are tools/rerank-stage-reading.mjs output, not a transcription.",
+    "reading": {
+      "pairing": {
+        "treatment": {
+          "runId": "48917346674",
+          "sha": "101fd7acbdbb6166d30ad2cb60366d49acf71da0"
+        },
+        "control": {
+          "runId": "48922111488",
+          "sha": "101fd7acbdbb6166d30ad2cb60366d49acf71da0"
+        },
+        "repetitions": 2,
+        "poolWidth": 128,
+        "departures": [
+          "rerank"
+        ]
+      },
+      "census": {
+        "calls": 1000,
+        "pairs": 128000,
+        "fallbacks": 0,
+        "changed": 1000,
+        "clipped": 31430,
+        "source": "product-index"
+      },
+      "delta": {
+        "multiSession": 3,
+        "overall": 10.5,
+        "perQuestionMean": 0.021,
+        "questions": 500,
+        "byCapability": {
+          "ABS": {
+            "questions": 30,
+            "deltaQuestions": 0,
+            "perQuestionMean": 0
+          },
+          "IE": {
+            "questions": 150,
+            "deltaQuestions": 7.5,
+            "perQuestionMean": 0.05
+          },
+          "KU": {
+            "questions": 72,
+            "deltaQuestions": 0,
+            "perQuestionMean": 0
+          },
+          "MR": {
+            "questions": 121,
+            "deltaQuestions": 3,
+            "perQuestionMean": 0.0248
+          },
+          "TR": {
+            "questions": 127,
+            "deltaQuestions": 0,
+            "perQuestionMean": 0
+          }
+        }
+      },
+      "verdict": {
+        "S6": "pass",
+        "S7": "pass"
+      }
+    },
     "treatment": {
       "runId": "48917346674",
       "sha": "101fd7acbdbb6166d30ad2cb60366d49acf71da0",
       "repetitions": 2,
-      "published": { "correct": 472, "questions": 500, "accuracy": 0.944, "repetition": 0 },
-      "perRepetition": { "correct": [472, 477], "mean": 474.5, "meanAccuracy": 0.949 },
+      "published": {
+        "correct": 472,
+        "questions": 500,
+        "accuracy": 0.944,
+        "repetition": 0
+      },
+      "perRepetition": {
+        "correct": [
+          472,
+          477
+        ],
+        "mean": 474.5,
+        "meanAccuracy": 0.949
+      },
       "byCapability": {
-        "IE": { "correct": 148, "questions": 150, "accuracy": 0.9867 },
-        "MR": { "correct": 109, "questions": 121, "accuracy": 0.9008 },
-        "KU": { "correct": 66, "questions": 72, "accuracy": 0.9167 },
-        "TR": { "correct": 119, "questions": 127, "accuracy": 0.937 },
-        "ABS": { "correct": 30, "questions": 30, "accuracy": 1 }
+        "IE": {
+          "correct": [
+            148,
+            149
+          ],
+          "questions": 150,
+          "mean": 148.5,
+          "meanAccuracy": 0.99
+        },
+        "MR": {
+          "correct": [
+            109,
+            111
+          ],
+          "questions": 121,
+          "mean": 110.0,
+          "meanAccuracy": 0.9091
+        },
+        "KU": {
+          "correct": [
+            66,
+            67
+          ],
+          "questions": 72,
+          "mean": 66.5,
+          "meanAccuracy": 0.9236
+        },
+        "TR": {
+          "correct": [
+            119,
+            120
+          ],
+          "questions": 127,
+          "mean": 119.5,
+          "meanAccuracy": 0.9409
+        },
+        "ABS": {
+          "correct": [
+            30,
+            30
+          ],
+          "questions": 30,
+          "mean": 30.0,
+          "meanAccuracy": 1.0
+        }
       },
       "census": {
         "calls": 1000,
@@ -95,19 +209,120 @@
         "rerank": "128,000 pairs, billed separately"
       }
     },
-    "agreement": {
-      "previousMeanAccuracy": 0.941,
-      "differencePp": 0.8,
-      "withinRunPassSpreadPp": 1.0,
-      "reading": "one extraction's two passes differ by 5 questions; the two extractions differ by 4, so the reading reproduces inside this arm's own pass-to-pass spread"
+    "control": {
+      "runId": "48922111488",
+      "sha": "101fd7acbdbb6166d30ad2cb60366d49acf71da0",
+      "repetitions": 2,
+      "published": {
+        "correct": 466,
+        "questions": 500,
+        "accuracy": 0.932,
+        "repetition": 0
+      },
+      "perRepetition": {
+        "correct": [
+          466,
+          462
+        ],
+        "mean": 464,
+        "meanAccuracy": 0.928
+      },
+      "spend": {
+        "promptTokens": 9786393,
+        "completionTokens": 1058301,
+        "cachedPromptTokens": 9157334,
+        "cacheShare": 0.9357,
+        "readerCny": 6.26
+      },
+      "repeatIdentity": {
+        "one": 500,
+        "total": 500,
+        "moved": [],
+        "note": "the arm carries no order stage, so any movement would have been a defect; it moved none"
+      },
+      "byCapability": {
+        "IE": {
+          "correct": [
+            142,
+            140
+          ],
+          "questions": 150,
+          "mean": 141.0,
+          "meanAccuracy": 0.94
+        },
+        "MR": {
+          "correct": [
+            108,
+            106
+          ],
+          "questions": 121,
+          "mean": 107.0,
+          "meanAccuracy": 0.8843
+        },
+        "KU": {
+          "correct": [
+            67,
+            66
+          ],
+          "questions": 72,
+          "mean": 66.5,
+          "meanAccuracy": 0.9236
+        },
+        "TR": {
+          "correct": [
+            119,
+            120
+          ],
+          "questions": 127,
+          "mean": 119.5,
+          "meanAccuracy": 0.9409
+        },
+        "ABS": {
+          "correct": [
+            30,
+            30
+          ],
+          "questions": 30,
+          "mean": 30.0,
+          "meanAccuracy": 1.0
+        }
+      }
     },
-    "repeatIdentity": {
-      "one": 499,
-      "total": 500,
-      "moved": [{ "questionId": "6613b389", "capability": "TR", "variants": 2 }],
-      "boundPp": 0.2,
-      "cause": "the arm's order is decided by a hosted cross-encoder (openai-compatible at open.bigmodel.cn); its scores are not bit-reproducible across calls, so the treated prompt is a random variable at the 0.2% level",
-      "gate": "--moved-cap 2 (the smallest registered bar, -2 questions on any capability), available only to an arm whose artifact records a host; a deterministic arm still fails on any movement"
+    "agreement": {
+      "overall": {
+        "pairA": 7.0,
+        "confirmation": 10.5,
+        "bar": 5.0
+      },
+      "multiSession": {
+        "pairA": 0.5,
+        "confirmation": 3.0,
+        "bar": 3.0,
+        "reading": "exactly at the bar in one of two draws, and 2.5 questions apart; inside this arm pass-to-pass spread of 5 questions, so the MR effect is not resolved and S7 stays fail"
+      },
+      "where": {
+        "IE": [
+          5.0,
+          7.5
+        ],
+        "KU": [
+          1.5,
+          0.0
+        ],
+        "MR": [
+          0.5,
+          3.0
+        ],
+        "TR": [
+          0.0,
+          0.0
+        ],
+        "ABS": [
+          0.0,
+          0.0
+        ]
+      },
+      "decision": "PRE-REGISTRATION-RERANK-OVERALL section 3 decision 2: the stage is a measured treatment on the overall cohort, and S1 is re-read at four repetitions with rerank on and k=128. Adoption is not taken."
     }
   }
 }
