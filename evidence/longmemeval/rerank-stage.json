@@ -160,7 +160,7 @@
             111
           ],
           "questions": 121,
-          "mean": 110.0,
+          "mean": 110,
           "meanAccuracy": 0.9091
         },
         "KU": {
@@ -187,8 +187,8 @@
             30
           ],
           "questions": 30,
-          "mean": 30.0,
-          "meanAccuracy": 1.0
+          "mean": 30,
+          "meanAccuracy": 1
         }
       },
       "census": {
@@ -247,7 +247,7 @@
             140
           ],
           "questions": 150,
-          "mean": 141.0,
+          "mean": 141,
           "meanAccuracy": 0.94
         },
         "MR": {
@@ -256,7 +256,7 @@
             106
           ],
           "questions": 121,
-          "mean": 107.0,
+          "mean": 107,
           "meanAccuracy": 0.8843
         },
         "KU": {
@@ -283,46 +283,53 @@
             30
           ],
           "questions": 30,
-          "mean": 30.0,
-          "meanAccuracy": 1.0
+          "mean": 30,
+          "meanAccuracy": 1
         }
       }
     },
     "agreement": {
       "overall": {
-        "pairA": 7.0,
+        "pairA": 7,
         "confirmation": 10.5,
-        "bar": 5.0
+        "bar": 5
       },
       "multiSession": {
         "pairA": 0.5,
-        "confirmation": 3.0,
-        "bar": 3.0,
+        "confirmation": 3,
+        "bar": 3,
         "reading": "exactly at the bar in one of two draws, and 2.5 questions apart; inside this arm pass-to-pass spread of 5 questions, so the MR effect is not resolved and S7 stays fail"
       },
       "where": {
         "IE": [
-          5.0,
+          5,
           7.5
         ],
         "KU": [
           1.5,
-          0.0
+          0
         ],
         "MR": [
           0.5,
-          3.0
+          3
         ],
         "TR": [
-          0.0,
-          0.0
+          0,
+          0
         ],
         "ABS": [
-          0.0,
-          0.0
+          0,
+          0
         ]
       },
       "decision": "PRE-REGISTRATION-RERANK-OVERALL section 3 decision 2: the stage is a measured treatment on the overall cohort, and S1 is re-read at four repetitions with rerank on and k=128. Adoption is not taken."
-    }
+    },
+    "rowVerdict": "fail",
+    "pooled": {
+      "multiSession": 1.75,
+      "overall": 8.75,
+      "spread": 2.5
+    },
+    "rule": "a second draw at the same repetition count can withdraw a pass and cannot grant one; the registered remedy for an unresolved delta is more repetitions, not another draw"
   }
 }
