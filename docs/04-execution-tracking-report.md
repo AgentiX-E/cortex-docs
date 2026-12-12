@@ -52539,3 +52539,90 @@ runConformanceSuite(files, { base })   // → { cases, runnable, partial, full, 
 2. **P1**：SHACL 1.2 草案 Core 套件作为第二份快照并列（¥0）。
 3. **P2**：空白形状同构比较（¥0）。
 4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）——仍排在 SOTA 段。
+
+## §236.196 「未解释」从一句文档变成一条普查：98/98 与 blocked 0 同时成立
+
+§236.195 收尾的 P0 写着：「`readShapesGraph` 把『读到的 `sh:` 谓词全集 − 解释集』也报出来，
+让 `sh:sparql`/`sh:js` 从『写明不做』变成『报了但不实现』」。本轮做完了，并且是在**不允许
+blocked 变正**的前提下做完的——98/98 与 blocked 0 同时成立，才是这条普查可信的证据。
+
+### 一、读数
+
+| 项 | §236.195 | 本轮 |
+| --- | --- | --- |
+| W3C Core 合规 | 98/98（blocked 0） | **98/98（blocked 0，普查开启）** |
+| `src/ontology` 测试 | 317 例 | **373 例**（+56：普查 49 例 + 读数 2 例 + 既有回归） |
+| `shapes.ts` 语句 / 分支 | 99.11 / 95.69 | **99.14 / 96.71** |
+| 未解释谓词 | 文档里一段话 | **`ignored` 里一条可计数的事实** |
+| 花费 | ¥0 | **¥0** |
+
+### 二、机制：普查由「读过什么」算出来，而不是由并列的一张表写出来
+
+错误做法是把「已实现谓词」列成一张表，再用「图里的 `sh:` 谓词 − 表」求差。这张表会和 `fill`
+漂移：有人加了一行读出、忘了加表 → 该约束被报成「不实现」（假警报，吵但安全）；有人加了表、
+忘了加读出 → 该约束既不被执行也不被报告（**静默的错误答案**，最坏方向）。
+
+所以 `fill` 里每一次读都走同一个闭包：
+
+```ts
+const consumed = new Set<string>();
+const read: Reader = (property) => {
+  consumed.add(property);
+  return index.objectsOf(node, iri(`${SHACL}${property}`));
+};
+```
+
+普查就是 `每个形状节点上出现的 sh: 谓词 − consumed − 规范标注为信息性的五个`。于是
+「实现了什么」由代码自己回答：**不能实现了却不离开普查，也不能在普查里而没有代码读它**。
+`single`/`numberAt`/`stringAt`/`iriObjects` 的签名从 `(index, node, iri)` 改成 `(read, name)`——
+参数变少，是因为获取值的动作本身现在有意义。
+
+### 三、三个把实现写歪的假设（这轮都不是能力问题，是定义问题）
+
+| 我的假设 | 规范/套件的事实 | 后果（如果按假设写） |
+| --- | --- | --- |
+| `sh:qualifiedMinCount` 出现即被读 | 只在 `sh:qualifiedValueShape` 存在时读 | 见下：`node/qualified-001` 立刻 blocked |
+| 形状图上所有 `sh:` 谓词都是关于形状的 | 同一文件兼作数据图时，实例上也会有 `sh:` 谓词 | 该类用例因一条**数据**三元组 blocked |
+| 所有非解释谓词都该报 | 规范标注信息性的五个（name/description/order/group/defaultValue）不改变报告 | 每张 DASH 生成的形状图 `ignored` 永不为空，闸门变成噪音 |
+
+第一条是本轮唯一一次**红**：把 `qualifiedMinCount`/`qualifiedMaxCount`/
+`qualifiedValueShapesDisjoint` 提到 `if` 外面读取之后，它们三个被报成「不实现」，
+`node/qualified-001` 从 runnable 掉到 blocked，98 → 97。而那个用例的标题是
+**"Test of qualified parameters allowed in node shapes"**，期望报告里只有 `sh:class` 一条违规：
+套件亲口说这三个参数在没有 `sh:qualifiedValueShape` 时是**惰性的**。修法不是把它们塞回 `if` 里
+（那又变成条件读取），而是**读、但不用**，并在注释里写明这条用例为什么这么写。
+
+第二条的取证在 `node/qualifiedValueShape-001`：`ex:Observation1 sh:nodeShape ex:APGARObservationShape`
+写在**实例**上，而该文件同时充当两个图。普查因此只跑在**形状节点**上，不跑在整个图上——
+否则我们是在为别人的数据里一个我们没实现的谓词而判自己的报告不完整。
+
+第三条是所有"报得太多"的通病：一个永远为真的警告等于没有警告。`ignored` 是给调用方看的闸门，
+它必须只在**答案确实被缩小**时亮。
+
+### 四、顺手删掉的两处不可达分支
+
+覆盖率逼出来的，两处都不是新代码：
+
+1. `readShapesGraph` 里 `const term = termOf.get(key); if (term !== undefined) parse(term)` ——
+   `roots` 与 `termOf` 都从同一批四元组的主体构建，`undefined` 不可能出现。改成
+   `parse(termOf.get(key) as Term)` 并写明理由。**没有图能走到的分支，就没有测试能覆盖到。**
+2. `sh:languageIn` 里 `members.map((m) => m.kind === 'literal' ? m.value : '')` 的 false 臂：
+   前一个 `some(...)` 已经排除了非字面量成员。改为先 `filter` 出字面量、再用
+   `tags.length !== members.length` 判同一件事，`''` 这个永远不出现的值从句柄上消失。
+
+### 五、两处文档与代码相反（本轮一并修正）
+
+1. `docs/SHACL-CONFORMANCE.md` §7 原文：「`sh:sparql` / `sh:js` **不在** `ignored` 里，因为读方
+   根本不跟这两个谓词」。这是 §236.195 之前的事实；本轮之后它们**在**。文档现在写的是普查的
+   定义（形状节点上出现、没有代码读它）、六个族名、以及标注为何被排除。
+2. 同一份 `docs/ONTOLOGY-KERNEL.md` §5 写「**Seven** defects were found」，而
+   `SHACL-CONFORMANCE.md` §4 的表有 **12** 行。同一件事两个数字，读者只会信小的那个。
+
+### 六、下一步
+
+1. **P0**：SHACL 1.2 草案 Core 套件作为第二份快照并列（¥0，需要一次新的抓取与转换，走同一条
+   `shacl-core-snapshot.py` 管线）。
+2. **P1**：把 `ignored` 的普查结果做成 `ontologySupport()` 的一个字段（`uninterpretedFamilies`），
+   让调用方在**运行前**就能知道这张图会拿到部分答案（¥0）。
+3. **P2**：`sh:details` 嵌套结果的建模（¥0，当前规范化时被剥掉，不罚但也不产生）。
+4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）——仍排在 SOTA 段。
