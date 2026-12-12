@@ -1,0 +1,180 @@
+# 本体与语义层的竞品、榜单与口径交叉检验
+
+日期：2026-12-12。范围：`cortex` 的 Ontology 能力设计所需的外部证据。所有仓库数字取自 GitHub API 当日读数，所有榜单数字取自相应官方页面或其论文，**凡未取得一手来源的判断一律标注「未确认」**，不以常见实现惯例替代。
+
+本文的用途不是综述，而是为 `09-ontology-capability-design.md` 的两个决定提供依据：**哪些能力有权威榜单可依**，以及**哪些「权威榜单」其实测的是别的东西**。
+
+---
+
+## 1. 十二个仓库：全部存在，语言与体量与附件描述有出入
+
+附件把十二个项目分为四层，分类本身成立，但以下事实需要更正，因为它们改变复刻的工程量估算：
+
+| 仓库 | star | 主语言 | 推送日 | 与附件描述不一致之处 |
+|---|---:|---|---|---|
+| NVIDIA/auto-ontology | 19,980 | Python | 2026-12-10 | 无。附件对其「编译期纯、执行期重」的判断与仓库结构一致 |
+| fabio-rovai/open-ontologies | 3,233 | **Rust** | 2026-12-11 | 附件按 MCP 工具集叙述，未提语言。Rust 实现意味着**不可逐行移植**，只能复刻契约 |
+| cloudbadal007/foundry-ontology-open | 125 | Python | 2026-11-29 | 无 |
+| aws/context-ontology-accelerator | 1,475 | Python | 2026-12-12 | 无 |
+| ruc-datalab/EvoOntology | 1,410 | Python | 2026-11-29 | 无。论文编号 arXiv 2609.15779 与仓库同期 |
+| databrickslabs/ontobricks | 645 | Python | 2026-12-12 | 无 |
+| gura105/operational-ontology | 233 | TypeScript | 2026-12-07 | 无。TypeScript 是十二个里唯一可直接对照类型设计的项目 |
+| Clearailhc/clearai-dsh | 702 | JavaScript | 2026-11-08 | 附件称「插件预设」，实为 JS 项目；契约可复刻，运行时不可 |
+| Leading-AI-IO/palantir-ontology-strategy | 268 | 无代码 | 2026-12-07 | 无。确认是书籍型资料 |
+| monarch-initiative/ontogpt | 1,128 | Python/Jupyter | 2026-11-23 | 无。BC5CDR 评测代码在仓库内可查 |
+| gogoymh/ontology-anything | 237 | Rust | 2026-12-12 | 无。Rust 实现，同样只能复刻契约 |
+| HelixDB/helix-foundry | 2,524 | **Go** | 2026-12-12 | 附件未提语言。Go + 图后端，复刻度最低 |
+
+**结论一**：十二个项目的「可复刻件」判断成立，但其中 **3 个是 Rust/Go**，跨语言移植的成本高于附件给出的「半天到两天」量级。Cortex 的选择是**只复刻契约与判定函数**，不移植实现——与 `09` 文档的五模块设计一致。
+
+**结论二**：`auto-ontology`（19,980 star）与 `helix-foundry`（2,524 star）是这一层里真正的注意力中心，前者定义了「元数据→术语/外键/桥接表」的编译产物形状，后者定义了「本体即代码 + 只读执行 + 发布需确认」的治理形状。Cortex 的能力清单里，`O-65…O-72`（语义编译）与 `O-45…O-50`（审批与治理）分别对应这两条主线。
+
+---
+
+## 2. 附件把三件不同的事混成了「权威测评」
+
+这是本轮最重要的一处更正。附件给出 22 组测评（T01…T22），其中三组被挂到了测不出它的能力上：
+
+### 2.1 本体学习不能用 SHACL 评分
+
+SHACL 判定的是「一个实例图是否满足一组形状」。它不判定「一个术语是否被正确抽取」，也不判定「两个类型之间是否存在 is-a」。附件把 `O-01…O-08`（本体学习）挂到 T04/T05/T06，等于用校验器的合规性给学习质量打分。
+
+该能力的权威榜单是 **LLMs4OL Challenge**（ISWC 2024 / 2025 / 2026）：
+
+- 任务切分：2024 三任务（Term Typing、Taxonomy Discovery、Non-Taxonomic Relation Extraction）；2025 增加 Text2Onto，共四任务；2026 改为三赛道（Flagship 端到端、Reuse 增量扩展、Taxonomy 跨域）。
+- 评测阶段：Seen-Eval 与 Blind-Eval 两段，后者引入训练中未见过的本体，测的是泛化而不是拟合。
+- 公开基线（LLMs4OL 2026，Reuse 赛道，Qwen2.5-14B-Instruct + MiniLM 检索）：**Term-Typing F1 0.9200、Taxonomy F1 0.8540、Semantic Graph Similarity 0.8692**；Flagship 赛道 SGS 0.7416。
+- 同一篇报告明确指出：**非层级关系抽取仍基本未解决**（其系统一条都没抽出来）。
+
+**对 Cortex 的含义**：`O-02`/`O-03` 的阈值直接取 0.92 / 0.854 作为下限参照；`O-04` **不设阈值**，只要求分类型上报——给一个未解决问题设及格线，等于鼓励系统把关系抽成空集。
+
+### 2.2 本体对齐不能用 GERBIL 评分
+
+GERBIL 评的是实体链接 / 命名实体识别 / 关系抽取，交换格式是 NIF，主指标是 mention 级与实体 ID 级的 micro P/R/F1。**对齐两个本体**是另一个任务：输入是两个 schema，输出是概念间的对应关系，评价依赖参考对齐（reference alignment）。
+
+权威榜单是 **OAEI**（Ontology Alignment Evaluation Initiative）：
+
+- Conference 赛道：OntoFarm 的 7 个本体、21 组参考对齐，micro 平均 P/R/F1，另有「不确定参考对齐」的 sharp/discrete/continuous 三种评测模式。
+- **逻辑准则**：consistency principle（对齐后不得出现不可满足类）与 conservativity principle（不得引入输入本体中不存在的新语义关系），逐对齐统计违规数。
+- 2025 年读数：LogMap F1 0.64 / P 0.76；LSMatch P 0.88（最高精度）、F1 0.55；**Agent-OM（LLM 驱动）P 0.64–0.67、F1 0.61**。CE 赛道：LogMap F1 0.646、Agent-OM F1 0.603（召回 0.844，精度 0.469）。
+
+**对 Cortex 的含义**：`O-07` 的验收是 OAEI 口径的 P/R/F1，**并且**必须同时报两条逻辑准则的违规数。一个把 F1 刷上去、却把两个不相交类合并成不可满足的对齐器是更差的对齐器，只有这两条准则能说出来。同时这条读数给了一个现实约束：**目前 LLM 对齐器在 Conference 赛道仍未超过 LogMap**（0.61 vs 0.64），所以 `O-07` 的定位是「可复现的基线 + 逻辑准则零违规」，不是「宣称超越」。
+
+### 2.3 SHACL「通过测试集」不等于「符合规范」
+
+W3C 的测试集文档本身写明两级符合性：
+
+- **partial**：只要求产出的 `sh:conforms` 布尔值与预期一致。
+- **full**：要求规范化后的验证报告图与预期图同构。规范化是硬性的：不得含 `sh:details` 嵌套结果；`ValidationReport`/`ValidationResult` 必须是空白节点；`sh:resultPath` 的空白节点结构不得跨结果共享；比较前只保留 `rdf:type`、`sh:result`、`sh:conforms`、`sh:focusNode`、`sh:resultPath`、`sh:resultSeverity`、`sh:sourceConstraint`、`sh:sourceConstraintComponent`、`sh:sourceShape`、`sh:value`，`sh:resultMessage` 原则上剔除。
+
+并且 W3C data-shapes 工作组 2025-10 的 issue #594 明确建议在规范里加注：**「通过测试集不等于完全符合规范，只等于符合测试集覆盖到的部分」**。同时测试集已经推进到 **SHACL 1.2 Core**，仍以 1.0 之名声称合规的实现在时间上已经过期。
+
+一组第三方读数可作规模参照：SHACL Core 测试集当前有 **98 个已批准用例**，RDF Studio 把 98 个用例全部纳入其发布门禁。
+
+**对 Cortex 的含义**：`O-11…O-19` 的验收必须**分两级报**，且 `O-11` 同时列出 `SHACL-1.0` 与 `SHACL-1.2`（代码里这一行的 note 直接写「1.0-only 的声明默认已 stale」）。
+
+### 2.4 OWL 2 RL 是 78 条规则，其中 17 条结论是 `false`
+
+附件写「RL 规则集 100% 实现」。这个说法在有分母之前没有意义，而分母不是实现者自己决定的：
+
+- W3C Profiles 的 Tables 4–9 共 **78** 条规则。两个独立实现给出同一读数：GROWL 自述「76 of 78 rules（97% coverage）」；`purrdf` 的文档写「exactly the seventy-eight」，并明确指出其中 **17 条结论为 `false`**，构成 profile 的不一致性演算（`eq-diff1..3`、`prp-irp`、`prp-asyp`、`prp-pdw`、`prp-adp`、`prp-npa1/2`、`cls-nothing2`、`cls-com`、`cls-maxc1`、`cls-maxqc1/2`、`cax-dw`、`cax-adc`、`dt-not-type`）。
+- 关键结构事实：**前向链式推理永远推不出否定事实**。只统计「产三元组的规则」的实现可以在报 100% 的同时一条矛盾都发现不了。
+
+**对 Cortex 的含义**：`coverage` 必须是 `{implemented, declared: 78, falseHeadedImplemented, falseHeadedDeclared: 17}` 四元组，且当前实现是 **18/78、5/17**（见 `packages/cortex-core/src/ontology/rl.ts`）。这不是保守，是把「未实现」写进产物而不是写在脚注里。
+
+---
+
+## 3. 与 Cortex 现有能力重叠的部分：不要造第二个类型空间
+
+十二个项目里有两个和 Cortex 已有实现直接冲突，必须在设计上避让：
+
+- **封闭类型空间**：`cortex-core/src/knowledge/taxonomy.ts` 已有 `FACT_TYPES` / `EDGE_TYPES` 与 `isFactType` / `isEdgeType`。如果再引入一套 `owl:Class` 作为事实类型，系统里就有两个真相。Cortex 的处理是：**事实类型仍是既有封闭空间**，本体层只负责把它**投影**成 OWL/SHACL，不反向定义它（`O-05`）。
+- **双时态**：`knowledge/temporality.ts` 已有 world/system 双轴。LongMemEval 的记忆结论（时间推理召回提升 7–11 点、以「轮」而非「会话」为存储粒度）与这条实现一致，本体层不重复实现时间维度（`O-31`）。
+
+这条判断来自一次已经付过代价的教训：仓库里 `S16` 曾因为整串替换把控制臂的 run id 一起改掉，导致 attestation 静默 stale。**「同一件事只有一个字段」不是洁癖，是让 gate 能失败。**
+
+---
+
+## 4. 榜单口径总表（本设计采用的部分）
+
+| 编号 | 榜单 | 指标 | 阈值/口径 | 执行位置 | 适用能力 |
+|---|---|---|---|---|---|
+| SHACL-1.0 | W3C SHACL 1.0 Core 测试集（98 例） | partial: `sh:conforms`；full: 规范化报告同构 | 已实现组件子集 full 100%；未实现组件必须点名 | 独占 runner（固定快照） | O-11…O-19 |
+| SHACL-1.2 | W3C SHACL 1.2 Core 草稿 | 同上 | 同上；1.0-only 声明标注 stale | 独占 runner | O-11、O-12 |
+| OWL2-RL | W3C Tables 4–9 | `implemented/78`、`falseHeaded/17` | 分母固定为规范值，不以实现长度为准 | 本地纯函数 | O-21…O-23 |
+| OWL2-SUITE | W3C OWL 2 测试集 | 一致性与蕴含 | RL 闭包 sound 但不完备于 DL；「未发现冲突」≠「一致」 | 独占 runner | O-23、O-37 |
+| RDF-1.1 | W3C rdf-tests | Evaluation 图同构；Positive 必成功；Negative 必失败 | 基 IRI 与目录结构一并固化 | 独占 runner | O-89 |
+| LLMS4OL | ISWC 2024–2026 | Term-Typing F1、Taxonomy F1、SGS | 下限参照 0.9200 / 0.8540 / 0.8692（Reuse） | 独占 runner | O-01…O-03 |
+| OAEI | OAEI 2025 Conference / CE | micro P/R/F1 + consistency/conservativity 违规 | 逻辑准则违规 = 0；F1 不作超越承诺 | 独占 runner | O-07、O-08 |
+| BC5CDR | BioCreative V CDR | CID 三元组 P/R/F1 | 500 摘要 / 1,066 三元组，零样本 | 独占 runner | O-57 |
+| SPIRES-GROUNDING | GO / EMAPA / MONDO 各 100 词 | 标识符准确率 | label 保留 + ID 正确；编造 ID = 0 | 独占 runner | O-56、O-58、O-59 |
+| GERBIL | AIDA / CoNLL-2003 | micro P/R/F1，mention 与 ID 分报 | 与 OAEI 分开报，不得合并成一个数 | 独占 runner | O-58 |
+| BEIR | BEIR 18 数据集 | nDCG@10 | BM25 均值 0.429 必须先被超越 | 独占 runner | O-90 |
+| LONGMEMEVAL / BEAM | 长期记忆 | QA accuracy、recall@k、分规模 rubric | S/M 与 100K…10M 分报 | 独占 runner | O-24、O-31 |
+| RAGCHECKER | RAG 诊断 | claim recall、context precision | 用于把增益归因到检索而非 reader | 独占 runner | O-60 |
+| MCNEMAR / BOOTSTRAP | 统计判据 | 精确 p；差值 95% CI（B≥1000） | p<0.05 且 CI 下界 > 0；不一致格 < 25 禁用卡方 | 本地纯函数 | O-75、O-87 |
+
+---
+
+## 5. 竞品在 Cortex 选择的这条路线上的位置
+
+Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类数据库，而是「语义契约 + 纯判定」这一层的实现者：
+
+| 对象 | 它做什么 | Cortex 的差异 | 是否可借鉴 |
+|---|---|---|---|
+| open-ontologies（Rust） | 内存三元组 + 推理证书 + 生命周期治理 | Cortex 无存储；生命周期治理作为端口留给宿主 | 报告三分（证明/反驳/无法判定）→ 采纳为理由码封闭集合 |
+| foundry-ontology-open | 声明式模型 → OWL/SHACL 导出 + 动作校验 | 同类，但 Cortex 的导出必须字节确定、带指纹 | 采纳；追加确定性 tie-break |
+| auto-ontology | 元数据编译出术语/外键/桥接表 | Cortex 只做确定性编译，LLM 提议由宿主注入 | 采纳桥接表作为一等产物（O-67） |
+| EvoOntology | 失败归因 → 类型化补丁 → 配对门控 | Cortex 只实现门控与统计，循环归宿主 | 采纳；门控用精确检验，不用均值差 |
+| ontobricks | 人在环 + R2RML + 发布法定人数 | Cortex 只保留状态机与白名单判定 | 采纳锁定实体不可变（O-76） |
+| helix-foundry | 单图承载 + 只读执行 + 发布需确认 | Cortex 把「只读计划」留给宿主端口 | 采纳提案 diff 需确认（O-79） |
+| ontogpt | schema 即提示即校验器 + 接地 | Cortex 只保留校验、修复留痕、接地判定 | 采纳；BC5CDR 评分器本地可复算 |
+| clearai-dsh | 状态由记录派生 + 模型不能自报完成 | 同类，Cortex 用静态断言检查工具 schema | 采纳为 O-61…O-63 |
+
+**没有一条被判定为「应当整体复刻」**：这八个项目的价值都在契约与判定，而 Cortex 的契约边界（无存储、无模型、无时钟）比它们每一个都窄。窄的好处是可验收，代价是能力清单里 52 项标为 `specified` 而不是 `shipped`。
+
+---
+
+## 6. 未确认项（不得被当作事实引用）
+
+1. `fabio-rovai/open-ontologies` 的 ValidationReport 字段级结构、证书数据结构、规则表内部表示——**未确认**，只有 README 级描述。
+2. `gura105/operational-ontology` 的拒绝原因枚举与状态转移图——**未确认**，仓库自述「最小参考实现」。
+3. `Clearailhc/clearai-dsh` 的评审判据机读格式、本体存储形态——**未确认**。
+4. `gogoymh/ontology-anything` 的引文匹配容错规则（归一化、模糊阈值）——**未确认**。
+5. `databrickslabs/ontobricks` 的 R2RML 生成覆盖度、社区发现算法组合——**未确认**。
+6. `aws/context-ontology-accelerator` 的 SQL Firewall 具体节点白名单——**未确认**。
+7. `NVIDIA/auto-ontology` 的外键判定阈值与桥接表搜索算法——**未确认**。
+8. `ruc-datalab/EvoOntology` 的 InsightBench 切分与是否进主表——**未确认**；论文与仓库对 DDR 系列命名（DDR-Bench / DDR-10K）并存。
+9. BEAM 记忆基准的论文出处与绝对阈值——**未确认**；同名缩写在其它领域亦存在，引用必须写明「记忆基准口径」。
+10. OAEI CE 赛道 Agent-OM 的「商业 LLM」具体型号——**未确认**。
+
+这些缺口不影响第 4 节的口径表（那张表的每一行都有一手页面或一手实现佐证），但会影响「按文件级移植」的计划；任何移植前必须以仓库源码复核。
+
+---
+
+## 7. 引用来源
+
+1. https://github.com/NVIDIA/auto-ontology
+2. https://github.com/fabio-rovai/open-ontologies
+3. https://github.com/cloudbadal007/foundry-ontology-open
+4. https://github.com/aws/context-ontology-accelerator
+5. https://github.com/ruc-datalab/EvoOntology
+6. https://github.com/databrickslabs/ontobricks
+7. https://github.com/gura105/operational-ontology
+8. https://github.com/Clearailhc/clearai-dsh
+9. https://github.com/Leading-AI-IO/palantir-ontology-strategy
+10. https://github.com/monarch-initiative/ontogpt
+11. https://github.com/gogoymh/ontology-anything
+12. https://github.com/HelixDB/helix-foundry
+13. https://w3c.github.io/data-shapes/data-shapes-test-suite/ — partial/full 两级符合性与规范化规则
+14. https://www.w3.org/mid/issues.opened-3480466784-1759484161-noreply@w3.org — 「通过测试集不等于完全符合」的规范注记提案（2025-10）
+15. https://rdf-studio.com/learning/w3c-conformance-report — 98 个已批准 Core 用例的第三方读数
+16. https://www.w3.org/TR/owl2-profiles/#OWL_2_RL — Tables 4–9
+17. https://github.com/payne/growl — 「76 of 78 rules」
+18. https://docs.rs/purrdf/latest/purrdf/entail/entails/refutation/ — 「exactly the seventy-eight」与 17 条 false 结论
+19. https://github.com/sciknoworg/LLMs4OL-Challenge — 2025 四任务与 Seen/Blind 两阶段
+20. https://ar5iv.labs.arxiv.org/html/2608.27101 — LLMs4OL 2026 赛道与公开基线 0.9200 / 0.8540 / 0.8692 / 0.7416
+21. https://oaei.ontologymatching.org/2025/results/conference — Conference 赛道 21 组参考对齐与 micro P/R/F1
+22. https://oaei.ontologymatching.org/2025/results/ce/index.html — CE 赛道读数
+23. https://arxiv.org/pdf/2304.02711 — SPIRES 与 BC5CDR 三元组口径
+24. https://github.com/beir-cellar/beir — BM25 0.429 / SPLADE 0.474 / Contriever 0.448
