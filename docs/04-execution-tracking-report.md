@@ -51310,3 +51310,94 @@ repeat identity (all capabilities): 122/500 question(s) sent one prompt across e
 1. **一条 bar 的价值等于读它的那个退出码。** 打印不算执行。
 2. **门的句子若是它守的东西的子集，人就会照着句子绕过它。** 并发拒绝只写了变量通道，于是"变量已读完"看起来像许可。
 3. **同一条端点上的两次 500×4 不是并行的两条实验，是一次限流实验。** 想省时间的两小时，换来的是 ¥30 和一条作废读数。
+
+## §236.184 派发前的预检抓出四处读数缺陷：`C3` 会被它自己的读取器挡住第六次
+
+参考臂 `48934124252`（注册配置本体、`rerank=none`、`k=256`、500×4、`a046aa8b`）在跑，治疗臂必须等它结束——同一条 `/rerank` 与同一个 reader key 上不许两条 500×4（§236.183 教训三）。空档不是等待，是**预检**：这一对臂存在的唯一理由是填 `C3`，而 `C3` 只读 `frontier.json` 的一个字段（`summary.matched.billedTokenRatio`）。于是先问一句——**这对臂能不能被读成 matched？**
+
+用已在盘的真实产物跑 `tools/efficiency-frontier.mjs`，四处缺陷出来了。三处用存档产物就能复现，第三处（分母）用两件 500 题产物直接击穿。
+
+### 一、四处缺陷
+
+| # | 缺陷 | 复现 | 后果 | 修法 |
+| --- | --- | --- | --- | --- |
+| 1 | 系列配对抹平分母 | 100 题、两臂都 100% 正确、4 遍对 2 遍 | 读出 **0 won / 100 lost**，`exact p = 1.55e-23` | 分母不等 → 退回单次答案（`[mcnemar]`） |
+| 2 | 没有配置被读成"匹配" | 两件无 `memoryArmConfig` 的产物 | `matched: true`、`outcome: dominates`、`billedTokenRatio: 0.8` | 无配置 → `incomparable`，`matched: false` |
+| 3 | 重复次数有两个权威 | 四掩码 + 无 `runs` 的产物 | 每题 **48,548** token（真值 **12,137**），账单被判不可比 | `repetitionCountOf`：掩码优先 |
+| 4 | 普查块被当作变量 | `s16` vs `arm500`（两件 500 题四遍臂） | 11 个"变量"里 5 个是 `selfIndex.*`/`censusKeys` → 一律 `confounded` | 与指纹读同一张分类表 |
+
+### 二、分母：一条把"单位变了"读成"行为变了"的差
+
+`featureCorrectByRun` 是每遍一条掩码，所以一题的计数是"`runs` 遍里对了几遍"——**掩码长度就是这个整数的分母**，而精确符号翻转检验减的正是这个整数。`pairedOf` 取的是 `Math.max(seriesA.runs, seriesB.runs)`：不是要求同一个分母，而是**造一个**。
+
+四遍对两遍于是把 4/4 与 2/2 读成每题 +2。100 题、两臂每一遍都全对、准确率完全相同，输出是：
+
+```
+two vs four: **dominated** (context 2.000x, billed 2.000x), bill NOT comparable
+  overall: 0 won / 100 lost over 100 disagreeing question(s) [sign-flip], exact p = 1.55e-23 -- resolved
+```
+
+**p = 1.55e-23 打在两个 100% 的臂之间。** 被拒绝的那个零假设从来不在数据里。
+
+兄弟读取器 `tools/paired-flip.mjs` 早就拒过这个形状——"a paired reading needs the same"——**规则就在隔壁文件里**。修法：`canPair` 要求两侧遍数相等，不等则退回每题的单个答案（两件产物都带 `correct`），标签从 `[sign-flip]` 变成 `[mcnemar]`，读者一眼能看出检验换了。
+
+### 三、没有配置不是"只差一个字段"
+
+```js
+const matched = delta === undefined || delta.length <= 1;
+```
+
+`delta === undefined` 的含义是**两件产物都没记录自己跑了什么**，这是出处缺失，不是"差得少"。它被判成 `matched: true`，于是两件无 `memoryArmConfig` 的产物给出了 `summary.matched.billedTokenRatio = 0.8`——`C3` 的全部——而同一次运行的正文在表格上方三行印着"the pair is not admissible"。**机器读的字段与它旁边的句子互相否认**，这正是 `C2` 那一轮的同族缺陷，只是方向相反：这次是字段比句子宽。
+
+`C4` 读同一个块（`summary.dominating`），而它自己那一行的注解承诺"计数是保守的"。无配置的臂**不能**被说成压过出货配置——没人能说出它是什么。所以：`matched: false`，`outcome: incomparable`（仪器分不出），而不是 `confounded`（有两个变量动了）。后者会凭空造出一个发现。
+
+### 四、重复次数：两个权威，读的是弱的那个
+
+`pointOf` 用 `artifact.runs` 作除数，而 `report.ts`（第 3445 行）**先读 `featureCorrectByRun.length`**，理由是生产者"每跑一遍就写一条正确串，只在调用方显式配置时才写顶层 `runs`"——同一条规则，`report.ts` 已经写下来了。于是四掩码无 `runs` 的产物：
+
+| 分母来源 | 每题 token | 后果 |
+| --- | ---: | --- |
+| `artifact.runs ?? 1`（旧） | **48,548** | 4 倍虚高的成本列；两臂同样四遍却被判账单不可比 |
+| `masks.length`（新） | **12,137** | 与它自己的读数一致，账单可比 |
+
+这就是 §13.308 的镜像：那一次是"全遍数分子 ÷ 一遍分母"，这一次是"全遍数分子 ÷ 1"。修法不是加一个特例，是让两处调用同一个 `repetitionCountOf`，并把不等遍数的告警改成说清后果（配对照样退回单次答案）。
+
+### 五、普查是账单，不是旋钮
+
+`tools/arm-config-record.py` 是分类表，它按名字回答"这个字段是什么"：四个 `census` 块（`voteCounts`/`selfIndex`/`admission`/`queryExpansionCounts`）——"在题目答完之后计数，所以同一配置的两次运行在这里一定不同；差异是测量，不是偏离"；`censusKeys` 是它们的 `derived`——"比较它等于把普查再比一遍"。`configurationFingerprint` 为此把五个全丢掉。**`configDelta` 一个都没丢。**
+
+两件 500 题四遍臂于是读出：
+
+```
+differs on censusKeys, factTimeline, goldAccount, lexicalWeighting, readerSearch,
+resolution, selfIndex.embedCalls, selfIndex.embedTexts, selfIndex.memoHits,
+selfIndex.queries, sessionClock
+```
+
+十一项里五项是运行计数。结论 `confounded` → `summary.matched` 为 `null` → **`C3` 永远只能是 `unrun`，而且原因是读取器自己的性质，不是臂的性质。** 已提交的 `frontier.json` 是 5 对 5 全 `confounded`；我正要派的那一对会是第六个——它们只差**一个旋钮**，以及房间移动带来的每一个计数。
+
+修后同一对真实产物读出六项，全部是旋钮：`factTimeline`、`goldAccount`、`lexicalWeighting`、`readerSearch`、`resolution`、`sessionClock`。这一对仍然正确地是 `confounded`（它们确实差六处），但**类别不再被构造性地堵死**。
+
+我特意让 `configDelta` 读**同一张表**（`isRunMeasurement` → `CENSUS_FIELDS`），而不是复制一份常量：Python/Node 跨语言漂移已经付过一次代价（`test_the_two_languages_also_agree_on_a_configuration_carrying_census` 的由来）。
+
+### 六、证据
+
+| 项 | 结果 |
+| --- | --- |
+| 新增测试 | 4 条（分母 / 无配置 / 重复次数 / 普查），先红后绿 |
+| 反向突变 | 4 次全部击穿（含"把普查跳过删掉"） |
+| 夹具修正 | 默认夹具改为携带 `report.ts` 实际写出的配置；`drop_config=True` 才去掉——生产者写不出的产物不是"简化夹具"，是一张许可证 |
+| 真实产物复核 | `s16` vs `arm500`：11 字段 → 6 字段；`smoke48781032069`：`4 fallbacks of 12 calls` 读出退出 1 |
+| 工具全量 | **4,274 passed / 19 skipped** |
+| 文档交叉校验 | `78 of 80 marker(s) verified` |
+
+### 七、文档里的两处旧话（同一次修）
+
+- 英文 `docs/DESIGN-EFFICIENCY-FRONTIER.md`：两个多项差臂对仍写作 `incomparable`（代码里早已改名 `confounded`），且拒绝表缺两行（无配置、普查）。已按日期追加 §8 记录本轮四处缺陷，并把 §5 的旧词改正。
+- 中文 `docs/02-technical-design.md` §22.51.3 写着"`tools/efficiency-frontier.mjs` 在 `runs` 不等时**直接退出 2**"。**它不退出 2**——它告警、排除账单，并保留准确率与上下文两条轴（`test_unequal_repetition_counts_exclude_the_bill_and_keep_the_other_two_axes` 就是为这个决定写的）。设计文档比实现更严，同样是一种"文档声称了构建里没有的检查器"，只是这次方向宽松，读者会以为一条本来能用的读数被拒了。
+
+### 八、这一轮的三条教训
+
+1. **一对臂存在的理由，就是它要被读成什么。** `C3` 只读一个字段，那就先问这个字段能不能非空，再花钱。
+2. **"没有记录"不是"没有差别"。** `undefined` 与 `[]` 在类型上都不是数字，在语义上是两件事。
+3. **同一张分类表必须只有一个读者。** 指纹读了、差值没读，于是普查变成了旋钮；跨语言漂移已经教过一次，这次是同一个文件里的两个函数。

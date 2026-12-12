@@ -8101,18 +8101,18 @@ job 日志在每个 step 之前打印整个 env 块，里面写着 `CORTEX_LLM_M
 | `42310779222` / `42373407439` | 0.502x | 1.07x | 78.21% / 51.07% | 4 / 2 |
 | `42355323615` / `42373407439` | 0.501x | **6.90x** | 98.34% / 51.07% | 4 / 2 |
 
-**缓存命中率是重复次数的函数**：同一提示跑四次可以命中三次，跑两次只命中一次；51.07% 正是"一失一中、提示等长"的产物。0.50x 的上下文配 6.90x 的账单不是一个可信的成本效应，它是 `runs` 披着成本的名字。所以：`profileOf` 要求 `runs`，`compareEfficiency` 在 `runs` 不等时置 `billComparable: false` 并把账单项从**提升与降级两侧**同时删掉（被混杂的轴既不能证成也不能证否），`tools/efficiency-frontier.mjs` 在 `runs` 不等时**直接退出 2**，而不是打印一列读者会引用的数字。
+**缓存命中率是重复次数的函数**：同一提示跑四次可以命中三次，跑两次只命中一次；51.07% 正是"一失一中、提示等长"的产物。0.50x 的上下文配 6.90x 的账单不是一个可信的成本效应，它是 `runs` 披着成本的名字。所以：`profileOf` 要求 `runs`，`compareEfficiency` 在 `runs` 不等时置 `billComparable: false` 并把账单项从**提升与降级两侧**同时删掉（被混杂的轴既不能证成也不能证否）。
 
-一次混杂产出两个不同的错数，这就是"拒绝对比"而不是"警告"的理由。
+一次混杂产出两个不同的错数，这是账单必须被排除的理由。**但排除整场对比是另一回事**：`runs` 只混杂账单一条轴，4 对 2 的配对仍然有准确的准确率读数和上下文读数，而它们才是"这一刀值不值"的判据。所以 `tools/efficiency-frontier.mjs` 现在**告警 + 排除账单 + 保留两条轴**，而不是退出 2——`test_unequal_repetition_counts_exclude_the_bill_and_keep_the_other_two_axes` 钉住这个决定。本节早先版本写的是"直接退出 2"，那是实现已经改掉、正文没有跟上的一处旧话（§236.184 记录同一轮里另有两处同类）。
 
 #### 22.51.4 接口与复现
 
 ```bash
 node tools/efficiency-frontier.mjs --label control --label reduced \
-  <control-report.json> <reduced-report.json>     # 拒绝 runs 不等
+  <control-report.json> <reduced-report.json>     # runs 不等：账单不可采信，其余两轴照读
 ```
 
-工具读 `questionCount`、`runs`、`feature.metrics`（或 `metrics`）、`usageBySide.feature`（或 `usage`），缺任何一项按名字报错而不取默认值——默认成零会报出 99.9% 的节省。除数恒为 `questionCount x runs`，因为 `usageBySide.feature.promptTokens` 是**所有重复的合计**（§22.47 的那个比值缺陷）。`--json` 是 `C3` 证据文件的格式；文件今天不存在，因为唯一候选配对不可比，工具拒绝生成。
+工具读 `questionCount`、`runs`、`feature.metrics`（或 `metrics`）、`usageBySide.feature`（或 `usage`），缺任何一项按名字报错而不取默认值——默认成零会报出 99.9% 的节省。除数恒为 `questionCount x runs`，因为 `usageBySide.feature.promptTokens` 是**所有重复的合计**（§22.47 的那个比值缺陷）。`--json` 是 `C3` 证据文件的格式。文件现在存在（`cortex-docs/evidence/longmemeval/frontier.json`，五对全 `confounded`），而 `C3` 仍是 `unrun`：原因是**没有一对单变量配对**，不是没有文件。两个成因都在读取器里，§236.184 记录并修掉了它们——`configDelta` 把普查块当变量（任何诚实配对都 `confounded`）、以及分母不等时系列配对抹平分母。
 
 ### 22.52 双仪器、非对称合并，以及"配对照"必须是一个检查而不是一句叮嘱
 
