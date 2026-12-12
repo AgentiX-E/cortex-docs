@@ -1,4 +1,4 @@
-# 权威测评集与竞品台账：完备性核查（2026-12-06）
+# 权威测评集与竞品台账：完备性核查（2026-12-06；数值于 2026-12-12 复核：cortex 93.40 → 93.05，台账 62 → 73 条）
 
 > 对象：`AgentiX-E/cortex` 长期 / 智能体记忆层。
 > 目的：回答每轮六问的第 1、2 问——**该领域的权威测评集与各自竞品排行榜是否已经完备**，并穷举标注每个测评集、竞品是否使用 LLM、技术栈、各项指标与成本（Token 消耗）。
@@ -14,9 +14,9 @@
 - MERIT、STALE、DolphinBench、STATE-Bench、LongMemEval-V2、LifeBench、PersonaMem v2、MemBench、MemoryAgentBench 本轮补入（§3、§4）；
 - ProactiveMemBench 未找到可核验的一手论文/榜单（见 §6 "已核查但未采信"），如实登记为"来源不足、暂不引用"，不编造数字。
 
-**竞品完备性：核心竞品已覆盖。** `cortex/tools/competitor-ledger.json` 的 62 条条目覆盖 LongMemEval 53 / LoCoMo 8 / BEAM 1，含 Mem0、Zep、Mastra、Hindsight、Honcho、Supermemory、MemCog、ContextStream、agentmemory、Maximem Synap 等。本轮新增 DolphinBench 榜单（6 个记忆系统 × 3 档模型）作为**独立口径**登记（§4.1），不与 LongMemEval-S 混排。
+**竞品完备性：核心竞品已覆盖。** `cortex/tools/competitor-ledger.json` 的 73 条条目覆盖 LongMemEval 55 / LoCoMo 17 / BEAM 1，含 Mem0、Zep、Mastra、Hindsight、Honcho、Supermemory、MemCog、ContextStream、agentmemory、Maximem Synap 等。本轮新增 DolphinBench 榜单（6 个记忆系统 × 3 档模型）作为**独立口径**登记（§4.1），不与 LongMemEval-S 混排。
 
-**cortex 位置不变**：LongMemEval-S 已发布 **93.40%（467/500）@ 7,346 token/题**，非 SOTA。
+**cortex 位置不变**：LongMemEval-S 的**注册配置**是 **93.05%（四遍均值 465.25/500，run `48098500569`）@ 7,326 token/题**，非 SOTA。`467/500 @ 7,346` 是同一臂两遍的旧读数（run `45760081761`），已被四遍口径替代；单遍引用从此不可用。
 
 ---
 
@@ -115,7 +115,7 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 | Mem0 | Cloud | 32.3% | $1,830.57 |
 | Built-in | OSS | 26.3% | $1,132.75 |
 
-**可比性注记**：DolphinBench 的"准确率"是 600 个动作任务的通过率，成本是美元总额，**与 LongMemEval-S 的 500 题问答准确率和 token/题完全不可比**；不得把 70.7% 与 cortex 93.40% 放在同一张榜上排序。past.dev 的 81.7% 是自提交、未经官方验证（其托管校验因证据文件内存溢出仍在排队）。
+**可比性注记**：DolphinBench 的"准确率"是 600 个动作任务的通过率，成本是美元总额，**与 LongMemEval-S 的 500 题问答准确率和 token/题完全不可比**；不得把 70.7% 与 cortex 93.05% 放在同一张榜上排序。past.dev 的 81.7% 是自提交、未经官方验证（其托管校验因证据文件内存溢出仍在排队）。
 
 ### 4.2 LongMemEval-S（问答准确率，与 cortex 同口径）
 
@@ -128,9 +128,9 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 | 高阅读器档 | Maximem Synap | 95.6% | 增强 | $0.10–0.54/题 | Cloud |
 | GPT-4o 档 | Emergence | 86.0% | GPT-4o | — | Cloud |
 | GPT-4o-mini 档 | MemCoT | 88.0% | GPT-4o-mini | — | — |
-| cortex（本项目） | cortex-memory | 93.40% | DeepSeek | 7,346 tok/题 | OSS(TS) |
+| cortex（本项目） | cortex-memory | 93.05% | DeepSeek | 7,326 tok/题 | OSS(TS) |
 
-**量化差距（本轮口径）**：cortex 93.40%（467/500）距榜首 ContextStream 96.8% 差 **3.4 点 ≈ 17 题**，距 Maximem Synap 95.6% 差 **2.2 点 ≈ 11 题**。
+**量化差距（本轮口径）**：cortex 93.05%（四遍均值 465.25/500）距榜首 ContextStream 96.8% 差 **3.75 点 ≈ 19 题**，距 Maximem Synap 95.6% 差 **2.55 点 ≈ 13 题**。
 
 **发布口径 vs 厂商稿口径**：Exabase M-1 96.40%（Gemini 3 Flash，厂商稿 grade C）、agentmemory V4 96.2%、MemCog 95.8% 系厂商自报；独立复现的前沿只有 86.5%（Redis）/ 85.8%（memoricai），cortex 在其上约 7 点。"是否 SOTA"必须同时给出两种口径。
 
@@ -158,7 +158,7 @@ LongBench v2、InfiniteBench、BABILong、RULER、DialSim/LongDialQA——测的
 
 **CoreSpeed 方法论（本轮联网核查的核心增量，读者无关的机制与 cortex 直接可比）**：其开源页 `corespeed.io/bench/memory` 明确给出三条读者无关的实测杠杆——(1) **question-type label 选 instruction**：94.2% vs 统一 instruction 93.8%（+0.4pp）；(2) **整会话优于切块**：Top 10 sessions（28k tokens）94.2% vs extracted facts（2.8k）87.8% vs best chunks（13k）84.6%（+5.6~9.4pp）；(3) 全文+向量检索按 rank 融合，recall@10=0.99、0/500 泄漏。这三条是**已开源、可复刻**的机制，比前三名的闭源厂商稿更有核验价值。但 (1) 依赖数据集类型标签（产品侧用户不提供，§236.99 已证伪从文本推断路由）；(2)(3) 属检索/证据侧，§236.107 已判定"检索侧无读者无关 +2 点银弹"。故登记但不据此改写 SOTA 差距。
 
-**为何单列**：MemoryBear 95% 若与 cortex 93.40% 同为 LongMemEval overall，表面高 1.6 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**；Recallium 98.41% 同理——它是 Claude Opus 5.5 agent reader + GPT-4o 官方 judge 的厂商自报，同页同时给出"90.2 with GPT-4o"，说明 reading 模型一换分数就掉 8 点，与 cortex 固定 DeepSeek 的口径不可直接相减。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
+**为何单列**：MemoryBear 95% 若与 cortex 93.05% 同为 LongMemEval overall，表面高 1.95 点，但它是厂商稿、答题模型与判官均未披露，无法核验六元组是否同口径；ByteRover 98.7 是 **KU 子分**（知识更新单项），不是 overall，绝不能当成"LongMemEval-S 98.7%"；p-0.io 92.6% 是 dataset-adjusted 口径。三者都**不足以改写 §4.2 的 SOTA 差距结论**；Recallium 98.41% 同理——它是 Claude Opus 5.5 agent reader + GPT-4o 官方 judge 的厂商自报，同页同时给出"90.2 with GPT-4o"，说明 reading 模型一换分数就掉 8 点，与 cortex 固定 DeepSeek 的口径不可直接相减。登记它们是为了台账完备（六问第 2 问），不是制造新排名。
 
 ### 4.3 LoCoMo（长程对话记忆）
 
@@ -184,7 +184,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 - **图 1（LongMemEval-S，token/题）**：`cortex-docs/evidence/longmemeval/position-2026-11-25b.png`；副本 `/workspace/charts/cortex-position-2026-12-05-deepseek.png`。左轴 prompt tokens/question（log）对准确率并区分 self-hosted TS / open-source Python / closed cloud；右轴完整榜单。
 - **图 2（DolphinBench，美元成本）**：`cortex-docs/evidence/longmemeval/dolphinbench-position-2026-12-06.png`；副本 `/workspace/charts/dolphinbench-position-2026-12-06.png`。横轴美元成本（log）、纵轴 600 任务通过率，区分 OSS / Cloud；只画官方提交的配置，past.dev 自报单独标注。
 
-两图不合并：把 70.7%（DolphinBench 动作任务）与 93.40%（LongMemEval-S 问答）放到同一纵轴，等于宣称两个不同问题有一个共同的正确率刻度。
+两图不合并：把 70.7%（DolphinBench 动作任务）与 93.05%（LongMemEval-S 问答）放到同一纵轴，等于宣称两个不同问题有一个共同的正确率刻度。
 
 ---
 
@@ -199,7 +199,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 ## 7. 对六问的回写
 
 1. **权威测评集完备？** 核心全集已覆盖（§2）；ProactiveMemBench 来源不足如实登记。
-2. **竞品台账？** `competitor-ledger.json` 62 条 + DolphinBench/STALE/MERIT/STATE-Bench 独立登记（§4）；§236.115 联网核查新增 EverMemOS / MemoryBear / p-0.io / ByteRover(KU 子分) / DMF / Memobase（§4.2b），口径混杂分列、不改写 SOTA 差距；本轮未产生 cortex 新测评数字。
+2. **竞品台账？** `competitor-ledger.json` 73 条 + DolphinBench/STALE/MERIT/STATE-Bench 独立登记（§4）；§236.115 联网核查新增 EverMemOS / MemoryBear / p-0.io / ByteRover(KU 子分) / DMF / Memobase（§4.2b），口径混杂分列、不改写 SOTA 差距；本轮未产生 cortex 新测评数字。
 3. **双维图？** 两图（§5），本轮无新 runner 数字。
 4. **穷尽竞品价值？** 否——STALE 的写侧裁决（CUPMEM）、MERIT 的 update-on-write 已登记为候选机制，仍需写预注册判据再决定是否实验。
 5. **非 SOTA 最优路径？** 见进度追踪 §236.113。
