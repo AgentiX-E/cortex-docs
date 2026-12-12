@@ -51388,7 +51388,7 @@ selfIndex.queries, sessionClock
 | 反向突变 | 4 次全部击穿（含"把普查跳过删掉"） |
 | 夹具修正 | 默认夹具改为携带 `report.ts` 实际写出的配置；`drop_config=True` 才去掉——生产者写不出的产物不是"简化夹具"，是一张许可证 |
 | 真实产物复核 | `s16` vs `arm500`：11 字段 → 6 字段；`smoke48781032069`：`4 fallbacks of 12 calls` 读出退出 1 |
-| 工具全量 | **4,274 passed / 19 skipped** |
+| 工具全量 | **4,275 passed / 19 skipped**（`pnpm check` 退出 0，`cortex-eval` 4,000 / `cortex-memory` 2,125） |
 | 文档交叉校验 | `78 of 80 marker(s) verified` |
 
 ### 七、文档里的两处旧话（同一次修）
