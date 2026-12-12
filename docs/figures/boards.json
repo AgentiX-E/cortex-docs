@@ -1,0 +1,59 @@
+{
+  "note": "Rows for the boards other than LongMemEval-S. Same policy as landscape.json: a row exists only if the source published both an accuracy and a token count, because one coordinate without the other cannot be drawn on this plane. `type` is the deployment class the source states -- `unstated` is a real value and is not folded into either of the other two.",
+  "asOf": "2026-12-12",
+  "boards": {
+    "LoCoMo": {
+      "questions": "1,540-1,986 depending on the row; the subset differs per system and is named in `note`",
+      "rows": [
+        {
+          "system": "Zep",
+          "accuracy": 94.7,
+          "tokensPerQuery": 4878,
+          "type": "open-source",
+          "source": "05-competitor-analysis.md cost table (§1.42 and §1.50): Zep LoCoMo 94.7 at 4,878 tokens per query",
+          "note": "GPT-5.4 as reader and as judge, configuration not reproducible here, grade C in this repository's ledger."
+        },
+        {
+          "system": "EverMemOS",
+          "accuracy": 93.05,
+          "tokensPerQuery": 2300,
+          "type": "unstated",
+          "source": "05-competitor-analysis.md appendix (EverMemOS paper): LoCoMo 93.05%, avg 2.3K tokens, GPT-4.1-mini reader, 10 conversations / 1,540 questions",
+          "note": "Vendor-run leaderboard, Cohen kappa > 0.89. A third-party aggregation puts the same family at 90.1-91.1, a ~2 point spread."
+        },
+        {
+          "system": "Mem0",
+          "accuracy": 92.5,
+          "tokensPerQuery": 6956,
+          "type": "open-source",
+          "source": "05-competitor-analysis.md §1.9.1: Mem0 2026-10 BYOK, 92.5% LoCoMo at 6,956 tokens/query",
+          "note": "Its own default model; the same page lists 17 models row by row, and the spread across them is 84.1-93.5."
+        },
+        {
+          "system": "Memori",
+          "accuracy": 81.95,
+          "tokensPerQuery": 1294,
+          "type": "unstated",
+          "source": "05-competitor-analysis.md §1.9.1: Memori 81.95% LoCoMo at 1,294 tokens/query, 4.98% of the full context",
+          "note": "The cheapest published point on this board. gpt-4.1-mini reader."
+        }
+      ]
+    },
+    "BEAM-1M": {
+      "questions": "one published row only",
+      "rows": [
+        {
+          "system": "Mem0",
+          "accuracy": 64.1,
+          "tokensPerQuery": 6719,
+          "type": "open-source",
+          "source": "05-competitor-analysis.md: Mem0 managed platform, BEAM-1M 64.1% at 6,719 tokens per question",
+          "note": "A single row is not a board: no second system has published both coordinates, so BEAM is named here and not drawn."
+        }
+      ]
+    }
+  },
+  "absent": {
+    "cortex": "This repository has LoCoMo runs and none of them is a board entry: evidence/locomo/frontier-48432726883.png is 20 questions, and the full-corpus dispatches score 20/282/300/321-question subsets under a local judge (57.4%, 40.3%, 67.9%). Drawing any of them at a token count beside the four rows above would order two different questions, so the row is absent rather than drawn at whatever it happens to read. The number that would put cortex on this board is one dispatch over the full 1,986 questions with the judge named in the artifact, and it has not been run."
+  }
+}

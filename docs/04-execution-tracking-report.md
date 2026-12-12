@@ -52060,3 +52060,189 @@ cortex-docs/evidence/longmemeval/rerank-stage.json: `confirmation.rowVerdict` is
 | P1 | 提示词侧枚举契约（先逐条列、再报数），并按"成对验收"设计：向下的六道必须同时解释 | 1 轮派发 ¥10–12 |
 | P2 | 把本轮读数写进 `SOTA-LANDSCAPE.md` 与手册 §6.6，并附"四遍最低值"这一列（单遍引用从此不可用） | ¥0 |
 | P3 | 两条派发的 `config` 并排，把 93.40 → 94.50 变成可复算的 delta | ¥0 |
+
+## §236.191 78 条规则表：分母是解析出来的，BUG 藏在量它的那把尺子里
+
+§236.189 写的是"本体层落地，四条硬要求与变异证明"，当时 `rlCoverage` 是 **18/78**。本轮把它做成
+**78/78**，并且在收尾的全链门禁里撞见一个比规则本身更值得记的缺陷：**量孤儿的台账，自己不可复现**。
+
+### 一、"大概七十多条"不是分母
+
+78 这个数不是回忆出来的。它由 `https://www.w3.org/TR/owl2-profiles/` 的 Tables 4–9 解析得到——
+逐表取 `<span class="name" id="…">` 的 id，得 **9 / 20 / 19 / 5 / 5 / 20 = 78**，快照 sha256 前缀
+`1599d792a39fe30000913822deffd78c`。其中 **17 条 `head` 为 `false`**（它们不推导新三元组，只判冲突），
+其余 **61 条** 产出三元组。
+
+这条流程改掉的是三种"记得"：
+
+| 记得的东西 | 规范里的样子 | 记错的后果 |
+| --- | --- | --- |
+| `prp-spo2` 是"两级" | 任意长度的属性链，按列表展开 | 只走两层，深层链静默漏推导 |
+| `cls-maxqc3` 与 `cls-maxc2` 同族 | `maxqc3` 是 `maxc2` 加类过滤 | 两处写成同一条件，一条永远不触发 |
+| `scm-avf1` 与 `scm-avf2` 对称 | **方向相反**（见 BUG 2） | 推出反向包含，闭包错但不报错 |
+
+*（上表的第三行就是实际发生的那个 BUG，不是假想。）*
+
+### 二、规则数不是覆盖率，见证才是
+
+78 条里每条都在 `packages/cortex-core/src/ontology/rl.ts`（1,438 行）有一条记录，带规范 id、前提集与结论。
+`ontology-rl.test.ts` **86 例**，按规范的表分节（Table 4/5/6/7/8/9），另有四节：`the rule table is the
+specification's table`（分片数重加、61/17 拆分、78/78 覆盖）、`the closure as a value`、`guards and
+boundaries`。
+
+`false` 头规则的见证形式不同：它们不产出四元组，所以要证明的是"**被正确的理由拒绝**"。每条都写了
+"能触发"与"接近但不触发"两例——例如 `cls-maxc2` 在**恰好两个**填充者时不报冲突、第三个才报。
+
+### 三、三个 BUG，没有一个是"算错"
+
+§236.189 已记过本轮之前修掉的两个（`O-26` 名字里的 `|` 让一行变九格、`ontology-independence.mjs` 无入口判断），
+本节只记本轮新发现的三个。
+
+**BUG 1（静默失效，最贵）**：`eq-rep-o` 会把等式替换施加到**列表节点**上，给 `rdf:first` 加出第二个值；
+`readList` 用 `first.length !== 1` 判定"这不是列表"并返回 `null`，于是 `eq-diff2`、`cls-int1`、`prp-key`
+这些**"相等恰好是重点"**的规则永远不触发。单测每条规则本身不会撞见它——要有"成员相等" + "列表前提"
+同时出现才复现。修法：`rdf:first`/`rdf:rest` 列为**结构词汇**，`eq-rep-*` 不改写它们。
+
+**BUG 2（方向反了）**：`scm-avf2`。规范是 `restriction.property ⊑ other.property ⇒ restriction ⊑ other`
+（`allValuesFrom` 的收窄方向），实现写成了 `other ⊑ restriction`。它与 `scm-avf1` 是一对，写反了照样
+"能跑通"，只是闭包里多了一条错的包含。
+
+**BUG 3（本轮收尾才撞见，也是最该记的一个）**：`tools/export-census-baseline.json` 的
+`totals.orphaned` 到了 **573**，而 20 个分组的 `count` 合计仍是 **572**。触发它的是本轮那次手改——
+把 `DatatypePairCensus`/`RlOptions` 记进去、把 `Literal` 撤出来——但根因不是手滑，是
+**`ontology-public-surface` 这个分组是手加的：它不在 `GROUP_ORDER` 里，`category()` 也不认识它**。
+请注意 HEAD 上这两处是自洽的（572 = 572），**所以"台账一致"并不等于"台账可重建"**，而门禁只检查前者。
+后果有两层：
+
+1. 下一次重建会把这 23 条身份**整组搬进 `core-llm-node-surface`**——那一段讲的是 LLM 节点 helper，
+   搬进去等于把本体层的债记到别人的账上；
+2. 重建出来的文件**能通过 `--check`**，因为工具的输出与它自己一致，而不与它替换掉的那份台账一致。
+
+修法是根因修：给生成器加 `ONTOLOGY_DIR` / `ONTOLOGY_GATE_PATH` 两条规则与一个 `RATIONALE` 段，让
+重建**推导**计数而不是手维护。随后 `573 = 573 = 573`（totals / 分组合计 / `knownOrphans`），
+`--check` 报 `no new orphans beyond the recorded baseline`。
+
+并且补了四条**快**不变量进 `tools/__tests__/test_rebuild_census_baseline.py`（12 → 16 例）：
+
+| 新测试 | 它防的是什么 | 变异验证 |
+| --- | --- | --- |
+| `every_group_in_the_ledger_is_one_the_classifier_can_produce` | 台账里有、生成器造不出的分组 | 删掉 `category()` 里的本体分支 → **1 failed** |
+| `the_generator_names_every_group_it_wrote` | `GROUP_ORDER` 漏登记 → 重建时整组消失 | — |
+| `every_known_orphan_is_claimed_by_exactly_one_group` | `knownOrphans` 与 `declarationSites` 两份陈述互相矛盾 | 本轮两个方向各错一条 |
+| `the_group_counts_are_the_group_sizes` | 573 vs 572 这类手维护算术 | 只需 0.1 秒，而非 100 秒的 vitest |
+
+第四条的理由写在测试里：同样的断言在 TypeScript 门禁里要跑 100 秒才报出来，在 Python 套件里 0.1 秒。
+**一个 100 秒的失败会被下一次"先跳过它"合理化，一个 0.1 秒的不会。**
+
+### 四、默认值也是实现的一部分
+
+- **公理三元组默认关闭**。`{ axiomatic: true }` 才发射 `prp-ap` / `cls-thing` / `cls-nothing1` / `dt-type1`。
+  实测：3 四元组的闭包从 **8 ms** 涨到 **107 ms**，且凭空多出 **74 条记账四元组**。第一版默认是开的，
+  测试读到的"空图闭包"是 74 条——**那不是闭包，是公理**。
+- **`dt-diff` 是二次的**。`datatypePairLimit` 默认 512，触限即 `datatypePairs.truncated = true` 并停止，
+  不静默少数。
+- **数据类型有声明映射**。`DATATYPE_MAP` 20 项，`dt-type1`/`dt-type2`/`dt-eq`/`dt-diff`/`dt-not-type`
+  相对该映射完备；`xsd:hexBinary` 之类不在表内则**拒绝判定**并公开该限制，而不是猜一个"大概不等"。
+
+### 五、这一轮把哪些"规范级"变成了"有见证"
+
+`ontology-independence.mjs` 的普查：`{total: 90, shipped: 38, specified: 52}`，`reasoning` 家族 14 条。
+78 条规则让 `reasoning` 从"部分实现"变成"规范完备"，但 38/90 的出货账**没有变**——规则表完备与
+产品能力出货是两件事，中间那条线是 gate 是否接在写路径上。这就是下一轮 P1。
+
+### 六、读数
+
+| 项 | 读数 |
+| --- | --- |
+| `ontology-rl.test.ts` | **86 例**，全绿 |
+| `ontology-gate.test.ts` | **11 例**（`implemented 78`、`falseHeadedImplemented 17`、`tables [9,20,19,5,5,20]`） |
+| `tools/__tests__/test_rebuild_census_baseline.py` | **16 例**（本轮 +4，含变异验证） |
+| `tools/__tests__/test_ontology_table.py` | **6 例** |
+| 守卫 | `rlCoverage: "78/78"`，`rlDerived: 8`，fingerprint `4295219c…` |
+| 导出口径 | 1,523 / 950 / 573 / 507 / 66；`--check` 无新增孤儿 |
+| 普查 | 90 / 38 / 52（`shipped` 未变，规则数与出货数是两个轴） |
+| 花费 | **¥0**（本轮无派发） |
+
+## §236.192 准确率×成本：我们被两条"自报"支配，被一把共享尺子量出 +30 点
+
+六问里的第 3 问要求"同一张图同时展示 cortex 与竞品的准确率×成本位置，区分开源/闭源，多图区分榜单与混合榜"。
+本轮把这件事从"有一张图"做成"三张图 + 一句必须写在图旁边的话"，并补上此前空着的榜单：**LoCoMo**。
+
+### 一、LongMemEval-S 的帕累托前沿，我们是**被支配**的
+
+带成本的两坐标行共 10 条（`landscape.json`，asOf 2026-12-09）。按 token 升序求前沿（只有"更便宜且更高分"
+才支配）：
+
+| 系统 | tok/题 | 准确率 | 前沿？ | 被谁支配 |
+| --- | ---: | ---: | --- | --- |
+| KITE | 1,600 | 86.0 | **是** | — |
+| Contextier | 2,807 | 91.6 | **是** | — |
+| Perpetuity | 3,600 | 94.0 | **是** | — |
+| Zep | 4,408 | 90.2 | 否 | Perpetuity（更便宜且 +3.8） |
+| Mem0 | 6,787 | 94.4 | **是** | — |
+| **cortex** | **7,326** | **93.05** | **否** | **Mem0（−7.4% 成本、+1.35 点）与 Synap（+1.0% 成本、+2.55 点）** |
+| Maximem Synap | 7,400 | 95.6 | **是** | — |
+| Honcho | 11,600 | 90.4 | 否 | Synap |
+| Graphon Labs | 15,100 | 92.8 | 否 | Synap |
+| Hindsight | 43,600 | 94.6 | 否 | Synap（成本 5.9×，分数 −1.0） |
+
+结论不留条件句：**在公开坐标上，我们不前沿，而且两个最近邻各自支配我们一次**——左邻 Mem0 用 6,787
+拿到 94.4（差 1.35 点、贵 539 token），右邻 Synap 用 7,400 拿到 95.6（贵 74 token、差 2.55 点）。
+这也解释了为什么"再省一点 token"不会把我们送回前沿：把 7,326 压到 6,787 只是到达 Mem0 的坐标，而
+Mem0 的准确率比我们高 1.35 点。
+
+### 二、但这张图里只有一行是我们量的
+
+十行里九行是厂商或论文自报。台账的规矩是**同一组内才可比**，而这一组的判分规则都是 `single`，
+答案模型却有 GPT-5、Gemini 3.8 Flash、Claude Opus 5、GPT-5.4、Gemini 3.1 Pro、Claude Haiku 4.5、DeepSeek 七种，另有两行未披露——**读者不同**。
+所以上一节的"支配"严格地说是"**被两条自报支配**"。同一套题上，Mem0 的自报 94.4 在 OmniMemEval 下是
+56.0、在第三方开源复现下是 49.0；Perpetuity 的 3,600 是**中位 frame、读者分词器**，我们的 7,326 是
+**均值 prompt token / 题**——两个量的基不同，只能按数量级读。
+
+同一把尺子下的读数是另一张图（`fig-longmemeval-matched-model.png`）：同一读者、同一判分、同一批题，
+cortex-product **90.0** 对 Mem0 **60.0**。两张图都对，回答的是两个问题：
+
+| 问题 | 图 | 读数 | 能推出什么 |
+| --- | --- | --- | --- |
+| 在公开坐标上我们排哪 | `fig-longmemeval-accuracy-vs-cost.png` | 93.05 @ 7,326，**非前沿** | 差距是"选什么文本"，不是"读多少"——Perpetuity 用一半的钱拿到 +0.95 |
+| 换掉自报、统一仪器，谁更好 | `fig-longmemeval-matched-model.png` | 90.0 对 60.0（+30） | 我们的管线是有效的；公开坐标上的落后不在管线 |
+
+**把这两张图并成一张是不允许的**，而"我们在 SOTA 表里第几"这类问句正是要求把它们并成一张。
+`tools/competitor-ledger.mjs --gap` 拒绝做的事就是这个：它打印"到最近组的距离"，不打印名次。
+
+### 三、新增两张图：LoCoMo 面板与"拒绝合并"的混合图
+
+`docs/figures/plot-boards.py`（新）+ `docs/figures/boards.json`（新）产出两张图：
+
+| 图 | 内容 | 为什么这样画 |
+| --- | --- | --- |
+| `fig-locomo-accuracy-vs-cost.png` | LoCoMo 上**同时公布了两个坐标**的 4 行：Zep 94.70 @ 4,878、EverMemOS 93.05 @ 2,300、Mem0 92.50 @ 6,956、Memori 81.95 @ 1,294 | 每行都点名了子集，1,540–1,986 题不等，所以标题写"位置而非名次" |
+| `fig-boards-mixed.png` | 左 LongMemEval-S（9 行 + cortex 星标）、右 LoCoMo（4 行）；点带编号、名字在表里 | 十行挤在 5.4 点的带里，十个名字标签无论放哪都会互相压；编号 + 表格密而准 |
+
+**cortex 在 LoCoMo 面板里是缺省的，不是画在某个坐标上。** 本仓有 LoCoMo 跑批，但没有一次是榜单条目：
+`evidence/locomo/frontier-48432726883.png` 是 20 题探针，全语料派发是 282/300/321 题子集（57.4% /
+40.3% / 67.9%，本地判分）。把它们按某个 token 数画上去，等于把"两套不同的题"排了序——而这正是
+`boards.json` 的 `absent` 字段要挡住的事：**缺省本身是结论**。要把我们放上这块板，需要的是一次覆盖
+全部 1,986 题、判分在制品里点名的派发，它还没跑。
+
+**顺手抓到的第四个东西**：`fig-longmemeval-cost-per-query.png` 是 2026-11-20 画的，**画它的代码从来没有提交**。
+三份文档一直在引用它（`05-competitor-analysis.md` §1.22 的图表表、本报告的量表、`docs/figures/README.md`），
+而它底下的台账在这之后长了五套系统。没有任何东西会失败——**一张 PNG 无法以一种门禁看得见的方式过期**。
+本轮把它的渲染器补进 `plot-landscape.py`（`plot_cost_per_query`，从 `landscape.json` 读），于是 `--check`
+可以回答"这张图是否还对得上数据"。规则写成一条可执行的检查：**这个目录里每一个文件，都必须能被某个已提交的
+脚本重写**；验证方法是列出目录，找出没有任何脚本提到的名字。
+
+### 四、这两张图改变了下一轮的动作吗
+
+改变了排序，没有改变方向：
+
+1. **成本轴不再是"我们最弱的一列"**——7,326 与领先者 7,400 只差 1.0%，而准确率差 2.55 点。所以
+   "先省钱"这个选项在数学上不存在：省到 3,600（Perpetuity 的位置）需要**换选择机制**，不是压预算，
+   而 `S15` 已经证明单纯压 room 会掉分。
+2. **前沿上最便宜的高分点是 3,600**，它比我们便宜 **51%** 且高 0.95 点。这条读数把杠杆钉在
+   "选什么文本"上，与 `ANALYSIS-COMPLETION-GAP.md` 的成本侧结论同向。
+3. **LoCoMo 的缺省是下一块待补的板**，但它要一次全量派发（1,986 题 ≈ 4× 本仓 LME 单遍的 500 题），
+   所以在 P 序列里排在"枚举契约"之后。
+
+（图：`docs/figures/fig-locomo-accuracy-vs-cost.png`、`docs/figures/fig-boards-mixed.png`；
+数据：`docs/figures/boards.json`；重绘：`python3 docs/figures/plot-boards.py`，`--check` 可判漂移。）

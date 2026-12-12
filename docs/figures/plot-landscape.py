@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import textwrap
 from pathlib import Path
 
 import matplotlib
@@ -462,6 +463,81 @@ def plot_matched_model(_data: dict, out: Path) -> None:
     plt.close(fig)
 
 
+def plot_cost_per_query(data: dict, out: Path) -> None:
+    """Which systems are cheapest, against which are most accurate, on one board.
+
+    This figure had no renderer. It was drawn on 2026-11-20 by code that was not committed, which is the
+    defect the module docstring names -- and it was still being cited by `05-competitor-analysis.md`
+    §1.22 and by this directory's README sixteen rows later, so the picture a reader clicked was a
+    snapshot of a ledger that had since grown Perpetuity, Graphon, Honcho, Synap and Contextier. A figure
+    whose derivation lives in a session outlives the session and then quietly becomes a claim.
+
+    Only rows that published a token count appear. The ones that did not are counted in the footer
+    rather than drawn at zero, because a zero on a cost axis is the cheapest possible reading and the
+    absence of a number is not a number.
+    """
+    rows = sorted(
+        (row for row in data['overall'] if row.get('tokensPerQuery')),
+        key=lambda row: row['tokensPerQuery'],
+    )
+    missing = [row for row in data['overall'] if not row.get('tokensPerQuery')]
+    fig, ax = plt.subplots(figsize=(11, 8))
+
+    for index, row in enumerate(rows):
+        ours = row['system'] == CORTEX_LABEL
+        ax.barh(
+            index,
+            row['tokensPerQuery'],
+            height=0.7,
+            color=TYPE_COLOUR['cortex'] if ours else TYPE_COLOUR[row['type']],
+            edgecolor='black' if ours else 'none',
+            linewidth=1.2 if ours else 0,
+        )
+        ax.text(
+            row['tokensPerQuery'] * 1.03,
+            index,
+            f"{row['tokensPerQuery']:,}  ({row['accuracy']:.2f}%)",
+            va='center',
+            fontsize=8.4,
+            fontweight='bold' if ours else 'normal',
+        )
+
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(
+        [f"{row['system']} ({row['reader']})" for row in rows],
+        fontsize=8.4,
+    )
+    ax.set_xlim(0, max(row['tokensPerQuery'] for row in rows) * 1.22)
+    ax.set_xlabel('tokens per question as published by the source', fontsize=10)
+    ax.set_title(
+        'LongMemEval-S: what one question costs, and the accuracy that came with it\n'
+        'The cheapest system and the most accurate one are two systems, and neither of them is cortex.',
+        fontsize=10.2,
+    )
+    ax.grid(True, axis='x', linestyle=':', alpha=0.35)
+    # Wrapped and placed under the axis rather than inside it: the list is eleven names long, and a
+    # single line of it ran off both edges of the canvas -- the second version printed the sentence
+    # starting outside the figure and ending outside it, which is worse than not printing it.
+    caption = textwrap.fill(
+        f'{len(missing)} rows in `landscape.json` publish no token count and are absent here rather than '
+        'drawn at zero: ' + ', '.join(row['system'] for row in missing),
+        width=115,
+    )
+    ax.text(
+        0.0,
+        -0.11,
+        caption,
+        transform=ax.transAxes,
+        ha='left',
+        va='top',
+        fontsize=7.2,
+        color='#5d6d7e',
+    )
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    fig.savefig(out, dpi=160)
+    plt.close(fig)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true', help='exit 1 if a figure would change')
@@ -474,6 +550,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out_dir / 'fig-longmemeval-accuracy-ranking.png': plot_ranking,
         args.out_dir / 'fig-longmemeval-claim-vs-measurement.png': plot_claim_vs_measurement,
         args.out_dir / 'fig-longmemeval-matched-model.png': plot_matched_model,
+        args.out_dir / 'fig-longmemeval-cost-per-query.png': plot_cost_per_query,
     }
     return _render(data, targets, check=args.check)
 

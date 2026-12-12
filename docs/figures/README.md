@@ -1,12 +1,19 @@
 # Figures
 
-Five figures, two data files, one renderer. Every number in the pictures comes from `landscape.json` or
-`matched-model.json`, which carry a `source` and a measurement unit per row — the point of drawing them at all is
-that a reader can go back and check.
+Nine figures, three data files, three renderers. Every number in the pictures comes from `landscape.json`,
+`matched-model.json` or `boards.json`, which carry a `source` and a measurement unit per row — the point of
+drawing them at all is that a reader can go back and check.
 
 ```bash
-python3 docs/figures/plot-landscape.py     # rewrites all five into this directory
+python3 docs/figures/plot-landscape.py     # five LongMemEval-S figures
+python3 docs/figures/plot-same-ruler.py    # fig-longmemeval-same-ruler.png
+python3 tools/render-room-axis.py          # fig-longmemeval-room-axis.png
+python3 docs/figures/plot-boards.py        # fig-locomo-accuracy-vs-cost.png and fig-boards-mixed.png
 ```
+
+Two renderers because there are two coordinate systems: `plot-landscape.py` draws one board and its axis limits
+are that board's, and folding a second board into it would leave one `main()` reading one board's rows out of the
+other board's file. Both scripts take `--check`, which exits 1 if a figure would change.
 
 `landscape.json` holds published rows: a vendor's or a paper's own figure under its own answer model. `matched-model.json`
 holds the rows this repository measured itself, one dispatch per system, and is kept separate on purpose — mixing the
@@ -35,9 +42,11 @@ document that discusses it says so in words.
 | --- | --- | --- |
 | `fig-longmemeval-accuracy-vs-cost.png` | left: tokens per query (log) × accuracy; right: systems that publish no cost, on the same accuracy axis | where cortex sits when both numbers exist — the only combined view |
 | `fig-longmemeval-accuracy-ranking.png` | accuracy, grouped by answering reader | the same memory system spans 90.2 to 98.4 as the reader changes |
-| `fig-longmemeval-cost-per-query.png` | tokens per query | "most accurate" and "cheapest" are different winners, and cortex is neither |
+| `fig-longmemeval-cost-per-query.png` | tokens per query, with the accuracy in the label | "most accurate" and "cheapest" are different winners, and cortex is neither. Regenerated from `landscape.json` on 2026-12-12: it had no committed renderer, see rule 10 |
 | `fig-longmemeval-room-axis.png` | room (characters) × `MR` accuracy, and room × prompt tokens per question | the room axis of the registered arm: 16 short questions become 1, accuracy moves 0.4 points, tokens move 21% |
 | `fig-longmemeval-same-ruler.png` | left: tokens per query (log) × accuracy, with the re-graded point beside its published one; right: the gap decomposed by what each reading holds fixed | **the gap after the judge is held fixed**: their 500 answers under this repository's judge read 95.80% against their published 95.60% (`p = 1.0000`), so the instrument is not the difference and the remaining −4.60 points (`p = 0.0018`) is. Drawn from `landscape.json` plus the dispatch in `PREREGISTRATION-COMPETITOR-REGRADE.md` §10 |
+| `fig-locomo-accuracy-vs-cost.png` | tokens per question (log) × LoCoMo accuracy, four rows | the rows on the second board that published **both** coordinates, and the reason cortex is not one of them |
+| `fig-boards-mixed.png` | two panels sharing an axis range and nothing else: LongMemEval-S × LoCoMo | the same systems do not sit at the same place on both boards, and a row crossing the gap would be four variables rather than one |
 | `fig-longmemeval-matched-model.png` | prompt tokens the system caused to be read (log) × accuracy | the three competitors as **this repository** measured them: one model for the system and the reader, one judge, one sample. Drawn from `matched-model.json`, whose rows carry `n` — two of them are n=2 |
 
 ## Three rules the renderer follows, and the defects behind them
@@ -78,6 +87,36 @@ document that discusses it says so in words.
    box, and keeps it only if it hits nothing already placed and stays inside the axes. The same rewrite moved
    the cost notes out of the bars and into a footnote: with `Hindsight` at 43,600 and `KITE` at 1,600 the
    short bars are nine pixels tall, and a rotated note inside one is a white smear over the bar it describes.
+
+## `boards.json` and the row that is absent on purpose
+
+`boards.json` carries the rows for the boards other than LongMemEval-S under the same policy as
+`landscape.json`: a row exists only if its source published an accuracy **and** a token count. LoCoMo has four
+such rows (Zep 94.70 at 4,878; EverMemOS 93.05 at 2,300; Mem0 92.50 at 6,956; Memori 81.95 at 1,294) and BEAM-1M
+has one, which is why BEAM is named in the file and not drawn — a single row is not a board.
+
+The file also carries an `absent` entry for cortex on LoCoMo, and that is the part worth reading. This repository
+has LoCoMo runs and none of them is a board entry: the probes are 20 questions and the full-corpus dispatches are
+282/300/321-question subsets under a local judge. A coordinate drawn at those readings would be a fifth point on a
+panel whose whole point is that a point means a board entry, so the absence is printed on the panel where it is a
+finding rather than in a footnote where it would be an excuse.
+
+Two more rules, learned drawing these:
+
+8. **Ten points in a 5.4-point band cannot carry ten names.** The mixed view first placed every system's name
+   beside its marker and printed `PerpetuMem0` again — the same collision rule 7 fixed for six rows, at a density
+   where no placement exists because the text is wider than the gap. The points now carry numbers and the names
+   live in a table, which is dense and exact rather than dense and unreadable.
+9. **A numbered table may not describe a marker nobody can find.** The first version numbered cortex into the
+   table while drawing it as a star with its own label, so the table had a row `5. cortex` and no point labelled
+   `5`. The star is excluded from the numbering and carries its two coordinates in its own label.
+
+10. **A figure whose derivation lives in a session outlives the session as a claim.** `fig-longmemeval-cost-per-query.png`
+    was drawn on 2026-11-20 by code nobody committed, and three documents kept citing it while the ledger underneath
+    grew five systems. Nothing failed, because a PNG cannot be stale in a way a gate can see. It is now
+    `plot_cost_per_query` inside `plot-landscape.py`, so `--check` can say whether the picture still matches the data.
+    The general form: every file in this directory must be writable by a committed script, and the way to test that is
+    to list the directory and look for a name no script mentions.
 
 ## What the figures do not show
 
