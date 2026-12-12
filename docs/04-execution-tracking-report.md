@@ -51749,3 +51749,117 @@ cortex-docs/evidence/longmemeval/rerank-stage.json: `confirmation.rowVerdict` is
 红得对，红得没用：**`cortex-docs` 的检出是本次 CI 启动那一刻的 HEAD**，而文档是 90 秒后才落地的。重跑失败作业（文档已在远端）后 `08:54Z` 绿。
 
 这不是缺陷，是一条以前没写下来的合约：**证据跨仓的字段，文档必须先落地，或者接受代码仓那次 CI 红一次**。它和第 236.186 第九节那条"退出码只回答能不能提交"是同一族事实——**这份仓库的绿色有它读不到的另一半**。若要消掉它，只能让守卫在文档仓落后时降级为 skip，而那是把一条检查换成一句空话。
+
+## §236.188 2,000 次调用全部降级：一个计数有了原因，一次派发有了预检
+
+### 一、结论先行
+
+四遍候选臂 `48951944700`（`828f8ecf`、`rerank=on`、`k=128`）跑完，**重排在 2,000 次调用里降级了 2,000 次，改变了 0 个问题的顺序**。按注册口径这是**装配失败**，不是读数，`rerank-fallback-gate` 判它不过——判得对。
+
+但它意外地给出一件此前没有的东西：**一个干净的四遍 `k=128` 无重排对照**。因为重排 100% 退回检索顺序，这条臂实际执行的是 `k=128 + rerank=none`。
+
+| 配置 | 四遍均值 | 多数票 | prompt token / 调用 | 口径 |
+| --- | ---: | ---: | ---: | --- |
+| `k=256` + 无重排（注册臂 `48934124252`） | **92.95%** | 462/500 = 92.40% | 7,334 | 4 遍 |
+| `k=128` + 无重排（`48951944700` 的**实际行为**） | **92.55%** | 459/500 = 91.80% | 7,211 | 4 遍 |
+| 差 | **−0.40** | **−0.60** | −1.7% | 配对 |
+
+配对检验：**7 只降级对 / 10 只注册对，exact `p = 0.629`**。所以**池宽从 256 减到 128 没有可测的代价**——0.40 分落在噪声里。
+
+这条对照的价值在于它把 `94.90%` 拆开了：那条 2 遍臂是 `k=128 + rerank 生效`，四遍口径下它的控制（`k=128` 无重排）是 92.55%，所以**重排本身值 +2.35 分**，而不是上一轮说的"差两个变量所以不可比"。两个变量现在都测过了，各归各：
+
+| 变量 | 从 | 到 | 分 |
+| --- | --- | --- | ---: |
+| 池宽 256 → 128 | 92.95% | 92.55% | **−0.40** |
+| 加交叉编码器（在 128 上） | 92.55% | 94.90%（2 遍） | **+2.35** |
+
+这也把 `relevanceTopK` 的两段式架构决策从"待办"变成"有数可算"：池宽减半几乎不要钱，所以「池 256 检索 + 送重排 128」的两段式（`S7` 的分母）在准确率上没有风险。
+
+### 二、为什么 2,000 次全降级——以及为什么这一轮答不出这个"为什么"
+
+**这一轮答不出，这本身是缺陷。** 产物里有五个计数器（`calls / degraded / changed / pairs / chars`），它们全都同意"2,000 次失败"，没有一个记录**厂商说了什么**。
+
+对照同一份 census 里的 `embedFailure`：embedding 的降级**保留了原因**（"`the provider's own message from the most recent failure`"），因为它在 `38566578567` 那次余额耗尽时被逼着加过。reranker 没有对应字段——**同一个文件、同一种失败、一个有原因一个只有计数**，差异的唯一来源是"哪一处先出过事故"。
+
+这不是"读得对不对"，是"能不能读到"：一次两小时的派发，其全部产出是一个数字，而修复所需的那一个字符串在代码里被 `catch` 住了又扔掉。
+
+### 三、三处修复（都带反向突变）
+
+| # | 缺陷 | 形态 | 修复 | 突变 |
+| --- | --- | --- | --- | --- |
+| 1 | 降级只有计数、没有原因 | 2,000 次失败，产物无一字 | `SearchCensus.rerankFailure` / `IndexCost.rerankFailure` / `MemoryArmConfig.selfIndex.rerankFailure`，取**首个**失败（不是最近一个：第二次失败可能是第一次的后果——配额、连接池、退避） | 4 次：改成覆盖 → 1 红；短回复不记 → 1 红；非有限不记 → 1 红；`throw` 不记 → 2 红 |
+| 2 | 非有限分数被读成"确认排序" | `rerankHits` 对 `NaN` 返回输入顺序且不报错，于是 `degraded: 0, changed: 0`——**和"交叉编码器同意了"同一种拼写** | scorer wrapper 自己校验长度与有限性；`degraded` 与 `changed` 从此严格二分 | 见上（第 3 次突变） |
+| 3 | 没有预检 | 两小时换来一个计数 | `preflightRerank(score, bounds)`：先 2 对探针（验 key/端点/格式），再按声明的 `maxDocuments × maxDocumentChars` 打一次**满池**（验尺寸） | 8 条测试；实现第一版 `scored` 没累加，测试当场抓住（"expected 8 to be 10"） |
+
+预检的形状是这一处最要紧的设计决定：**它送的是声明的上界，不是观测到的均值**。`48951944700` 每次送 46,397 字符（128 × 362.5），而声明的上界是 128 × 768 = 98,304。一个复现均值 46,397 的预检，会**同意**那条实际失败的派发——预检必须比被检对象更保守，否则它只是在盖章。
+
+同时预检分两级，因为两种失败不同：一个 key 不能调 `/rerank` 会挂 2 对探针；一个端点拒绝满池只会挂第二级。单级预检会漏掉后者，然后放行一条每次调用都降级的 run。
+
+### 四、这轮的账
+
+| 项 | 数 |
+| --- | ---: |
+| 读者调用 | 2,024（500 × 4 + 24 次 bare 重试） |
+| prompt token | 14,595,384（**7,211 / 调用**），缓存命中 **97.29%** |
+| completion token | 1,904,568 |
+| **发给重排的载荷** | **92,793,820 字符**（2,000 次 × 46,397），256,000 对，其中 62,860 篇被裁到 768 |
+| 折算（同费率） | 读者约 **¥9.9**；重排若按「已受理」计费约 ¥0.07，若按拒绝不计则 ¥0 |
+| 派发投影（派发前的预算门） | ¥17.16 |
+
+**一条四遍臂的全部产出是一次装配失败的计数，而它花掉的钱与一条成功臂几乎相同**——省下的只有 completion（1.90M vs 2.09M）。这就是"按需派发 + 预检"两个机制同时存在的理由：预算门管的是"要不要花"，预检管的是"花之前先问一句"。
+
+### 五、下一轮（P0→P2）
+
+- **P0** 重新派发四遍候选臂。这一次 preflight 会在**几秒内**给出端点是否服务本臂——若失败，`message` 就是厂商原话；若通过而运行中仍全降级，`selfIndex.rerankFailure` 会记下首个失败的原因。两条路都能在 30 秒内定位，不再需要两小时。
+- **P0** `S16` 的判据文字仍写"注册臂的 9,201 prompt token/题"，注册臂现在是 7,326–7,334。阈值不动，**描述它属于哪个臂的话必须改**（§236.186 已列，仍未做）。
+- **P1** `rerank.preflight` 字段：本轮**没有**把它写进 `memoryArmConfig.rerank`，因为新增字段会污染跨版本 `configDelta`（旧产物无此字段，新产物有 → 一次结构差异被读成一次配置变更）。要加就得同时改 `efficiency-frontier.mjs` 的 `configDelta` 与 `room-pair-reading.py` 的 `RECORD.UNPROJECTED`，那是下一轮的一件完整工作，不是本轮的顺手。
+- **P1** 重排价目表：`128,000 pairs, billed separately` 仍是空白。智谱 `rerank` 的公开价是 ¥0.8/M 输入 token（第三方转售口径），一次满池约 25k token ≈ ¥0.02；按此单价，2 遍 500 题的阶段成本约 ¥5。**这条仍缺厂商一手价目**，写进 `tools/prices/` 前需要一次官方确认。
+- **P2** 手册 §6.6 新增的 91.65% / 5,722 / −1.30 / +2.25 与本次的 92.55% / −0.40 / +2.35 **全部没有测试读**。`manual-reading.test.ts` 只卡 `reader` 那一行的 93.05% / 7,326。
+
+### 六、三条教训
+
+1. **"计数"和"原因"是两种字段，而先出事故的那一处决定哪一处有原因。** `embedFailure` 存在、`rerankFailure` 不存在，不是因为后者不重要，是因为后者还没出过事故——直到它出了一次，花掉两小时。一个计数器不能命名下一步动作。
+2. **降级与"确认"必须用两种拼写。** `degraded: 0, changed: 0` 曾经同时表示"交叉编码器同意"和"它返回了 `NaN`"。两种状态的对立程度等于零与一，而 census 给了它们同一句话。
+3. **预检必须比被检对象更保守。** 复现观测均值的检查会同意一条实际失败的派发；只有按声明的上界发一次，它才是在检查，而不是在盖章。
+
+### 七、一个字段改了十一个文件：`IndexCost` 的形状有八份副本
+
+`rerankFailure` 是一个 `string | null`。加它需要改：
+
+| # | 文件 | 为什么必须改 |
+| --- | --- | --- |
+| 1 | `cortex-memory/src/retrieval/search-index.ts` | `SearchCensus` 与 `IndexCost` 的声明、私有字段、census 组装、`foldIndexCost` |
+| 2 | `cortex-memory/src/__tests__/search-index.test.ts` | 五条新测试 |
+| 3 | `cortex-memory/src/__tests__/index-cost.test.ts` | `toEqual` 的三处精确形状 + 一条折叠测试 |
+| 4 | `cortex-eval/src/report.ts` | `MemoryArmConfig['selfIndex']` 的**手抄形状** + 打印 |
+| 5 | `cortex-eval/src/bench-memory-arm.ts` | `INDEX_COST_TEXT`、`emptyIndexCost`、`indexCostOf` 的校验与 unknown 过滤、`indexCostAcross` 的折叠 |
+| 6–10 | `cortex-eval/src/__tests__/{arm-census-declaration,index-embedding-arm,query-expansion-arm,rerank-arm-identity,self-index}.test.ts` | 五份独立重建的夹具各补一行 |
+| 11 | `tools/export-census-baseline.json` | 新导出让 `totals.exports` 从 1,447 变 1,450 |
+
+而 `pnpm check` 因此红了**四次**，每次都是不同的守卫：
+
+| 次 | 守卫 | 说什么 |
+| --- | --- | --- |
+| 1 | `cortex-eval` typecheck | 五个夹具缺 `rerankFailure`（`toEqual` 会红，但这里先被 TS 挡住） |
+| 2 | `cortex-memory` typecheck | `index-cost.test.ts` 的 `census()` 输入缺 `embedFailure`——**另一个**早就存在的字段 |
+| 3 | `export-census` | `RerankPreflight` / `RerankPreflightBounds` 是孤儿：类型导出没有值调用 |
+| 4 | `export-census-gate` | 基线总数落后 3，`expected 1447 to be 1450` |
+
+这四次失败**全部是好事**：四次都是"两份副本不同步"被某个守卫抓住，而不是被发布后的读者发现。但它们合起来说明一件事：**`IndexCost` 的形状在这个仓库里有八份副本**——
+
+1. `cortex-memory` 的 `IndexCost`（权威）
+2. `cortex-eval` 的 `MemoryArmConfig['selfIndex']`（手抄，因为 eval 不能 import memory）
+3. `cortex-eval` 的 `INDEX_COST_COUNTERS`（计数器名，第三份）
+4. `emptyIndexCost()`（第四份）
+5. 五份测试夹具（第九份）
+6. `tools/export-census-baseline.json` 的 totals（第十份，间接）
+
+`bench-memory-arm.ts` 里那条 **unknown 检查**（"the product reports index counter(s) this harness does not fold"）是唯一一处**运行时**把第 2/3 份钉在一起的机制，而它是 `rerankChars` 那次事故之后加的。它救不了第 5 份（测试夹具），因为测试是 TS 直接构造对象，靠的是 typecheck——而 typecheck 只检查目标类型，**不检查"和别的副本是否一致"**。
+
+**架构级的修法**（下一轮 P1，不是本轮）：把字段清单变成**一个**常量表，放在 `cortex-core`（两侧都依赖它），让
+- `IndexCost` 由它 `map` 出类型，
+- `report.ts` 的 `selfIndex` 直接引用它，
+- `emptyIndexCost()` 从它派生零值，
+- 测试夹具用 `indexCostFixture(overrides)` 构造。
+
+代价约半天，收益是**加一个字段从 11 处变 3 处**（core 表 + 生产者 + 消费者）。这不是"优雅"的问题：这轮四次 CI 红灯里有三次是它的直接产物，而每一次都在消耗一个小时的墙钟时间。
