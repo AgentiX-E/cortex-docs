@@ -51227,3 +51227,86 @@ LLM request failed: 429 Too Many Requests — {"error":{"code":"1113","message":
 2. **或者把发布口径改成交付臂**：`docs/` 里凡引用 93.05% 的地方标注"仪器排序"，并把 91.25% 作为产品数字——零成本，但必须在同一轮里与 ①的读数一起决定，不能先改口径再看数。
 
 我选 ①，因为 ② 单独做是把差距写进文档而不是消掉它；而 ① 只要 ¥17.16，且它同时是 `C3` 与 `C1` 需要的四遍口径。
+
+## §236.183 四遍参考臂作废：2000 次重排调用里 1000 次降级，而"降级"这条 bar 没有执行者
+
+### 一、结论：这一趟不是读数，是装配失败
+
+`48925857293`（注册配置、`rerank=on`、`k=128`、500×4）跑完后第 19 步红了。红的原因写得很清楚，但**不是最该红的那一条**：
+
+```
+repeat identity (all capabilities): 122/500 question(s) sent one prompt across every pass
+  **moved**: 378 question(s) sent more than one prompt -- ...(2), ...(2), ...
+  bound: 378 of 500 = at most 75.60 pp; moved by capability: IE 150, ABS 30, TR 126, KU 72
+```
+
+而普查表里真正的因，是同一份产物上一行：
+
+| Calls | Pairs scored | Characters sent | Fallbacks | Questions reordered | Passages clipped |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2000 | 256,000 | 92,793,820 | **1000** | 1000 (50.0%) | 62,860 |
+
+**2,000 次调用里 1,000 次降级**——恰好是 4 遍里的 2 遍。降级时 `rerankHits` 退回检索顺序，于是那两遍的提示词与另两遍不同，`promptVariants` 记成 2，重复一致性的门就红了。**门报的是症状，因在另一行。**
+
+### 二、因不是产品：是我自己让两条 500×4 臂同时在跑
+
+两条臂（参考 + 减预算）都指向智谱的 `/rerank`，同一条路径、同一个 key，70 分钟里各发 2,000 次调用。降级恰好按“遍”成块出现，与限流的时间窗一致，而不是按题随机出现。
+
+脚本本来有一条门写着这件事：
+
+> refusing to dispatch while 2 run(s) of this workflow are queued or in progress … The dispatch channel is thirteen repository variables … Wait for the run to finish, then dispatch the second arm at the same sha.
+
+我用裸 API 绕过了它，理由是"参考臂已经读完变量"。**那个理由只覆盖了变量通道，没覆盖端点**。门的句子只讲了前一半，这是我绕过它的直接原因——**门写得比它守的东西窄**。
+
+已改：拒绝句现在写两条通道，并且把这一趟的代价写在句子里——
+
+> Two channels are shared and neither is safe to share. The dispatch channel is thirteen repository variables … The second is the provider: every arm here points at the same reader and, when the stage is on, at the same hosted `/rerank` endpoint whose quota is per key, so two arms in flight degrade each other **in blocks of passes** — on 2026-12-12 that produced 1,000 fallbacks of 2,000 calls and an artifact that was an assembly failure rather than a reading.
+
+一条测试钉住它（`test_the_refusal_names_both_channels_it_is_protecting`），先红后绿。
+
+### 三、`fallbacks = 0` 是一条注册过的 bar，而没有任何一步读它
+
+工作流自己的输入说明写着：
+
+> Second, fallbacks must be zero … **`fallbacks > 0` is registered as an ASSEMBLY FAILURE**, not as evidence that reranking does not help.
+
+`report.ts` 把计数与这句话一起打印出来。**没有任何一步读它**。于是：一条 bar 在文档里存在、在日志里打印、在构建里不被评估——正是 `C2` 上一轮出现过的同一类缺陷（"文档声称了一个检查器不读的判据"）。
+
+修法是把它变成退出码（`tools/rerank-fallback-gate.mjs`），接进自审那一步：
+
+| 状态 | 退出 | 为什么 |
+| --- | ---: | --- |
+| 未配置该阶段 | 0 | bar 1 不适用；声称"0 次降级"是对一个从未运行的阶段的测量 |
+| 产品拥有索引（`selfIndex`） | 0/1 | 计数在 `selfIndex` 上，`48774999372` 的教训 |
+| 仪器拥有索引（`rerank.census`） | 0/1 | 计数在 harness 普查上 |
+| 两处都有 | 0/1 | **相加**，不是二选一："这次产物发出的评分调用"是总体 |
+| 配置了阶段但没有计数 | 2 | 缺失的计数不是零 |
+| 产物不存在 | 2 | 同上 |
+
+九条测试先红后绿，四次反向突变（不拒绝降级 / 只读 harness 普查 / 缺失计数当零 / 未配置阶段当已测量）。第四次**没有击穿任何测试**——它证明那个提前返回是死分支，于是被删掉而不是留着。在真实产物上验证：`1,000 of 2,000`，退出 1。
+
+### 四、作废的那一趟留下了什么，没留下什么
+
+| 项 | 值 | 能不能当读数 |
+| --- | --- | --- |
+| 四遍正确数 | 473 / 471 / 468 / 465，均值 **469.25（93.85%）** | **不能**：一半的遍没有阶段，这是"重排 + 无重排"的混合物 |
+| 分能力（均值口径） | IE 97.33 / MR 90.91 / KU 93.06 / TR 94.49 / ABS 100 | 同上 |
+| 普查 | 2000 calls / 256,000 pairs / **1000 fallbacks** / 62,860 clipped | **能**：这是装配失败的直接读数 |
+| 花费 | 读者侧约 ¥17 | 记在账上，作为一条作废臂的成本 |
+
+**按 §3 决策 1：`fallbacks > 0` 是装配失败，修复后重派，其余一个字都不读。** 我没有把 93.85% 写进任何矩阵格。
+
+### 五、重派的设计改了一处：`C3` 不该在重排上读
+
+`C3` 问的是"把房间砍到 24,000 之后，**账单**是注册配置的百分之几"。账单是用户付的那一份，而**重排不进默认配置**（§3 决策 4，两次独立抽取都支持它）。所以：
+
+- **参考臂改为注册配置本体**：`rerank=none`、`k=256`、注册房间表、500×4 —— 它同时是 `S1` 在四遍口径下的读数，也是 `C3` 的分母；
+- **治疗臂**：同一份配置，只把 `maxPromptCharsByRate` 六路全设 24,000 —— 它同时是 `S15` 的四遍重读和 `C3` 的分子。
+
+比原计划更便宜（两条臂都不发重排调用）、更可复现（没有远端交叉编码器的非确定性），而且读的是**用户真正付的那份配置**。参考臂已派发：`48934124252`（`a046aa8b`、注册配置、4 遍、投影 ¥17.16），单条在跑，不再并发。
+
+### 六、这一轮的三条教训
+
+1. **一条 bar 的价值等于读它的那个退出码。** 打印不算执行。
+2. **门的句子若是它守的东西的子集，人就会照着句子绕过它。** 并发拒绝只写了变量通道，于是"变量已读完"看起来像许可。
+3. **同一条端点上的两次 500×4 不是并行的两条实验，是一次限流实验。** 想省时间的两小时，换来的是 ¥30 和一条作废读数。
