@@ -52246,3 +52246,296 @@ cortex-product **90.0** 对 Mem0 **60.0**。两张图都对，回答的是两个
 
 （图：`docs/figures/fig-locomo-accuracy-vs-cost.png`、`docs/figures/fig-boards-mixed.png`；
 数据：`docs/figures/boards.json`；重绘：`python3 docs/figures/plot-boards.py`，`--check` 可判漂移。）
+\n
+## §236.193 从"声称支持 SHACL"到 98/98：十二个缺陷，十一个朝"更合规"的方向错
+
+§236.191 把 OWL 2 RL 从 18 条做到 78 条，那时的收尾结论是"规则表完备与产品能力出货是两件事"。
+本轮把另一件同样只是**声称**的事做成了**测量**：`shapes.ts` 声称"实现 6 个约束组件"，而这个声称
+既不可核，也挡住了真实用户——他们手里的形状在 RDF 里，不在 JavaScript 字面量里。
+
+### 一、读数
+
+```
+$ node tools/shacl-conformance.mjs
+snapshot f8f2489a46b1  fixture 121 files  digest 512a8e3f4beba453
+cases 98  runnable 98  partial 98/98  full 98/98  blocked 0
+```
+
+W3C SHACL Core 套件 98 个 `approved` 用例，**能跑的全跑了，跑的全都对**——两个层级都对：`partial`
+比 `sh:conforms` 布尔，`full` 比规范化后的整份报告（焦点、路径、组件、源形状、严重级、值）。
+
+真正花了功夫的数字不是 `98`，是 `runnable`。第一次接线时是 **87/98**，那 11 个跑不了的里面有一个是
+`sh:resultMessage`（当时列为"已声明排除"），其余全是"形状图里出现了本实现读不懂的谓词"。而
+**"能跑的用例里通过多少"这句话，只有把跑不了的那些连同原因一起印出来，才不是自证。**
+
+于是 `readShapesGraph` 现在返回 `ignored`：它读不懂的每一个 `sh:` 谓词，排序后列出来。有内容的用例
+记作 **blocked**，既不算通过也不算失败——给它任何一个判定，都是在某个方向上撒谎。
+
+### 二、十二个缺陷，按"静默方向"排序
+
+| # | 缺陷 | 静默方向（错得越"合规"越查不出） | 抓住它的用例 |
+| --- | --- | --- | --- |
+| 1 | 只被引用、没有 target 的形状被整条丢弃 | `sh:node`/`sh:not`/`sh:and`/`sh:or`/`sh:xone`/`sh:qualifiedValueShape` 全部退化成空操作 | `node/and-001`、`not-001`、`or-001`、`xone-001`、`property/node-001` |
+| 2 | `sh:class` 要求值是 IRI，且直接比 `rdf:type` | 空白节点实例与子类实例都被判成违规 | `property/class-001` |
+| 3 | 全合规投影丢掉了 `sh:sourceShape` | 两份点名不同形状的报告比成相等 | 任一"两个形状同路径失败"的用例 |
+| 4 | `sh:minLength`/`maxLength`/`pattern` 跳过空白节点 | 三个组件对所有空白节点值是空操作 | `node/minLength-001`、`maxLength-001`、`pattern-001` |
+| 5 | `sh:datatype` 只比数据类型、不比词法形式；整数族漏了范围 | `"aldi"^^xsd:integer`、`"300"^^xsd:byte` 都判合规 | `property/datatype-ill-formed` |
+| 6 | 布尔参数把 `"1"^^xsd:boolean` 当作 true | `sh:uniqueLang "1"` 激活了规范说该**不激活**的约束 | `property/uniqueLang-002` |
+| 7 | `sh:qualifiedValueShapesDisjoint` 读进来了却从未使用 | 合格计数偏高，违规凭空消失 | `property/qualifiedMinCountDisjoint-001` |
+| 8 | `sh:inversePath` 的候选集只取"直接指向目标的边" | 复合内路径的逆永远返回空集 | `path/path-complex-002` |
+| 9 | 带时区与不带时区的日期被当作都按 UTC 比较 | XSD 的序是偏序，实现凭空造了一个序 | `node/minInclusive-003` |
+| 10 | `sh:severity` 是三个值的封闭联合 | 自定义严重级让用例变成"读不出来"而不是"判错" | `misc/severity-002` |
+| 11 | `sh:resultMessage` 完全没建模 | 该用例只可能被"排除"，不可能通过 | `misc/message-001` |
+| 12 | 夹具自己的转换器规范化了字面量 | 被测的数据图不是文件里那张图 | `property/or-datatypes-001` |
+
+第 1 条最贵，而且贵在它的形态：**报告看起来完全正常，只是短了几行**。第 12 条最阴——它不在被测代码里，
+在**量它的那把尺子**里：`rdflib` 默认把 `"none"^^xsd:boolean` 修成 `"false"^^xsd:boolean`，于是那个
+专为"非法布尔值"写的用例失去了可失败的对象，而夹具的哈希校验查的是**转换后的字节**，永远查不出它
+和源文件不是同一张图。修法是 `rdflib.NORMALIZE_LITERALS = False`，并在工具里写明理由。
+
+还有两个是单测先撞见、套件只会以"一片红"呈现的：`datatypeLocal` 用 IRI 的取值函数去读字面量（对非 IRI
+一律返回 `undefined`，于是所有数值比较与词法检查一起静默放弃）；`oneOrMore` 把起点先塞进 visited，自环
+于是返回空集而不是起点。
+
+### 三、测量之外，这一轮真正交付的能力
+
+| 维度 | 之前 | 现在 |
+| --- | --- | --- |
+| 约束组件 | 6 | **28**（`IMPLEMENTED_COMPONENTS` 逐条列出，`ontologySupport().components` 可读） |
+| 目标选择 | `targetClass`、`targetSubjectsOf` | 四种选择器 **+ 隐式类目标** |
+| 属性路径 | 只支持谓词 IRI | **六种构造全部**，闭包带环安全与深度预算 |
+| 形状来源 | 只能从 `OntologyDocument` 编译 | **`readShapesGraph`：从 RDF 读**，未解释谓词进 `ignored` |
+| 报告比较 | 丢 `sourceShape`、丢 message | 保留 `sourceShape`；message 按套件的**非对称规则**比较 |
+| N-Triples | 只是"规格"（O-89 specified） | `parseNTriples`/`serializeNTriples`，往返 + 行号报错 |
+
+`runnable` 从 87 涨到 98 的过程，就是上面那张表从"声称"变成"可核"的过程。
+
+### 四、能力账：90 → 101 行，38 → 50 shipped
+
+新增 11 行（O-91…O-101），并把 O-89 从"规格"翻成"已交付"。**分母变大而比例也变大**，这是少见的一次：
+
+| 项 | §236.191 | 本轮 |
+| --- | --- | --- |
+| 能力行 | 90 | 101 |
+| shipped | 38 | **50** |
+| specified | 52 | 51 |
+| `reasoning` 家族 | 14 | 23 |
+| `measurement` 家族 | 8 | 9 |
+
+`validateCapabilities()` 的 id 正则从 `^O-\d{2}$` 放宽到 `^O-\d{2,3}$`——不是因为"想要三位数"，而是因为
+**为了不越过 90 这个人为上限而把 28 个组件合并成 10 行，正是那张表存在的意义被削掉的方式**。
+
+### 五、这一轮没有做的事，以及为什么不做
+
+- **`sh:sparql` / `sh:js`**：自定义约束组件需要查询引擎与脚本运行时，Core 套件不用它们，嵌进来是给
+  一个"值到值"的层塞一个执行环境。
+- **图同构**：空白形状的 `sh:sourceShape` 按 `_` 比较，行层面分不出两个空白形状。当前套件没有用例需要
+  它分出来——**这是被记下的限制，不是被藏起来的行为**。
+- **`sht:Failure` 用例**：本轮 98 个全是 `approved`，没有一个要求"必须报错"。若日后快照升到 1.2 草案
+  且出现此类用例，`mf:result sht:Failure` 需要一个独立分支。
+
+### 六、读数
+
+| 项 | 读数 |
+| --- | --- |
+| 套件 | 98 用例 / 121 文件 / 快照 `f8f2489a46b1` / digest `512a8e3f4beba453` |
+| 合规 | **partial 98/98，full 98/98，blocked 0** |
+| 本体层测试 | `src/ontology` **222 例**全绿（新增 `ontology-ntriples` 20、`ontology-paths` 20、shapes 39） |
+| 守卫 | `rlCoverage 78/78`、`shapes 2`、`shaclQuads 11`、指纹 `4295219c…` 未变 |
+| 能力 | 101 行 / 50 shipped / 51 specified；表已 `--write` 重生成，`docDrift` 与单元格数双绿 |
+| 花费 | **¥0**（本轮无派发，全部离线） |
+
+### 七、下一步
+
+1. **P0**：把 SHACL 1.2 草案的 Core 套件作为**第二份快照**接进来，与 1.0 分栏并列（¥0）。1.2 扩了
+   `sh:values`/`sh:reifierShape` 之类，正好逼出"我们只声称 1.0"这句话的可核形式。
+2. **P1**：`cortex-memory` 门面暴露 `readShapesGraph` 与 `conformance()`，让用户能对着自己的形状图
+   自查（¥0）。
+3. **P2**：空白形状的同构比较（¥0，但需要一个小型规范化器）。
+4. **P3**：LLMs4OL 夹具（¥30–60/轮）与 OAEI 21 组（¥10–20/轮）——**仍然排在"SOTA 冲击"那一段**，
+   不做前置。
+
+## §236.194 §236.193 的 P1 当天兑现：形状门面落到产品侧，读数变成一道闸
+
+§236.193 的收尾清单里，P1 写着「`cortex-memory` 门面暴露 `readShapesGraph` 与 `conformance()`，
+让用户能对着自己的形状图自查（¥0）」。本轮把它做完了，并且顺手把那一整类缺陷——**测评侧能算、
+产品侧拿不到**——在结构上关掉了一个入口。
+
+### 一、读数
+
+| 项 | §236.193 | 本轮 |
+| --- | --- | --- |
+| W3C Core 合规 | partial 98/98，full 98/98，blocked 0 | **未变**（同一快照、同一 digest） |
+| `cortex-memory` 门面测试 | 11 例 | **18 例**（新增 7：5 例 shapes gate + 2 例 support） |
+| `src/ontology` 单元测试 | 222 例 | **222 例**（未改，回归为零） |
+| 导出孤儿 | 11 个新增 | **7 个**（其中 5 个是类型，2 个是产品面构造器） |
+| `export-census` 基线 | 573 孤儿 / 20 组 | **580 孤儿 / 20 组**（`ontology-public-surface` 23 → 30） |
+| `check` 链 | 无 SHACL 项 | **`pnpm guard:shacl`**（`--check` 进闸） |
+| 花费 | ¥0 | **¥0** |
+
+`node tools/shacl-conformance.mjs --check` 现在不再是一个"记得就跑"的测量，而是 `pnpm check` 49 步里的
+第 30 步：98/98 这个数字一旦掉，构建红。**这是本轮唯一一件比新增代码更重要的事**——上一轮把声称
+变成了可核测量，本轮把测量变成了不可绕过的闸。
+
+### 二、一个真缺陷：barrel 不是生成出来的，于是 surface 会比 module 少一个出口
+
+`WELL_KNOWN_SEVERITIES` 在 `shapes.ts` 里定义、在 `dist/ontology/shapes.js` 里存在、在 222 例单元
+测试里被间接用到——**但 `index.ts` 的 re-export 列表里没有它**。所以：
+
+- `import { WELL_KNOWN_SEVERITIES } from '@agentix-e/cortex-core/ontology'` → `undefined`；
+- 于是 `ontologySupport().severities` 在产品侧返回 `undefined`，而 `tsc` 不报错（`typeof` 推导在
+  类型层通过了，运行层没有），构建全绿。
+
+抓住它的是**只走产品路径的那一行断言**：
+
+```ts
+expect(support.severities).toEqual(['Violation', 'Warning', 'Info']);  // Received: undefined
+```
+
+这个缺陷的形状值得记下来：`*.test.ts` 测的是 module，`barrel` 决定的是 surface，两者之间的差集
+**只有从包外导入才看得见**。`cortex-memory` 的 `ontology-gate.test.ts` 之所以是第一道防线，是因为
+它 `import ... from '../ontology.js'`——走的是用户会走的那条路，而不是同一目录的相对路径。本轮
+新增的 7 例全部写在这个文件里，理由就是这个。
+
+### 三、三个被产品现实改正的断言（不是缺陷，是我的假设错了）
+
+写测试时先有假设、再被实现纠正，这三处都记原文，因为它们各自对应一条**规范事实**：
+
+| 我的假设 | 实现的事实 | 规范依据 |
+| --- | --- | --- |
+| 读回形状图应得 1 个 shape | 得 2 个：带 target 的 node shape + 被它指向的 property shape | property shape 本身是 shape，`sh:property` 是 value-node 约束 |
+| 读回后 shape id 应与编译结果相等 | 不相等：导出把 node shape 命名进 `sh:` 命名空间，property shape 留空白节点 | 命名不是语义，`sh:sourceShape` 不进合规比较 |
+| `declinedDatatypes` 是 `datatypes` 的子集 | 两者回答不同问题：前者是 XSD 里"能匹配但不查拼写"的，后者是 RL datatype map 的 20 个 | OWL 2 RL 的 datatype map 与 XSD 全集不是一回事 |
+
+第三处最容易被写成一句"文档说错了"就过去。实际修法是把两个字段的注释分开写清：`datatypes` 是
+**RL 推理认的 20 个**，`declinedDatatypes` 是**`sh:datatype` 匹配得到但不验词法的**，交集非空、
+互相不含。产品侧因此多了一句可读的话：`"zz"^^xsd:hexBinary` 在本实现里 conforms，而这句话现在是
+`ontologySupport()` 的一个字段，不是一个惊喜。
+
+### 四、设计：两个构造器，不是两个模式
+
+```ts
+createOntologyGate(document)  // 你声明模型，这里编译
+createShapesGate(text | graph) // 你已经有形状图，这里读
+```
+
+分成两个构造器的理由是**方向不同**：document 是作者写的，shapes graph 是收到的（同事写的、别的
+工具导出的、已经在文件里的）。合成一个 `mode: 'compile' | 'received'` 的代价是让收到形状图的用户
+先凭空造一个自己并不拥有的 `OntologyDocument`——那条路只有读过源码的人走得通。
+
+`ignored` 是这个面的一等公民，不是调试字段。一个 validator 静默跳过它不认识的约束，回答的是
+**用户没问的那个问题**；所以本轮把它做成 `ShapesGate.ignored` 并在文档里写明「非空即部分答案」。
+
+`gate.shaclText` 与 `createShapesGate` 互为逆，且断言在**义务层**而不是 id 层：
+
+```ts
+obligations(reread.validate(violating)) === obligations(gate.validate(violating))
+```
+
+`obligations` 抽的是 `focus | path | component | value`——套件比较的四项，去掉 `sh:sourceShape`
+（它说"谁在说话"，不说"要求什么"）。两张图可以用不同名字说同一条要求，不能要求不同的东西还叫
+同一张图。
+
+### 五、写明不做的两件事
+
+1. **只读 N-Triples，不读 Turtle。** 前缀声明是一个解析器，而夹具管线已经把 Turtle 转好了。
+   代价是用户面对 `.ttl` 要先转一次；收益是不必在核心包里再维护一个 SPARQL 之外的语法。
+2. **`sh:sparql` / `sh:js` 不出现在 `ignored` 里。** 读者根本不跟这两个谓词，所以它们连"读到但
+   没解释"都算不上——一张只由它们约束的形状图会被读成"没有约束"。这一点写进
+   `docs/SHACL-CONFORMANCE.md` §7，措辞是"读到了但没解释"，不是"缺了什么"，因为后者会让
+   `ignored` 变成一张永远填不满的清单。
+
+### 六、下一步（§236.193 的清单重排后）
+
+1. **P0**：SHACL 1.2 草案 Core 套件作为第二份快照并列（¥0）。
+2. **P1（新）**：让 `readShapesGraph` 把**读到的 `sh:` 谓词全集**与解释集之差也报出来，把上面第
+   五节第 2 条从"写明不做"变成"报了但不实现"（¥0，需要一次 98 例回归确认 blocked 仍为 0）。
+3. **P2**：空白形状同构比较（¥0）。
+4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）——仍排在 SOTA 段，不做前置。
+
+## §236.195 98/98 是真话，但没有任何测试能让它变假
+
+§236.194 收尾时读到一条警告：`shapes.ts` 覆盖率 **45.66% 语句 / 38.03% 分支**。上一轮的报告说
+「98/98 双层级通过」，单元测试 222 例全绿——两个数字都是真的，**它们之间没有一条通路**。本轮就是
+把这条通路修出来，代价是发现三个「静默丢弃」缺陷。
+
+### 一、读数和它的成因
+
+| 项 | §236.194 | 本轮 |
+| --- | --- | --- |
+| `shapes.ts` 语句 / 分支 | **45.66% / 38.03%** | **99.11% / 95.69%** |
+| `ntriples.ts` | 85.64% / 75.48% | **100% / 98.48%** |
+| `paths.ts` | 92.46% / 87.50% | **100% / 100%** |
+| `conformance.ts` | 不存在 | **100% / 100%** |
+| `src/ontology` 单元测试 | 222 例 | **317 例** |
+| W3C 合规读数 | 98/98（工具打印） | **98/98（单元测试断言）** |
+| 花费 | ¥0 | **¥0** |
+
+成因一句话：**能读套件的代码住在套件量不到的地方**。`tools/shacl-conformance.mjs` 是 `.mjs`，
+导入的是 `dist/`，所以 vitest 的覆盖率统计里它跑的那 1000 行（`readShapesGraph`、`readPath`、
+`parseNTriples`）一行都不记；`pnpm check` 里也确有 `guard:shacl` 在跑它——所以这不是「忘了接
+CI」，而是「接了 CI 仍然可以被改坏而全绿」，因为守卫本身没有测试。
+
+### 二、修法：把读套件的能力搬进包里，让工具只剩打印
+
+新增 `packages/cortex-core/src/ontology/conformance.ts`（第八个模块）：
+
+```ts
+readConformanceSuite(files, { base })  // 文件 → { cases, graphs }
+runConformanceSuite(files, { base })   // → { cases, runnable, partial, full, blocked, outcomes }
+```
+
+`tools/shacl-conformance.mjs` 从 306 行缩到 200 行，只保留文件系统、基线比对与打印。新增
+`src/ontology/__tests__/ontology-conformance.test.ts`（15 例）驱动同一份提交进来的夹具，断言
+`cases 98 / runnable 98 / partial 98 / full 98 / blocked 0`。**数字进测试，才叫测量。**
+
+同时把两条「读一份报告」的规则从工具里搬进 `shapes.ts` 并导出：`readSeverity`（三个 well-known
+按本地名，其余原样）与 `readComponent`（不认识的分量返回 `undefined` → 该用例记 blocked，而不是
+记成答错）。此前工具里抄了一份 `severityRead`，两份规则一旦漂移，自定义 severity 的用例会因为
+**读法**不一致而失败——那是关于读方的缺陷，却会显示成验证器的错误。
+
+### 三、三个「静默丢弃」，都是覆盖率逼出来的
+
+覆盖率低的地方，通常是没人想过的地方。这三处都是「读不懂就丢掉」——丢掉不会让任何测试变红，
+只会让报告短一行。
+
+| 缺陷 | 症状 | 修法 |
+| --- | --- | --- |
+| `sh:pattern "^("` | `compilePattern` 返回 `null`，验证器 `break`，**该形状对任何字符串都 conforms** | 读取期编译一次，编译不了 → 记 `ignored`，用例变 blocked |
+| `sh:minCount "lots"` | `Number('lots')` 是 `NaN`，约束被丢，**约束永不触发** | `numberAt` 收 `ignored`，非数字 → `sh:minCount (value is not a number)` |
+| `readList(head, limit)` | `out.length > limit` 在 push 之前判断，**limit 实际是 limit+1** | 改 `>=`。差一的预算比没有预算更糟，因为调用方会拿它做推理 |
+
+第一处是本轮最值钱的：它不是「少报一条」，而是**把一条必须失败的约束变成永真**。W3C 套件里没有
+非法正则，所以它永远不会被抓到；抓到它的是「读完 `shapes.ts` 每个 `break`，问一句这里跳过了什么」
+这件手工活。
+
+### 四、顺手删掉的分支，和留下的一条
+
+`ntriples.ts` 里有三段「不可达守卫」：`parseIri` 里的 `open !== '<'`（唯一调用点已经检查过）、
+`parseBlank` 里的 `underscore !== '_'`、`parseLiteral` 里的 `quote !== '"'`。它们既测不到，也删
+不掉风险——删掉时在注释里写清「调用方已经看过这个字符」。剩下一条不可达是 `escapeIri` 的
+`\U` 分支：只有非 BMP 的**非法字符**才会走它，而 `IRI_FORBIDDEN` 里全是 BMP 字符。它留着，因为它
+是正确性而不是装饰：真出现非 BMP 控制字符时，写 `\u` 会生成非法 N-Triples。
+
+同理 `wellFormed` 里原来有两份 bounds 检查，第二份永远不跑（所有有界的 datatype 都属于整数族）。
+合并成一份，注释写清合并的理由——**一份可达的实现胜过两份其中一份是摆设**。
+
+### 五、六问第 ⑥ 问的回答（测评侧最佳组合是否 100% 落到产品侧）
+
+本轮把 SHACL 这条线做成了可核的三段闭环：
+
+| 环节 | 位置 | 谁驱动 |
+| --- | --- | --- |
+| 测评读数 | `runConformanceSuite` + 提交的 W3C 快照 | **单元测试**（15 例，含 98 例逐条） |
+| 构建守卫 | `pnpm guard:shacl --check` + 基线 `shacl-conformance-baseline.json` | `pnpm check` 第 30 步（共 49 步） |
+| 用户可达 | `createShapesGate(text \| graph)` + `gate.ignored` + `OntologyGate.shaclText` | 产品入口，`ontology-gate.test.ts` 18 例 |
+
+三者跑的是**同一段代码**。上一轮只能保证第 2 段；这一轮三段都断言。
+
+### 六、下一步
+
+1. **P0**：`readShapesGraph` 把「读到的 `sh:` 谓词全集 − 解释集」也报出来，让 `sh:sparql`/`sh:js`
+   从「写明不做」变成「报了但不实现」（¥0，需回归确认 blocked 仍为 0）。
+2. **P1**：SHACL 1.2 草案 Core 套件作为第二份快照并列（¥0）。
+3. **P2**：空白形状同构比较（¥0）。
+4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）——仍排在 SOTA 段。
