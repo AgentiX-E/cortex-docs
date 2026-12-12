@@ -51734,3 +51734,18 @@ rerank-confirmation: S7 fail (draws 0.5 / 3, pooled 1.75)
 1. **一个文件里的两个判决，如果只有一个有读者，另一个迟早会被当成结论。** 这次是 `confirmation.reading.verdict` 说 `pass`、矩阵说 `fail`、文件里没有一个字段说这一行是 fail。修法不是改文档措辞，是让工具重算、让守卫每次重算、让 attestation 把两者钉在一起。
 2. **采纳的门槛不是"最好的那次读数"，是"按注册口径能复现的那次"。** 0.50 与 3.00 平均 1.75；把"正好触线"的那次填进格子，等于让抽签选阈值。
 3. **报不出钱的成本不是"便宜"，是"未知"。** 阶段送出的字符比读者读到的还多，而它只有一行"另计"。在一个用 `C1`/`C3` 给产品定价的项目里，未知成本进默认路径，等于把一行价格换成一格空白。
+
+### 九、跨仓证据把提交顺序变成了合约
+
+本轮 `S7` 的 attestation 读的是**另一个仓库**里的字段（`cortex-docs/evidence/longmemeval/rerank-stage.json` 的 `confirmation.rowVerdict`）。代码先推、文档后推，于是 `244a25b7` 上的 `Verify library` 在第 30 步红了：
+
+```
+rerank-confirmation: S7 fail (draws 0.5 / 3, pooled 1.75)
+rerank-confirmation self-test: 14 assertions, all passed
+cortex-docs/evidence/longmemeval/rerank-stage.json: `confirmation.rowVerdict` is absent,
+  and its absence is not a pass. The two draws read 1.75 between them, which makes the row `fail`
+```
+
+红得对，红得没用：**`cortex-docs` 的检出是本次 CI 启动那一刻的 HEAD**，而文档是 90 秒后才落地的。重跑失败作业（文档已在远端）后 `08:54Z` 绿。
+
+这不是缺陷，是一条以前没写下来的合约：**证据跨仓的字段，文档必须先落地，或者接受代码仓那次 CI 红一次**。它和第 236.186 第九节那条"退出码只回答能不能提交"是同一族事实——**这份仓库的绿色有它读不到的另一半**。若要消掉它，只能让守卫在文档仓落后时降级为 skip，而那是把一条检查换成一句空话。
