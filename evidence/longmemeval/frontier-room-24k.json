@@ -1,0 +1,374 @@
+{
+  "policy": {
+    "margin": 0.025,
+    "tokenTolerance": 0.05,
+    "alpha": 0.05,
+    "noiseFloor": {
+      "delta": 0.0029860788111948223,
+      "source": "per-repetition spread across 4 repetitions, standard error of the mean",
+      "points": {
+        "sd": 0.005972157622389645,
+        "se": 0.0029860788111948223,
+        "runs": 4
+      }
+    }
+  },
+  "reference": {
+    "arm": "registered-48k",
+    "overall": {
+      "value": 0.9295,
+      "lower": 0.9036340004182145,
+      "upper": 0.9488164522637396,
+      "halfWidth": 0.022591225922762526
+    },
+    "perCapability": [
+      {
+        "capability": "IE",
+        "value": 0.9333333333333333,
+        "lower": 0.8816364734751868,
+        "upper": 0.9633885392651903,
+        "halfWidth": 0.040876032895001746
+      },
+      {
+        "capability": "MR",
+        "value": 0.8925619834710744,
+        "lower": 0.8248333699926145,
+        "upper": 0.9361309239606832,
+        "halfWidth": 0.055648776984034365
+      },
+      {
+        "capability": "KU",
+        "value": 0.9027777777777778,
+        "lower": 0.812647509746432,
+        "upper": 0.9521042887388321,
+        "halfWidth": 0.06972838949620008
+      },
+      {
+        "capability": "TR",
+        "value": 0.9291338582677166,
+        "lower": 0.8707960129490254,
+        "upper": 0.9622723689723208,
+        "halfWidth": 0.0457381780116477
+      },
+      {
+        "capability": "ABS",
+        "value": 1,
+        "lower": 0.8864829086095221,
+        "upper": 1,
+        "halfWidth": 0.05675854569523897
+      }
+    ],
+    "promptTokensPerQuestion": 7333.6005,
+    "billedPromptTokensPerQuestion": 356.8374199999998,
+    "runs": 4
+  },
+  "arms": [
+    {
+      "arm": "registered-48k",
+      "overall": {
+        "value": 0.9295,
+        "lower": 0.9036340004182145,
+        "upper": 0.9488164522637396,
+        "halfWidth": 0.022591225922762526
+      },
+      "perCapability": [
+        {
+          "capability": "IE",
+          "value": 0.9333333333333333,
+          "lower": 0.8816364734751868,
+          "upper": 0.9633885392651903,
+          "halfWidth": 0.040876032895001746
+        },
+        {
+          "capability": "MR",
+          "value": 0.8925619834710744,
+          "lower": 0.8248333699926145,
+          "upper": 0.9361309239606832,
+          "halfWidth": 0.055648776984034365
+        },
+        {
+          "capability": "KU",
+          "value": 0.9027777777777778,
+          "lower": 0.812647509746432,
+          "upper": 0.9521042887388321,
+          "halfWidth": 0.06972838949620008
+        },
+        {
+          "capability": "TR",
+          "value": 0.9291338582677166,
+          "lower": 0.8707960129490254,
+          "upper": 0.9622723689723208,
+          "halfWidth": 0.0457381780116477
+        },
+        {
+          "capability": "ABS",
+          "value": 1,
+          "lower": 0.8864829086095221,
+          "upper": 1,
+          "halfWidth": 0.05675854569523897
+        }
+      ],
+      "promptTokensPerQuestion": 7333.6005,
+      "billedPromptTokensPerQuestion": 356.8374199999998,
+      "runs": 4,
+      "accuracySource": "repetition-mean",
+      "cacheHitShare": 0.9707572699112803
+    },
+    {
+      "arm": "room-24k",
+      "overall": {
+        "value": 0.9165000000000001,
+        "lower": 0.8889608557313045,
+        "upper": 0.9376878370324533,
+        "halfWidth": 0.024363490650574415
+      },
+      "perCapability": [
+        {
+          "capability": "IE",
+          "value": 0.94,
+          "lower": 0.8899090795570952,
+          "upper": 0.9681163179946721,
+          "halfWidth": 0.039103619218788466
+        },
+        {
+          "capability": "MR",
+          "value": 0.8264462809917356,
+          "lower": 0.7492102134433601,
+          "upper": 0.8835916731072767,
+          "halfWidth": 0.06719072983195828
+        },
+        {
+          "capability": "KU",
+          "value": 0.9166666666666666,
+          "lower": 0.8298744472876599,
+          "upper": 0.9612481028695096,
+          "halfWidth": 0.06568682779092483
+        },
+        {
+          "capability": "TR",
+          "value": 0.952755905511811,
+          "lower": 0.9007548495742497,
+          "upper": 0.9781705074987301,
+          "halfWidth": 0.03870782896224023
+        },
+        {
+          "capability": "ABS",
+          "value": 1,
+          "lower": 0.8864829086095221,
+          "upper": 1,
+          "halfWidth": 0.05675854569523897
+        }
+      ],
+      "promptTokensPerQuestion": 5722.357,
+      "billedPromptTokensPerQuestion": 525.9893199999999,
+      "runs": 4,
+      "accuracySource": "repetition-mean",
+      "cacheHitShare": 0.9266139809173038
+    }
+  ],
+  "verdicts": [
+    {
+      "arm": "room-24k",
+      "outcome": "incomparable",
+      "tokenRatio": 0.780292981598875,
+      "billedTokenRatio": 1.4740307224505778,
+      "billComparable": true,
+      "blocking": [
+        "overall",
+        "MR"
+      ],
+      "leading": [],
+      "unresolvable": [],
+      "belowNoise": [
+        "IE",
+        "KU",
+        "TR"
+      ],
+      "paired": [
+        {
+          "label": "overall",
+          "test": "sign-flip",
+          "wonByA": 13,
+          "wonByB": 23,
+          "pairs": 36,
+          "pValue": 0.027561959461309016,
+          "resolved": true
+        },
+        {
+          "label": "IE",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 4,
+          "pairs": 7,
+          "pValue": 1,
+          "resolved": false
+        },
+        {
+          "label": "ABS",
+          "test": "sign-flip",
+          "wonByA": 0,
+          "wonByB": 0,
+          "pairs": 0,
+          "pValue": 1,
+          "resolved": false
+        },
+        {
+          "label": "MR",
+          "test": "sign-flip",
+          "wonByA": 4,
+          "wonByB": 16,
+          "pairs": 20,
+          "pValue": 0.0013370513916015625,
+          "resolved": true
+        },
+        {
+          "label": "TR",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 1,
+          "pairs": 4,
+          "pValue": 0.5,
+          "resolved": false
+        },
+        {
+          "label": "KU",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 2,
+          "pairs": 5,
+          "pValue": 0.75,
+          "resolved": false
+        }
+      ],
+      "pairedUsed": true,
+      "configDelta": [
+        "maxPromptChars"
+      ],
+      "commits": {
+        "reference": "a046aa8be4fc3b109a9bc489dfb612e98d84269c",
+        "arm": "f4404e03ba86e0fbe44c89ad7b976f6961daaeb2"
+      },
+      "codeDelta": true,
+      "billSource": {
+        "reference": null,
+        "arm": null
+      },
+      "codeDeclaration": {
+        "reason": "the six commits between the two arms touch only the reading tools (efficiency-frontier.mjs, readout-arm-run.py, dispatch-cortex-memory-ab.py, acceptance.ts), their tests and one design document; packages/cortex-memory and packages/cortex-eval/src/bench-memory-arm.ts are untouched, so the arm that answered and the prompt it was given are one build and only the projection writer differs -- the control projection was re-derived from its own artifact with the treatment's writer",
+        "reference": "a046aa8be4fc3b109a9bc489dfb612e98d84269c",
+        "arm": "f4404e03ba86e0fbe44c89ad7b976f6961daaeb2"
+      },
+      "matched": true
+    }
+  ],
+  "summary": {
+    "dominating": 0,
+    "dominated": 0,
+    "incomparable": 1,
+    "confounded": 0,
+    "underpowered": 0,
+    "belowNoise": 1,
+    "matchedPairs": 1,
+    "matched": {
+      "arm": "room-24k",
+      "outcome": "incomparable",
+      "billComparable": true,
+      "billedTokenRatio": 1.4740307224505778
+    },
+    "pairedPairs": 1
+  },
+  "frontier": {
+    "front": [
+      "registered-48k",
+      "room-24k"
+    ],
+    "dominated": [],
+    "underpoweredPairs": 0
+  },
+  "ladder": [
+    {
+      "from": "registered-48k",
+      "to": "room-24k",
+      "variable": "maxPromptChars",
+      "deltaPoints": -0.0129999999999999,
+      "tokenRatio": 0.780292981598875,
+      "outcome": "incomparable",
+      "blocking": [
+        "overall",
+        "MR"
+      ],
+      "belowNoise": [
+        "IE",
+        "KU",
+        "TR"
+      ],
+      "paired": [
+        {
+          "label": "overall",
+          "test": "sign-flip",
+          "wonByA": 13,
+          "wonByB": 23,
+          "pairs": 36,
+          "pValue": 0.027561959461309016,
+          "resolved": true
+        },
+        {
+          "label": "IE",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 4,
+          "pairs": 7,
+          "pValue": 1,
+          "resolved": false
+        },
+        {
+          "label": "ABS",
+          "test": "sign-flip",
+          "wonByA": 0,
+          "wonByB": 0,
+          "pairs": 0,
+          "pValue": 1,
+          "resolved": false
+        },
+        {
+          "label": "MR",
+          "test": "sign-flip",
+          "wonByA": 4,
+          "wonByB": 16,
+          "pairs": 20,
+          "pValue": 0.0013370513916015625,
+          "resolved": true
+        },
+        {
+          "label": "TR",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 1,
+          "pairs": 4,
+          "pValue": 0.5,
+          "resolved": false
+        },
+        {
+          "label": "KU",
+          "test": "sign-flip",
+          "wonByA": 3,
+          "wonByB": 2,
+          "pairs": 5,
+          "pValue": 0.75,
+          "resolved": false
+        }
+      ]
+    }
+  ],
+  "shipping": null,
+  "provenance": {
+    "referenceArm": "registered-48k",
+    "armOrder": [
+      "registered-48k",
+      "room-24k"
+    ],
+    "accuracySource": "repetition-mean",
+    "whyTheReferenceIsTheReference": "the first path on the command line, and the only arm every other one is read against; a candidate that differs from it in two fields is `confounded` rather than incomparable, and its attribution is the ladder one row down",
+    "whatTheLadderIsNot": "not a path. Two single-variable steps only add up when nothing interacts, and the check is arithmetic rather than an assumption: 0.50 for `ask` plus 0.60 for the room is 1.10, which is what the pair that moves both reads"
+  }
+}
