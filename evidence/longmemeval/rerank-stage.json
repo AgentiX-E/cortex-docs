@@ -61,5 +61,53 @@
   "verdict": {
     "S6": "pass",
     "S7": "fail"
+  },
+  "confirmation": {
+    "note": "A fresh extraction of the treatment side, dispatched to check that the reading above is not a property of one draw. The control side of this extraction is 48922111488 at the same commit; its numbers are not here yet, so this block publishes the treated arm alone and forms no delta.",
+    "treatment": {
+      "runId": "48917346674",
+      "sha": "101fd7acbdbb6166d30ad2cb60366d49acf71da0",
+      "repetitions": 2,
+      "published": { "correct": 472, "questions": 500, "accuracy": 0.944, "repetition": 0 },
+      "perRepetition": { "correct": [472, 477], "mean": 474.5, "meanAccuracy": 0.949 },
+      "byCapability": {
+        "IE": { "correct": 148, "questions": 150, "accuracy": 0.9867 },
+        "MR": { "correct": 109, "questions": 121, "accuracy": 0.9008 },
+        "KU": { "correct": 66, "questions": 72, "accuracy": 0.9167 },
+        "TR": { "correct": 119, "questions": 127, "accuracy": 0.937 },
+        "ABS": { "correct": 30, "questions": 30, "accuracy": 1 }
+      },
+      "census": {
+        "calls": 1000,
+        "pairs": 128000,
+        "fallbacks": 0,
+        "changed": 1000,
+        "clipped": 31430,
+        "chars": 46396910,
+        "source": "product-index"
+      },
+      "spend": {
+        "promptTokens": 9671372,
+        "completionTokens": 1058030,
+        "cachedPromptTokens": 9060264,
+        "cacheShare": 0.9368,
+        "readerCny": 6.21,
+        "rerank": "128,000 pairs, billed separately"
+      }
+    },
+    "agreement": {
+      "previousMeanAccuracy": 0.941,
+      "differencePp": 0.8,
+      "withinRunPassSpreadPp": 1.0,
+      "reading": "one extraction's two passes differ by 5 questions; the two extractions differ by 4, so the reading reproduces inside this arm's own pass-to-pass spread"
+    },
+    "repeatIdentity": {
+      "one": 499,
+      "total": 500,
+      "moved": [{ "questionId": "6613b389", "capability": "TR", "variants": 2 }],
+      "boundPp": 0.2,
+      "cause": "the arm's order is decided by a hosted cross-encoder (openai-compatible at open.bigmodel.cn); its scores are not bit-reproducible across calls, so the treated prompt is a random variable at the 0.2% level",
+      "gate": "--moved-cap 2 (the smallest registered bar, -2 questions on any capability), available only to an arm whose artifact records a host; a deterministic arm still fails on any movement"
+    }
   }
 }
