@@ -1,0 +1,65 @@
+{
+  "generatedAt": "2026-12-12T02:44:28.158Z",
+  "dataset": "longmemeval",
+  "questionCount": 500,
+  "pairing": {
+    "treatment": {
+      "runId": "48790866579",
+      "sha": "8fbd479f0f68b81d148e762d7e1d375f06cc532f"
+    },
+    "control": {
+      "runId": "48909071621",
+      "sha": "5f3e8f5e14320df0c6bf00e3eed2f05d27d39c36"
+    },
+    "repetitions": 2,
+    "poolWidth": 128,
+    "departures": [
+      "rerank"
+    ]
+  },
+  "census": {
+    "calls": 1000,
+    "pairs": 128000,
+    "fallbacks": 0,
+    "changed": 1000,
+    "clipped": 31430,
+    "source": "product-index"
+  },
+  "delta": {
+    "multiSession": 0.5,
+    "overall": 7,
+    "perQuestionMean": 0.014,
+    "questions": 500,
+    "byCapability": {
+      "ABS": {
+        "questions": 30,
+        "deltaQuestions": 0,
+        "perQuestionMean": 0
+      },
+      "IE": {
+        "questions": 150,
+        "deltaQuestions": 5,
+        "perQuestionMean": 0.0333
+      },
+      "KU": {
+        "questions": 72,
+        "deltaQuestions": 1.5,
+        "perQuestionMean": 0.0208
+      },
+      "MR": {
+        "questions": 121,
+        "deltaQuestions": 0.5,
+        "perQuestionMean": 0.0041
+      },
+      "TR": {
+        "questions": 127,
+        "deltaQuestions": 0,
+        "perQuestionMean": 0
+      }
+    }
+  },
+  "verdict": {
+    "S6": "pass",
+    "S7": "fail"
+  }
+}
