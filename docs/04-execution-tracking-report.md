@@ -51590,3 +51590,16 @@ selfIndex.queries, sessionClock
 1. **判据过线不等于配置该上。** `S15` 判的是"24,000 全开还够不够 91%"，它过了；而配对读的是"比注册配置差多少"，它差 1.30 分、贵 47%。一行只回答它注册的那个问题，把两个答案混成一句"24,000 可以"，就是拿判据的宽容当结论。
 2. **测量之后不许换尺子，但必须把尺子上的名字改对。** `CACHE_HIT_PRICE_RATIO` 的 2% 来自 `V4.1-Flash`，臂跑的是 `deepseek-chat`（10%）。改数值就是换了判据；不改注释就是让一个参数冒充账单。改注释、并在行里把三个价签下的读数都写出来，是唯一既不动判据又不误导读者的做法。
 3. **一对文件必须出自同一个工具版本。** 治疗臂的投影带账单、参考臂的不带，差的不是数据而是写入器。重投影一次（逐字节复现）比在文档里解释"为什么两边不一样"便宜得多，也可靠得多。
+
+### 九、一次自己造的 `STALE`，和退出码抓不到它的原因
+
+改 `S15` 的 attestation 时用了一次「整串替换」：把 `paired.control.run == '43778036604'` 换成 `'48934124252'`。这句话在文件里出现**两次**——`S15` 的，和 `S16` 的。`S16` 读的是 `route-room.json`，它的控制臂仍然是 `43778036604`，于是 `S16` 立刻变成 `STALE`：
+
+```
+cortex-docs/evidence/longmemeval/route-room.json#paired.control.run reads "43778036604"
+and the criterion needs "48934124252"
+```
+
+attestation 抓住了它，**而退出码没有**。`tools/acceptance-check.mjs` 的 `blocking` 是 `failed > 0 || registry.length > 0`：`fail` 和「文件描述的是另一套配置」的注册表缺陷会让 CI 红，而**逐行的 `stale` 不在其中**——它的注释写得很清楚（"nothing was compared, because the number describes a different system"），并且报告口径是"reported as unrun, stale or void, never as a pass"。所以 `pnpm check` 在 `S16` 已经是 `STALE` 的情况下仍然退出 0，这一处是被**读矩阵**抓到的，不是被退出码抓到的。
+
+这不一定是要改的策略：`stale` 挡的是"可发布"（100% pass），不是"能提交"。但它是一条必须写下来的操作事实——**本项目的退出码只回答"能不能提交"，"能不能发布"要读矩阵**。一条 `STALE` 在 CI 绿的情况下可以存活到下一轮，只要没人去看那 45 行。
