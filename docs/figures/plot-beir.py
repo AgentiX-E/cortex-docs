@@ -81,9 +81,10 @@ def render() -> None:
     fig.text(
         0.012,
         0.015,
-        'cortex rows were run in this repository (0 tokens per query). The four published rows name their own\n'
-        'source in beir.json; the two BM25 rows differ by 1.4 points on the same split, which is the harness\n'
-        'spread a reader must allow before attributing the remaining gap to anything.',
+        'The four cortex rows were run in this repository (0 tokens per query), and they are two analyses at two\n'
+        'pairs of constants: the analysis is worth 2.7 points here and the constants 0.3. The four published\n'
+        'rows name their own source in beir.json; their two BM25 readings differ by 1.4 points, which is the\n'
+        'harness spread a reader must allow before attributing the remaining 1.8 to anything.',
         fontsize=8.4,
         color='#4d5656',
     )

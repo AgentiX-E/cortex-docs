@@ -1,5 +1,5 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Two rows were run in this repository and four are published; that asymmetry is the finding, not a defect of the table -- the gap between the two published BM25 rows is itself 1.4 points, which is the size of the harness difference a reader has to allow for before attributing anything to a tokeniser.",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Now four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is the cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on the same corpus, so the analyser arm is what makes the remaining 1.8 attributable to anything at all.",
   "asOf": "2026-12-13",
   "dataset": "scifact",
   "metric": "nDCG@10",
@@ -34,22 +34,36 @@
       "note": "A small dense model: below BM25 on this split, which is why BEIR's harder collections are where dense retrieval separates."
     },
     {
-      "system": "cortex BM25 (anchored 0.9 / 0.4)",
-      "score": 0.6447,
+      "system": "cortex BM25 + english analysis (production 1.2 / 0.75)",
+      "score": 0.6681,
       "type": "cortex",
       "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
-      "note": "cortex-core rankByBm25 over the SciFact test split at the anchor's constants: 0 tokens per query."
+      "note": "Porter plus Lucene's 33-word stop list over the product's own constants: 0 tokens per query. The analysis is worth +2.7 here."
+    },
+    {
+      "system": "cortex BM25 + english analysis (anchored 0.9 / 0.4)",
+      "score": 0.6606,
+      "type": "cortex",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "note": "The anchor's own configuration reproduced rather than argued about: 1.8 points short of 0.6789, inside the +/-0.02 band. This is the row that says the instrument is aligned."
+    },
+    {
+      "system": "cortex BM25 (anchored 0.9 / 0.4)",
+      "score": 0.6432,
+      "type": "cortex",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "note": "cortex-core rankByBm25 over the SciFact test split at the anchor's constants with no analysis: 0 tokens per query."
     },
     {
       "system": "cortex BM25 (production 1.2 / 0.75)",
-      "score": 0.6426,
+      "score": 0.6414,
       "type": "cortex",
       "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
-      "note": "The product's own defaults, and the number this repository should quote: 0 tokens per query."
+      "note": "The product's own defaults with no analysis: 0 tokens per query. The row every earlier reading of this arm was taken at."
     }
   ],
   "absent": {
-    "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The two rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
-    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list; this pass fetched them over a link that delivered about 7 KB/s, so they carry no reading yet. The arm prints a dataset it did not score as `skipped`, with the path it looked in."
+    "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
+    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list. SciDocs was scored by the runner (0.1486 against an anchor of 0.1490) and is reported in docs/MEASURE-LEXICAL-FLOOR.md rather than drawn here, because a second dataset on a SciFact figure would be two boards on one axis. TREC-COVID has no reading yet: the pass that would have produced it was refused for a blank document, and the repair landed after that artifact."
   }
 }
