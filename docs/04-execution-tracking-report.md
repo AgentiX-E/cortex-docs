@@ -53813,7 +53813,7 @@ rerank 确认臂 94.9。** 本轮未改任何评分路径，故无回归风险�
 
 | 项 | 读数 |
 |---|---|
-| `pnpm check` | **EXIT=0**，8 分 42 秒（build → test:tools（4 337 例）→ 27 个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance（45 条）→ docs cross-check → prettier） |
+| `pnpm check` | **EXIT=0**，8 分 42 秒（build → test:tools（4 338 例 + 19 skip）→ 27 个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance（45 条）→ docs cross-check → prettier） |
 | 五包测试 | **8 637 passed / 0 failed**（core 1 819、storage 167、ai 453、eval 4 031、memory 2 167） |
 | 逐文件覆盖率门 | **244 文件 × 4 维，19 豁免，0 ratchet**；core 99.72/99.00/99.88/99.90，memory 99.77/99.47/100.00/99.83 |
 | 本轮新增三个模块 | contract / schema / loose 各 **100 / 100 / 100 / 100** |
