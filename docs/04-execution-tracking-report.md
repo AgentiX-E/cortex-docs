@@ -54520,3 +54520,168 @@ observations: {"publishedState":"published","publicationDecisions":2,"toolSurfac
 
 `evolution/` 三模块四维覆盖均为 **100/100/100/100**；`cortex-memory/src/ontology.ts` 保持
 100/100/100/100（新增 `createToolSurface` 的 `list`/`resolve`/`render` 三条路径全部被走）。
+
+## §236.213 最后四行：一条日志能重建的图、一次受许可的多跳、一个不合并的候选区
+
+本轮把清单从 **97/101 推到 101/101**：`O-30`（图投影丢弃重建）、`O-24`（类型化多跳遍历）、
+`O-07`/`O-08`（对齐候选区与两条逻辑准则）。四行全部离线、**¥0**、无 LLM、无 Embedding、无 runner。
+
+这一轮的方法论和上一轮同一个问题：每一行都有一个"看起来也对"的错误版本，而且都能通过一句
+笼统的验收。所以每行的做法都是先把那个错误版本写出来，再让它在结构上不可能：
+
+| 行 | 看起来也对的错误版本 | 它错在哪 | 现在由什么钉住 |
+| --- | --- | --- | --- |
+| `O-30` `graph.ts` | 签名算在**日志**上（`sha256(log)`） | 它能通过"丢弃重建签名相同"，但两条描述同一张图的日志（A 后 B / B 后 A）会得到不同签名——"同一张图"这句话就没有度量了 | 签名 = `fingerprintQuads(canonicalQuads(present))`；测试断言两条顺序不同的日志签名相同，且**每个切点**分页折叠都等于一次通过 |
+| `O-24` `traverse.ts` | 从当前类出发跟随**所有** object property | 会把 datatype property 当跳（字面量不是类）、会走出文档（range 未声明）、会把"到了上限"说成"已经走完" | 每一跳要 `domain ∈ 祖先闭包` 且 `range` 已声明；`refused`/`external`/`revisits` 分开计数；`truncated` 单独报告，`cap = 0` 也报告 |
+| `O-07`/`O-08` `learning/alignment.ts` | 候选与断言不分（提案即写入）；conservativity 用**单侧文档**做基线 | 前者让"哪些是被告知的、哪些是猜的"永久不可恢复；后者把调用方自己的实例数据算成对齐的"泄漏"，同一个对齐会随调用方实例数改变读数 | zone 是纯值、不含任何 axiom；`alignmentAxiom` 是唯一把候选变成四元组的地方且只写在**合并副本**里；cross-over 按**候选**计（自对应 / 已断言 / 悬空）；泄漏以"同一合并但不含对齐"的闭包做基线 |
+
+一句话概括三行的差别：`O-30` 钉的是**签名对齐的对象**（图，不是日志），`O-24` 钉的是
+**谁有权说这一跳合法**（模型，不是调用方），`O-07`/`O-08` 钉的是**边界**（候选区不进入断言图，
+且"新知识"必须归因给对齐本身而不是调用方）。
+
+### 一、三个模块各自的三个真实边界
+
+**图投影（`O-30`）的边界是"最后一条操作胜出"。** 日志里只有 `assert`/`retract` 两种操作，
+刻意的：一个墓碑四元组会让"不存在"有第二个表示，而两个表示就会互相矛盾且没有东西裁决。
+`extendProjection` 允许分页重放，因此必须保证**分页不改变结果**——测试在 7 条日志的**每一个**
+切点（8 个）上断言签名、size、`applied`、census 全部相等；这比断言一次相等更能抓到"census 没
+跨页携带"和"retract 删掉了本页没 assert 的四元组"这两类 bug。
+
+**多跳遍历（`O-24`）的边界是"上限必须自己说出来"。** `hopCap` 是必填项（没有默认值），
+`0` 合法且表示"只有起点"，被上限截断时 `truncated: true`。这里有一条测试抓到的缺陷：
+`hopCap = 0` 时循环不进入，于是 `truncated` 永远是 `false`——正好把"什么都没返回"说成
+"已经走完"。修复是在循环后单独对起点问一次"还有没有可走的跳"。
+
+**对齐（`O-07`/`O-08`）的边界是三条计数。** cross-over 分三类且**按候选**计（一个候选同时
+悬空又自对应只记一次）；一致性分两类（被判空不可满足的类、以及合并图上 OWL 2 RL 的 17 条
+false-headed 规则）；保守性报告的是"合并新增、且只涉及某一侧词汇、且该侧单独推不出"的蕴含数。
+三者都是单个数，可以直接进验收，不需要"人工判断是否合理"。
+
+### 二、本轮由测试与门禁抓到的六个真缺陷
+
+1. **`quad-index.ts` 的两个便捷读在整表扫描。** 模块注释写的理由是"有绑定谓词时不要扫主题邻域"，
+   而 `objectsOf`/`subjectsOf` 各自 `filter` 了整张表——一条遍历每一跳都会付一次全表代价。
+   改为走 postings，并且不重新排序（对固定的 s/p，规范序的子序列已经是对象序）。同一处
+   `match` 在候选循环里重复计算 `termKey(pattern.*)`，改成循环外算一次。
+2. **`labelOf` 只按 `#` 取局部名。** `http://ex/onto/Person` 会把**整个 IRI** 当标签，
+   于是两份文档"没有共享标签"——看起来像"一份没有标签的文档"。改为取 `#` 与 `/` 的较大者之后。
+3. **保守性把 `dt-diff` 的字面量比较算成泄漏。** `"Customer" owl:differentFrom "customer"` 的
+   主体是字面量，它不是关于模型的陈述；一个合并会因为标签多而"越不保守"。
+   收紧为"主体必须是该侧声明的 IRI"，`added` 同理只计主体为 IRI 的蕴含。
+4. **归因错了：基线选成了单侧闭包。** 调用方一旦断言了实例数据，OWL 2 RL 会推出
+   `A rdf:type A` 与 `A rdf:type owl:Thing`——这两条单侧推不出、却和对齐无关。
+   改为以"同一合并、但不含对齐"的闭包为基线，泄漏才等于**对齐真正带来的**。
+5. **`proposeAlignments` 的三个 tie-break 有两个不可达。** 一个 folded label 至多产生一个候选，
+   所以按 source 排序已经是全序；后两个比较是任何输入都到不了的分支（会被 census 判为孤儿）。
+6. **模块可达性的盲区（上一轮点名、本轮修掉）。** `cortex-memory/src/ontology.ts` 只被
+   `index.ts` 引用，而可达性走的两个入口是 `memory.ts`/`assemble.ts`，于是这个门面背后的模块
+   在两个仪器里都"不可达"：`significance.ts`、`patch.ts`、三个 `evolution/` 模块，加上本轮三个。
+   修法是把 `cortex-memory/src/index.ts` 与 `cortex-core/src/ontology/index.ts`（后者是
+   `package.json` 里真正发布的子路径）加为入口——barrel 只被**遍历**、不被计 token，因此可达面
+   从 109 扩到 **139** 而不会把整包变成可达，`blocked` 行仍为 **0**。
+
+### 三、两个**没有修**的缺口，写在这里而不是假装补上
+
+1. **`renderToolList` 仍未接进任何提示构建（P1）。** `cortex-ai` 的 agent 循环只有三个工具
+   （search/session/answer），且它的提示**明确**不把 schema 写进文本（为的是弱模型也能跑）。
+   工具面是"按域分区"的，把它塞进一个没有域的循环不是集成而是装饰。正确的接点是多域 agent
+   运行时；在此之前它只能算"机制已交付、产品未使用"。
+2. **OAEI 数据集本身没有接入。** `O-07`/`O-08` 现在有离线判据（cross-over = 0、violations = 0、
+   保守性报告），但**没有 OAEI 榜单分数**：那需要 track 数据与参考对齐，是 harness 工作，
+   不在本轮 ¥0 的范围内。
+
+### 四、与 SOTA 的量化差距（本轮不变，因为没有新分数）
+
+| 榜单 | cortex | SOTA 竞品 | 结论 |
+| --- | --- | --- | --- |
+| 记忆准确率 · LongMemEval-S（500 题，4 次重复） | **93.05** | MemCog **95.80**（开源）、Recallium **98.40**（闭源） | **不是 SOTA**，差 2.75 / 5.35 |
+| 词法下限 · BEIR BM25 nDCG@10 | **未测**（仪器已交付） | **0.429**（BEIR 均值） | **不是 SOTA，且无分数** |
+| 本体 · SHACL 1.0 Core / OWL 2 RL | 98/98 · 78/78 | 规范上限 | 达上限（合规，非竞速） |
+| 本体 · OAEI 对齐 | 无分数（判据已交付） | OAEI 参赛系统（如 LogMap/AML 系列） | **不是 SOTA，且无分数** |
+
+**产品完成度：机制 101/101 = 100%；但"可发布"仍不成立**，缺的是**两个榜单分数**与浏览器轴
+的端到端验收。按用户第 10 条的要求明确写：**本轮不是可发布信号**。
+
+### 五、从 101/101 到出分数：剩余步骤与成本
+
+| 优先 | 工作 | 时间 | CNY | 能否出分 |
+| --- | --- | --- | --- | --- |
+| 1 | BEIR BM25 臂（18 数据集子集，`rankByBm25` 已在 `cortex-eval` 交付） | 6–10 h | ¥0 | **是** |
+| 2 | LLMs4OL harness（DeepSeek 固定，任务 1/2/3 词型与分类） | 8–12 h | ≤¥3 | **是** |
+| 3 | LongMemEval-S 500 题注册再跑（Zhipu 配额恢复后） | 4–6 h | ¥15–25 | **是** |
+| 4 | 多域 agent 运行时（把 `renderToolList` 接进提示） | 5–8 h | ¥0 | 否 |
+| 5 | 浏览器轴端到端验收（OPFS + 手册示例 + 分发冒烟） | 6–10 h | ¥0 | 否（决定可发布） |
+
+合计 **29–46 h / ≤¥28**。顺序的理由和上一轮相同且更强：机制已经清零，**再不出分数，"101/101"
+就只是自说自话**；而第 1、2 项都是 ¥0/≤¥3 且能直接产出可与竞品同图对比的数字。
+
+### 六、六个必答问题
+
+1. **权威测评集与榜单完备性**：无新增。learning 三口径（LLMs4OL / BEIR / OAEI）与记忆侧
+   （LongMemEval / LoCoMo / BEAM）均已登记在 `BENCHMARKS`；**本体侧仍无实时榜**，OAEI 的
+   数据与参考对齐未接入（见第三节缺口 2）。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本）**：
+
+   | 系统 | 用 LLM | 技术栈 | 公开指标 | 成本口径 |
+   | --- | --- | --- | --- | --- |
+   | MemCog | 是（agentic 检索） | Python | LongMemEval-S 95.80 | 未公布 token |
+   | Recallium | 是 | 闭源云服务 | LongMemEval-S 98.40 | 订阅制，未公布 token |
+   | Zep / Graphiti | 是（抽取） | TypeScript/Go + Neo4j | 各自博客口径（DMR/LongMemEval 子集） | 未公布 token |
+   | mem0 | 是（抽取+融合） | Python | LOCOMO 子集 | 论文给 token 统计 |
+   | GraphRAG / LightRAG | 是（社区摘要） | Python | 各自数据集，非记忆榜 | 索引期 token 显著 |
+   | 本轮新增判断 | — | — | — | **没有竞品把"对齐候选区"做成可度量界外计数**；OAEI 系统直接输出对齐并被评测，候选与断言不分。也没有竞品让遍历的每一跳受 domain/range 许可（GraphRAG 类按边类型/权重遍历） |
+
+3. **同图对比**：无新读数。主图 `docs/figures/fig-longmemeval-accuracy-vs-cost.png`（两轴：
+   token/查询 × 准确率），同 LLM 匹配图 `fig-longmemeval-matched-model.png`，排行
+   `fig-longmemeval-accuracy-ranking.png`，跨榜混合 `fig-boards-mixed.png`。本轮不改任何一个点，
+   因为本轮没有跑 LLM。
+4. **是否穷尽领军竞品可借鉴价值**：**没有**。未复刻清单：LLMs4OL 冠军流水线（词型 + 分类的
+   联合决策）、OntoGPT（抽取模板 + grounding）、TaxoPrompt（提示式分类体系构建）、
+   MemCog 的 agentic 检索、GraphRAG 的社区摘要、LightRAG 的双层检索。
+5. **夺 SOTA 的剩余步骤**：见第五节，**29–46 h / ≤¥28**；只有第 1、2、3 项能出分。
+6. **自审**：①101/101 由 `capabilityCensus()` 从代码算出，不是估算；②四行的 `site` 是真实导出，
+   由 `tools/ontology-independence.mjs` 驱动（投影重建、截断遍历、对齐评审三条路径都在无适配器
+   无网络下跑通）；③六个缺陷分别由测试、`tsc`、覆盖率门槛与普查门禁暴露，且都在本节点名；
+   ④两个缺口点名并给优先级，没有用"已交付"掩盖；⑤`truncated`、`refuted/external/revisits`
+   与 cross-over 三类都由**独立的数**报告，"没有更多可达"和"模型太薄"是两句话；
+   ⑥本轮成本 **¥0**（无 LLM、无 Embedding、无 runner）。
+
+### 七、本轮门禁读数（`pnpm check` 全绿，可复现）
+
+```
+cortex-ai         24 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+cortex-core       91 files  stat  99.75  bran  99.04  func  99.91  line  99.93
+cortex-eval       96 files  stat  99.61  bran  98.70  func  99.86  line  99.80
+cortex-memory     45 files  stat  99.75  bran  99.48  func  99.86  line  99.80
+cortex-storage     9 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+ok: 265 files gated on 4 dimensions, 19 exempt, 0 ratcheted
+
+cortex-core test:       Tests  2320 passed (2320)
+cortex-eval test:       Tests  4031 passed (4031)
+cortex-memory test:     Tests  2197 passed (2197)
+cortex-ai test:         Tests   453 passed (453)
+cortex-storage test:    Tests   167 passed (167)
+                        ─────────────────────────────
+                        合计 9 168 例，0 失败
+export census: 1 992 exported symbols, 1 291 with a non-test caller, 701 orphaned (609 used only in their own file, 92 referenced nowhere) -- no new orphans beyond the recorded baseline
+capability ledger: 39 rows -- 28 product (9 gated), 2 blocked, 9 instrument, 0 gap; boundary 66 exports
+module census: 139 reached, 29 named by a row, 110 named by none (reported, not gated)
+observations: {"graphQuads":1,"graphRebuilds":true,"cappedWalkPaths":1,"alignmentCandidates":1,"alignmentCrossover":0,"publishedState":"published","publicationDecisions":2,"toolSurfaceLines":1}
+```
+
+`graph.ts`、`traverse.ts`、`learning/alignment.ts` 三者的覆盖：`graph.ts` 与 `traverse.ts`
+**100/100/100/100**；`alignment.ts` 语句 97.93 / 分支 95.18 / 函数 100 / 行 100。
+
+`alignment.ts` 的三个未覆盖分支集中在 `mentionsOnly` 的前三条守卫上：主语必须是该侧声明的
+IRI、谓词必须是 IRI、谓词必须是语言词表或该侧的属性。**这三个分支在当前测试集里没有反例**，
+原因是基线归因（缺陷 4）把"调用方数据推出的四元组"整类排除了，剩下的候选全部来自对齐本身，
+而 `alignmentAxiom` 只会造出主语/谓词都是 IRI、谓词是 `rdfs:subClassOf` 或 `owl:equivalentClass`
+的四元组。按仓库的 de-gamification 原则，这里**没有**加 `v8 ignore`：守卫保留是因为删掉它会让
+一个畸形四元组（谓词是字面量）被算成"某一侧的陈述"，而这个代价是可见的——分支 95.18 而不是
+100——不是被藏起来的。要把它消掉只有一个诚实的办法：让某条测试真的制造出反例，或者让类型
+系统保证接口上不可能有反例；本轮两条都没做，所以它留在这里作为已知的 0.9 个点。
+
+`cortex-memory/src/ontology.ts` 新增的四条路径（`projectFactGraph`、`traceTypedHops`、
+`alignmentAxioms`、`reviewAlignment`）全部被产品侧测试走过，其中 `reviewAlignment` 的
+`violations` 与 `leaked` 两条 `map` 回调各有一条测试专门触发（否则空数组的 spread 会让回调
+一次都不执行——这正是第一次跑覆盖率时暴露出来的 1156–1157 行）。
