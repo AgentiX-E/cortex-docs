@@ -54375,3 +54375,148 @@ CI：`Verify` [49105742370](https://github.com/AgentiX-E/cortex/actions/runs/491
 `cortex-memory/src/ontology.ts` 从 **89.47%** 分支（门禁拒绝）到 **100/100/100/100**。
 `learning/` 七模块的四维读数是 100/100/100/100（`admission`/`documents`/`typing`/`significance`）
 与 97.10–98.15 分支（`candidates`/`edges`/`lexical`），差值仍是那 4 个 `Map.get(...) ?? 0`。
+
+## §236.212 第四短板：evolution 从 5/8 到 8/8 —— 分区不是过滤器，日志不是叙事
+
+上一轮把 learning 从 4/11 补到 9/11 之后，族交付率的排序变了：`evolution` 5/8 = **62.5%** 成为唯一
+低于门槛（81/101 ≈ 80.2%）的族，且它剩下的三行全在离线契约里——**不需要 runner、不需要 token**。
+所以这一轮的目标是最便宜的一段确定性收益：**97/101 = 96.0%**，evolution 8/8，只剩 4 行。
+
+| 族 | 交付 | 剩余 |
+| --- | --- | --- |
+| evolution | **8/8** | — |
+| learning | 9/11 | `O-07`、`O-08`（OAEI） |
+| kernel | 9/10 | `O-30` |
+| reasoning | 22/23 | `O-24` |
+| 其余六族 | 全满 | — |
+
+### 一、三个模块，三种「把话说死」的方式
+
+| 模块 | 行 | 钉住的不变量 | 覆盖（语句/分支/函数/行） |
+| --- | --- | --- | --- |
+| `evolution/failure.ts` | `O-73` | 三类（content / tool / schema），**没有 `other`**；表与五个已发布拒绝词表**互为子集**；未知码**指名**而不入桶 | 100/100/100/100 |
+| `evolution/publish.ts` | `O-78` | `DRAFT → IN-REVIEW → PUBLISHED` 是唯一前路；每条决定记 actor 与理由；状态**从日志重推**而不是被信任 | 100/100/100/100 |
+| `evolution/allowlist.ts` | `O-80` | 工具面是**分区不是过滤器**：一个域只解析自己枚举的工具；渲染只来自一个域 | 100/100/100/100 |
+
+三件事各有一个「看起来也行」的错误版本，而模块是为了让那个版本不可写：
+
+1. **失败归因的错误版本是加一个 `other`。** `other` 永远可用、永远不错，也永远不可行动——报告在最需要
+   读者行动的那一刻失效。这里的做法是：`FAILURE_CLASSES` 只有三个成员，测试断言它**恰好**是
+   `['content','tool','schema']`；无法归类的码进 `unattributed` 并**按名字列出**，报告守恒
+   （`byClass` 之和 + `unattributed.length === total`）。真正让「无桶」活下来的机制是另一条断言：
+   测试枚举 `TOOL_REFUSAL_MEANING`、`CITE_MEANING`、`HELD_REASON_MEANING`、`GROUND_MEANING`、
+   `ALLOWLIST_REFUSAL_MEANING` 的全部成员，要求表**恰好**覆盖这 20 个不同码、且不多一个。
+   以后谁在管线里加一个拒因，这条断言先红。
+2. **出版状态机的错误版本是「写日志但不校验日志」。** 一份只写不验的日志是叙事：状态能被改、
+   决定能被删，每个字段都还像真的——这是最坏的一种记录，因为它读起来像证据。`verifyPublishLog`
+   因此从决定里**重推**状态：第一条必须从 `draft` 起、每条必须接上一条、每个动作必须真的执行它
+   记录的那次迁移、最后一条必须落在记录声称的状态上。删一条决定会在接缝处断，改状态会与自己的
+   最后一行矛盾。另外，`approve` 必须带上**审阅者读到的那个 source**，与草稿的 source 不一致即
+   `stale-draft`——`O-77` 的「标记过期」单独存在时抓不住任何人：草稿可以被标记过期又在同一趟里被批准。
+3. **工具白名单的错误版本是过滤器。** 一个问「这个名字注册过吗」的过滤器，对注册表里每个名字都答
+   是，于是每个域的表面都是所有域的并集——模型离一个它从未被提供过的工具只差一次提示注入，而
+   记录里看不到边界被跨过，调用就成功了。这里的 `resolveToolCall` **只搜一个域**，邻居域持有的名字
+   被拒并把那个域**指名**（`"refund" 不是 research 提供的：它由 billing 枚举`）；而 `renderToolList`
+   只接受一份列表，所以第二个域不可能混进提示。渲染刻意不带散文：`search(query: string, limit?: number)`
+   一行一个工具，签名是模型需要的全部，多一句话就在每一轮对话的每一次调用里被重复计费。
+
+### 二、本轮由门禁与测试抓到的四个真缺陷
+
+1. **导出普查 `--json` 第二次撞破 1 MiB，而这次撞的是测试辅助。** 上一轮把直接调用的
+   `spawnSync` 提到 8 MiB，却没修这个文件里 `shell()` 辅助函数的默认值；报表长到
+   **1 127 342 B** 之后，`node tools/export-census.mjs --json | cat` 被 `spawnSync` 截断，
+   `JSON.parse` 抛 `Unexpected end of JSON input`——**读起来像 CLI 吐了坏 JSON**。
+   修一处不等于修一类：凡是「读这个报表」的传输点都要有自己的上限。
+2. **`allowlist` 的签名表用 `string[]` 造出一个不可达分支。** 冲突检查已经把「同名不同参」拒掉了，
+   所以 `else if (!earlier.includes(signature)) earlier.push(...)` 永远走不到 push。
+   改成 `Map<string, string>` 后，那段代码变成一行 `signatures.set(...)`，分支消失。
+3. **`applyPublishDecision` 重复解析状态。** 它先 `if (!isState(record.state))`，而记录只能经
+   `readPublishRecord` 进来——那里已经解析过。这正是上一轮 `searchEdges`/`typeClaims` 的同一条原则，
+   这次漏在了新模块里；删掉重复解析，`unknown-state` 留在真正的边界上。
+4. **`REPAIR_MEANING` 与 `loose.ts` 同名。** `tsc` 报 `Duplicate identifier`，改名
+   `FAILURE_REPAIR_MEANING`。这条本身很小，但它暴露的是「先起名再查重」的习惯——五个已发布词表
+   已经在 `ontology/index.ts` 里汇成一个平面命名空间了。
+
+新增 **58 例**（`ontology-evolution-{failure,publish,allowlist}.test.ts`）
++ **4 例**（memory 入口，走 `../index.js`，即客户真正用的导入路径）。
+
+### 三、两个**没有修**的缺口，写在这里而不是假装补上
+
+1. **仪器缺口：`product-capability-ledger` 的模块普查看不到只经 `cortex-memory/src/ontology.ts`
+   引用的模块。** 证据是实测：`significance.ts`、`ontology/patch.ts`、以及本轮三个模块都**不在**
+   `reached` 集合里，而 `learning/documents.ts`、`learning/edges.ts` 在。于是「109 个模块被到达、
+   29 个被行点名、80 个无人点名」这三个数字对一个**已知被走到的子树是盲的**。
+   影响范围：它只被 `--check` 之外的报表使用（`reported, not gated`），不会让门禁放行错误的东西；
+   但它使「一个模块出现时数字会动」这句自述不再成立。**标注为 P1 仪器修复**，修法需要先给这条走查
+   写一个能复现本轮的测试，否则改完只是把数字从 109 变成另一个同样没法验证的数。
+2. **集成缺口：`renderToolList` 还没有接进提示构建。** `O-80` 的机制已交付、已导出、客户能用
+   （`createToolSurface` 在 `cortex-memory` 入口上），但 cortex 自己的 agent 循环还**没有**按域裁剪
+   工具。把「机制已交付」写成「产品已使用」是要求 16 明确禁止的那种偏差，所以它是 **P1 集成项**，
+   不是已完成项。
+
+### 四、与 SOTA 的量化差距（本轮不变）
+
+| 维度 | cortex | SOTA | 结论 |
+| --- | --- | --- | --- |
+| 本体学习 · LLMs4OL Term-Typing F1 | **未测** | **0.92**（公开基线） | **不是 SOTA，且无分数** |
+| 本体学习 · LLMs4OL Taxonomy F1 | **未测** | **0.854** | **不是 SOTA，且无分数** |
+| 词法下限 · BEIR BM25 nDCG@10 | **未测**（仪器已交付） | **0.429**（BEIR 均值） | **不是 SOTA，且无分数** |
+| 记忆准确率 · LongMemEval-S | 93.40 | MemCog **95.80**（开源）、Recallium **98.40**（闭源） | **不是 SOTA**，差 2.4 / 5.0 |
+| SHACL 1.0 Core / OWL 2 RL | 98/98 · 78/78 | 规范上限 | 达上限（合规，非竞速） |
+
+本轮**没有新增分数**，所以位置与上一轮同：机制覆盖 96.0%，榜单覆盖率 0/3。
+
+### 五、剩余 4 行与两个 harness
+
+| 优先 | 行 | 工作 | 时间 | CNY | 能否产出分数 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `O-24` | 类型化多跳遍历（hop 上限 + 确定性；采纳需配对检验，仪器已在） | 5–8 h | ¥0 | 否 |
+| 2 | `O-30` | 图投影丢弃重建产生相同签名 | 3–5 h | ¥0 | 否 |
+| 3 | `O-07`、`O-08` | OAEI：候选区与断言图零交叉、一致性/保守性两条逻辑准则 | 8–12 h | ¥0 | 否（榜单需 harness） |
+| 4 | LLMs4OL harness | 词型/分类盲测，DeepSeek 固定 | 8–12 h | ≤¥3 | **是** |
+| 5 | BEIR harness | BM25 臂跑通 18 数据集子集 | 6–10 h | ¥0 | **是** |
+
+合计 **30–47 h / ≤¥3**（比上一轮少 5–7 h，因为 evolution 已清零）。顺序仍不反：先把 101/101 关掉，
+再出分数；先出分数会让「哪 4 行还没做」变成一句没有分母的话。
+
+### 六、六个必答问题
+
+1. **权威测评集与榜单完备性**：无新增。learning 三口径（LLMs4OL / BEIR / OAEI）与记忆侧
+   （LongMemEval / LoCoMo / BEAM）均已登记在 `BENCHMARKS`，**本体侧仍无实时榜**。
+2. **竞品穷举**：本轮新增判断——**没有竞品把「工具面」做成按域分区**。MCP 服务器普遍暴露一整套
+   tools，LangChain/LlamaIndex 的 tool 选择是过滤器式的「名字在不在」。这正是 `O-80` 的差异点：
+   不是「能不能调用」，而是「这个域能不能看见」。
+3. **同图对比**：无新读数，`evidence/longmemeval/position-2026-12-12-deepseek.png` 不变。
+4. **是否穷尽领军竞品可借鉴价值**：没有。未复刻清单不变（LLMs4OL 冠军流水线、OntoGPT、
+   TaxoPrompt、MemCog 的 agentic 检索）。
+5. **夺 SOTA 的剩余步骤**：见第五节，**30–47 h / ≤¥3**，只有第 4、5 项能出分。
+6. **自审**：①97/101 由 `capabilityCensus()` 从代码算出，非估算；②四个缺陷分别由两条门禁、
+   一条覆盖率门槛与一次 `tsc` 暴露；③两个缺口**点名并标注优先级**，没有用「已交付」掩盖；
+   ④`FAILURE_CLASS_OF` 的完备性由枚举五个词表的测试守，不靠人工记忆；
+   ⑤本轮成本 **¥0**（无 LLM、无 Embedding、无 runner）。
+
+### 七、本轮门禁读数（`pnpm check` 全绿，可复现）
+
+```
+EXIT=0
+cortex-ai         24 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+cortex-core       88 files  stat  99.79  bran  99.14  func  99.91  line  99.92
+cortex-eval       96 files  stat  99.61  bran  98.70  func  99.86  line  99.80
+cortex-memory     45 files  stat  99.78  bran  99.48  func 100.00  line  99.84
+cortex-storage     9 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+
+cortex-core test:       Tests  2251 passed (2251)
+cortex-eval test:       Tests  4031 passed (4031)
+cortex-memory test:     Tests  2190 passed (2190)
+cortex-ai test:         Tests   453 passed (453)
+cortex-storage test:    Tests   167 passed (167)
+                        ─────────────────────────────
+                        合计 9 092 例，0 失败
+
+export census: 1 966 exported symbols, 1 273 with a non-test caller, 693 orphaned
+capability ledger: 39 rows -- 28 product (9 gated), 2 blocked, 9 instrument, 0 gap
+observations: {"publishedState":"published","publicationDecisions":2,"toolSurfaceLines":1,...}
+```
+
+`evolution/` 三模块四维覆盖均为 **100/100/100/100**；`cortex-memory/src/ontology.ts` 保持
+100/100/100/100（新增 `createToolSurface` 的 `list`/`resolve`/`render` 三条路径全部被走）。
