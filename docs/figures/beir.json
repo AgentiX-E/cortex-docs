@@ -1,5 +1,5 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Now four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is the cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on the same corpus, so the analyser arm is what makes the remaining 1.8 attributable to anything at all.",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on this split and by 1.1 over all six datasets, and at the anchor's own configuration the row is 1.8 short -- inside the +/-0.02 band.",
   "asOf": "2026-12-13",
   "dataset": "scifact",
   "metric": "nDCG@10",
@@ -64,6 +64,6 @@
   ],
   "absent": {
     "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
-    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list. SciDocs was scored by the runner (0.1486 against an anchor of 0.1490) and is reported in docs/MEASURE-LEXICAL-FLOOR.md rather than drawn here, because a second dataset on a SciFact figure would be two boards on one axis. TREC-COVID has no reading yet for a mechanical reason rather than an arithmetic one: its 171,332 documents exhausted Node's four-gigabyte default heap on the runner, so the step now runs at eight gigabytes and prints a row as each completes."
+    "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. Four of the six are inside +/-0.02 of their anchor (SciFact -1.83, NFCorpus -0.99, FiQA -0.81, SciDocs -0.42) and two are not (ArguAna -9.38, TREC-COVID -6.99)."
   }
 }

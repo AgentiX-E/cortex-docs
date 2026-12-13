@@ -1,0 +1,199 @@
+{
+  "depth": 10,
+  "anchoredConstants": {
+    "k1": 0.9,
+    "b": 0.4
+  },
+  "analyzers": [
+    "none",
+    "english"
+  ],
+  "tolerance": 0.02,
+  "datasets": [
+    {
+      "dataset": "fiqa",
+      "analyzer": "none",
+      "production": 0.23106866567771084,
+      "anchored": 0.22365178933820443,
+      "reference": 0.2361,
+      "constantsEffect": -0.007416876339506412,
+      "anchoredResidual": -0.012448210661795578,
+      "blankDocuments": 38,
+      "scored": 648,
+      "empty": 0,
+      "missed": 344
+    },
+    {
+      "dataset": "fiqa",
+      "analyzer": "english",
+      "production": 0.24271919577905085,
+      "anchored": 0.22800049312952844,
+      "reference": 0.2361,
+      "constantsEffect": -0.014718702649522408,
+      "anchoredResidual": -0.008099506870471562,
+      "blankDocuments": 38,
+      "scored": 648,
+      "empty": 0,
+      "missed": 336
+    },
+    {
+      "dataset": "scidocs",
+      "analyzer": "none",
+      "production": 0.1481903099194007,
+      "anchored": 0.14298050140250818,
+      "reference": 0.149,
+      "constantsEffect": -0.005209808516892511,
+      "anchoredResidual": -0.006019498597491818,
+      "blankDocuments": 0,
+      "scored": 1000,
+      "empty": 0,
+      "missed": 522
+    },
+    {
+      "dataset": "scidocs",
+      "analyzer": "english",
+      "production": 0.15218153011321786,
+      "anchored": 0.14484365767905039,
+      "reference": 0.149,
+      "constantsEffect": -0.007337872434167475,
+      "anchoredResidual": -0.0041563423209496075,
+      "blankDocuments": 0,
+      "scored": 1000,
+      "empty": 0,
+      "missed": 515
+    },
+    {
+      "dataset": "trec-covid",
+      "analyzer": "none",
+      "production": 0.5124711055800273,
+      "anchored": 0.5141364124951435,
+      "reference": 0.5947,
+      "constantsEffect": 0.001665306915116238,
+      "anchoredResidual": -0.08056358750485648,
+      "blankDocuments": 1,
+      "scored": 50,
+      "empty": 0,
+      "missed": 2
+    },
+    {
+      "dataset": "trec-covid",
+      "analyzer": "english",
+      "production": 0.5331802369468263,
+      "anchored": 0.5247915441826495,
+      "reference": 0.5947,
+      "constantsEffect": -0.008388692764176753,
+      "anchoredResidual": -0.0699084558173505,
+      "blankDocuments": 1,
+      "scored": 50,
+      "empty": 0,
+      "missed": 3
+    }
+  ],
+  "anchors": [
+    {
+      "dataset": "fiqa",
+      "analyzer": "none",
+      "anchor": 0.2361,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.012448210661795578,
+      "tolerance": 0.02,
+      "withinTolerance": true
+    },
+    {
+      "dataset": "fiqa",
+      "analyzer": "english",
+      "anchor": 0.2361,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.008099506870471562,
+      "tolerance": 0.02,
+      "withinTolerance": true
+    },
+    {
+      "dataset": "scidocs",
+      "analyzer": "none",
+      "anchor": 0.149,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.006019498597491818,
+      "tolerance": 0.02,
+      "withinTolerance": true
+    },
+    {
+      "dataset": "scidocs",
+      "analyzer": "english",
+      "anchor": 0.149,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.0041563423209496075,
+      "tolerance": 0.02,
+      "withinTolerance": true
+    },
+    {
+      "dataset": "trec-covid",
+      "analyzer": "none",
+      "anchor": 0.5947,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.08056358750485648,
+      "tolerance": 0.02,
+      "withinTolerance": false
+    },
+    {
+      "dataset": "trec-covid",
+      "analyzer": "english",
+      "anchor": 0.5947,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "delta": -0.0699084558173505,
+      "tolerance": 0.02,
+      "withinTolerance": false
+    }
+  ],
+  "means": [
+    {
+      "analyzer": "none",
+      "production": {
+        "mean": 0.2972433603923796,
+        "over": 3
+      },
+      "anchored": {
+        "mean": 0.2935895677452854,
+        "over": 3
+      },
+      "reference": {
+        "mean": 0.3266,
+        "over": 3
+      }
+    },
+    {
+      "analyzer": "english",
+      "production": {
+        "mean": 0.30936032094636495,
+        "over": 3
+      },
+      "anchored": {
+        "mean": 0.29921189833040945,
+        "over": 3
+      },
+      "reference": {
+        "mean": 0.3266,
+        "over": 3
+      }
+    }
+  ],
+  "analysisEffect": [
+    {
+      "dataset": "fiqa",
+      "atProduction": 0.011650530101340012,
+      "atAnchored": 0.004348703791324016
+    },
+    {
+      "dataset": "scidocs",
+      "atProduction": 0.003991220193817174,
+      "atAnchored": 0.0018631562765422105
+    },
+    {
+      "dataset": "trec-covid",
+      "atProduction": 0.020709131366798972,
+      "atAnchored": 0.010655131687505981
+    }
+  ],
+  "skipped": [],
+  "failures": []
+}
