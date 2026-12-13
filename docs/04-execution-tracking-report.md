@@ -53972,3 +53972,169 @@ declareCatalog ──► compileModel ──► enumerateBridges
 | 推送 | cortex `be509447`（23 路径，1 笔）；cortex-docs `0bf84ecf` + `95e21409`（2 笔） |
 | 告警与 issue | 两仓 Dependabot 开放告警 **0**、open issue **0**、open PR **0**（本轮无需输出关闭 comment） |
 | 本轮花费 | **¥0** |
+
+## §236.210 第二短板：接地与证据 —— extraction 从 3/9 到 9/9
+
+上一轮把 `compilation` 从 0/8 补到 8/8，理由是「三把尺子的交集只有一个」。这一轮同样用三把尺子量，
+交集落在 `extraction`（3/9 = 33%）：它不是「差一点」，是**本体接地的整条证据链没有代码**。
+`O-58` 说一个词必须落到闭集里的某个 id；`O-60…O-64` 说一条事实只有在语料证明它时才成立。
+两条都是 "Ontology Grounding" 的落点，两条都是空的。
+
+本轮把这两组一次做完：**87/101 = 86.1%**，`extraction` 9/9，`compilation` 保持 8/8。
+
+### 一、为什么是 extraction 而不是 learning
+
+learning 4/11 = 36% 比 extraction 的 33% 只高 3 个百分点，但两者的性质不同：
+
+| 族 | 交付率 | 外部可证性 | 前置 |
+|---|---:|---|---|
+| extraction | 3/9 = 33% | **SPIRES 口径可在本地判定**（虚构 id = 0、引文可回指率 100%） | 无 |
+| learning | 4/11 = 36% | 需要 runner + LLMs4OL 快照才有分数 | `O-90` 词法基线 + `O-58` 接地 |
+
+learning 缺的是一个**数据集**，extraction 缺的是**代码**。而 learning 的验收（`O-01` 词候选、`O-02` 词型）
+必须先能判断「这个 id 是不是我们持有的那个」——那就是 `O-58`。所以顺序是 extraction 先，learning 后，
+这不是偏好，是依赖。
+
+### 二、交付：两个模块、六行
+
+`grounding.ts`（接地）与 `session.ts`（证据会话）。两者的关系是：前者回答「这个词是哪个 id」，
+后者回答「这条事实有没有人证」。
+
+| 行 | 能力 | 落点 | 钉住的不变量 | 覆盖（语句/分支/函数/行） |
+| --- | --- | --- | --- | --- |
+| `O-58` | 闭集接地 | `grounding.ts: groundMentions` | 出去的 id 一定来自声明集合（`fabricated` 的类型是字面量 `0`）；surface 逐字节原样返回 | 100/100/100/100 |
+| `O-60` | 引文核验 | `session.ts: verifyCitation` | 引文要么解析到 (span, offset)，要么被拒；`verifyCitations` 不信日志的自述，重新解析 | 100/100/100/100 |
+| `O-61` | 状态由日志派生 | `session.ts: stateOf` | 任意前缀重放得到同一状态；被改写的日志**根本折叠不出状态**（先拒链） | 100/100/100/100 |
+| `O-62` | canClose 需独立评估 | `session.ts: canClose` | 签名只有一个参数（`canClose.length === 1` 被断言）；有 open 项必拒 | 100/100/100/100 |
+| `O-63` | 自报完成被拒 | `session.ts: admitTool` | 参数名归一到字母数字后命中 `done/completed/complete/finished/status` 或以三者结尾即拒 | 100/100/100/100 |
+| `O-64` | 持留理由封闭集 | `session.ts: HELD_REASONS` | 每条 reason 一句话；每个 held 的 `detail` 必须以该句话结尾（无自由文本拒绝） | 100/100/100/100 |
+
+`grounding.ts` 的五个理由与 `session.ts` 的七个理由都是封闭集，且**每一个成员都有输入能到达**
+（两个测试分别把 enum 的全部成员在一次批处理里打出来，再断言集合相等）。
+新增 **92 例**（core：接地 30 + 会话 62）+ **7 例**（memory 入口，走 `../index.js`，即客户真正用的导入路径）。
+
+产品侧新增 `createExtractionGate(ids, corpus)`：一个闭包持有词表、语料、日志三件，`record` 在追加前拒掉
+第二个语料（`corpus-moved`），`audit()` 只对这批事实验过一次的语料复核。回绝时带 `stage: 'ids' | 'corpus'`，
+因为两份文档是两个不同的人去修。
+
+### 三、两个不对称是契约，不是实现细节
+
+**接纳不可逆。** 最直觉的折叠是「同一 key 取最后一次裁决」。它在模型手里是可利用的：先提案一条有据可查的
+事实让它成立，再把同一条事实**无引文**地提案一次——最后裁决是 held，`canClose` 变 false，会话再也关不上。
+所以事实自第一次被接纳起就成立，后来的 held 只记在 `superseded` 里。反向的不对称是刻意的：**问题保留
+最后一次失败的理由**，因为那才是要修的那一条。这条不变量由两个测试钉住（`admitted then held`、
+`held twice with different reasons`）。
+
+**日志是唯一状态。** `stateOf` 只接受一条能验链的日志；验不过就拒绝折叠，而不是折出一个「另一种意见」。
+一个被改写的日志折出的状态是可以争论的观点，一条断链不是。重放测试对 5 条提案的**每一个前缀**重建
+`{entries: slice(0,k), head: entries[k-1].digest}`，断言它等于当时增量得到的状态——这是 `O-61` 的实质。
+
+### 四、测试先逼出来的五个缺陷
+
+| # | 缺陷 | 怎么被发现 | 影响 |
+| ---: | --- | --- | --- |
+| 1 | `ClosedId.aliases` 是可选的，于是 `entry.aliases ?? []` 在 `indexOf` 与 `resolve` 两处各有一个分支，而 `declareIds` 永远填 `[]`——两个分支任何测试都进不去 | 分支覆盖 94.28% | 「可选」与「空」是同一个意思的两种拼法；改为必填，两处回退一起消失 |
+| 2 | 持留条目的 `key: string \| null` 与 `fact: Fact \| null` 是两个独立可空字段，折叠时「有 key」推不出「有 fact」，只能 `as Fact` | 编译器在写 `stateOf` 时报错 | 转型掩盖了「有 key 无 fact」这个不该存在的状态；改为联合类型，它变成不可表达 |
+| 3 | `readFact` 的「不是 record」分支从未被执行 | 覆盖率报 `session.ts:421` | 一条 `fact: "aspirin inhibits COX-1"` 的提案从未被测试过；补测后确认拒绝报文点名 `$.fact` |
+| 4 | `verifyCitations` 跳过 held 条目，而「跳过」这条路没有测试 | 覆盖率报 `session.ts:749` | 把 held 也算作已核验的审计会把可回指率按持留数虚增；补一个 admitted+held 的混合日志，断言 `checked = 1` |
+| 5 | `EntryBody` 被导出，而模块外没有任何读者 | 导出普查报 5 个新孤儿之一 | `JournalEntry` 才是调用方要的名字；`EntryBody` 收回为内部类型 |
+
+另有三次是**我自己的夹具写错**，被断言当场抓住：第二个 "Aspirin" 的偏移量是 37 不是 40（两次）、
+一个局部 `const report` 遮蔽了同名 helper、一个正则以为 `$:` 是 `$.`。写夹具时算错一个数字，
+测试就红——这正是断言值得写的原因，也是「覆盖率高不等于测试有效」的反面证据：**数字算错时它不红，
+才是坏测试**。
+
+以及一次格式违约：我把 `tools/export-census-baseline.json` 用 `indent=2` 重写，被
+`test_the_serialiser_reproduces_the_committed_ledger_byte_for_byte` 一秒抓住（3 000 行伪 diff 会掩盖
+4 条真变动）。**这是两轮里同一个陷阱第二次开火**——理由不是「要小心」，是这个测试必须存在。
+
+### 五、一个没能补上的结构性漏洞（P3g）
+
+`capabilities.ts` 的每一行都有一个 `surface` 字段，声明这项能力在代码里的落点。**没有任何门禁验证它**：
+它只是被渲染进 `docs/ONTOLOGY-KERNEL.md` 的那张表。也就是说，一行可以写 `specified → shipped`，
+而 `surface` 指向一个已经被改名的函数，全部检查仍然是绿的。
+
+我试图在本轮补上它，量了一下代价：对 87 行 `shipped`，把 `surface` 里的标识符与两个发布入口的导出做交集，
+**21 行失败**——其中绝大多数是因为 `surface` 写的是一个**类型**（`ReadCensus`、`ApprovalPolicy`、
+`OntologyDocument`、`CompiledOntology.fingerprint`），而类型在运行时不是值；另一些指向 `tools/*.mjs`，
+那本来就不是包导出。所以真正的检查需要读 `dist/*.d.ts`（TypeScript 编译器 API 或一个 d.ts 解析器），
+那是 ~150 行工具加自检，不是一个顺手能加的门禁。
+
+结论：**本轮不假装补上它**。把它记为 P3g，并在这里写清代价与形状——「一行声明自己已交付，
+而它的落点没人验证」正是 eval 与产品割裂的最短路径，也是这条账本目前唯一没有机器守着的边。
+
+### 六、机制证据链（账本 +6 = 产品可用）
+
+| 环节 | 证据 |
+| --- | --- |
+| 账本 | `capabilities.ts` 6 行 `specified → shipped`，`surface` 指向真实导出，`tests` 指向真实测试文件；`validateCapabilities()` 为空 |
+| 文档漂移 | `tools/ontology-independence.mjs` 渲染的 101 行表与 `docs/ONTOLOGY-KERNEL.md` 逐字一致；8 个自检变异全抓 |
+| 发布可达 | 两模块经 `ontology/index.ts` → `cortex-memory/src/ontology.ts` → `cortex-memory/src/index.ts`（`package.json` 唯一入口）；memory 侧 7 例走 `../index.js` |
+| 独立性 | 闭包行走通过：新模块零 `node:`、零网络、零时钟、零随机；本地出边仍只有 `cache/sha256.js`（`session.ts` 复用它，不重复实现哈希） |
+| 分发成本 | 零模型调用、零网络、零数据库连接；`createExtractionGate` 只返回值，`admitTool` 只看 schema |
+| 枚举完整性 | 两个 enum 的每个成员都在一次批处理里被打出来（断言集合相等），没有不可达成员 |
+
+### 七、当前位置与剩余最优路径
+
+**位置：87/101 = 86.1%，门槛 81 行以上 6 行；`extraction` 与 `compilation` 两族已满。**
+
+| 序 | 剩余工作 | 行数 | 时间 | 金钱（CNY） | 为什么在这个位置 |
+| ---: | --- | ---: | --- | ---: | --- |
+| 1 | `O-87` 配对显著性仪器 + `O-75` 配对门控 | 2 | 5–8 h | 0 | 先做仪器再做用法；反过来会让门控里长出第二份 McNemar |
+| 2 | `O-73` 类型化失败归因 + `O-78` 发布状态机 + `O-80` 已发布工具白名单 | 3 | 6–9 h | 0 | evolution 50%，三件互不依赖，可并行 |
+| 3 | `O-90` 词法基线（BEIR BM25 0.429 是必须先被超越的下限） | 1 | 3–4 h | 0 | learning 的第一块砖，也是唯一能在本地出数的锚点 |
+| 4 | `O-01`/`O-02` 词候选与词型 | 2 | 10–14 h | ≤1（探针） | LLMs4OL 的第一个可对标分数 |
+| 5 | `O-03`/`O-04` 分类学与非分类关系 | 2 | 8–12 h | ≤1 | Taxonomy F1 对标 0.854 |
+| 6 | `O-07`/`O-08` 对齐候选与逻辑判据 | 2 | 8–12 h | 0 | OAEI 的前置；逻辑准则违规 = 0 是本地可判的 |
+| 7 | `O-24` 类型化多跳 + `O-30` 图投影重建 | 2 | 5–9 h | 0 | 两条孤立行，随时可插入 |
+
+合计 **14 行 / 45–66 h / ≤¥2** 到 101/101。其中**只有第 3–6 项能产生可对标分数**，其余是完整度。
+
+### 八、cortex 是否 SOTA（本轮口径）
+
+**本轮没有产生任何新的准确率读数。** 补完 `extraction` 不构成 SOTA 声明，只构成「接地与证据从不可用
+变成可用」。这一点必须写清：`fabricated = 0` 是**类型属性**，不是 SPIRES 的准确率；`citation
+resolvability = 100%` 是**审计函数对已接纳事实的结果**，不是 RAGChecker 的 claim recall。
+
+| 领域 | 我们的数 | 该领域 SOTA | 结论 |
+| --- | --- | --- | --- |
+| 记忆准确率（LongMemEval-S） | 93.40（注册臂，两遍） | MemCog **95.80**（开源）/ Recallium **98.40**（闭源 + Claude Opus 5.5） | **不是 SOTA**，差 2.4 / 5.0；本 harness 天花板 96.00 |
+| 本体学习（LLMs4OL 词型/分类） | **未测** | Term-Typing F1 **0.92**、Taxonomy F1 **0.854** | **不是 SOTA，且无成绩** |
+| 本体接地（SPIRES / GERBIL） | **机制已交付，无准确率** | 需查当年榜 | **不是 SOTA，且无成绩** |
+| 引文诊断（RAGChecker） | **审计函数已交付，无分数** | RAGChecker 论文 | **不是 SOTA，且无成绩** |
+| SHACL 1.0 Core / OWL 2 RL | 98/98 · 78/78 | 规范上限 | 达上限（合规，非竞速） |
+| 语义编译 / 语义接地 | 各 8/8、9/9 行，零模型调用 | 无公开榜 | **无可比对象** |
+
+### 九、六个必答问题
+
+1. **权威测评集与榜单完备性**：记忆侧 LongMemEval-S(500)/LoCoMo/BEAM 已接入；本体侧 W3C SHACL 1.0/1.2、
+   OWL 2 RL 是权威套件；SPIRES / GERBIL / RAGChecker 有数据集与论文，**但都没有实时榜**——这是本体接地
+   这一层没有「排行榜」可上的结构性原因，不是我们没找。本轮没有新增测评集。
+2. **竞品穷举**：21 条（A 可复现 / B 可重建 / C 厂商自述）。本轮新判断：**引文核验这一类能力在竞品里
+   普遍不存在**——Mem0/Zep/Letta 走的是 JSON mode + 重试，重试成功即视为事实；RAGChecker 是**诊断器**
+   （给 RAG 归因），不是**准入闸门**（不通过就不入图）。差别只能这样表达：失败时能不能指到一段文本。
+3. **同图对比**：`evidence/longmemeval/position-2026-12-12-deepseek.png`（准确率 × token，开源蓝 / 闭源红 /
+   cortex 星标）。本轮无新准确率读数，图不变。
+4. **是否穷尽领军竞品可借鉴价值**：**没有**。未复刻：Mem0 graph memory 归并、Zep/Graphiti 双时态边失效、
+   Mastra OM observation 压缩、agentmemory V4 reflection 轮、ontobricks SHACL 生成、LLMs4OL 冠军流水线、
+   **MemCog 的 agentic 多步检索**（95.80 的来源）。
+5. **若非 SOTA 的剩余步骤**：见第七节 14 行 / 45–66 h / ≤¥2；**能产生可对标分数的只有第 3–6 项**。
+6. **自审**：①计数由脚本从 `capabilities.ts` 解析（`capabilityCensus()` = 87/101，非估算）；
+   ②五个缺陷里三个由覆盖率缺口暴露、一个由编译器、一个由普查门禁——**没有一个是「读代码觉得不对」**；
+   ③`fabricated: 0` 是字面量类型 + 运行时遍历断言，`canClose.length === 1` 是签名断言，`HELD_REASONS`
+   每个成员都有输入到达——三条都不靠约定；④`surface` 无人验证这件事**已量化并记为 P3g，没有假装补上**；
+   ⑤本轮成本 **¥0**（无 LLM、无 Embedding、无 runner）。
+
+### 十、门禁与提交记录（本轮实测）
+
+| 项 | 读数 |
+| --- | --- |
+| `pnpm check` | **EXIT=0，8 分 41 秒**；第一次失败在 `export-census-baseline.json` 的序列化格式（`indent=2`），按生成器改回 `indent=1` 后通过 |
+| 五包测试 | **8 857 passed / 0 failed**（core **2 028**、memory **2 178**、storage 167、ai 453、eval 4 031） |
+| 工具测试 | 4 338 passed / 19 skipped / 298 subtests |
+| 逐文件覆盖率门 | **252 文件 × 4 维，19 豁免，0 ratchet**；两新模块 100/100/100/100 |
+| 本体独立性 | 8 个变异全抓；101 行表与代码一致；`shipped` **87** |
+| 导出普查 | 1 810 导出 / 617 孤儿（基线重建；新增 4 项并入 `ontology-public-surface` 并写明理由；`GENESIS`/`LedgerVerdict` 因被 `session.ts` 引用而**离开**孤儿账） |
+| 产品账本文档 | `pnpm ledger:write` 重生成，`ledger:check` 通过 |
+| 入口预算 | 未触发（`entry-guard: all entries hold`） |
+| 本轮花费 | **¥0** |

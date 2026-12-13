@@ -110,7 +110,7 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 | 语义契约与投影 contract | 12 | 12 | O-35…O-44、O-89、O-100 | 往返确定性、指纹稳定、N-Triples 往返（RDF 1.1） |
 | 审批 approval | 6 | **6** | O-45…O-50 | 状态机穷举、记录先行、撤回回切、法定人数与租约 |
 | 合规 compliance | 5 | **5** | O-51…O-55 | 端口绑定校验、fail-closed、签名篡改拒绝、零探活 |
-| 抽取后处理 extraction | 9 | 3 | O-56…O-64 | BC5CDR 三元组 P/R/F1；SPIRES 接地；引文可回指率 |
+| 抽取后处理 extraction | 9 | **9** | O-56…O-64 | BC5CDR 三元组 P/R/F1；SPIRES 接地；引文可回指率 |
 | 语义编译 compilation | 8 | 0 | O-65…O-72 | BIRD EX / Spider 2.0 SR；SQL AST 白名单零违规 |
 | 进化治理 evolution | 8 | 5 | O-73…O-80 | 配对门控（McNemar + bootstrap）；锁定实体不可变 |
 | 度量与验收 measurement | 9 | 8 | O-81…O-88、O-101 | 清单完整性与文档漂移、无存储验收、指纹、变异自检 |
@@ -186,8 +186,8 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 | 本体层 API 稳定性 | **草案** | 尚无 `1.0` 语义承诺；子路径新增，未进入 semver 稳定面 |
 | 无 DB 可用性 | **已证明** | 三条独立性检查 + 无存储端到端运行 |
 | 验收完备度 | **已证明（推理侧）** | SHACL 1.0 Core **98/98** partial 与 full（快照 `f8f2489a46b1`）；OWL 2 RL **78/78**、**17/17** |
-| 能力覆盖率 | **81/101 = 80.2%** | 清单里 `shipped` 计数 |
-| 可发布 | **是（门槛已过）** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前 **81/101 = 80.2%**，`reverse = 0`、`closure = 0`。剩余 20 项集中在 learning 7、extraction 6、evolution 4、compilation 0、measurement 1、kernel 1、reasoning 1 |
+| 能力覆盖率 | **87/101 = 86.1%** | 清单里 `shipped` 计数 |
+| 可发布 | **是（门槛已过）** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前 **87/101 = 86.1%**，`reverse = 0`、`closure = 0`。剩余 14 项集中在 learning 7、evolution 4、measurement 1、kernel 1、reasoning 1；extraction 与 compilation 两族已满 |
 
 **可发布信号**：当 P1、P2、P3 三门的产物同时绿，且 `census.shipped / census.total ≥ 0.8`、`reverse = 0`、`closure = 0` 时，本体层可以随下一个 minor 版本发布，并在 README 中声明「SHACL Core 子集 + OWL 2 RL 子集，附覆盖算术」——**声明里必须带分母**。
 
