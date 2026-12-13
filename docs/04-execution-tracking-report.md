@@ -52626,3 +52626,53 @@ const read: Reader = (property) => {
    让调用方在**运行前**就能知道这张图会拿到部分答案（¥0）。
 3. **P2**：`sh:details` 嵌套结果的建模（¥0，当前规范化时被剥掉，不罚但也不产生）。
 4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）——仍排在 SOTA 段。
+
+## §236.197 §236.196 的 P1 当天兑现：让调用方在验证之前就知道哪一半不在范围内
+
+§236.196 的下一步第 2 条是「把普查结果做成 `ontologySupport()` 的字段，让调用方在**运行前**就
+知道这张图会拿到部分答案」。本轮做完了，顺带删掉了一个 `switch`。
+
+### 一、读数
+
+| 项 | §236.196 | 本轮 |
+| --- | --- | --- |
+| 产品支持面 | 无「未读族」字段 | **`ontologySupport().unreadFamilies`**（6 行，各带 `requirement`） |
+| `shapes.ts` 语句 / 分支 | 99.14 / 96.71 | **99.65 / 98.11**（`switch` → `Map`，六个 case 臂消失） |
+| `cortex-memory` 门面测试 | 18 例 | **20 例** |
+| W3C 合规 | 98/98 | **98/98（未变）** |
+| 花费 | ¥0 | **¥0** |
+
+### 二、为什么是表，不是 `switch`
+
+`unreadPredicate` 原来是一个六个 `case` 加一个 `default` 的 `switch`。它的问题不是丑，是**只有
+一个出口**：调用方想知道「这张图会不会拿到部分答案」，必须先跑一遍验证、再读 `ignored` 里逐形状
+的行。而选形状图这件事发生在验证之前。
+
+改成 `UNREAD_FAMILIES: ReadonlyMap<string, string>`（谓词 → 读它需要什么）之后：
+
+- `unreadPredicate` 从表里取句子拼行 → **消息与已发布清单不可能不一致**，因为只有一个来源；
+- `ontologySupport().unreadFamilies` 把同一张表投影成 `{ predicate, requirement }`；
+- 分支覆盖率顺带从 96.71 升到 98.11——六个 `case` 臂本来就是六条必须各写一例的路径，而 `Map`
+  的两次 `get` 命中/未命中只要两例。
+
+### 三、一条测试是在量「同一件事的两种说法」
+
+```ts
+const [family] = ontologySupport().unreadFamilies;
+const gate = createShapesGate(同一条 sh: 谓词);
+expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_:node`]);
+```
+
+它断言的不是「有输出」，而是**产品面发布的句子与门禁打印的句子逐字相同**。两份手写文案迟早会
+分叉，届时用户读到的「不在范围」与我们实际的「不实现」是两个不同的集合——这正是 §236.194 抓到的
+`WELL_KNOWN_SEVERITIES` 那个洞的同一种形状（module 与 surface 的差集只有从包外导入才看得见）。
+
+### 四、下一步（§236.196 清单重排）
+
+1. **P0**：SHACL 1.2 草案 Core 套件作为第二份快照并列（¥0）。
+2. **P1**：`sh:details` 嵌套结果的建模（¥0）。
+3. **P2（产品面，唯一 blocked 行）**：抽取路径（`packages/cortex-memory/src/extraction.ts`）当前
+   唯一调用者是 `bench/run-ablation.ts`，台账记 1 blocked。接线到 `assemble`/`memory` 需要一次
+   proposer 注入与渲染切换，估 4–6h，且必须先有一次派发证明它比窗口渲染更好（否则接上去的是
+   一条更贵而未验证的路）。这条是**产品完成度 28/38 → 29/38** 的唯一入口。
+4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）。
