@@ -52842,4 +52842,10 @@ expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_
    行不出现、`admission.json` 里 `pacing.raised > 0`。预算 ¥40–80。
 2. **P2-b**：阶梯内部的 `1113` 分类仍是「不可重试的余额」。本轮不动的理由是它需要把闸门从「消费类型化
    错误」改成「观察原始 429」，否则真正没钱的智谱账户会为每个问题烧完整条阶梯而无人判死。
-3. **P3（产品面，唯一 blocked 行）**：抽取路径接线到 `assemble`，28/38 → 29/38。
+3. **P3 是撤回，不是欠的**。本轮把这条读到底了：`prepareExtraction` 唯一的非测试调用方是
+   `bench/run-ablation.ts`，而 `tools/product-capability-declarations.json` 第 38 行记的是
+   `product-blocked` + **「WITHDRAWN, NOT OWED」**——`PREREGISTRATION-EXTRACTION.md` §4 在一次测量
+   （打印原子**代替**它们来自的轮次，`IE` 掉 15 点、账单减半）之后把选项**删掉**了，根配置里没有这个
+   键，`src/` 里也没有任何地方构造 pipeline。所以 `blocked` 是**派生出来的、并且是想达到的**状态。
+   产品完备度应当读成 **28/29 可达、第 29 行被测量驳回**，而不是「28/38 差一行」。这一行若要重新变成
+   product，需要的是**新的预注册和新门槛**（打印轮次*并且*打印它的原子），而不是一个调用方。
