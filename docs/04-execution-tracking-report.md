@@ -53680,3 +53680,146 @@ extraction 9（`O-56…O-64`）、compilation 8（`O-65…O-72`）——后两�
 | 提交 | `cortex` **73ab535e**（17 文件）、`cortex-docs` **3f21acd4** |
 | 安全面 | 两仓库 Dependabot 开放告警 **0**、open issue **0**、open PR **0**；PAT 与 API Key 未入任何文件 |
 | 本轮花费 | **¥0**（无 LLM、无 Embedding、无 runner 训练） |
+
+## §236.208 语义契约与提案读取落地，并纠正上一轮那条「越过 80%」的路径算术
+
+上一轮末尾写了一句：「再完成 contract 三件 + extraction 一族即可越过 80%」。**这句话是错的**，
+本轮第一件事是把它核准。`67 + 3 + 9 = 79`，而 80% 门槛是 `ceil(0.8 × 101) = 81` 行，`79/101 = 78.2%`。
+差额不是「刚好越过」，而是**还差 2 行**。这不是笔误级别的偏差：它把一条 12 行的路径标成了终点，
+如果按它排期，下一轮结束时会发现仍不可发布，而原因会被误判为「覆盖率没达标」而不是「计数没算对」。
+纠正后写在这里，并作为本轮交付数的一部分：**73/101 = 72.3%，剩余 8 行**。
+
+### 一、这一轮交付了什么（6 行）
+
+| 文件 | 行数 | 新增导出 | 能力行 | 覆盖（语句/分支/函数/行） |
+|---|---:|---|---|---|
+| `core/ontology/contract.ts` | 474 | `checkAction` `recordAttempt` `append` `verifyLedger` `validateContracts` + 三个闭集表 | `O-42` `O-43` `O-44` | **100 / 100 / 100 / 100** |
+| `core/ontology/schema.ts` | 399 | `validateRecords` `admitRecords` `validateSchema` | `O-56` `O-59` | **100 / 100 / 100 / 100** |
+| `core/ontology/loose.ts` | 225 | `normaliseLoose` | `O-57` | **100 / 100 / 100 / 100** |
+
+测试新增 **103 例**（contract 39、schema 39、loose 25），另有 `cortex-memory` 侧 6 例走的是**包入口**
+（见第四节）。三个模块共 1 098 行，零网络、零模型、零时钟（closure walk 断言），**本轮 LLM/Embedding 花费 = ¥0**。
+
+三条能力的设计要点，各一句：
+
+- **`O-42` 前置条件**：五个动作各有前置——`remember` 要 `text` + `observedAt`，`forget` 要 `target` + `reason`，
+  `recall` 要 `subject` + `asOf`，`answer` 要 `question` + `evidence`，`abstain` 要 `question` + `reason`。
+  「何时回答 vs 何时绝答」在这里不是一句话而是一条**不对称**：`answer` 缺 `evidence` 被拒，理由写着
+  「an answer with no evidence is an abstention; say so with `abstain` instead」。策略是 all-required，
+  但「all」说的是**报告**：一次返回全部违规、按字段路径排序，因为一次只报一个字段的调用方要往返五次。
+- **`O-43` 拒绝理由代数**：`REASON_MEANING` 是定义，`CONTRACT_REASONS` 是它的 `Object.keys`，类型是
+  `keyof typeof`。三者不可能不一致，因为只有一个事实。七条理由各对应**一种修复**：换个动作 / 补字段 /
+  换类型 / 填值 / 加时区 / 修值 / 用 IRI。有一条测试把七条各自最小可复现载荷列出来，断言「可达集合 = 枚举集合」——
+  一个不可达的枚举成员是对着不存在的代码路径写的注释。
+- **`O-44` 追加式审计**：每条记录带**前一条的摘要**，`verifyLedger` 重算整条链。于是「追加不改写历史」是两件事：
+  追加按引用共享前缀（不是复制），改写历史会在移动的那条上断链。四种故障各有自己的名字（`sequence-gap`、
+  `broken-chain`、`digest-mismatch`、`head-mismatch`），并报**第一个出错的下标**——「第 3 条」可行动，「日志无效」不可行动。
+
+`O-56`/`O-57`/`O-59` 是抽取族的第一段：`validateRecords` 把 required/type/range/value-set/prefix/unknown-slot
+六类缺陷**都带字段路径**（`$[2].dependsOn[1]`），`admitRecords` 把一批提案分成「站得住」与「被扣留」，
+`normaliseLoose` 只修**形状**并把七种修复逐条记账，`externalProposal` 在类型上是字面量 `true`——
+**没有任何代码路径能交回一个自称来自内部的提案**。`O-59` 的前缀白名单按 SPIRES 的口径实现为「被扣留且有理由」：
+白名单声明在 schema 上一次，`[]` 表示什么都不放行（空清单是决定，不是缺省）。
+
+### 二、自审抓出的四个缺陷（都是本轮刚写的代码）
+
+1. **`loose.ts` 记了一个没发生的修复。** `scalar-to-list` 把 `'core'` 包成 `['core']` 并写进 trail，
+   但赋值条件只检查「元素是否变化」，于是包装本身没有落到记录上。**这比漏记更糟**：trail 是给人核对「你改了什么」的，
+   一条不存在的修复会让读者去验证一个不存在的差异。修法是让「包装」自己成为变更信号。
+2. **`admitRecords` 把每条被扣记录的路径都写成 `$[0]`。** 单条复核时用了 `validateRecords(schema, [record])`，
+   下标从 0 重新开始，于是第 3 条记录的违规报成 `$[0].id`。报告里写「$[0] 失败」而实际是第 3 条，
+   正是本仓库反复记录的「分母/下标静默」类缺陷。修法是抽 `violationsAt(schema, record, path)`，路径由调用方给。
+3. **`null` 的语义在两处不一致。** `contract.ts` 把 `null` 读作缺失，`schema.ts` 把它读成 wrong-type。
+   同一种「显式缺失」在两处得到两种理由，会让下游按理由分类时漏掉一半。统一为缺失，并各加一条测试钉住。
+4. **手改生成文件，把整份账本重写了一遍。** 我给 `export-census-baseline.json` 补理由时用 `indent=2` 落盘，
+   而生成器写的是 `indent=1`，于是 CI 里 `test_the_serialiser_reproduces_the_committed_ledger_byte_for_byte`
+   红了——那条测试的注释正好写着同一个缺陷类：「生成器无法重写自己的文件，『审查 diff』这条指令就无法执行」。
+   修法是按生成器的序列化重写（`indent=1` + 结尾换行）。**被自己的测试抓住，是这一轮最便宜的失败**：
+   它挡住的是一份 3 022 行的伪 diff，里面真正变动的 26 条会看不见。
+5. **上轮的再导出对客户不可达。** `@agentix-e/cortex-memory` 的 `package.json` 只声明了一个 `.` 入口，
+   所以 `import ... from '@agentix-e/cortex-memory/ontology'` 在解析阶段就失败；上轮加的 `./ontology.js`
+   再导出，**在包内可用、对部署不可用**。这正是用户第 16 条要求所指的割裂：评估侧证明过、产品侧「实现」了，
+   用户却拿不到。修法是把整个本体表面并进 `src/index.ts`，并用 `../index.js`（唯一入口）写 6 条路径测试：
+   提案读取、内核动作记账、空证据拒绝。
+
+### 三、守卫与账本的修正
+
+- **`ontology-independence` 的漂移消息此前是错的**：它只报行数，于是「某一格被改」时会打印
+  `table has 103 lines, code renders 103` —— 一条不指名任何漂移的漂移报告。现在报**首个漂移行的行号**并同时
+  打印文档侧与代码侧该行内容；自检从 7 个变异加到 **8 个**，新增的那个正是「改一格而不改行数」。
+- **导出普查**：1 614 → **1 659** 导出、585 → **611** 孤儿（+26，全部是本轮新表面）。处理方式不是逐条加白，
+  而是并入既有的 `ontology-public-surface` 组并补一段理由：类型是「调用方必须能命名判决/违规/修复」的公开表面，
+  三个派生清单（`CONTRACT_REASONS`/`SCHEMA_RULES`/`LOOSE_RULES`）以 `unreferenced` 记账而不删，
+  因为每个清单**就是**那个闭集的定义，删掉清单会让映射成为唯一写法、让枚举看起来是开放的。
+- **产品能力账本** 39 行不变（28 product / 2 blocked / 9 instrument / 0 gap）；模块普查从 104/75 到 **105/76**。
+
+### 四、这一轮的机制证据链
+
+`cortex-memory` 侧的三条测试**不是**重复覆盖：它们从 `../index.js` 走完整路径——一份模型提案 →
+`normaliseLoose` 记录包装与去空格 → `admitRecords` 分成站得住/扣留 → `recordAttempt` 写进链式日志 →
+`verifyLedger` 校验。任何一环没有从入口导出，测试就红。这是「用户真的能用」与「包里有实现」的分界线，
+也是上一轮那条 `./ontology.js` 路径测试**没能**发现问题的原因——它站在包内，而不是站在客户的位置。
+
+### 五、当前位置与剩余最优路径
+
+**73/101 = 72.3%，可发布门槛 ≥80%（81 行），差 8 行。** 剩余未交付 28 行的分布与排序：
+
+| 序 | 工作 | 行数 | 依赖 | 时间 | 金钱 | 为什么在这个位置 |
+| ---: | --- | ---: | --- | --- | ---: | --- |
+| 1 | `O-60…O-64` 引文/状态/canClose/自报完成/持留理由 | 5 | schema 已通 | 8–12 h | ¥0 | extraction 族最后 5 行，做完 78/101 |
+| 2 | `O-58` 闭集接地 | 1 | schema + 白名单 | 4–6 h | 探针 ≤¥0.5 | 与 `O-59` 同一入口，SPIRES 虚构 id = 0 |
+| 3 | `O-73`/`O-75`/`O-78`/`O-80` 进化四件 | 4 | approval + patch | 6–9 h | ¥0 | 其中 `O-75` 依赖 `O-87`；四件彼此独立 |
+| 4 | `O-87` 配对显著性共享实现 | 1 | 无 | 2–3 h | ¥0 | 账本里唯一「实现一半」的度量项，`O-24`/`O-75` 都引用 |
+| 5 | `O-90` 词候选的词法基线 | 1 | 无 | 3–4 h | ¥0 | learning 族唯一不依赖模型的入口 |
+| 6 | `O-65…O-72` 语义编译八件 | 8 | 1、2 | 10–14 h | ¥0 | 越过门槛后继续；BIRD/Spider 2.0 需要 runner |
+| 7 | `O-01…O-04`/`O-07`/`O-08` 学习与对齐八件 | 8 | 1–4 | 16–24 h | 探针 ≤¥1 | 唯一能对标公开榜单（LLMs4OL / OAEI）的部分 |
+
+**越过门槛的最短路径是 1 + 2 + 3 的前两行（`O-73`/`O-75`）**：5 + 1 + 2 = 8 行 → 81/101 = **80.2%**，
+时间 18–27 h，金钱 ¥0（`O-58` 探针 ≤¥0.5）。不需要动 compilation 族——那是越过门槛之后的事。
+
+### 六、cortex 是否 SOTA（本轮口径）
+
+| 领域 | 我们的数 | 该领域 SOTA | 结论 |
+| --- | --- | --- | --- |
+| SHACL 1.0 Core 一致性 | 98/98 partial 与 full | 规范上限 | 达到上限（合规，非竞速） |
+| OWL 2 RL 规则覆盖 | 78/78，17 条 false-headed 各带见证 | 覆盖即上限 | 达到上限 |
+| 内核动作契约与审计 | 5 动作 × 2–3 前置、7 条闭集理由全可达、链式日志四类篡改可检测，100% 覆盖 | 竞品无公开对应指标 | **无可比对象**：这是「不给竞品机会出错」的能力 |
+| 提案读取（schema + 修复轨迹） | 8 条规则全带字段路径、7 种修复全记账、`externalProposal` 类型即 `true` | 无公开可比指标（LLM 结构化输出校验属工程实践，无榜单） | **无可比对象** |
+| LLMs4OL 词型 / 分类 | 未实现（0） | Term-Typing F1 0.92、Taxonomy F1 0.854 | **不是 SOTA，无成绩** |
+| OAEI Conference 对齐 / SPIRES 接地 | 未实现（0） | 需查当年榜单 | **不是 SOTA，无成绩** |
+
+**记忆侧仍不是 SOTA：LongMemEval-S 最高 Recallium 98.4（闭源 + Claude Opus 5.5）；cortex 注册臂 93.05、
+rerank 确认臂 94.9。** 本轮未改任何评分路径，故无回归风险，也未产生新的准确率读数。
+
+### 七、六个必答问题
+
+1. **权威测评集与榜单完备性**：记忆侧 LongMemEval-S(500)/LoCoMo/BEAM 已接入；本体侧 W3C SHACL 1.0(98)/1.2、
+   OWL 2 RL(78) 是权威套件，LLMs4OL / OAEI / SPIRES 有公开基线但**无实时榜**。缺口未变：
+   没有任何榜单同时收录 cortex 与竞品的同 harness 数字，这个空缺由我们自己的 matched-model 对照填补。
+2. **竞品穷举**：21 条（分级 A 我方可复现 / B 可重建 / C 厂商自述），见 §236.198 的图表与 `COMPETITOR-MECHANISMS-2026-11.md`。
+   本轮新增判断：**结构化输出校验与动作契约这一层，竞品普遍没有公开实现**（Mem0/Zep/Letta 都依赖 JSON mode + 重试），
+   所以这一族的能力差距**无法用分数表达**，只能用「失败时是否可归因」表达。
+3. **同图对比**：`evidence/longmemeval/position-2026-12-12-deepseek.png`（准确率 × token，开源蓝 / 闭源红 / cortex 星标）。
+   本轮无新数字，图不变。
+4. **是否穷尽领军竞品可借鉴价值**：**没有**。未复刻：Mem0 graph memory 归并、Zep/Graphiti 双时态边失效、
+   Mastra OM 的 observation 压缩、agentmemory V4 的 reflection 轮、ontobricks 的 SHACL 生成、LLMs4OL 冠军流水线。
+5. **若非 SOTA 的剩余步骤**：见第五节表格；越过 80% 门槛需 8 行 / 18–27 h / ¥0–0.5；
+   拿到本体侧第一个可对标成绩需 `O-02/03` + `O-58`（14–22 h，探针 ≤¥1）。
+6. **自审**：计数由脚本从 `capabilities.ts` 解析得出（73/101，非估算）；本轮修掉的三处「记账与实际不符」
+   （wrap 未应用、`$[0]` 路径、null 双语义）与一处「机制不可达」（包入口），全部是**测试先失败**发现的；
+   成本侧本轮 ¥0，且三个新模块的「不降级」性质由类型承载（`externalProposal: true`、`ReadCensus` 的 `0`）。
+
+### 八、门禁与提交记录（本轮实测）
+
+| 项 | 读数 |
+|---|---|
+| `pnpm check` | **EXIT=0**，8 分 42 秒（build → test:tools（4 337 例）→ 27 个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance（45 条）→ docs cross-check → prettier） |
+| 五包测试 | **8 637 passed / 0 failed**（core 1 819、storage 167、ai 453、eval 4 031、memory 2 167） |
+| 逐文件覆盖率门 | **244 文件 × 4 维，19 豁免，0 ratchet**；core 99.72/99.00/99.88/99.90，memory 99.77/99.47/100.00/99.83 |
+| 本轮新增三个模块 | contract / schema / loose 各 **100 / 100 / 100 / 100** |
+| 本体独立性与文档漂移 | **8 个变异全部被抓**（新增「改一格不改行数」）；101 行表格与代码一致 |
+| 导出普查 | 0 个新孤儿；基线 1 614→**1 659** 导出、585→**611** 孤儿（+26，并入 `ontology-public-surface` 组） |
+| 产品能力账本 | 39 行：28 product（9 gated）/ 2 blocked / 9 instrument / 0 gap |
+| docs cross-check | 79/80 marker 与代码一致，1 跳过（本 checkout 无该值），扫描 315 份文档 |
+| 三次门禁的失败 | ① 手改生成文件 `indent=2` → 序列化测试红；② 新测试的数组字面量类型 → `tsc` 红；两次都是**本轮新代码**，修完第三次全绿 |
+| 本轮花费 | **¥0**（无 LLM、无 Embedding、无 runner 训练） |
