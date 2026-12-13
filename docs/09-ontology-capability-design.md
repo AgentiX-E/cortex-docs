@@ -46,7 +46,7 @@ Cortex 的记忆主链是「字节 → 带出处的知识单元 → 检索 → �
 
 ---
 
-## 4. 十个模块与依赖边界
+## 4. 十四个模块与依赖边界
 
 ```
 terms.ts         ← 唯一的比较器、唯一的规范化、内容寻址的空白节点
@@ -58,20 +58,33 @@ projection.ts    ← 文档 → 形状 / OWL / SHACL / JSON-LD / 指纹
 rl.ts            ← OWL 2 RL 前向闭包 + 覆盖算术 + 不一致见证
 conformance.ts   ← 读 sht:Validate 套件：跑过 / 被阻断 / 失败三种结局，阻断原因点名
 approval.ts      ← 六个状态、六个动作、穷举转移表、含拒绝的决策日志、法定人数与租约
+canonical.ts     ← 唯一规范化 JSON：逐层码点序，JSON 表示不精确的值一律拒绝而非强转
+candidate.ts     ← 候选区：提议、替换，只有「发布了它的那个提案」能激活，且三处指纹一致
+patch.ts         ← 演化即值：基线身份、块作用域、确认、结果校验、锁定实体合并、草稿过期
+compliance.ts    ← 受治理读：fail-closed 端口绑定、五种具名拒绝、代价普查打字为 0、HMAC 证据
 capabilities.ts  ← 101 项清单本身，作为可校验的数据
 ```
 
 依赖方向严格单向且无环，`terms` 是唯一零依赖的模块：
 
 ```
-terms ─┬─ quad-index ─┬─ shapes ─┬─ projection ── approval
+canonical ─────────────────────────────┐
+terms ─┬─ quad-index ─┬─ shapes ─┬─ projection ── approval ── candidate
        ├─ paths ──────┤          ├─ capabilities
        ├─ ntriples ───┴─ conformance
-       └─ rl（terms + quad-index）
+       └─ rl（terms + quad-index）      patch（projection + canonical + terms）
+compliance（canonical + cache/sha256）    candidate（approval + projection + terms）
 ```
 
+`compliance.ts` 需要 HMAC-SHA256，而 HMAC 是**对字节**的构造：它要把密钥补齐到 64 字节再做异或拼接，
+字符串到十六进制的接口无法表达这一步。所以这一层引入了它唯一一条跨目录边——`../cache/sha256.js`，
+那个文件已经是纯函数且有对 `node:crypto` 的差分测试，复用它比复写一份摘要更符合本仓库的判断。
+代价是「层内零外部依赖」这句话不再由构造保证，因此 `tools/ontology-independence.mjs` 把这条边
+**按路径钉住**：只允许这一条，第二条会失败并点名文件。
+
 产品面在 `cortex-memory/src/ontology.ts` 之上包一层 `createOntologyGate(document | proposal)`，
-把前九个模块合成三个动作（validate / infer / export）；第十个（`capabilities`）是这一层对自己的账。
+把算法模块合成三个动作（validate / infer / export），并把审批、候选、演化补丁与受治理读一并再导出：
+一条「候选 → 审批 → 激活 → 打补丁 → 受治理读」的路，用户一次 import 就走完；`capabilities` 是这一层对自己的账。
 依赖无环这件事由 `tools/ontology-independence.mjs` 的 closure walk 断言，不由这段文字保证。
 
 三个设计决定值得单独记：
@@ -88,18 +101,18 @@ terms ─┬─ quad-index ─┬─ shapes ─┬─ projection ── approval
 
 | 家族 | 项数 | 已交付 | 编号 | 这一族在验收上靠什么 |
 |---|---:|---:|---|---|
-| 本体学习 learning | 11 | 2 | O-01…O-10、O-90 | LLMs4OL 三任务 F1/SGS；封闭类型空间靠契约测试 |
+| 本体学习 learning | 11 | 3 | O-01…O-10、O-90 | LLMs4OL 三任务 F1/SGS；封闭类型空间靠契约测试 |
 | 本体推理 reasoning | 23 | 22 | O-11…O-24、O-91…O-99 | SHACL 1.0/1.2 两级符合性；OWL2-RL 覆盖算术；焦点计数反空过 |
 | 统一语义内核 kernel | 10 | 9 | O-25…O-34 | 单一事件流、typed-at-write、双时态、索引与规范化 |
 | 语义契约与投影 contract | 12 | 9 | O-35…O-44、O-89、O-100 | 往返确定性、指纹稳定、N-Triples 往返（RDF 1.1） |
 | 审批 approval | 6 | **6** | O-45…O-50 | 状态机穷举、记录先行、撤回回切、法定人数与租约 |
-| 合规 compliance | 5 | 0 | O-51…O-55 | 端口绑定校验、fail-closed、签名篡改拒绝、零探活 |
+| 合规 compliance | 5 | **5** | O-51…O-55 | 端口绑定校验、fail-closed、签名篡改拒绝、零探活 |
 | 抽取后处理 extraction | 9 | 0 | O-56…O-64 | BC5CDR 三元组 P/R/F1；SPIRES 接地；引文可回指率 |
 | 语义编译 compilation | 8 | 0 | O-65…O-72 | BIRD EX / Spider 2.0 SR；SQL AST 白名单零违规 |
-| 进化治理 evolution | 8 | 0 | O-73…O-80 | 配对门控（McNemar + bootstrap）；锁定实体不可变 |
+| 进化治理 evolution | 8 | 5 | O-73…O-80 | 配对门控（McNemar + bootstrap）；锁定实体不可变 |
 | 度量与验收 measurement | 9 | 8 | O-81…O-88、O-101 | 清单完整性与文档漂移、无存储验收、指纹、变异自检 |
 
-合计 **101 项，已交付 56 项，已规格化 45 项；其中 44 项需要独占 runner 才能给出分数，57 项在本地纯函数即可判定**。
+合计 **101 项，已交付 67 项，已规格化 34 项；其中 44 项需要独占 runner 才能给出分数，57 项在本地纯函数即可判定**。
 
 缺口的形状不是均匀的，这一点比总数重要：**推理侧 22/23 已交付，学习侧 2/11，合规、抽取（接地）、编译（结构化数据）、进化四个族 0 交付**。也就是说本层今天是「消费本体的引擎」，还不是「产生本体的引擎」。审批族本轮从 0 到 6，是因为它是学习能力落地的前置——候选 TBox 不能自我激活（`O-09`）这条约束需要一个审批端口才成立。
 
@@ -168,7 +181,7 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 | 本体层 API 稳定性 | **草案** | 尚无 `1.0` 语义承诺；子路径新增，未进入 semver 稳定面 |
 | 无 DB 可用性 | **已证明** | 三条独立性检查 + 无存储端到端运行 |
 | 验收完备度 | **已证明（推理侧）** | SHACL 1.0 Core **98/98** partial 与 full（快照 `f8f2489a46b1`）；OWL 2 RL **78/78**、**17/17** |
-| 能力覆盖率 | **56/101 = 55.4%** | 清单里 `shipped` 计数 |
+| 能力覆盖率 | **67/101 = 66.3%** | 清单里 `shipped` 计数 |
 | 可发布 | **否** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前差 24 项，集中在 learning 9、compliance 5、extraction 9、compilation 8、evolution 8 |
 
 **可发布信号**：当 P1、P2、P3 三门的产物同时绿，且 `census.shipped / census.total ≥ 0.8`、`reverse = 0`、`closure = 0` 时，本体层可以随下一个 minor 版本发布，并在 README 中声明「SHACL Core 子集 + OWL 2 RL 子集，附覆盖算术」——**声明里必须带分母**。
@@ -182,7 +195,7 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 1. **可审计性**：一条事实为什么被拒，现在是一个封闭理由码 + 一条结构化结果，而不是一句日志。
 2. **可迁移性**：用户的模型能导出成 OWL/SHACL/JSON-LD，字节确定——这意味着他们不会被锁在 Cortex 里。
 
-在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：十个模块零依赖、四条检查可自证、101 项能力逐项带阈值。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
+在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：十四个模块一条钉死的本地边、七种变异自证的检查、101 项能力逐项带阈值。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
 
 ---
 
