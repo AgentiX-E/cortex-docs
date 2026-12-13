@@ -53261,3 +53261,59 @@ Synap 的 95.60 在其上界之外 0.52，Mem0 的 94.40 落在区间内——**
    对 Synap 是净负（36 对 14）。八轮关闭的是 **MR 的答卷形态类机制**（渲染、审查、重问、契约），
    不是 MR 这个目录——所以「不再加 MR 机制」只对形态类成立，对「MR 的证据组织类」不成立。
    任何新的 MR 机制必须以配对形式验收，否则它的读数一定落在地板下。
+
+---
+
+## §236.204 `admission` 块的工程验收通过，但它证明的是结构而不是行为
+
+§236.201 把判据写在派发之前：**产物里 `admission.pacing` 与 `admission.quota` 两字段存在，且
+`pacing.calls > 0`**。运行 `49062704613` 的产物里有一个独立的 `admission.json`（769 字节），原文：
+
+```json
+{
+  "pacing": { "floorMs": 100, "ceilingMs": 5000, "intervalMs": 100,
+              "refusals": 0, "served": 3, "raised": 0, "lowered": 0 },
+  "quota":  { "calls": 3, "refusedByProvider": 0, "refusedAfterVerdict": 0,
+              "state": "serving", "closure": null, "cooldownMs": 0 }
+}
+```
+
+两字段在，`state` 是 `serving` 而不是 `null`。**判据满足，但判据本身写错了一个字段名**——见下。
+
+### 零、判据里的字段名不存在
+
+§236.201 写的是「`admission.pacing` 与 `admission.quota` 两个字段存在且 `pacing.calls > 0`」。
+`pacing` 没有 `calls`：它记的是 `served` / `refusals` / `raised` / `lowered` / 三个毫秒值。
+被问的那个量在两个地方各有一份：`pacing.served = 3` 与 `quota.calls = 3`。
+
+这不是咬文嚼字。**一个写在派发之前、事后无法执行字面判断的判据，和一个没有判据是一样的**——它会在
+事后被「反正差不多」地读成通过。正确的写法是 `pacing.served > 0 且 quota.calls > 0`，本轮按这个
+修正后的判据判定通过，并把原来那个字段名连同这次判定的时刻一起留在这里。
+
+### 一、两处口径更正
+
+| 项 | §236.201 写的 | 实际派发的 |
+| --- | --- | --- |
+| 配置 | `limit=0`、`ablation_runs=1` | `--screening`：`limit=200`、`ablation_runs=2` |
+| 价格 | 空闲时段 ¥1.40–2.94 | 投影 **¥3.43**（`CORTEX_DISPATCH_PROJECTION`，派发前拒绝阈值内） |
+| 声明偏离 | 未写 | `['ablation_runs','limit']`，由 `tools/dispatch-cortex-memory-ab.py` 填入 21 个输入 |
+
+计划里那个 `limit=0` 配置**不可派发**：`registration-preflight.py` 要求 21 个注册输入全部在场，
+`limit=0` 会让题库为空而工作流在选题阶段就退出——这正是上一轮第一次派发被拒的原因。
+
+### 二、这一条验收证明什么，不证明什么
+
+**证明**：阀门与调度器在真实派发里被实例化、被写进产物、字段名与消费方一致。上一轮 `431` 次
+`refusedCalls` 无法归因，是因为产物里没有这个块；现在有了。这是**结构验收**。
+
+**不证明**：任何关于 429 行为的事。`quota.calls` 只有 **3**，`refusals` 为 **0**，`raised`/`lowered`
+全为 0——**一次只有 3 次嵌入调用的运行，没有机会走到 429**。所以「P0 的限流问题已修复」这句话
+仍然没有证据；有的只是「限流一旦再发生，产物会记下来」。
+
+顺带得到一条与 §236.203 无关的观察：200 题 × 2 遍的 screening 只发出 3 次嵌入调用，说明
+`EmbeddingCacheStore` 在这个配置下几乎全额命中。这既印证了 `index.store` 注入口已经生效
+（§13.8 命名的那条产品要求），也再度说明 `memoHits` 读数必须先说清并发宽度才能被解释。
+
+### 三、下一步不变
+
+§236.203 §七 的三条不变；本节只是把其中第 3 行（¥3.43 的验收）从「未读」改成「通过，且只通过结构」。
