@@ -320,3 +320,26 @@ B3 判的是这个数在 `match` 窗口下是否降到 5% 以下——现在它�
 §3.1 把"B3 通过 + B4 失败"记为"不切换，写 `RETRACTIONS.md`"，但没写"B3 失败但 B4 通过"该记什么。这里补上：
 **同样不切换，而且不写 retraction** —— retraction 的对象是"曾经采纳过的结论"，而窗口从未被采纳过，它只是
 一条被证否的候选。要记的是**这条候选为什么被证否**：切点移了（B1），金标承载没动（+16/7,516），收益不集中（P1）。
+
+## 9. 更正（2026-12-13）：§6 第 1 行判据所依赖的机制已被取代，判据原文一字未改
+
+§6 的两行判据写在 `44354315890` 失败之后、重派之前，它们**当时**是对的：一次 `1113` 之后还剩 430 次
+往返，能被一个数字判决，而那个数字（`refusedByProvider == 1` 且 `refusedAfterLatch > 0`）确实抓住了
+当时的浪费。
+
+它们**现在**不可检验，原因是第一行前提错了，不是判据写错了：`1113` 不是「余额耗尽」的证据，它同时
+是「资源包暂时没有空位」的措辞，而账户在整个过程中有余额。所以 `latchQuota` 被
+`guardEmbeddingQuota` 取代（见 `DESIGN-EMBEDDING-QUOTA-VALVE.md`），`refusedAfterLatch` 这个字段
+不再存在，第 1 行与第 2 行指向的东西都变了。
+
+照本仓的规矩，预注册判据不补写、不改写，只追加更正，并把「现在该看什么」写成可检验的句子：
+
+| # | 取代后的可检验条件 | 位置 |
+| --- | --- | --- |
+| 1′ | 一次被拒之后**没有**任何请求是在冷却期内发出的：`calls - refusedByProvider` 的增量恒为 0（探测就是那个调用者本来在等的调用） | `embedding-quota-valve.test.ts`（单飞与冷却两例） |
+| 2′ | 判决需要持续证据：`closure.sustainedMs >= verdictAfterMs`，默认 120,000，且 `closure.refusals` 在 4–6 之间 | 同上（三请求两分钟那一例） |
+| 3′ | 失败记录打印的是三态之一，而不是一行「LATCHED」：`serving` / `COOLING … cooldown N ms, probe pending` / `LATCHED at call N after M ms of refusals` | `bench-failure.test.ts` |
+
+第 2 行里 `1 provider refusal(s)` 这个形状也随之失效：判决那次调用本身是一次被回答的往返，所以
+`refusedByProvider` 与 `closure.refusals` 会相等且都 ≥ 2——**这正是新的判据在意的差别**（一次拒绝
+不再构成判决），而不是需要被抹平的偏差。

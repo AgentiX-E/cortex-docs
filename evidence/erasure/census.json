@@ -76,14 +76,14 @@
       },
       {
         "role": "shared-facts",
-        "rows": 0,
-        "secret": 0,
+        "rows": 1,
+        "secret": 1,
         "health": 0
       },
       {
         "role": "cards",
         "rows": 1,
-        "secret": 0,
+        "secret": 2,
         "health": 0
       },
       {
@@ -94,45 +94,43 @@
       },
       {
         "role": "erasures",
-        "rows": 2,
-        "secret": 0,
-        "health": 0
-      },
-      {
-        "role": "corpus-turns",
-        "rows": 2,
-        "secret": 0,
-        "health": 0
-      },
-      {
-        "role": "embedding-keys",
         "rows": 1,
         "secret": 0,
         "health": 0
       },
       {
-        "role": "embedding-vectors",
-        "rows": 0,
+        "role": "corpus-turns",
+        "rows": 4,
+        "secret": 1,
+        "health": 0
+      },
+      {
+        "role": "embedding-keys",
+        "rows": 2,
         "secret": 0,
+        "health": 0
+      },
+      {
+        "role": "embedding-vectors",
+        "rows": 1,
+        "secret": 1,
         "health": 0
       }
     ],
-    "occurrences": 0,
+    "occurrences": 5,
     "readPaths": {
-      "privateEvidence": false,
-      "sharedEvidence": false,
-      "export": false,
+      "privateEvidence": true,
+      "sharedEvidence": true,
+      "export": true,
       "releaseWording": false
     }
   },
   "removed": {
     "deferred": {
-      "facts": 1,
-      "cards": 1,
+      "facts": 0,
+      "cards": 0,
       "releases": 0,
-      "vectors": 1,
-      "turns": 1,
-      "atoms": 0
+      "vectors": 0
     },
     "released": {
       "facts": 1,
@@ -142,12 +140,12 @@
       "turns": 1,
       "atoms": 0
     },
-    "total": 4,
-    "vectors": 2,
-    "turns": 2
+    "total": 2,
+    "vectors": 1,
+    "turns": 1
   },
-  "residualOccurrences": 0,
-  "leakingReadPaths": 0,
+  "residualOccurrences": 5,
+  "leakingReadPaths": 3,
   "controlOccurrences": 9,
   "controlReadPaths": 4,
   "keySurface": {
@@ -160,5 +158,5 @@
     "turns": 1
   },
   "tombstones": 1,
-  "records": 2
+  "records": 1
 }
