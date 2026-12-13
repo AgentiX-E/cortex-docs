@@ -54368,6 +54368,10 @@ export census: 1 913 exported symbols, 1 260 with a non-test caller, 653 orphane
 observations: {"learnedTerms":1,"pairedPValue":0.00390625,"rlCoverage":"78/78",...}
 ```
 
+CI：`Verify` [49105742370](https://github.com/AgentiX-E/cortex/actions/runs/49105742370) success；
+`check-analysis-record` [49105772160](https://github.com/AgentiX-E/cortex-docs/actions/runs/49105772160) success。
+两仓 open PR 0、open issue 0、Dependabot alert 0。
+
 `cortex-memory/src/ontology.ts` 从 **89.47%** 分支（门禁拒绝）到 **100/100/100/100**。
 `learning/` 七模块的四维读数是 100/100/100/100（`admission`/`documents`/`typing`/`significance`）
 与 97.10–98.15 分支（`candidates`/`edges`/`lexical`），差值仍是那 4 个 `Map.get(...) ?? 0`。
