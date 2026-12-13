@@ -54156,3 +54156,218 @@ resolvability = 100%` 是**审计函数对已接纳事实的结果**，不是 RA
 | 产品账本文档 | `pnpm ledger:write` 重生成，`ledger:check` 通过 |
 | 入口预算 | 未触发（`entry-guard: all entries hold`） |
 | 本轮花费 | **¥0** |
+
+## §236.211 第三短板：learning 从 4/11 到 9/11 —— 以及「机制覆盖」不是「分数覆盖」
+
+前两轮分别补完了 `compilation`（0/8 → 8/8）和 `extraction`（3/9 → 9/9）。三把尺子（交付率、外部可证性、
+依赖关系）这一轮的交集是 `learning` 4/11 = 36%：它是**唯一一个既最短、又能产出外部分数的族**，
+也是唯一一个此前**连「一条术语从哪来」都无法回答的族**。
+
+结果：**94/101 = 93.1%**，`learning` 9/11，`evolution` 5/8，`measurement` 9/9 满。
+但本节最重要的一句话是：这 7 行的进步是**机制覆盖**，不是**分数覆盖**。`O-01`–`O-04`、`O-90`
+的验收里都同时写了「离线可判的那一半」和「runner 才能测的那一半」，**后者一条都还没有读数**。
+把 93.1% 读成「本体学习接近 SOTA」是错的，正确的读法是「本体学习的每一环都可被拒、可被复核，
+但还没有人在权威榜上给它打过分」。
+
+### 一、为什么先做「闸门」再做「抽取器」
+
+`O-87`（配对显著性仪器）与 `O-75`（配对门）看起来是 `measurement` 与 `evolution` 的行，
+不属于 learning，但它们其实是 learning 的前置：**没有配对检验，任何「学习提升了 2 个点」都是两个数字相减**。
+上一轮 §236.210 已经写明 learning 缺的是数据集、extraction 缺的是代码；这一轮的事实是，
+learning 的第一块代码不是抽取器，而是**能判死自己的仪器**。
+
+同一个理由解释了为什么 `O-90`（词法基线）必须和 `O-01` 同批交付：BEIR 的 BM25 均值 nDCG@10 = **0.429**
+是「任何模型必须有本事超过」的下限。没有这个下限，「我们加了模型」就永远无法与「我们加了参数」区分。
+
+### 二、交付：七个模块、七行
+
+| 模块 | 行 | 钉住的不变量 | 覆盖（语句/分支/函数/行） |
+| --- | --- | --- | --- |
+| `learning/documents.ts` | `O-01` 的语料侧 | 偏移量以**码点**计（`𝒜` 是 1 个字符、2 个 UTF-16 单元，测试用这个字符钉住两种口径的差别） | 100/100/100/100 |
+| `learning/candidates.ts` | `O-01` | 候选的每条边界规则**只删不增**；`salience` 是复核队列顺序，不是分数 | 100/98.15/100/100 |
+| `learning/lexical.ts` | `O-90` | BM25（k1=1.2/b=0.75）与 nDCG@k 的手算值一致；不返回与查询零个共同词的文档 | 100/97.44/100/100 |
+| `learning/typing.ts` | `O-02` | 空间外的类型**永不返回**；等分歧义**持留**而不按声明顺序取第一个 | 100/100/100/100 |
+| `learning/edges.ts` | `O-03`、`O-04` | 边的唯一证据是两处提及**之间**的那几个词；无环 + 单继承 + 逐规则签名 | 100/97.10/100/100 |
+| `learning/admission.ts` | `O-01` 的闸门 | 术语只在**从语料重读 span 后与键一致**时才入图（`fabricated` 的类型仍是字面量 `0`）；端点未入图的边**报告**而不静默丢弃 | 100/100/100/100 |
+| `significance.ts` | `O-87`、`O-75` | 只用精确 McNemar（两尾二项）；**没有任何函数能返回 χ²**（测试枚举模块导出名断言无 `chi/square`）；接受需 p<0.05 **且** 配对区间下界 > 0 | 100/100/100/100 |
+
+新增 **165 例**（core，七文件）+ **7 例**（memory 入口，走 `../index.js`，即客户真正用的导入路径）。
+四个封闭理由集（`LEARN_REASONS` 8、`TYPE_REFUSALS` 5、`HELD_EDGE_REASONS` 5、`GATE_REASONS` 4）
+每一个成员都有输入能到达——每个测试文件里都有一条「把 enum 全部成员一次打出来再断言集合相等」的用例。
+
+### 三、这一轮由测试抓到的六个真缺陷
+
+不是「读代码觉得不对」，六个都是断言、门禁或类型检查先说出来的：
+
+1. **`minCohesion` 默认 1.5 会把所有 unigram 过滤掉。** 单 token 的内聚度按定义是 `1`，
+   于是默认配置返回**空候选集**——看起来像分词器坏了。测试 `drops a candidate below the
+   document-wide cohesion floor by default` 期望 `['alpha','beta','gamma']`，实际 `[]`。
+   修复：短语下限只作用于多词候选（`one.words.length > 1`）。这是「参数默认值在错误的位置生效」，
+   属于最贵的一类缺陷——它不报错，只是静默地把召回清零。
+2. **`rankByBm25` 返回了与查询零个共同词的文档。** 一个 `k=5` 的调用在 2 篇语料上返回 2 条，
+   第二条得分 0。调用方会把「深度」读成「命中数」，nDCG 也会把未命中的文档算进分母。
+   修复：`score > 0` 才算命中。
+3. **`admission` 的 relations 指纹分支从未被执行。** 夹具只有 subsumption 边，所以
+   `relations.map(...)` 这条语句永远是空的——覆盖缺口直接把「关系边也进指纹」这件事标成谎言。
+   补了 `treats` 规则与两篇文档后覆盖。
+4. **导出普查的 `--json` 撞破 1 MiB 管道。** 新增 99 个导出后报表是 **1 098 851 B**，
+   `spawnSync` 默认 `maxBuffer` 截断，测试读到 `status: null`——**读起来像崩溃，不像缓冲**。
+   把上限提到 8 MiB 并写清越线的那次读数。
+5. **已发布入口暴露了无法命名的类型。** `cortex-memory` 的 `index.ts` 发布了
+   `LearningGateOptions`（字段 `rules: readonly EdgeRule[]`）与 `LearningGateReading`
+   （分支 `problems: readonly DocumentProblem[] | TypeProblem[] | EdgeProblem[]`），
+   但**一个都没导出** `EdgeRule` / `DocumentProblem` / `TypeProblem` / `EdgeProblem`，
+   连带 `DocumentSet` / `TypeSpace` / `TermGraph` / `TypingReport` / `Hit` 也都不在入口上。
+   第一次 `pnpm check` 就死在这里：
+   ```
+   src/__tests__/index.test.ts(479,17): error TS2322: Type '{ cues: never[]; id?: string; kind?: "subsumption"; relation?: string; }'
+     is not assignable to type 'EdgeRule'.
+   ```
+   第一层是夹具里 `{ ...rules[0], cues: [] }` 在 `noUncheckedIndexedAccess` 下把全部字段摊成可选；
+   **第二层才是真问题**：写夹具的人想标注 `memory.EdgeRule` 时，这个名字根本不存在。
+   对消费者来说后果具体：他能拿到一个拒绝分支，却无法为它写一个带类型的处理函数，
+   只能写 `if (!x.ok) { /* untyped */ }`。修复：把签名里出现过的类型名全部提到入口
+   （`DocumentProblem`/`DocumentSet`/`EdgeProblem`/`EdgeRule`/`Hit`/`TermGraph`/`TypeProblem`/`TypeSpace`/`TypingReport`），
+   并把那条拒绝测试从「只看 stage 字符串」升级成「逐条断言 `path` 与 `problem`」——
+   于是类型名一旦再被删掉，`typecheck` 立刻红。
+6. **`createLearningGate` 里有三个分支没有任何测试能到达。** 覆盖率门禁先说话的：
+   ```
+   cortex-memory/src/ontology.ts branches: 34/38 (89.47%) is below the 95% floor and has no baseline entry.
+   ```
+   四个里三个是 `if (!typed.ok)` / `if (!graph.ok)` / `if (!index.ok)`：`assignTypes` 只在参数
+   不是数组时拒绝、`discoverEdges` 只在规则未通过 `validateRules` 时拒绝、`bm25Index` 只在 k1/b
+   越界时拒绝，而闸门在这三处之前已经把语料、类型空间和规则各自验过一遍——**同一个输入验两次，
+   第二次不可能失败**。这不是「测不到」，是设计错位：校验和执行被塞进同一个函数，
+   于是「已经验过的调用方」被迫处理一个只可能由它自己的参数引起的失败。
+   修复是把三处各拆成两半（见下一节），闸门只剩四个拒绝出口——**一个声明输入一个**。
+   第四个是 `maxWords` 的 `{}` 分支：没有任何用例用默认值开闸门，补了一条
+   「只给四个必填字段也能开门」的用例（顺带断言候选词数不超过 `MAX_CANDIDATE_WORDS`）。
+   这条用例第一版写错了——`TermCandidate.words` 是**词数**不是词表，`words.length` 是 `undefined`，
+   `every(... <= 4)` 于是恒为 false；`typecheck` 先红，改正后才跑通。**断言写错和实现写错一样值钱**，
+   因为它把「我没读懂这个字段」变成了编译器能看见的东西。
+
+另外两处不是缺陷但值得记录：`export-census-baseline.json` 从 1 810/617 重建到 1 913/653
+（新增 103 个导出、35+1 个孤儿，全部并入 `ontology-public-surface` 组并写明理由）；
+`documents.ts` 里原本有一张 UTF-16→码点的索引表，它的两次 `?? 0` 回退没有任何输入能到达，
+改成「按匹配顺序累加」后表被删掉，两个不可达分支一起消失。
+第 5 条还顺带说明一件关于仪器的事：导出普查**不统计纯类型导出**（加完 9 个类型名后读数仍是
+1 909/652），所以「入口能不能被类型化使用」这件事只有 `typecheck` 守得住，
+不能指望普查守。这个分工写在这里，是为了下次有人看到「普查没变」时不要去删类型导出。
+
+### 四、被移除的不可达分支（本轮方法论）
+
+这一轮把「不可达分支」当作和缺陷同级的东西处理，删除而不是加测试绕过：
+
+| 位置 | 原写法 | 为什么不可达 | 改法 |
+| --- | --- | --- | --- |
+| `documents.ts` 词法 | `index[at] ?? 0` | 索引表覆盖每个边界 | 改为顺序累加偏移量，表被删除 |
+| `lexical.ts` 比率 | `averageLength === 0 ? 0 : …` | 平均长度为 0 意味着语料里没有 token，于是没有任何词能命中 | 直接相除，并写明为什么不需要保护 |
+| `significance.ts` 分位数 | `sorted[low] ?? 0` | 调用方已对空数组提前返回 | 改为遍历到两个秩 |
+| `edges.ts` 校验 | `if (problems.length > 0) return …`（闸门内重复一次） | 闸门已调用过同一个 `validateRules` | 拆出 `searchEdges`，闸门调它 |
+| `lexical.ts` 选项 | `if (!Number.isFinite(k1) …)`（闸门内重复一次） | 闸门不传 k1/b，用的是常量 | 拆出 `indexDocuments`，闸门调它 |
+| `typing.ts` 形状 | `if (!Array.isArray(terms)) …`（闸门内重复一次） | 闸门传的是自己的候选数组 | 拆出 `typeClaims`，闸门调它 |
+
+拆分的方向是「**解析一次，然后只传已解析的值**」：`discoverEdges` / `bm25Index` / `assignTypes`
+保留校验，是给外部调用者的检查入口；`searchEdges` / `indexDocuments` / `typeClaims` 接已解析的值，
+不接受不合形状的输入，因此没有可失败的形状。名字上刻意不叫 `unsafe*`：它们不是危险的，
+只是**不再重复检查调用方已经检查过的事**，而代价写进了各自的文档注释里。
+
+剩下的 4 个未覆盖分支全部是 `Map.get(...) ?? 0`：类型上 `get` 可能返回 `undefined`，
+而在这三个模块里键一定存在（`candidates.ts` 1 个、`edges.ts` 2 个、`lexical.ts` 1 个）。
+三个文件的分支覆盖是 **97.10–98.15**，不是 100，差距就是这 4 个回退——写在文档里而不是用
+`c8 ignore` 抹掉。
+
+### 五、产品侧：`createLearningGate` 与「弱臂」的正当性
+
+`cortex-memory` 新增 `createLearningGate({documents, types, rules, stopwords, …})`，一次调用完成
+语料 → 候选 → 类型 → 边 → 准入，并暴露三件事：`cue()`（零 token 的词法臂，把候选回灌进闸门自己的 span）、
+`admit(proposal)`（任何来源的提案，走同一道门）、`rank(query, k)`（词法检索下限）。
+`cue()` 存在的理由是量化的：**模型臂必须在同一语料上打败零 token 臂**，否则模型没有在为自己付钱。
+两个臂走同一扇门，所以差值能归因给臂，而不是给门。
+
+闸门的拒绝面因此是可数的：`documents` / `types` / `rules` / `candidates` 四个 stage，
+**一个声明输入对应一个 stage**，没有第五种拒法。上一节第 6 条拆出来的
+`searchEdges` / `indexDocuments` / `typeClaims` 现在是这条性质能在类型上成立的原因：
+它们把「形状不对」从运行期分支变成了调用方的前置条件，而前置条件已经在闸门开头验过。
+
+要求 16（eval 侧证明的能力在产品侧可用）在这一轮是可验证的：`tools/ontology-independence.mjs` 的
+**无存储运行**现在会驱动整条学习路径（语料 1 篇、类型空间 1 型、一条 `is a` 规则），
+读数 `learnedTerms: 1`、`pairedPValue: 0.00390625`——没有适配器、没有网络、没有存储。
+如果这条路径需要任何外部东西，这个检查会 throw。
+
+### 六、与 SOTA 的量化差距（本轮不变的部分）
+
+| 维度 | cortex | SOTA | 结论 |
+| --- | --- | --- | --- |
+| 本体学习 · LLMs4OL Term-Typing F1 | **未测** | **0.92**（Reuse 任务公开基线） | **不是 SOTA，且无分数** |
+| 本体学习 · LLMs4OL Taxonomy F1 | **未测** | **0.854** | **不是 SOTA，且无分数** |
+| 词法下限 · BEIR BM25 nDCG@10 | **未测**（仪器已交付） | **0.429**（BEIR 均值） | **不是 SOTA，且无分数** |
+| 记忆准确率 · LongMemEval-S | 93.40 | MemCog **95.80**（开源）、Recallium **98.40**（闭源） | **不是 SOTA**，差 2.4 / 5.0 |
+| SHACL 1.0 Core / OWL 2 RL | 98/98 · 78/78 | 规范上限 | 达上限（合规，非竞速） |
+
+**可发布信号**：本体层仍为「是」（门槛 81 行，当前 94）。但**发布声明里必须带分母**：
+`94/101` 是机制覆盖；learning 五行的外部分数**全是空的**。
+
+### 七、剩余 7 行的最优路径
+
+| 优先 | 行 | 工作 | 时间 | CNY | 能否产出分数 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `O-73`、`O-78`、`O-80` | 类型化失败归因、发布状态机、已发布工具白名单（全离线契约） | 6–9 h | ¥0 | 否 |
+| 2 | `O-24`、`O-30` | 类型化多跳遍历、图投影重建 | 7–11 h | ¥0 | 否（`O-24` 需配对检验才采纳，仪器已在） |
+| 3 | `O-07`、`O-08` | OAEI：候选区与断言图零交叉、两条逻辑准则（一致性/保守性） | 8–12 h | ¥0 | 否（OAEI 榜单需 harness） |
+| 4 | LLMs4OL harness | 词型/分类盲测，DeepSeek 固定 | 8–12 h | ≤¥3 | **是** |
+| 5 | BEIR harness | BM25 臂跑通 18 数据集子集 | 6–10 h | ¥0 | **是** |
+
+合计 **35–54 h / ≤¥3**。先做 1–3 把清单关到 101/101，再做 4–5 出分数——顺序不能反：
+先出分数会让「哪 7 行还没做」变成一句没有分母的话。
+
+### 八、六个必答问题
+
+1. **权威测评集与榜单完备性**：本轮**没有新增测评集**。learning 的三个权威口径已确认并写进
+   `BENCHMARKS`：LLMs4OL（ISWC 2024–2026，Term-Typing 0.92 / Taxonomy 0.854 / Flagship SGS 0.7416）、
+   BEIR（BM25 均值 0.429）、OAEI（21 组 Conference 参考对齐 + 两条逻辑准则）。**均无实时榜**，
+   这是本体侧的结构性事实，不是没找。
+2. **竞品穷举**：沿用 21 条（A 可复现 / B 可重建 / C 厂商自述）。本轮新增判断：
+   **没有一个竞品把「学习」做成可拒入的闸门**。Mem0 / Zep / Letta 的 graph memory 是 LLM 直写，
+   没有 span 复核；LLMs4OL 冠军线（Falcon、TaxoPrompt 一类）是 prompt 工程 + 微调，
+   同样没有准入层。所以我们复刻的是**闸门**，不是抽取器——抽取器可以用任何模型或规则替换，
+   闸门才是差异所在。这一条也解释了为什么本轮的 158 个用例里绝大多数在测「拒绝」而不是「抽取」。
+3. **同图对比**：本轮**无新准确率读数**，`evidence/longmemeval/position-2026-12-12-deepseek.png` 不变。
+   本体侧仍无可上图的点：只有 x 轴（成本，≈0 token）没有 y 轴（分数）。
+4. **是否穷尽领军竞品可借鉴价值**：**没有**。未复刻清单新增：LLMs4OL 冠军的 prompt/微调流水线、
+   OntoGPT 的指令化抽取、TaxoPrompt 的层次聚类、MemCog 的 agentic 多步检索（95.80 的来源）。
+5. **若非 SOTA 的剩余步骤**：见第七节，7 行 + 2 个 harness，**35–54 h / ≤¥3**；
+   **只有第 4、5 项能产出可对标分数**。
+6. **自审**：①计数由 `capabilityCensus()` 从 `capabilities.ts` 计算（94/101），非估算；
+   ②六个缺陷分别由三条断言、两条门禁与一次 `typecheck` 暴露，**没有一个是主观判断**；
+   ③`fabricated: 0` 在 learning 路径上同样是字面量类型 + 运行时重读 span，`GATE_REASONS` 四成员全可达，
+   「没有 χ² 函数」由枚举导出名的测试断言；④剩余不可达分支**量化并列出**（6 个 `?? 0`），
+   没有用 `c8 ignore` 抹掉；⑤`surface` 无人验证仍是 P3g，**没有假装补上**；
+   ⑥本轮成本 **¥0**（无 LLM、无 Embedding、无 runner）。
+
+### 九、本轮门禁读数（`pnpm check` 全绿，可复现）
+
+```
+EXIT=0
+cortex-core       85 files  stat  99.78  bran  99.12  func  99.91  line  99.92
+cortex-eval       96 files  stat  99.61  bran  98.70  func  99.86  line  99.80
+cortex-memory     45 files  stat  99.77  bran  99.48  func 100.00  line  99.84
+cortex-storage     9 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+cortex-ai         24 files  stat 100.00  bran 100.00  func 100.00  line 100.00
+
+cortex-core test:       Tests  2193 passed (2193)
+cortex-eval test:       Tests  4031 passed (4031)
+cortex-memory test:     Tests  2186 passed (2186)
+cortex-ai test:         Tests   453 passed (453)
+cortex-storage test:    Tests   167 passed (167)
+                        ─────────────────────────────
+                        合计 9 030 例，0 失败
+
+capability ledger: 39 rows -- 28 product (9 gated), 2 blocked, 9 instrument, 0 gap
+export census: 1 913 exported symbols, 1 260 with a non-test caller, 653 orphaned
+observations: {"learnedTerms":1,"pairedPValue":0.00390625,"rlCoverage":"78/78",...}
+```
+
+`cortex-memory/src/ontology.ts` 从 **89.47%** 分支（门禁拒绝）到 **100/100/100/100**。
+`learning/` 七模块的四维读数是 100/100/100/100（`admission`/`documents`/`typing`/`significance`）
+与 97.10–98.15 分支（`candidates`/`edges`/`lexical`），差值仍是那 4 个 `Map.get(...) ?? 0`。
