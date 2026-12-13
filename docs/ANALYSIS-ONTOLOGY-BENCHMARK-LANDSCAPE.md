@@ -109,7 +109,7 @@ W3C 的测试集文档本身写明两级符合性：
 | BC5CDR | BioCreative V CDR | CID 三元组 P/R/F1 | 500 摘要 / 1,066 三元组，零样本 | 独占 runner | O-57 |
 | SPIRES-GROUNDING | GO / EMAPA / MONDO 各 100 词 | 标识符准确率 | label 保留 + ID 正确；编造 ID = 0 | 独占 runner | O-56、O-58、O-59 |
 | GERBIL | AIDA / CoNLL-2003 | micro P/R/F1，mention 与 ID 分报 | 与 OAEI 分开报，不得合并成一个数 | 独占 runner | O-58 |
-| BEIR | BEIR 18 数据集 | nDCG@10 | BM25 均值 0.429 必须先被超越 | 独占 runner | O-90 |
+| BEIR | BEIR 18 数据集 | nDCG@10 | BM25 均值 0.429 必须先被超越；**实测改判**：均值只能与同数据集锚点逐集对齐，且已按此出分（SciFact 0.6426 / NFCorpus 0.2972 / ArguAna 0.3071，三集均值对同三集锚点 0.4156 vs 0.4659） | dispatch-only（¥0，无凭证） | O-90 |
 | LONGMEMEVAL / BEAM | 长期记忆 | QA accuracy、recall@k、分规模 rubric | S/M 与 100K…10M 分报 | 独占 runner | O-24、O-31 |
 | RAGCHECKER | RAG 诊断 | claim recall、context precision | 用于把增益归因到检索而非 reader | 独占 runner | O-60 |
 | MCNEMAR / BOOTSTRAP | 统计判据 | 精确 p；差值 95% CI（B≥1000） | p<0.05 且 CI 下界 > 0；不一致格 < 25 禁用卡方 | 本地纯函数 | O-75、O-87 |

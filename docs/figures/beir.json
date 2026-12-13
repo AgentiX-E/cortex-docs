@@ -1,0 +1,55 @@
+{
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Two rows were run in this repository and four are published; that asymmetry is the finding, not a defect of the table -- the gap between the two published BM25 rows is itself 1.4 points, which is the size of the harness difference a reader has to allow for before attributing anything to a tokeniser.",
+  "asOf": "2026-12-13",
+  "dataset": "scifact",
+  "metric": "nDCG@10",
+  "queries": 300,
+  "rows": [
+    {
+      "system": "bge-small-en-v1.5 (dense)",
+      "score": 0.713,
+      "type": "open-source",
+      "source": "MTEB leaderboard, SciFact nDCG@10; quoted in the reproduction page at dolev31.github.io/lasagna/docs/guides/reproduce-beir",
+      "note": "A dense retriever: cost is embedding inference, not prompt tokens, and no token count is published."
+    },
+    {
+      "system": "Pyserini BM25 flat (k1 0.9, b 0.4)",
+      "score": 0.6789,
+      "type": "open-source",
+      "source": "pyserini/2cr@d1b7731, condition BM25 flat, ndcg_cut.10",
+      "note": "The anchor this repository aligns against: same corpus, same judgements, Lucene analyser."
+    },
+    {
+      "system": "BEIR paper BM25",
+      "score": 0.665,
+      "type": "open-source",
+      "source": "BEIR, Table 2, as quoted in the same reproduction page",
+      "note": "The published BM25 for the same split under a slightly different harness: 1.4 points below Pyserini's. The spread between two BM25 readings is the floor on any claim about a tokeniser."
+    },
+    {
+      "system": "all-MiniLM-L6-v2 (dense)",
+      "score": 0.645,
+      "type": "open-source",
+      "source": "MTEB leaderboard, SciFact nDCG@10; quoted in the same reproduction page",
+      "note": "A small dense model: below BM25 on this split, which is why BEIR's harder collections are where dense retrieval separates."
+    },
+    {
+      "system": "cortex BM25 (anchored 0.9 / 0.4)",
+      "score": 0.6447,
+      "type": "cortex",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "note": "cortex-core rankByBm25 over the SciFact test split at the anchor's constants: 0 tokens per query."
+    },
+    {
+      "system": "cortex BM25 (production 1.2 / 0.75)",
+      "score": 0.6426,
+      "type": "cortex",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "note": "The product's own defaults, and the number this repository should quote: 0 tokens per query."
+    }
+  ],
+  "absent": {
+    "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The two rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
+    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list; this pass fetched them over a link that delivered about 7 KB/s, so they carry no reading yet. The arm prints a dataset it did not score as `skipped`, with the path it looked in."
+  }
+}

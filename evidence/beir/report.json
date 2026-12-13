@@ -1,0 +1,97 @@
+{
+  "depth": 10,
+  "anchoredConstants": {
+    "k1": 0.9,
+    "b": 0.4
+  },
+  "tolerance": 0.02,
+  "datasets": [
+    {
+      "dataset": "scifact",
+      "production": 0.6425602316034918,
+      "anchored": 0.6447483908945311,
+      "reference": 0.6789,
+      "constantsEffect": 0.0021881592910392156,
+      "analyserResidual": -0.03415160910546888,
+      "scored": 300,
+      "empty": 0,
+      "missed": 64
+    },
+    {
+      "dataset": "nfcorpus",
+      "production": 0.297218062539628,
+      "anchored": 0.2939574965427312,
+      "reference": 0.3218,
+      "constantsEffect": -0.003260565996896836,
+      "analyserResidual": -0.027842503457268797,
+      "scored": 323,
+      "empty": 25,
+      "missed": 101
+    },
+    {
+      "dataset": "arguana",
+      "production": 0.30713042851468797,
+      "anchored": 0.2503690034884163,
+      "reference": 0.397,
+      "constantsEffect": -0.056761425026271684,
+      "analyserResidual": -0.14663099651158373,
+      "scored": 1406,
+      "empty": 0,
+      "missed": 492
+    }
+  ],
+  "anchors": [
+    {
+      "dataset": "scifact",
+      "anchor": 0.6789,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": false
+    },
+    {
+      "dataset": "nfcorpus",
+      "anchor": 0.3218,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": false
+    },
+    {
+      "dataset": "fiqa",
+      "anchor": 0.2361,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": null
+    },
+    {
+      "dataset": "arguana",
+      "anchor": 0.397,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": false
+    },
+    {
+      "dataset": "scidocs",
+      "anchor": 0.149,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": null
+    },
+    {
+      "dataset": "trec-covid",
+      "anchor": 0.5947,
+      "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
+      "withinTolerance": null
+    }
+  ],
+  "mean": {
+    "production": {
+      "mean": 0.4156362408859359,
+      "over": 3
+    },
+    "anchored": {
+      "mean": 0.3963582969752262,
+      "over": 3
+    },
+    "reference": {
+      "mean": 0.4659,
+      "over": 3
+    }
+  },
+  "skipped": [],
+  "failures": []
+}
