@@ -1,0 +1,47 @@
+{
+  "$comment": "Mem0's own published LongMemEval-S figures, transcribed so the reconciliation in tools/published-split.mjs has a file to read instead of a sentence to trust. Every row carries the exact wording it was read from. Two things about this file are load-bearing: the denominators are the **published six-type split** (70+56+30+133+133+78 = 500), and the platform caveat is Mem0's own sentence, not this repository's inference.",
+  "system": "Mem0",
+  "variant": "token-efficient algorithm, May 2026 release (temporal reasoning + memory decay)",
+  "source": {
+    "url": "https://mem0.ai/blog/the-token-efficient-memory-algorithm-now-has-temporal-reasoning",
+    "title": "The Token-Efficient Memory Algorithm Now Has Temporal Reasoning",
+    "readOn": "2026-12-13",
+    "quotedRows": [
+      "Across 500 questions, the algorithm reaches 94.4%, up from a baseline of 93.4%.",
+      "Question Type Baseline New Delta / Overall 93.4% 94.4% +1.0 pts / knowledge-update 96.2% 93.6% -2.6 pts / multi-session 86.5% 88.0% +1.5 pts / single-session-assistant 100.0% 98.2% -1.8 pts / single-session-preference 96.7% 96.7% 0.0 pts / single-session-user 97.1% 98.6% +1.5 pts / temporal-reasoning 93.2% 97.0% +3.8 pts",
+      "Scores carry a \u00b11 point confidence interval due to judge inconsistency.",
+      "Scores reflect Mem0's managed platform, which includes proprietary optimizations not available in the open-source SDK. Open-source users should expect directionally similar gains but not identical numbers.",
+      "single-pass retrieval setup: one retrieval call, one answer, no agentic loops"
+    ]
+  },
+  "protocol": {
+    "benchmark": "LongMemEval_S",
+    "questions": 500,
+    "answerModel": "not stated in this post; earlier Mem0 posts use GPT-5 for the 94.4 row and GPT-4o for the 71.2 Zep comparison row",
+    "judgeModel": "LLM-as-judge, per-question-type templates, vendor-stated \u00b11 point variance",
+    "retrievalCalls": 1,
+    "agenticLoops": 0,
+    "tokensPerQuery": 6787,
+    "tokensPerQuerySource": "https://mem0.ai/blog/benchmarked-openai-memory-vs-langmem-vs-memgpt-vs-mem0-for-long-term-memory-here-s-how-they-stacked-up -- table row 'LongMemEval 94.4 6,787'"
+  },
+  "overall": {
+    "correct": 472,
+    "n": 500,
+    "accuracy": 94.4,
+    "note": "94.4% x 500 = 472 exactly, so the integer row is recoverable; the per-category integers below are not, because 98.2% of 56 is 54.992 and the vendor published only the percentage."
+  },
+  "byCategory": {
+    "single-session-user": { "accuracy": 98.6, "n": 70, "quoted": "single-session-user 97.1% -> 98.6% (+1.5 pts)" },
+    "single-session-assistant": { "accuracy": 98.2, "n": 56, "quoted": "single-session-assistant 100.0% -> 98.2% (-1.8 pts)" },
+    "single-session-preference": { "accuracy": 96.7, "n": 30, "quoted": "single-session-preference 96.7% 96.7% 0.0 pts" },
+    "multi-session": { "accuracy": 88.0, "n": 133, "quoted": "multi-session 86.5% -> 88.0% (+1.5 pts)" },
+    "temporal-reasoning": { "accuracy": 97.0, "n": 133, "quoted": "temporal-reasoning 93.2% -> 97.0% (+3.8 pts)" },
+    "knowledge-update": { "accuracy": 93.6, "n": 78, "quoted": "knowledge-update 96.2% -> 93.6% (-2.6 pts)" }
+  },
+  "caveats": [
+    "The reader is not named in the post that carries the per-category table, so the row is comparable in order of magnitude and not in reader strength. Mem0's own 71.2 comparison row for Zep is explicitly GPT-4o, and its LoCoMo/LongMemEval 94.4 headline is quoted elsewhere as GPT-5.",
+    "The vendor states a \u00b11 point confidence interval from judge inconsistency alone. This repository's own interval on 500 questions x 4 repetitions is \u00b12.34 points. A gap smaller than the sum of the two is not a measurement of a difference between systems.",
+    "The scores are from the managed platform, not the open-source SDK. A same-harness SUT run of the open-source package is therefore not a replication of this row -- the repository's own `sut=mem0` arm reads 63.3% on 30 questions with a shared reader, which is a different protocol, not a contradiction.",
+    "The per-category denominators are the published six-type split. This repository's arm reports five buckets (IE/MR/KU/TR/ABS) whose sizes are 150/121/72/127/30, so a straight subtraction of one table from the other compares 121 questions against 133. tools/published-split.mjs exists to make that comparison legal before it is made."
+  ]
+}

@@ -22,6 +22,8 @@
   },
   "ourComparison": {
     "arm": "run 44017278305 (S16), majority of four repetitions, deepseek-chat reader and judge",
+    "partition": "our own five buckets, NOT the published six types: ABS 30 is held out of IE/MR/KU/TR, so these denominators are 150/121/72/127/30 against the published 156/133/133/78. Do not subtract one table from the other.",
+    "reconciledBy": "tools/published-split.mjs -- it adds the abstention bucket back per type (133-121=12, 133-127=6, 78-72=6, 156-150=6, summing to 30) and refuses unless the abstention bucket is 30/30, which is what makes the published numerator computable rather than bounded",
     "byCapability": {
       "ABS": {"correct": 30, "n": 30, "accuracy": 100.0},
       "IE": {"correct": 137, "n": 150, "accuracy": 91.33},
@@ -34,7 +36,7 @@
   },
   "reading": {
     "theGapIsNotProtocol": "our 30 abstention questions are 30/30, so excluding them LOWERS our score (90.80 -> 90.21) while it raises theirs (95.6 -> 95.7). The 5.4-point gap on the all-500 basis is not an artefact of where the denominator starts.",
-    "theGapIsUniform": "measured on the categories that map one-to-one: multi-session 91.7 against our 83.47 (-8.2), temporal-reasoning 97.7 against 93.70 (-4.0), knowledge-update 97.4 against 93.06 (-4.3), single-session 95.7-96.7 against our 91.33 (-4.4 to -5.4).",
+    "theGapIsUniform": "measured on the categories that map one-to-one, and CORRECTED here: the first version of this line subtracted our five-bucket figure from their published one (multi-session 91.7 against our 83.47, -8.2), which compares 121 questions with 133. The published-split form of the same row is (101 + 12) / 133 = 84.96, so the multi-session gap is -6.74 and not -8.2; the other rows move the same way, each by the six abstention questions its group holds out (temporal-reasoning (119+6)/133 = 93.98, knowledge-update (67+6)/78 = 93.59, single-session (137+6)/156 = 91.67). The direction of every row is unchanged and the largest row is still multi-session, which is why 'uniform' survives the correction; the sizes do not.",
     "whatThatImplies": "a deficit that is present on every capability and largest on the one with the longest contexts is what a weaker reader predicts, not what a missing per-capability mechanism predicts. Our reader is deepseek-chat; theirs is gemini-3.8-flash with a gpt-4o judge. Mastra's own paired ablation prices the reader at +10.64 points, which is larger than the whole gap.",
     "categoryCountsDiffer": "their multi-session is 133 and ours is 121 because LongMemEval's abstention questions carry the type of the question they were derived from; ours are collected into a separate ABS capability. The comparison above is therefore between 121 non-abstention multi-session questions and 133 that mix in 12 abstention ones, which if anything flatters them.",
     "notMeasuredHere": "their run and ours do not share an answer model or a judge, so no column of this table is a mechanism comparison. That requires running their harness with our models, which is the next dispatch's purpose."
