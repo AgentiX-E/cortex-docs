@@ -53337,3 +53337,219 @@ Synap 的 95.60 在其上界之外 0.52，Mem0 的 94.40 落在区间内——**
 **这是同一类缺陷的第三次出现**（前两次：`prereg-knobs` 之前没有任何东西把注册与代码对读；
 `stale-queue-guard` 之前队列头可以引用已退役的族）。写在这里而不是直接改，是因为改它要过
 `pnpm check` 全链与覆盖率门，本轮的时间预算已经用在别处；它排在下一轮的第一项。
+
+---
+
+## §236.205 上一节预登记的判据已实现：门现在跑在真实队列上，并且在第一次运行时就抓到两个缺陷
+
+上一节把缺陷和判据一起写下来，并注明「排在下一轮的第一项」。本轮按那份判据逐字实现，未改判据。
+
+### 一、为什么这不能靠改 `--self-test`
+
+`--self-test` 断言的是 `41.82`、`10.45`、`23.60` —— 三个具体金额。对**正在编辑的文件**这是对的断言集，
+对**正在扩展的队列**是错的：加一行就要重写这些数字，于是「加行的人」顺手改掉了「本该管住这次加行」的
+断言。`--check` 只断言对任何队列都成立的性质：
+
+| 不变式 | 违反时的含义 |
+| --- | --- |
+| `id` 唯一且非空 | 两行同名，账单里分不开 |
+| `label` / `note` 非空 | 一个价格没有论证就是一句报价 |
+| `plan ∈ {minimum, alternative, refused}` | 计划种类是闭集 |
+| `plan = refused` ⇒ 必须带拒绝理由，且 `rowOf` 的判决必须真的非空 | 计划声称拒绝，表里却显示可买 |
+| 可买行的 `cny ≥ PROBE_THRESHOLD_CNY` ⇒ 必须声明 `probeCny ≤ 0.5` | `0` 是真探针，`缺省` 不是 |
+
+规则只有一份：`checkQueue` 是纯函数，`--self-test` 与 `--check` 调同一个它。前者多一条「提交的队列满足
+它」，后者只跑它。
+
+### 二、第一次运行就红了，两个缺陷都是真的
+
+```
+queue-price check: 2 violated
+  - delivery-class: note must be non-empty; a price without its argument is a quotation
+  - delivery-class: planned as refused but prices at 0.15 CNY; a refused row is not a buyable row
+```
+
+第一条是数据缺口：六行里唯一没有 `note` 的那一行，恰好是被拒绝的那一行。已补。
+第二条是**我自己的断言写错了方向**，而错得有价值：
+
+> 一行可以被**定价**（0.15 CNY）同时被**拒绝购买**。价格回答「要花多少」，判决回答「买了能不能得到读数」。
+> `delivery-class` 3 题在 121 题人口里无法达到 6 题的方向一致拒绝域，所以无论花多少都得不到读数——
+> 但它确实只要 0.15 CNY。
+
+于是不变式改成断言**判决**而非价格，并把这条事实写成一条测试：
+
+```python
+assert _problems("delete queue[5].refused; queue[5].plan = 'minimum';") == []
+assert _problems("delete queue[5].refused;") != []
+```
+
+删掉计划层理由后这一行就变得可买——这正是「理由必须是字段而不是注释」的证明：删掉它，队列对「什么可买」
+的表述就变了。
+
+### 三、修的过程中又发现两处会把读者带偏的细节
+
+| 细节 | 修前 | 修后 | 为什么 |
+| --- | --- | --- | --- |
+| 摘要计数 | `6 rows, 6 buyable, 1 refused`（7 个判决对 6 行） | `6 rows, 5 buyable, 1 refused` | 「可买」是判决，不是有价格；被拒绝的行也有价格 |
+| 探针缺失的报错 | 只报「不可买（…探针规则…）」 | 先报「声明了 10.45 CNY 却没声明探针」 | 同一缺陷两种句子，会教人改错地方 |
+
+探针检查必须在判决检查**之前**：因为 `rowOf` 已经把探针规则施加过了，缺探针会以「拒绝」的形式到达
+调用方。检查顺序反过来，报错就变成通用的「不可买」，读者得自己从长句里找出真正的原因。
+
+### 四、验收
+
+| 项 | 值 |
+| --- | --- |
+| 新测试 | `tools/__tests__/test_queue_price_check.py`，14 条 |
+| 变异覆盖 | 6 条：删探针、探针 0.6、清空拒绝理由、重复 id、清空 note、非法 plan、无账单行 |
+| 反向性质 | 便宜的（<¥10）行不需要探针；`probeCny: 0` 通过而 `undefined` 不通过 |
+| 门接入 | `guard:queue-price` = `--self-test && --check` |
+| 成本 | **¥0**，不派发、不调模型 |
+| 命令 | `queue-price check: 6 rows, 5 buyable, 1 refused, 0 violated` |
+
+---
+
+## §236.206 本体的推理侧已经满了，学习侧是零：本轮把「审批」这条前置链路接通
+
+### 一、先把缺口量化，因为「本体能力」此前只有一个总数
+
+`tools/ontology-independence.mjs` 的能力账本是 101 项。本轮之前 **50 shipped / 51 specified**；
+按族看，缺口不是均匀的：
+
+| 族 | shipped | specified | 说明 |
+| --- | ---: | ---: | --- |
+| reasoning | 22 | 1 | SHACL Core 28 组件、98/98 套件、OWL 2 RL 78 条规则全覆盖——**推理侧已满** |
+| kernel | 9 | 1 | 事件流、双时态投影、内容寻址；缺 O-30 图投影重建 |
+| contract | 9 | 3 | 缺语义契约三件（前置条件、拒绝理由代数、追加式审计） |
+| approval | **0** | **6** | 整族为空 |
+| compliance | 0 | 5 | 整族为空 |
+| extraction | **0** | **9** | 整族为空——这就是 Ontology Grounding |
+| compilation | 0 | 8 | 整族为空（BIRD/结构化数据编译） |
+| evolution | 0 | 8 | 整族为空 |
+| learning | 2 | 9 | O-01..O-04、O-07..O-10、O-90——**这就是 Ontology Learning** |
+| measurement | 8 | 1 | 缺 O-87 配对显著性工具 |
+
+一句话：**cortex 的本体是「消费本体的引擎」，不是「产生本体的引擎」。** 推理、校验、投影、闭包都到了
+能对 W3C 套件交卷的程度；而「从文本里学到类型与分类」「把自由文本接地到闭集 id」这两件事，一行实现都没有。
+
+### 二、为什么先做 approval 而不是先做 learning
+
+依赖方向是单向的，不是偏好问题：
+
+- `O-09`（候选 TBox 不能自我激活）需要一个 **Approval port**；
+- `O-01..O-04` 的产物是候选词/候选分类，它们要能被审批、发布、回滚，否则学到的本体只能直连写入——
+  那正是「让 agent 改自己的判定标准」这一最危险的操作；
+- `O-78`（发布状态机）与 `O-48/49`（撤回指针、影子保留）是同一条链的下游。
+
+所以审批是 learning 的**前置**。先做它，learning 落地时才有地方去。这也是产品成熟度的判断：
+一个没有审批的本体学习，用户不敢开。
+
+### 三、这一轮实现的东西
+
+`packages/cortex-core/src/ontology/approval.ts`（约 430 行，含注释），六项能力：
+
+| 能力 | 实现 | 验收判据（原文） |
+| --- | --- | --- |
+| O-45 | `TRANSITIONS` 六状态 × 六动作，**禁用转移显式写 `null` 而不是省略** | no undefined transition in the exhaustive table |
+| O-46 | `decide` 对被拒的转移也追加 `Decision` | a failed transition leaves a record |
+| O-47 | `rejected` / `withdrawn` 两行全 `null`，拒绝理由单独命名为 `terminal-rejection` | a rejected proposal cannot be approved afterwards |
+| O-48 | `withdraw` 把 `active` 指回 `shadow`，任何地方都不删数据 | pointer reverts; no data deleted |
+| O-49 | `shadow` 保留上一份已发布产物，撤回后可读 | the previous projection remains readable for replay |
+| O-50 | `quorum` 在 `conclude` 与 `publish` 两处各校一次；租约与事件自带的时间戳比较 | publish refused below quorum or with a foreign lease |
+
+### 四、三个设计判断，每一个都有代价
+
+**① `approve` 不能既记票又决定结果。**
+最初把 `in-review --approve--> approved` 写进表里，测试立刻暴露问题：三个审阅者的场景中，第一位批准后
+状态就变成 `approved`，第二位无处可去。要么让 `approve` 返回第三种结果（「接受但状态没动」），要么把
+「记票」和「判定」拆开。选了后者：`approve` 是 `in-review` 上的自环，`conclude` 是判定点，`quorum` 是
+`conclude` 的门槛。代价是多一个动作；收益是 API 只有两种结果，且表可以被穷举驱动。
+
+**② 租约没有时区就是「不可比」，不是「过期」。**
+`shapes.ts` 已经为这件事付过一次账：`Date.parse('2026-12-13T11:00:00')` 按**宿主机时区**解释，于是同一条
+租约在 UTC 上有效、在 UTC+8 上过期。所以带时区但非法的字符串（`2026-13-45T00:00:00Z`）与不带时区的字符串
+都返回 `lease-incomparable`，而不是猜。
+
+**③ 一个不可达的防御分支被删掉了。**
+`insertActor` 原本有 `if (approvals.includes(actor)) return approvals`，但 `decide` 在此之前已经用
+`duplicate-approval` 拒绝过重复批准，所以这个分支没有任何测试能到达——覆盖率显示 98.55%。删掉它并写明
+「重复批准的责任在调用方且会被记录」，覆盖率到 100%。**一个不可达的行为防御不是安全网，是一句长得像
+代码的注释。**
+
+### 五、产品侧接线：这是本轮唯一防止「能力空转」的一步
+
+`census` 在加了 16 个导出后立刻给出信号：`1576 exported symbols, 603 orphaned`——**新增的 16 个全部是孤儿**，
+包括 `decide` 本身。这正是 note 16 要求用机制防住的那件事：评估侧/内核侧有结论，产品侧拿不到。
+
+于是 `cortex-memory` 的 `createOntologyGate` 从「只接受文档」改为「接受文档或提案」：
+
+```ts
+export function createOntologyGate(source: OntologyDocument | Proposal): OntologyGate
+```
+
+- 已发布的提案 → 编译其发布文档，指纹与直接传文档**完全相同**（测试断言）；
+- 未发布的提案 → 抛错 `proposal p-draft is draft and publishes nothing`；
+- 已撤回的提案 → 抛错，**不回退到提案自己的文档**（撤回的 TBox 不是弱一点的真，是不再为真）。
+
+并把 `createProposal` / `decide` / `activeDocument` 从 `cortex-memory` 的入口一起导出，让「经过审批的路径」
+是**更短**的那条路而不是更长的那条。
+
+### 六、数字
+
+| 指标 | 本轮前 | 本轮后 |
+| --- | ---: | ---: |
+| 能力账本 shipped | 50 | **56**（+6） |
+| 能力账本 specified | 51 | **45**（−6） |
+| `approval.ts` 覆盖率（语句/分支/函数/行） | — | **100 / 100 / 100 / 100** |
+| `cortex-core` 测试 | 1,609 | **1,635**（+26，全部是 approval 的新文件） |
+| `cortex-memory` 测试 | 2,154 | **2,157**（+3，走包入口 `../ontology.js`） |
+| 五个包合计测试 | 8,414 | **8,443** |
+| 产品能力账本行数 | 38 | **39**（新增本体门一行） |
+| 孤儿导出 | 603 | **587**（16 个新导出全部有产品侧调用者） |
+| `pnpm check` | — | **EXIT=0**（8m34s，全链） |
+| 本轮成本 | — | **¥0** |
+
+### 六之二、账本从 38 行到 39 行，因为本体门此前不在分母里
+
+`tools/product-capability-ledger.mjs` 的 38 行里**没有任何一行涉及本体层**——而 `createOntologyGate`
+是用户能从包里直接 import 的产品能力。所以「28/38 可达」这个数字漏掉了整个本体层。本轮加了第 39 行，
+并且按代码的实际状况把它声明为 `product-blocked` 而不是 `product`：
+
+> `--check` 的第一次运行拒绝了它：`row 39 ... expect product (product), derived blocked -- wire a product
+> caller, or demote the row to product-blocked`。这正是设计：`ontology.ts` 明确写着「本包内没有别的东西
+> import 它」，并且这条由 `ontology-independence.mjs` 的 import 图断言而非注释保证。**因此它没有产品侧
+> caller 是构造性的，不是缺陷**；为了过门而伪造一个 import 才是缺陷。声明里同时写明不主张的事：
+> 本体层今天对任何准确率读数贡献为零，因为没有一道题经过它；它的读数是符合性（98/98、78/78），不是基准分。
+
+### 七、位置与下一步
+
+**当前所在位置**：本体推理侧满（22/23），审批链通（6/6），学习侧 0/4，接地侧 0/5。
+产品可用性上，`createOntologyGate(proposal)` 是这一轮唯一新增的用户可见路径。
+
+**剩余最优路径**（按依赖与成本排序）：
+
+| 序 | 工作 | 依赖 | 时间 | 金钱 | 为什么在这个位置 |
+| ---: | --- | --- | --- | ---: | --- |
+| 1 | `O-09` 候选区隔离 + `O-10` 补丁冲突检测 | 审批已通 | 4–6 h | ¥0 | 让「候选本体不能自我激活」可测，是 learning 的安全前提 |
+| 2 | `O-42/43/44` 语义契约三件 | 无 | 5–8 h | ¥0 | 拒绝理由代数，learning 的抽取失败要能分类 |
+| 3 | `O-87` 配对显著性工具 | 无 | 2–3 h | ¥0 | 已在 eval 侧用过三次的同一把尺子，缺一个共享实现 |
+| 4 | `O-02/03` LLMs4OL 词型与分类发现 | 1、2 | 10–16 h | 探针 ≤¥0.5，全量按 LLMS4OL 规模估 | **唯一能对标公开榜单的本体能力**（Term-Typing F1 0.92 / Taxonomy F1 0.854） |
+| 5 | `O-58/59` 闭集接地与前缀白名单 | 2 | 8–12 h | 待探针 | Grounding 的唯一公开权威是 SPIRES，闭集约束是它的核心 |
+| 6 | `O-24` 带类型多跳遍历 | 1–3 | 6–10 h | 需配对派发 | **唯一一项「记忆 × 本体」协同**，验收原文就是配对显著性 |
+
+第 6 项值得单独说一句：用户把「本体与记忆的协同」列为目标，而账本里属于这个交叉点的只有 `O-24` 一行，
+且它是 reasoning 族里唯一未 shipped 的一项。它不是被遗漏的，是被有意留到配对测量工具就位之后再做的。
+
+### 八、cortex 是否 SOTA（本领域）
+
+| 领域 | 我们的数 | 该领域 SOTA | 结论 |
+| --- | --- | --- | --- |
+| SHACL 1.0 Core 一致性 | **98/98 partial 与 full**（快照 f8f2489a46b1） | W3C 套件本身是权威，无「更高分」 | **达到上限**，但这是合规不是竞速 |
+| OWL 2 RL 规则覆盖 | **78/78**，17 条 false-headed 规则各带见证 | 覆盖即上限 | **达到上限** |
+| LLMs4OL 词型 / 分类 | **未实现（0）** | Term-Typing F1 0.92、Taxonomy F1 0.854（ISWC 2024–2026 基线） | **不是 SOTA，无成绩** |
+| OAEI Conference 对齐 | **未实现（0）** | 需查当年榜单（一致性违规=0 为硬约束） | **不是 SOTA，无成绩** |
+| SPIRES 接地 | **未实现（0）** | 闭集 id 接地，虚构 id = 0 为硬约束 | **不是 SOTA，无成绩** |
+
+**结论：在「本体作为契约」这件事上 cortex 已经做到规范允许的上限；在「本体从文本中产生」这件事上
+cortex 还没有参赛。** 竞品里没有一家把这两侧同时做到——这是机会，也是本轮把审批链先接通的原因：
+它让第 4、5 项一旦产出就能被安全启用，而不是产出后没有落地通道。
