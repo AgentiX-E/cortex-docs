@@ -53823,3 +53823,149 @@ rerank 确认臂 94.9。** 本轮未改任何评分路径，故无回归风险�
 | docs cross-check | 79/80 marker 与代码一致，1 跳过（本 checkout 无该值），扫描 315 份文档 |
 | 三次门禁的失败 | ① 手改生成文件 `indent=2` → 序列化测试红；② 新测试的数组字面量类型 → `tsc` 红；两次都是**本轮新代码**，修完第三次全绿 |
 | 本轮花费 | **¥0**（无 LLM、无 Embedding、无 runner 训练） |
+
+## §236.209 「先补最大短板」：最短板是交付率为零的那一族，不是差 8 行的那个门槛
+
+上一轮（§236.208）给出的最优路径是：`O-60…O-64`（5 行）+ `O-58`（1 行）+ `O-73`/`O-75`（2 行）= 8 行，
+把 73/101 抬到 81/101 = 80.2%，刚好压线越过 `ceil(0.8 × 101) = 81` 的发布门槛。那句话是对的算术，
+但它优化的是**门槛**，不是**短板**：那 8 行里没有一行改变「用户能不能用本体回答一个关于数据的问题」。
+用族交付率量一遍，答案立刻不同——`compilation` 是 **0/8**，不是「差一点」，是「一点没有」。
+
+本轮按这个判断重排，并把 `compilation` 八行一次做完：**81/101 = 80.2%，门槛同时被越过**，但越过门槛是结果，
+不是理由。
+
+### 一、短板的三把尺子，量出来是同一个地方
+
+| 尺子 | 读数 | 最短板 |
+| --- | --- | --- |
+| **族交付率**（已交付 / 声明） | compilation **0/8 = 0%**、extraction 3/9 = 33%、learning 4/11 = 36%、evolution 4/8 = 50%；对照 reasoning 22/23 = 96%、contract/approval/compliance 100% | `compilation`，唯一一族完全空白 |
+| **外部可证**（有没有一个不是我们自己的分数） | 记忆侧 LongMemEval-S 93.40（有分数，有天花板 96.00）；本体侧 SHACL 98/98、OWL 2 RL 78/78（规范上限，合规非竞速）；**LLMs4OL / OAEI / SPIRES 零分** | 本体学习与接地：claimed 但 unmeasured |
+| **产品可用性**（用户能不能做到一件事） | 本体能校验、能推理、能审批、能打补丁；**不能把词表编译到一张真实的表上，也不能生成一条可执行的、带边界的语句** | `compilation` |
+
+三把尺子的交集只有一个：`compilation` 是唯一「交付率为零 + 产品不可用 + 且是 Ontology Grounding 的落点」的族。
+学习侧（LLMs4OL/OAEI）是第二短板，但它的前置正是 `O-58` 闭集接地与 `O-90` 词法基线，而那两行需要这条编译链先能跑。
+
+### 二、为什么这一族必须整族做，而不是挑两行
+
+八行不是八个独立功能，是一条链，缺一段则整链不可用：
+
+```
+declareCatalog ──► compileModel ──► enumerateBridges
+      │                  │                  │
+      └── snapshot+digest┴── fingerprint ───┴──► provenance (emitArtefact)
+                                    │
+                        admitOperation (谁) ──► admitQuery (什么形状) ──► compileMetric (零模型调用)
+```
+
+- 没有 `catalog`，`model` 编译的是空气，指纹无从比较；
+- 没有 `provenance`，`metric` 生成的语句无法证明它是按哪一版表结构编译的，改一次列名就静默失效；
+- 没有 `admitOperation` 先于 `admitQuery`，一个无权看 `payroll` 的调用者能用报错信息把 schema 探出来；
+- 没有 `chooseTier`，`compileMetric` 永远不知道自己什么时候该被用。
+
+所以本轮做的是整族，六模块 / 八行，一次交付。
+
+### 三、本轮交付（六模块，八行）
+
+| 行 | 能力 | 落点 | 钉住的不变量 | 模块覆盖（语句/分支/函数/行） |
+| --- | --- | --- | --- | --- |
+| `O-65` | Catalog snapshot contract | `compilation/catalog.ts: declareCatalog` | 指纹只覆盖内容（改名不改 digest，改列必改 digest）；`verifyCatalog` 能发现被手改过的 snapshot | 100/100/100/100 |
+| `O-66` | Term / relation / SQL-attribute 编译 | `compilation/model.ts: compileModel` | 同一 snapshot + 同一词表 → 同一指纹；词表顺序不影响指纹 | 100/100/100/100 |
+| `O-67` | Bridge 表枚举 | `compilation/bridge.ts: enumerateBridges` | 每张表都有裁决与理由（8 种理由全可达），每行自带 provenance | 100/100/100/100 |
+| `O-68` | 只读 SQL AST 防火墙 | `compilation/firewall.ts: admitQuery` | 只接受结构化计划（`; DROP` 无法表达）；必须带 LIMIT；只认已声明的表与列 | 100/100/100/100 |
+| `O-69` | 授权真值表 | `compilation/firewall.ts: admitOperation` | 无默认放行分支；3 角色 × 3 表 × 3 操作穷举验证「允许 ⇔ 有匹配 grant」 | 100/100/100/100 |
+| `O-70` | 分层解析 | `compilation/tier.ts: chooseTier` | metric → structured → agentic 由「编译出了什么」决定，不由配置决定 | 100/100/100/100 |
+| `O-71` | 零模型调用的受治理指标 | `compilation/tier.ts: compileMetric` | `modelCalls` 的类型是字面量 `0`；字面量只进参数，不进语句文本 | 100/100/100/100 |
+| `O-72` | 每个编译产物的 provenance | `compilation/provenance.ts: emitArtefact` | 无 provenance / 换了一个 catalogue / 内容变了 / 规则未排序 —— 四种都拒绝离开 | 100/100/100/100 |
+
+新增 **117 例**（core）+ **4 例**（memory 入口，走 `../index.js`，即客户真正用的那条导入路径）。
+`cortex-memory` 增加 `createCompilationGate(catalog, vocabulary, metrics)`：一次调用把三个产物编成一对
+互相自洽的值，回绝时带 `stage: 'catalog' | 'model'`，因为两张文档的修法不同。
+
+### 四、本轮被测试先逼出来的六个缺陷
+
+| # | 缺陷 | 怎么被发现 | 影响 |
+| ---: | --- | --- | --- |
+| 1 | `readScope` 在 `joins` 缺省时返回空数组，导致**每一条单表计划的列都解析不了** | 第一个写的测试 `admits a plan without joins` 直接红 | 不修则所有指标查询被拒——功能等于没做 |
+| 2 | 导出普查只排除 `src/__tests__/`，嵌套的 `src/ontology/__tests__/fixtures/` 被当成公开导出，7 个测试常量进了「孤儿」账 | 基线重建时多出 `SHOP_INPUT`/`ZOO_INPUT`/`shop`/`zoo` 等 7 项 | 工具口径错误会长期虚增导出面；已改为按路径段匹配 |
+| 3 | `duplicate-target` 的报文里 `(row)` 分支从未被执行——说明**没有一条测试证明「两个 entity 抢同一张表」会被拒** | 逐文件覆盖率报 92.85% 函数覆盖 | 真缺陷：同一张表被两个词声明时无人拦 |
+| 4 | `provenance` 规则序检查里的 `previous === undefined` 是不可达防御分支 | 分支覆盖 97.5% 指向该行 | 不可达分支=不可测声明；改为 `first` 标志 |
+| 5 | `TierChoice` 只带 metric IRI，`planAnswer` 再按 IRI 回查，回查落空的分支不可达 | 改结构时发现 | 选择结果与回查结果可能分叉；改为直接携带定义 |
+| 6 | `catalog` 的 `readTable` 遇到坏表名就整行放弃，列/主键的问题一次报不出来 | 写「表名为空」用例时断言对不上 | 用户要改两轮才能修好一张表；改为继续读完再丢弃 |
+
+另有两处**不是 bug 但必须记账**的调整：删除 `bridgeBetween`/`bridgeFor`（没人用的死 API，枚举一次即可）；
+`entry-guard` 的 1,248 KiB 预算被产品增长顶破 4,861 B，按该文件既有的 `当前 × 1.08` 规则重推导为 1,352 KiB，
+理由写在预算旁（这是第三次用同一规则，不是为本次改动开口子）。
+
+### 五、账本 +8 与产品可用是同一件事（机制证据链）
+
+| 环节 | 证据 |
+| --- | --- |
+| 账本 | `capabilities.ts` 8 行 `specified → shipped`，每行 `surface` 指向真实导出，`tests` 指向真实测试文件；`validateCapabilities()` 为空 |
+| 文档漂移 | `tools/ontology-independence.mjs` 渲染的 101 行表与 `docs/ONTOLOGY-KERNEL.md` 逐字一致；8 个自检变异全部被抓 |
+| 发布可达 | 六个模块经 `ontology/index.ts` → `cortex-memory/src/ontology.ts` → `cortex-memory/src/index.ts`（`package.json` 唯一入口），测试从 `../index.js` 驱动 |
+| 独立性 | 闭包行走仍通过：新模块零 `node:`、零网络、零时钟、零随机；唯一本地出边仍是 `cache/sha256.js` |
+| 分发成本 | 零模型调用（`modelCalls: 0` 是类型）、零网络、零数据库连接；`createCompilationGate` 只返回值 |
+
+### 六、当前位置与剩余最优路径
+
+**位置：81/101 = 80.2%，发布门槛（81 行）已越过；`compilation` 族 8/8 = 100%。**
+
+| 序 | 剩余工作 | 行数 | 时间 | 金钱（CNY） | 为什么在这个位置 |
+| ---: | --- | ---: | --- | ---: | --- |
+| 1 | `O-58` 闭集接地 + `O-60…O-64` 抽取五件 | 6 | 14–20 h | 0–0.5（探针） | 第二短板（extraction 33%），且是本体学习的前置 |
+| 2 | `O-90` 词候选词法基线 + `O-01`/`O-02` 词候选与词型 | 3 | 10–14 h | 0–1（探针） | 打开「有外部分数」的唯一通道（LLMs4OL） |
+| 3 | `O-03`/`O-04` 分类学与非分类关系发现 | 2 | 8–12 h | 0–1 | 同上，Taxonomy F1 对标 0.854 |
+| 4 | `O-73`/`O-75`/`O-78`/`O-80` 进化四件 | 4 | 6–9 h | 0 | evolution 50%，彼此独立，可并行 |
+| 5 | `O-87` 配对显著性共享实现 | 1 | 2–3 h | 0 | 所有后续机制判定的乘数 |
+| 6 | `O-07`/`O-08` 对齐候选与逻辑判据 | 2 | 8–12 h | 0 | OAEI 的前置 |
+| 7 | `O-24` 类型化多跳 + `O-30` 图投影重建 | 2 | 7–11 h | 0 | 两条孤立行，随时可插入 |
+
+合计 **20 行 / 55–81 h / ≤¥2.5** 到 101/101。
+
+### 七、cortex 是否 SOTA（本轮口径，未变）
+
+**本轮没有产生任何新的准确率读数，因此没有任何一项从「不是 SOTA」变成「是 SOTA」。**
+`compilation` 这一族在业界没有公开榜单（BIRD/Spider 2.0 是 text-to-SQL 榜，衡量的是「模型能不能写对 SQL」，
+而我们衡量的是「编译链在无模型条件下是否可证」），所以补完它**不构成 SOTA 声明**，只构成「不可用 → 可用」。
+
+| 领域 | 我们的数 | 该领域 SOTA | 结论 |
+| --- | --- | --- | --- |
+| 记忆准确率（LongMemEval-S） | 93.40（注册臂，两遍） | MemCog **95.80**（开源）/ Recallium **98.40**（闭源 + Claude Opus 5.5） | **不是 SOTA**，差 2.4 / 5.0；本 harness 天花板 96.00，两块可及存款均已测过并封闭 |
+| 本体学习（LLMs4OL 词型/分类） | **未测** | Term-Typing F1 **0.92**、Taxonomy F1 **0.854** | **不是 SOTA，且无成绩** |
+| 本体接地（SPIRES / OAEI） | **未测** | 需查当年榜 | **不是 SOTA，且无成绩** |
+| SHACL 1.0 Core | 98/98 | 规范上限 | 达上限（合规） |
+| OWL 2 RL | 78/78（17 条 false-headed 各带见证） | 覆盖即上限 | 达上限 |
+| 语义编译（本轮） | 8/8 行、六模块 100% 覆盖、零模型调用 | 无公开榜 | **无可比对象** |
+
+### 八、六个必答问题
+
+1. **权威测评集与榜单完备性**：记忆侧 LongMemEval-S(500)/LoCoMo/BEAM 已接入；本体侧 W3C SHACL 1.0/1.2、
+   OWL 2 RL 是权威套件；LLMs4OL / OAEI / SPIRES 有公开基线但无实时榜。**缺口没变**：没有一个榜单同时收录
+   cortex 与竞品的同 harness 数字。本轮没有新增测评集——这也是下一轮要动的地方。
+2. **竞品穷举**：21 条（A 可复现 / B 可重建 / C 厂商自述）。本轮新增判断：**text-to-SQL 竞品（BIRD/Spider 系）
+   的「准确率」与我们的「可证性」不是同一个量**，不能放在一张准确率图上比较；能放在一起比的只有 token 成本
+   （我们这一族是 0）。
+3. **同图对比**：`evidence/longmemeval/position-2026-12-12-deepseek.png`（准确率 × token，开源蓝 / 闭源红 /
+   cortex 星标）。本轮无新数字，图不变。
+4. **是否穷尽领军竞品可借鉴价值**：**没有**。未复刻：Mem0 graph memory 归并、Zep/Graphiti 双时态边失效、
+   Mastra OM observation 压缩、agentmemory V4 reflection 轮、ontobricks SHACL 生成、LLMs4OL 冠军流水线、
+   MemCog 的 agentic 多步检索（95.80 的来源）。
+5. **若非 SOTA 的剩余步骤**：见第六节 20 行 / 55–81 h / ≤¥2.5；其中**唯一能产生「可对标分数」的是第 2、3 项**
+   （LLMs4OL），其余是完整度。
+6. **自审**：①计数由脚本从 `capabilities.ts` 解析（81/101，非估算）；②本轮六个缺陷全部是**测试先失败**发现的，
+   没有一个来自「读代码觉得不对」；③`modelCalls: 0` 是类型而不是注释，`LIMIT` 是常量而不是约定，
+   `admitOperation` 没有默认放行分支——三条都用穷举测试钉住；④入口预算按文件内既有规则重推导并写明算术，
+   未静默放行；⑤本轮成本 **¥0**（无 LLM、无 Embedding、无 runner）。
+
+### 九、门禁与提交记录（本轮实测）
+
+| 项 | 读数 |
+| --- | --- |
+| `pnpm check` | 见下方实测行（build → tools 测试 → 30 余个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance → docs cross-check → prettier） |
+| 五包测试 | core **1 936**、memory **2 171**、storage 167、ai 453、eval 4 031 |
+| 逐文件覆盖率门 | **250 文件 × 4 维，19 豁免，0 ratchet**；六新模块全 100/100/100/100 |
+| 本体独立性 | 8 个变异全抓；101 行表与代码一致；`shipped` 81 |
+| 导出普查 | 1 754 导出 / 619 孤儿（基线重建；新增 4 项并入 `ontology-public-surface`，理由沿用「公开表面在仓内无调用者」） |
+| 产品账本文档 | `pnpm ledger:write` 重生成，`ledger:check` 通过 |
+| 入口预算 | 1 282 813 B，预算按 `1 253 × 1.08` 重推导为 1 352 KiB，理由写在 `tools/entry-guard.mjs` |
+| 本轮花费 | **¥0** |

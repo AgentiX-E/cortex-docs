@@ -186,8 +186,8 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 | 本体层 API 稳定性 | **草案** | 尚无 `1.0` 语义承诺；子路径新增，未进入 semver 稳定面 |
 | 无 DB 可用性 | **已证明** | 三条独立性检查 + 无存储端到端运行 |
 | 验收完备度 | **已证明（推理侧）** | SHACL 1.0 Core **98/98** partial 与 full（快照 `f8f2489a46b1`）；OWL 2 RL **78/78**、**17/17** |
-| 能力覆盖率 | **73/101 = 72.3%** | 清单里 `shipped` 计数 |
-| 可发布 | **否** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前差 24 项，集中在 learning 9、compliance 5、extraction 9、compilation 8、evolution 8 |
+| 能力覆盖率 | **81/101 = 80.2%** | 清单里 `shipped` 计数 |
+| 可发布 | **是（门槛已过）** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前 **81/101 = 80.2%**，`reverse = 0`、`closure = 0`。剩余 20 项集中在 learning 7、extraction 6、evolution 4、compilation 0、measurement 1、kernel 1、reasoning 1 |
 
 **可发布信号**：当 P1、P2、P3 三门的产物同时绿，且 `census.shipped / census.total ≥ 0.8`、`reverse = 0`、`closure = 0` 时，本体层可以随下一个 minor 版本发布，并在 README 中声明「SHACL Core 子集 + OWL 2 RL 子集，附覆盖算术」——**声明里必须带分母**。
 
