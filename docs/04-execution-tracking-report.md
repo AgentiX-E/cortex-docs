@@ -53961,8 +53961,8 @@ declareCatalog ──► compileModel ──► enumerateBridges
 
 | 项 | 读数 |
 | --- | --- |
-| `pnpm check` | 见下方实测行（build → tools 测试 → 30 余个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance → docs cross-check → prettier） |
-| 五包测试 | core **1 936**、memory **2 171**、storage 167、ai 453、eval 4 031 |
+| `pnpm check` | **EXIT=0，8 分 38 秒**（build → tools 测试 → 30 余个 guard → lint → typecheck → 五包测试 → 逐文件覆盖率 → 四个 census → acceptance → docs cross-check → prettier）；前两次失败：入口预算 1 248 KiB 顶破、`index.test.ts` 未被 prettier 格式化——**两次都是本轮自己的改动** |
+| 五包测试 | **8 758 passed / 0 failed**（core **1 936**、memory **2 171**、storage 167、ai 453、eval 4 031） |
 | 逐文件覆盖率门 | **250 文件 × 4 维，19 豁免，0 ratchet**；六新模块全 100/100/100/100 |
 | 本体独立性 | 8 个变异全抓；101 行表与代码一致；`shipped` 81 |
 | 导出普查 | 1 754 导出 / 619 孤儿（基线重建；新增 4 项并入 `ontology-public-surface`，理由沿用「公开表面在仓内无调用者」） |
