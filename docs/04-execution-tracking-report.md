@@ -52962,3 +52962,51 @@ expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_
 4. **`supersede: 'drop'`**：72 题 **¥0.81–1.69**，判据是 4 道 stale twin 里 ≥2 转化且零回归。
 
 **剩余全部已登记工作：¥6.53–13.68。**
+
+## §236.201 P0 验收：`refusedCalls` 431 → **0**，而这次的归因还不成立
+
+上一轮把「冷缓存 LoCoMo 全量、`refusedCalls` 从 431 降到个位数、`COOLING` 行不出现」登记为 P0。
+`49054573229`（cat-4 全量 841 题 × 1 遍，`cc9ccca14`）的读数是**超额达成**：
+
+| 量 | `44354315890`（限流那次） | `49054573229`（本轮） |
+| --- | ---: | ---: |
+| `transportRetry.refusedCalls` | **431** | **0** |
+| `rateLimited` | — | **0** |
+| `attempts` / `retried` | — | 4,012 / **1** |
+| `retryRate` | — | 0.025% |
+| `exhaustedCalls` | — | 0 |
+
+同时 LoCoMo 侧的准确率读数（cat-4，841 题，单遍）：
+
+| | 值 |
+| --- | ---: |
+| feature（`cortex-memory`） | **84.66%**（712/841） |
+| baseline（`nl-naive-baseline`） | 2.85%（24/841） |
+| 不一致对 | `baselineCorrectFeatureIncorrect: **0**`、`baselineIncorrectFeatureCorrect: 688` |
+| 转移 | `recovered 651`、`corrected 37`、`declined 0`、`missed 0` |
+| prompt / 题 | 13,136 token（`perCorrectAnswerPromptTokens` 15,516） |
+| 前缀缓存命中 | 87.4%（9,649,917 / 11,047,488） |
+
+**对照臂的 2.85% 不是缺陷**：`missed: 0` 与 `baselineCorrectFeatureIncorrect: 0` 合起来说明 feature 在
+841 题上**严格支配**对照臂，一次反转都没有。reference pipeline 在 LoCoMo 的聚合题上本来就弱，这是它的
+已知形态，不是本轮引入的回归。
+
+### 归因不成立，而这一条要写清楚
+
+`refusedCalls` 从 431 到 0 是事实，**但这次运行不能证明是自适应闸门做到的**：
+
+1. 产物里**没有 `admission` 块**。该块是 `4c1f6509` 加的，而这个 run 的 `head_sha` 是 `cc9ccca14`，
+   在它之前。所以这次运行**没有留下任何速率读数**。
+2. `passShape` 是 `{workers: 1, minIntervalMs: null}`——串行执行，天然不会打出并发风暴。负载与
+   `44354315890` 不同，所以「闸门生效」与「负载更轻」两个解释都与数据一致。
+
+这正是上一轮加 `admission` 块的理由，而这一轮的第一个验证对象就是它自己：**一个没有写在产物里的
+读数，无法在事后被归因。** 已派发一次带该块的运行（`limit=0`、`ablation_runs=1`，空闲时段约
+¥1.40–2.94）作为工程验收，判据是产物里 `admission.pacing` 与 `admission.quota` 两个字段存在且
+`pacing.calls > 0`。
+
+### 一句关于成本的话
+
+这次运行按本轮新工具定价约 **¥1.6**（841 题 × 13,136 token、87.4% 命中、单遍）。它买了：一个 P0 的
+验收、一个严格支配的对照读数、以及**一个证明「归因需要产物字段」的实例**。上一轮同一条 P0 的预算是
+¥40–80——那是一张按「冷缓存 = 全价」估出来的表，而实测缓存命中 87.4%。
