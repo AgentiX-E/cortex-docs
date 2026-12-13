@@ -52852,6 +52852,13 @@ expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_
 
 ## §236.200 成本不是一个估计，是一个可以复算的函数
 
+> **【已被 §236.202 更正】** 本节的核心数字（全量四遍 ¥5.61–11.75、`v4-pro` ¥23.60–44.34、八族
+> 合计 ¥62.85–126.59、剩余 ¥6.53–13.68）**全部偏低**，因为它们来自一个本轮新建、随后被删除的工具，
+> 而那个工具只算了 feature 一侧的 prompt、并按 `deepseek-chat` 的单档价给 `v4-pro` 定价。权威工具
+> （`tools/spend-projection.mjs` + `spend-baseline.json` 的实测账单）给出的是：全量四遍 **¥17.16**
+> （账单 17.97）、`v4-pro` **¥97.38**、八族合计 **¥217.50**、剩余全部 **¥19.97**。本节保留原文以
+> 记录当时的推理，数字以 §236.202 为准。
+
 用户判定上一轮的「精度缺口 ¥250–450」不可接受，要求研究如何最小化成本、最大化收益。本轮把它读完，
 结论是**那个数字错了 20–80 倍**，而且错的不是一个数，是一条**从来没有被复算过的推理链**。
 
@@ -53010,3 +53017,86 @@ expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_
 这次运行按本轮新工具定价约 **¥1.6**（841 题 × 13,136 token、87.4% 命中、单遍）。它买了：一个 P0 的
 验收、一个严格支配的对照读数、以及**一个证明「归因需要产物字段」的实例**。上一轮同一条 P0 的预算是
 ¥40–80——那是一张按「冷缓存 = 全价」估出来的表，而实测缓存命中 87.4%。
+
+## §236.202 更正：上一节的工具被我删了，因为仓库里已经有一个更好的
+
+§236.200 交付了 `tools/dispatch-price.mjs` + `tools/prices/deepseek.json` + 23 例测试 + 门禁 + 一份
+设计文档。**本轮把它全部删除**，理由是它在交付前被自己的对手证伪了。
+
+### 一、它是怎么被证伪的
+
+用**官方派发器**（`tools/dispatch-cortex-memory-ab.py`）派发注册臂时，它自己的投影拒绝了派发：
+
+```
+spend:   input cached    13.57M  2.71 CNY
+spend:   input uncached  4.08M  8.15 CNY
+spend:   output          2.10M  6.29 CNY
+spend:   TOTAL           17.16 CNY
+BUDGET EXCEEDED: 17.16 CNY projected against a 4.00 CNY budget.
+```
+
+而我的工具对同一件事读出 ¥5.61–11.75。三处偏差，全在我这一侧：
+
+| 项 | 我的工具 | 权威工具 | 原因 |
+| --- | ---: | ---: | --- |
+| prompt token（500×4） | 14.65M | **17.64M** | 只算 feature 一侧；账单含**两臂 + judge** |
+| completion token | 假设 0.51–2.05M | **2.29M** | 假设区间的下界低于实际 |
+| `v4-pro` 单价 | 套用 chat 单档价 | 表在 `spend-projection.mjs` | 少算 **4 倍** |
+
+`spend-projection.mjs` 已经有两档价格表、`--off-peak`、`--budget`、`--rendering`、`--windows`、
+`--capability`、`--side`，三份测试，且由 `spend-baseline.json` 里**实测的平衡差额**校准
+（"billed 17.97 CNY against a 14.26 projection"）。**我建的是一个更差的重复。**
+
+### 二、两个结论因此作废
+
+1. **「峰谷是最大杠杆，省 50%」不成立。** `DEEPSEEK_PRICES` 是 `deepseek-chat` 的**单档**价
+   （0.2 / 2 / 3）；只有 `deepseek-v4-pro` 分两档。注册臂跑 `deepseek-chat`，**没有峰谷可调**。
+2. **「77% 缓存只付 6% 的钱」的口径偏了。** 真实混合价是 cached 0.2 对 miss 2 —— **10 倍**，不是
+   100 倍。缓存仍然重要（13.57M cached 付 2.71，4.08M uncached 付 8.15），但它是成本结构的**解释**，
+   不是"输入不贵"的论据。
+
+### 三、处置
+
+| 动作 | 结果 |
+| --- | --- |
+| `tools/dispatch-price.mjs` | 已删 |
+| `tools/prices/deepseek.json` | 已删（价格表在 `spend-projection.mjs` 里，一份） |
+| `tools/__tests__/test_dispatch_price.py`（23 例） | 已删 |
+| `pnpm price:check` | 已从 49 步链移除 |
+| `docs/DESIGN-DISPATCH-BUDGET.md` | 已删 |
+
+`package.json` 回到 `b172f5d8` 之前的样子。
+
+### 四、权威数字（`--rendering layered`，基准 `48098500569`）
+
+**per 1,000 questions = ¥8.58 是常数**，所以缩放线性。
+
+| 规模 | 题 × 轮 | ¥ | 用途 |
+| --- | --- | ---: | --- |
+| 全量四遍 | 500 × 4 | **17.16**（账单 17.97） | 确认臂，分辨率 ±2.34 点 |
+| screening | 200 × 2 | 3.43 | 派发器自带档位 |
+| 子集四遍 | 150 × 4 | 5.15 | 能力级筛选 |
+| KU 臂四遍 | 72 × 4 | 2.47 | 4 道 stale twin |
+| **探针一遍** | **20 × 1** | **0.17** | 机制可采纳性 |
+
+八族实验按此重算：7 次 flash 全量 = ¥120.12，`v4-pro` 一次 = **¥97.38**（5.7× flash 输出价），
+**合计 ¥217.50**。剩余全部已登记工作 = **¥19.97**。
+
+所以上一轮那个 ¥250–450 高了 **14.6–26.2 倍**；而「精度缺口的追分」这件事，用 flash 路径的真实价格
+是 **每次全量 ¥17.16**，剩余全部 **不到二十元**。
+
+### 五、这一轮真正的教训
+
+不是"算错了"，而是**建了重复的东西**。仓库里每件事都已经有一个被实测校准过的工具，而我没有先找它。
+
+判据是现成的：**如果一个新工具需要重新实现一份价格表，那它大概不该存在。** 价格表只有一份，
+在 `spend-projection.mjs`；账本只有一份，在 `spend-baseline.json`。
+
+### 六、下一步（不变，价格更正）
+
+1. **「探针先行」写进预注册模板**：任何新机制必须含 ≤25 题探针与否决条件。（2 h，¥0）
+2. **派发 `--screening`（200×2，¥3.43）验证 `admission` 块**：P0 的归因缺口，判据是产物里
+   `admission.pacing` 与 `admission.quota` 存在且 `pacing.calls > 0`。
+3. **`supersede: 'drop'`**：72 × 4 = ¥2.47。
+
+**剩余全部：¥19.97。**
