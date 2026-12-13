@@ -53570,8 +53570,9 @@ cortex 还没有参赛。** 竞品里没有一家把这两侧同时做到——�
 | `core/ontology/patch.ts` | `applyPatch` `diffDocuments` `mergeDraft` `draftState` `touchBlocks` | 470 | **100 / 100 / 100 / 100** | `O-10` `O-74` `O-76` `O-77` `O-79` |
 | `core/ontology/compliance.ts` | `bindPort` `governedRead` `signEvidence` `verifyEvidence` | 215 | **100 / 100 / 100 / 100** | `O-51` `O-52` `O-53` `O-54` |
 
-测试新增 **69 例**（`ontology-canonical` 12、`ontology-candidate` 11、`ontology-patch` 27、
-`ontology-compliance` 19），加上 `cortex-memory` 侧 4 例走包入口的路径测试；本体层合计 **477 例全绿**。
+测试新增 **79 例**（`ontology-canonical` 12、`ontology-candidate` 11、`ontology-patch` 37、
+`ontology-compliance` 19），加上 `cortex-memory` 侧 4 例走包入口的路径测试；本体层合计 **478 例全绿**，
+五包合计 **8 526 例**（core 1 714 / storage 167 / ai 453 / eval 4 031 / memory 2 161）。
 账本从 **56/101 = 55.4%** 走到 **67/101 = 66.3%**：learning 2→3、compliance 0→**5**、evolution 0→5。
 
 ### 二、自审抓出的三个缺陷（都是我自己刚写的代码）
@@ -53664,3 +53665,18 @@ extraction 9（`O-56…O-64`）、compilation 8（`O-65…O-72`）——后两�
 **结论不变：本体侧在「作为契约」上是规范上限，在「从文本产生」上尚未参赛；记忆侧仍不是 SOTA
 （LongMemEval-S 最高 Recallium 98.4，闭源 + Claude Opus 5.5）。**这一轮的增量是**可验收面积**：
 从 56 项到 67 项，且新增的 11 项每一项都有一个能被外部复核的恒等式。
+
+### 八、门禁与提交记录（本轮实测）
+
+| 项 | 读数 |
+|---|---|
+| `pnpm check` | **EXIT=0**，8 分 39 秒（build → test:tools → 27 个 guard → lint → typecheck → 五包测试 → coverage → 四个 census → acceptance → docs cross-check → prettier） |
+| 五包测试 | **8 526 passed / 0 failed**（core 1 714、storage 167、ai 453、eval 4 031、memory 2 161） |
+| 逐文件覆盖率门 | 241 文件 × 4 维，19 豁免，0 ratchet；core 99.71/98.94/99.88/99.89 |
+| 本体独立性与文档漂移 | 7 个变异全部被抓；101 行表格与代码一致 |
+| 导出普查 | 0 个新孤儿；基线 1 576→**1 614** 导出、587→**585** 孤儿 |
+| 产品能力账本 | 39 行：28 product（9 gated）/ 2 blocked / 9 instrument / 0 gap |
+| CI | `Verify` `49080594582` **success**（PostgreSQL、Chromium、Firefox 三个作业先绿） |
+| 提交 | `cortex` **73ab535e**（17 文件）、`cortex-docs` **3f21acd4** |
+| 安全面 | 两仓库 Dependabot 开放告警 **0**、open issue **0**、open PR **0**；PAT 与 API Key 未入任何文件 |
+| 本轮花费 | **¥0**（无 LLM、无 Embedding、无 runner 训练） |
