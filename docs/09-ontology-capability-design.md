@@ -46,17 +46,33 @@ Cortex 的记忆主链是「字节 → 带出处的知识单元 → 检索 → �
 
 ---
 
-## 4. 五个模块与依赖边界
+## 4. 十个模块与依赖边界
 
 ```
 terms.ts         ← 唯一的比较器、唯一的规范化、内容寻址的空白节点
 quad-index.ts    ← 三元组存储的替代物：一次调用内存在，调用结束即丢弃
-shapes.ts        ← SHACL Core 子集（6 组件 / 2 目标选择器）+ 报告 + W3C 规范化
+paths.ts         ← SHACL 六种属性路径构造器、环安全求值、唯一渲染器
+ntriples.ts      ← N-Triples 进出，每一行拒绝都带行号
+shapes.ts        ← SHACL Core：28 个约束组件、4 种目标选择器、报告、W3C 规范化
 projection.ts    ← 文档 → 形状 / OWL / SHACL / JSON-LD / 指纹
 rl.ts            ← OWL 2 RL 前向闭包 + 覆盖算术 + 不一致见证
+conformance.ts   ← 读 sht:Validate 套件：跑过 / 被阻断 / 失败三种结局，阻断原因点名
+approval.ts      ← 六个状态、六个动作、穷举转移表、含拒绝的决策日志、法定人数与租约
+capabilities.ts  ← 101 项清单本身，作为可校验的数据
 ```
 
-依赖方向严格单向：`terms ← quad-index ← shapes ← projection ← rl`，无环、无外部依赖、无运行时构造。产品面在 `cortex-memory/src/ontology.ts` 之上包一层 `createOntologyGate(document)`，把五个模块合成三个动作（validate / infer / export）。
+依赖方向严格单向且无环，`terms` 是唯一零依赖的模块：
+
+```
+terms ─┬─ quad-index ─┬─ shapes ─┬─ projection ── approval
+       ├─ paths ──────┤          ├─ capabilities
+       ├─ ntriples ───┴─ conformance
+       └─ rl（terms + quad-index）
+```
+
+产品面在 `cortex-memory/src/ontology.ts` 之上包一层 `createOntologyGate(document | proposal)`，
+把前九个模块合成三个动作（validate / infer / export）；第十个（`capabilities`）是这一层对自己的账。
+依赖无环这件事由 `tools/ontology-independence.mjs` 的 closure walk 断言，不由这段文字保证。
 
 三个设计决定值得单独记：
 
