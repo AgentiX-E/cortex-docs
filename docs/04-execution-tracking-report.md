@@ -52676,3 +52676,80 @@ expect(gate.ignored).toEqual([`${family.predicate} (${family.requirement}) on B_
    proposer 注入与渲染切换，估 4–6h，且必须先有一次派发证明它比窗口渲染更好（否则接上去的是
    一条更贵而未验证的路）。这条是**产品完成度 28/38 → 29/38** 的唯一入口。
 4. **P3**：LLMs4OL 夹具（¥30–60/轮）、OAEI 21 组（¥10–20/轮）。
+
+## §236.198 431 次拒绝的根因不是余额，是一个默认关闭的开关
+
+本轮从一个断言开始，而那个断言是错的。用户指出「429 是因为你没有限流，我有余额」。这句话把上一轮
+的修复从「正确」降级为「在错误的证据上正确」，而本仓自己的文档早就写过同一件事。
+
+### 一、证据链，每一环都来自本仓产物
+
+| # | 出处 | 说了什么 |
+| --- | --- | --- |
+| 1 | `docs/AUDIT-ZHIPU-429-ROOT-CAUSE.md` §0 | `429` 是**并发上限**（`1305`），不是配额耗尽；三个叠加缺陷，第三个是「批与批之间没有任何客户端限流」 |
+| 2 | 同上 §11.4 | 那次 A/B 两臂 429 率都是 `0.00%`：缓存命中 31.9k/32.1k，只发约 79 次真实请求。**结论未决**，需要冷缓存或更大 `limit` |
+| 3 | 同一审计的交付物 | 缺陷三被做成 `EMBEDDING_BATCH_INTERVAL_MS`，**默认 `0`** |
+| 4 | `44354315890` 台账 | `attempts 3129 / refusedCalls 431 / retriedCalls 0`——正是 §11.4 要的重负载，而那一轮没有设这个变量 |
+| 5 | 上一轮的闩锁 | 首拒即关，之后 430 次零请求。省了钱，代价是一个**没有证据**的结论 |
+
+第 3 行是缺陷真正的位置。**不是我们不知道，是保护被做成了一个默认关闭的开关**：知道的人要在派发时
+记得打开，不记得的那一轮就死。而第 4 行证明，这一轮死掉的不是配置，是默认值本身。
+
+### 二、改成了什么
+
+1. **闸门默认装，速率靠搜索。** `AdaptiveRequestGate`：地板 100 ms 起，`429` 让间隔翻倍（上限 5 s），
+   连续 20 次应答减半但不再低于地板。工厂对每个远端客户端安装，离线 hash 回退不装（它不发请求）。
+   环境变量只决定**装多快**（`EMBEDDING_MIN_INTERVAL_MS` / `_MAX_INTERVAL_MS` / `_PACING_DECAY_AFTER`），
+   不决定**装不装**。
+2. **闸门是发票机，不是延迟。** `reserve()` 从一张进程级日程里发票，所以池宽改变在飞工作量、不改变
+   打到供应商的速率；`observe(status)` 在每次得到应答的尝试后回报，日程因此能变窄——只听拒绝的日程
+   会在一分钟坏运气之后被钉死在慢速率上。
+3. **一次拒绝不再是判决。** `guardEmbeddingQuota` 三态：`serving` → `cooling`（睡 5 s 起、翻倍封顶
+   30 s，发**一次**探测）→ `latched`（不发请求直接抛错）。判决要求**从首拒起持续 120 s**，默认配置
+   下是 4–6 次请求。
+4. **探测不是额外请求。** 它就是那个调用者本来在等的调用，所以限流风暴的代价是延迟而不是丢批次。
+   旧闩锁结构上做不到这件事：它从未再测过自己的结论。
+5. **单飞。** 冷却到期瞬间所有等待者会同时探测，等于用修复复现引发拒绝的突发。promise 队列串起探测，
+   `maxInFlight === 1` 是断言出来的性质。
+6. **失败记录多一行。** `pacing: floor 100 ms, ceiling 5000 ms, interval 800 ms — 3 refusal(s), 3 widened, 1 narrowed`；
+   阀门三态各一行，`COOLING` 是旧设计**无法表达**的那一格：被判了拒绝、但探测没等到答案，所以关于
+   账户一无所知。把它和 `LATCHED` 印成同一行，就是把调参问题印成事故。
+
+### 三、读数
+
+| 项 | 改前 | 改后 |
+| --- | --- | --- |
+| `cortex-ai/src/pacing.ts` 四维 | 100 / 97.06 / 100 / 100 | **100 / 100 / 100 / 100** |
+| `cortex-eval/src/embedding-quota-valve.ts` 四维 | — | **100 / 100 / 100 / 100** |
+| `cortex-eval/src/bench-failure.ts` 四维 | 100 / 100 / 100 / 100 | **100 / 100 / 100 / 100** |
+| `cortex-eval/src/embedding-factory.ts` 四维 | 100 / 100 / 100 / 100 | **100 / 100 / 100 / 100** |
+| `cortex-ai/src/embedding/openai.ts` 四维 | 100 / 100 / 100 / 100 | **100 / 100 / 100 / 100** |
+| 新增/扩写测试 | — | `pacing` 9→19、`embedding-pacing` 4（新）、`embedding-quota-valve` 19（新）、`bench-failure` 24→26、`embedding-provenance` 15→18 |
+| 覆盖率门禁 | 236 文件 × 4 维 | 236 文件 × 4 维，0 ratcheted，0 new orphan |
+| 花费 | — | **¥0** |
+
+三条新导出被 `census:check` 判为孤儿并当场收敛：`AdaptiveRequestGate` 不再从 barrel 导出、
+`EmbeddingQuotaValveOptions` 不再导出（唯一调用方不传它）、三个 `DEFAULT_EMBEDDING_PACING_*` 收回为
+模块内常量。**一个没人命名的门，就是一次没人走的路。**
+
+### 四、两处被删除的不可达分支
+
+1. `drain` 里原本写 `if (waitMs > 0) { waited++; await sleep(waitMs) }`。覆盖率显示 false 臂不可达：
+   循环刚刚把 `nextProbeAt` 设成 `now + cooldown`，而 cooldown ≥ 1 ms，唯一能在到达时已过期的方式是
+   时钟在阀门没看的时候跳了。改成 `sleep(Math.max(0, …))`——算术而非守卫。
+2. 同一函数里 `waitedWhileOpen` 与 `probes` 两个计数器都因此变成冗余（每一次拒绝后的探测都在等待），
+   一并删除。读数只剩三个数，各答一个不同的问题：`refusedByProvider`（花了多少次往返，也就是冷却
+   省下了多少次）、`refusedAfterVerdict`（一次都没发出去的）、`calls`（分母）。
+
+另有一处**重复计数**被测试抓到：判决那次调用同时进了 `refusedByProvider` 和 `refusedAfterVerdict`，
+20 次后续调用读出 21。修法是把计数只放在 `embed` 的门上——产生判决的那次调用是供应商回答过的，
+它已经在 `refusedByProvider` 里了。
+
+### 五、下一步
+
+1. **P0**：用新默认值跑冷缓存 LoCoMo 全量（1,986 题），验收 `refusedCalls` 从 431 降到个位数、
+   `COOLING` 行不出现。预算 ¥40–80。
+2. **P1**：闸门读数写进 `benchmark.json` 的 provenance 块（现在只在 `benchmark-error.log` 与启动行）。
+3. **P2**：`llm-latch.ts` 仍是首拒即闩——同一条论证的另一半，DeepSeek 的并发上限与余额是同一个问题、
+   不同账户。
+4. **P3（产品面，唯一 blocked 行）**：抽取路径接线到 `assemble`，产品完成度 28/38 → 29/38 的唯一入口。
