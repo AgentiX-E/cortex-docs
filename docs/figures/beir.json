@@ -64,6 +64,6 @@
   ],
   "absent": {
     "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
-    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list. SciDocs was scored by the runner (0.1486 against an anchor of 0.1490) and is reported in docs/MEASURE-LEXICAL-FLOOR.md rather than drawn here, because a second dataset on a SciFact figure would be two boards on one axis. TREC-COVID has no reading yet: the pass that would have produced it was refused for a blank document, and the repair landed after that artifact."
+    "scidocs / trec-covid": "Both are in the arm's anchor table and in the workflow's default list. SciDocs was scored by the runner (0.1486 against an anchor of 0.1490) and is reported in docs/MEASURE-LEXICAL-FLOOR.md rather than drawn here, because a second dataset on a SciFact figure would be two boards on one axis. TREC-COVID has no reading yet for a mechanical reason rather than an arithmetic one: its 171,332 documents exhausted Node's four-gigabyte default heap on the runner, so the step now runs at eight gigabytes and prints a row as each completes."
   }
 }
