@@ -55381,3 +55381,132 @@ y 的三种角色、measure 为 0 的拒绝）与 `cortex-eval` 的 `beir.ts`（
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
 验收仍未通过。**本轮仍然不是可发布信号**；变化在于校准门禁恢复绿色、`english` 的检索层读数
 第一次有了可采信的单一变量来源，唯一剩下的裁决是那一次 500 题准确率配对。
+
+## §236.218 下游加载的不是文字描述而是契约：清单、内部门禁与三条被实测推翻的记录
+
+下游 `AgentiX-E/nova-db-docs`（commit `c42c871`）把 Cortex 本体内核当作第三投影加载，并开出了
+两个 issue：`AgentiX-E/cortex#2` 要求发布版本化的浏览器安全子路径、导出清单、契约测试与包元数据，
+`AgentiX-E/cortex-docs#1` 要求一份可照着写的消费契约。本轮把两边都落地：cortex 侧交付
+`ONTOLOGY_KERNEL_MANIFEST`、把 `sha256Hex` 放进子路径、新增三道内部门禁与 12 例公开子路径契约
+测试；cortex-docs 侧新增《本体内核消费契约》文档。**本轮花费 0 CNY，没有新榜单分数。**
+
+落地前先读了 NovaDB 的实际加载器（`src/cortex.mjs`），因此对下游清单做了三处实测订正，而不是
+照抄：`CortexRefusal` 是下游自己的 `Error` 子类、不是 Cortex 导出；`exportOWL` 的 `label` 是
+可选字段（无 `label` 不发 `rdfs:label`、不抛错）；`materializeRl` 返回 8 个键（多出
+`datatypePairs`）。另外在跑全量门禁时抓到两个真实缺陷并修复：校准工作流缺少
+`arm-config` 差异声明；`cortex-memory` 的 `relevance.ts` 覆盖率基线陈旧且有两条空词干分支从未
+被测试覆盖。
+
+### 一、改了什么
+
+1. **子路径自洽**：`@agentix-e/cortex-core/ontology` 现在直接导出 `sha256Hex`（此前下游必须
+   去解析 `dist/cache/sha256.js` 这个构建内部路径）；`exportOWL` 等原有 29 个保证符号不变，
+   共 30 个。
+2. **清单即契约**：新增 `packages/cortex-core/src/ontology/manifest.ts`，导出冻结的
+   `ONTOLOGY_KERNEL_MANIFEST`（`subpath` / `entry` / `types` / `runtime: {browser:true,
+   worker:true, node:">=22.0.0", io:false}` / 30 条 `{name, kind:"function", arity}`），
+   消费者可在加载期按名字报告缺失或 arity 不符的符号。
+3. **包元数据**：`packages/cortex-core/package.json` 的 `exports["./ontology"]` 增加
+   `browser` / `worker` / `node` / `default` 条件（均指向 `./dist/ontology/index.js`），并声明
+   `sideEffects: false`；`engines.node` 保持 `>=22.0.0`。
+4. **三道内部门禁**：
+   - `tools/ontology-kernel.mjs`（`--json` / `--self-test`）：校验包元数据、清单与实际构建导出
+     的 `typeof`/`Function.length`、SHA-256 向量（`sha256Hex("abc")`）、以及从
+     `dist/ontology/index.js` 出发的构建闭包——**43 个模块、119 条相对说明符**，无 `node:`、无
+     裸包名、不离开 `dist/`；自检证明缺符号、错 arity、缺运行时条件、`node:` 导入、裸包导入五类
+     缺陷都会失败。
+   - `tools/entry-guard.mjs`：把 `packages/cortex-core/src/ontology/index.ts` 列为便携入口，
+     闭包实测 **43 文件 / 682,134 B（666 KiB）**，按 1.08 规则设预算 719 KiB。
+   - `tools/bundle-guard.mjs`：为 `cortex-core` 建立 `tools/bundle-guard-core-baseline.json`，
+     esbuild 0.28.2 以浏览器目标打包两个子路径（根 `58,554 B gzip`，`./ontology`
+     `58,835 B gzip`），并加入 `guard:bundle`。
+5. **契约测试**：`packages/cortex-core/src/ontology/__tests__/ontology-kernel-contract.test.ts`
+   12 例，只从公开子路径 `../index.js` 导入，钉住清单 30 项、返回形状（`Artefact {body,
+   provenance}`、`validateShapes {conforms, results, focusCensus}`、`materializeRl` 8 键与
+   `78/78/17/17` 覆盖计数）、拒绝条件（`compileModel` 的 `duplicate-target` /
+   `attribute-forbidden`、`traverseTyped` 的 `hopCap` 边界、`groundMentions` 的
+   `ambiguous-label` / `label-mismatch` / `unknown-identifier` / `fabricated: 0`、`decide` 的封闭
+   转移表）。
+6. **文档**：cortex 的 `docs/ONTOLOGY-KERNEL.md` 新增 §7a「Consumption contract」；cortex-docs
+   新增 `docs/ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`（入口、清单 30 项及 arity 表、返回形状、
+   拒绝条件、覆盖计数、验证命令、三处订正）。
+7. **全量门禁抓到的两个真缺陷**：
+   - `.github/workflows/lexical-recall.yml` 的 `CORTEX_MEMORY_MAX_PROMPT_CHARS`（`temporal:48000`）
+     与臂注册（`temporal:24000`）不符——该工作流回放的是 S14 参考表，属于实验差异，按门禁设计
+     添加 `# arm-config: ... departs — ...` 声明（第 6 条 declared departure）。
+   - `cortex-memory/src/relevance.ts` 因上一轮接入 `lexicalAnalysis` 后基线未刷新（记录仍是
+     34/12/2/27），且 `not/no/such` 这组"英文分析器停用词但本模块保留为实词"的输入从未进入
+     测试，导致空词干分支（`stems.length === 0 ? '' : ...` 与 `term !== ''`）两条未覆盖
+     （23/25 = 92%）。补 1 例测试（`contentTerms` / `contentTokens` 偏移 12 / `lexicalRelevance`
+     两种分析对比），并只把该文件基线计数改为实际 **46/25/5/38（100/100/100/100）**。
+8. **提交（Lambertyan，远端已推送）**：`ae87b49e`（消费契约与门禁）、`8773e8ba`（工作流差异
+   声明）、`cff9073a`（空词干分支与覆盖率基线）。
+
+### 二、门禁读数
+
+- `pnpm check` **全绿（exit 0）**：vitest **9 333 例 / 0 失败**（core 2433 · storage 167 ·
+  ai 453 · eval 4067 · memory 2213）；python **4340 passed / 19 skipped / 300 subtests**。
+- 覆盖率分维度：cortex-core 94 文件 **99.76/99.10/99.91/99.93**（新增 `manifest.ts`
+  **100/100/100/100**）；cortex-ai 24 文件 **100/100/100/100**；cortex-eval 97 文件
+  **99.62/98.73/99.86/99.80**；cortex-memory 45 文件 **99.75/99.48/99.86/99.80**（`relevance.ts`
+  回到 **100/100/100/100**）；cortex-storage 9 文件 **100/100/100/100**；门禁 **269 文件 /
+  19 豁免 / 0 ratchet**。
+- 普查：导出 **2011** / 有非测试调用者 **1307** / 孤儿 **704**（新增 5 个清单导出已在
+  `ontology-public-surface` 组内记录理由；无新未登记孤儿）；模块普查未新增孤儿；能力清单
+  **101/101 shipped，48 benchmarked** 不变。
+- 其它：`guard:ontology` 自检 8 变异全抓；`guard:ontology-kernel` 自检 7 例（1 正 6 反）全过；
+  `guard:entry` / `guard:bundle` 全过；`guard:publish-metadata` 5 包 × 11 规则共 55 行 0 红；
+  `guard:arm-config` 5 工作流一致、6 条声明差异；`docs:crosscheck` 79/80；`format` 全过。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101**；榜单覆盖 **1/3**（BEIR 六集有分，OAEI 与 LLMs4OL 无数据）；
+**浏览器安全的本体子路径现有包元数据、源码闭包、浏览器打包与构建闭包四重内部门禁，并在
+cortex-docs 有消费契约文档**；浏览器轴端到端验收（存储层真实 Chromium 场景）仍未闭环，因此
+**仍不是可发布信号**。剩余项与上轮一致：
+
+| 优先 | 工作                                                   | 时间   | CNY    | 出分             |
+| ---- | ------------------------------------------------------ | ------ | ------ | ---------------- |
+| 1    | 记忆臂 500 题配对：`lexical_analyzer=english` 对注册臂 | 4–6 h  | ¥15–25 | 是（决定默认）   |
+| 2    | BEIR 两个残差诊断：ArguAna −9.38、TREC-COVID −6.99     | 4–6 h  | ¥0     | 否（定位）       |
+| 3    | 浏览器轴端到端验收                                     | 6–10 h | ¥0     | 否（决定可发布） |
+| 4    | `renderToolList` 接进提示构建                          | 5–8 h  | ¥0     | 否               |
+| 5    | LLMs4OL harness（DeepSeek 固定）                       | 8–12 h | ≤¥3    | 是               |
+| 6    | OAEI 数据集接入                                        | 6–8 h  | ¥0     | 是               |
+
+合计 **33–50 h / ¥18–28**。本轮把第 3 项中最容易被下游误读的部分（如何安全加载本体内核）用
+门禁与文档钉死；第 1 项仍待派发，且派发脚本尚缺 `lexical_analyzer` 的差异声明入口。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：不变——LongMemEval 有分，BEIR 六集有分，OAEI 与 LLMs4OL 仍缺
+   （榜单覆盖 **1/3**）。本轮无新增测评读数。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：与 §236.215/§236.217 一致：记忆侧
+   MemCog（开源、Python、LLM 读者、95.80）与 Recallium（闭源云、98.40）领先，cortex 93.05
+   落后 2.75 / 5.35；BEIR 侧 `bge-small-en-v1.5` 0.7130、Pyserini BM25 0.6789、BEIR 论文 BM25
+   0.6650、`all-MiniLM-L6-v2` 0.6450；**无一家公布 token 成本，成本轴留空**。本轮新增的行业
+   事实是：浏览器/无 I/O worker 直接加载本体内核是下游消费形态，竞品未公开同级别消费契约，
+   无法编造对比行。
+3. **同图对比**：无新点，沿用五张图：`docs/figures/fig-beir-ndcg10.png`、
+   `fig-longmemeval-accuracy-vs-cost.png`、`fig-longmemeval-matched-model.png`、
+   `fig-longmemeval-accuracy-ranking.png`、`fig-boards-mixed.png`。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   MemCog agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索。
+5. **夺 SOTA 剩余步骤**：见第三节表，**33–50 h / ¥18–28**；第一优先仍是 500 题准确率配对。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：所有门禁数字由 `pnpm check` 与工具直接产出；模块/说明符/字节数为构建产物实测
+     （43/119、682,134 B、58,554/58,835 B gzip）；覆盖率基线只改 `relevance.ts` 一项，其余
+     未动；`git diff` 核对过每个提交只含声明文件。
+   - **方向**：没有把下游 issue 的转述当作事实照抄，而是读取其 `src/cortex.mjs` 并实测当前导出，
+     纠正三条（`CortexRefusal` 归属、`exportOWL` label、`materializeRl` 键数）；没有为通过
+     `arm-config` 门禁去回退 48,000（那会让校准再次漂移），而是按门禁设计的差异声明写明理由。
+   - **机制**：新门禁自身带 `--self-test`，证明每个规则能失败；契约测试只从公开子路径导入，
+     避免"测内部模块、发布 broken 入口"；`sha256Hex` 从内部路径提升为子路径导出后用 SHA-256
+     向量钉住。
+   - **实验侧→产品侧**：本轮是产品侧消费与交付契约（约束 16 的"用户真正能用"），评估侧读数不变；
+     下游 consumer 在加载时读同一份 `ONTOLOGY_KERNEL_MANIFEST`，与 CI 检查的是同一个对象，不
+     存在两份清单漂移。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
+验收仍未通过。**本轮仍然不是可发布信号**；变化在于本体内核的对外消费契约第一次有了包元数据、
+清单、构建闭包与行为测试四层门禁，下游可以按名字失败而不是按经验猜测。
