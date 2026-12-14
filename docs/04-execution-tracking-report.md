@@ -55165,3 +55165,97 @@ y 的三种角色、measure 为 0 的拒绝）与 `cortex-eval` 的 `beir.ts`（
    但普查只报"被行点名"与"没被行点名"，不 gate——本轮不为此新增行。
 3. **`docs:crosscheck` 79/80 通过**：唯一未验证的一个标记在本 checkout 里没有值，与上轮相同。
 
+## §236.216 分析器进产品的路被本体门禁拦下：先搬出共享文本层，第二轴才可派发
+
+本轮的目标不是再测一次分，而是把上一轮量到的分析器效应接到产品侧：让 `SearchIndex` 能选
+`lexicalAnalysis`、让记忆臂有独立的环境变量与工件字段、让工作流能按需派发 `english` 配对实验。
+第一版实现直接把 `@agentix-e/cortex-core/ontology` 导进 `cortex-memory` 的检索路径，被
+`guard:ontology` 当场以两条 `PROBLEM` 拦下——孤立层契约规定除 `ontology.ts` 门面之外，产品路径不得
+依赖本体层，于是本轮先做了一次架构平移，再把第二轴接完。**本轮花费 0 CNY，没有新榜单分数。**
+
+### 一、改了什么
+
+1. **产品侧一个选项，整条词法通道同进同退**：`SearchIndexOptions.lexicalAnalysis` 取 `'none'`
+   （默认，表面词，等于所有已归档工件的算术）或 `'english'`（Porter 词干 + Lucene 33 词表）；
+   `assertLexicalAnalysis` 在构造期拒绝任何其他字符串，堵住类型够不到的环境变量入口。倒排表、
+   候选集、排序分与报告分都读索引自己的 `analysis`，不存在"索引词干化、查询不词干化"的零分状态。
+2. **偏移不动，键才动**：`contentTokens` 保留原始字符串的 `at`（摘录窗口与解析形态按原字符切片），
+   只在 `term` 上携带词干；长度与停用词判定读**表面词**，因为 33 词表是一张表面词表；被分析器整词
+   丢弃的项（如 `the`）不产生空键 token。
+3. **评估臂的接线**：环境变量 `CORTEX_MEMORY_LEXICAL_ANALYSIS` 由 `readLexicalAnalysis` 白名单解析，
+   近似错名（`porter`、`English`）直接报错而不是静默退回表面匹配；`memoryArmConfig.lexicalAnalysis`
+   每个工件都写（`none` 也写），报告配置行与 `lexicalWeighting` 并排；禁用臂投影 `none`；
+   `run-ablation` 与工作流 `lexical_analyzer` 输入转发；校准工具把参考工件里缺失的字段归一为 `none`。
+4. **架构平移**：`ontology/learning/english.ts` 与分词器移到 `cortex-core/src/text/`，核心入口导出
+   `analyseEnglish` / `AnalyzerName`；本体层通过被路径钉住的两条边（`text/tokenise.js`、
+   `text/english.js`）读同一份实现；`ontology-independence.mjs` 的允许边从 1 条变为 3 条并写明理由；
+   `docs/ONTOLOGY-KERNEL.md` 同步；`ontology/index.ts` 不再导出 `analyseEnglish`。结果：记忆包只依赖
+   `@agentix-e/cortex-core`，本体层被移除时词法检索仍能工作，且词干实现只有一份。
+5. **测试**：`text-english.test.ts`（97 例，随文件迁移）钉 Porter 论文附录词对、停用表、y 三态与索引
+   耦合；`lexical-analysis.test.ts`（15 例，记忆包）钉默认值就是旧算术、词干合并、偏移保持、
+   帖子压缩、拒绝错名与摘录可达；`lexical-analysis-arm.test.ts`（4 例，评估包）钉变量→拒绝→投影
+   的三条静默失败路径；`repo-gates` 补记新环境变量的持有理由；`bench-memory-arm.test.ts` 四处预期
+   配置对象补 `lexicalAnalysis: 'none'`（首提交后全量测试发现的 4 例深比较失败，已修复）。
+
+### 二、门禁读数
+
+- `pnpm check` 全绿（exit 0）：**9 320 例 / 0 失败**（core 2421 · eval 4067 · memory 2212 ·
+  ai 453 · storage 167）+ python **4338 passed / 19 skipped / 300 subtests passed**。
+- 覆盖率分维度：cortex-ai 24 文件 **100/100/100/100**；cortex-core 93 文件 **99.76/99.10/99.91/99.93**
+  （新 `text/english.ts` 100/100/100/100，`text/tokenise.ts` 语句/函数 100，分支无项）；
+  cortex-eval 97 文件 **99.62/98.72/99.86/99.80**；cortex-memory 45 文件 **99.75/99.48/99.86/99.80**；
+  cortex-storage 9 文件 **100/100/100/100**；门禁 268 文件 / 19 豁免 / 0 ratchet。
+- 普查：导出 **2006** / 有调用者 **1307** / 孤儿 **699**（`analyseEnglish` 有了产品调用者，孤儿 −1；
+  `tokenise` 仍由 documents/english 调用）；模块普查 **142**；能力清单 **101/101 shipped，48 benchmarked**。
+- 其它：`guard:ontology` 自检 8 个变异全抓到；`manual:check` 83/83 选项有例；`docs:crosscheck` 79/80；
+  `guard:shacl` 98/98 与 78/78 仍在上限。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101**；榜单覆盖 **1/3**（BEIR 六集有锚点与读数，OAEI 与 LLMs4OL 仍无数据）。
+本轮把"量到的分析器效应"变成了可派发、可归档的第二轴，但**默认值没有动**：`none` 仍是注册臂，因为
+它另一个消费者（记忆臂 500 题）的读数还没取。剩余项与上轮一致：
+
+| 优先 | 工作                                                   | 时间   | CNY    | 出分             |
+| ---- | ------------------------------------------------------ | ------ | ------ | ---------------- |
+| 1    | 记忆臂 500 题配对：`lexical_analyzer=english` 对注册臂 | 4–6 h  | ¥15–25 | 是（决定默认）   |
+| 2    | BEIR 两个残差诊断：ArguAna −9.38、TREC-COVID −6.99     | 4–6 h  | ¥0     | 否（定位）       |
+| 3    | 浏览器轴端到端验收                                     | 6–10 h | ¥0     | 否（决定可发布） |
+| 4    | `renderToolList` 接进提示构建                          | 5–8 h  | ¥0     | 否               |
+| 5    | LLMs4OL harness（DeepSeek 固定）                       | 8–12 h | ≤¥3    | 是               |
+| 6    | OAEI 数据集接入                                        | 6–8 h  | ¥0     | 是               |
+
+合计 **33–50 h / ¥18–28**。第 1 项现在只差一次派发；第 3 项是唯一一个阻塞"可发布信号"的零成本门。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：不变——LongMemEval 有分，BEIR 六集有分，OAEI 与 LLMs4OL 仍缺
+   （榜单覆盖 **1/3**）。本轮没有新增读数，因此没有新数字需要入榜。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：与 §236.215 一致：记忆侧 MemCog
+   （开源、Python、LLM 读者、95.80）与 Recallium（闭源云、98.40）领先，cortex 93.05 落后
+   2.75 / 5.35；BEIR 侧 `bge-small-en-v1.5` 0.7130（开源、推理不是 token）、Pyserini BM25 0.6789
+   （开源、Java/Lucene）、BEIR 论文 BM25 0.6650、`all-MiniLM-L6-v2` 0.6450；**没有一家公布 token 成本，
+   成本轴继续留空而不是编造**。
+3. **同图对比**：无新点，沿用五张图：`docs/figures/fig-beir-ndcg10.png`（BEIR 一条轴）、
+   `fig-longmemeval-accuracy-vs-cost.png`、`fig-longmemeval-matched-model.png`、
+   `fig-longmemeval-accuracy-ranking.png`、`fig-boards-mixed.png`。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、MemCog
+   agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索；已定价的 Lucene 分析法本轮从"只在评估臂"
+   变成"产品侧可配置、评估臂可派发"。
+5. **夺 SOTA 剩余步骤**：见第三节表，**33–50 h / ¥18–28**；第一优先是 500 题配对实验，它决定
+   `english` 能否成为记忆臂默认，进而决定产品是否真正拿到那 1.1 点的 BEIR 价码之外的迁移收益。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：本轮无数值结论，所有门禁数字由 `pnpm check` 与普查脚本直接产出；测试数由五个包的
+     真实运行汇总，未人工加总。
+   - **方向**：先测后改默认的纪律保持——`BM25_DEFAULTS` 与 `lexicalAnalysis` 默认都未动；产品侧
+     暴露的是**选项**而非默认，避免"评估侧测到、产品侧不可达"的割裂（约束 16）。
+   - **机制**：第一版直接导入本体层被门禁拦下，这是本轮的真缺陷；修复不是豁免门禁，而是把纯文本
+     原语移出本体层并钉住三条允许边，使产品路径不依赖本体层这一契约继续成立。
+   - **实验侧→产品侧**：`CORTEX_MEMORY_LEXICAL_ANALYSIS` → `readLexicalAnalysis` →
+     `memoryArmConfig.lexicalAnalysis` → 报告行 → `SearchIndexOptions.lexicalAnalysis` →
+     `contentTerms(..., analysis)`，每一环有测试；**但它是接线不是迁移证据**，迁移是否成立由下一轮
+     500 题配对实验判定。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
+验收仍未通过。**本轮仍然不是可发布信号**；变化在于"让产品拿到分析器"的唯一阻塞从代码缺失变成了
+一次待派发的实验。
