@@ -109,7 +109,7 @@ W3C 的测试集文档本身写明两级符合性：
 | BC5CDR | BioCreative V CDR | CID 三元组 P/R/F1 | 500 摘要 / 1,066 三元组，零样本 | 独占 runner | O-57 |
 | SPIRES-GROUNDING | GO / EMAPA / MONDO 各 100 词 | 标识符准确率 | label 保留 + ID 正确；编造 ID = 0 | 独占 runner | O-56、O-58、O-59 |
 | GERBIL | AIDA / CoNLL-2003 | micro P/R/F1，mention 与 ID 分报 | 与 OAEI 分开报，不得合并成一个数 | 独占 runner | O-58 |
-| BEIR | BEIR 18 数据集 | nDCG@10 | BM25 均值 0.429 必须先被超越；**实测改判两次**：均值只能与同数据集锚点逐集对齐；且"分析器的代价"曾被高估 4 点，真因是查询词频被丢弃。当前读数（两分析 × 两常数）：未分析 0.4263/0.4083、`english` 0.4468/**0.4252**，同三集锚点 0.4659；SciFact −1.83、NFCorpus −0.99 进 ±0.02，ArguAna −9.38 是唯一具名缺口 | dispatch-only（¥0，无凭证） | O-90 |
+| BEIR | BEIR 18 数据集 | nDCG@10 | BM25 均值 0.429 必须先被超越；**实测改判三次**：均值只能与同数据集锚点逐集对齐；「分析器的代价」曾被高估 4 点，真因是查询词频被丢弃；再对照锚点命令发现三处评估缺陷（自命中未排除 `--remove-query`、增益应为线性 `rel` 而非 `2^rel−1`、负等级按未判定）。当前读数（六集 × 两分析 × 两常数）：未分析 0.3848/0.3709、`english` **0.4030**/**0.3829**，同六集锚点 0.3963；五集进 ±0.02（SciFact −1.83、NFCorpus −1.15、FiQA −0.81、ArguAna **+0.87**、SciDocs −0.42），仅 TREC-COVID −4.70 为具名缺口；记忆臂 500 题配对未达采纳门（+1.05，McNemar p=0.134，默认仍 `none`） | dispatch-only（¥0，无凭证） | O-90 |
 | LONGMEMEVAL / BEAM | 长期记忆 | QA accuracy、recall@k、分规模 rubric | S/M 与 100K…10M 分报 | 独占 runner | O-24、O-31 |
 | RAGCHECKER | RAG 诊断 | claim recall、context precision | 用于把增益归因到检索而非 reader | 独占 runner | O-60 |
 | MCNEMAR / BOOTSTRAP | 统计判据 | 精确 p；差值 95% CI（B≥1000） | p<0.05 且 CI 下界 > 0；不一致格 < 25 禁用卡方 | 本地纯函数 | O-75、O-87 |

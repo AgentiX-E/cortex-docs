@@ -55651,3 +55651,146 @@ SOTA**（记忆 93.05 落后 MemCog 95.80 / Recallium 98.40，BEIR 落后 `bge-s
 全绿**；榜单覆盖 1/3；**本轮给出可发布信号**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在
 仓库外）。变化在于：用户安装的 tarball、手册里的示例代码、真实 Chromium 的 OPFS 与 Node 基线
 第一次被同一条 CI 门禁逐字节对齐。
+
+## §236.220 记忆臂 `lexicalAnalysis` 500 题配对未过采纳门；BEIR 三处评估缺陷修复后五集进带
+
+上一轮把 `lexicalAnalysis` 的派发链接通后，本轮真正做了两件事：① 预注册并派发记忆臂
+`lexicalAnalysis=english` 的 500 题 × 4 遍配对实验，用逐题精确 McNemar 判定该轴是否该改默认；
+② 在等结果期间对 BEIR 两个残差（ArguAna −9.38、TREC-COVID −6.99）做零成本诊断，发现并修复三处
+评估侧缺陷（查询自身文档未排除、增益约定用指数而非 `trec_eval` 线性 rel、负等级当作相关），派发
+六集复核拿到新读数。**结论：记忆臂 +1.05 点但 McNemar p=0.134 未过预注册 C1，默认保持 `none`；
+BEIR 五集进入 ±0.02，仅 TREC-COVID −4.70 为具名缺口。本轮 LLM 花费约 ¥12–17（上限 25 CNY），
+BEIR 复核 ¥0。**
+
+### 一、改了什么
+
+1. **预注册并派发记忆臂 `lexicalAnalysis` 配对实验**（cortex `689d0587`）：
+   - 新增 `docs/PREREG-LEXICAL-ANALYSIS.md`：单变量 `memoryArmConfig.lexicalAnalysis` 由 `none`
+     改 `english`，其余（注册臂配置、500 题 `limit=0`、4 遍、temperature 0、读者/裁判/嵌入）
+     完全一致；对照为注册臂归档工件 `48098500569`（93.05%）；主队列 500 题 + 敏感性队列
+     （两工件 `promptDigest` 一致子集，因 S14 以来产品变更实际只有 99 题）。
+   - 预测与采纳门：`C1` 配对整体准确率高于 93.05% 且精确 McNemar p≤0.05 且 b>c；
+     `R1` 各能力不跌超 2 点；`R2` token 在带内。派发：`CORTEX_MEMORY_LEXICAL_ANALYSIS=english
+     python3 tools/dispatch-cortex-memory-ab.py --budget 25`，远端 `689d0587` 运行
+     **`49407995240`**（500 题 × 4 遍；投影 17.16 CNY，用尽约 46 分钟）。
+2. **配对结果与判定**（独立脚本读两份 207 MB 工件，逐题逐遍配对，same ids/order 校验通过）：
+   - 四遍均值治疗臂 **94.10%**（93.80 / 94.10 / 94.60 / 94.00）对注册臂 **93.05%**，
+     **+1.05 点**；首遍 94.60% 对 93.00%。
+   - 逐题精确 McNemar（两尾二项）：首遍 b=15、c=7（净 +8，p=0.134）；run2 b=11、c=10，
+     p=1.000；run3 15/7，p=0.134；run4 11/7，p=0.481；多数≥3 票 b=10、c=7，p=0.629；
+     any-correct b=7、c=5，p=0.774；`promptDigest` 一致队列 n=99，94.19% 对 92.68%，
+     b=1、c=0，p=1.000（同向、无功效）。
+   - 能力分解（四遍均值，治疗对注册）：`IE` 98.00 对 94.50（**+3.50**）｜`ABS` 100.00=100.00｜
+     `MR` 89.46=89.46｜`TR` 95.08 对 94.49（+0.59）｜`KU` 89.58 对 90.63（**−1.04**）；
+     五类合计 500 题。
+   - **判定：`C1` 未达**（所有聚合 p>0.05）→ 按预注册默认保持 `none`，该轴以零结果关闭；
+     `R1` 成立（全部能力在 2 点内）；`C2` 被反方向否证（未出现抽取损失，`IE` 反升 3.50）；
+     `C3` 在总量上成立（`MR`/`TR` 不退化）；`R2` 成立（7,292.6 对 7,326 prompt tokens/题）。
+     用量：`llmUsage` 5,600 次调用（传输层 5,885 次、重试 0、429 0），prompt 17,517,508 tokens
+     （prefix cache 10,941,513，62.5%），completion 1,511,941，双臂外 874 次（15.6%，裁判与
+     措辞阶段），`embedDegraded` 0/2,000；feature 臂每正确回答 7,750 prompt tokens（注册臂
+     7,873）。
+   - `docs/PREREG-LEXICAL-ANALYSIS.md` 追加 `## 5. Result` 并把 `**Status:**` 改为
+     `decided — run 49407995240`；`prereg-status.mjs --check`：27 注册（20 closed / 7 open），
+     `GATE PASS`。
+3. **BEIR 三处评估侧缺陷修复**：
+   - **查询自身文档未排除**（cortex `b1713697`）：锚点命令是 Pyserini `--bm25 --remove-query`，
+     而 `scoreAt` 调 `rankByBm25(..., depth, ...)` 不过滤查询自身文档；ArguAna 的 1,406 条查询
+     就是 1,298 篇语料文档原文，查询把自己排第一。修为取 `depth + 1` 命中、滤 `hit.docId ===
+     query.id` 再切 `depth`。实测（anchored）：`english` 0.3032 → **0.4057**，`none` 0.2881 →
+     0.3848；production `english` 0.3599 → 0.4878。ArguAna 残差由 −9.38 变 **+0.87**。
+   - **增益约定用指数**（cortex `d5b9afba`）：`trec_eval` 的 `m_ndcg_cut.c` 累加的是 qrels 里的
+     相关值本身（线性 rel），而 `dcgAtK` 用 `2^rel − 1`；0/1 数据集无差别，分级 qrels
+     （NFCorpus、TREC-COVID 的 1/2）有差别。改 `relevance / log2(at + 2)`（仅 `relevance > 0`），
+     手算测试 0.7098 → 0.7967，`dcgAtK` 测试钉住 `[1]→1`、`[2]→2`、`[3,2]→3 + 2/log2(3)`。
+   - **负等级当相关**（cortex `d5b9afba`）：`m_ndcg_cut.c` 只累加 `gain > 0`，BEIR TREC-COVID
+     qrels 有两条 −1；`parseBeirQrels` 原样保留，现 `score < 0` 跳过，并有断言 `−1` 行等价于
+     缺行。
+   - 三处均为评估侧：不改产品默认；每条都有在旧代码上失败的回归测试（`beir.test.ts` 35 条）。
+4. **六集复核新读数**（run **`49414562764`**，cortex 远端 `d5b9afba`，success；本地三集重跑一致）：
+
+   | dataset | analysis | prod | anchored | anchor | residual |
+   |---|---|---:|---:|---:|---:|
+   | scifact | none | 0.6414 | 0.6432 | 0.6789 | −0.0357 |
+   | scifact | english | 0.6681 | 0.6606 | 0.6789 | −0.0183 |
+   | nfcorpus | none | 0.2952 | 0.2922 | 0.3218 | −0.0296 |
+   | nfcorpus | english | 0.3106 | 0.3103 | 0.3218 | −0.0115 |
+   | fiqa | none | 0.2311 | 0.2237 | 0.2361 | −0.0124 |
+   | fiqa | english | 0.2427 | 0.2280 | 0.2361 | −0.0081 |
+   | arguana | none | 0.4595 | 0.3848 | 0.3970 | −0.0122 |
+   | arguana | english | 0.4878 | **0.4057** | 0.3970 | **+0.0087** |
+   | scidocs | none | 0.1482 | 0.1430 | 0.1490 | −0.0060 |
+   | scidocs | english | 0.1522 | 0.1448 | 0.1490 | −0.0042 |
+   | trec-covid | none | 0.5335 | 0.5386 | 0.5947 | −0.0561 |
+   | trec-covid | english | 0.5568 | 0.5477 | 0.5947 | −0.0470 |
+
+   六集均值：`none` prod 0.3848 / anchored 0.3709；`english` prod **0.4030** / anchored **0.3829**；
+   锚点均值 0.3963。分析器效应六集全正（anchored +1.7/+1.8/+0.4/+2.1/+0.2/+0.9，均值 +1.2；
+   production 均值 +1.8）。**5/6 进入 ±0.02**（仅 TREC-COVID −4.70 在外）；遗漏查询数
+   `english` 55/300、101/323、336/648、315/1406、515/1000、3/50（ArguAna 从 492 起经查询词频
+   修复 −96、分析器 −48、自命中排除 −33）。
+5. **文档与证据同步**（cortex `docs/MEASURE-LEXICAL-FLOOR.md` 新增 §13；cortex-docs 更新
+   `evidence/beir/report-runner.json` 为六集复核工件、`evidence/beir/report.json` 为本地三集
+   重跑、`docs/figures/beir.json` 注释与 `docs/ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` 读数）。
+
+### 二、门禁读数
+
+- cortex `pnpm check` 全绿（exit 0）：vitest **9 336 例 / 0 失败**（core 2433 · storage 167 ·
+  ai 453 · eval **4070**（+3）· memory 2213）；覆盖率门禁 269 文件 / 19 豁免 / 0 ratchet；
+  读数 29 条；验收 46 条（B1–B4 `failed = 0`）；`docs:crosscheck` 80/81 验证 + 1 skipped；
+  `format` 通过；`prereg-status --check` GATE PASS（27 注册：20 closed / 7 open）。
+- GitHub Actions Verify：run **`49414554149`** @ `d5b9afba` **success**；`b1713697` 的
+  run `49413904315` 因被后续提交包含而 `cancelled`（非失败）。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101 = 100%**；浏览器轴端到端验收 **B1–B4 全绿**；CI 全绿。**可发布
+信号维持**（限定不变）：① 榜单覆盖仍 **1/3**（BEIR 六集有分，OAEI 与 LLMs4OL 无数据）；
+② **cortex 仍不是 SOTA**——记忆默认臂 93.05（即便未采纳的 `english` 治疗臂 94.10，仍低于
+MemCog 95.80 / Recallium 98.40 / Mastra 94.87 / Agent Zero 95.60），BEIR 可比锚点配置 0.3829
+对锚点 0.3963、远低于 `bge-small-en-v1.5` SciFact 0.7130；③ 发布凭据在仓库外。
+
+剩余 SOTA 工作项（本轮完成前两项）：
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| ---- | ---- | ---- | --- | ---- |
+| 1 | `renderToolList` 接进提示构建 | 5–8 h | ¥0 | 否 |
+| 2 | LLMs4OL harness（DeepSeek 固定） | 8–12 h | ≤¥3 | 是 |
+| 3 | OAEI 数据集接入 | 6–8 h | ¥0 | 是 |
+| 4 | TREC-COVID 残差 −4.70 定位（唯一超带集） | 4–6 h | ¥0 | 否 |
+
+合计 **23–34 h / ≤¥3**。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：LongMemEval 默认臂 93.05%（未采纳的 `english` 配对 94.10%，
+   预注册未过门）；BEIR 六集新读数 `english` 0.4030（prod）/ 0.3829（anchored）；OAEI 与
+   LLMs4OL 仍缺——榜单覆盖 **1/3** 不变。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：记忆侧 MemCog（开源、Python、
+   agentic 检索、LLM 读者，95.80）、Recallium（闭源云，98.40）、Mastra OM 94.87（`gpt-5-mini`）、
+   Agent Zero Memory 95.60（配置未披露）、Maximem Synap 95.6（~7.4K tokens，Gemini 3.8 Flash）；
+   BEIR 侧 `bge-small-en-v1.5` 0.7130、Pyserini BM25 0.6789、BEIR 论文 BM25 0.6650、
+   `all-MiniLM-L6-v2` 0.6450；**无一家公布 token 成本，成本轴留空**。本轮无新竞品发现。
+3. **同图对比**：无新点；五张图沿用，`docs/figures/beir.json` 的注释与 `absent` 段已改为新读数
+   （SciFact 各行数值不变，六集说明更新为五集进带、ArguAna 自命中修复）。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   MemCog agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索。
+5. **夺 SOTA 剩余步骤**：见第三节表，**23–34 h / ≤¥3**；下一优先是 `renderToolList` 接进提示
+   构建（零成本）与 LLMs4OL harness（≤¥3，首个新榜单分数）。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：+1.05 / b=15 c=7 p=0.134 / 能力分解 / n=99 均由独立脚本重读两份 207 MB 工件重算，
+     先校验 500 题顺序一致、首遍等于 run1；BEIR 新表由 run 49414562764 工件复算，本地三集重跑
+     逐行一致；`pnpm check` 9 336 例、覆盖门禁 269 文件、29 读数、46 判据均实跑输出。
+   - **方向**：C1 未过门就保持 `none`，未事后放宽阈值或挑最好一遍；BEIR 修复针对锚点命令的
+     可证明语义差异（`--remove-query`、`m_ndcg_cut.c` 线性 gain 与 `gain > 0`），不是拟合锚点，
+     且每处有在旧代码上失败的回归测试。
+   - **机制**：上轮接通的 `lexicalAnalysis` 派发链本轮真实派发并被注册门禁核对；三处 BEIR 修复
+     只动评估侧、不改产品默认；CI 运行 `49414554149` 全绿。
+   - **实验侧→产品侧**：评估侧读数（BEIR 索引效应、记忆臂配对）现在都落在产品默认可追溯的
+     决策上：记忆臂默认仍 `none` 有零结果记录，BEIR 修复让产品共用的 `BM25`/`dcgAtK`/qrels 解析
+     与锚点命令语义一致。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴端到端验收 **B1–B4
+全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。
+本轮没有放宽任何门禁：记忆臂 +1.05 点因 p=0.134 未采纳；BEIR 差值收窄来自修复评估语义缺陷，
+并同步钉住回归测试。

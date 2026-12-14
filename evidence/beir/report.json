@@ -39,11 +39,11 @@
     {
       "dataset": "nfcorpus",
       "analyzer": "none",
-      "production": 0.29644007243778187,
-      "anchored": 0.293466887786763,
+      "production": 0.2951904706999935,
+      "anchored": 0.2921646576803684,
       "reference": 0.3218,
-      "constantsEffect": -0.0029731846510188675,
-      "anchoredResidual": -0.028333112213236977,
+      "constantsEffect": -0.0030258130196250677,
+      "anchoredResidual": -0.029635342319631552,
       "blankDocuments": 0,
       "scored": 323,
       "empty": 25,
@@ -52,11 +52,11 @@
     {
       "dataset": "nfcorpus",
       "analyzer": "english",
-      "production": 0.3123474828786557,
-      "anchored": 0.31187497762561345,
+      "production": 0.3105788072146431,
+      "anchored": 0.3103076802896503,
       "reference": 0.3218,
-      "constantsEffect": -0.00047250525304226576,
-      "anchoredResidual": -0.009925022374386527,
+      "constantsEffect": -0.000271126924992815,
+      "anchoredResidual": -0.011492319710349697,
       "blankDocuments": 0,
       "scored": 323,
       "empty": 15,
@@ -65,28 +65,28 @@
     {
       "dataset": "arguana",
       "analyzer": "none",
-      "production": 0.3409668254934907,
-      "anchored": 0.2881317837704304,
+      "production": 0.4595263556388966,
+      "anchored": 0.3848081156630105,
       "reference": 0.397,
-      "constantsEffect": -0.052835041723060305,
-      "anchoredResidual": -0.1088682162295696,
+      "constantsEffect": -0.07471823997588611,
+      "anchoredResidual": -0.012191884336989534,
       "blankDocuments": 0,
       "scored": 1406,
       "empty": 0,
-      "missed": 396
+      "missed": 374
     },
     {
       "dataset": "arguana",
       "analyzer": "english",
-      "production": 0.35989436359583127,
-      "anchored": 0.3032114616884844,
+      "production": 0.48775248000298516,
+      "anchored": 0.4057116847693171,
       "reference": 0.397,
-      "constantsEffect": -0.05668290190734687,
-      "anchoredResidual": -0.09378853831151562,
+      "constantsEffect": -0.08204079523366803,
+      "anchoredResidual": 0.008711684769317107,
       "blankDocuments": 0,
       "scored": 1406,
       "empty": 0,
-      "missed": 348
+      "missed": 315
     }
   ],
   "anchors": [
@@ -113,7 +113,7 @@
       "analyzer": "none",
       "anchor": 0.3218,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.028333112213236977,
+      "delta": -0.029635342319631552,
       "tolerance": 0.02,
       "withinTolerance": false
     },
@@ -122,7 +122,7 @@
       "analyzer": "english",
       "anchor": 0.3218,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.009925022374386527,
+      "delta": -0.011492319710349697,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -131,29 +131,29 @@
       "analyzer": "none",
       "anchor": 0.397,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.1088682162295696,
+      "delta": -0.012191884336989534,
       "tolerance": 0.02,
-      "withinTolerance": false
+      "withinTolerance": true
     },
     {
       "dataset": "arguana",
       "analyzer": "english",
       "anchor": 0.397,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.09378853831151562,
+      "delta": 0.008711684769317107,
       "tolerance": 0.02,
-      "withinTolerance": false
+      "withinTolerance": true
     }
   ],
   "means": [
     {
       "analyzer": "none",
       "production": {
-        "mean": 0.42625331080206924,
+        "mean": 0.46535662027127506,
         "over": 3
       },
       "anchored": {
-        "mean": 0.4082734207530516,
+        "mean": 0.44006478801511345,
         "over": 3
       },
       "reference": {
@@ -164,11 +164,11 @@
     {
       "analyzer": "english",
       "production": {
-        "mean": 0.4467728831465059,
+        "mean": 0.48880269672755294,
         "over": 3
       },
       "anchored": {
-        "mean": 0.4252168384818818,
+        "mean": 0.45886114706350495,
         "over": 3
       },
       "reference": {
@@ -185,13 +185,13 @@
     },
     {
       "dataset": "nfcorpus",
-      "atProduction": 0.015907410440873848,
-      "atAnchored": 0.01840808983885045
+      "atProduction": 0.015388336514649603,
+      "atAnchored": 0.018143022609281856
     },
     {
       "dataset": "arguana",
-      "atProduction": 0.018927538102340546,
-      "atAnchored": 0.01507967791805398
+      "atProduction": 0.028226124364088556,
+      "atAnchored": 0.02090356910630664
     }
   ],
   "skipped": [],

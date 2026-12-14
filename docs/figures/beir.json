@@ -1,6 +1,6 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on this split and by 1.1 over all six datasets, and at the anchor's own configuration the row is 1.8 short -- inside the +/-0.02 band.",
-  "asOf": "2026-12-13",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on this split and by 1.8 over all six datasets at production constants, and at the anchor's own configuration over six datasets the row is 1.3 short -- five of six datasets inside the +/-0.02 band after the instrument repairs of 2026-12-14.",
+  "asOf": "2026-12-14",
   "dataset": "scifact",
   "metric": "nDCG@10",
   "queries": 300,
@@ -64,6 +64,6 @@
   ],
   "absent": {
     "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
-    "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. Four of the six are inside +/-0.02 of their anchor (SciFact -1.83, NFCorpus -0.99, FiQA -0.81, SciDocs -0.42) and two are not (ArguAna -9.38, TREC-COVID -6.99)."
+    "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. Five of the six are inside +/-0.02 of their anchor (SciFact -1.83, NFCorpus -1.15, FiQA -0.81, ArguAna +0.87, SciDocs -0.42) and one is not (TREC-COVID -4.70); the earlier ArguAna -9.38 was the query's own document ranking first, which --remove-query excludes."
   }
 }
