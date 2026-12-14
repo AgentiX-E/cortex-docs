@@ -55259,3 +55259,125 @@ y 的三种角色、measure 为 0 的拒绝）与 `cortex-eval` 的 `beir.ts`（
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
 验收仍未通过。**本轮仍然不是可发布信号**；变化在于"让产品拿到分析器"的唯一阻塞从代码缺失变成了
 一次待派发的实验。
+
+## §236.217 校准门禁拦下的 4 题不是仪器漂移，是 preference 路由在 24,000 字符边界挤出最后一轮
+
+上一轮把工作流的 `temporal` 房间从 24,000 改回参考记录的 48,000 后，派发的 `none` 校准 run
+`49323080751` 仍然失败，判词点名四道题的交付字符数变了：`06f04340 23439->23247`、
+`09d032c9 23391->21199`、`75f70248 23481->23175`、`d6233ab6 23470->20791`。本轮把根因查清：
+**不是校准工具漂移，也不是随机性，而是 S14 之后产品新增的 `single-session-preference` 路由在
+24,000 字符的 flat 房间里多占 125 字符，把原本装得下的最后一轮挤了出去**。修复方式是沿用
+`expectedMoved` 双向声明机制在参考里如实登记这四次移动，并派发一次绿色校准 run 把闭环钉住。
+**本轮花费 0 CNY，没有新榜单分数。**
+
+### 一、改了什么
+
+1. **根因确诊（证据链）**：四道题全部是 `single-session-preference` 题型；它们经
+   `answerPreference` → `#answerFlat(..., 'preference')` → `buildPrompt(contract='preference')`
+   构造提示，而 `preference` 合同的指令块长度 **518**，旧 `extractive` 为 **393**，正好 **+125**。
+   逐题比对 S14 与本次的交付集合，NEW 是 S14 的**真子集**，每道恰好少 1 轮（17→16、18→17、
+   23→22、19→18），`carried` 金轮数不变，`promptDigest` 改变——与"边界挤出一轮"完全吻合。
+   复测各合同指令块长度（用 esbuild 从 `packages/cortex-memory/src/prompt.ts` 现场打包再调用
+   `buildPrompt`）：contract 级 `extractive 393 | abstention 737 | temporal 543 | assistant 341 |
+   knowledge-update 512 | evidence-blocks-* 315 | preference 518`；ask 级 `route/extractive 161 |
+   其他 verbatim-* 393 | answer-line 627 | recommend 759`。
+2. **逐字节重放证明不是别的东西**：用当前源码的 `buildPrompt(..., 'preference',
+   {ask:'verbatim-acts', relevanceFor:()=>1, maxChars:24000})` 对工件里的 `turns` 重建提示，
+   四道题的长度与 `promptDigest` 与 run `49323080751` 的报告**逐字节一致**
+   （`5a8eee0237a93b57/23863`、`4534dafaf112c96e/21817`、`4a6c5a420b13675d/23796`、
+   `396a3e6759e37b89/21439`）。这说明交付形状由 preference 合同唯一决定，没有第二个变量。
+3. **修复：给参考加四条 `expectedMoved` 声明**（`tools/lexical-recall-reference.json`）：参考是
+   S14 那次已派发运行的归档记录，不能改写；正确动作是按 `INSTRUMENT-RETRIEVAL.md` 的双向声明
+   机制登记每一题的移动、源章节（`docs/PREREGISTRATION-PREFERENCE-ROUTE.md`）与前后数字
+   （交付轮数、`promptChars`、`carried` 不变）。未声明的移动仍会 FAIL，声明了却没移动也会 FAIL。
+4. **测试**：沿用上一轮新增的两例（`test_the_workflow_room_table_matches_the_reference_configuration`、
+   `test_the_workflow_forwards_the_lexical_analysis_axis`），本地 `pytest
+   tools/__tests__/test_lexical_recall_calibrate.py` **39 passed**；校准脚本对 run `49323080751`
+   的本地重放输出
+   `VERDICT: the instrument IS the path -- carried, total and delivered texts agree on every question, apart from the delivery the reference declares as moved.`（EXIT=0）。
+5. **提交与推送（Lambertyan）**：`7e650676`（测试：钉住工作流房间表与分析轴转发）、
+   `51c0c8a6`（`measure: declare the four preference-route deliveries the calibration gate found`），
+   远端 master HEAD `51c0c8a6`。
+
+### 二、门禁读数
+
+- **校准门禁闭环**：在 `51c0c8a6` 上派发的新 `none` 校准 run **`49329001719` 绿色通过**（1m25s），
+  日志打印五条 `MOVED (declared)`（含原有的 `b86304ba` 房间地板剪枝）并给出
+  `VERDICT: the instrument IS the path -- carried, total and delivered texts agree on every question, apart from the delivery the reference declares as moved.`；
+  `buckets` 与参考一致 `{'1-33%':129,'34-66%':114,'67-100%':236,'0%':21}`，zero-recall 21=21。
+- **candidate=english（run `49323091138`，commit `2e54b003`，工作流已修正 `temporal:48000`）
+  读数可采信，但仍只到检索层**：`predicts turns,chars / observed turns,chars`，校准判词
+  `VERDICT: valid comparison of english. Retrieval only -- accuracy, the judge and the pairing are
+  not measured by this instrument, so no accuracy claim may be drawn from this table.`
+  - 金轮 **4299 → 4320（+21）**；101 gained / 70 lost / 329 unchanged；交付证据 394 题换文、
+    391 题字符数变化（其中 1 题只裁剪不换轮）。
+  - 零召回 **21 → 18**（4 题离开零：`09d032c9, 29f2956b_abs, b0479f84, e01b8e2f`；1 题新进入：
+    `a89d7624`）。
+  - 分桶：参考 `{'1-33%':129,'34-66%':114,'67-100%':236,'0%':21}` →
+    候选 `{'1-33%':141,'34-66%':100,'67-100%':241,'0%':18}`。
+  - 能力分解：**ABS 128→130 (+2) | IE 589→551 (−38) | KU 532→527 (−5) | MR 1616→1654 (+38) |
+    TR 1434→1458 (+24)**——净增集中在多会话与时间推理，信息抽取回吐 38；这是词干化把线索接上
+    与把某些精确词形合并后的双向效应，**不是单向加益**。
+  - 配置差异 11 个字段，其中机制轴只有 `lexicalAnalysis: <absent> → "english"`；其余是离线仪器
+    的固有替换（`embedding` hash-256 对 embedding-3、`reader`/`judge` `offline-instrument`）与
+    S14 之后新增的报告行字段（`censusKeys`、`goldAccount`、`extraction:none`、`factTimeline:false`、
+    `readerSearch:false`、`resolution:raw`、`sessionClock:off`），默认关闭、不改变交付。
+- **门禁环境**：本地全量门禁与覆盖率读数沿用上一轮（`pnpm check` 9 320 例 / 0 失败，python
+  4338 passed / 19 skipped / 300 subtests passed；各包分维度 ≥99%）。本轮只改数据文件与文档，
+  无生产代码变更。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101**；榜单覆盖 **1/3**（BEIR 六集有锚点与读数，OAEI 与 LLMs4OL 仍无
+数据）。本轮把一个"看似回归的 FAIL" 变成了两条精确记录：preference 路由的预算代价是已知且
+被声明的；`english` 分析器在检索层的配对读数是 **+21 金轮、零召回 −3，但 IE −38**，是否值得
+改默认仍必须由 500 题准确率配对实验裁决。剩余项与上轮一致，顺序按"改默认的前提"重排：
+
+| 优先 | 工作                                                   | 时间   | CNY    | 出分             |
+| ---- | ------------------------------------------------------ | ------ | ------ | ---------------- |
+| 1    | 记忆臂 500 题配对：`lexical_analyzer=english` 对注册臂 | 4–6 h  | ¥15–25 | 是（决定默认）   |
+| 2    | BEIR 两个残差诊断：ArguAna −9.38、TREC-COVID −6.99     | 4–6 h  | ¥0     | 否（定位）       |
+| 3    | 浏览器轴端到端验收                                     | 6–10 h | ¥0     | 否（决定可发布） |
+| 4    | `renderToolList` 接进提示构建                          | 5–8 h  | ¥0     | 否               |
+| 5    | LLMs4OL harness（DeepSeek 固定）                       | 8–12 h | ≤¥3    | 是               |
+| 6    | OAEI 数据集接入                                        | 6–8 h  | ¥0     | 是               |
+
+合计 **33–50 h / ¥18–28**。第 1 项现在两项前置都已满足：工作流变量归一（`temporal:48000`）与
+校准门禁绿色；第 3 项仍是唯一一个阻塞"可发布信号"的零成本门。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：不变——LongMemEval 有分，BEIR 六集有分，OAEI 与 LLMs4OL 仍缺
+   （榜单覆盖 **1/3**）。本轮没有新增榜单读数；`english` 的 +21 金轮是**校准仪器的检索层读数**，
+   不是准确率，不入榜。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：与 §236.215 一致：记忆侧 MemCog
+   （开源、Python、LLM 读者、95.80）与 Recallium（闭源云、98.40）领先，cortex 93.05 落后
+   2.75 / 5.35；BEIR 侧 `bge-small-en-v1.5` 0.7130（开源、推理不是 token）、Pyserini BM25 0.6789
+   （开源、Java/Lucene）、BEIR 论文 BM25 0.6650、`all-MiniLM-L6-v2` 0.6450；**没有一家公布 token
+   成本，成本轴继续留空而不是编造**。
+3. **同图对比**：无新点，沿用五张图：`docs/figures/fig-beir-ndcg10.png`（BEIR 一条轴）、
+   `fig-longmemeval-accuracy-vs-cost.png`、`fig-longmemeval-matched-model.png`、
+   `fig-longmemeval-accuracy-ranking.png`、`fig-boards-mixed.png`。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   MemCog agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索；本轮的新事实是 preference 路由
+   的指令预算代价（+125 字符）会实打实地改变边界题的交付，这类"合同级预算"在任何竞品的提示
+   工程里都同样存在，但在对比表里尚无一家公开其合同长度，无法列出，故只记录事实、不伪造对比。
+5. **夺 SOTA 剩余步骤**：见第三节表，**33–50 h / ¥18–28**；第一优先仍是 500 题配对实验，它现在
+   有干净的单一变量输入与绿色门禁，决定 `english` 能否成为记忆臂默认。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：四题前后数字、digest 与长度比对均来自 run `49323080751` 与 S14 工件，并用当前
+     源码重放逐字节复现；`english` 的 +21 / −38 / +38 / +24 来自 run `49323091138` 校准输出原文，
+     未手工改写。金轮计数均为仪表读数，不涉及准确率。
+   - **方向**：没有为了让门禁变绿去改参考里的旧记录，也没有放宽"双向声明"检查；声明的是产品
+     行为的真实变化并写明源章节（preference 路由预注册）与精确数字，下一次任何未声明的移动仍会
+     被拦下。`english` 默认仍未切换——+21 金轮与 −38 IE 互相抵消，缺少准确率证据前不押注。
+   - **机制**：根因不是猜测——若只是"时钟/随机/工作流"差异，重建提示的 digest 不会四题全等；
+     只有按 preference 合同重建才逐字节重合。修复不依赖本地临时脚本，声明写在仓库的参考文件里
+     并由 CI 每次校准读取。
+   - **实验侧→产品侧**：`answerPreference` 是产品路由；校准门禁现在如实记录它对交付的影响，
+     使"评估侧的读数"与"产品侧真实交付"保持同一口径（约束 16），而不是把产品变化当成仪器噪声
+     吞掉。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
+验收仍未通过。**本轮仍然不是可发布信号**；变化在于校准门禁恢复绿色、`english` 的检索层读数
+第一次有了可采信的单一变量来源，唯一剩下的裁决是那一次 500 题准确率配对。
