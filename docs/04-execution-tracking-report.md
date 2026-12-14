@@ -55510,3 +55510,144 @@ cortex-docs 有消费契约文档**；浏览器轴端到端验收（存储层真
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；榜单 **1/3 有分**；浏览器轴端到端
 验收仍未通过。**本轮仍然不是可发布信号**；变化在于本体内核的对外消费契约第一次有了包元数据、
 清单、构建闭包与行为测试四层门禁，下游可以按名字失败而不是按经验猜测。
+
+## §236.219 手册 §6.8 的浏览器示例第一次作为分发验收运行；`lexicalAnalysis` 派发链接通
+
+上一轮把本体内核的消费契约做成了清单与门禁，但"浏览器轴端到端验收（OPFS + 手册示例 + 分发冒烟）"
+仍缺一条：`docs/USER-MANUAL.md` §6.8 的浏览器示例只被类型检查过、从未执行；五个包只在 Node 下
+装 tarball 冒烟过、从未在浏览器里运行。本轮新增 `manual-probe.mjs`，在干净消费者项目里装 tarball、
+在运行时读出手册里的 ```ts 围栏并用 esbuild 编译、在真实 Chromium 里经 OPFS 跑两次（重启前后），
+把浏览器渲染的 prompt 字节与 Node 基线逐字节对齐。同时把 `lexicalAnalysis` 轴补进派发链与注册
+门禁，使"`english` 对注册臂的 500 题配对"下一次可以直接派发。**本轮花费 0 CNY，无新榜单读数。**
+
+### 一、改了什么
+
+1. **新增分发级浏览器端到端探针**（`packages/cortex-memory/test/browser/manual-probe.mjs`）：
+   - **装 tarball**：`pnpm pack` 五个发布包到临时目录，用 `file:` 依赖在干净消费者项目
+     `pnpm install --ignore-scripts`，并把本地 `@sqlite.org/sqlite-wasm` 一并装为依赖（手册的
+     `sqliteModuleUrl` 指向它）。
+   - **执行手册原文**：运行时从 `docs/USER-MANUAL.md` 读取 `### 6.8` 下第一个 ```ts 围栏
+     （当前第 1499 行、41 行、sha256 `bfc5a037…`），只替换示例为调用方保留的两个
+     `declare const llm` / `declare const embed` 占位（记录型 reader + 确定性的哈希词袋向量，
+     零模型调用），**不改示例正文**。缺标题、缺围栏、围栏未闭合、缺占位都是显式失败。
+   - **消费构建**：esbuild `platform: browser` 以消费者项目为 `absWorkingDir` 打包示例与
+     `@agentix-e/cortex-storage/opfs/worker` 第二个入口；实测 **152 个输入 / 531,551 B 主包**、
+     **3 个输入 / 5,945 B worker**，且所有依赖输入都来自消费者自己的 `node_modules/.pnpm`
+     tarball 安装（`installedOnly: true`；任何来自工作区源码的输入都会令检查失败）。
+   - **真实浏览器两次启动**：同一 profile、同一 origin，第一次 `remember` 2 轮并 `askStored`，
+     关闭浏览器后第二次重新运行完整示例；两个 store（transcript / published）都开到
+     `sqlite-wasm 3.54.1 on opfs-sahpool`，`refused` 为空；重启后语料仍为 2 轮且顺序不变。
+   - **六条检查全绿**：① tarball 构建（installedOnly）② 双 store OPFS ③ 记忆-回答（读者答复
+     `Berlin`、语料 2 轮）④ 浏览器 prompt 与安装包 Node 基线逐字节一致（**2,546 字符，
+     digest `1330085205`**）⑤ 关闭浏览器后 transcript 存活 ⑥ 重启后同一问题 prompt 不变。
+   - **可失败性证明**：`--self-test` 15 条断言（围栏解析 3 个反例、占位缺失、比对器 5 种变异）；
+     `CORTEX_MANUAL_PROBE_FAULT=stale-baseline` 把基线 digest 偏移 1 后，恰好两条 digest 检查
+     失败（4/6），证明相等性真的被比较而不是自证。
+   - **`--check` 比对器**：不仅比对 6 条检查的名称/顺序/结论，还钉住 `baseline.promptDigest`、
+     `promptChars`、`promptCount`、`corpusSize`、`sessionOrder` 与 `digestMatches`/
+     `survivesRestart`——prompt 模板改动即使所有检查仍绿也会被已提交 digest 拦下。
+2. **读数与门禁接线**：
+   - 提交读数 `packages/cortex-memory/test/browser/manual-run.json`；`tools/committed-readings.json`
+     登记为 `recomputed`（`verify.yml` 的 `browser` 作业），重载后共 **29 条读数：8 recomputed /
+     12 one-shot / 9 input**。
+   - `.github/workflows/verify.yml` 的浏览器作业新增 `CORTEX_RESULTS_MANUAL=/tmp/fresh-manual-run.json`、
+     自检步骤与 `--check` 比对步骤，工件上传加入新读数。
+   - `tools/acceptance-check.mjs` 的验收矩阵新增 **B4**（`summary.failed = 0`），共 **46 条**；
+     `docs/ACCEPTANCE-MATRIX.md` 加入 B4 行，`docs:crosscheck` 81 个标记中 80 个验证、1 个 skipped。
+   - `serveDist` 新增可选 `vendorDir`，使安装包探针服务的是消费者 node_modules 里的 sqlite-wasm，
+     默认行为不变。
+   - `docs/USER-MANUAL.md` §6.8 增加一段：该示例本身由 tarball 安装、Chromium 双启动与 Node 对账
+     的读数 `manual-run.json`（判据 B4）守护。
+   - 新增 7 条 pytest（`tools/__tests__/test_manual_browser_probe.py`）：自检、读数不变量、
+     当前手册围栏 sha256 与该读数一致（改手册不重跑探针即红）、`--check` 正反路径与缺文件。
+3. **`lexicalAnalysis` 派发链接通**（发现并补齐的真实缺口）：
+   - 产品侧 `SearchIndex` 已实现、`bench-memory-arm.ts` 已读 `CORTEX_MEMORY_LEXICAL_ANALYSIS`
+     （`none`/`english`，默认 `none`），但工作流从不转发、派发脚本从不写变量也不声明差异、
+     `readout-arm-run.py` 的 `REGISTERED_CONDITIONS` 没有它的座位——与 `S14` 同类，声明了会被
+     注册门禁以"不在词表"拒绝，不声明则 `english` 运行会被归档为注册配置的测量。
+   - 修复：`dispatch-cortex-memory-ab.py` 新增严格 `lexical_analysis_switch`（空/`none` → `none`，
+     `english` 合法，其余拒绝），每次派发在 POST 前无条件写 `CORTEX_MEMORY_LEXICAL_ANALYSIS`，
+     `declared` 集合仅在 `!= none` 时声明 `lexicalAnalysis`；`benchmark-cortex-memory.yml` 以
+     `${{ vars.CORTEX_MEMORY_LEXICAL_ANALYSIS || 'none' }}` 转发（输入名额仍 24/25，未动）；
+     `REGISTERED_CONDITIONS` 增加 `('lexicalAnalysis', 'none')`（**11 个条件 / 32 个比较字段**，
+     相应更新 `test_registration_diff.py` 的计数断言与注释）。
+   - 新增 7 条接线测试（`tools/__tests__/test_lexical_analysis_wiring.py`）：工作流转发与字面量
+     `none` 回退、未占输入名额、先写后派发、语法拒绝、条件声明按差异、门禁注册值、与评估臂词表
+     双向一致。下一次派发只需 `CORTEX_MEMORY_LEXICAL_ANALYSIS=english python3
+     tools/dispatch-cortex-memory-ab.py …`。
+4. **提交（Lambertyan，远端已推送）**：`20ec9135`（手册浏览器示例分发验收与 B4）、
+   `54c1b9c8`（`lexicalAnalysis` 派发接线）。
+
+### 二、门禁读数
+
+- `pnpm check` **全绿（exit 0）**：vitest **9 333 例 / 0 失败**（core 2433 · storage 167 ·
+  ai 453 · eval 4067 · memory 2213）；python **4354 passed / 19 skipped / 300 subtests**
+  （较上轮 +14，正好等于两个新测试文件的 7 + 7）；覆盖率门禁 **269 文件 / 19 豁免 /
+  0 ratchet**；能力普查 **101/101 shipped，48 benchmarked** 不变。
+- 读数与验收：`readings:check` **29 条**全部登记（8 recomputed）；`acceptance:check`
+  **46 条判据**（B1–B4 均为 `failed = 0` pass）；`docs:crosscheck` 80/81 标记通过、1 skipped；
+  `manual:check` 通过（手册 §6.8 新句不改围栏）；`lint`/`typecheck`/`format` 全过。
+- 新探针本地实测：6/6 检查通过，prompt 2,546 字符、digest `1330085205` 在 Node、浏览器、
+  重启后三者相等；故障臂 `stale-baseline` 4/6（两条 digest 检查精确失败）。
+- GitHub Actions Verify run `49405326595` @ `54c1b9c8`：**四个作业全部 success**（Verify library /
+  Verify browser suites / Verify the browser suite on Firefox / Verify against PostgreSQL）。
+  浏览器作业日志：`6/6 checks passed -> /tmp/fresh-manual-run.json`；
+  `manual §6.8 line 1499, prompt 2546 chars, digest 1330085205: node 1330085205, browser
+  1330085205, after restart 1330085205`；`ok /tmp/fresh-manual-run.json agrees with …
+  packages/cortex-memory/test/browser/manual-run.json: 6 checks identical in order and verdict,
+  prompt 2546 chars, digest 1330085205`。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101 = 100%**；**浏览器轴端到端验收（OPFS 层 B1/B2、组合 B3、手册示例 +
+分发 B4）四条 gate 全部有读数、由 CI 重算并比对**。按最近若干轮的既定判据（机制 100% +
+浏览器轴端到端验收 + CI 全绿），本轮首次满足并给出**可发布信号**；两条限定必须随发布文案
+一起走：① 榜单覆盖仍 **1/3**（BEIR 六集有分，OAEI 与 LLMs4OL 无数据）；② **cortex 仍不是
+SOTA**（记忆 93.05 落后 MemCog 95.80 / Recallium 98.40，BEIR 落后 `bge-small-en-v1.5` 0.7130）。
+剩余 SOTA 工作项（浏览器轴移除后）：
+
+| 优先 | 工作                                                   | 时间   | CNY    | 出分             |
+| ---- | ------------------------------------------------------ | ------ | ------ | ---------------- |
+| 1    | 记忆臂 500 题配对：`lexical_analyzer=english` 对注册臂 | 4–6 h  | ¥15–25 | 是（决定默认）   |
+| 2    | BEIR 两个残差诊断：ArguAna −9.38、TREC-COVID −6.99     | 4–6 h  | ¥0     | 否（定位）       |
+| 3    | `renderToolList` 接进提示构建                          | 5–8 h  | ¥0     | 否               |
+| 4    | LLMs4OL harness（DeepSeek 固定）                       | 8–12 h | ≤¥3    | 是               |
+| 5    | OAEI 数据集接入                                        | 6–8 h  | ¥0     | 是               |
+
+合计 **27–40 h / ¥15–28**。第 1 项的两项前置（工作流变量归一、校准门禁绿色）与派发接线已全部
+就绪，下一轮可直接预注册并派发。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：不变——LongMemEval 有分，BEIR 六集有分，OAEI 与 LLMs4OL 仍缺
+   （榜单覆盖 **1/3**）。本轮无新增榜单读数；B4 是分发/浏览器验收门，不入榜。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：与 §236.215–218 一致：记忆侧 MemCog
+   （开源、Python、LLM 读者、95.80）与 Recallium（闭源云、98.40）领先，cortex 93.05 落后
+   2.75 / 5.35；BEIR 侧 `bge-small-en-v1.5` 0.7130、Pyserini BM25 0.6789、BEIR 论文 BM25
+   0.6650、`all-MiniLM-L6-v2` 0.6450；**无一家公布 token 成本，成本轴留空**。本轮没有发现
+   竞品公开同级别的"从发布 tarball 安装并在浏览器执行用户手册示例"的验收读数，不伪造对比行。
+3. **同图对比**：无新点，沿用五张图：`docs/figures/fig-beir-ndcg10.png`、
+   `fig-longmemeval-accuracy-vs-cost.png`、`fig-longmemeval-matched-model.png`、
+   `fig-longmemeval-accuracy-ranking.png`、`fig-boards-mixed.png`。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   MemCog agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索。
+5. **夺 SOTA 剩余步骤**：见第三节表，**27–40 h / ¥15–28**；第一优先 500 题配对已具备全部前置
+   与派发入口。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：152 输入 / 531,551 B、3 输入 / 5,945 B、2,546 字符、digest `1330085205`、6/6、
+     4/6 故障臂、29 条读数、46 条判据、4354 条 python 测试均由本轮实跑输出；手册围栏 sha256 由
+     探针自己的解析器在 pytest 中重算比对；`git diff` 核对过提交只含本轮文件。
+   - **方向**：没有把示例复制进探针（那样手册改了探针仍绿）；没有为过格式门禁改掉验收矩阵格式
+     （已还原无关 prettier 重排，只留 B4 一行）；没有为让 `lexicalAnalysis` 可派发而跳过注册
+     门禁，而是补齐条件座位并同步更新字段计数断言。
+   - **机制**：探针只从 tarball 安装解析依赖（`installedOnly`），浏览器与 Node 两侧都跑安装包
+     而非工作区源码；`--check` 钉住 prompt digest，故障臂证明比较能失败；`lexical_analysis_switch`
+     与评估臂词表由测试双向对照，值非法即拒绝而不是静默回退。
+   - **实验侧→产品侧**：`lexicalAnalysis` 的检索层读数（+21 金轮 / 零召回 −3 / IE −38）现在
+     有了一条从评估侧到产品侧可派发的真实通路，且注册门禁会在归档时核对它；B4 则验证用户按
+     手册安装并运行的就是评估侧测量的同一份产品。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴端到端验收 **B1–B4
+全绿**；榜单覆盖 1/3；**本轮给出可发布信号**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在
+仓库外）。变化在于：用户安装的 tarball、手册里的示例代码、真实 Chromium 的 OPFS 与 Node 基线
+第一次被同一条 CI 门禁逐字节对齐。
