@@ -55739,8 +55739,10 @@ BEIR 复核 ¥0。**
   ai 453 · eval **4070**（+3）· memory 2213）；覆盖率门禁 269 文件 / 19 豁免 / 0 ratchet；
   读数 29 条；验收 46 条（B1–B4 `failed = 0`）；`docs:crosscheck` 80/81 验证 + 1 skipped；
   `format` 通过；`prereg-status --check` GATE PASS（27 注册：20 closed / 7 open）。
-- GitHub Actions Verify：run **`49414554149`** @ `d5b9afba` **success**；`b1713697` 的
-  run `49413904315` 因被后续提交包含而 `cancelled`（非失败）。
+- GitHub Actions Verify：run **`49414554149`** @ `d5b9afba` **success**；文档提交
+  `e972f335` 的 run **`49417944446`** 四个作业（Verify library / browser suites / PostgreSQL /
+  Firefox）全部 **success**；`b1713697` 的 run `49413904315` 因被后续提交包含而 `cancelled`
+  （非失败）。
 
 ### 三、位置与剩余步骤
 
