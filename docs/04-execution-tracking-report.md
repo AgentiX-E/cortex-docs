@@ -55796,3 +55796,140 @@ MemCog 95.80 / Recallium 98.40 / Mastra 94.87 / Agent Zero 95.60），BEIR 可�
 全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。
 本轮没有放宽任何门禁：记忆臂 +1.05 点因 p=0.134 未采纳；BEIR 差值收窄来自修复评估语义缺陷，
 并同步钉住回归测试。
+
+## §236.221 域工具运行时把 `renderToolList` 接进提示构建（P1 零成本缺口关闭）
+
+本轮关闭 §236.220 表中优先级 1 的零成本项：`renderToolList` 此前只有测量与声明，没有任何提示
+构建路径把它渲染给模型。本轮在 `@agentix-e/cortex-ai/agent` 新增域工具运行时
+`runDomainTools`（配 `parseToolDecision` 与共享回复扫描器 `reply.ts`），以最小闭环把“渲染一个
+已发布域 → 解析模型决定 → 在同一域上解析并校验参数 → 执行 → 观测回灌”接通，并用真实发布入口
+`createToolSurface` 做了跨包集成验证。实现期间 `guard:ontology`、`export-census`、
+`coverage-per-file` 与 `ledger:check` 四处门禁各拦下一处真实缺陷，均已按架构与账本规则修复。
+本轮 LLM 花费 **¥0**。
+
+### 一、改了什么
+
+1. **新增域工具运行时**（cortex `docs/USER-MANUAL.md` §6.14.2、`ARCHITECTURE.md`）：
+   - `packages/cortex-ai/src/agent/domain-tools.ts`：`runDomainTools(options)` 循环；每次调用
+     把域表面 `render(domain)` 的文本原样放入 `TOOLS (<domain>):`，把观测编号放入
+     `OBSERVATIONS:`，回复契约固定两行 JSON（`call`/`done`）；`response_format` 使用
+     `json_object` 且不进提示文本；预算默认 `maxSteps: 4`、`maxTokens: 512`、
+     `observationChars: 2,000`、`budgetChars: 40,000`，非法值在调用模型前抛错，`maxSteps: 0`
+     零调用返回 `step-limit`；未知域在调用模型前返回 `unknown-domain` 空 trace。
+   - 停止序：`done` → `unparsed`/`llm-error` → 达到 `maxSteps` → 达到 `budgetChars`。
+   - 拒绝是数据：邻域工具由表面的 `resolve` 拒绝（`unlisted-tool`，detail 点名持有域）；
+     参数校验先必需参数缺失、再未声明参数、再四类 JSON 原始类型（`string`/`number`/`boolean`/
+     `array`，其余 `object`/`integer` 等留给执行器）；拒绝与执行器异常分别记为
+     `refused`/`error` 观测，模型可在同一轮自行纠正。
+   - `packages/cortex-ai/src/agent/tool-decision.ts`：`parseToolDecision` 解析容忍包裹/尾逗号/
+     中文引号的最后一个已识别决策，并对截断、缺工具名、`arguments` 非对象、未知动作给出具名
+     `unparsed` 原因。
+   - `packages/cortex-ai/src/agent/reply.ts`：从 `parse.ts` 抽取共享 JSON 对象扫描器
+     （`objectSlices`/`endsWithTruncatedAction`/`parseObject`），`parseDecision` 行为不变，两个
+     循环共享同一套易错回复读取。
+   - `packages/cortex-ai/src/agent/tool-types.ts`：`ToolDecision`/`ToolStep`/`ToolTrace`/
+     `ToolRunOptions` 与结构化表面视图类型；`tool-types.ts` 声明为零语句纯类型文件。
+2. **修复本体层反向依赖（`guard:ontology` 拦下的真实架构缺陷）**：
+   - 初版在 `cortex-ai` 内直接 import `@agentix-e/cortex-core/ontology` 取 `renderToolList` 与
+     `ToolListing`/`ToolCall`/`ToolSchema`，`node tools/ontology-independence.mjs` 报
+     `PROBLEM packages/cortex-ai/src/agent/domain-tools.ts: imports @agentix-e/cortex-core/ontology`
+     与同文件 `tool-types.ts`：产品路径禁止依赖 ontology 层。
+   - 修法不是给守卫开例外，而是让 `cortex-ai` 以结构化视图接收宿主表面：`surface` 增加
+     `render(domain): string`，`list`/`resolve` 的返回类型由 `cortex-ai` 本地结构类型描述
+     （三个视图类型不导出，避免制造新孤儿）；已发布的 `createToolSurface().surface.render`
+     仍由 `renderToolList(toolsOf(registry, domain))` 生成，因此提示中的域清单仍真实经过
+     `renderToolList`，而 `cortex-ai` 对 ontology 层零依赖。
+3. **四处账本/门禁同步（均为门禁发现的真实遗漏）**：
+   - `tools/export-census-baseline.json` + `tools/rebuild-export-census-baseline.py`：新增
+     `runDomainTools` 单一公开入口的已登记孤儿（分组 `agent-domain-tools-surface`，理由：
+     宿主应用是调用者、树内读者仅测试与手册示例，与 `createToolSurface` 同形；同时为重建脚本补
+     路径常量、分类分支、RATIONALE 与 GROUP_ORDER）；总数更新为 2022 导出 / 1317 有调用者 /
+     705 孤儿（611 仅本文件引用、94 无引用）。
+   - `tools/coverage-per-file-baseline.json`：登记 `cortex-ai/src/agent/tool-types.ts` 为
+     `nothing-to-execute`（全为类型声明，无可执行语句），避免 0/0 被读成 100%。
+   - `docs/PRODUCT-CAPABILITY-LEDGER.md`：重生成模块普查，新模块使到达模块 142→145、未被任何
+     行点名 113→116（报告不设门禁）。
+4. **测试（无 mock，真实行为）**：
+   - `packages/cortex-ai/src/__tests__/agent/domain-tools.test.ts` **17 条**：`parseToolDecision`
+     正反例；只渲染目标域（断言不含邻域 `refund(`）；邻域拒调且回传持有域名；参数校验
+     （缺必需、未声明、四类类型、可选参数全形状、`untyped`/`object`）；`maxSteps: 0` 零调用；
+     预算参数非法拒绝；观测空白折叠与截断（`abcde…`）；自定义 `maxTokens`；提示预算停止；
+     异步执行器；非 Error 拒绝；执行器抛 Error 与非 Error；未知域零调用；截断/预算补第二条回复
+     避免把测试自身造成 `llm-error`。
+   - `packages/cortex-memory/src/__tests__/agent-domain-tools.test.ts` **2 条**：经发布入口
+     `createToolSurface` 驱动 `runDomainTools`，断言提示含 `search(query: string)`、不含
+     `refund(order: string)`、邻域调用记 `refused`/`unlisted-tool` 并在下一次提示中回传
+     `"billing"`；未知域零调用。
+   - 新增文件覆盖率 `domain-tools.ts`/`reply.ts`/`tool-decision.ts` 均 **100/100/100/100**
+     （语句/分支/函数/行）。
+
+### 二、门禁读数
+
+- cortex `pnpm check` 全绿（exit 0）：vitest **9 355 例 / 0 失败**（core 2433 · storage 167 ·
+  ai **470**（+17）· eval 4070 · memory **2215**（+2））；工具/脚本测试 4,354 通过 / 19 跳过 /
+  300 子测试；覆盖率门禁 **272 文件 / 20 豁免 / 0 ratchet**（cortex-ai 27 文件
+  100/100/100/100；cortex-core 99.76/99.10/99.91/99.93；cortex-eval 99.62/98.73/99.86/99.80；
+  cortex-memory 99.75/99.48/99.86/99.80；cortex-storage 100/100/100/100）；导出普查
+  2022 导出 / 1317 有调用者 / 705 孤儿，`no new orphans beyond the recorded baseline`；
+  `ontology-independence` 40 文件 / 101 能力 101 已交付 / 48 已基准化、无 PROBLEM；能力账本
+  39 行 28 产品（9 有门禁）/ 2 阻塞 / 9 仪表 / 0 缺口；读数 29 条；验收 46 条；手册
+  `2 page(s), 53 example(s), 3 contract table(s) matched (83/83)`；`docs:crosscheck`
+  80/81 验证 + 1 skipped（318 文档）；`format` 通过。
+- GitHub Actions Verify：run **`49440774880`** @ `dd1bc38c` **success**
+  （Verify library / browser suites / PostgreSQL / Firefox 四作业）；cortex 远端提交
+  `dd1bc38c`（本地重建后 SHA 变化，树一致：14 文件）。
+- open issues 两仓库 0、open PR 0；cortex Dependabot 11 条告警全部 `state=fixed`（0 条 open）。
+
+### 三、位置与剩余步骤
+
+产品完成度（机制）**101/101 = 100%**；浏览器轴端到端验收 **B1–B4 全绿**；CI 全绿。**可发布
+信号维持**（限定不变）：① 榜单覆盖仍 **1/3**（BEIR 六集有分，OAEI 与 LLMs4OL 无数据）；
+② **cortex 仍不是 SOTA**——记忆默认臂 93.05（未采纳的 `english` 治疗臂 94.10，仍低于
+MemCog 95.80 / Recallium 98.40 / Mastra 94.87 / Agent Zero 95.60），BEIR 可比锚点配置 0.3829
+对锚点 0.3963、远低于 `bge-small-en-v1.5` SciFact 0.7130；③ 发布凭据在仓库外。本轮补齐的是
+产品机制可达性：`renderToolList` 从“已发布但无提示调用者”变为有真实运行时与跨包集成证据。
+
+剩余 SOTA 工作项（本轮完成优先级 1）：
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| ---- | ---- | ---- | --- | ---- |
+| 1 | LLMs4OL harness（DeepSeek 固定） | 8–12 h | ≤¥3 | 是 |
+| 2 | OAEI 数据集接入 | 6–8 h | ¥0 | 是 |
+| 3 | TREC-COVID 残差 −4.70 定位（唯一超带集） | 4–6 h | ¥0 | 否 |
+
+合计 **18–26 h / ≤¥3**；下一优先是 LLMs4OL harness（首个新榜单分数，成本天花板 ¥3）。
+
+### 四、六个必答问题
+
+1. **权威测评集与榜单完备性**：LongMemEval 默认臂 93.05%（未采纳的 `english` 配对 94.10%，
+   预注册未过门）；BEIR 六集 `english` 0.4030（prod）/ 0.3829（anchored）；OAEI 与 LLMs4OL 仍缺
+   ——榜单覆盖 **1/3** 不变。本轮没有新评测集出分（域工具运行时为零成本产品机制）。
+2. **竞品穷举（含是否用 LLM、技术栈、指标与成本口径）**：记忆侧 MemCog（开源、Python、
+   agentic 检索、LLM 读者，95.80）、Recallium（闭源云，98.40）、Mastra OM 94.87（`gpt-5-mini`）、
+   Agent Zero Memory 95.60（配置未披露）、Maximem Synap 95.6（~7.4K tokens，Gemini 3.8 Flash）；
+   BEIR 侧 `bge-small-en-v1.5` 0.7130、Pyserini BM25 0.6789、BEIR 论文 BM25 0.6650、
+   `all-MiniLM-L6-v2` 0.6450；**无一家公布 token 成本，成本轴留空**。本轮无新竞品发现。
+3. **同图对比**：无新点；五张图沿用（域工具运行时不产生准确率/成本读数，其成本为 0 次模型调用
+   以外的本地门禁时间）。
+4. **是否穷尽领军竞品可借鉴价值**：没有。清单仍是 LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   MemCog agentic 检索、GraphRAG 社区摘要、LightRAG 双层检索。
+5. **夺 SOTA 剩余步骤**：见第三节表，**18–26 h / ≤¥3**；下一优先 LLMs4OL harness（8–12 h，
+   ≤¥3，首个新榜单分数），随后 OAEI 数据集接入（¥0）与 TREC-COVID 残差 −4.70（¥0）。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：测试数 9 355（+19：ai +17、memory +2）、覆盖 272 文件/20 豁免、导出 2022/1317/
+     705、能力 101/101 均由 `pnpm check` 实跑输出复算；手册 53 例/83 契约由 `manual:check`
+     实跑；CI 读数取自 GitHub Actions API。
+   - **方向**：门禁发现本体层反向依赖后没有给守卫开白名单，而是把依赖改为结构化表面接收；
+     `renderToolList` 仍由已发布 `createToolSurface` 的 `render` 生成，提示路径真实经过它；
+     未把域工具运行时伪装成新评测分数，本轮不宣称任何 SOTA 提升。
+   - **机制**：`cortex-ai` 保持只依赖 `cortex-core` 且不碰 ontology 层（守卫 0 PROBLEM）；
+     拒绝与错误是带类型的观测而非异常；孤儿与 0/0 文件按账本规则登记而非删除能力；`maxSteps: 0`
+     零调用控制与预算上限使每次运行成本可事前计算。
+   - **实验侧→产品侧**：`parseDecision` 的容错扫描器被抽取为两个循环共享，产品路径的两套读取
+     不再分叉；`createToolSurface` 的域分区在提示文本与解析边界两处同时生效，跨包测试证明
+     评估/宿主侧拿到的表面就是产品运行时消费的同一形状。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴端到端验收 **B1–B4
+全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。
+本轮不放宽任何门禁：四处新发现（本体层反向依赖、新孤儿、0/0 类型文件、能力账本漂移）全部按
+规则修复并登记，`pnpm check` 与 CI 均真实全绿。
