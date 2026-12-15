@@ -206,7 +206,7 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
 | **P3c（已完成）** | 演化即值：候选区、基线身份、块作用域、锁定不可变、草稿过期、确认、受治理读 + HMAC 证据（`O-09`/`O-10`/`O-51`–`O-55`/`O-74`/`O-76`/`O-77`/`O-79`） | P3 | 十条恒等式全绿；四个文件各自 100/100/100/100 | — | ¥0 |
 | **P3d（已完成）** | 语义契约 `O-42`–`O-44` + 提案读取 `O-56`/`O-57`/`O-59` | P3 | 七条理由全可达；六类违规必带字段路径；七种修复全记账；三文件 100/100/100/100 | — | ¥0 |
-| **P4** | LLMs4OL 评测夹具（Term Typing / Taxonomy / Blind 切分） | P1、DeepSeek 可用 | Reuse 赛道 F1 ≥ 0.9200 / 0.8540；Task A 分项与 Non-Taxonomic-RE 0.0000 分开报 | 2 轮（8–12 h） | **≤¥3**（§236.220/221 成本口径校准；初稿 ¥30–60/轮已作废并记入 §11） |
+| **P4（已出样本读数，§236.226）** | LLMs4OL 评测夹具（Term Typing / Taxonomy / Blind 切分）：打分器 30 例四维 100、CLI、dispatch-only `ontology-llms4ol.yml` | P1、DeepSeek 可用 | 已出 Runner 120 例 exact-only 读数：Task B graph 0.8343 / Term-Typing 1.0000 / Taxonomy 0.9009 / Non-Tax 0（¥0.191504）；Task A graph 0.6115 / Term-Typing 0.2308 / Taxonomy 0.6765 / Non-Tax 0（¥0.240538）。**样本非全量、仅 exact，暂不与 Reuse 全量三匹配族基线（0.9200/0.8540/0.8692）同表判达标**；全量 + fuzzy/semantic 为下一步 | 已完成主体（8–12 h 中本轮落地） | **¥1.67 累计**（单次 ≤¥0.24；每次预算上限 ¥3，§236.220/221 校准；初稿 ¥30–60/轮已作废并记入 §11） |
 | **P5（已完成，§236.223）** | OAEI Conference 夹具（21 组 + 两条逻辑准则）：转换器 `tools/oaei-prepare.py`、打分器 `cortex-eval/src/ontology-oaei.ts`（100/100/100/100）、CLI `tools/oaei-conference.mjs`、dispatch-only `ontology-oaei.yml` | —（纯词法基线，不依赖模型接线） | **已出 `ra1` 仪器读数**：21/21 对、0 拒绝，`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 0.5708；consistency violations **0**、non-conservative 7 对 / leaked 13；官方表用 `rar2-M3` 且未公开分发，**不与官方表同表比较** | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
 | **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
 
@@ -268,6 +268,18 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
    读数**，不与官方表（ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61 / LSMatch 0.55）
    同表比较；「与官方榜同表」的部分仍待官方分发 `rar2-M3` 或另行声明口径。原缺口记录保留。
 
+**2026-12-15 新增（§236.226）**：LLMs4OL 2026 学习榜单 harness 落地并首次出分。打分器
+`packages/cortex-eval/src/ontology-llms4ol.ts`（30 例、四维 100/100/100/100）复现官方
+`graph_similarity.py` 的 exact 家族与三任务行（Term-Typing / Taxonomy / Non-Taxonomic-RE），
+`tools/llms4ol-bench.mjs` 支持 DeepSeek 臂与离线 `--predictions` 臂、按最坏 token 预算守卫并保留
+`predictions`/`diagnostics` 产物；`workflow_dispatch`-only 的 `ontology-llms4ol.yml` 在 Runner
+跑出 Task B 120 例（graph **0.8343**、Term-Typing **1.0000**、Taxonomy **0.9009**、¥0.191504）与
+Task A 120 例（graph **0.6115**、Term-Typing **0.2308**、Taxonomy **0.6765**、¥0.240538），
+均 `complete=true`、`budgetStopped=0`。修复轨迹抓出并解决三类真实缺陷（首末括号解析失败、选中正文
+格式示例、错过单扁平三元组导致 64/120 空预测），复跑后 `rejectedEntries=0`、Task B graph 从
+0.4271 升到 0.8343。**未冒充项**：仅 exact 匹配族、120 例按 id 排序样本，非全量 1799/2018，也
+不与官方全量三匹配族表混排；评估→产品学习层（`admitLearning` 落图）的接线列为下一步缺口（注意 16）。
+
 **2026-12-15 新增（§236.223）**：OAEI Conference harness 落地。打分器
 `packages/cortex-eval/src/ontology-oaei.ts` 复用公开本体子路径的 `proposeAlignments` 与
 `checkAlignment`（`owl:disjointWith` 以 `asserted` 桥接公理传入，检出 emptied-class 违规），
@@ -324,6 +336,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-15 联网复核 | 旧文 LSMatch P 0.88；未区分 LLMs4OL Task A 分项；SHACL 1.2 未写最新草案日期 | 官方页 LSMatch P 0.83（0.88 标注待核）；LLMs4OL Task A Term-Typing 0.4956 / Taxonomy 0.5926 / Non-Taxonomic-RE 0.0000；SHACL 1.2 Core WD 2025-11-25 | 旧读数不删，新增 §6.2 第 4 点与 landscape §8 交叉标注来源 |
 | 2026-12-15 §236.223 | P5 列为「依赖 P4 模型接线」；OAEI「未接入 / 未出分」 | P5 以纯词法基线实测完成：`ra1` 参考 21/21 对，`ra1-M1` P 0.8776 / R 0.4981 / F1 0.6355、一致性违规 0、非保守 7 对；官方表 `rar2-M3` 参考未分发，不混表 | 正文 P5 行与缺口 2 标注已完成并保留原依赖/缺口说明；此表保留旧状态 |
 | 2026-12-15 §236.224 | P1 行写「SHACL 1.0/1.2 Core 快照接入，98/98」，但 1.2 快照当时未接入、98/98 是 1.0 读数 | 1.2 Core 套件已快照（`6c5ff0401783`）并出分栏读数：163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8，另有 10 个 RDF 1.2 语法文件无法用 rdflib 转换并逐文件记录；1.0 仍严格 98/98 门禁 | 修正 P1 行并保留旧表述；差距清单写进 landscape §8.3 与 `docs/SHACL-CONFORMANCE.md` §8 |
+| 2026-12-15 §236.226 | P4 列为待派发；08 记 LLMs4OL「未出分」 | P4 harness 已落地并出 120 例 exact-only 读数（Task B graph 0.8343 / Term-Typing 1.0000 / Taxonomy 0.9009 / ¥0.191504；Task A graph 0.6115 / Term-Typing 0.2308 / Taxonomy 0.6765 / ¥0.240538），累计 ¥1.67；样本非全量、仅 exact，不可与官方全量三匹配族表同表 | 正文 P4 行、§10 与 08 行标注已出样本读数；原基线口径与阈值保留作同口径后的目标 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），

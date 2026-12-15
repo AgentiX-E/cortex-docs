@@ -279,3 +279,47 @@ LSMatch 0.55（P 0.83）/ StringEquiv 0.53 同表排序。即便以 `ra1` 看，
 - 来源：https://oaei.ontologymatching.org/2025/conference/ （`data/conference.zip`、
   `data/reference-alignment.zip`）、run `49482710456` 日志与 artifact `oaei-conference`；
   §8.2 的官方表来源同上。
+
+### 8.10 LLMs4OL 2026 实测读数与竞品对照（§236.226）
+
+**一手数据与官方指标**：`sciknoworg/LLMs4OL-Challenge` 的 `main/2026/` 下 Task A Flagship
+`test_task_a.json` 共 **2018 例**（字段 `id/context/terms/types/primitive-ontology-triples`），
+Task B Reuse `test_task_b.json` 共 **1799 例**（`id/context/terms/types/initial-primitive-ontology-
+triples/extended-primitive-ontology-triples`），均为扁平 JSON 列表，gold 端点在闭词表内（Task B
+为 `terms+types+initial` 端点）。Task B 中 1778 例 `terms=[]`、122 例有 terms（对应 `instance-of`
+gold）；Task B gold 关系计数 `is-a` 6486、`instance-of` 454、`disjoint-with` 2（非分类关系）。
+官方 `2026/metrics/graph_similarity.py` 的 `exact_match` 家族 =
+`(edge_f1 + neighborhood_similarity + taxonomy_similarity) / 3`：`normalize` 为小写、去首尾、空白
+折叠；`edge_f1` 为规范化三元组集合 F1（两侧皆空=1、单侧空=0）；`neighborhood_similarity` 为节点
+有标签入/出边集合 Jaccard 均值（跳过空并集）；`taxonomy_similarity` 只在 `is-a` 有向图上算祖先∪
+后代集合 Jaccard 均值（跳过空并集）。`fuzzy_match`（RapidFuzz Indel + Hungarian，阈值 0.9）与
+`semantic_match`（`nomic-embed-text-v1.5`）未实现、不冒充；Task C `taxonomy.py` 不在本轮范围。
+
+**2026 冠军/基线与配置**（arXiv:2608.27101，pro-team）：Qwen2.5-14B-Instruct +
+all-MiniLM-L6-v2 RAG，Task A top-5 / Task B top-2，max new tokens 900/320，输入 3072 截断，
+Task B 闭词表过滤「至少一端在词表」（Task A 无过滤）。Task B Semantic SGS **0.8692** / Exact
+**0.8480** / Term-Typing F1 **0.9200**（P .9324 / R .9079）/ Taxonomy F1 **0.8540**（P .9369 /
+R .7846）/ Non-Taxonomic-RE **0.0000**；Task A Semantic SGS **0.7416** / Exact **0.5353** /
+Term-Typing **0.4956** / Taxonomy **0.5926** / Non-Taxonomic-RE **0.0000**；Task C 未提交。
+论文未披露精确 token 成本，只能按 3072 输入上限与 900/320 输出上限估算。
+
+**Cortex 实测（dispatch-only，DeepSeek `deepseek-chat`，按 id 排序取前 120 例，仅 exact 匹配族）**：
+Task B（run `49553466561`，120/1799）：graph **0.8343**、Term-Typing **1.0000**、Taxonomy
+**0.9009**、Non-Tax 0、¥0.191504（69,480 prompt / 6,568 completion token）、`parsedEmpty=9`、
+`rejectedEntries=0`；Task A（run `49555447153`，120/2018）：graph **0.6115**、Term-Typing
+**0.2308**、Taxonomy **0.6765**、Non-Tax 0、¥0.240538（61,941 / 14,582 token）、`parsedEmpty=4`。
+**禁止混表**：样本不是全量，匹配族只有 exact，官方主表含 fuzzy/semantic 三族；数值接近是因样本
+偏差与任务难度不同，不能据此宣称超过或等同冠军。
+
+**DeepSeek 计价与模型退役注记（2026-12-15）**：官方计价页现行模型 `deepseek-flash`（旧名
+`deepseek-v4-flash` 等）与 `deepseek-v4-pro`；第三方页记录 `deepseek-chat` / `deepseek-reasoner`
+于 2026-07-24 退役，但本轮 Runner 以 `deepseek-chat` 的调用均正常返回。预算守卫按保守高峰 Flash
+费率 `prompt 2 CNY/M`、`completion 8 CNY/M` 计价；后续默认模型应切到 `deepseek-flash` 以避开
+退役风险。**修复轨迹与机制缺口**：三类解析缺陷（首末括号、格式示例、单扁平三元组）按 Runner 产物
+根因修复，Task B graph 由 0.4271 升至 0.8343；评估→产品学习层 `admitLearning` 的接线尚未完成，
+列为下一步具名缺口。
+
+- 来源：https://github.com/sciknoworg/LLMs4OL-Challenge （`2026/` 数据集与
+  `2026/metrics/graph_similarity.py`）、arXiv:2608.27101、run `49553466561` / `49555447153`
+  日志与 `llms4ol-report` 产物、DeepSeek 官方计价页
+  https://api-docs.deepseek.com/zh-cn/quick_start/pricing 。

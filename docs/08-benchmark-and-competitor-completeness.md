@@ -218,7 +218,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 |---|---|---|---|---|
 | W3C SHACL 1.0/1.2 Core | partial（`sh:conforms`）+ full（规范化报告行等价）；1.0 approved cases 98，1.2 Core 套件 163 cases | 1.0 快照 `f8f2489a46b1` **98/98** partial+full、blocked 0；1.2 快照 `6c5ff0401783`（§236.224）：197 源文件中 187 转 NT、10 为 RDF 1.2 语法无法转换（manifest 逐文件记录），163 cases、121 runnable、**partial 114/121、full 116/121**、blocked 43（1.2 新增谓词）、failed 8（具名 1.2 语义差：Debug/Trace 不算违规、`sh:conformanceDisallows`、property shape 上 `sh:closed`、列表 `sh:class`、`sh:defaultValue`、`sh:shape` 目标、`sh:ShapeClass`） | Shifty 0.7.0-alpha.2 **98/98**（SPARQL 21 通过 + 1 预期失败）；RDF Studio **98/98**（Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1） | ¥0（离线快照，dispatch-only workflow） |
 | OWL 2 RL Tables 4–9 | `implemented/78`、`falseHeadedImplemented/17` | **78/78**、**17/17**，每条 false 带见证；`materializeRlGuarded` 可拒绝截断闭包 | GROWL 自报 76/78；purrdf 明确 17 条 false 与 refutation 结构；Table 8 仅实现 3/5 | ¥0（本地纯函数） |
-| LLMs4OL 2024–2026 | Term-Typing / Taxonomy / SGS；Task A Flagship 与 Task B Reuse 分段；Seen/Blind 分报 | **未出分**（harness 待派发，C8） | 2026 Reuse：0.9200 / 0.8540 / 0.8692；Flagship SGS 0.7416（Exact 0.5353 / Fuzzy 0.6889），Term-Typing 0.4956、Taxonomy 0.5926、Non-Taxonomic-RE **0.0000**（Qwen2.5-14B-Instruct + MiniLM RAG） | 预算 ≤¥3（DeepSeek 固定） |
+| LLMs4OL 2024–2026 | Term-Typing / Taxonomy / SGS；Task A Flagship 与 Task B Reuse 分段；Seen/Blind 分报 | **已出 120 例 exact-only 样本读数（§236.226，run `49553466561` / `49555447153`）**：Task B graph **0.8343** / Term-Typing **1.0000** / Taxonomy **0.9009** / Non-Tax 0（¥0.191504）；Task A graph **0.6115** / Term-Typing **0.2308** / Taxonomy **0.6765** / Non-Tax 0（¥0.240538）；均 `complete=true`。**样本非全量、仅 exact 匹配族，不可与官方全量三匹配族表同表** | 2026 Reuse：0.9200 / 0.8540 / 0.8692；Flagship SGS 0.7416（Exact 0.5353 / Fuzzy 0.6889），Term-Typing 0.4956、Taxonomy 0.5926、Non-Taxonomic-RE **0.0000**（Qwen2.5-14B-Instruct + MiniLM RAG） | ¥1.67 累计（单次 ≤¥0.24；每次预算上限 ¥3，DeepSeek 固定） |
 | OAEI 2025 Conference / CE | 21 组参考对齐 micro P/R/F1 + consistency/conservativity 违规数 | **已出 `ra1` 仪器读数（§236.223，run `49482710456`，¥0）**：21/21 对、0 拒绝；`ra1-M1` P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13。官方表基于 `rar2-M3` 且该参考未公开分发→**不与官方表同表比较**；CE 未接 | Conference（`rar2-M3` 官方表）：ALIN 0.65、LogMap 0.64（P .76/R .56）、Matcha 0.63、Agent-OM 0.61（P .64/R .59）、MDMapper 0.58、edna 0.56、LogMapLt 0.56、LSMatch 0.55（P .83）、StringEquiv 0.53；CE：LogMap 0.646、Agent-OM 0.603（P .469/R .844） | ¥0（无模型调用，dispatch-only） |
 | BEIR 词法地板 | nDCG@10，同数据集同锚点 | 六集 `english` 0.4030（prod）/0.3829（anchored），锚点同六集 0.3963；TREC-COVID −4.70 为具名缺口 | BM25 均值来源 0.426–0.434（本文沿用 0.429）；逐集 BM25：SciFact 0.665 / NFCorpus 0.325 / ArguAna 0.315 / FiQA 0.236；`bge-small-en-v1.5` SciFact 0.7130；Qwen3-Embedding-0.6B MTEB 公开值 SciFact 69.72 / NFCorpus 36.71 / ArguAna 70.97 / FiQA 46.61 / SCIDOCS 24.41（非同台实测） | ¥0（dispatch-only 已出分） |
 | 规模台子 LUBM / WatDiv / SP²Bench / BSBM | LUBM 14 查询、UBA 生成器（LUBM1 82,415 triples、LUBM5 2,224,750 triples）；规模曲线 R²≥0.95 | 本地分区无损/子集/census 冻结已完成；runner 规模曲线待 C7 | 未做同台竞品对比 | ¥0（本地/runner） |
@@ -231,12 +231,17 @@ ontogpt、clearai-dsh 等，详见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §
 「榜单覆盖 1/3」结论不变；本轮新增的是可复跑的评测夹具、逻辑准则实测（违规 0 / 非保守 7 对）
 与转换/打分门禁读数，不是与官方表可比的榜单分数。
 
-**六问回写（本体线局部）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/LUBM 等），OAEI
-已出 `ra1` 仪器读数（官方 `rar2-M3` 未分发），LLMs4OL 尚未出分；② 竞品以开源
-Python/Rust/Go/TypeScript 实现为主，仅 OAEI 的 Agent-OM
-等使用 LLM，且多不公开 token 成本；③ 本体线暂无准确率×成本同图点（`ra1` 读数与竞品不同参考，
-禁止混画）；④ 可借鉴清单仍
-包含 LogMapLLM 的 LLM-as-oracle 选择性调用（仅在高不确定对应上调用，Bio-ML top-2 0.751）与
-purrdf 的 refutation 判定思路；⑤ 夺 SOTA 剩余路径见 `03` 的 C7→C8（≤¥3）→TREC-COVID；⑥ 机制侧
-本地最佳组合已全部经产品子路径与门禁交付，OAEI harness 调用的即产品侧同一
-`proposeAlignments`/`checkAlignment`，无评估侧/产品侧割裂。
+**六问回写（本体线局部）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/LUBM 等），
+LLMs4OL 已出 120 例 exact-only 样本读数（Task B/Task A，§236.226），仍缺全量与 fuzzy/semantic
+同口径分数；OAEI 只有 `ra1` 仪器读数（官方 `rar2-M3` 未分发）；② 竞品以开源
+Python/Rust/Go/TypeScript 实现为主，OAEI 的 Agent-OM 与 LLMs4OL 冠军 pro-team（Qwen2.5-14B-Instruct
++ all-MiniLM-L6-v2 RAG）使用 LLM；LLMs4OL 论文未披露精确 token 成本，仅给 3072 输入截断与
+max new tokens 900/320；③ 本体线暂无与竞品同参考的准确率×成本同图点（`ra1` 不同参考、LLMs4OL
+120 例样本与仅 exact，禁止混画）；④ 可借鉴清单更新：LLMs4OL 冠军的闭词表 RAG 检索、fuzzy/semantic
+三匹配族（RapidFuzz Indel + Hungarian、nomic-embed-text-v1.5）、LogMapLLM 的选择性 LLM-as-oracle
+（仅高不确定对应，Bio-ML top-2 0.751）与 purrdf 的 refutation 判定思路；⑤ 夺 SOTA 剩余路径见
+`03` 的 LLMs4OL 全量 + 评估/产品接线 + fuzzy/semantic → C7 收尾 → SHACL 1.2 差距 → TREC-COVID，
+合计 32–46 h / ≤¥5；⑥ 机制侧：OAEI harness 调用的即产品侧同一 `proposeAlignments` /
+`checkAlignment`，BEIR 走产品 `rankByBm25`，但 LLMs4OL harness 目前只评分模型回复、尚未将提议
+经产品学习层 `admitLearning`（span 重读一致、`fabricated: 0`）入图——该评估/产品最后一公里是
+具名待办，未声称已完成，无割裂。

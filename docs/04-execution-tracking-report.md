@@ -56546,3 +56546,215 @@ cortex-docs#2）。剩余：
    - 机制：评估侧观察者三参转发与产品侧同一 `UsageCall` 形状，无割裂；新增行为全部有测试钉住，
      无 mock（本地 HTTP 端点/真实账本/临时目录夹具）。
 
+## §236.226 LLMs4OL 2026 学习榜单 harness 落地并首次 Runner 出分（C8 / P4，≈¥1.7）
+
+**背景**：C8/P4 是本体层清单满 101/101 之后最后一块「有权威台子、没有分数」的空白。本轮以
+`sciknoworg/LLMs4OL-Challenge` 2026 目录的一手测试 JSON 与官方 `2026/metrics/graph_similarity.py`
+为准，落地打分器 `packages/cortex-eval/src/ontology-llms4ol.ts`、CLI `tools/llms4ol-bench.mjs`、
+`workflow_dispatch`-only 工作流 `.github/workflows/ontology-llms4ol.yml`，并在 Runner 上完成 Task B
+Reuse 120 例与 Task A Flagship 120 例的 DeepSeek 臂读数。
+
+### 一、权威口径与数据（一手获取）
+
+- **数据集**（仓库 `main/2026/`）：Task A Flagship `TaskA-Flagship/test_task_a.json` 共 **2018 例**，
+  字段 `id / context / terms / types / primitive-ontology-triples`；Task B Reuse
+  `TaskB-Reuse/test_task_b.json` 共 **1799 例**，字段 `id / context / terms / types /
+  initial-primitive-ontology-triples / extended-primitive-ontology-triples`。两者测试集均为扁平 JSON
+  列表，gold 三元组端点在闭词表内（Task B 为 `terms + types + initial` 端点）。Task B 中 **1778 例
+  `terms=[]`**、仅 122 例带 terms（对应 `instance-of` gold）；gold 关系分布 `is-a` 6486、
+  `instance-of` 454、`disjoint-with` 2（非分类关系）。
+- **官方指标**（`2026/metrics/graph_similarity.py`）：`exact_match` 家族
+  `= (edge_f1 + neighborhood_similarity + taxonomy_similarity) / 3`；`normalize` 为
+  `" ".join(text.lower().strip().split())`；`edge_f1` 对规范化三元组集合取 F1（两侧皆空=1、单侧空=0）；
+  `neighborhood_similarity` 为各节点有标签入/出边集合 Jaccard 的均值（并集空跳过）；
+  `taxonomy_similarity` 仅在 `is-a` 有向图上计算祖先∪后代集合 Jaccard 均值（并集空跳过）。
+  `fuzzy_match`（RapidFuzz Indel + Hungarian，阈值 0.9）与 `semantic_match`
+  （`nomic-embed-text-v1.5`）**未实现，也不冒充**；Task C 的 `taxonomy.py` 不在本轮范围。
+- **任务行**：按官方任务导向口径分三行——Term-Typing（`instance-of`）、Taxonomy-Discovery
+  （`is-a`）、Non-Taxonomic-RE（其余关系）。任务行按全部计分例预测集合 micro 平均，图相似度按例
+  macro 平均；未预测例按空预测计分并计入 `unpredicted`。
+- **2026 基线/冠军论文**（arXiv:2608.27101，pro-team）：Qwen2.5-14B-Instruct + all-MiniLM-L6-v2
+  RAG，Task A top-5 / Task B top-2，max new tokens 900/320，输入 3072 截断，Task B 闭词表过滤
+  「至少一端在词表」（Task A 无过滤）。Task B Semantic SGS **0.8692** / Exact **0.8480** /
+  Term-Typing F1 **0.9200**（P .9324 / R .9079）/ Taxonomy F1 **0.8540**（P .9369 / R .7846）/
+  Non-Taxonomic-RE **0.0000**；Task A Semantic SGS **0.7416** / Exact **0.5353** / Term-Typing
+  **0.4956** / Taxonomy **0.5926** / Non-Taxonomic-RE **0.0000**；Task C 未提交。
+- **DeepSeek 计价（官方页 2026-12-15）**：现行模型 `deepseek-flash`、`deepseek-v4-pro`；第三方页面
+  记录 `deepseek-chat` / `deepseek-reasoner` 于 2026-07-24 退役，但本轮 Runner 以 `deepseek-chat`
+  发起的调用全部正常返回（2026-12-15 实测）。预算守卫按保守高峰 Flash 费率
+  `prompt=2 CNY/M`、`completion=8 CNY/M` 计价，并在 `docs/ONTOLOGY-KERNEL.md`、workflow 注释与
+  产物 `meta.spent.rates` 三处同时写明。
+
+### 二、代码侧交付（cortex）
+
+1. **打分器** `packages/cortex-eval/src/ontology-llms4ol.ts`：**30 例测试，单文件四维
+   100/100/100/100**。导出 `scoreLlms4olCase`（三组微 F1 + tp + 官方 exact 图相似度）、
+   `parsePredictedTriples`、`constrainReusePrediction`、`buildLlms4olPrompt`、
+   `estimateTokenUpperBound`、`estimateCallCostCny`、`canAffordCall`、`scoreLlms4olDataset` 与类型
+   `Llms4olTask / Llms4olTriple / Llms4olRelationGroup / Llms4olGraphSimilarity /
+   Llms4olGroupScore / Llms4olCaseScore / Llms4olCaseInput / Llms4olSample / Llms4olPrompt /
+   Llms4olParseReading / Llms4olCaseReport / Llms4olDatasetReport / Llms4olCostRates` 及
+   `LLMS4OL_DEEPSEEK_RATES`。
+2. **解析器根因轨迹**：`parsePredictedTriples` 扫描回复中每个 `[`…`]` 跨距，取「格式正确的三元组
+   条数」最多者（平局比数组宽度、再取先见；扁平三元组宽度按 1 计，避免裸 `[s,r,o]` 以长度 3 压过
+   嵌套数组），整段是数组或 `{triples:[...]}` 直接解包；单个扁平 `[subject, relation, object]`
+   按 1 条三元组接收（空白返回 `rejected:1`）；格式错误条目计数而非抛错；两处拒绝分支为
+   `no-json` 与 `not-an-array`。提示词明确要求嵌套 `[[subject, relation, object], ...]` 并写明
+   「单条也须嵌套」。
+3. **预算与成本算术**：`estimateTokenUpperBound = ceil(chars/3)`、`estimateCallCostCny`、
+   `canAffordCall` 在每次调用前以最坏 `maxTokens` 判预算（1e-9 容差），不足即停并在产物
+   `meta.budgetStopped / complete` 记录，不能把部分运行读成完成。
+4. **CLI** `tools/llms4ol-bench.mjs`：`--task a|b`、`--input`、`--arm deepseek|provided-predictions`、
+   `--limit`（默认 120，按 id 排序取前 N，0=全部）、`--budget-cny`（默认 3）、`--model`（默认
+   `DEEPSEEK_MODEL || 'deepseek-chat'`）、`--label`、`--predictions`、`--out`。模型臂经 `cortex-ai`
+   的 `OpenAICompatibleLLM` 调用（`temperature:0`，maxTokens B=600 / A=900），用手册的
+   `observeUsage` 账本取真实 token；Task B 预测经 `constrainReusePrediction`（两端都在闭词表、非
+   initial 既有、去重排序）；诊断字段 `unparsed / rejectedEntries / truncated / failedCalls /
+   emptyContent / parsedEmpty / filteredToEmpty / errors / rawSamples`（最多 5 条）；产物含
+   `meta`（数据集 sha256、requested/attempted/budgetStopped/complete、sampling、evaluator）、
+   `predictions`（id 排序全量映射）、`diagnostics` 与 `report`。
+5. **工作流** `.github/workflows/ontology-llms4ol.yml`：`workflow_dispatch`-only（满足注意 15），
+   输入 `task / limit / budget_cny / model / label`；Runner 自己下载 2026 官方 JSON 到
+   `$RUNNER_TEMP`、全量 `pnpm build` 后调用 CLI 并上传 `llms4ol-report` 产物。
+   `tools/ci-gate-audit.py` 报 `PASS check-prerequisites ontology-llms4ol.yml: no job runs
+   'pnpm check'`。
+6. **文档与普查**：`docs/ONTOLOGY-KERNEL.md` §5 新增「The LLMs4OL ontology-learning harness,
+   dispatch-only」小节并更新 P4 roadmap 行为 in progress；导出普查新增组
+   `llms4ol-challenge-instrument-api`，重建后 **23 组 / 773 已知孤儿**（总计 2091 导出、1318 有
+   非测试调用者、664 仅本文件使用、109 无引用），`tools/export-census.mjs --check` 报
+   `no new orphans beyond the recorded baseline`。
+
+### 三、Runner 读数与修复轨迹（全部 dispatch-only）
+
+| run | 任务/例数 | head | 解析行为 | 图相似度 exact | Term-Typing F1 | Taxonomy F1 | 成本 CNY | 诊断 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `49547807326` | B / 120 | `7ae48a0b` | 首个 `[` 到末个 `]`，围栏正文全失败 | 0.5150 | 0.9688 | 0.7682 | 0.176096 | `unparsed=2 rejected=117` |
+| `49548349094` | A / 120 | `7ae48a0b` | 同上 | 0.2213 | 0 | 0.2896 | 0.231466 | `unparsed=72` |
+| `49548952196` | A / 120 | `15aefb58` | 全跨距扫描、取首个合法跨距 | 0.1554 | 0 | 0.2782 | 0.222610 | `rejected=258`（选中格式示例） |
+| `49548975151` | B / 120 | `15aefb58` | 同上 | 0.4381 | 0.8814 | 0.7098 | 0.172712 | `rejected=138` |
+| `49550149896` | A / 120 | `96c57e8e` | 按有效三元组数择优 | 0.1568 | 0 | 0.2171 | 0.224626 | `rejected=261` |
+| `49550159119` | B / 120 | `96c57e8e` | 同上 | 0.4271 | 0.6531 | 0.6465 | 0.168320 | 产物显示 **64/120 预测为空** |
+| `49551723772` | B / 30（诊断） | `64b4f0d6` | 同上 + 诊断计数 | 0.4643 | 1.0000 | 0.6190 | 0.044852 | `parsedEmpty=15/30`，rawSamples 全是单扁平三元组 |
+| `49553466561` | **B / 120（终版）** | `e2406c66` | 扁平单三元组 = 1 条 + 嵌套提示 | **0.8343** | **1.0000** | **0.9009** | **0.191504** | `unparsed=0 rejected=0`，`parsedEmpty=9` |
+| `49555447153` | **A / 120（终版）** | `e2406c66` | 同上 | **0.6115** | **0.2308** | **0.6765** | **0.240538** | `unparsed=0 rejected=0`，`parsedEmpty=4` |
+
+**终版 Task B 读数（run `49553466561`，`complete=true`、`attempted=120/120`、
+`budgetStopped=0`）**：
+
+- 成本：promptTokens **69,480**、completionTokens **6,568**、**¥0.191504**（预算 ¥3）。
+- 解析：`unparsed=0`、`rejectedEntries=0`、`truncated=0`、`failedCalls=0`、`emptyContent=0`、
+  `parsedEmpty=9`（模型主动返回 `[]` 的 9 例）、`filteredToEmpty=0`。
+- 图相似度（exact，macro）：edgeF1 **0.8565**、neighbourhood **0.8377**、taxonomy **0.8088**、
+  **graph 0.8343**。
+- 三任务行（micro）：Term-Typing P/R/F1 **1.0000 / 1.0000 / 1.0000**（tp 33 / pred 33 / ref 33）；
+  Taxonomy P **0.9919** / R **0.8251** / F1 **0.9009**（tp 368 / pred 371 / ref 446）；
+  Non-Taxonomic-RE P/R/F1 **0 / 0 / 0**（tp 0 / pred 4 / ref 0）。
+- 总计 408 条预测三元组 / 479 条参考 / 401 条匹配。
+
+**终版 Task A 读数（run `49555447153`，`complete=true`、`attempted=120/120`、
+`budgetStopped=0`）**：
+
+- 成本：promptTokens **61,941**、completionTokens **14,582**、**¥0.240538**（预算 ¥3）。
+- 解析：`unparsed=0`、`rejectedEntries=0`、`truncated=0`、`failedCalls=0`、`emptyContent=0`、
+  `parsedEmpty=4`、`filteredToEmpty=0`。
+- 图相似度（exact，macro）：edgeF1 **0.6357**、neighbourhood **0.6016**、taxonomy **0.5973**、
+  **graph 0.6115**。
+- 三任务行（micro）：Term-Typing P **0.1788** / R **0.3253** / F1 **0.2308**（tp 27 / pred 151 /
+  ref 83，模型明显过度预测 `instance-of`）；Taxonomy P **0.8142** / R **0.5786** / F1 **0.6765**
+  （tp 574 / pred 705 / ref 992）；Non-Taxonomic-RE P/R/F1 **0 / 0 / 0**（tp 0 / pred 39 / ref 0）。
+- 总计 895 条预测三元组 / 1075 条参考 / 601 条匹配。
+
+**失败根因与修复（先证伪再修复，未放宽任何门禁）**：
+
+1. **第一条真实缺陷**：模型答案多为 ```json 围栏 + 正文，旧解析器取首 `[` 到末 `]` 导致整段
+   `JSON.parse` 失败（Task B `unparsed=2`、Task A `unparsed=72`）→ 改为扫描所有 `[`…`]` 跨距。
+2. **第二条真实缺陷**：宽松跨距选中了正文中的格式示例（`["subject","relation","object"]` 等），
+   分数不升反降 → 改为按有效三元组条数择优。
+3. **第三条真实缺陷（诊断轮揭示）**：2026 测试集模型常只返回单个扁平三元组
+   `["terrestrial observatory system","is-a","observatory system"]`，旧逻辑把数组三个字符串逐条判
+   `rejected`，导致 64/120 例预测为空（诊断轮 15/30）→ 接收扁平单三元组为 1 条、平局宽度把扁平
+   数组记 1、提示词明确嵌套形态。复跑后 `rejectedEntries` 从 138–261 降到 **0**，graph 从 0.4271
+   升到 **0.8343**，Term-Typing 从 0.6531 升到 **1.0000**，Taxonomy 从 0.6465 升到 **0.9009**。
+4. **未冒充项**：仅 exact 匹配族，无 fuzzy / semantic；120 例是按 id 排序的确定性样本而非全量
+   1799 例。产物 `meta.sampling` 与 `meta.evaluator` 逐字固定这两条声明。
+
+### 四、测试、门禁与推送
+
+- 新增 `ontology-llms4ol.ts` 与 `test`（30 例，无 mock：真实冻结用例、真实 JSON 响应形状、真实
+  费用算术夹具）。`npx vitest run --coverage --coverage.include='src/ontology-llms4ol.ts'
+  src/__tests__/ontology-llms4ol.test.ts` → **30/30 通过，100/100/100/100**。
+- 全套 `pnpm check` **exit 0**：vitest **9,441 例 / 0 失败**（core 2465 · storage 167 · ai 483 ·
+  eval 4111 · memory 2215）；覆盖率门禁 **279 文件 / 20 豁免 / 0 ratchet**（core
+  99.76/99.10/99.91/99.92、storage 与 ai **100/100/100/100**、eval 99.63/98.76/99.86/99.80、
+  memory 99.74/99.48/99.85/99.80）；`test:tools` **4363 passed / 19 skipped**；`census:check`
+  773 已知孤儿 / 23 组、0 新增未登记；`manual:check` **83/83**；`publish-metadata` 5 包 × 11 规则
+  0 红；`docs:crosscheck` 80/81（319 文档）；`ontology kernel 39 / 48 / 131`；SHACL 1.0
+  `--check` 98/98、`the recorded reading still holds`；`guard:entry` all entries hold。
+- **真实失败均按根因修复**：`npx tsc` 报扁平数组转 `Llms4olTriple` 的 TS2352（改为显式三元组
+  元组）；测试断言 `rejected=1` 暴露平局比较用原始长度（把扁平数组记 1 后通过）。未改 `jaccard`
+  的不可达分支来凑覆盖率，改为注释调用方不变量并保持 100%。
+- 提交（均署名 Lambertyan，已推 `AgentiX-E/cortex` master）：`7ae48a0b` 初版 harness →
+  `15aefb58` 跨距解析修复 → `96c57e8e` 按有效三元组择优 + 产物写 predictions →
+  `64b4f0d6` 诊断计数与有界 rawSamples → **`e2406c66`（本地 `38d29e80`）**接收扁平单三元组 +
+  提示嵌套说明。
+- 成本：累计 **10 次派发**（含 1 次排队后取消无调用、1 次 30 例诊断、1 次首次 Task A 排队取消重派）合计
+  **¥1.672724**；单次终版 Task B ¥0.191504、Task A ¥0.240538，均远低于每次 ¥3 预算上限。
+
+### 五、当前位置、最优路径与剩余步骤
+
+**本轮达成**：C8/P4 LLMs4OL harness 落地并首次出 Runner 读数（Task B 120 例与 Task A 120 例），
+本体层所有权威台子（SHACL 1.0/1.2、OWL2-RL、OAEI `ra1`、BEIR、LLMs4OL、LUBM/WatDiv 本地）中只剩
+规模曲线未出分。**不是 SOTA、也不宣称 SOTA**：官方表为全量 1799 例 + exact/fuzzy/semantic 三族
+匹配，我方为 120 例样本 + 仅 exact；数值上 exact graph 0.8343 已接近冠军全量 Exact 0.8480，
+但样本与匹配口径不同，**不可同表**。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | LLMs4OL 全量 Task B（`limit=0`，1799 例，预计 ¥2.8–3.2）并切默认模型 `deepseek-flash`（避开 `deepseek-chat` 退役风险） | 2–4 h | ≤¥3.2 | 是（全量 exact 读数） |
+| 2 | 评估→产品接线：把模型提议三元组经产品学习层 `admitLearning`（span 重读一致才入图）落图，避免评估/产品割裂（注意 16） | 6–10 h | ¥0 | 是（`fabricated=0` 契约） |
+| 3 | 补齐 fuzzy（RapidFuzz Indel + Hungarian，可用纯 TS 移植）与 semantic（`nomic-embed-text-v1.5` 需 runner 缓存）匹配族，才能与官方全表同口径 | 8–12 h | ¥0–1 | 是（对齐官方表） |
+| 4 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 5 | SHACL 1.2 语义差修复（8 failures + 43 blocked + 10 个 RDF 1.2 语法文件转换路径） | 6–10 h | ¥0 | 是（1.2 partial/full） |
+| 6 | TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 | 否 |
+
+合计 **32–46 h / ≤¥5**；下一优先 **LLMs4OL 全量 → 评估/产品接线 → fuzzy/semantic → C7 收尾 →
+SHACL 1.2 → TREC-COVID**。
+
+### 六、六个必答问题
+
+1. **测评集与榜单完备性**：本体线六大台子均有实测或本地断言；LLMs4OL 首次出 120 例 exact 样本
+   读数（Task B/Task A），仍缺全量 + fuzzy/semantic 同口径分数；记忆线 LongMemEval/LOCoMo 沿用；
+   BEIR 已有三集同锚点分数；OSWorld/WebArena 类浏览器榜单仍未接。仍不能宣称「权威测评集与竞品
+   榜完备」。
+2. **竞品穷举与成本**：LLMs4OL 2026 侧已拿到冠军/基线论文（pro-team：Qwen2.5-14B-Instruct +
+   all-MiniLM-L6-v2 RAG，开源权重可自托管；论文未披露精确 token 成本，仅给 prompt 截断 3072 与
+   max new tokens 900/320，可估算单次输入上限 3072 token）与三任务分项；**完整参赛队榜单尚未
+   穷举**。其余竞品清单沿用 §236.223/224（OAEI：ALIN/LogMap/Matcha/Agent-OM 等；SHACL：Shifty/
+   RDF Studio/PurRDF；记忆：MemCog 95.80 / Recallium 98.40；BEIR：`bge-small-en-v1.5` SciFact
+   0.7130 等）。技术栈：本体学习侧多为 Python（HuggingFace/Qwen + RapidFuzz），我方 harness 为
+   Node/TS；本项目 LLM 调用统一经 `cortex-ai` 的 provider-agnostic 适配器。
+3. **准确率×成本同图**：本轮新增一个可画点（LLMs4OL Task B 120 例 exact graph 0.8343 ×
+   ¥0.1915），但竞品侧无公开 token 成本且样本/口径不同，**不混画**；五张既有图链接不变：
+   `https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-boards-mixed.png`、
+   `.../fig-beir-ndcg10.png`、`.../fig-locomo-accuracy-vs-cost.png`、
+   `.../fig-longmem-eval-accuracy-vs-cost.png`、`.../fig-longmem-eval-matched-model.png`。
+4. **是否穷尽竞品可借鉴价值**：没有。本轮从 LLMs4OL 冠军配置新确认两条可借鉴机制：① 在闭词表上
+   做 **RAG 检索**（MiniLM 向量库，Task B top-2）显著抬高 Taxonomy 召回；② 任务分项与
+   Non-Taxonomic-RE 单列（我方已实现）；③ fuzzy/semantic 三匹配族是官方主表的一部分，必须补齐
+   才可同表。既有未落地项：LogMapLLM 选择性 LLM-as-oracle、purrdf refutation。
+5. **夺取 SOTA 剩余步骤**：见上表 **32–46 h / ≤¥5**。最近的 SOTA 判定前置是：全量 1799 例 + 三
+   匹配族 + 与官方表同口径（预计先补模糊/语义匹配再跑全量，避免反复付费）。
+6. **自审（计算 / 方向 / 机制）**：
+   - 计算：30 例测试四维 100/100/100/100；`pnpm check` 9,441 例 0 失败、279 文件门禁 0 ratchet；
+     普查 773/23；Runner 终版 B 读数 0.8343 / 1.0000 / 0.9009 / ¥0.191504 全部来自
+     run `49553466561` 日志与产物实读；Task A 读数 0.6115 / 0.2308 / 0.6765 / ¥0.240538 来自
+     run `49555447153` 日志与产物实读。
+   - 方向：三轮解析修复均由 Runner 产物与诊断轮证据驱动（64/120 空预测 → 扁平三元组根因），
+     分数先降后升说明没有把宽松解析冒充提升；明确声明 120 例样本、仅 exact、不可与官方表同表；
+     未宣称 SOTA。
+   - 机制：**存在一处待补的评估/产品割裂（如实记录）**——打分器与 CLI 目前直接对模型回复打分，
+     没有把模型提议送进 `cortex-core` 学习层 `admitLearning`（span 重读一致、`fabricated: 0`）
+     落图；llms4ol harness 复用 `cortex-ai` 适配器与用量账本（provider-agnostic，无 DeepSeek 硬
+     编码），但「评估侧能力必须在产品侧可用」的最后一公里（LLM 提议 → 产品学习层入图）列为上表
+     第 2 项，未在本轮声称已闭合。
+

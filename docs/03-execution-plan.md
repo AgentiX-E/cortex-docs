@@ -12312,7 +12312,7 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 | C5 | X3 谓词分区 + 离线全量 oracle | **本地完成 / runner 待派发** | 本地：无损（含重复）、relevant 子集、census 冻结、排序；LUBM 14 查询 / WatDiv 规模曲线 R²≥0.95 属 C7 |
 | C6 | X5 测评域侧车 + 文档表行 | **完成** | `declareBenchmarkDomain` 排序冻结、双 tier 计数、重复 id 可见；`BENCHMARKS` 19 与 `ONTOLOGY_CAPABILITIES` 101 不变，`validateCapabilities()` 违规 0 |
 | C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | **部分完成（§236.224）** | SHACL 1.0/1.2 快照与 dispatch-only `ontology-conformance.yml` 已落地：1.0 98/98 严格门禁；1.2 快照 `6c5ff0401783` 读数 163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8（10 个 RDF 1.2 语法文件列 manifest）；OWL 2 RL 测试同工作流；**LUBM/WatDiv 规模曲线仍待做** |
-| C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | 待派发 | 预计 8–12 h，≤¥3；Reuse 基线 0.9200/0.8540/0.8692，Task A 分项 0.4956/0.5926/0.7416，Non-Taxonomic-RE 0.0000 |
+| C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | **完成（§236.226）** | 打分器 30 例四维 100/100/100/100、CLI + dispatch-only workflow 落地；Runner 终版（run `49553466561` / `49555447153`，均 `complete=true`、`budgetStopped=0`）：Task B 120 例 exact graph **0.8343** / Term-Typing **1.0000** / Taxonomy **0.9009** / Non-Tax 0 / ¥0.191504；Task A 120 例 graph **0.6115** / Term-Typing **0.2308** / Taxonomy **0.6765** / Non-Tax 0 / ¥0.240538；120 例样本 + 仅 exact，**不可与官方全量三匹配族表同表**；冠军 Reuse 0.9200/0.8540/0.8692、Task A 0.4956/0.5926/0.7416 仍为参照 |
 | C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | **完成（§236.223）** | runner run `49482710456` success、¥0：官方分发的 `ra1` 参考 21/21 对、0 拒绝；`ra1-M1` micro P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13、added 2203；官方表 `rar2-M3` 未公开分发，不与官方表同表比较 |
 
 **本轮已关闭的产品机制缺口**：主机 linking 的七个消费接缝（去名后落在 5 个新模块 + 1 个薄守卫 +
@@ -12339,3 +12339,6 @@ import 盲区修复落地，¥0。）
 **风险与约束**：① 不新增第四条钉住边，不引入 `node:`/I/O/时钟/随机/模型调用；② 不改任何分母
 （78/17/101/19/98）；③ X3 是脏集界定不是等价，禁止用局部闭包冒充全量 oracle；④ X6 两套口径
 不宣称等价；⑤ 下游产品名不得出现在仓库文档、代码与注释中（统一称宿主/下游消费方）。
+
+**§236.226 更新（LLMs4OL harness 落地并出分）**：新增 `packages/cortex-eval/src/ontology-llms4ol.ts`（30 例测试、单文件四维 100/100/100/100）、`tools/llms4ol-bench.mjs`、dispatch-only `.github/workflows/ontology-llms4ol.yml`，导出普查新增组 `llms4ol-challenge-instrument-api`（23 组 773 孤儿；总计 2091/1318/773）；
+Task B/Task A 各 120 例在 Runner 出 exact 读数（0.8343 / 0.6115；Term-Typing 1.0000 / 0.2308；Taxonomy 0.9009 / 0.6765；¥0.191504 / ¥0.240538），累计 10 次派发 ¥1.672724；仅 exact、样本非全量，禁止与官方全量三匹配族表混排。剩余：LLMs4OL 全量 + 评估/产品学习层接线 + fuzzy/semantic 匹配 → C7 收尾（LUBM/WatDiv）→ SHACL 1.2 差距 → TREC-COVID，合计 32–46 h / ≤¥5。
