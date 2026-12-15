@@ -56240,7 +56240,12 @@ Runner 上该步骤虽然成功，但本地 `repo-gates.test.ts`（cortex-eval�
 「workflow 调用 `pnpm --filter <pkg> <script>` 时该 script 必须真实存在」时失败（`exec` 不是包脚本），
 `pnpm check` 因此为 exit 1。修法是在 cortex-core `package.json` 增加真实脚本
 `test:owl2rl: vitest run src/ontology/__tests__/ontology-rl.test.ts` 并让工作流调用它（`74c54bff`），
-不是放宽门禁或改测试；随后本地与 Runner 均成功。证据：`full > partial` 的 3 例恰是 1.2 的 `sh:conforms` 语义差（报告行对齐但
+不是放宽门禁或改测试；随后本地与 Runner 均成功。
+
+**第二次门禁抓到的是测试环境依赖**：`74c54bff` 的 Verify（run `49492209230`）在 `test:tools` 失败，
+因为新测试用真实 `rdflib` 触发「无法解析」分支，而 Verify 的 Python 环境只装 `requirements-dev.txt`
+不装 `rdflib`。修法不是加 skip，而是用 monkeypatch 注入会抛错的 `convert` 来验证
+`build()` 的记录逻辑（`5f27f41c`），测试不依赖重依赖；Verify run `49493859730` **四作业全 success**。证据：`full > partial` 的 3 例恰是 1.2 的 `sh:conforms` 语义差（报告行对齐但
 `Debug`/`Trace` 在 1.2 不算违规），不是比较器错误。
 
 **1.2 差距清单（具名，不混表）**：
@@ -56269,8 +56274,9 @@ Runner 上该步骤虽然成功，但本地 `repo-gates.test.ts`（cortex-eval�
   memory 99.74/99.48/99.85/99.80）；`ontology kernel: 39 export(s), 48 module(s), 131 specifier(s)`；
   `entry-guard: all entries hold`；1.0 SHACL `--check` 通过（98/98、blocked 0）；`docs:crosscheck`
   80/81（318 文档）；`test:tools` 4363 passed / 19 skipped。
-- 推送：cortex 远端先 `a46a6e80`（本地 `61a8c8df`，393 文件）后 `74c54bff`（本地 `f27b10e3`，2 文件）；
-  cortex-docs 本轮同步。
+- 推送：cortex 远端 `a46a6e80`（本地 `61a8c8df`，393 文件）→ `74c54bff`（本地 `f27b10e3`，2 文件）→
+  `5f27f41c`（本地 `3ca76c01`，1 文件）；cortex-docs 本轮同步（远端 `2289d9d7`，check-analysis-record
+  run `49493688041` success）。
 
 ### 四、位置与剩余步骤
 
