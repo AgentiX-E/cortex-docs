@@ -57061,3 +57061,138 @@ Exact **0.5353** / Fuzzy **0.6889** / Term-Typing **0.4956** / Taxonomy **0.5926
      `cortex-core` 学习层同源；但 LLMs4OL harness 仍未自动经 `admit` 落图——最后一公里仍是具名
      待办（注意 16），下一轮优先处理；`--thinking` 与模型感知费率/上限均通过 `cortex-ai`
      provider-agnostic 适配器实现。
+
+## §236.229 LLMs4OL 官方 semantic 同口径 + 评估/产品学习门接线 + SHACL 1.2 清零（C8 续，≈¥2.266641）
+
+### 一、代码侧交付（cortex）
+
+1. **评估→产品学习门最后一公里（注意 16）**：`packages/cortex-core/src/ontology/learning/admission.ts`
+   的 `LearningContext` 增可选 `rules?: readonly EdgeRule[]`。提供时 `admitLearning` 用同一
+   `searchEdges(context.documents, terms, context.rules)` 对已准入词集重读语料边（`dropped=[]`），
+   缺省保持原 filter-only 契约；`packages/cortex-memory/src/ontology.ts` 的 `createLearningGate`
+   将已校验 `options.rules` 传入 `LearningContext`，使模型新准入（词法 cue 未 typed）的词也能获得
+   语料边。新增 `tools/llms4ol-gate.mjs`，读取 bench report 的 `predictions` 与数据集，离线驱动
+   `createLearningGate`（span 定位按 code-point、英文停用词、六条 `llms4ol-*` 规则），输出
+   model 臂 vs 零 token cue 臂的 term recall/precision、grounded triple rate、edge F1、
+   `fabricated` 与逐例结果。
+2. **官方语义向量同口径**：新增 `tools/llms4ol-embeddings.py`（可执行）：收集数据集 terms/types/
+   三元组与 predictions 三元组的全部字符串（含关系词，与官方 `build_embeddings` 一致）归一化去重，
+   用 `nomic-ai/nomic-embed-text-v1.5`（`trust_remote_code=True`、`normalize_embeddings=True`）
+   编码并确定性写出 JSON 向量表（记录 model/terms/sha256）；`--collect-only` 无模型离线可跑。
+   新增 `workflow_dispatch`-only `.github/workflows/ontology-llms4ol-semantic.yml`（150 min，从指定
+   预测 run 下载 artifact、提取 predictions、拉取 Task A/B 测试集、CPU torch 安装并固定
+   `sentence-transformers<6` / `transformers<5`（nomic remote code 需要 transformers 4 的
+   `get_extended_attention_mask`）、构建向量表、离线 semantic 评分、驱动产品学习门、上传
+   `llms4ol-semantic-closure`）。`llms4ol-bench.mjs` 的 embedding 元数据增 `sha256`。
+3. **强推理契约**：`packages/cortex-ai/src/llm/openai-compatible.ts` 增
+   `reasoningEffort?: 'low' | 'high' | 'max'`（内联联合类型，不新增导出，避免孤儿导出），
+   `buildChatBody` 写入 `reasoning_effort`；`llms4ol-bench.mjs` 与 `ontology-llms4ol.yml` 增
+   `--reasoning-effort default|low|high|max`（记录到 `meta.reasoningEffort`）。
+4. **SHACL 1.2 八个语义差**：`shapes.ts` / `conformance.ts` / `projection.ts` 实现：
+   - `sh:Debug` / `sh:Trace` 加入 `WELL_KNOWN_SEVERITIES`（五值），默认仅 Debug/Trace 不破坏
+     `sh:conforms`，Warning/Info/自定义仍破坏；`validateShapes` 接受可选 `conformanceDisallows`，
+     套件读取器从 expected report 解析 `sh:conformanceDisallows` 并作为 partial 判定的一部分；
+   - `sh:closed` 作用于属性形状的 value nodes（不再跳过属性形状）；
+   - `sh:class` 接受 RDF 列表（析取语义），非 IRI/非列表与列表含非 IRI 成员记入 `ignored`；
+   - `sh:defaultValue` 在路径无值时提供唯一 value node（`minCount`/范围约束作用于它）；
+   - 数据图 `sh:shape` 为命名形状增加 focus nodes；
+   - `sh:ShapeClass` 作为隐式类目标（含 `rdfs:subClassOf` 闭包）。
+   新增 `ontology-shapes-12.test.ts` 9 例；更新 `docs/SHACL-CONFORMANCE.md` §7/§8 与
+   `tools/shacl12-conformance-baseline.json`。
+
+### 二、Runner 读数
+
+**官方 semantic 全量（Flash 预测离线重评，`complete=true`，¥0）**：
+
+| 任务 | 向量表 | exact graph | fuzzy graph | semantic graph（edge / neigh / tax） | Term-Typing | Taxonomy | Non-Tax | 成本 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| B（1799） | nomic-embed-text-v1.5，18,376 词，sha `7f3df383…` | 0.8297 | 0.8318 | **0.8332**（.8534 / .8346 / .8117） | 0.8663 | 0.8911 | 0 | ¥2.916804（原 token 账本） |
+| A（2018） | nomic-embed-text-v1.5，22,718 词，sha `fb000cd5…` | 0.6355 | 0.7396 | **0.7372**（.7607 / .7317 / .7193） | 0.3204 | 0.7051 | 0 | ¥4.109882（原 token 账本） |
+
+同数据集同族对照 2026 冠军（pro-team：Qwen2.5-14B-Instruct + MiniLM RAG，成本未披露）：Task B
+semantic **0.8692**（低 **3.60 点**）/ exact 0.8480（低 1.83 点）；Task A semantic **0.7416**
+（低 **0.44 点**）/ exact 0.5353（高 10.02 点）/ fuzzy 0.6889（高 5.07 点）。cortex 仍非 LLMs4OL
+SOTA，冠军名为 pro-team。
+
+**评估→产品学习门全量读数（本地离线驱动 Runner artifacts，¥0）**：
+
+| 任务 | model admitted | cue admitted | model macro term recall / precision | grounded triple rate | edge F1（model / cue） | fabricated |
+| --- | --- | --- | --- | --- | --- | --- |
+| B（1799） | 7,558 / 8,444（886 unlocatable） | 5,555 | 0.3673 / 0.8916 | 0.7739 | 0.0023 / 0.0023 | 0 |
+| A（2018） | 18,825 / 20,833（2,008 unlocatable） | 12,987 | 0.7646 / 0.8755 | 0.8365 | 0.0037 / 0.0024 | 0 |
+
+模型臂在两项任务上的 term recall/precision 与 grounded triple rate 均高于零 token cue 臂，
+`fabricated` 字面为 0（不合法的 span 不造）；edge F1 接近 0 暴露真实机制差：学习层边只来自
+文本中精确规则 cue，LLMs4OL 段落多为改写，下一机制须支持「模型关系提议 + span 复核入图」。
+
+**强推理线 `deepseek-v4-pro`、thinking enabled、`reasoning_effort=low`（20 例，`complete=true`）**：
+
+| 任务 | graph | Term-Typing F1 | Taxonomy F1 | prompt / completion tok | CNY | 对照 Flash 同 20 例 |
+| --- | --- | --- | --- | --- | --- | --- |
+| B（run `49603886757`） | **0.8781**（edge .9073 / neigh .8869 / tax .8400） | 1.0000 | 0.8906（57/58/70） | 11,331 / 20,668 | ¥0.660015 | Flash 0.8904 / 1.0000 / 0.8992（低 1.23 点） |
+| A（run `49604974104`） | **0.6345**（edge .6738 / neigh .6230 / tax .6068） | **0.4932**（18/38/35） | 0.7403（114/147/161） | 10,553 / 55,987 | ¥1.606626 | Flash 0.6284 / 0.4800 / 0.7622（**高 0.61 点**） |
+
+低 effort 相对 high effort（Task B 20 例 0.8797、12,911+34,820 token、¥1.056339）completion 降
+41%、成本降 37.5%；但 Task B 仍低 Flash 1.23 点，注意 12 仅 Task A 子集反超，尚未整体达成。
+Task A 每 100 例约 ¥8.03 vs Flash ¥0.20（约 39 倍），完成 token 约 22.6 倍/例。
+
+### 三、测试、门禁与推送
+
+- `pnpm check` **EXIT=0**：vitest **9,470 例 / 0 失败**（483 文件；core 2,478 · storage 167 · ai 484 · eval 4,125 · memory 2,216）；覆盖率门禁 279 文件 / 20 豁免 / 0 ratcheted（core 99.75/99.09/99.91/99.91、storage 100/100/100/100、ai 100/100/100/100、eval 99.64/98.77/99.86/99.81、memory 99.74/99.48/99.85/99.80）；`test:tools` 4,375 passed / 19 skipped / 308 subtests；SHACL 1.0 98/98、1.2 121/121；导出普查无新孤儿；`docs:crosscheck` 80/81（319 文档）；Prettier 全通过。
+- 新增/更新测试：`ontology-learning-admission.test.ts` 35 例（含 rules 重读 2 例）、
+  `cortex-memory` 学习面 9 例（含模型准入边 1 例）、`llm.test.ts` 50 例（reasoning_effort 1 例）、
+  Python CLI 测试 4+3+3 例、`ontology-shapes-12.test.ts` 9 例；SHACL 1.2 基线
+  **121/121 partial、121/121 full、blocked 43、failed 0**；SHACL 1.0 保持 98/98。
+- 提交（Lambertyan 署名，已推 `AgentiX-E/cortex` master）：`963d55b2`→远端 `219d9c06`
+  （semantic+产品门+reasoning effort）、`263bd14b`→`4815daa1`（固定 transformers 4.x）、
+  `a0952168`→`927e53d3`（向量表写出确定性测试）、``a76308dc`→远端 `bed49b23``（SHACL 1.2 八个语义差）。
+- 真实失败与修复：① 工作流首跑装到 transformers 5.27.1，`NomicBertModel` 缺
+  `get_extended_attention_mask` → 固定 `<6`/`<5` 后成功；② `ReasoningEffort` 命名导出被导出普查
+  判孤儿 → 改为内联联合类型；③ 测试夹具 N-Triples 字面量必须带类型、ShapeClass 测试需把
+  `subClassOf` 放入数据图；④ `cortex-memory` 严重性列表断言更新为五值；⑤ `sh:defaultValue`
+  从 informative 列表移除并由读取器消费（否则 `ignored` 会误报能力缺失）。以上均根因修复，未放宽门禁。
+
+### 四、当前位置、最优路径与剩余步骤
+
+**当前状态**：LLMs4OL 官方三匹配族（exact/fuzzy/semantic）同口径 **3/3 闭环**（Task B/A 全量，
+官方 nomic 向量表带 model/terms/sha256，¥0 重评）；评估→产品学习门接线完成并出全量配对读数
+（`fabricated=0`，模型臂全面优于 cue 臂）；SHACL 1.2 runnable **121/121 partial+full、0 failed**；
+SHACL 1.0 98/98；强推理线 Task A 20 例反超 Flash、Task B 仍落后；**cortex 仍非 LLMs4OL SOTA**：
+2026 冠军 pro-team（Semantic B 0.8692 / A 0.7416；Exact B 0.8480 / A 0.5353；TT B 0.9200 /
+A 0.4956；Taxonomy B 0.8540 / A 0.5926）。成本累计 ¥16.891927（高峰费率口径）。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | Task B 漏召回与强推理线：闭词表逐 type 判定提示、模型关系提议 + span 复核入图、Pro 选择性路由/更大匹配样本（先小样本后全量） | 8–14 h | ≤¥3 | 是（注意 12 + Task B 差距） |
+| 2 | SHACL 1.2 blocked 43（list constraints、`sh:condition`、`sh:values`、`sh:targetWhere` 等）与 10 个 RDF 1.2 语法文件 | 6–10 h | ¥0 | 是（1.2 分母） |
+| 3 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 4 | TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 | 否 |
+| 5 | 竞品同台：Research 竞品开源实现接入 Runner 以 DeepSeek 公平比较 | 4–8 h | ≤¥1 | 是（注意 18） |
+
+合计 **28–48 h / ≤¥4**；最优路径：**Task B 漏召回 + 模型关系提议入图 → SHACL 1.2 blocked →
+C7 → TREC-COVID**。
+
+### 五、六个必答问题
+
+1. **测评集与榜单完备性**：本体线 SHACL 1.0/1.2、OWL2-RL、LLMs4OL 三族全量、OAEI `ra1`、BEIR、
+   LUBM/WatDiv（待曲线）均已挂载；LLMs4OL 官方三族同口径已闭环。仍不完备处：OAEI 官方
+   `rar2-M3` 未分发；LLMs4OL 冠军闭词表 RAG 无同台代码运行；完整参赛队榜单未穷举；SHACL 1.2
+   仍有 43 blocked + 10 个 RDF 1.2 语法文件未转换。
+2. **竞品穷举与成本**：LLMs4OL 2026 冠军 pro-team（Qwen2.5-14B-Instruct + all-MiniLM-L6-v2 RAG，
+   Python/HF 栈，成本未披露）；DeepSeek 官方现行计价 Flash 高峰 2/8、空闲 1/4、Pro 高峰 9/27、
+   空闲 4.5/13.5 元每百万 token，两线默认思考；OAEI Agent-OM 用 LLM；其余竞品沿用既有台账。
+3. **准确率×成本同图**：更新 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`
+   （`https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-llms4ol-accuracy-vs-cost.png`），
+   新增官方 nomic semantic 全量点、Pro low-effort Task B/A 点；冠军为成本未披露参考线，不造竞品
+   成本点。五张既有图链接不变：`.../fig-boards-mixed.png`、`.../fig-beir-ndcg10.png`、
+   `.../fig-locomo-accuracy-vs-cost.png`、`.../fig-longmem-eval-accuracy-vs-cost.png`、
+   `.../fig-longmem-eval-matched-model.png`。
+4. **是否穷尽可借鉴价值**：没有。冠军闭词表 RAG/逐 type 判定、模型关系提议入图、LogMapLLM
+   选择性 LLM-as-oracle、purrdf refutation、SHACL 1.2 剩余特性仍未落地。
+5. **夺取 SOTA 剩余步骤**：见上表 **28–48 h / ≤¥4**；下一优先 Task B 漏召回 + 强推理线 +
+   模型关系提议入图。
+6. **自审**：计算均从 Runner artifact/本地离线驱动实读（semantic 表 terms 数、sha256、预测
+   行数、产品门 admitted/fabricated 均复算）；方向：semantic 用官方模型名与 hash 命名，不与
+   冠军成本未知值造点，Pro 失败/截断轨迹保留；机制：评估侧预测经 `createLearningGate.admit`
+   产品路径（span 复核、fabricated=0）落图，同源 `cortex-core` 学习层，无割裂；仍存在的机制差
+   （规则 cue 边召回≈0.003）已具名并列为下一项，不夸称闭合。

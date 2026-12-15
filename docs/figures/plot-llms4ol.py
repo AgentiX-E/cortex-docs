@@ -17,6 +17,10 @@ Provenance:
   Task A 120 exact 0.6115, 61,941+14,582 tok, CNY 0.240538  run 49555447153
   Task A 2018 exact 0.6355, 1,055,629+249,828 tok, CNY 4.109882  run 49582167810
   Task A 2018 fuzzy 0.7396 (offline rescore, same token ledger)
+  Task B 1799 semantic 0.8332 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604378566)
+  Task A 2018 semantic 0.7372 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604385047)
+  Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
+  Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
 """
 from pathlib import Path
 
@@ -37,13 +41,17 @@ task_b_exact = [
     (2.916804 / 1799 * 100, 0.8297, "1799 cases (full)"),
 ]
 task_b_fuzzy = (2.916804 / 1799 * 100, 0.8318, "full fuzzy (offline)")
-task_b_pro = (1.056339 / 20 * 100, 0.8797, "v4-pro thinking, 20 cases")
+task_b_pro = (1.056339 / 20 * 100, 0.8797, "v4-pro thinking high, 20 cases")
+task_b_pro_low = (0.660015 / 20 * 100, 0.8781, "v4-pro thinking low, 20 cases")
+task_b_semantic = (2.916804 / 1799 * 100, 0.8332, "full semantic (official nomic vectors)")
 
 task_a_exact = [
     (0.240538 / 120 * 100, 0.6115, "120 cases"),
     (4.109882 / 2018 * 100, 0.6355, "2018 cases (full)"),
 ]
 task_a_fuzzy = (4.109882 / 2018 * 100, 0.7396, "full fuzzy (offline)")
+task_a_semantic = (4.109882 / 2018 * 100, 0.7372, "full semantic (official nomic vectors)")
+task_a_pro_low = (1.606626 / 20 * 100, 0.6345, "v4-pro thinking low, 20 cases")
 
 fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.6))
 
@@ -55,22 +63,32 @@ ax.axhline(0.8692, color=RED, linestyle=":", linewidth=1.2,
 xs = [p[0] for p in task_b_exact]
 ys = [p[1] for p in task_b_exact]
 ax.plot(xs, ys, color=GOLD, marker="o", label="cortex DeepSeek Flash exact (120/600/1799)")
-for (x, y, label), offset, ha in zip(task_b_exact, [(-58, 8), (0, 20), (62, -6)], ["right", "center", "left"]):
-    ax.annotate(f"{label}\n{y:.4f}", (x, y), textcoords="offset points", xytext=offset,
-                ha=ha, fontsize=8, color=GOLD)
+for x, y, label in task_b_exact:
+    if not label.startswith("1799"):
+        continue
+    ax.annotate(f"exact (full)\n{y:.4f}", (x, y), textcoords="offset points", xytext=(18, -26),
+                ha="left", fontsize=8, color=GOLD)
 ax.scatter([task_b_fuzzy[0]], [task_b_fuzzy[1]], color=GREEN, marker="^", s=70,
            label="cortex full fuzzy (offline rescore)")
-ax.annotate(f"{task_b_fuzzy[2]}\n{task_b_fuzzy[1]:.4f}", (task_b_fuzzy[0], task_b_fuzzy[1]),
-            textcoords="offset points", xytext=(0, -26), ha="center", fontsize=8, color=GREEN)
+ax.annotate(f"fuzzy (full)\n{task_b_fuzzy[1]:.4f}", (task_b_fuzzy[0], task_b_fuzzy[1]),
+            textcoords="offset points", xytext=(18, -2), ha="left", fontsize=8, color=GREEN)
+ax.scatter([task_b_semantic[0]], [task_b_semantic[1]], color=GREEN, marker="v", s=70,
+           label="cortex full semantic (official nomic vectors, offline rescore)")
+ax.annotate(f"semantic (full, official nomic)\n{task_b_semantic[1]:.4f}", (task_b_semantic[0], task_b_semantic[1]),
+            textcoords="offset points", xytext=(18, 48), ha="left", fontsize=8, color=GREEN)
 ax.scatter([task_b_pro[0]], [task_b_pro[1]], color=BLUE, marker="D", s=60,
-           label="cortex deepseek-v4-pro thinking (20-case subset)")
+           label="cortex deepseek-v4-pro thinking high (20-case subset)")
 ax.annotate(f"{task_b_pro[2]}\n{task_b_pro[1]:.4f} · ~33x tokens", (task_b_pro[0], task_b_pro[1]),
             textcoords="offset points", xytext=(-10, 10), ha="right", fontsize=8, color=BLUE)
+ax.scatter([task_b_pro_low[0]], [task_b_pro_low[1]], color=BLUE, marker="s", s=55,
+           label="cortex deepseek-v4-pro thinking low (20-case subset)")
+ax.annotate(f"{task_b_pro_low[2]}\n{task_b_pro_low[1]:.4f}", (task_b_pro_low[0], task_b_pro_low[1]),
+            textcoords="offset points", xytext=(8, -16), ha="left", fontsize=8, color=BLUE)
 ax.set_xscale("log")
 ax.set_xlabel("declared cost per 100 cases (CNY, peak rates, log scale)")
 ax.set_ylabel("graph similarity (official formula)")
 ax.set_title("LLMs4OL 2026 Task B Reuse (1799 cases)")
-ax.set_xlim(0.1, 10)
+ax.set_xlim(0.08, 20)
 ax.set_ylim(0.76, 0.89)
 ax.grid(True, which="both", alpha=0.25)
 ax.legend(fontsize=7, loc="lower left")
@@ -86,17 +104,27 @@ xs = [p[0] for p in task_a_exact]
 ys = [p[1] for p in task_a_exact]
 ax.plot(xs, ys, color=GOLD, marker="o", label="cortex DeepSeek Flash exact (120/2018)")
 for x, y, label in task_a_exact:
-    ax.annotate(f"{label}\n{y:.4f}", (x, y), textcoords="offset points", xytext=(0, -28),
-                ha="center", fontsize=8, color=GOLD)
+    if label.startswith("120"):
+        continue
+    ax.annotate(f"exact (full)\n{y:.4f}", (x, y), textcoords="offset points", xytext=(10, -4),
+                ha="left", fontsize=8, color=GOLD)
 ax.scatter([task_a_fuzzy[0]], [task_a_fuzzy[1]], color=GREEN, marker="^", s=70,
            label="cortex full fuzzy (offline rescore)")
-ax.annotate(f"{task_a_fuzzy[2]}\n{task_a_fuzzy[1]:.4f}", (task_a_fuzzy[0], task_a_fuzzy[1]),
-            textcoords="offset points", xytext=(0, -26), ha="center", fontsize=8, color=GREEN)
+ax.annotate(f"fuzzy (full)\n{task_a_fuzzy[1]:.4f}", (task_a_fuzzy[0], task_a_fuzzy[1]),
+            textcoords="offset points", xytext=(14, 14), ha="left", fontsize=8, color=GREEN)
+ax.scatter([task_a_semantic[0]], [task_a_semantic[1]], color=GREEN, marker="v", s=70,
+           label="cortex full semantic (official nomic vectors, offline rescore)")
+ax.annotate(f"semantic (full, official nomic)\n{task_a_semantic[1]:.4f}", (task_a_semantic[0], task_a_semantic[1]),
+            textcoords="offset points", xytext=(14, -16), ha="left", fontsize=8, color=GREEN)
+ax.scatter([task_a_pro_low[0]], [task_a_pro_low[1]], color=BLUE, marker="s", s=55,
+           label="cortex deepseek-v4-pro thinking low (20-case subset)")
+ax.annotate(f"{task_a_pro_low[2]}\n{task_a_pro_low[1]:.4f} · ~40x tokens", (task_a_pro_low[0], task_a_pro_low[1]),
+            textcoords="offset points", xytext=(-8, 10), ha="right", fontsize=8, color=BLUE)
 ax.set_xscale("log")
 ax.set_xlabel("declared cost per 100 cases (CNY, peak rates, log scale)")
 ax.set_ylabel("graph similarity (official formula)")
 ax.set_title("LLMs4OL 2026 Task A Flagship (2018 cases)")
-ax.set_xlim(0.1, 10)
+ax.set_xlim(0.08, 20)
 ax.set_ylim(0.5, 0.78)
 ax.grid(True, which="both", alpha=0.25)
 ax.legend(fontsize=7, loc="lower left")

@@ -359,3 +359,21 @@ Taxonomy **0.8906**（57/58/70），同 20 例 Flash 离线 **0.8904** / TT 1.00
   `2026/metrics/graph_similarity.py`）、arXiv:2608.27101、run `49553466561` / `49555447153`
   日志与 `llms4ol-report` 产物、DeepSeek 官方计价页
   https://api-docs.deepseek.com/zh-cn/quick_start/pricing 。
+
+**§236.229 补充（官方 nomic 语义同口径、产品学习门与 SHACL 1.2）**：官方语义向量同口径已闭环：
+`tools/llms4ol-embeddings.py` 用 `nomic-ai/nomic-embed-text-v1.5`（`trust_remote_code`）对同一
+数据集+预测的词项并集（含关系词，B 18,376 / A 22,718 项）编码，产物记录 model/terms/sha256；
+`ontology-llms4ol-semantic.yml` 重评同一预测：Task B semantic graph **0.8332**（edge .8534 /
+neigh .8346 / tax .8117）、Task A semantic graph **0.7372**（edge .7607 / neigh .7317 /
+tax .7193），任务行保持精确口径（B TT .8663 / Tax .8911；A TT .3204 / Tax .7051），成本 ¥0。
+同冠军（pro-team）**semantic** 对照：Task B 0.8692（低 3.60 点）、Task A 0.7416（低 0.44 点）；
+同族 exact/fuzzy 对照：Task A exact +10.02 / fuzzy +5.07 点，Task B exact −1.83 / fuzzy −1.64 点。
+评估→产品：`tools/llms4ol-gate.mjs` 将全量预测经 `createLearningGate` 准入（span 复核），
+B model admitted 7,558/8,444（886 unlocatable）vs cue 5,555，macro term P/R .8916/.3673、
+grounded .7739、edge F1 .0023；A model 18,825/20,833 vs cue 12,987，P/R .8755/.7646、
+grounded .8365、edge F1 .0037；两侧 `fabricated=0`。edge F1 近零来自规则 cue 对改写关系的
+覆盖缺口，下一机制是模型关系提议 + span 复核。Pro `reasoning_effort=low`：Task B 20 例 0.8781
+（仍低 Flash 0.8904，completion 20,668 −41%、¥0.660015），Task A 20 例 **0.6345** > Flash 0.6284。
+SHACL 1.2 八个失败（Debug/Trace、`conformanceDisallows`、property `closed`、列表 `class`、
+`defaultValue`、data `sh:shape`、`sh:ShapeClass`）实现后 1.2 为 121/121 partial+full、blocked 43、
+failed 0；10 个 RDF 1.2 语法文件仍为转换器缺口。
