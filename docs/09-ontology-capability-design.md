@@ -200,7 +200,7 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | 步骤 | 工作 | 依赖 | 验收门 | 预计耗时 | 预计成本 |
 |---|---|---|---|---|---|
 | **P0（首轮，已完成）** | 5 模块 + 90 项清单 + 4 项守卫检查 + 98 例测试 | — | 四维覆盖率 ≥95%/文件；6 变异全检出；文档表零漂移 | — | ¥0（无 LLM 调用） |
-| **P1（已完成）** | W3C SHACL 1.0/1.2 Core 快照接入，partial 与 full 分栏 | P0 | **98/98** partial 与 full，快照 `f8f2489a46b1`，被阻断数一并打印 | — | ¥0 |
+| **P1（已完成；1.2 分栏见 §236.224）** | W3C SHACL 1.0/1.2 Core 快照接入，partial 与 full 分栏 | P0 | 1.0：**98/98** partial 与 full，快照 `f8f2489a46b1`，blocked 0；1.2：快照 `6c5ff0401783`（187/197 文件转换，10 个 RDF 1.2 语法文件列 manifest），**121 runnable / partial 114 / full 116 / blocked 43 / failed 8**（具名 1.2 语义差），`--drift` 锁读数 | — | ¥0 |
 | **P2（已完成）** | RL 78 条全部落地，按表序，一条一测 | P0 | **78/78**、**17/17** 条 false-headed 各带见证，分母不变 | — | ¥0 |
 | **P3（已完成）** | 审批链 `O-45`–`O-50` + `createOntologyGate(proposal)` | P0 | 未发布/已撤回的提案被拒；已发布的指纹与直接传文档相同 | — | ¥0 |
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
@@ -323,6 +323,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-12 初稿 | 消费契约 30 导出、构建闭包 43 模块 / 119 说明符、源码 666 KiB、bundle `./ontology` 58,835 B gzip | 39 导出、48 模块 / 131 说明符、707,298 B（691 KiB，预算 746 KiB）、59,993 B gzip | 契约文档与外部设计文档同步更新，旧值保留在本表与门禁注释历史中 |
 | 2026-12-15 联网复核 | 旧文 LSMatch P 0.88；未区分 LLMs4OL Task A 分项；SHACL 1.2 未写最新草案日期 | 官方页 LSMatch P 0.83（0.88 标注待核）；LLMs4OL Task A Term-Typing 0.4956 / Taxonomy 0.5926 / Non-Taxonomic-RE 0.0000；SHACL 1.2 Core WD 2025-11-25 | 旧读数不删，新增 §6.2 第 4 点与 landscape §8 交叉标注来源 |
 | 2026-12-15 §236.223 | P5 列为「依赖 P4 模型接线」；OAEI「未接入 / 未出分」 | P5 以纯词法基线实测完成：`ra1` 参考 21/21 对，`ra1-M1` P 0.8776 / R 0.4981 / F1 0.6355、一致性违规 0、非保守 7 对；官方表 `rar2-M3` 参考未分发，不混表 | 正文 P5 行与缺口 2 标注已完成并保留原依赖/缺口说明；此表保留旧状态 |
+| 2026-12-15 §236.224 | P1 行写「SHACL 1.0/1.2 Core 快照接入，98/98」，但 1.2 快照当时未接入、98/98 是 1.0 读数 | 1.2 Core 套件已快照（`6c5ff0401783`）并出分栏读数：163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8，另有 10 个 RDF 1.2 语法文件无法用 rdflib 转换并逐文件记录；1.0 仍严格 98/98 门禁 | 修正 P1 行并保留旧表述；差距清单写进 landscape §8.3 与 `docs/SHACL-CONFORMANCE.md` §8 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），

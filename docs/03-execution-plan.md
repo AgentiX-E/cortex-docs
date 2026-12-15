@@ -12311,7 +12311,7 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 | C4 | X2 形状编译缓存键 + X6 报告端口 | **完成** | 键=`fingerprintQuads`，miss→hit→重排 hit→编辑 miss；违规行与 W3C 规范化行逐字一致；双口径 `accountsNotEquated:true`；未知 shape 显式列出 |
 | C5 | X3 谓词分区 + 离线全量 oracle | **本地完成 / runner 待派发** | 本地：无损（含重复）、relevant 子集、census 冻结、排序；LUBM 14 查询 / WatDiv 规模曲线 R²≥0.95 属 C7 |
 | C6 | X5 测评域侧车 + 文档表行 | **完成** | `declareBenchmarkDomain` 排序冻结、双 tier 计数、重复 id 可见；`BENCHMARKS` 19 与 `ONTOLOGY_CAPABILITIES` 101 不变，`validateCapabilities()` 违规 0 |
-| C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | 待派发 | 预注册门槛先冻结；SHACL 1.2 最新 WD 2025-11-25 需按新快照重跑分栏 |
+| C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | **部分完成（§236.224）** | SHACL 1.0/1.2 快照与 dispatch-only `ontology-conformance.yml` 已落地：1.0 98/98 严格门禁；1.2 快照 `6c5ff0401783` 读数 163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8（10 个 RDF 1.2 语法文件列 manifest）；OWL 2 RL 测试同工作流；**LUBM/WatDiv 规模曲线仍待做** |
 | C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | 待派发 | 预计 8–12 h，≤¥3；Reuse 基线 0.9200/0.8540/0.8692，Task A 分项 0.4956/0.5926/0.7416，Non-Taxonomic-RE 0.0000 |
 | C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | **完成（§236.223）** | runner run `49482710456` success、¥0：官方分发的 `ra1` 参考 21/21 对、0 拒绝；`ra1-M1` micro P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13、added 2203；官方表 `rar2-M3` 未公开分发，不与官方表同表比较 |
 

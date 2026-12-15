@@ -56189,3 +56189,128 @@ TREC-COVID。
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴 **B1–B4 全绿**；
 榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。本轮
 成本 **¥0**。
+
+## §236.224 C7 部分完成：SHACL 1.2 Core 快照接入并分栏 + runner 符合性工作流（¥0）
+
+本轮处理 C7 的 SHACL 部分：1.0 的 98/98 此前已由 `guard:shacl` 每提交门禁，但 **1.2 只写了
+需求、没有快照、也没有读数**（§236.222 的 P1 行把「1.0/1.2 快照接入」写成已完成，与实际不符，
+已在本轮更正并在 09 §11 留痕）。本轮把 W3C `w3c/data-shapes@gh-pages` 的
+`shacl12-test-suite/tests/core/` 快照进仓库并给出**带完整分母的分栏读数**，同时在 GitHub Runner
+上派发新的 dispatch-only 工作流复跑两套件与 OWL 2 RL 表测试。
+
+### 一、改动
+
+1. `tools/shacl-core-snapshot.py` 泛化为 `--suite core|core12`：两套件各有自己的固定发布 base
+   IRI、前缀与夹具目录（`tools/fixtures/shacl-core`、`tools/fixtures/shacl12-core`），默认仍为
+   `core`，1.0 夹具字节不变；`get()` 对大仓库 tree 响应的代理截断（`IncompleteRead`）加同一
+   只读请求的最多 5 次重试，硬 HTTP 错误不重试。
+2. **不静默丢弃**：`build()` 遇到无法解析的源文件把文件相对路径、blob sha1 与解析错误首行写进
+   manifest 的 `unconvertible`，而不是抛错或跳过；`--refresh`/`--rebuild`/验证路径都打印
+   `N not converted (see manifest)`。1.2 快照 197 个 `.ttl` 中 187 个转换成功，10 个使用 RDF 1.2
+   Turtle 注解语法 `{| … |}` 或 triple term `<<( … )>>`（rdflib 7.5.0 不支持）逐文件记录在案。
+3. `tools/shacl-conformance.mjs` 支持 `--suite core|core12`（各自夹具与基线文件）与 `--drift`
+   （与基线比较、漂移即失败，但记录在案的已知失败不当作门禁）；`--check` 对 1.0 保持严格。
+   读数 summary 新增 `suite`（1.0 基线同步补 `"suite": "core"`）与 1.2 的 `unconvertible` 计数。
+4. 1.2 快照与基线：`tools/fixtures/shacl12-core/`（197 源 `.ttl` + 187 `.nt` + manifest，
+   snapshot `6c5ff0401783`，digest `fe044825f549d606`）与
+   `tools/shacl12-conformance-baseline.json`。
+5. 新增 dispatch-only `.github/workflows/ontology-conformance.yml`（¥0、无模型、无凭据、无下载）：
+   校验两份快照 → SHACL 1.0 `--check` → SHACL 1.2 `--suite core12 --drift` → OWL 2 RL 表测试
+   `vitest run src/ontology/__tests__/ontology-rl.test.ts`（78/78 与 17/17 读数所在）。不随提交
+   触发，`ci-gate-audit` 通过（不运行 `pnpm check`）。
+6. 新增 `tools/__tests__/test_shacl_snapshot_suites.py`（4 例）：套件表互异、两夹具对 manifest
+   校验通过、1.2 manifest 记录 10 个未转换文件与错误、`build()` 记录不可解析文件而非抛错。
+7. 文档：cortex `docs/SHACL-CONFORMANCE.md` 新增 §8（1.2 读数、分母表与 8 个具名语义差），
+   `docs/ONTOLOGY-KERNEL.md` SHACL 段落补 1.2 分栏与工作流；cortex-docs `03`/`08`/`09`/landscape
+   同步（不删旧表述，缺口与误差说明保留）。两仓库对下游产品名检索命中 0。
+
+### 二、读数（本地与 Runner 一致）
+
+| 套件 | 快照 | 转化/文件 | cases | runnable | partial | full | blocked | failed |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| SHACL 1.0 Core | `f8f2489a46b1` | 121/121 | 98 | 98 | **98/98** | **98/98** | 0 | 0 |
+| SHACL 1.2 Core | `6c5ff0401783` | 187/197（10 个 RDF 1.2 语法列 manifest） | 163 | 121 | **114/121** | **116/121** | 43 | 8 |
+
+Runner 运行 `49490743797`（head `a46a6e80`）与修复后的重派发 `49492216113`
+（head `74c54bff`，workflow `Ontology conformance (SHACL 1.0 and 1.2 snapshots, OWL 2 RL)`）
+**job 全步骤 success**（含两套快照校验、1.0 `--check`、1.2 `--drift`、OWL 2 RL 表测试），成本 **¥0**。
+
+**门禁抓到的真实缺陷**：首版工作流第 11 步写成 `pnpm --filter @agentix-e/cortex-core exec vitest …`；
+Runner 上该步骤虽然成功，但本地 `repo-gates.test.ts`（cortex-eval）在校验
+「workflow 调用 `pnpm --filter <pkg> <script>` 时该 script 必须真实存在」时失败（`exec` 不是包脚本），
+`pnpm check` 因此为 exit 1。修法是在 cortex-core `package.json` 增加真实脚本
+`test:owl2rl: vitest run src/ontology/__tests__/ontology-rl.test.ts` 并让工作流调用它（`74c54bff`），
+不是放宽门禁或改测试；随后本地与 Runner 均成功。证据：`full > partial` 的 3 例恰是 1.2 的 `sh:conforms` 语义差（报告行对齐但
+`Debug`/`Trace` 在 1.2 不算违规），不是比较器错误。
+
+**1.2 差距清单（具名，不混表）**：
+- blocked 43 主要来自 1.2 新谓词：`sh:condition`（11 例）、列表约束（`sh:minListLength`/
+  `sh:maxListLength`/`sh:memberShape`/`sh:uniqueMembers`）、`sh:uniqueValuesFor`、`sh:rootClass`、
+  `sh:subsetOf`、`sh:targetWhere`、`sh:singleLine`、`sh:values`，以及 1.0 读取器拒收的 1.2 取值
+  （`sh:closed` 为 `sh:ByTypes`/表达式、列表值的 `sh:datatype`、1.2 的 `sh:nodeKind` 值）。
+- failed 8：`misc/severity-004/005`（Debug/Trace 不算约束违规）、
+  `validation-reports/conformance-disallows-001`、`property/closed-001`（property shape 上
+  `sh:closed`）、`property/class-002`（RDF 列表形式的 `sh:class`，析取语义）、
+  `property/defaultValue-001`（`sh:defaultValue`）、`targets/shape-001`（数据图中的显式
+  `sh:shape` 目标）、`targets/targetClassImplicit-002`（`sh:ShapeClass` 隐式类目标）。
+- 口径声明：这是**读数不是符合声明**。W3C 1.2 报告页（2026-11）里 PurRDF 对 1.2 套件报 592 通过
+  是覆盖整个 1.2 套件（含 rules/sparql 等，远超本表 Core 子集且含 SPARQL/Rules 引擎），与此处
+  Core-only 的 121 runnable 不可直接比；Shifty/RDF Studio 的 98/98 是 1.0 Core approved 口径。
+
+### 三、测试与门禁
+
+- 新增 4 例 Python 工具测试；`pnpm test:tools` **4363 passed / 19 skipped / 304 subtests** 全通过；
+  `guard:ci` 通过（`ontology-conformance.yml` 被审计为 dispatch-only 且无 `pnpm check`）；
+  `guard:shacl` 1.0 `--check` 通过；1.2 `--drift` 读数与基线一致；`docs:crosscheck` 80/81（318 文档）。
+- 未改任何 TS 产品源码、未改 1.0 夹具字节、未改 78/17/101/19/98 分母；首次 `pnpm check`
+  exit 1 命中上述 repo-gates 缺陷，修复后在 `74c54bff` 上复跑 **exit 0**：vitest **9 396 例 / 0 失败**
+  （core 2463 · storage 167 · ai 470 · eval 4081 · memory 2215）；覆盖率门禁 **278 文件 / 20 豁免 /
+  0 ratchet**（core 99.76/99.10/99.91/99.92、storage 100、ai 100、eval 99.62/98.73/99.85/99.80、
+  memory 99.74/99.48/99.85/99.80）；`ontology kernel: 39 export(s), 48 module(s), 131 specifier(s)`；
+  `entry-guard: all entries hold`；1.0 SHACL `--check` 通过（98/98、blocked 0）；`docs:crosscheck`
+  80/81（318 文档）；`test:tools` 4363 passed / 19 skipped。
+- 推送：cortex 远端先 `a46a6e80`（本地 `61a8c8df`，393 文件）后 `74c54bff`（本地 `f27b10e3`，2 文件）；
+  cortex-docs 本轮同步。
+
+### 四、位置与剩余步骤
+
+机制完成度 **101/101 = 100%**；**可发布信号维持**（限定：榜单覆盖 1/3、cortex 不是 SOTA、
+发布凭据在仓库外）。C7 由「待派发」变为「部分完成」：SHACL 1.0/1.2 快照与 runner 工作流已落地，
+**LUBM/WatDiv 规模曲线尚未实现**；8 个 1.2 语义差与 43 个 1.2 blocked 能力是下一步 SHACL 1.2
+追赶清单。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| ---- | ---- | ---- | ---- | ---- |
+| 1 | C8 P4 LLMs4OL harness（Task A/B 分项 + Non-Taxonomic-RE 单列，DeepSeek ≤¥3） | 8–12 h | ≤¥3 | 是（首个学习榜单分） |
+| 2 | C7 收尾：LUBM/WatDiv 规模曲线（R²≥0.95） | 6–10 h | ¥0 | 是（规模） |
+| 3 | SHACL 1.2 语义差修复（Trace/Debug 与 conformanceDisallows、property-shape closed、列表 class、ShapeClass/shape 目标） | 6–10 h | ¥0 | 是（1.2 partial/full 提升） |
+| 4 | TREC-COVID −4.70 残差定位（唯一超带集，需 runner 取 BEIR 数据） | 4–6 h | ¥0 | 否 |
+
+合计 **24–38 h / ≤¥3**；下一优先 C8（首个新榜单分数）→ C7 收尾 → SHACL 1.2 差距。
+
+### 五、六个必答问题
+
+1. **测评集与榜单完备性**：清单与一手来源完备；cortex 出分仍 **1/3**（BEIR 有同锚点分数）。本轮
+   新增 SHACL 1.2 Core 的**分栏读数**（114/121 partial、116/121 full、43 blocked、8 failed），
+   不构成新榜单分数；LLMs4OL 待 C8，OAEI 仅 `ra1` 仪器读数（官方 `rar2-M3` 未分发）。
+2. **竞品穷举**：符合性侧 Shifty 0.7.0-alpha.2 与 RDF Studio 的 1.0 Core 98/98；W3C 1.2 报告页
+   2026-11 的 PurRDF 592（整个 1.2 套件，含 Rules/SPARQL），Eyeleng 报 SHACL 1.2 Rules 88/88；
+   对齐/学习/记忆侧沿用 §236.223；成本轴除 Maximem 外均未公布。
+3. **同图对比**：无新点，五张图沿用（本轮 0 次模型调用，无准确率×成本新点）。
+4. **是否穷尽领军竞品可借鉴价值**：没有。1.2 的 8 个语义差与 43 个 blocked 能力就是与规范/竞品
+   的具名差距；LogMapLLM 选择性 LLM-as-oracle 与 purrdf refutation 仍未实现。
+5. **夺 SOTA 剩余步骤**：见上表，**24–38 h / ≤¥3**；C8 → C7 收尾 → SHACL 1.2 差距 → TREC-COVID。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：1.0 98/98、1.2 163/121/114/116/43/8、187/197 转换、10 unconvertible 均由工具与
+     manifest 实跑输出读取；1.2 summary 含 11 个 `sht:proposed` 条目已在文档声明；Runner
+     工作流 11 步全 success。
+   - **方向**：没有把 1.2 读包装成符合声明；`--drift` 只锁读数不做通过门禁，1.0 `--check` 仍是
+     严格门禁；旧表述保留，P1 行的不准确之处在 §11 记录修正。
+   - **机制**：未转换文件逐文件登记而非丢弃；1.0 夹具字节与基线数值未变（仅新增 `"suite":"core"`）；
+     工作流 dispatch-only、无凭据、¥0，符合注意 15；快照提交式固定，避免上游漂移改变数字。
+   - **实验侧→产品侧**：1.2 读取器与产品侧 `readShapesGraph`/`validateShapes`/`compareReports`
+     同源（工具只做文件与打印），差距清单直接对应产品侧待补能力，无两套实现割裂。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴 **B1–B4 全绿**；
+榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。本轮
+成本 **¥0**。

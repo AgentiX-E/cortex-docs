@@ -212,6 +212,7 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 - 最新工作草案：**`https://www.w3.org/TR/2025/WD-shacl12-core-20251125/`**（2025-11-25；此前 2025-08-07、2025-11-23）。SHACL 1.2 家族含 Overview / Core / SPARQL Extensions / Node Expressions / Rules / UI / Compact Syntax / Profiling。
 - 第三方读数：Shifty `0.7.0-alpha.2`（2026-12-04，pin W3C 修订 `40231dfb97c5b606d22ae733947c0d14b4f45c07`）报 SHACL Core approved **98/98**，SHACL-SPARQL approved 21 通过 + 1 预期失败（`sparql/pre-binding/unsupported-sparql-002`，来自 1.0 与 1.2 对 `VALUES` 预绑定规则的差异），proposed 1/1；RDF Studio 同样报 98/98，分组为 **Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1**。
 - 含义：Cortex 的 98/98 partial 与 full 读数与两家第三方一致；下游必须按 1.0/1.2 分栏，1.2 快照移动后重新固定快照再跑，不拿 1.0 结果冒充 1.2。
+- **2026-12-15 实测分栏（§236.224）**：cortex 已按 `w3c/data-shapes@gh-pages/shacl12-test-suite/tests/core/` 快照 1.2 Core 套件（commit `6c5ff0401783`，197 个 `.ttl`）：187 个转成 N-Triples、10 个因使用 RDF 1.2 Turtle 注解语法 `{| … |}` 或 triple term `<<( … )>>`（rdflib 7.5.0 不支持）而列入 manifest 的 `unconvertible` 清单，不静默丢弃。读数：**163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8**。blocked 主要是 1.2 新谓词（`sh:condition` 11、列表约束 `minListLength`/`maxListLength`/`memberShape`/`uniqueMembers`、`sh:uniqueValuesFor`、`sh:rootClass`、`sh:subsetOf`、`sh:targetWhere`、`sh:singleLine`、`sh:values`）；failed 是 8 个具名语义差（`misc/severity-004/005` 的 Debug/Trace 非违规、`conformance-disallows-001`、`property/closed-001`、`property/class-002`、`property/defaultValue-001`、`targets/shape-001`、`targets/targetClassImplicit-002`）。这是**读数不是符合声明**：1.0 的 98/98 仍严格门禁，1.2 用 `--drift` 锁定读数；第三方在 1.2 套件上的 98/98 是 1.0 重命名/分栏口径（§8.3 上方）或来自更新的实现报告（W3C 报告页 2026-11 的 PurRDF 报 592 通过覆盖整个 1.2 套件），两者不可直接对比。
 - 来源：https://www.w3.org/TR/2025/WD-shacl12-core-20251125/ 、https://shifty.sh/ 、https://rdf-studio.com/learning/w3c-conformance-report
 
 ### 8.4 OWL 2 RL：78 规则、17 false-headed 与反驳结构
@@ -236,7 +237,7 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 ### 8.7 对本轮七项增强验收路径的结论
 
 - X1 命名图折叠：本地断言可全验（逐位相同、倒序不变、`refuse` 具名、provenance 计数）；权威台子 W3C RDF 1.1 Evaluation 图同构属于 runner 派发项，未在本轮出分。
-- X2 形状缓存键 / X6 报告端口：本地以 98/98 partial+full 的规范化报告行等价为锚，共享键空间由 `violationRowKey` 与 `normalizeReportForFullCompliance` 逐行相等直接钉住；1.2 快照重跑仍待 runner。
+- X2 形状缓存键 / X6 报告端口：本地以 98/98 partial+full 的规范化报告行等价为锚，共享键空间由 `violationRowKey` 与 `normalizeReportForFullCompliance` 逐行相等直接钉住；1.2 快照重跑仍待 runner。（§236.224：1.2 快照已接入并出分栏读数 114/121 partial、116/121 full、43 blocked、8 failed；dispatch-only 工作流 `ontology-conformance.yml` 在 runner 复跑。）
 - X3 谓词分区：本地断言无损、子集、census 冻结；LUBM 14 查询与 WatDiv 规模曲线仍待 runner 派发。
 - X4 守卫截断：分母固定 78/78、17/17，`refuse` 具名理由与 `report` 布尔同时可测；OWL 2 Test Suite 与 refutation 不在本轮范围。
 - X5 测评域侧车：零触碰 `BENCHMARKS` 19 与 101 行账本，由本地契约与 `capabilities` 校验证明；CONTRACT 属性套件与文档零漂移绿。
