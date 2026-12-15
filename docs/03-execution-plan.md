@@ -12319,7 +12319,12 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 1 个契约扩展）全部以纯值组合落地，并配 6 个真实测试文件（无 mock）与逐文件四维 100% 覆盖率；
 `renderToolList` 提示缺口已由 §236.221 域工具运行时关闭。**剩余 SOTA 工作**：C7 runner 派发 →
 C8 LLMs4OL（≤¥3）→ C9 OAEI（¥0），以及 TREC-COVID −4.70 残差定位（4–6 h，¥0）。（§236.223：
-C9 已关闭，剩余为 C7 → C8 → TREC-COVID，合计 18–28 h / ≤¥3。）
+C9 已关闭，剩余为 C7 → C8 → TREC-COVID，合计 18–28 h / ≤¥3。）（§236.224：C7 部分完成——SHACL 1.0/1.2 快照与 dispatch-only `ontology-conformance.yml` 落地，
+剩余 C8 → C7 收尾（LUBM/WatDiv）→ SHACL 1.2 差距 → TREC-COVID，合计 24–38 h / ≤¥3。§236.225：
+`AgentiX-E/cortex#3` 与 `AgentiX-E/cortex-docs#2` 已交付并关闭——`cortex-ai` 消费契约写入
+`packages/cortex-ai/CONSUMERS.md` 与 `docs/CONSUMER-CONTRACT-cortex-ai.md`，具名补全读数
+`CompletionReading`、逐调用 `UsageCall`、`StepwiseOptionsError`、闭包 13 文件断言与守卫副作用
+import 盲区修复落地，¥0。）
 
 **§236.223 更新（OAEI harness 落地）**：新增 `packages/cortex-eval/src/ontology-oaei.ts`（11 例
 测试、单文件四维 100/100/100/100；经公开子路径复用 `proposeAlignments` + `checkAlignment`，

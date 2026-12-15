@@ -56190,6 +56190,119 @@ TREC-COVID。
 榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。本轮
 成本 **¥0**。
 
+## §236.225 消费契约落地：cortex-ai 根/agent 入口的固定面、具名信号与闭包门禁（¥0）
+
+**背景**：`AgentiX-E/cortex#3`（cortex 代码侧）与 `AgentiX-E/cortex-docs#2`（文档侧契约页）在
+§236.224 分诊并给出逐项验收计划。本轮把两项作为同一变更交付：cortex 改 `cortex-ai` /
+`cortex-eval` 与入口守卫，cortex-docs 新增 `docs/CONSUMER-CONTRACT-cortex-ai.md`。
+
+### 一、代码侧交付（cortex，`packages/cortex-ai`）
+
+1. **固定面写进包旁契约文档**：新增 `packages/cortex-ai/CONSUMERS.md`（根/agent/local/web 四入口
+   的固定符号、闭包保证、可观察行为、证据索引）。曾把 `files` 改为 `["dist", "CONSUMERS.md"]`
+   使契约随 tarball 发布，被 `tools/__tests__/test_publish_metadata.py` 的
+   `package.files == ["dist"]` 断言抓出（`pnpm check` exit 1）；按根因回退为只发布 `dist`，未放宽
+   任何门禁。`publish-metadata --check` 5 包 × 11 规则 0 红。
+2. **闭包断言 + 失败夹具**：`entry-surface.test.ts` 钉住根入口闭包 **13 文件**、唯一外部说明符
+   `@agentix-e/cortex-core`、无 `node:` 内置模块；失败夹具在临时目录里构造“入口经相对 import
+   间接引入 `node:fs`”，断言 `forbiddenIn` 报出 `['node:fs']`。
+3. **守卫真实缺陷（由夹具抓到）**：`tools/entry-guard.mjs` 的 `IMPORT_RE` 原先匹配
+   `from`/`import(`/`require(`，**漏掉裸副作用导入 `import 'node:fs';`**，这类引入不会进入
+   `bare`。夹具先失败，修法是在正则加入 `import\s+['"]`（不放宽任何既有规则），随后
+   `guard:entry --self-test` 与全量 `guard:entry` 通过。
+4. **补全具名读数**：`OpenAICompatibleLLM.completeReading(prompt, opts)` 返回
+   `CompletionReading {content, contentPresent, finishReason}`；`complete()` 委托给它并继续返回
+   `''`（一次 `200 null` 只损失一题，不毁派发）；`contentPresent` 仅在 `message.content` 为 JSON
+   字符串时为 `true`（真空串与缺失可分），`finishReason` 为字符串时原样返回提供方停止原因，
+   否则 `null`。类型从根入口导出。
+5. **逐调用用量条目**：`UsageCall {model, priced, promptTokens?, completionTokens?, truncated}`
+   经适配器在同一次 `recordUsage(usage, truncated, model)` 中传入；`observeUsage` 观察者第三参
+   收冻结条目；`UsageTally.entries()` 返回调用顺序副本且不改变 `snapshot()`；无 model 的旧两参
+   `recordUsage`/`record(usage, truncated)` 仍合法（条目缺省）。评估侧
+   `cortex-eval/src/usage-by-side.ts` 的观察者改为三参转发 `tally.record(usage, truncated, call)`。
+   `cacheHitPromptTokens` 是 `promptTokens` 子集（已有语义，契约页一行写明）。
+6. **重试结果与 `pacer` 文档化**：`RetryOutcome` 字段表（`response`/`attempts`/`retried`/
+   `rateLimited`/`retryAfterHonoured`/`refusal`/`exhausted`）、`refusal.retryAfterMs` 是服务器要求
+   而非实际退避、预算不够时仍摊出并给 `reason: 'retry-after-beyond-budget'`；`pacer` 的生产接缝
+   （`sharedRequestGate`/`sharedAdaptiveGate`）与测试接缝（结构 `{reserve, observe?}`）区分写入
+   `retry.ts` 与 `RetryOptions` 注释。
+7. **选项越界具名错误**：`StepwiseOptionsError`（`name`/`option`/`value`，消息保持
+   `StepwiseOptions.<option> must be <requirement>, got <value>.`），`retrieveStepwise` 的
+   `maxSteps` 与 `positiveInteger` 五处全部改抛它；`maxSteps: 0` 零调用对照不变。类型与类从
+   `./agent` 入口导出。
+8. **向量索引契约加固**：`vector.test.ts` 增两例——`filter.tags` 在 **打分与 top-k 截断之前**
+   生效（k=1 时高分不匹配项不得占位）、`score` 与导出的 `cosineSimilarity` 差 <1e-9 且带符号。
+
+### 二、文档侧交付（cortex-docs）
+
+- 新增 `docs/CONSUMER-CONTRACT-cortex-ai.md`：11 节覆盖 issue #2 的九项要求（入口与固定符号、
+  闭包保证、wire body 与 thinking、重试结果与 pacer、用量账目含并发配方、缓存与索引语义、循环
+  trace 与边界、拒绝名称、证据索引 + `L1`–`L7` 映射、与 issue 原述不符处的订正、门禁读数）。
+- **订正（不沿用转述，均为源码实测）**：
+  1. `buildChatBody` **不会**在 `thinking` 开启时删除 `temperature`（两字段按入参各自出现）。
+  2. `createUsageTally().snapshot()` 的截断字段名是 `truncatedCalls` 而非 `truncated`。
+  3. `./agent` 入口当前导出不止两个运行期符号（两个核心调用 + `indexRetrieval`/`runDomainTools`/
+     `carriedIds`/`probeMultiStep`/`StepwiseOptionsError`）。
+  4. `retryableFetchWithStats` 没有顶层 `retryAfterMs`——它在 `refusal.retryAfterMs` 上。
+  5. `CachingEmbedding` 统计还包含 `batchRepeats`。
+  6. 守卫原先漏掉裸副作用 `import 'node:fs'`，本轮修复。
+- 旧文档不删：§22.25.1 的设计论证与 `ANALYSIS-AGENT-BOUNDARY-AND-MEMCOG.md` 的历史分析保留，
+  契约页以链接引用而非复述。
+
+### 三、测试、门禁与推送
+
+- 新增测试：`usage-call-entry.test.ts` **6 例**、`openai-compatible-empty-body.test.ts` **+4 例**、
+  `agent/loop.test.ts` **+1 例**、`entry-surface.test.ts` **+2 例**、`vector.test.ts` **+2 例**。
+- `cortex-ai` 包：**28 文件 / 483 例**全绿，全文件四维覆盖率 **100/100/100/100**。
+- 导出普查：新增 3 个 host-facing 类型（`CompletionReading`、`UsageCall`、
+  `StepwiseOptionsError`）在 `rebuild-export-census-baseline.py` 的 `core-llm-node-surface` 理由
+  中登记并重建基线：**748 → 751** 已知孤儿、22 组、0 新增未登记孤儿。
+- 全套 `pnpm check` **exit 0**：vitest **9,411 例 / 0 失败**（core 2465 · storage 167 · ai 483 ·
+  eval 4081 · memory 2215）；覆盖率门禁 **278 文件 / 20 豁免 / 0 ratchet**（core 99.76/99.10/99.91/99.92、
+  storage 与 ai **100/100/100/100**、eval 99.62/98.73/99.85/99.80、memory 99.74/99.48/99.85/99.80）；
+  `test:tools` 4363 passed / 19 skipped；`entry-guard: all entries hold`；
+  `census: no new orphans beyond the recorded baseline`（751 known / 22 组）；
+  `publish-metadata` 5 包 × 11 规则 0 红；`docs:crosscheck` 80/81（319 文档）；`manual:check`
+  83/83；`ontology kernel 39 / 48 / 131`；1.0 SHACL `--check` 98/98、`recorded reading still holds`。
+- **三次真实失败均按根因修复、未放宽门禁**：(1) `test_publish_metadata.py` 的
+  `files == ["dist"]` 抓到 `files` 加入 `CONSUMERS.md`，回退发布策略；(2) `pnpm typecheck` 抓到
+  测试里 `readonly UsageCall[]` 直接断言为可变数组（改 `as unknown as`）；(3) 首次
+  `test:tools` 运行前的 `usage-call-entry.test.ts` 测试夹具（`node:fs` 副作用导入）抓到守卫
+  `IMPORT_RE` 盲区，修正则而非放宽。
+- 成本：**¥0**（本轮 0 次模型调用，0 次 Runner 派发）。
+
+### 四、当前位置、最优路径与剩余步骤
+
+机制完成度 **101/101 = 100%**；浏览器轴 B1–B4 全绿；本轮关闭两个 P3 契约 issue（cortex#3、
+cortex-docs#2）。剩余：
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | C8 P4 LLMs4OL harness（Task A/B 分项 + Non-Taxonomic-RE 单列，DeepSeek） | 8–12 h | ≤¥3 | 是（首个学习榜单分） |
+| 2 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 3 | SHACL 1.2 语义差修复（8 failures + 43 blocked + 10 个 RDF 1.2 语法文件转换路径） | 6–10 h | ¥0 | 是（1.2 partial/full） |
+| 4 | TREC-COVID −4.70 残差定位（需 runner 取 BEIR 数据） | 4–6 h | ¥0 | 否 |
+
+合计 **24–38 h / ≤¥3**；下一优先 **C8 → C7 收尾 → SHACL 1.2 差距 → TREC-COVID**。
+
+### 五、六个必答问题
+
+1. **测评集与榜单完备性**：不变（1/3 出分；OAEI `ra1` 仪器读数、SHACL 1.2 分栏读数、LLMs4OL 待 C8）。
+2. **竞品穷举**：本轮无新竞品数据；契约侧竞品（Shifty/RDF Studio 98/98、PurRDF 592）与对齐/学习/
+   记忆侧清单沿用 §236.223/§236.224。
+3. **同图对比**：无新点（本轮 0 次模型调用），五张图沿用。
+4. **是否穷尽可借鉴价值**：没有；未落地项仍为 LogMapLLM 选择性 LLM-as-oracle、purrdf refutation、
+   LLMs4OL 冠军配置对标；本轮把已有能力的消费契约钉死（3 个具名信号 + 闭包门禁 + 守卫修复）。
+5. **夺取 SOTA 剩余步骤**：见上表 **24–38 h / ≤¥3**。
+6. **自审（计算/方向/机制）**：
+   - 计算：`cortex-ai` 483 例、四维 100；导出普查 751；闭包 13 文件；均来自本轮工具实跑。
+   - 方向：契约文档如实记录与 issue 原述的 6 处差异（含守卫盲区），未把旧断言照抄；未改运行期
+     默认行为（`complete()` 仍返回 `''`，零调用对照不变）；发布策略被门禁抓出后按根因回退
+     （`files` 保持 `["dist"]`），契约文档留同仓位置。
+   - 机制：评估侧观察者三参转发与产品侧同一 `UsageCall` 形状，无割裂；新增行为全部有测试钉住，
+     无 mock（本地 HTTP 端点/真实账本/临时目录夹具）。
+
+
 ## §236.224 C7 部分完成：SHACL 1.2 Core 快照接入并分栏 + runner 符合性工作流（¥0）
 
 本轮处理 C7 的 SHACL 部分：1.0 的 98/98 此前已由 `guard:shacl` 每提交门禁，但 **1.2 只写了
@@ -56320,3 +56433,116 @@ Runner 上该步骤虽然成功，但本地 `repo-gates.test.ts`（cortex-eval�
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴 **B1–B4 全绿**；
 榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。本轮
 成本 **¥0**。
+
+## §236.225 消费契约落地：cortex-ai 根/agent 入口的固定面、具名信号与闭包门禁（¥0）
+
+**背景**：`AgentiX-E/cortex#3`（cortex 代码侧）与 `AgentiX-E/cortex-docs#2`（文档侧契约页）在
+§236.224 分诊并给出逐项验收计划。本轮把两项作为同一变更交付：cortex 改 `cortex-ai` /
+`cortex-eval` 与入口守卫，cortex-docs 新增 `docs/CONSUMER-CONTRACT-cortex-ai.md`。
+
+### 一、代码侧交付（cortex，`packages/cortex-ai`）
+
+1. **固定面写进包旁契约文档**：新增 `packages/cortex-ai/CONSUMERS.md`（根/agent/local/web 四入口
+   的固定符号、闭包保证、可观察行为、证据索引）。曾把 `files` 改为 `["dist", "CONSUMERS.md"]`
+   使契约随 tarball 发布，被 `tools/__tests__/test_publish_metadata.py` 的
+   `package.files == ["dist"]` 断言抓出（`pnpm check` exit 1）；按根因回退为只发布 `dist`，未放宽
+   任何门禁。`publish-metadata --check` 5 包 × 11 规则 0 红。
+2. **闭包断言 + 失败夹具**：`entry-surface.test.ts` 钉住根入口闭包 **13 文件**、唯一外部说明符
+   `@agentix-e/cortex-core`、无 `node:` 内置模块；失败夹具在临时目录里构造“入口经相对 import
+   间接引入 `node:fs`”，断言 `forbiddenIn` 报出 `['node:fs']`。
+3. **守卫真实缺陷（由夹具抓到）**：`tools/entry-guard.mjs` 的 `IMPORT_RE` 原先匹配
+   `from`/`import(`/`require(`，**漏掉裸副作用导入 `import 'node:fs';`**，这类引入不会进入
+   `bare`。夹具先失败，修法是在正则加入 `import\s+['"]`（不放宽任何既有规则），随后
+   `guard:entry --self-test` 与全量 `guard:entry` 通过。
+4. **补全具名读数**：`OpenAICompatibleLLM.completeReading(prompt, opts)` 返回
+   `CompletionReading {content, contentPresent, finishReason}`；`complete()` 委托给它并继续返回
+   `''`（一次 `200 null` 只损失一题，不毁派发）；`contentPresent` 仅在 `message.content` 为 JSON
+   字符串时为 `true`（真空串与缺失可分），`finishReason` 为字符串时原样返回提供方停止原因，
+   否则 `null`。类型从根入口导出。
+5. **逐调用用量条目**：`UsageCall {model, priced, promptTokens?, completionTokens?, truncated}`
+   经适配器在同一次 `recordUsage(usage, truncated, model)` 中传入；`observeUsage` 观察者第三参
+   收冻结条目；`UsageTally.entries()` 返回调用顺序副本且不改变 `snapshot()`；无 model 的旧两参
+   `recordUsage`/`record(usage, truncated)` 仍合法（条目缺省）。评估侧
+   `cortex-eval/src/usage-by-side.ts` 的观察者改为三参转发 `tally.record(usage, truncated, call)`。
+   `cacheHitPromptTokens` 是 `promptTokens` 子集（已有语义，契约页一行写明）。
+6. **重试结果与 `pacer` 文档化**：`RetryOutcome` 字段表（`response`/`attempts`/`retried`/
+   `rateLimited`/`retryAfterHonoured`/`refusal`/`exhausted`）、`refusal.retryAfterMs` 是服务器要求
+   而非实际退避、预算不够时仍摊出并给 `reason: 'retry-after-beyond-budget'`；`pacer` 的生产接缝
+   （`sharedRequestGate`/`sharedAdaptiveGate`）与测试接缝（结构 `{reserve, observe?}`）区分写入
+   `retry.ts` 与 `RetryOptions` 注释。
+7. **选项越界具名错误**：`StepwiseOptionsError`（`name`/`option`/`value`，消息保持
+   `StepwiseOptions.<option> must be <requirement>, got <value>.`），`retrieveStepwise` 的
+   `maxSteps` 与 `positiveInteger` 五处全部改抛它；`maxSteps: 0` 零调用对照不变。类型与类从
+   `./agent` 入口导出。
+8. **向量索引契约加固**：`vector.test.ts` 增两例——`filter.tags` 在 **打分与 top-k 截断之前**
+   生效（k=1 时高分不匹配项不得占位）、`score` 与导出的 `cosineSimilarity` 差 <1e-9 且带符号。
+
+### 二、文档侧交付（cortex-docs）
+
+- 新增 `docs/CONSUMER-CONTRACT-cortex-ai.md`：11 节覆盖 issue #2 的九项要求（入口与固定符号、
+  闭包保证、wire body 与 thinking、重试结果与 pacer、用量账目含并发配方、缓存与索引语义、循环
+  trace 与边界、拒绝名称、证据索引 + `L1`–`L7` 映射、与 issue 原述不符处的订正、门禁读数）。
+- **订正（不沿用转述，均为源码实测）**：
+  1. `buildChatBody` **不会**在 `thinking` 开启时删除 `temperature`（两字段按入参各自出现）。
+  2. `createUsageTally().snapshot()` 的截断字段名是 `truncatedCalls` 而非 `truncated`。
+  3. `./agent` 入口当前导出不止两个运行期符号（两个核心调用 + `indexRetrieval`/`runDomainTools`/
+     `carriedIds`/`probeMultiStep`/`StepwiseOptionsError`）。
+  4. `retryableFetchWithStats` 没有顶层 `retryAfterMs`——它在 `refusal.retryAfterMs` 上。
+  5. `CachingEmbedding` 统计还包含 `batchRepeats`。
+  6. 守卫原先漏掉裸副作用 `import 'node:fs'`，本轮修复。
+- 旧文档不删：§22.25.1 的设计论证与 `ANALYSIS-AGENT-BOUNDARY-AND-MEMCOG.md` 的历史分析保留，
+  契约页以链接引用而非复述。
+
+### 三、测试、门禁与推送
+
+- 新增测试：`usage-call-entry.test.ts` **6 例**、`openai-compatible-empty-body.test.ts` **+4 例**、
+  `agent/loop.test.ts` **+1 例**、`entry-surface.test.ts` **+2 例**、`vector.test.ts` **+2 例**。
+- `cortex-ai` 包：**28 文件 / 483 例**全绿，全文件四维覆盖率 **100/100/100/100**。
+- 导出普查：新增 3 个 host-facing 类型（`CompletionReading`、`UsageCall`、
+  `StepwiseOptionsError`）在 `rebuild-export-census-baseline.py` 的 `core-llm-node-surface` 理由
+  中登记并重建基线：**748 → 751** 已知孤儿、22 组、0 新增未登记孤儿。
+- 全套 `pnpm check` **exit 0**：vitest **9,411 例 / 0 失败**（core 2465 · storage 167 · ai 483 ·
+  eval 4081 · memory 2215）；覆盖率门禁 **278 文件 / 20 豁免 / 0 ratchet**（core 99.76/99.10/99.91/99.92、
+  storage 与 ai **100/100/100/100**、eval 99.62/98.73/99.85/99.80、memory 99.74/99.48/99.85/99.80）；
+  `test:tools` 4363 passed / 19 skipped；`entry-guard: all entries hold`；
+  `census: no new orphans beyond the recorded baseline`（751 known / 22 组）；
+  `publish-metadata` 5 包 × 11 规则 0 红；`docs:crosscheck` 80/81（319 文档）；`manual:check`
+  83/83；`ontology kernel 39 / 48 / 131`；1.0 SHACL `--check` 98/98、`recorded reading still holds`。
+- **三次真实失败均按根因修复、未放宽门禁**：(1) `test_publish_metadata.py` 的
+  `files == ["dist"]` 抓到 `files` 加入 `CONSUMERS.md`，回退发布策略；(2) `pnpm typecheck` 抓到
+  测试里 `readonly UsageCall[]` 直接断言为可变数组（改 `as unknown as`）；(3) 首次
+  `test:tools` 运行前的 `usage-call-entry.test.ts` 测试夹具（`node:fs` 副作用导入）抓到守卫
+  `IMPORT_RE` 盲区，修正则而非放宽。
+- 成本：**¥0**（本轮 0 次模型调用，0 次 Runner 派发）。
+
+### 四、当前位置、最优路径与剩余步骤
+
+机制完成度 **101/101 = 100%**；浏览器轴 B1–B4 全绿；本轮关闭两个 P3 契约 issue（cortex#3、
+cortex-docs#2）。剩余：
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | C8 P4 LLMs4OL harness（Task A/B 分项 + Non-Taxonomic-RE 单列，DeepSeek） | 8–12 h | ≤¥3 | 是（首个学习榜单分） |
+| 2 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 3 | SHACL 1.2 语义差修复（8 failures + 43 blocked + 10 个 RDF 1.2 语法文件转换路径） | 6–10 h | ¥0 | 是（1.2 partial/full） |
+| 4 | TREC-COVID −4.70 残差定位（需 runner 取 BEIR 数据） | 4–6 h | ¥0 | 否 |
+
+合计 **24–38 h / ≤¥3**；下一优先 **C8 → C7 收尾 → SHACL 1.2 差距 → TREC-COVID**。
+
+### 五、六个必答问题
+
+1. **测评集与榜单完备性**：不变（1/3 出分；OAEI `ra1` 仪器读数、SHACL 1.2 分栏读数、LLMs4OL 待 C8）。
+2. **竞品穷举**：本轮无新竞品数据；契约侧竞品（Shifty/RDF Studio 98/98、PurRDF 592）与对齐/学习/
+   记忆侧清单沿用 §236.223/§236.224。
+3. **同图对比**：无新点（本轮 0 次模型调用），五张图沿用。
+4. **是否穷尽可借鉴价值**：没有；未落地项仍为 LogMapLLM 选择性 LLM-as-oracle、purrdf refutation、
+   LLMs4OL 冠军配置对标；本轮把已有能力的消费契约钉死（3 个具名信号 + 闭包门禁 + 守卫修复）。
+5. **夺取 SOTA 剩余步骤**：见上表 **24–38 h / ≤¥3**。
+6. **自审（计算/方向/机制）**：
+   - 计算：`cortex-ai` 483 例、四维 100；导出普查 751；闭包 13 文件；均来自本轮工具实跑。
+   - 方向：契约文档如实记录与 issue 原述的 6 处差异（含守卫盲区），未把旧断言照抄；未改运行期
+     默认行为（`complete()` 仍返回 `''`，零调用对照不变）；发布策略被门禁抓出后按根因回退
+     （`files` 保持 `["dist"]`），契约文档留同仓位置。
+   - 机制：评估侧观察者三参转发与产品侧同一 `UsageCall` 形状，无割裂；新增行为全部有测试钉住，
+     无 mock（本地 HTTP 端点/真实账本/临时目录夹具）。
+
