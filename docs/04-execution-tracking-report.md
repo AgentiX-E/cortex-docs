@@ -56066,3 +56066,126 @@ MemCog 95.80 / Recallium 98.40 / Mastra 94.87 / Agent Zero 95.60），BEIR 可�
 
 **产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴端到端验收 **B1–B4
 全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。
+
+## §236.223 OAEI Conference harness 落地并首次 Runner 出分（C9 / P5，¥0）
+
+本轮在零模型调用、零凭据的前提下，把 OAEI 2025 Conference 赛道做成可复跑的评测夹具：
+内核侧打分器 `packages/cortex-eval/src/ontology-oaei.ts`、数据集转换器 `tools/oaei-prepare.py`、
+命令行 `tools/oaei-conference.mjs` 与 `workflow_dispatch`-only 的
+`.github/workflows/ontology-oaei.yml`，并在 GitHub Runner 上首次产出读数。所有数字都带
+**参考对齐标签**（`ra1` / `rar2-M3`）与**变体标签**（M1 / M2 / M3），不与官方表混排。
+
+### 一、代码与工具
+
+1. `cortex-eval/src/ontology-oaei.ts`（唯一通过公开子路径导入
+   `@agentix-e/cortex-core/ontology` 的评估模块）：`filterReference` 按变体（M1 仅类 / M2 仅属性 /
+   M3 两者）剔除 `owl:Thing`-to-any 与未声明实体并规范化排序；`scorePrediction` 输出
+   P/R/F1/F2/F0.5（分母为零返回 0，不产 NaN）；`scoreOaeiCase` 以 `proposeAlignments` 得预测区，
+   再把每对 `owl:disjointWith` 以 `asserted` 桥接公理送入 `checkAlignment`，把不一致违规数与
+   **非保守合并**（`conservative=false`、leaked 计数）与 P/R/F1 并列上报；`scoreOaeiDataset`
+   做 micro 聚合，`same-document` 等拒绝单列、不计入 micro；缺本体抛具名错误。
+2. `tools/oaei-prepare.py`：`rdflib` 懒加载（内核无 XML 解析器，转换只发生在这一处）；抽取
+   `owl:Class`（label/subClassOf）、`owl:ObjectProperty`/`owl:DatatypeProperty` 与
+   `owl:disjointWith` 轴；参考对齐用成对 `<entity1 rdf:resource=...>` / `<entity2 ...>` 抽取
+   （官方 `.rdf` 多处 XML 非良构且 `<Cell>` 带 `cid` 属性，通用 `<Cell>` 正则与 rdflib 都会漏/报错）；
+   断言恰好 7 本体 21 对、305 条参考对应。
+3. `tools/oaei-conference.mjs`：逐对打印 `ref/pred/tp/fp/fn/P/R/F1` 与 `logical(...)`，再打印
+   micro 与逻辑汇总，JSON 元数据必带 `reference` 标签与 `variant`。
+4. `tools/__tests__/test_oaei_prepare.py`（4 例）：引号/去重/排序、`entity1` 不成对即报错、
+   大小写混合文件名匹配（`conference` → `Conference.owl`）、缺文件具名报错。
+5. `tools/ontology-oaei.yml`：`workflow_dispatch` only（含 `variant` 默认 M1、`label` 默认 ra1
+   输入），不随提交自动触发（满足注意 15）；权限仅 `contents: read`；`pnpm build` 全量构建后
+   下载官方 `conference.zip` + `reference-alignment.zip`、转换、打分、上传 artifact；无模型、
+   无嵌入、无凭据，单次 **¥0**。`ci-gate-audit` 核对 `no job runs 'pnpm check'` 通过。
+6. 导出普查：`cortex-eval/src/ontology-oaei.ts` 的 15 个新导出按规则登记为
+   `oaei-conference-instrument-api` 组（第 22 组）；重建基线后总计
+   **2066 导出 / 1318 有非测试调用者 / 748 孤儿**（22 组）。
+
+### 二、Runner 读数（run `49482710456`，success）
+
+数据来源为官方 2025 Conference 数据页实际分发的 `conference.zip`（7 个 OntoFarm 本体）与
+`reference-alignment.zip`（21 个 `.rdf`，即原始参考对齐 **`ra1`**，305 条对应）。21 对全部评分、
+0 拒绝：
+
+| 变体 | micro P | micro R | micro F1 | F2 | F0.5 | tp / fp / fn |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ra1-M1`（仅类） | **0.8776** | **0.4981** | **0.6355** | 0.5452 | 0.7615 | 129 / 18 / 130 |
+| `ra1-M3`（类+属性） | 0.8776 | 0.4230 | 0.5708 | — | — | 同 147 条预测 |
+
+逻辑准则（`ra1-M1`）：`consistencyViolations = 0`、`nonConservativeCases = 7`、
+`leakedEntailments = 13`、`addedEntailments = 2203`。即**一致性零违规**，但 21 对中 7 对的并集
+在目标侧引入 13 条只涉及单侧词汇的新推论——这正是 `O-07`/`O-08` 要求与 F1 并列上报的第二条
+准则，且它确实抓到了东西。
+
+**口径声明（不混表）**：官方结果页的 Conference 表基于 **`rar2-M3`**（去违规闭包后的参考对齐），
+而 2025 数据页只分发 `ra1`（尝试的 `rar2-M3` 路径均为 404，官方仓库 gh-pages 亦无该文件）。
+因此上表是**仪器读数**，用于验证打分器、转换器与逻辑准则能否真实区分，**不与官方表的
+ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61 / LSMatch 0.55 同表比较**；给定不同参考，
+数值之间不可解释为系统强弱。就定位而言，当前内核只运行词法 `proposeAlignments`（precision 高、
+recall 低），属**可复现的词法基线 + 逻辑准则上报**，不宣称对齐 SOTA。
+
+### 三、测试与门禁读数
+
+- `ontology-oaei.ts` 11 例测试（无 mock），单文件覆盖率 **100/100/100/100**；全套 cortex
+  `pnpm check` 全绿（exit 0）：vitest **9 396 例 / 0 失败**（core 2463 · storage 167 · ai 470 ·
+  eval 4081（+11）· memory 2215）；覆盖率门禁 **278 文件 / 20 豁免 / 0 ratchet**
+  （cortex-eval 99.62/98.73/99.85/99.80）；导出普查 2066/1318/748；能力账本 39 行 0 缺口；
+  `ontology kernel: 39 guaranteed export(s), 48 built module(s), 131 relative specifier(s)`；
+  `entry-guard` 全部通过；`manual:check` 2 页 53 例 83/83；`docs:crosscheck` 80/81（318 文档）。
+- 修复记录：首次派发 run `49482562578` 失败，原因是 workflow 只构建 `cortex-eval` 而
+  `cortex-eval/src` 依赖 `@agentix-e/cortex-ai` 的 `dist` 类型；本地能过是因为旧产物残留。
+  改为全量 `pnpm build`（提交 `1d547271`）后重派发 `49482710456` 成功——属"本地绿 / CI 红"
+  的真实漂移，已按根因修复而非放宽门槛。
+- cortex 文档 `docs/ONTOLOGY-KERNEL.md` 新增 "The OAEI Conference harness, dispatch-only" 小节
+  并把 P5 行标为 done；两仓库对下游产品名检索命中 **0**。
+
+### 四、位置与剩余步骤
+
+产品完成度（机制）**101/101 = 100%**；**可发布信号维持**（限定：榜单覆盖仍 **1/3**——BEIR 有
+同锚点分数；OAEI 仅出 `ra1` 仪器读数、`rar2-M3` 官方参考未公开分发；LLMs4OL 待 C8；cortex 不是
+SOTA；发布凭据在仓库外）。SOTA 参照：记忆默认臂 93.05（未采纳的 `english` 94.10）低于
+MemCog 95.80 / Recallium 98.40；BEIR 锚点配置 0.3829 对锚点 0.3963，低于
+`bge-small-en-v1.5` SciFact 0.7130；对齐侧 LogMap 0.64（`rar2-M3`）、ALIN 0.65 在前，本轮
+`ra1` 读数不可与之同表。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| ---- | ---- | ---- | --- | ---- |
+| 1 | C7 runner 派发（SHACL 1.2 新 WD 2025-11-25 快照分栏、OWL2-RL、LUBM/WatDiv 规模曲线） | 6–10 h | ¥0 | 是（符合性/规模） |
+| 2 | C8 P4 LLMs4OL harness（Task A/B 分项 + Non-Taxonomic-RE 单列） | 8–12 h | ≤¥3 | 是 |
+| 3 | TREC-COVID −4.70 残差定位（唯一超带集） | 4–6 h | ¥0 | 否 |
+
+合计 **18–28 h / ≤¥3**；C9 已关闭。下一优先 C7 → C8（首个新学习榜单分数，成本天花板 ¥3）→
+TREC-COVID。
+
+### 五、六个必答问题
+
+1. **权威测评集与榜单完备性**：台子清单与一手来源已完备（landscape §8）；cortex 出分仍
+   **1/3**（BEIR 有分）。OAEI Conference 新增 `ra1` 仪器读数（21/21 对、一致性违规 0、
+   非保守 7 对），但因官方表用 `rar2-M3` 且该参考未公开分发，**不构成与官方表同表的分数**；
+   LLMs4OL 待 C8。
+2. **竞品穷举**：对齐侧沿用官方 `rar2-M3` 表——ALIN 0.65、LogMap 0.64（P .76/R .56）、
+   Matcha 0.63、Agent-OM 0.61（P .64/R .59，LLM 驱动）、MDMapper 0.58、edna 0.56、LogMapLt 0.56、
+   LSMatch 0.55（P .83）、StringEquiv 0.53；CE：LogMap 0.646、Agent-OM 0.603；学习侧 LLMs4OL
+   2026 冠军配置（Qwen2.5-14B-Instruct + MiniLM RAG）；推理/符合性/记忆侧清单沿用 §236.222。
+   成本轴：OAEI 词法基线 ¥0；Agent-OM 的 LLM token 成本未公布。
+3. **同图对比**：无新点；五张图沿用（本轮 `ra1` 读数与竞品官方表参考不同，禁止混画）。
+4. **是否穷尽领军竞品可借鉴价值**：没有。本轮未见新竞品；既有未落地项仍为 LogMapLLM 的
+   选择性 LLM-as-oracle（Bio-ML top-2 0.751）与 purrdf refutation 查询。
+5. **夺 SOTA 剩余步骤**：见上表，**18–28 h / ≤¥3**；C7 → C8（≤¥3）→ TREC-COVID。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：9 396 例、278 文件/20 豁免、2066/1318/748 导出普查、`ontology-oaei.ts`
+     100/100/100/100 均来自实跑输出；`ra1-M1` tp=129 fp=18 fn=130 反推 P=129/147=0.8776、
+     R=129/259=0.4981、F1=2PR/(P+R)=0.6355、F2=0.5452、F0.5=0.7615 逐项复算一致；
+     转换器实跑输出 `7 ontologies, 21 cases, 305 reference mappings`。
+   - **方向**：没有把 `ra1` 读数包装成官方 `rar2-M3` 分数；报告、CLI 与文档三处均带参考标签，
+     旧口径与缺口说明保留在 §11/§10 不删；评测未随提交自动跑（workflow_dispatch only）。
+   - **机制**：内核无 XML 解析器，转换隔离在 `tools/oaei-prepare.py` 一处且 rdflib 懒加载；
+     打分器通过公开本体子路径复用 `proposeAlignments`/`checkAlignment`，不复制逻辑、不新增钉住边；
+     新导出按规则登记普查理由；CI 失败按根因修构建顺序而非放宽门禁。
+   - **实验侧→产品侧**：OAEI harness 调用的正是产品侧同一个对齐与逻辑准则判定
+     （`proposeAlignments` + `checkAlignment`，含 `asserted` 桥接公理），评估读数与产品行为
+     同源，无两套实现割裂。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴 **B1–B4 全绿**；
+榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。本轮
+成本 **¥0**。

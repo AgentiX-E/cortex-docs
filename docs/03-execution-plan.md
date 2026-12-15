@@ -12313,12 +12313,23 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 | C6 | X5 测评域侧车 + 文档表行 | **完成** | `declareBenchmarkDomain` 排序冻结、双 tier 计数、重复 id 可见；`BENCHMARKS` 19 与 `ONTOLOGY_CAPABILITIES` 101 不变，`validateCapabilities()` 违规 0 |
 | C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | 待派发 | 预注册门槛先冻结；SHACL 1.2 最新 WD 2025-11-25 需按新快照重跑分栏 |
 | C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | 待派发 | 预计 8–12 h，≤¥3；Reuse 基线 0.9200/0.8540/0.8692，Task A 分项 0.4956/0.5926/0.7416，Non-Taxonomic-RE 0.0000 |
-| C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | 待派发 | 预计 6–8 h，¥0；2025 Conference 21 组 + consistency/conservativity 违规 0 |
+| C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | **完成（§236.223）** | runner run `49482710456` success、¥0：官方分发的 `ra1` 参考 21/21 对、0 拒绝；`ra1-M1` micro P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13、added 2203；官方表 `rar2-M3` 未公开分发，不与官方表同表比较 |
 
 **本轮已关闭的产品机制缺口**：主机 linking 的七个消费接缝（去名后落在 5 个新模块 + 1 个薄守卫 +
 1 个契约扩展）全部以纯值组合落地，并配 6 个真实测试文件（无 mock）与逐文件四维 100% 覆盖率；
 `renderToolList` 提示缺口已由 §236.221 域工具运行时关闭。**剩余 SOTA 工作**：C7 runner 派发 →
-C8 LLMs4OL（≤¥3）→ C9 OAEI（¥0），以及 TREC-COVID −4.70 残差定位（4–6 h，¥0）。
+C8 LLMs4OL（≤¥3）→ C9 OAEI（¥0），以及 TREC-COVID −4.70 残差定位（4–6 h，¥0）。（§236.223：
+C9 已关闭，剩余为 C7 → C8 → TREC-COVID，合计 18–28 h / ≤¥3。）
+
+**§236.223 更新（OAEI harness 落地）**：新增 `packages/cortex-eval/src/ontology-oaei.ts`（11 例
+测试、单文件四维 100/100/100/100；经公开子路径复用 `proposeAlignments` + `checkAlignment`，
+`owl:disjointWith` 以 `asserted` 桥接公理传入）、`tools/oaei-prepare.py`（唯一 `rdflib` 隔离点，
+成对 `<entity1>`/`<entity2>` 抽取参考）、`tools/oaei-conference.mjs`、`tools/__tests__/test_oaei_prepare.py`
+（4 例）与 `workflow_dispatch`-only `.github/workflows/ontology-oaei.yml`（满足注意 15，不随提交
+自动触发；单次 ¥0）。`ra1` 为官方数据页实际分发的原始参考，官方结果表的 `rar2-M3` 未分发；
+报告、CLI 与文档三处均带参考与变体标签，禁止与官方表混排。导出普查新增组
+`oaei-conference-instrument-api`（22 组 748 孤儿；总计 2066/1318/748）。首派发失败根因是只构建
+`cortex-eval` 缺 `cortex-ai` 类型，改为全量 `pnpm build` 后重跑成功。
 
 **风险与约束**：① 不新增第四条钉住边，不引入 `node:`/I/O/时钟/随机/模型调用；② 不改任何分母
 （78/17/101/19/98）；③ X3 是脏集界定不是等价，禁止用局部闭包冒充全量 oracle；④ X6 两套口径

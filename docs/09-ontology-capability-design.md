@@ -207,10 +207,10 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | **P3c（已完成）** | 演化即值：候选区、基线身份、块作用域、锁定不可变、草稿过期、确认、受治理读 + HMAC 证据（`O-09`/`O-10`/`O-51`–`O-55`/`O-74`/`O-76`/`O-77`/`O-79`） | P3 | 十条恒等式全绿；四个文件各自 100/100/100/100 | — | ¥0 |
 | **P3d（已完成）** | 语义契约 `O-42`–`O-44` + 提案读取 `O-56`/`O-57`/`O-59` | P3 | 七条理由全可达；六类违规必带字段路径；七种修复全记账；三文件 100/100/100/100 | — | ¥0 |
 | **P4** | LLMs4OL 评测夹具（Term Typing / Taxonomy / Blind 切分） | P1、DeepSeek 可用 | Reuse 赛道 F1 ≥ 0.9200 / 0.8540；Task A 分项与 Non-Taxonomic-RE 0.0000 分开报 | 2 轮（8–12 h） | **≤¥3**（§236.220/221 成本口径校准；初稿 ¥30–60/轮已作废并记入 §11） |
-| **P5** | OAEI Conference 夹具（21 组 + 两条逻辑准则） | P4 | 逻辑准则违规 = 0；F1 不作超越承诺 | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
+| **P5（已完成，§236.223）** | OAEI Conference 夹具（21 组 + 两条逻辑准则）：转换器 `tools/oaei-prepare.py`、打分器 `cortex-eval/src/ontology-oaei.ts`（100/100/100/100）、CLI `tools/oaei-conference.mjs`、dispatch-only `ontology-oaei.yml` | —（纯词法基线，不依赖模型接线） | **已出 `ra1` 仪器读数**：21/21 对、0 拒绝，`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 0.5708；consistency violations **0**、non-conservative 7 对 / leaked 13；官方表用 `rar2-M3` 且未公开分发，**不与官方表同表比较** | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
 | **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
 
-P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 runner 基础设施，P5 依赖 P4 的模型接线。**P4/P5 的成本下限由 token 计价决定，上限由「同一测试集反复调参」的次数决定**——因此这两步都必须保留留出集，并按 §6.1 的统计口径报差值，否则成本会变成没有尽头的调参预算。
+P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 runner 基础设施，P5 依赖 P4 的模型接线。**P4/P5 的成本下限由 token 计价决定，上限由「同一测试集反复调参」的次数决定**——因此这两步都必须保留留出集，并按 §6.1 的统计口径报差值，否则成本会变成没有尽头的调参预算。（§236.223 实测补充：P5 以纯词法 `proposeAlignments` 为预测区，不调用任何模型，因此不依赖模型接线，实际成本 ¥0；原依赖假设保留于此以保留历史。）
 
 ---
 
@@ -261,6 +261,23 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
    以保留历史。`09` 文档中「剩余两件事」因此只剩 OAEI 一件。
 2. **OAEI 数据集未接入（P1）**——`O-07`/`O-08` 有可数判据（cross-over = 0、violations = 0、保守性
    报告），但没有 OAEI 榜单分数；那一半是 harness 工作。
+   **2026-12-15 复核：已接入（§236.223）。** 2025 Conference 21 对在官方数据页分发的 `ra1`
+   参考上全部出分（`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355，F2 0.5452 / F0.5 0.7615；
+   `ra1-M3` F1 0.5708），一致性违规 0、非保守合并 7 对 / leaked 13，runner run `49482710456`
+   成功、成本 ¥0。官方结果表基于 `rar2-M3` 且该参考未在数据页/官方仓库分发，因此这是**仪器
+   读数**，不与官方表（ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61 / LSMatch 0.55）
+   同表比较；「与官方榜同表」的部分仍待官方分发 `rar2-M3` 或另行声明口径。原缺口记录保留。
+
+**2026-12-15 新增（§236.223）**：OAEI Conference harness 落地。打分器
+`packages/cortex-eval/src/ontology-oaei.ts` 复用公开本体子路径的 `proposeAlignments` 与
+`checkAlignment`（`owl:disjointWith` 以 `asserted` 桥接公理传入，检出 emptied-class 违规），
+同时上报 P/R/F1/F2/F0.5 与 consistency violations / conservativity；转换器
+`tools/oaei-prepare.py` 是唯一使用 `rdflib` 的隔离点（内核无 XML 解析器），参考 `.rdf` 以成对
+`<entity1>`/`<entity2>` 抽取以绕过非良构 XML 与带 `cid` 属性的 `<Cell>`；CLI
+`tools/oaei-conference.mjs` 与 `workflow_dispatch`-only 的 `ontology-oaei.yml`（不随提交触发）
+输出必带参考与变体标签。11 例测试无 mock、单文件四维 100/100/100/100；新导出登记普查组
+`oaei-conference-instrument-api`（22 组 748 孤儿，总计 2066/1318/748）。首派发因只构建
+`cortex-eval` 而缺 `cortex-ai` 类型失败，改为全量 `pnpm build` 后重跑成功——根因修复，未放宽门禁。
 
 **2026-12-15 新增（§236.222）**：主机消费端口 X1–X7 已按计划去名落地，位于
 `packages/cortex-core/src/ontology/`：`named-graphs.ts`、`shape-cache.ts`、`partition.ts`、
@@ -305,6 +322,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-12 初稿 | P4 ¥30–60/轮、P5 ¥10–20/轮 | P4 ≤¥3（8–12 h）、P5 ¥0（6–8 h），见 §236.220/221 校准 | 正文更新成本并保留旧口径说明 |
 | 2026-12-12 初稿 | 消费契约 30 导出、构建闭包 43 模块 / 119 说明符、源码 666 KiB、bundle `./ontology` 58,835 B gzip | 39 导出、48 模块 / 131 说明符、707,298 B（691 KiB，预算 746 KiB）、59,993 B gzip | 契约文档与外部设计文档同步更新，旧值保留在本表与门禁注释历史中 |
 | 2026-12-15 联网复核 | 旧文 LSMatch P 0.88；未区分 LLMs4OL Task A 分项；SHACL 1.2 未写最新草案日期 | 官方页 LSMatch P 0.83（0.88 标注待核）；LLMs4OL Task A Term-Typing 0.4956 / Taxonomy 0.5926 / Non-Taxonomic-RE 0.0000；SHACL 1.2 Core WD 2025-11-25 | 旧读数不删，新增 §6.2 第 4 点与 landscape §8 交叉标注来源 |
+| 2026-12-15 §236.223 | P5 列为「依赖 P4 模型接线」；OAEI「未接入 / 未出分」 | P5 以纯词法基线实测完成：`ra1` 参考 21/21 对，`ra1-M1` P 0.8776 / R 0.4981 / F1 0.6355、一致性违规 0、非保守 7 对；官方表 `rar2-M3` 参考未分发，不混表 | 正文 P5 行与缺口 2 标注已完成并保留原依赖/缺口说明；此表保留旧状态 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），

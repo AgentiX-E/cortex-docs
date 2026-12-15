@@ -251,3 +251,30 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 29. https://oaei.ontologymatching.org/2025/results/ce/ — CE 赛道读数
 30. https://arxiv.org/abs/2508.08500 — LogMapLLM（LLM-as-oracle，Bio-ML top-2 0.751）
 31. https://docs.rs/purrdf/latest/purrdf/entail/entails/refutation/ — 17 条 false 与 refutation 结构
+
+### 8.9 OAEI Conference `ra1` 实测读数与参考对齐差异（§236.223）
+
+2026-12-15 在 GitHub Runner（`workflow_dispatch`-only，run `49482710456`，¥0、21/21 对、0 拒绝）
+用 cortex 词法 `proposeAlignments` 区与 `checkAlignment` 逻辑准则跑通官方 2025 Conference 数据页
+分发的 `conference.zip`（7 个 OntoFarm 本体）+ `reference-alignment.zip`（21 个 `.rdf`，原始参考
+**`ra1`**，305 条对应）：
+
+| 变体 | micro P | micro R | micro F1 | F2 | F0.5 | tp / fp / fn |
+| --- | --- | --- | --- | --- | --- | --- |
+| `ra1-M1`（仅类） | **0.8776** | **0.4981** | **0.6355** | 0.5452 | 0.7615 | 129 / 18 / 130 |
+| `ra1-M3`（类+属性） | 0.8776 | 0.4230 | 0.5708 | — | — | 147 条预测 |
+
+逻辑准则（`ra1-M1`）：consistency violations **0**；non-conservative merges **7** 对，
+leaked entailments **13**，added entailments 2203。
+
+**参考对齐不同的关键事实（禁止混表）**：§8.2 转录的官方结果页 Conference 表针对
+**`rar2-M3`**（去违规闭包后的参考对齐），而 2025 数据页与官方仓库 gh-pages 均只分发 `ra1`
+（尝试的 `rar2-M3` URL 均 404）。两者参考集不同，因此本表是**仪器读数**——证明转换、打分、
+两条逻辑准则能真实区分——**不能**与 ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61 /
+LSMatch 0.55（P 0.83）/ StringEquiv 0.53 同表排序。即便以 `ra1` 看，cortex 当前仅词法匹配
+（高 precision、低 recall），定位是可复现基线而非对齐 SOTA；语义匹配/LLM-as-oracle 在本轮未实现。
+`08` 的「榜单覆盖 1/3」因此不变：BEIR 有同锚点分数，OAEI 只有不同参考的仪器读数，LLMs4OL 待 C8。
+
+- 来源：https://oaei.ontologymatching.org/2025/conference/ （`data/conference.zip`、
+  `data/reference-alignment.zip`）、run `49482710456` 日志与 artifact `oaei-conference`；
+  §8.2 的官方表来源同上。
