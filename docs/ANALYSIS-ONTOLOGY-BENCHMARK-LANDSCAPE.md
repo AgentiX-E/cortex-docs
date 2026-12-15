@@ -311,6 +311,19 @@ Task B（run `49553466561`，120/1799）：graph **0.8343**、Term-Typing **1.00
 **禁止混表**：样本不是全量，匹配族只有 exact，官方主表含 fuzzy/semantic 三族；数值接近是因样本
 偏差与任务难度不同，不能据此宣称超过或等同冠军。
 
+**§236.227 补充（fuzzy 匹配族与 Task B 全量）**：`graph_similarity.py` 的 `fuzzy_match` 也已复刻
+到 `cortex-eval/src/ontology-llms4ol.ts`：`fuzz.ratio` 为按 Unicode 码点的归一化 Indel 相似度
+`2*LCS/(lenL+lenR)`，`align_triples_fuzzy` 在 `1 - triple similarity` 上做 scipy
+`linear_sum_assignment` 同语义 Hungarian 指派、阈值 0.90 用 gold 替换预测，再算三图行；任务行保持
+精确口径（官方仅对 fuzzy 定义图行）。离线 ¥0 重评 120 例：Task B fuzzy 0.8343（=exact），Task A
+fuzzy **0.7350**（exact 0.6115；edge .7562 / neigh .7343 / tax .7146）。**Task B 全量 1799 例
+exact（run `49575946009`，`complete=true`）**：graph **0.8297**（edge .8496 / neigh .8307 /
+tax .8088）、Term-Typing **0.8663**（P .8950 / R .8394）、Taxonomy **0.8911**（P .9883 / R .8112）、
+Non-Tax 0、¥2.916804（1,057,986 prompt / 100,104 completion token）；600 例插值读数 graph 0.8348
+（¥0.967578）。与 2026 冠军（Exact **0.8480** / Semantic 0.8692 / Term-Typing 0.9200 / Taxonomy
+0.8540）在**同数据集同 exact 家族**下：Exact 低 1.83 点、Term-Typing 低 5.37 点、Taxonomy 高
+3.71 点、Non-Tax 同为 0；semantic 族（`nomic-embed-text-v1.5`）未实现，仍不与官方三族主表同表。
+
 **DeepSeek 计价与模型退役注记（2026-12-15）**：官方计价页现行模型 `deepseek-flash`（旧名
 `deepseek-v4-flash` 等）与 `deepseek-v4-pro`；第三方页记录 `deepseek-chat` / `deepseek-reasoner`
 于 2026-07-24 退役，但本轮 Runner 以 `deepseek-chat` 的调用均正常返回。预算守卫按保守高峰 Flash

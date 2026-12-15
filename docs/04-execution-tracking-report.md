@@ -56758,3 +56758,121 @@ SHACL 1.2 → TREC-COVID**。
      编码），但「评估侧能力必须在产品侧可用」的最后一公里（LLM 提议 → 产品学习层入图）列为上表
      第 2 项，未在本轮声称已闭合。
 
+## §236.227 LLMs4OL fuzzy 匹配族复刻 + Task B 600 例/全量读数（C8 续，≈¥3.884382）
+
+**背景**：§236.226 只实现官方 `exact_match` 家族，而 2026 官方主表按 exact / fuzzy / semantic 三族
+报告。本轮补齐 `fuzzy_match`（RapidFuzz Indel 相似度 + scipy Hungarian 指派），并对已保存的 120 例
+预测做 ¥0 离线重评；同时在 Runner 跑 Task B 600 例与全量 1799 例 exact 读数，检验小样本的稳定性。
+
+### 一、代码侧交付（cortex）
+
+1. **`llms4olFuzzyRatio(left, right)`**：复现 RapidFuzz `fuzz.ratio` 的归一化 Indel 相似度——
+   `1 - indel / (lenL + lenR) = 2 * LCS / (lenL + lenR)`，按 Unicode 码点计长（astral 符号算 1），
+   两侧皆空为 1、单侧空为 0；官方脚本 `fuzz.ratio(...) / 100` 由此逐分量得到。
+2. **`minimumCostPairs(cost)`**（内部）：Kuhn–Munkres / Hungarian 势能算法，支持任意矩形矩阵两个
+   方向（`rows <= columns` 直接解，`rows > columns` 转置后还原并对行号排序），目标与 scipy
+   `linear_sum_assignment` 一致；注释说明并列最优可能选择不同配对但不改变代价。
+3. **`alignPredictedTriplesFuzzy(gold, predicted, threshold = 0.90)`**：先双方 `normaliseTriple`
+   （同官方 `normalize_triples`），构造 `predicted × gold` 的 `1 - tripleSimilarity` 代价矩阵
+   （triple 相似度 = 三个分量 ratio 的平均），Hungarian 对齐后对 `1 - cost >= threshold` 的配对用
+   gold 三元组替换预测；`gold` 或 `predicted` 为空时返回规范化后的预测。阈值比较带 `1e-12`
+   容差，避免 0.9 的二进制漂移把边界配对漏掉。
+4. **`scoreLlms4olCaseFuzzy` 与 `Llms4olScoringOptions`**：fuzzy 家族只替换图相似度的输入
+   （官方脚本只定义 `fuzzy_match` 的图行）；Term-Typing / Taxonomy / Non-Taxonomic-RE 三任务行仍
+   在**精确预测集合**上计算，避免对齐把近匹配算成任务行命中。`scoreLlms4olDataset` 新增可选
+   `{family, fuzzyThreshold}` 选项，报告新增 `family` 字段（默认 `exact`，向后兼容）。
+5. **CLI 与工作流**：`tools/llms4ol-bench.mjs` 新增 `--family exact|fuzzy`、`--fuzzy-threshold`
+   （默认 0.9，校验 ≤1），产物 `meta` 记录 `family`/`fuzzyThreshold`/动态 `evaluator` 文本，日志行
+   `graph ${family} (macro)`；`ontology-llms4ol.yml` 新增 `family` choice 输入（默认 exact）。
+   `tools/ci-gate-audit.py` 保持 PASS（仍 dispatch-only）。
+6. **语义匹配仍未实现**：`semantic_match` 必须使用官方指定的 `nomic-embed-text-v1.5`，本轮未用其他
+   模型冒充；这仍是同表比较的最后缺口。
+
+### 二、测试与离线重评（¥0）
+
+- 测试从 30 例增至 **36 例**（新增：fuzz.ratio 的相同/空/比例/astral 码点用例；阈值上下替换与
+  保留；空输入；两个矩形方向与等代价平局路径；fuzzy 数据集报告 + 缺失预测分支 + 显式阈值）。
+  单文件四维 **100/100/100/100**。
+- **离线重评已保存的 120 例预测**（`--arm provided-predictions`，0 token 成本）：
+  - Task B：fuzzy 图 **0.8343**（与 exact 完全一致；预测三元组要么精确命中要么未达 0.90 阈值），
+    三任务行不变（Term-Typing 1.0000 / Taxonomy 0.9009 / Non-Tax 0）。
+  - Task A：fuzzy 图 **0.7350**（exact 0.6115；edgeF1 **0.7562** / neighbourhood **0.7343** /
+    taxonomy **0.7146**），三任务行保持精确口径（Term-Typing 0.2308 / Taxonomy 0.6765 /
+    Non-Tax 0）。
+
+### 三、Runner 读数（DeepSeek `deepseek-chat`，预算守卫）
+
+| run | 任务/例数 | complete | 成本 CNY | 解析 | graph exact | Term-Typing F1 | Taxonomy F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `49573362706` | B / **600**（1799 中按 id 前 600） | true | **0.967578**（349,461+33,582 tok） | `unparsed=0 rejectedEntries=1 parsedEmpty=44 filteredToEmpty=4` | **0.8348**（edge .8547 / neigh .8361 / tax .8135） | **0.8168**（P .8553 / R .7816；tp136/pred159/ref174） | **0.8885**（P .9882 / R .8071；tp1841/pred1863/ref2281） |
+| `49575946009` | B / **1799**（全量 1799） | `complete=true`、`budgetStopped=0` | **2.916804**（1,057,986+100,104 tok） | `unparsed=0 rejectedEntries=1 truncated=0 failedCalls=0 emptyContent=0 parsedEmpty=136 filteredToEmpty=17` | **0.8297**（edge .8496 / neigh .8307 / tax .8088） | **0.8663**（P .8950 / R .8394；tp392/pred438/ref467） | **0.8911**（P .9883 / R .8112；tp5510/pred5575/ref6792） |
+
+- 600 例读数与 120 例（0.8343）相差 **0.0005**，说明按 id 排序的 120 例样本对图相似度是稳定估计；
+  Term-Typing 从 120 例的 1.0000 回落到 0.8168（tp136/pred159/ref174），是样本量小造成的方差，
+  不是机制退化。Non-Taxonomic-RE 在 600 例中 tp 0 / pred 14 / ref 1（官方 gold 仅 2 条
+  `disjoint-with`，模型基本未预测该关系）。
+- 全量读数：全量 1799/1799 与 600/120 的 graph 均落在 0.8297–0.8348：全量 0.8297 比 120 例低 0.0046、比 600 例低 0.0051（小样本效应）。在**全量同数据集、同 exact 家族**口径下，2026 冠军 pro-team 的 Exact SGS 为 0.8480（Semantic 0.8692），我方低 1.83 点；任务行对照：Taxonomy F1 **0.8911** 高于冠军 0.8540（P .9369/R .7846），Term-Typing F1 **0.8663** 低于冠军 0.9200（P .9324/R .9079），Non-Taxonomic-RE 双方 0。冠军配置为 Qwen2.5-14B + MiniLM RAG（Task B top-2、3072 截断、900 max new tokens），我方 DeepSeek single-shot 无 RAG、maxTokens 600、context 6k 字符截断，因此这是同数据集同 exact 家族的数值对照，不是同语义族/同预算的同表排名。全量共预测 6060 条 / 参考 7261 条 / 匹配 5902 条。
+- 成本：本轮 Runner 成本 = 600 例 ¥0.967578 + 全量 2.916804 = **¥3.884382**；离线 fuzzy
+  重评 ¥0。累计（含 §236.226）¥5.557106。预算守卫按最坏 `maxTokens` 预扣，全量上限
+  ¥11.5 只是守卫 ceiling，实际账本远低于它。
+
+### 四、测试、门禁与推送
+
+- 全套 `pnpm check` **exit 0**：vitest **9,447 例 / 0 失败**（core 2465 · storage 167 · ai 483 ·
+  eval 4117 · memory 2215）；覆盖率门禁 **279 文件 / 20 豁免 / 0 ratchet**（core
+  99.76/99.10/99.91/99.92、storage 与 ai **100/100/100/100**、eval 99.64/98.76/99.86/99.81、
+  memory 99.74/99.48/99.85/99.80）；`test:tools` 4363 passed / 19 skipped；`census:check`
+  **779 已知孤儿 / 23 组**（总计 2097 导出、1318 有调用者、670 仅本文件、109 无引用），0 未登记新
+  孤儿；`manual:check` 83/83；`publish-metadata` 5×11 0 红；`docs:crosscheck` 80/81；ontology
+  kernel 39/48/131；SHACL 1.0 98/98。导出基线重建为 779（新增 6 个导出符号登记到既有
+  `llms4ol-challenge-instrument-api` 组）。
+- 提交（署名 Lambertyan，已推 `AgentiX-E/cortex` master）：`8888ddbaf`（本地 `8afc69b3`）
+  「feat(ontology): reproduce the LLMs4OL fuzzy matching family with a Hungarian alignment」。
+- 真实失败与修复：初次测试暴露 fuzzy 数据集路径未覆盖「缺失预测」分支（branch 99.41%）→ 增加
+  absent 用例后四维 100；最初把 fuzzy 集合直接用于任务行会抬高 Task A Term-Typing/Taxonomy，复核
+  官方脚本后改为仅图行使用对齐结果、任务行保持精确口径，并在测试中钉住 `fuzzy.groups.taxonomy.f1=0`。
+
+### 五、当前位置、最优路径与剩余步骤
+
+**当前状态**：LLMs4OL 官方三匹配族已完成 **2/3**（exact + fuzzy；semantic 缺
+`nomic-embed-text-v1.5`）；Task B 已有 120 / 600 / 全量读数，Task A 有 120 例 exact+fuzzy 读数。
+**cortex 仍不是 LLMs4OL SOTA**：官方 2026 冠军 pro-team（Qwen2.5-14B-Instruct + MiniLM RAG）
+Task B Semantic SGS **0.8692** / Exact **0.8480** / Term-Typing **0.9200** / Taxonomy **0.8540**；
+我方全量 exact **0.8297**（样本口径与匹配族不同，注明不可直接同表；但数值位置可供参考）。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | semantic 匹配族：接入官方 `nomic-embed-text-v1.5`（仅评估侧、可控成本）与 cosine + Hungarian(0.90)，补齐三族同口径 | 6–10 h | ¥0–2 | 是（官方同口径） |
+| 2 | Task A 全量 exact+fuzzy（2018 例，预计 ~¥4.0，守卫 ceiling ~¥13） | 1–2 h | ≤¥4.5 | 是 |
+| 3 | 评估→产品学习层接线：把 LLM 提议经 `createLearningGate.admit`（span 重读、`fabricated:0`）入图并量化「模型 vs cue 臂」 | 6–10 h | ¥0 | 是（产品侧验收） |
+| 4 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 5 | SHACL 1.2 语义差修复（8 failures + 43 blocked + 10 个 RDF 1.2 语法文件） | 6–10 h | ¥0 | 是（1.2 partial/full） |
+| 6 | TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 | 否 |
+
+合计 **30–54 h / ≤¥7**；下一优先 **semantic 匹配（补齐同表口径）→ Task A 全量 → 评估/产品接线
+→ C7 → SHACL 1.2 → TREC-COVID**。
+
+### 六、六个必答问题
+
+1. **测评集与榜单完备性**：LLMs4OL 已出 exact+fuzzy 与 Task B 全量读数，仍缺 semantic 同口径；
+   OAEI 只有 `ra1` 仪器读数；BEIR 三集同锚点；浏览器轴榜单未接。仍不完备。
+2. **竞品穷举与成本**：2026 LLMs4OL 冠军/基线配置已记录（Qwen2.5-14B-Instruct + all-MiniLM-L6-v2
+   RAG，Python/HF 栈，3072 输入截断、900/320 输出上限，未披露精确 token 成本）；完整参赛队榜单
+   尚未穷举。其余竞品沿用既有台账。
+3. **准确率×成本同图**：新增 Task B 全量 exact 点（0.8297 × ¥2.916804），以及 fuzzy
+   离线点；竞品无 token 成本且匹配族/样本不同，仍不混画。五张既有图链接不变：
+   `https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-boards-mixed.png`、
+   `.../fig-beir-ndcg10.png`、`.../fig-locomo-accuracy-vs-cost.png`、
+   `.../fig-longmem-eval-accuracy-vs-cost.png`、`.../fig-longmem-eval-matched-model.png`。
+4. **是否穷尽可借鉴价值**：没有。本轮补齐 fuzzy 匹配算法本身；未落地：官方 semantic 模型、
+   冠军闭词表 RAG 检索、LogMapLLM 选择性 LLM-as-oracle、purrdf refutation。
+5. **夺取 SOTA 剩余步骤**：见上表 **30–54 h / ≤¥7**；先补 semantic 才能与官方主表同口径判定差距，
+   然后按 RAG/top-k 与任务行召回优化冲 SOTA。
+6. **自审**：
+   - 计算：36 例测试四维 100；`pnpm check` 9,447 例 0 失败、279 文件门禁 0 ratchet；离线 fuzzy
+     重评 ¥0 且与 exact 对照；600 例与全量 Runner 读数为日志/产物实读。
+   - 方向：fuzzy 任务行口径按官方脚本只作用于图行，未把对齐收益算进任务行；semantic 明确未用
+     其他模型冒充；全量读数仍声明 exact-only、不与官方三族主表混排。
+   - 机制：产品侧 `createLearningGate`（`cue`/`admit`/`rank`）已在 `cortex-memory` 可用并与
+     `cortex-core` 学习层同源；LLMs4OL harness 复用 `cortex-ai` provider-agnostic 适配器与用量
+     账本，但模型提议尚未自动经 `admit` 落图——仍是已具名的待办，不声称闭合。
