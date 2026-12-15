@@ -1509,3 +1509,26 @@ population: 500 corpora x 1 windows = 500 questions over 16 shards, 4 repetition
 - **不主张两臂的 `failure` 无害。** 数据无害，结论有害：一次合法派发被判红，会让「红」这个信号贬值。修法是把读回抽成受测脚本，而不是给人一个「忽略这个 job」的习惯。
 
 一句话：**`S10` 通过的不是一个胜利，而是一个下限——锚定窗口不比 head 切法更差，而它先付清了三个缺陷的账才拿到这个数。**
+
+---
+
+## 22 第 107 轮（融合）：本体层的 101/101 与主机消费端口（§236.222）
+
+本文此前记录的是 `cortex-memory` 语义层（事实源、账户、检索与评估）的完成度，快照曾被写作
+「1/10 交付」。这里补上**另一条独立语义线**——`@agentix-e/cortex-core/ontology` 本体内核——的
+当前读数，二者不共用分母，也不互相替代：
+
+- 本体能力清单 **101/101 shipped / 0 specified**，十族分布
+  `learning 11 / reasoning 23 / kernel 10 / contract 12 / approval 6 / compliance 5 / extraction 9 /
+  compilation 8 / evolution 8 / measurement 9`，`offline 57 / runner 44`，`benchmarked 48`。
+- 权威符合性：W3C SHACL 1.0 Core 快照 `f8f2489a46b1` **98/98** partial 与 full、blocked 0；
+  OWL 2 RL **78/78**、false-headed **17/17**，`datatypePairLimit` 截断显式；LLMs4OL 与 OAEI
+  仍为待派发 harness（基线见 landscape §8）。
+- 独立性守卫：`tools/ontology-independence.mjs` 45 文件闭包、8 变异全检出、no-store run 通过；
+  `entry-guard` 48 文件 / 707,298 B（691 KiB，预算 746 KiB）；`bundle-guard` `./ontology`
+  59,993 B gzip；`ontology-kernel` 39 保证导出 / 48 模块 / 131 相对说明符。
+- 本轮新增主机消费端口（去名）：`foldNamedGraphs`、`shapesCacheKey`/`readShapesGraphCached`、
+  `partitionByPredicate`、`materializeRlGuarded`、`declareBenchmarkDomain`、`projectReport`/
+  `liftReport`/`violationRowKey`，全部纯值、无 I/O、无新钉住边；新模块四维覆盖率 100%。
+- 语义层协同边界不变：本体内核是值与判定，不持有会话状态、巩固、读侧组装；`cortex-memory`
+  只在 gate 文件接触本体层，反向依赖守卫保持 0 违规。

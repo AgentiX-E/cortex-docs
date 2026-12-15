@@ -8105,3 +8105,28 @@ Mem0 有一条更强的条目 **94.4% @ ~6,800**（GPT-5 reader + GPT-5 judge，
 
 **两条轴至此都已封死**：证据轴有 **+1.00 点**天花板（oracle 条件），呈现轴在 `KU` 上是 **0 题**。剩下的 2.2 点
 必须在**判定**（§215.1 的纳入/排除边界）或**抽取**（Mem0 的 LLM extraction pass）上，而这两条都还没测过一次。
+
+---
+
+## 本体层产品面：可执行的语义契约（2026-12-15，§236.222 融合）
+
+Cortex 的产品承诺是「记忆可审计、可迁移、可拒答」。本体层把这条承诺落成一个**纯值契约层**：
+它不引入三元组库、SPARQL 端点、推理服务或模型调用，而是把「什么算合法的一条知识」写成可编译、
+可校验、可导出、可自检的值。
+
+- **用户入口**：`createOntologyGate(document | proposal)` 编译已声明的模型或已发布的提案，提供
+  `validate` / `infer` / `owl` / `shacl` / `jsonld` / `fingerprint`；`createShapesGate(ntriples)`
+  接收已经存在的形状文件，`ignored` 点名未解释谓词而不是静默少报；宿主直接 linking 时使用
+  `@agentix-e/cortex-core/ontology` 子路径及其 `ONTOLOGY_KERNEL_MANIFEST`（39 个保证导出）。
+- **主机消费端口**（本轮落地）：命名图折叠 `foldNamedGraphs`（策略 + provenance）、内容寻址形状
+  键与调用方持有缓存 `shapesCacheKey`/`readShapesGraphCached`、谓词脏集分区
+  `partitionByPredicate`、截断守卫 `materializeRlGuarded`、宿主测评域侧车
+  `declareBenchmarkDomain`、报告双向端口 `projectReport`/`liftReport`。它们只做纯值组合，不碰
+  78/17 推理分母、101 行能力账本、19 个内核基准 ID 与 98 个 SHACL 用例。
+- **可审计与不可锁定**：导出的 OWL / SHACL / JSON-LD 字节确定并带指纹；审批、候选区、补丁、
+  受治理读与 HMAC 证据全部是值，事件时间由调用方给出，不读时钟。用户换走宿主时带走的是标准
+  格式与可复核报告，而不是 Cortex 私有服务状态。
+- **发布状态**：本体层能力清单 **101/101 = 100%**，SHACL 1.0 Core 快照 **98/98** partial 与 full，
+  OWL 2 RL **78/78** 与 **17/17** false-headed 见证；本轮新增模块四维覆盖率 100%，`pnpm check`
+  全绿。它是「可发布的机制前提」，不是榜单分数；榜单覆盖仍为 1/3（BEIR 有分，LLMs4OL/OAEI
+  待 harness），因此产品整体可发布信号仍带原有三项限定。

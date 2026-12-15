@@ -1,6 +1,8 @@
 # Ontology 能力：设计、解耦契约与验收路径
 
-版本：2026-12-12（对应 `cortex` 提交 `ontology` 层首次落地）。本文是内部设计文档；外部说明见 `cortex/docs/ONTOLOGY-KERNEL.md`，竞品与榜单口径见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。
+版本：2026-12-15（§236.222 融合修订；初稿 2026-12-12 对应 `ontology` 层首次落地，历史读数保留在 §11）。本文是内部设计文档；外部说明见 `cortex/docs/ONTOLOGY-KERNEL.md`，竞品与榜单口径见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。
+
+> 本轮修订原则：**融合而非覆盖**。过时的当前状态按当前实测改写，同时把初稿快照、更正原因与沿革原样记在 §11，避免读者把旧快照当作现状、也避免把历史删掉。
 
 ---
 
@@ -8,8 +10,8 @@
 
 1. **本体是契约，不是库。** Cortex 不引入任何 Ontology DB（三元组库、图库、SPARQL 端点、推理服务），也不把它们做成「可选依赖」——因为「可选但缺失即降级」本身就是一种耦合，它让产品在客户机上悄悄变成另一个系统。
 2. **解耦不是声明，是三条可执行检查。** 依赖闭包零 I/O（禁止 `node:`/网络/数据库驱动/环境变量/时钟/随机）；反向依赖为零（除一个产品面文件外，任何非本体路径不得 import 本体层）；无存储端到端可跑（编译→校验→评分→推理→投影，零适配器）。
-3. **能力清单是数据，不是文档。** 90 项能力写在 `packages/cortex-core/src/ontology/capabilities.ts`，每项带「落点 / 测试 / 权威测评 / 二值验收阈值 / 是否已交付」。文档里的表由代码生成并在构建时比对，**文档多一行或代码多一行都红门**。
-4. **当前交付 38 项，52 项已规格化未实现。** 少数会让人不舒服，但这是唯一诚实的记法：把未实现写成「规划中」的散文，比写成 `specified` 更容易被误读成已完成。
+3. **能力清单是数据，不是文档。** **101 项**能力写在 `packages/cortex-core/src/ontology/capabilities.ts`，每项带「落点 / 测试 / 权威测评 / 二值验收阈值 / 是否已交付」。文档里的表由代码生成并在构建时比对，**文档多一行或代码多一行都红门**。
+4. **当前交付 101 项，0 项已规格化未实现。** 初稿（2026-12-12）曾记为 90 项 / 38 已交付 / 52 未实现；那是 §236.213 关掉最后四行之前的快照，已移入 §11 沿革。今天仍保留同一条纪律：`specified` 不是「规划中」的散文，清零之后也不再把未测项写成已交付。
 5. **两处权威测评的挂载被更正。** 本体学习不能用 SHACL 评分（改用 LLMs4OL），本体对齐不能用 GERBIL 评分（改用 OAEI + 两条逻辑准则）。这两处更正不是学术洁癖，它们直接改变了验收阈值的定义（见 §6）。
 
 ---
@@ -40,13 +42,19 @@ Cortex 的记忆主链是「字节 → 带出处的知识单元 → 检索 → �
 | 非本体功能在无本体时照常 | 除 `packages/cortex-memory/src/ontology.ts` 与其包入口外，`cortex-core` / `cortex-memory` / `cortex-ai` 的任何源文件都不得 import 本体层 | 同一工具的 reverse-dependency 检查（显式允许清单，只有两个文件） | 有人在 `assemble.ts` 里为「顺手校验一下」import 校验器，红门把这条路径拦在评审前 |
 | 本体功能可在无 DB 前提下完整测试与验收 | 编译 → 校验 → 评分 → 推理 → 导出，全程零适配器、零存储、零环境 | 同一工具的 no-store run：直接 import 编译产物跑通全链，并断言指纹两次相等 | 任何一处偷偷依赖环境，这一步会抛而不是静默通过 |
 
-三条检查各自被 `--self-test` 变异证明**会失败**：注入 `node:fs`、注入时钟读、在 `cortex-core/src/index.ts` 追一条 `export * from './ontology/index.js'`、复制一份清单塞重复 id、把文档表删掉一行。**5 类共 6 个变异，全部被检出**——一个从没见过失败的 guard 和一个不会失败的 guard 无法区分。
+三条检查各自被 `--self-test` 变异证明**会失败**：注入 `node:fs`、注入时钟读、在 `cortex-core/src/index.ts` 追一条 `export * from './ontology/index.js'`、复制一份清单塞重复 id、把文档表删掉一行。**8 个变异（覆盖 closure / reverse dependency / no-store / drift 四类检查），全部被检出**——一个从没见过失败的 guard 和一个不会失败的 guard 无法区分。（初稿记为 5 类 6 个变异；随检查面扩充已更新，历史见 §11。）
+
+主机消费端口（`named-graphs.ts`、`shape-cache.ts`、`partition.ts`、`domain-sidecar.ts`、`report-ports.ts` 与 `rl.ts` 的 `materializeRlGuarded`）只使用层内相对 import 与既有的三条钉住边，没有新增跨目录边、`node:` 内置模块、时钟、随机源或 I/O。它们的纯性同样由 closure walk 与构建闭包检查覆盖。
 
 > 这里有一条刻意的取舍：`cortex-memory/src/index.ts` 被允许 re-export 本体面。理由是「已发布的入口」与「内部调用」是两件事，前者是用户可以 `import` 的唯一路径。允许清单只有两个文件，且写在检查里而不是注释里。
 
 ---
 
-## 4. 十七个模块与依赖边界
+## 4. 四十五个模块与依赖边界
+
+> 初稿（2026-12-12）记为「十七个模块」，那是第一轮落地的核心面；此后 compilation / learning /
+> evolution 三个子目录与主机消费端口陆续加入，当前实现文件共 **45 个**（不含测试）。下面保留
+> 初稿的核心图，随后列出后续两批模块与主机消费端口，依赖方向保持单向无环。
 
 ```
 terms.ts         ← 唯一的比较器、唯一的规范化、内容寻址的空白节点
@@ -84,6 +92,23 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 那个文件已经是纯函数且有对 `node:crypto` 的差分测试，复用它比复写一份摘要更符合本仓库的判断。
 代价是「层内零外部依赖」这句话不再由构造保证，因此 `tools/ontology-independence.mjs` 把这条边
 **按路径钉住**：只允许这一条，第二条会失败并点名文件。
+
+后续加入的语义编译、本体学习、进化治理三个子目录（§5 的 `compilation` / `learning` / `evolution`
+三族）以及本轮的主机消费端口，均遵守同一依赖规则：
+
+| 新增模块 | 职责 | 依赖（全部同目录或既有钉住边） |
+|---|---|---|
+| `named-graphs.ts` | 命名图 quad 折叠到三元组模型：`default-graph` 合并并返回 provenance，`refuse` 在非默认图出现时返回具名拒绝 | `terms.ts`（经 `fingerprintQuads` 复用既有摘要路径） |
+| `shape-cache.ts` | 内容寻址的形状缓存键 `shapesCacheKey = fingerprintQuads` 与调用方持有 `Map` 的缓存读取；`readShapesGraph` 仍是唯一编译器 | `terms.ts`、`shapes.ts` |
+| `partition.ts` | 按谓词把 quad 集划分为 relevant / irrelevant 并返回冻结的相关谓词 census；**限定为脏集界定，不是等价** | `terms.ts` |
+| `domain-sidecar.ts` | 宿主测评域侧车 `declareBenchmarkDomain`：排序冻结的 rows、domains 与双 tier 计数，不触碰 `BENCHMARKS`（19）与 101 行账本，重复 id 保留可见 | `terms.ts` |
+| `report-ports.ts` | 报告双向端口：`projectReport` 保留六字段比较行并把 `focusCount` / `scannedCount` 与 `accountsNotEquated: true` 并列；`liftReport` 按 `ShapesGraph` 解析 key 并点名 `unknownShapes` | `terms.ts`、`shapes.ts` |
+| `rl.ts` 薄守卫 | `materializeRlGuarded`：`onTruncated: 'report'` 保留闭包，`'refuse'` 在截断时返回具名理由；分母 78/78、17/17 与指纹不变 | 既有 `rl.ts` 自身选项 |
+
+这六个落点都是**纯值组合**：不持有跨调用状态（缓存 Map 在调用方），不改任何分母（78 规则 /
+17 false-headed / 101 能力行 / 19 内核基准 ID / 98 SHACL approved），不增第四条钉住边，不引入
+运行时 I/O。X7 消费契约在 `manifest.ts` 与 `tools/ontology-kernel.mjs` 的基础上把 9 个新端口函数
+加入保证导出（30 → 39），并继续由 `--self-test` 五类失败与契约测试双向核对。
 
 产品面在 `cortex-memory/src/ontology.ts` 之上包一层 `createOntologyGate(document | proposal)`，
 把算法模块合成三个动作（validate / infer / export），并把审批、候选、演化补丁与受治理读一并再导出：
@@ -140,23 +165,33 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 
 ### 6.2 三处口径校准（相对此前设计）
 
-1. **SHACL 分两级报，并且区分 1.0 与 1.2。** W3C 测试集文档明确 partial（只比 `sh:conforms`）与 full（规范化报告图同构）；工作组 2025-10 的注记提案进一步说「通过测试集 ≠ 完全符合规范」；测试集已推进到 SHACL 1.2 Core。因此 `O-11` 一行同时挂 `SHACL-1.0` 与 `SHACL-1.2`，且 1.2 的 note 直接写「1.0-only 的声明默认 stale」。
+1. **SHACL 分两级报，并且区分 1.0 与 1.2。** W3C 测试集文档明确 partial（只比 `sh:conforms`）与 full（规范化报告图同构）；工作组 2025-10 的注记提案进一步说「通过测试集 ≠ 完全符合规范」；测试集已推进到 SHACL 1.2 Core（2026-12-15 复核：最新工作草案为 `WD-shacl12-core-20251125`，此前有 2025-08-07 与 2025-11-23 两版；第三方读数 Shifty 0.7.0-alpha.2 与 RDF Studio 均报 Core approved **98/98**，分组为 Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1）。因此 `O-11` 一行同时挂 `SHACL-1.0` 与 `SHACL-1.2`，且 1.2 的 note 直接写「1.0-only 的声明默认 stale」。
 2. **OWL 2 RL 的分母是 78，不是实现长度。** Tables 4–9 共 78 条，其中 17 条结论为 `false`（不一致性演算）。当前实现 **78/78、17/17**，每条 false-headed 规则带一个见证。**前向链式推理推不出否定事实**，所以只统计产三元组规则的实现可以在报 100% 的同时发现不了一条矛盾——覆盖算术必须四元组。
 3. **学习与对齐各归其位。** 学习 → LLMs4OL（Reuse 基线：Term-Typing F1 0.9200、Taxonomy F1 0.8540、SGS 0.8692；Flagship SGS 0.7416）；对齐 → OAEI（Conference 21 组参考对齐的 micro P/R/F1 **外加** consistency / conservativity 违规数）。这两条更正让「阈值」第一次真的能失败。
+4. **2026-12-15 联网复核补充（一手页面/论文，详见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8）**：
+   - LLMs4OL 2026 Task A 分项为 Term-Typing F1 0.4956、Taxonomy 0.5926、SGS 0.7416（Exact 0.5353 / Fuzzy 0.6889），**Non-Taxonomic-RE 仍为 0.0000**；因此 `O-04` 继续保持「不设阈值、分类型上报」，这正是对未解决任务的诚实记录。
+   - OAEI 2025 Conference（rar2-M3，7 个参赛系统）官方页面读数：ALIN 0.65、LogMap 0.64（P 0.76 / R 0.56）、Matcha 0.63、Agent-OM 0.61（P 0.64 / R 0.59）、MDMapper 0.58、edna 0.56、LogMapLt 0.56、LSMatch 0.55（P 0.83）、StringEquiv 0.53。初稿引用的 LSMatch P 0.88 与官方页 0.83 不一致，已在 §8 标注待核，不混用两个精度数。
+   - OWL 2 RL 的 17 条 false-headed 规则构成「反驳（refutation）」型不一致演算：前向 chase 不产生否定事实，判定 KB⊨α 需要 KB∪{¬α} 的不一致见证；Cortex 目前实现的是 78/78 前向闭包与 17/17 见证，**尚未实现 refutation 查询**，该点只作为未来设计参考，不改分母。
+   - BEIR 的 BM25 均值在不同来源为 0.426–0.434（Elastic 0.426、DeAR 0.4342、本文与仓库沿用 0.429）；逐集 BM25 为 SciFact 0.665 / NFCorpus 0.325 / ArguAna 0.315 / FiQA 0.236。第三方 MTEB 公开值（Qwen3-Embedding-0.6B：SciFact 69.72 / NFCorpus 36.71 / ArguAna 70.97 / FiQA 46.61 / SCIDOCS 24.41）不是同台实测，不进入同图。
+   - 规模台子为 LUBM（Guo/Pan/Heflin 2005：14 个 SPARQL 查询 + UBA 数据生成器，LUBM1 82,415 triples、LUBM5 2,224,750 triples）、WatDiv、SP²Bench、BSBM；`partitionByPredicate` 的验收目标是「查询答案集一致 + 规模曲线 R² ≥ 0.95」，当前只完成本地无损/子集/冻结断言，runner 派发未做。
 
 ### 6.3 当前可复算的读数
 
 `node tools/ontology-independence.mjs` 在 `cortex` 仓库根输出：
 
+2026-12-15 实测（`node tools/ontology-independence.mjs`）：
+
 ```
-files: 11
-observations: {"fingerprint":"4295219c…","shapes":2,"owlQuads":8,"shaclQuads":11,"rlDerived":8,"rlCoverage":"78/78"}
-census: {"total":101,"shipped":56,"specified":45,"byFamily":{…},"byTier":{"offline":57,"runner":44},"benchmarked":48}
+files: 45
+observations: {"fingerprint":"4295219c…","shapes":2,"owlQuads":8,"shaclQuads":11,"rlDerived":8,"rlCoverage":"78/78",…}
+census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reasoning":23,"kernel":10,"contract":12,"approval":6,"compliance":5,"extraction":9,"compilation":8,"evolution":8,"measurement":9},"byTier":{"offline":57,"runner":44},"benchmarked":48}
 ```
 
-`--self-test` 输出：`6 mutations, all detected`。
+`--self-test` 输出：`8 mutations, all detected`。
 
-读这一块要注意两件事：`files` 从 7 涨到 11 是模块变多，`byTier.runner` 从 33 涨到 44 是推理族补了九项 SHACL 组件；而 `rlDerived: 8` 是**这份观测夹具**上推出的三元组数，不是覆盖率——改夹具它就会变，`rlCoverage` 才是分母口径。
+初稿（2026-12-12）记录的读数为 `files: 11`、`census shipped 56 / specified 45`、`6 mutations`——
+那是 §236.213 关门前的快照，已保留在 §11。`rlDerived: 8` 是**这份观测夹具**上推出的三元组数，
+不是覆盖率——改夹具它就会变，`rlCoverage` 才是分母口径。
 
 ---
 
@@ -171,8 +206,9 @@ census: {"total":101,"shipped":56,"specified":45,"byFamily":{…},"byTier":{"off
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
 | **P3c（已完成）** | 演化即值：候选区、基线身份、块作用域、锁定不可变、草稿过期、确认、受治理读 + HMAC 证据（`O-09`/`O-10`/`O-51`–`O-55`/`O-74`/`O-76`/`O-77`/`O-79`） | P3 | 十条恒等式全绿；四个文件各自 100/100/100/100 | — | ¥0 |
 | **P3d（已完成）** | 语义契约 `O-42`–`O-44` + 提案读取 `O-56`/`O-57`/`O-59` | P3 | 七条理由全可达；六类违规必带字段路径；七种修复全记账；三文件 100/100/100/100 | — | ¥0 |
-| **P4** | LLMs4OL 评测夹具（Term Typing / Taxonomy / Blind 切分） | P1、DeepSeek 可用 | Reuse 赛道 F1 ≥ 0.9200 / 0.8540 | 2 轮 | ¥30–60/轮（每轮约 1 万术语 × 2 次调用，按 DeepSeek 现价估算） |
-| **P5** | OAEI Conference 夹具（21 组 + 两条逻辑准则） | P4 | 逻辑准则违规 = 0；F1 不作超越承诺 | 1–2 轮 | ¥10–20/轮 |
+| **P4** | LLMs4OL 评测夹具（Term Typing / Taxonomy / Blind 切分） | P1、DeepSeek 可用 | Reuse 赛道 F1 ≥ 0.9200 / 0.8540；Task A 分项与 Non-Taxonomic-RE 0.0000 分开报 | 2 轮（8–12 h） | **≤¥3**（§236.220/221 成本口径校准；初稿 ¥30–60/轮已作废并记入 §11） |
+| **P5** | OAEI Conference 夹具（21 组 + 两条逻辑准则） | P4 | 逻辑准则违规 = 0；F1 不作超越承诺 | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
+| **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
 
 P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 runner 基础设施，P5 依赖 P4 的模型接线。**P4/P5 的成本下限由 token 计价决定，上限由「同一测试集反复调参」的次数决定**——因此这两步都必须保留留出集，并按 §6.1 的统计口径报差值，否则成本会变成没有尽头的调参预算。
 
@@ -183,7 +219,7 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 | 维度 | 当前 | 判据 |
 |---|---|---|
 | 本体层可被用户使用 | **是** | `@agentix-e/cortex-core/ontology` 子路径 + `createOntologyGate`（文档或已发布提案）可用 |
-| 本体层 API 稳定性 | **草案** | 尚无 `1.0` 语义承诺；子路径新增，未进入 semver 稳定面 |
+| 本体层 API 稳定性 | **草案 → 消费契约可自检** | 尚无 `1.0` 语义承诺；但子路径的 39 个保证导出已由 `ONTOLOGY_KERNEL_MANIFEST` 以数据暴露，`arity`/`typeof`/`runtime.io=false`/`sha256Hex("abc")` 向量由内核门禁与下游门禁双向核对 |
 | 无 DB 可用性 | **已证明** | 三条独立性检查 + 无存储端到端运行 |
 | 验收完备度 | **已证明（推理侧）** | SHACL 1.0 Core **98/98** partial 与 full（快照 `f8f2489a46b1`）；OWL 2 RL **78/78**、**17/17** |
 | 能力覆盖率 | **101/101 = 100%** | 清单里 `shipped` 计数 |
@@ -200,7 +236,7 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 1. **可审计性**：一条事实为什么被拒，现在是一个封闭理由码 + 一条结构化结果，而不是一句日志。
 2. **可迁移性**：用户的模型能导出成 OWL/SHACL/JSON-LD，字节确定——这意味着他们不会被锁在 Cortex 里。
 
-在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：十七个模块一条钉死的本地边、八种变异自证的检查、101 项能力逐项带阈值。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
+在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：45 个实现模块、三条按路径钉死的本地边、8 个变异自证的检查、101 项能力逐项带阈值、39 个可由清单自检的保证导出。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
 
 ---
 
@@ -220,8 +256,21 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 
 1. **`renderToolList` 仍未接进提示构建（P1）**——工具面按域分区，而 `cortex-ai` 的 agent 循环没有
    域的概念；接点是多域 agent 运行时，不是把清单塞进现有提示。
+   **2026-12-15 复核：已关闭（§236.221）。** `runDomainTools` 把域工具运行时接到提示构建，
+   `createToolSurface().surface.render` 生成域清单，跨包集成测试证明提示与解析边界同源；原记录保留
+   以保留历史。`09` 文档中「剩余两件事」因此只剩 OAEI 一件。
 2. **OAEI 数据集未接入（P1）**——`O-07`/`O-08` 有可数判据（cross-over = 0、violations = 0、保守性
    报告），但没有 OAEI 榜单分数；那一半是 harness 工作。
+
+**2026-12-15 新增（§236.222）**：主机消费端口 X1–X7 已按计划去名落地，位于
+`packages/cortex-core/src/ontology/`：`named-graphs.ts`、`shape-cache.ts`、`partition.ts`、
+`domain-sidecar.ts`、`report-ports.ts` 与 `rl.ts` 的 `materializeRlGuarded`；`manifest.ts` 的
+保证导出由 30 扩至 39，`tools/ontology-kernel.mjs` 的 `REQUIRED` 同步；新端口各带正反/变异断言，
+四维覆盖率 100/100/100/100。层内分母（78/17/101/19/98）与三条钉住边不变；entry-guard 预算按
+1.08 规则从 719 KiB 重定为 746 KiB（实测 707,298 B / 48 文件），bundle 基线 `./ontology` 更新为
+59,993 B gzip，root 仍 58,554 B。下游宿主 linking 的语义接缝因此具备可审计的折叠 provenance、
+内容寻址缓存键、脏集界定、截断拒绝、侧车登记与双口径报告端口；它们不改变本体层任何分母，也不
+引入运行期 I/O。
 
 再往后就是**出分数**（BEIR BM25 ¥0、LLMs4OL ≤¥3、LongMemEval-S 复跑 ¥15–25），因为清单满了之后，
 "101/101" 只是自说自话，能跟竞品同图比较的只有分数。
@@ -240,3 +289,26 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 1.7 点要不要收进产品默认值。
 
 最后一句仍然是原来的意思，只是位置变了：本体层内部做完之后，把「本体约束下的抽取」作为 LongMemEval 的一个消融臂，用配对显著性判断它是否值得进默认配置——**不预设它有用**。
+
+
+---
+
+## 11. 沿革与融合记录（2026-12-15，§236.222）
+
+本节专门保存被取代的快照与更正原因，确保「深度融合而不是覆盖遗忘」可被复核：
+
+| 日期/轮次 | 当时记录 | 现行事实 | 处理方式 |
+|---|---|---|---|
+| 2026-12-12 初稿 | 能力 90 项 / 已交付 38 / 52 specified | 101 项 / 101 / 0（§236.213 关最后四行） | 正文改为现况，旧数字在本节保留 |
+| 2026-12-12 初稿 | 「十七个模块」、`files: 11`、`self-test 6 mutations` | 45 个实现模块、`files: 45`、8 mutations | 正文改为现况，旧读数保留 |
+| 2026-12-12 初稿 | P3b 列为剩余；§10 记 `renderToolList` 未接提示（P1） | P3b 已完成；`renderToolList` 缺口由 §236.221 域工具运行时关闭 | 正文标注已完成，原缺口说明保留 |
+| 2026-12-12 初稿 | P4 ¥30–60/轮、P5 ¥10–20/轮 | P4 ≤¥3（8–12 h）、P5 ¥0（6–8 h），见 §236.220/221 校准 | 正文更新成本并保留旧口径说明 |
+| 2026-12-12 初稿 | 消费契约 30 导出、构建闭包 43 模块 / 119 说明符、源码 666 KiB、bundle `./ontology` 58,835 B gzip | 39 导出、48 模块 / 131 说明符、707,298 B（691 KiB，预算 746 KiB）、59,993 B gzip | 契约文档与外部设计文档同步更新，旧值保留在本表与门禁注释历史中 |
+| 2026-12-15 联网复核 | 旧文 LSMatch P 0.88；未区分 LLMs4OL Task A 分项；SHACL 1.2 未写最新草案日期 | 官方页 LSMatch P 0.83（0.88 标注待核）；LLMs4OL Task A Term-Typing 0.4956 / Taxonomy 0.5926 / Non-Taxonomic-RE 0.0000；SHACL 1.2 Core WD 2025-11-25 | 旧读数不删，新增 §6.2 第 4 点与 landscape §8 交叉标注来源 |
+
+**本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
+`ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），
+新增模块四维覆盖率均 100%；`ontology-kernel-contract.test.ts` 改为核对 39 个保证导出；能力、
+函数、语句、分支、行五维全绿由 `pnpm check` 实跑确认（读数见 `04-execution-tracking-report.md`
+§236.222）。所有新文件、注释与文档均不包含下游产品名，统一以「宿主 / 下游消费方 / 语义契约
+平面」表述。

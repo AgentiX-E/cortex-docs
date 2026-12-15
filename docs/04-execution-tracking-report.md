@@ -55933,3 +55933,136 @@ MemCog 95.80 / Recallium 98.40 / Mastra 94.87 / Agent Zero 95.60），BEIR 可�
 全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。
 本轮不放宽任何门禁：四处新发现（本体层反向依赖、新孤儿、0/0 类型文件、能力账本漂移）全部按
 规则修复并登记，`pnpm check` 与 CI 均真实全绿。
+
+## §236.222 文档深度融合 + 本体层主机消费端口 X1–X7 去名落地（零成本）
+
+本轮按《Cortex 技术设计优化与实现推进计划》推进两件事：**(A)** 深度研究与联网交叉验证后，
+把本体层设计计划融合进 `cortex-docs` 的 8 份文档（不覆盖、不遗忘、全程不出现下游产品名）；
+**(B)** 在 `@agentix-e/cortex-core/ontology` 落地七项主机消费增强（命名图折叠、形状缓存键、
+谓词分区、截断守卫、测评域侧车、报告双向端口、消费契约门禁），全部以纯值组合实现，不改任何
+分母、不增钉住边、不引入运行期 I/O。本轮 LLM 花费 **¥0**。
+
+### 一、文档融合（不覆盖历史）
+
+1. `09-ontology-capability-design.md`：正文订正为现行基线（能力 **101/101**、45 个实现模块、
+   `files: 45`、8 变异自检、P3b 与 `renderToolList` 缺口关闭、P4 ≤¥3 / P5 ¥0 成本口径），
+   同时新增 **§11 沿革与融合记录** 表，把 2026-12-12 初稿的 90/38/52、十七模块、旧成本口径、
+   30 导出/43 模块/666 KiB/719 KiB/58,835 B 等全部保留并注明取代原因。
+2. `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`：新增 §8（不覆盖 §1–§7），逐条复核一手来源：
+   LLMs4OL 2026 Task A/B 分项（Task A SGS 0.7416、Term-Typing 0.4956、Taxonomy 0.5926、
+   Non-Taxonomic-RE 0.0000；Task B 0.9200/0.8540/0.8692）；OAEI 2025 Conference `rar2-M3`
+   全表与 CE；OAEI 2025 综合论文（20 系统/12 赛道）；LogMapLLM（Bio-ML top-2 0.751）；
+   SHACL 1.2 Core 最新 WD 2025-11-25 与第三方 98/98 分组；OWL 2 RL 17 条 false-headed 名单与
+   refutation 结构事实；BEIR BM25 多来源均值 0.426–0.434 与逐集值；LUBM/WatDiv/SP²Bench/BSBM；
+   旧文 LSMatch P 0.88 与官方页 0.83 的差异标注待核，RL 初稿 18/78、5/17 标注为沿革。
+3. `ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`：保证导出 30 → **39** 与 arity 表、构建闭包
+   48 模块 / 131 说明符、源码闭包 707,298 B（691 KiB，预算 746 KiB）、bundle `./ontology`
+   59,993 B gzip、六个端口的输入输出与拒绝语义、契约测试 13 例。
+4. `01-product-whitepaper.md` / `02-technical-design.md` / `03-execution-plan.md`：新增本体层
+   产品面、技术设计（分层、端口表、消费契约）与 C1–C9 状态表（C1–C4/C6 完成，C5 本地完成、
+   runner 待派发，C7–C9 待派发）。
+5. `06-semantic-layer-completion.md` / `08-benchmark-and-competitor-completeness.md`：补记本体线
+   101/101、权威符合性与竞品位置，明确本体线暂无外部榜单分数，主线「榜单覆盖 1/3」不变。
+6. `cortex` 外部文档：`docs/ONTOLOGY-KERNEL.md`（45 模块清单、5 个新模块、39 导出、48 模块 /
+   131 说明符、746 KiB 预算、59,993 B gzip、P3k）、`docs/AUDIT-SEMANTIC-REACH.md`（去除下游
+   产品名，改为泛化定位表述）。两仓库全文 `code-analyzer` 命中 **0**。
+
+### 二、代码落地（X1–X7 去名，纯值）
+
+1. **X1** `ontology/named-graphs.ts`：`foldNamedGraphs(quads, policy)`；默认图标签 `@default`，
+   `graphs` 按 `codePointCompare` 排序、`counts` 冻结并保留源 quad 数、折叠为 `canonicalQuads`
+   （重复三元组合并）、`fingerprint = fingerprintQuads(triples)`；`refuse` 遇非默认图返回
+   `non-default named graph present`。倒序输入结果逐位相同。
+2. **X2** `ontology/shape-cache.ts`：`shapesCacheKey = fingerprintQuads`；
+   `readShapesGraphCached(cache, triples)` 只在 miss 时调用唯一编译器 `readShapesGraph`，
+   Map 由调用方持有；重排命中、编辑 miss。
+3. **X3** `ontology/partition.ts`：`partitionByPredicate` 返回冻结 `{relevant, irrelevant, census}`，
+   切片按 `quadKey` 排序、多重集无损、census 只统计 relevant；文档与注释明确它是脏集界定、
+   不是全量闭包的等价。
+4. **X4** `rl.ts`：`materializeRlGuarded` 薄守卫；`report` 保留 `datatypePairs.truncated`，
+   `refuse` 返回 `datatypePairLimit reached before all pairs were compared`；78/78、17/17、规则表
+   与指纹不变。
+5. **X5** `ontology/domain-sidecar.ts`：`declareBenchmarkDomain` 返回排序冻结
+   `{rows, domains, byTier:{runner,offline}}`，重复 id 保留可见，不读改 `BENCHMARKS`（19）与
+   `ONTOLOGY_CAPABILITIES`（101）。
+6. **X6** `ontology/report-ports.ts`：`projectReport` 保留六字段比较行与
+   `focusCount`/`scannedCount` + `accountsNotEquated: true`；`violationRowKey` 与
+   `normalizeReportForFullCompliance().rows` 的 `|` 拼接逐字一致；`liftReport` 按 `ShapesGraph`
+   （含嵌套属性形状）解析 shape key 并点名 `unknownShapes`。
+7. **X7** 消费契约：`ONTOLOGY_KERNEL_MANIFEST` 30 → 39 导出，`tools/ontology-kernel.mjs`
+   `REQUIRED` 同步并报 `39 guaranteed export(s), 48 built module(s), 131 relative specifier(s)`；
+   公开子路径契约测试新增端口 arity 断言（12 → 13 例）。
+8. **门禁拦下的真实缺陷**：新增模块原名 `benchmark-domains.ts` 命中 `.gitignore` 的
+   `benchmark-*` 规则，`git status` 完全不显示该文件——本地 `pnpm check` 能过、推送会缺文件。
+   已改名 `domain-sidecar.ts`（测试 `ontology-domain-sidecar.test.ts`）并同步全部引用、文档、
+   普查基线；重建脚本重生成 21 组 733 个已登记孤儿，`census:check` 报
+   `2051 exported symbols, 1318 with a non-test caller, 733 orphaned`。另同步
+   `entry-guard` 预算（按既有 1.08 规则：691 KiB × 1.08 → **746 KiB**，实测 48 文件 /
+   707,298 B）、`bundle-guard-core-baseline.json`（`./ontology` 59,993 B gzip，根入口 58,554 B
+   不变）与 `export-census` 基线/重建脚本 `RATIONALE`。
+
+### 三、测试与门禁读数
+
+- 新增 5 个模块 + 6 个测试文件（无 mock）：`ontology-named-graphs`、`ontology-shape-cache`、
+  `ontology-partition`、`ontology-rl-guard`、`ontology-domain-sidecar`、`ontology-report-ports`；
+  5 个新模块逐文件覆盖率 **100/100/100/100**（语句/分支/函数/行）。
+- cortex `pnpm check` 全绿（exit 0）：vitest **9 385 例 / 0 失败**（core **2463**（+30）·
+  storage 167 · ai 470 · eval 4070 · memory 2215）；覆盖率门禁 **277 文件 / 20 豁免 /
+  0 ratchet**（cortex-core 99 文件 99.76/99.11/99.92/99.93；cortex-ai 100/100/100/100；
+  cortex-storage 100/100/100/100；cortex-eval 99.62/98.73/99.86/99.80；
+  cortex-memory 99.75/99.48/99.86/99.80）；`ontology-independence` **45 文件 / 8 变异全检出**
+  / 101/101 已交付；`ontology-kernel` 39 导出 / 48 模块 / 131 说明符；`entry-guard` 全部通过；
+  `bundle-guard` 58,554 B / 59,993 B（+0）；能力账本 39 行 28 产品（9 有门禁）/ 0 缺口，
+  模块普查 145 reached / 116 none；`docs:crosscheck` 80/81（318 文档）；`manual:check`
+  2 页 53 例 83/83；`format` 通过。
+- cortex-docs `check-analysis-record` 全通过（37 文档结构完整）。
+
+### 四、位置与剩余步骤
+
+产品完成度（机制）**101/101 = 100%**；浏览器轴 B1–B4 全绿；**可发布信号维持**（限定：榜单
+覆盖 **1/3**、cortex 不是 SOTA、发布凭据在仓库外）。本体线新增的是可验收的主机消费端口与
+可自检消费契约（39 导出），**不产生外部榜单分数**，不改变非 SOTA 结论：记忆默认臂 93.05
+（未采纳的 `english` 94.10）仍低于 MemCog 95.80 / Recallium 98.40；BEIR 可比锚点配置 0.3829
+对锚点 0.3963，低于 `bge-small-en-v1.5` SciFact 0.7130。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| ---- | ---- | ---- | --- | ---- |
+| 1 | C7 runner 派发（SHACL 1.2 新 WD 快照、OWL2-RL、LUBM/WatDiv 规模曲线） | 6–10 h | ¥0 | 是（符合性/规模） |
+| 2 | C8 P4 LLMs4OL harness（Task A/B 分项 + Non-Taxonomic-RE 单列） | 8–12 h | ≤¥3 | 是 |
+| 3 | C9 P5 OAEI harness（21 组 P/R/F1 + 两条逻辑准则） | 6–8 h | ¥0 | 是 |
+| 4 | TREC-COVID −4.70 残差定位（唯一超带集） | 4–6 h | ¥0 | 否 |
+
+合计 **24–36 h / ≤¥3**；下一优先 C7 → C8（首个新榜单分数，成本天花板 ¥3）。
+
+### 五、六个必答问题
+
+1. **权威测评集与榜单完备性**：本体线台子（SHACL 1.0/1.2、OWL 2 Test Suite/RL、LLMs4OL 2024–2026、
+   OAEI 2025 Conference/CE、BEIR、LUBM/WatDiv/SP²Bench/BSBM）清单与一手来源已补齐（landscape §8），
+   但 cortex 出分仍仅 **1/3**（BEIR 有分，LLMs4OL/OAEI 待 C8/C9）；本轮新增的是本地可验收端口，
+   不是新分数。
+2. **竞品穷举**：本体线学习侧 LLMs4OL 2026 冠军配置（Qwen2.5-14B-Instruct + MiniLM RAG，Task B
+   0.9200/0.8540/0.8692，Task A 分项与 Non-Tax-RE 0）；对齐侧 ALIN 0.65 / LogMap 0.64（P .76）
+   / Matcha 0.63 / Agent-OM 0.61（LLM 驱动）/ LSMatch 0.55（P .83）；推理侧 GROWL（76/78）、
+   purrdf（17 false + refutation）；符合性侧 Shifty 0.7.0-alpha.2 与 RDF Studio 98/98；记忆侧沿用
+   MemCog/Recallium/Mastra/Agent Zero/Maximem Synap 清单；成本轴除 Maximem 外均未公布。
+3. **同图对比**：无新点；五张图沿用（本轮端口不产生准确率/成本读数，模型调用 0 次）。
+4. **是否穷尽领军竞品可借鉴价值**：没有。既有清单（LLMs4OL 冠军流水线、OntoGPT、TaxoPrompt、
+   LogMapLLM 选择性 LLM-as-oracle、purrdf refutation、MemCog agentic 检索、GraphRAG/LightRAG）
+   中只有部分以纯值能力落地；refutation 查询、LLM-as-oracle 选择性调用仍未实现。
+5. **夺 SOTA 剩余步骤**：见上表，**24–36 h / ≤¥3**；优先 C7 派发 → C8 LLMs4OL（≤¥3）→ C9 OAEI（¥0）。
+6. **自审：计算、方向、机制都对吗**：
+   - **计算**：测试 9 385（+30）、277 文件/20 豁免、39 导出/48 模块/131 说明符、45 文件、
+     2051/1318/733 导出普查均由 `pnpm check` 实跑输出读取；5 个新模块 coverage-final.json 逐文件
+     100/100/100/100 已独立复算。
+   - **方向**：文档只增不删（§11 沿革表 + landscape §8 保存旧读数）；代码层严格纯值、无新增
+     钉住边、无时钟/随机/I/O，分母 78/17/101/19/98 未动；X3 明确声明不是等价，X6 两口径不宣称
+     等价。
+   - **机制**：门禁发现的 `.gitignore` 吞文件问题按“改名字而不是改忽略规则”修复（避免为源码开
+     破例）；entry-guard 预算按既有 1.08 规则基于新读数重定并写进注释；新增导出全部进入
+     `ONTOLOGY_KERNEL_MANIFEST`、`REQUIRED`、契约测试与导出普查理由，无暗面。
+   - **实验侧→产品侧**：消费契约、缓存键、报告端口均从公开子路径导出并由 `ONTOLOGY_KERNEL_MANIFEST`
+     以数据自描述，宿主在加载时即可自检 39 个符号；评估侧（98 SHACL 规范化行、78/17 闭包）与
+     产品侧共享同一 `violationRowKey` / 指纹空间，无割裂。
+
+**产品完成度与可发布信号（要求 10）**：机制 **101/101 = 100%**；浏览器轴端到端验收 **B1–B4
+全绿**；榜单覆盖 1/3；**可发布信号维持**（限定：榜单 1/3、cortex 不是 SOTA、发布凭据在仓库外）。

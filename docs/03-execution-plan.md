@@ -12298,3 +12298,28 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 | `P1` | 若 `enumerated` 成立：`[thing N]` 在**已采纳臂**上的配对 | ≤18 CNY | 121 题 MR ≥3 翻转 |
 | `P2` | 派一份 `--capability KU` 产物，让 `H2` 同样可离线判 | ≤8 CNY | 72 题 KU 里日期属性覆盖率 |
 | `P3` | 第三条 MR 轴（**尚无候选**） | — | 需先离线举证，不允许盲派 |
+
+---
+
+## 本体层推进计划与 C1–C9 状态（2026-12-15，§236.222 融合）
+
+| 步 | 工作 | 状态 | 读数/门禁 |
+|---|---|---|---|
+| C1 | X7 消费契约门禁：`ONTOLOGY_KERNEL_MANIFEST`、`tools/ontology-kernel.mjs --self-test` 五类失败、下游按清单自检形态 | **完成** | 保证导出 30 → **39**（新增 9 个主机端口函数）；构建闭包 48 模块 / 131 说明符全相对；`sha256Hex("abc")` 向量一致；`runtime.io=false` |
+| C2 | X4 守卫覆盖：`materializeRlGuarded`（`report`/`refuse`）保持 78/78、17/17 与指纹 | **完成** | 小 limit 截断仍 78/78、17/17；`refuse` 返回具名理由；`report` 与 `materializeRl` 同指纹 |
+| C3 | X1 命名图折叠端口 + provenance | **完成** | 默认图与具名图计数、`codePointCompare` 排序、折叠后指纹、倒序不变、`refuse` 触发；无新增钉住边 |
+| C4 | X2 形状编译缓存键 + X6 报告端口 | **完成** | 键=`fingerprintQuads`，miss→hit→重排 hit→编辑 miss；违规行与 W3C 规范化行逐字一致；双口径 `accountsNotEquated:true`；未知 shape 显式列出 |
+| C5 | X3 谓词分区 + 离线全量 oracle | **本地完成 / runner 待派发** | 本地：无损（含重复）、relevant 子集、census 冻结、排序；LUBM 14 查询 / WatDiv 规模曲线 R²≥0.95 属 C7 |
+| C6 | X5 测评域侧车 + 文档表行 | **完成** | `declareBenchmarkDomain` 排序冻结、双 tier 计数、重复 id 可见；`BENCHMARKS` 19 与 `ONTOLOGY_CAPABILITIES` 101 不变，`validateCapabilities()` 违规 0 |
+| C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | 待派发 | 预注册门槛先冻结；SHACL 1.2 最新 WD 2025-11-25 需按新快照重跑分栏 |
+| C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | 待派发 | 预计 8–12 h，≤¥3；Reuse 基线 0.9200/0.8540/0.8692，Task A 分项 0.4956/0.5926/0.7416，Non-Taxonomic-RE 0.0000 |
+| C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | 待派发 | 预计 6–8 h，¥0；2025 Conference 21 组 + consistency/conservativity 违规 0 |
+
+**本轮已关闭的产品机制缺口**：主机 linking 的七个消费接缝（去名后落在 5 个新模块 + 1 个薄守卫 +
+1 个契约扩展）全部以纯值组合落地，并配 6 个真实测试文件（无 mock）与逐文件四维 100% 覆盖率；
+`renderToolList` 提示缺口已由 §236.221 域工具运行时关闭。**剩余 SOTA 工作**：C7 runner 派发 →
+C8 LLMs4OL（≤¥3）→ C9 OAEI（¥0），以及 TREC-COVID −4.70 残差定位（4–6 h，¥0）。
+
+**风险与约束**：① 不新增第四条钉住边，不引入 `node:`/I/O/时钟/随机/模型调用；② 不改任何分母
+（78/17/101/19/98）；③ X3 是脏集界定不是等价，禁止用局部闭包冒充全量 oracle；④ X6 两套口径
+不宣称等价；⑤ 下游产品名不得出现在仓库文档、代码与注释中（统一称宿主/下游消费方）。

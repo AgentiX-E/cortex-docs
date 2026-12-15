@@ -1,6 +1,6 @@
 # 本体与语义层的竞品、榜单与口径交叉检验
 
-日期：2026-12-12。范围：`cortex` 的 Ontology 能力设计所需的外部证据。所有仓库数字取自 GitHub API 当日读数，所有榜单数字取自相应官方页面或其论文，**凡未取得一手来源的判断一律标注「未确认」**，不以常见实现惯例替代。
+日期：2026-12-12（2026-12-15 追加 §8 联网交叉验证，不覆盖旧读数；差异逐条标注）。范围：`cortex` 的 Ontology 能力设计所需的外部证据。所有仓库数字取自 GitHub API 当日读数，所有榜单数字取自相应官方页面或其论文，**凡未取得一手来源的判断一律标注「未确认」**，不以常见实现惯例替代。
 
 本文的用途不是综述，而是为 `09-ontology-capability-design.md` 的两个决定提供依据：**哪些能力有权威榜单可依**，以及**哪些「权威榜单」其实测的是别的东西**。
 
@@ -57,6 +57,7 @@ GERBIL 评的是实体链接 / 命名实体识别 / 关系抽取，交换格式�
 - Conference 赛道：OntoFarm 的 7 个本体、21 组参考对齐，micro 平均 P/R/F1，另有「不确定参考对齐」的 sharp/discrete/continuous 三种评测模式。
 - **逻辑准则**：consistency principle（对齐后不得出现不可满足类）与 conservativity principle（不得引入输入本体中不存在的新语义关系），逐对齐统计违规数。
 - 2025 年读数：LogMap F1 0.64 / P 0.76；LSMatch P 0.88（最高精度）、F1 0.55；**Agent-OM（LLM 驱动）P 0.64–0.67、F1 0.61**。CE 赛道：LogMap F1 0.646、Agent-OM F1 0.603（召回 0.844，精度 0.469）。
+  （2026-12-15 复核：OAEI 2025 Conference 官方结果页 `rar2-M3` 表把 LSMatch 精度读为 **0.83**、F1 0.55；此处保留旧记 0.88 并标注**与官方页不一致、待核口径**，正式引用以官方页 0.83 为准，不与旧值混排。）
 
 **对 Cortex 的含义**：`O-07` 的验收是 OAEI 口径的 P/R/F1，**并且**必须同时报两条逻辑准则的违规数。一个把 F1 刷上去、却把两个不相交类合并成不可满足的对齐器是更差的对齐器，只有这两条准则能说出来。同时这条读数给了一个现实约束：**目前 LLM 对齐器在 Conference 赛道仍未超过 LogMap**（0.61 vs 0.64），所以 `O-07` 的定位是「可复现的基线 + 逻辑准则零违规」，不是「宣称超越」。
 
@@ -81,6 +82,8 @@ W3C 的测试集文档本身写明两级符合性：
 - 关键结构事实：**前向链式推理永远推不出否定事实**。只统计「产三元组的规则」的实现可以在报 100% 的同时一条矛盾都发现不了。
 
 **对 Cortex 的含义**：`coverage` 必须是 `{implemented, declared: 78, falseHeadedImplemented, falseHeadedDeclared: 17}` 四元组，且当前实现是 **18/78、5/17**（见 `packages/cortex-core/src/ontology/rl.ts`）。这不是保守，是把「未实现」写进产物而不是写在脚注里。
+
+（2026-12-15 复核：上面这句的 18/78、5/17 是 2026-12-12 初稿读数；P2 之后当前实现已是 **78/78、17/17**，`rl.ts` 的 `RULES` 与 `coverage` 自报 78/17，本轮未改规则表或分母。旧读数保留为沿革，不删。）
 
 ---
 
@@ -178,3 +181,73 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 22. https://oaei.ontologymatching.org/2025/results/ce/index.html — CE 赛道读数
 23. https://arxiv.org/pdf/2304.02711 — SPIRES 与 BC5CDR 三元组口径
 24. https://github.com/beir-cellar/beir — BM25 0.429 / SPLADE 0.474 / Contriever 0.448
+
+
+---
+
+## 8. 2026-12-15 联网交叉验证追加（不覆盖 §1–§7 旧读数）
+
+本轮针对附件七项增强（命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约门禁）所需的验收路径，对每个权威台子做了一手页面/论文复核。以下数字凡与上文不同处均明示差异；未取到一手计数的项目明确标「未确认」。
+
+### 8.1 LLMs4OL 2026（arXiv:2608.27101v2 / ar5iv 2608.27101）
+
+- 赛道：Task A Flagship 端到端、Task B Reuse 增量扩展、Taxonomy 跨域；系统采用 Qwen2.5-14B-Instruct + all-MiniLM-L6-v2 检索，Task A 取 Top-5、Task B 取 Top-2 RAG 示例，左截断上下文，词汇受限确定性过滤（保留至少一端属于闭合术语/类型集的三元组，并去重初始本体）；报告未给出严格消融。
+- Task A 分项：**SGS 0.7416（Exact 0.5353 / Fuzzy 0.6889）、Term-Typing F1 0.4956、Taxonomy-Discovery 0.5926、Non-Taxonomic-RE 0.0000**。
+- Task B Reuse：**SGS 0.8692、Term-Typing F1 0.9200、Taxonomy F1 0.8540**。
+- 结论校准：Reuse 三数（0.9200 / 0.8540 / 0.8692）与上文一致；**两条赛道的非层级关系抽取仍为 0**（封闭关系词表导致的已知限制）。因此 `O-04` 继续保持「不设及格线、分类型上报」，并要求未来 harness 同时报 Task A 分项，不把 Task B 的高分当作 Task A 的水平。
+- 来源：https://ar5iv.labs.arxiv.org/html/2608.27101 、https://arxiv.org/abs/2608.27101
+
+### 8.2 OAEI 2025 Conference 与 CE（官方结果页一手读数）
+
+- Conference 赛道（`rar2-M3`，7 个 OntoFarm 本体完整空间上的 21 组主盲参考对齐；过滤 instance-to-any 与 `owl:Thing`-to-any 对应后计算，micro 平均）：
+  - ALIN F1 **0.65**；LogMap **0.64**（P 0.76 / R 0.56）；Matcha **0.63**；Agent-OM **0.61**（P 0.64 / R 0.59，LLM 驱动）；MDMapper **0.58**；edna **0.56**；LogMapLt **0.56**；LSMatch **0.55**（P **0.83**，最高精度）；StringEquiv **0.53**。
+  - 与旧文差异：旧文 LSMap/LogMap 主数与官方页一致；旧文 LSMatch P 0.88 与官方页 0.83 不一致，已在上文标注待核，正式口径取 0.83。
+- CE 赛道：Agent-OM F1 **0.603**（P 0.469 / R 0.844；商业 LLM 自带对齐，阈值 0.9）、LogMap **0.646**、LogMapLt **0.556**、Matcha **0.6**——旧文 CE 的 LogMap 0.646 / Agent-OM 0.603 与官方页一致。
+- OAEI 2025 综合论文（DTU/HAL PDF）登记 **20 个参赛系统、12 个赛道**：Anatomy 赛道 Matcha 0.941 最高、Agent-OM 0.92、ALIN 0.912、LogMapLLM 0.899。
+- LLM-as-oracle 方向：arXiv:2508.08500（LogMapLLM）在 Bio-ML 的 top-2 F1 报 **0.751**，只在自动对齐高不确定对应上调用 Gemini 2.5 Flash（Youden 0.55 对比自动 LogMap 0.094）。这是「逻辑准则零违规 + 可复现基线」之上的未来优化线索，本轮不宣称复刻。
+- 来源：https://oaei.ontologymatching.org/2025/results/conference/index.html 、https://oaei.ontologymatching.org/2025/results/ce/ 、OAEI 2025 综合论文 PDF、https://arxiv.org/abs/2508.08500
+
+### 8.3 W3C SHACL 1.2 Core 与 98 用例分组
+
+- 最新工作草案：**`https://www.w3.org/TR/2025/WD-shacl12-core-20251125/`**（2025-11-25；此前 2025-08-07、2025-11-23）。SHACL 1.2 家族含 Overview / Core / SPARQL Extensions / Node Expressions / Rules / UI / Compact Syntax / Profiling。
+- 第三方读数：Shifty `0.7.0-alpha.2`（2026-12-04，pin W3C 修订 `40231dfb97c5b606d22ae733947c0d14b4f45c07`）报 SHACL Core approved **98/98**，SHACL-SPARQL approved 21 通过 + 1 预期失败（`sparql/pre-binding/unsupported-sparql-002`，来自 1.0 与 1.2 对 `VALUES` 预绑定规则的差异），proposed 1/1；RDF Studio 同样报 98/98，分组为 **Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1**。
+- 含义：Cortex 的 98/98 partial 与 full 读数与两家第三方一致；下游必须按 1.0/1.2 分栏，1.2 快照移动后重新固定快照再跑，不拿 1.0 结果冒充 1.2。
+- 来源：https://www.w3.org/TR/2025/WD-shacl12-core-20251125/ 、https://shifty.sh/ 、https://rdf-studio.com/learning/w3c-conformance-report
+
+### 8.4 OWL 2 RL：78 规则、17 false-headed 与反驳结构
+
+- 17 条 false-headed 规则名单：`eq-diff1..3`、`prp-irp`、`prp-asyp`、`prp-pdw`、`prp-adp`、`prp-npa1/2`、`cls-nothing2`、`cls-com`、`cls-maxc1`、`cls-maxqc1/2`、`cax-dw`、`cax-adc`、`dt-not-type`。
+- 结构事实（`purrdf` refutation 文档、GROWL）：前向 chase **永不产生否定事实**；17 条 false 规则即 profile 的不一致演算；「KB 一致且 KB∪{¬α} 不一致 ⇒ KB⊨α」可用**反驳（refutation）**判定否定蕴含，前提一致性需先由同一 chase 确认。GROWL 自报表计数 9/20/19/5/5/20，Table 8 只实现 3/5（`dt-eq`、`dt-diff` 跳过）。
+- 含义：Cortex 已有 78/78 前向闭包与 17/17 不一致见证；refutation 查询是未来方向，本轮不新增规则、不改分母与指纹。新增 `materializeRlGuarded` 只把 `datatypePairLimit` 截断转为具名拒绝。
+- 来源：https://docs.rs/purrdf/latest/purrdf/entail/entails/refutation/ 、https://github.com/payne/growl
+
+### 8.5 BEIR 词法地板与竞品嵌入公开值
+
+- BM25 均值 nDCG@10 的多个公开来源：Elastic **0.426**、DeAR 论文 **0.4342**、本仓库沿用 **0.429**——量级一致，逐集数值不同；BEIR 论文逐集 BM25：SciFact 0.665、NFCorpus 0.325、ArguAna 0.315、FiQA 0.236。旧文「BM25 均值 0.429 是词法臂地板」维持不变，但比较只能用**同数据集同锚点**逐集对比，不能拿均值互相替代。
+- 第三方对比表（非本仓库实测）：Qwen3-Embedding-0.6B 的 MTEB 公开值 SciFact 69.72、NFCorpus 36.71、ArguAna 70.97、FiQA 46.61、SCIDOCS 24.41；`bge-small-en-v1.5` SciFact 0.7130 为本仓库既有引用。MTEB 值与原 BEIR 口径不同，只作为竞品位置参考，不进入同图。
+- 来源：https://github.com/beir-cellar/beir 、Elastic/DeAR 相关公开评测页
+
+### 8.6 规模台子与 RDF 测试集
+
+- LUBM（Guo, Pan, Heflin 2005，*LUBM: A Benchmark for OWL Knowledge Base Systems*）：大学本体 + UBA 数据生成器（可扩展任意规模；示例 LUBM1 82,415 triples、LUBM5 2,224,750 triples）+ **14 个 SPARQL 查询** + 推理/加载/查询多指标。相关台子还有 WatDiv、SP²Bench、BSBM。验收门槛采用「查询答案集一致 + 规模曲线 **R² ≥ 0.95**」，但本轮只完成本地分区断言，runner 派发未做。
+- W3C RDF 1.1 Test Suites（N-Triples / Evaluation）由 W3C RDF Tests Community Group 维护（manifest 使用 Turtle）；RDF 1.2 N-Triples 草案带约 **70 个 1.2 测试**；**RDF 1.1 测试精确总数未取到一手计数（未确认）**，不以第三方转述冒充。
+- 来源：LUBM 论文（Guo/Pan/Heflin 2005）、W3C RDF 1.2 N-Triples 测试页、W3C RDF Tests CG 仓库
+
+### 8.7 对本轮七项增强验收路径的结论
+
+- X1 命名图折叠：本地断言可全验（逐位相同、倒序不变、`refuse` 具名、provenance 计数）；权威台子 W3C RDF 1.1 Evaluation 图同构属于 runner 派发项，未在本轮出分。
+- X2 形状缓存键 / X6 报告端口：本地以 98/98 partial+full 的规范化报告行等价为锚，共享键空间由 `violationRowKey` 与 `normalizeReportForFullCompliance` 逐行相等直接钉住；1.2 快照重跑仍待 runner。
+- X3 谓词分区：本地断言无损、子集、census 冻结；LUBM 14 查询与 WatDiv 规模曲线仍待 runner 派发。
+- X4 守卫截断：分母固定 78/78、17/17，`refuse` 具名理由与 `report` 布尔同时可测；OWL 2 Test Suite 与 refutation 不在本轮范围。
+- X5 测评域侧车：零触碰 `BENCHMARKS` 19 与 101 行账本，由本地契约与 `capabilities` 校验证明；CONTRACT 属性套件与文档零漂移绿。
+- X7 消费契约门禁：内核侧 `tools/ontology-kernel.mjs --self-test` 五类失败全检出，保证导出 30 → 39；下游门禁形态（按清单逐项核对 `typeof`/`Function.length`、`runtime.io === false`、`sha256Hex("abc")` 向量、源码闭包相对说明符）由本仓库公开契约测试等价覆盖。
+
+### 8.8 引用补充（接 §7）
+
+25. https://ar5iv.labs.arxiv.org/html/2608.27101 — LLMs4OL 2026 Task A/B 分项与系统配置
+26. https://www.w3.org/TR/2025/WD-shacl12-core-20251125/ — SHACL 1.2 Core 最新 WD
+27. https://shifty.sh/ — Shifty 0.7.0-alpha.2 SHACL Core 98/98 与 SPARQL 1 预期失败
+28. https://oaei.ontologymatching.org/2025/results/conference/index.html — Conference `rar2-M3` 全表
+29. https://oaei.ontologymatching.org/2025/results/ce/ — CE 赛道读数
+30. https://arxiv.org/abs/2508.08500 — LogMapLLM（LLM-as-oracle，Bio-ML top-2 0.751）
+31. https://docs.rs/purrdf/latest/purrdf/entail/entails/refutation/ — 17 条 false 与 refutation 结构

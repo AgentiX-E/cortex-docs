@@ -11569,3 +11569,49 @@ workflow env → 读数器 → 臂的选项类型 → 构造器 → 产品 → a
 **为什么 generation 比引用相等更稳。** 单独比较 `session === lease.session` 在平台可能复用对象时不够；`key`（解析后的采样参数）相等也不够——两次相同的重建可能产生不同对象。generation 是单调递增的记账值，它把"是不是同一份资源"变成一个明确的、随每次更替推进的事实，而不是对对象身份的猜测。这与账本里"提交的读数必须能被探针原样重写"是同一条哲学：用一个可验证的量，代替一个靠假设成立的判断。
 
 **测试纪律**：两条用真实 async 交错 + gate 驱动的 platform double 复现（不 mock 被测代码）；两次反向突变各精确击穿对应测试；曾出现一处按构造不可达的 `=== creation` 守卫（branch 98.21%），删除死代码而非用 mock 凑覆盖率，最终 100/100/100/100。这个取舍重申 §22.39.2 的规则三精神：覆盖率要覆盖真实可达的行为，不可达的防御要么证明其可达、要么删除，不用假输入把它养活。
+
+---
+
+## 本体层技术设计：纯值语义内核与主机消费端口（2026-12-15，§236.222 融合）
+
+### 1. 分层与依赖方向
+
+本体层位于 `packages/cortex-core/src/ontology/`，当前 **45 个实现模块**（不含测试），依赖严格单向：
+
+- **值层**：`terms.ts`（唯一码点比较器 `codePointCompare`、`canonicalQuads`、
+  `fingerprintQuads`、内容寻址 `blankFrom`）、`quad-index.ts`（一次调用内的索引，不跨调用存活）、
+  `canonical.ts`（唯一规范化 JSON）。
+- **判定层**：`shapes.ts`（SHACL Core 28 组件 / 4 目标 / 6 路径）、`rl.ts`（OWL 2 RL 78 规则，
+  17 false-headed 见证，`datatypePairLimit` 默认 512）、`conformance.ts`（sht:Validate 读入）。
+- **编译与投影层**：`projection.ts`、`compilation/{catalog,model,bridge,firewall,tier,provenance}.ts`。
+- **治理与演化层**：`approval.ts`、`candidate.ts`、`patch.ts`、`contract.ts`、`schema.ts`、
+  `loose.ts`、`compliance.ts`、`evolution/{failure,publish,allowlist}.ts`。
+- **学习与抽取层**：`grounding.ts`、`session.ts`、`learning/{documents,candidates,lexical,typing,edges,admission,alignment}.ts`。
+- **主机消费端口（本轮）**：`named-graphs.ts`、`shape-cache.ts`、`partition.ts`、
+  `domain-sidecar.ts`、`report-ports.ts` 与 `rl.ts` 的 `materializeRlGuarded`。
+
+层内只允许相对 import，跨目录边仅三条且按路径钉死：`../cache/sha256.js`、`../text/tokenise.js`、
+`../text/english.js`。反向依赖禁止：除 `cortex-memory/src/ontology.ts` 与包入口外，任何产品路径
+不得 import 本体层。`tools/ontology-independence.mjs` 用 closure walk / reverse dependency /
+no-store run / 文档表漂移四类检查与 8 个变异自检证明这些约束会失败。
+
+### 2. 主机消费端口语义（X1–X7 去名落地）
+
+| 端口 | 输入/输出 | 不变量与拒绝 |
+|---|---|---|
+| `foldNamedGraphs(quads, policy='default-graph')` | `GraphQuad`（可选 `g`）→ `{refused:false, triples, provenance}` 或 `{refused:true, reason, graphs}` | 图名按 `termKey` 记、缺失/null 记 `@default`；`graphs` 按 `codePointCompare` 排序；折叠为 `canonicalQuads`（重复三元组合并，`counts` 保留源 quad 数）；`fingerprint` 为折叠后 `fingerprintQuads`；`refuse` 遇非默认图拒绝并给 `non-default named graph present` |
+| `shapesCacheKey` / `readShapesGraphCached(cache, triples)` | 指纹键 + `{graph, fingerprint, hit}` | 键是 `fingerprintQuads(triples)`；只 miss 时调用唯一编译器 `readShapesGraph`；Map 由调用方持有，内核零跨调用状态；倒序输入命中、编辑后 miss |
+| `partitionByPredicate(quads, set)` | `{relevant, irrelevant, census}` | 切片按 `quadKey` 排序且保持多重集无损；`census` 冻结且只统计 relevant；**脏集界定，不是等价**，全量闭包仍为 oracle |
+| `materializeRlGuarded(quads, options)` | `RlClosure` 或 `{refused:true, reason}` | `report` 保留 `datatypePairs.truncated`；`refuse` 在截断时给 `datatypePairLimit reached before all pairs were compared`；78/78、17/17、规则表与指纹不变 |
+| `declareBenchmarkDomain(entries)` | `{rows, domains, byTier:{runner,offline}}` | rows/domains 排序冻结，双 tier 键恒在，重复 id 不静默合并；不读改 `BENCHMARKS`（19）与 `ONTOLOGY_CAPABILITIES`（101） |
+| `projectReport` / `liftReport` | 宿主报告（`violations/focusCount/scannedCount/accountsNotEquated:true`）↔ 内核 key 空间 | 违规字段与 `normalizeReportForFullCompliance().rows` 逐字一致；`focusCount=ΣfocusCensus`，`scannedCount=被扫形状数`，两者不等同；lift 按 `ShapesGraph`（含嵌套属性形状）解析 shape key，未知形状进 `unknownShapes` |
+
+### 3. 消费契约与构建闭包
+
+子路径 `@agentix-e/cortex-core/ontology` 的构建闭包 **48 模块 / 131 相对说明符**，源码闭包
+**48 文件 / 707,298 B（691 KiB）**，entry-guard 预算按 1.08 规则重定 **746 KiB**；浏览器 bundle
+基线根入口 58,554 B gzip、`./ontology` 59,993 B gzip；`ONTOLOGY_KERNEL_MANIFEST` 保证导出
+**39 个函数**（`kind:function` + `Function.length` arity），`runtime` 为
+`{browser:true, worker:true, node:">=22.0.0", io:false}`，`sha256Hex("abc")` 向量由内核守卫核对。
+`tools/ontology-kernel.mjs --self-test` 证明缺符号、错 arity、缺运行时条件、`node:` 导入、裸包
+导入五类缺陷都会失败；新增 9 个导出同步进入 `REQUIRED` 与契约测试。
