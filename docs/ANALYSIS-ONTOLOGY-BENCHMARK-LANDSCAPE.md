@@ -325,6 +325,28 @@ tax .8108），任务行保持精确口径不变。与 2026 冠军（Exact **0.8
 0.8540）在**同数据集同 exact 家族**下：Exact 低 1.83 点、Term-Typing 低 5.37 点、Taxonomy 高
 3.71 点、Non-Tax 同为 0；semantic 族（`nomic-embed-text-v1.5`）未实现，仍不与官方三族主表同表。
 
+**§236.228 补充（semantic 算术族、Task A 全量、强模型实测与现行计价）**：`semantic_match` 的
+cosine + Hungarian(0.90) 已按官方脚本落为纯算术（`Llms4olEmbeddingTable` 由调用方提供，库内不加载
+`nomic-embed-text-v1.5`；缺表/缺词拒绝；任务行保持精确口径），故三匹配族算法齐但官方 semantic
+主表同口径仍缺。**Task A 全量 2018 例 exact（run `49582167810`，`complete=true`）**：graph
+**0.6355**（edge .6633 / neigh .6238 / tax .6194）、Term-Typing **0.3204**（P .2325 / R .5149）、
+Taxonomy **0.7051**（P .8320 / R .6118）、Non-Tax 0、¥4.109882（1,055,629+249,828 token）、
+`rejectedEntries=0`；离线 fuzzy（¥0）graph **0.7396**（edge .7625 / neigh .7342 / tax .7220）。
+同数据集同 exact 家族对照冠军 Task A：Exact **0.5353**（我方高 10.02 点）、Term-Typing
+**0.4956**（低 17.52 点）、Taxonomy **0.5926**（高 11.25 点）、Non-Tax 0；冠军 Semantic 0.7416 /
+Fuzzy 0.6889。**现行 DeepSeek 官方计价（2026-12-15 实读）**：`deepseek-flash`（V4.1-Flash-1214，
+旧名 `deepseek-v4-flash` 同价）与 `deepseek-v4-pro`（V4-Pro-0813）；两线均默认思考模式
+（`thinking: {type: enabled|disabled}`，默认 effort high；思考模式忽略 temperature）；Flash 高峰
+2/8、空闲 1/4 元每百万 token（缓存未命中输入/输出），Pro 高峰 9/27、空闲 4.5/13.5；高峰为北京
+时间周一至周五 9–12、14–18。**强模型实测（Task B 按 id 排序子集）**：Pro 默认 thinking 20 例 +
+12288 完成上限（run `49592142278`，`complete=true`、无截断）graph **0.8797** / TT 1.0000 /
+Taxonomy **0.8906**（57/58/70），同 20 例 Flash 离线 **0.8904** / TT 1.0000 / Taxonomy **0.8992**
+（58/59/70）→ Pro 低 1.07 点、completion token 约 31 倍（34,820/20 vs 100,104/1799）且思考模式
+忽略 temperature 带来非确定性；Pro 非思考 40 例 graph 0.3778（23/40 回答 `[]`）；首两次 Pro 运行
+的截断（600 cap 50/72、4096 cap 8/40）已由完成上限 12288 与 thinking 开关修复。注意 12
+“强模型实测应更好”仍未达成，列为下一优先。图：
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png`（两任务 accuracy×cost，冠军为成本未披露参考线）。
+
 **DeepSeek 计价与模型退役注记（2026-12-15）**：官方计价页现行模型 `deepseek-flash`（旧名
 `deepseek-v4-flash` 等）与 `deepseek-v4-pro`；第三方页记录 `deepseek-chat` / `deepseek-reasoner`
 于 2026-07-24 退役，但本轮 Runner 以 `deepseek-chat` 的调用均正常返回。预算守卫按保守高峰 Flash

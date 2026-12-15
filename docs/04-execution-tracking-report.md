@@ -56880,3 +56880,184 @@ Task B Semantic SGS **0.8692** / Exact **0.8480** / Term-Typing **0.9200** / Tax
    - 机制：产品侧 `createLearningGate`（`cue`/`admit`/`rank`）已在 `cortex-memory` 可用并与
      `cortex-core` 学习层同源；LLMs4OL harness 复用 `cortex-ai` provider-agnostic 适配器与用量
      账本，但模型提议尚未自动经 `admit` 落图——仍是已具名的待办，不声称闭合。
+
+## §236.228 LLMs4OL semantic 匹配族 + Task A 全量读数 + 强模型契约（C8 续，≈¥9.068180）
+
+**背景**：§236.227 补齐 exact/fuzzy 并出了 Task B 全量，但 Task A 只有 120 例样本、semantic 族
+仍缺，且契约只用过 `deepseek-chat` 非推理线，从未验证“强模型应更好”（注意 12）。本轮补齐
+semantic 族的纯算术实现（由调用方提供 embedding 表，库内不加载模型）、跑 Task A 全量 2018 例
+（exact + ¥0 离线 fuzzy），并按官方现行文档修正模型计费/完成预算契约后实测 Pro 推理线。
+
+### 一、代码侧交付（cortex）
+
+1. **semantic 匹配族（纯算术，不加载模型）**：`ontology-llms4ol.ts` 新增
+   `Llms4olMatchFamily = 'exact' | 'fuzzy' | 'semantic'`、`LLMS4OL_SEMANTIC_THRESHOLD = 0.9`
+   （官方 `semantic_match` 的默认阈值；其内部 helper `align_triples_semantic` 默认 0.80 被调用方
+   覆盖）、`Llms4olEmbeddingTable`（规范化词 → 向量）、`llms4olCosineSimilarity`（零向量记 0、
+   维度不一致抛错、非单位向量按余弦归一）、`alignPredictedTriplesSemantic`（与 fuzzy 共用同一
+   Hungarian 指派辅助函数，按 `semantic_match` 的 0.90 阈值替换为 gold）、
+   `scoreLlms4olCaseSemantic`（任务行仍用精确预测集合）。`scoreLlms4olDataset` 的 `family` 增加
+   `semantic`，缺少 `embeddings` 时抛 `semantic scoring needs an embedding table`；缺某词向量时
+   错误信息点名该词。库内**不加载** `nomic-embed-text-v1.5`，也**不用**其他模型冒充官方
+   semantic 读数——产物记录表的 `model` 与 `terms` 数，任何非 nomic 表都必须如实标注为非官方口径。
+2. **CLI 与工作流**：`tools/llms4ol-bench.mjs` 新增 `--family exact|fuzzy|semantic`、
+   `--semantic-threshold`（≤1）、`--embeddings vectors.json`（`{model, vectors}`，键规范化后
+   查重，空表/非有限向量报错）；`--family semantic` 缺表直接拒绝；`meta` 记录
+   `semanticThreshold`、`embeddings {model, terms}` 与动态 `evaluator`。新增 Python CLI 测试
+   `tools/__tests__/test_llms4ol_semantic_cli.py`（3 例：离线 semantic 产物与任务行精确口径、
+   缺表/坏向量拒绝、缺词点名）。
+3. **模型感知的预算守卫与完成上限**：按官方现行计价页（2026-12-15）核正——Flash 线高峰
+   **2/8** 元每百万 token（空闲 1/4）、Pro 线高峰 **9/27**（空闲 4.5/13.5），两线均默认思考模式
+   （`thinking: {type: enabled|disabled}`，默认 enabled/high；思考模式不支持 temperature）。
+   新增 `LLMS4OL_DEEPSEEK_PRO_RATES` 与 `llms4olDeepSeekRates(model)`（`deepseek-chat`/含
+   `flash` 走 Flash 费率，其余含 `pro`/`reasoner`/未知 id 一律按 Pro 上限，避免低估破坏预算不变式）；
+   `llms4olMaxCompletionTokens(task, model)` 给推理线 **12288**（分析后由 4096 提到 12288），Flash
+   保持 Task B 600 / Task A 900。修复 CLI 变量遮蔽缺陷：内层 `const rates` 遮蔽外层 `let rates`，
+   导致首次 Pro 产物中 `spent.cny` 按 Pro 计而 `meta.spent.rates` 打印 Flash 费率；现单一作用域，
+   产物如实记录所用费率。
+4. **强模型开关与诊断**：`--thinking default|enabled|disabled` 映射到 `cortex-ai`
+   `OpenAICompatibleLLM` 的 provider 中立 `thinking` 参数，workflow 增加 `thinking` choice；
+   模型返回空三元组数组时也记录有界 `rawSamples`（`kind: parsed-empty`），用于区分“截断/解析失败”
+   与“模型真的回答 `[]`”。
+
+### 二、Task A 全量 Runner 读数（DeepSeek `deepseek-chat`，2018/2018）
+
+- run `49582167810`（`complete=true`、`attempted=2018/2018`、`budgetStopped=0`）：
+  - 成本：promptTokens **1,055,629**、completionTokens **249,828**、**¥4.109882**（预算 ¥5）。
+  - 解析：`unparsed=0`、`rejectedEntries=0`、`truncated=2`、`failedCalls=0`、`emptyContent=0`、
+    `parsedEmpty=41`、`filteredToEmpty=0`。
+  - 图相似度（exact，macro）：edgeF1 **0.6633**、neighbourhood **0.6238**、taxonomy **0.6194**、
+    **graph 0.6355**（120 例样本 0.6115，样本偏差 +2.40 点）。
+  - 三任务行（micro）：Term-Typing P **0.2325** / R **0.5149** / F1 **0.3204**
+    （tp603/pred2593/ref1171）；Taxonomy P **0.8320** / R **0.6118** / F1 **0.7051**
+    （tp10341/pred12429/ref16903）；Non-Taxonomic-RE P/R/F1 **0 / 0 / 0**
+    （tp0/pred676/ref16）。总计预测 15,698 条 / 参考 18,090 条 / 匹配 10,944 条。
+- **¥0 离线 fuzzy 重评全量 Task A 预测**：graph **0.7396**（edgeF1 **0.7625** / neighbourhood
+  **0.7342** / taxonomy **0.7220**），任务行保持精确口径。
+- **同数据集同 exact 家族对照 2026 冠军**（Qwen2.5-14B-Instruct + MiniLM RAG；论文未披露 token
+  成本，配置为 Task A top-5、3072 输入截断、max new tokens 900）：冠军 Exact SGS **0.5353**、
+  Term-Typing **0.4956**、Taxonomy **0.5926**、Non-Taxonomic-RE **0**；我方 Exact graph
+  **0.6355**（高 10.02 点）、Taxonomy **0.7051**（高 11.25 点）、Term-Typing **0.3204**
+  （低 17.52 点：模型过度预测 `instance-of`）、Non-Tax 同为 0。冠军 Semantic SGS 0.7416 /
+  Fuzzy 0.6889；我方 fuzzy 0.7396 是 fuzzy 家族分数，不是 semantic 同口径分数。
+
+### 三、强模型契约实测（DeepSeek `deepseek-v4-pro`，Task B 按 id 排序子集）
+
+1. **首次 120 例（run `49584998645`，`thinking` 默认、maxTokens 600、预算 ¥1.5）**：
+   `attempted=72`、`budgetStopped=48`、`complete=false`、¥1.490787（48,262 prompt / 39,127
+   completion，按 Pro 9/27 计价）；`truncated=50`、`emptyContent=48`、`unparsed=50`，graph
+   0.2689。根因：思考模式把 completion token 先花在 `reasoning_content` 上，600 上限把 72 例中
+   50 例截断并返回空 content；同时暴露费率变量遮蔽缺陷。→ 两缺陷均已修复。
+2. **40 例 thinking + 4096（run `49587730986`，`complete=true`，¥2.144898，26,144+70,726 tok）**：
+   仍有 **8/40 truncated**（8 例空 content），graph **0.6990**、TT 1.0、Taxonomy F1 0.6888
+   （83/83/158，P 1.0 / R .5253）；非截断的 31 例上 graph 0.9020（Flash 同 31 例 0.9326）。
+   → 4096 仍不足，提高到 12288。
+3. **40 例 thinking disabled（run `49591075425`，`complete=true`，¥0.233424，22,984+984 tok）**：
+   `parsedEmpty=23`、graph **0.3778**、Taxonomy F1 0.4585（47/47/158）。诊断轮 `49591592333`
+   （6 例，¥0.03285）连同 `rawSamples` 证实 3 例模型原文就是 `[]`——Pro 非思考模式在本任务上
+   几乎不抽取，不能作为强模型基线。
+4. **20 例 thinking + 12288（run `49592142278`，`complete=true`，¥1.056339，12,911+34,820 tok）**：
+   `unparsed=0 rejectedEntries=0 truncated=0 emptyContent=0 parsedEmpty=0`；graph **0.8797**
+   （edge .9089 / neigh .8900 / tax .8400）、TT **1.0000**、Taxonomy **0.8906**
+   （P .9828 / R .8143，57/58/70）、Non-Tax 0。同一 20 例 Flash（离线 ¥0 评分同一保存预测）：
+   graph **0.8904**（edge .9161 / neigh .9025 / tax .8525）、TT 1.0000、Taxonomy **0.8992**
+   （P .9831 / R .8286，58/59/70）、Non-Tax 0。→ 强推理线在 20 例上仍低 **1.07 点**（差异仅 1 条
+   Taxonomy 三元组），completion token 是 Flash 的约 **31 倍**（34,820/20 vs 100,104/1799），
+   每例成本约 33 倍；且思考模式忽略 temperature（确定性受限），样本太小无法判定噪声内是否反超。
+   **判定**：契约已能完整支持推理模型（不截断、可指定思考开关、预算按真实费率守卫），但注意 12
+   “强模型实测应更好”**尚未达成**；下一步需在推理线做提示与结构化输出适配（如
+   `reasoning_effort: low` 旋钮、JSON 模式、压缩 CoT）、扩大匹配样本并研究选择性路由（只在 Flash
+   低置信例调用 Pro）。
+
+| run | 模型/模式 | 任务/例数 | complete | 成本 CNY（高峰费率口径） | 解析 | graph | TT F1 | Taxonomy F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `49582167810` | chat / 默认 | A / **2018**（全量） | true | **4.109882**（1,055,629+249,828） | `unparsed=0 rejected=0 truncated=2 parsedEmpty=41` | **0.6355** | **0.3204**（603/2593/1171） | **0.7051**（10341/12429/16903） |
+| `49584998645` | v4-pro / 默认 thinking、600 cap | B / 72 of 120 | false | 1.490787（48,262+39,127） | `truncated=50 emptyContent=48 unparsed=50` | 0.2689 | 0.4444（4/4/14） | 0.2426（41/41/297） |
+| `49587730986` | v4-pro / thinking、4096 cap | B / 40 | true | 2.144898（26,144+70,726） | `truncated=8 unparsed=8` | 0.6990 | 1.0000（3/3/3） | 0.6888（83/83/158） |
+| `49591075425` | v4-pro / thinking disabled | B / 40 | true | 0.233424（22,984+984） | `parsedEmpty=23` | 0.3778 | 1.0000（3/3/3） | 0.4585（47/47/158） |
+| `49592142278` | v4-pro / thinking、12288 cap | B / 20 | true | 1.056339（12,911+34,820） | 全 0 | 0.8797 | 1.0000（3/3/3） | 0.8906（57/58/70） |
+| 同 20 例 Flash（离线） | chat / 默认 | B / 20 | true | ¥0（复用全量预测） | — | 0.8904 | 1.0000（3/3/3） | 0.8992（58/59/70） |
+
+- 本轮 Runner 成本合计 **¥9.068180**（Task A 全量 4.109882 + Pro 首次 1.490787 + Pro 40 thinking
+  2.144898 + Pro 40 disabled 0.233424 + Pro 6 诊断 0.032850 + Pro 20 thinking 1.056339）；
+  累计（含 §236.226/227）**¥14.625286**，均按声明的高峰费率口径计价；本轮实际运行均在北京时间
+  空闲时段，实际扣费约为其一半。所有正式读数均 `complete=true`、`budgetStopped=0`（首次 Pro
+  120 例外，作为截断失败轨迹保留并计入成本）。
+
+### 四、测试、门禁与推送
+
+- `ontology-llms4ol.ts` 测试 **44 例**（新增 semantic 6 例：余弦/零向量/维度错、0.90 阈值替换、
+  严格阈值与远距离保留、空侧规范化、缺词双侧点名、数据集 semantic 缺表拒绝与 20 例混合宏平均；
+  费率 1 例：Flash/Pro/reasoner/未知 id；完成上限 1 例：Flash 600/900、推理线 12288），单文件
+  四维 **100/100/100/100**；新增 Python CLI 测试 3 例。
+- 全套 `pnpm check` **exit 0**：vitest **9,455 例 / 0 失败**（core 2465 · storage 167 · ai 483 ·
+  eval 4125 · memory 2215）；覆盖率门禁 **279 文件 / 20 豁免 / 0 ratchet**（core
+  99.76/99.10/99.91/99.92、storage 与 ai 100/100/100/100、eval **99.64/98.77/99.86/99.81**、
+  memory 99.74/99.48/99.85/99.80）；`test:tools` **4366 passed / 19 skipped / 306 subtests**；
+  `census:check` **787 已知孤儿 / 23 组**（总计 2105 导出、1318 有调用者、678 仅本文件、109 无
+  引用），0 未登记新孤儿；`manual:check` 83/83；`publish-metadata` 5×11 0 红；
+  `docs:crosscheck` 80/81（319 文档）；ontology kernel 39/48/131；SHACL 1.0 98/98。
+- 提交（署名 Lambertyan，已推 `AgentiX-E/cortex` master）：`442be414`（semantic 族）、
+  `3e5062f5`（模型感知费率）、`b9d9afae`（kernel 文档）、`8a1c7f0a`（推理完成上限与费率遮蔽
+  修复）、`3f2ac9bd`（thinking 开关）、`b9a538d6`（空数组 raw sample）、`9bf27ae0`（12288 上限）、
+  `b0535b40`（kernel 文档）。导出基线重建为 787（新增 8 个导出符号登记到既有
+  `llms4ol-challenge-instrument-api` 组）。
+- 真实失败与修复：① semantic 数据集路径最初只判 `family === 'fuzzy'` 分支，semantic 会落入 exact
+  → 改为三路分支并对缺表 upfront 拒绝；② `const rates` 与外层 `let rates` 同名遮蔽，导致 artefact
+  错报费率；③ 推理模型默认思考模式与 600/4096 完成上限冲突导致空回答；④ Pro 非思考模式返回 `[]`
+  需要 raw sample 才能与解析失败区分——四项均有测试或 Runner 轨迹固定。
+
+### 五、当前位置、最优路径与剩余步骤
+
+**当前状态**：LLMs4OL official 三匹配族 **算法已全部实现（3/3）**（exact + fuzzy + semantic 算术；
+官方 `nomic-embed-text-v1.5` 向量仍需在可访问该模型的环境生成并在产物中如实标名，故官方三族
+主表同口径仍未闭环）；Task B 1799 全量 exact+fuzzy、Task A 2018 全量 exact+fuzzy 读数已出。
+**cortex 仍不是 LLMs4OL SOTA**：2026 冠军 pro-team Task B Semantic SGS **0.8692** / Exact
+**0.8480** / Term-Typing **0.9200** / Taxonomy **0.8540**，Task A Semantic **0.7416** /
+Exact **0.5353** / Fuzzy **0.6889** / Term-Typing **0.4956** / Taxonomy **0.5926**；我方
+同数据集 exact 家族 Task B 0.8297（低 1.83 点）、Task A 0.6355（高 10.02 点）；semantic 同口径
+未同表、强模型未超越 Flash。新图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`（脚本
+`docs/figures/plot-llms4ol.py`）给出两任务 accuracy×cost 与冠军参考线（竞品成本未披露，不造点）。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | semantic 官方同口径：在可获取 `nomic-embed-text-v1.5` 的环境生成 embedding 表并跑全量（输入表 JSON，库内不调模型）；否则明确标注非官方表 | 4–8 h | ¥0–2 | 是（官方三族） |
+| 2 | 强推理线调优：`reasoning_effort low` 旋钮、JSON/结构化输出、压缩 CoT、选择性路由与更大匹配样本（先小样本验证再上全量） | 6–10 h | ≤¥3 | 是（注意 12 验收） |
+| 3 | 评估→产品学习层接线：LLM 提议经 `createLearningGate.admit`（span 重读、`fabricated:0`）入图，量化模型臂 vs cue 臂 | 6–10 h | ¥0 | 是（产品侧验收） |
+| 4 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 5 | SHACL 1.2 语义差修复（8 failures + 43 blocked + 10 个 RDF 1.2 语法文件） | 6–10 h | ¥0 | 是（1.2 partial/full） |
+| 6 | TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 | 否 |
+
+合计 **32–54 h / ≤¥5**；下一优先 **semantic 官方向量口径 → 强推理线调优（注意 12）→ 评估/产品
+接线 → C7 → SHACL 1.2 → TREC-COVID**。
+
+### 六、六个必答问题
+
+1. **测评集与榜单完备性**：仍不完备。LLMs4OL 三族算法齐、Task A/B 全量 exact+fuzzy 已出，但
+   semantic 缺官方 `nomic-embed-text-v1.5` 向量同口径；OAEI 只有 `ra1` 仪器读数（官方 `rar2-M3`
+   未分发）；BEIR 三集同锚点；浏览器轴榜单未接。
+2. **竞品穷举与成本**：LLMs4OL 2026 冠军/基线配置已记录（Qwen2.5-14B-Instruct + all-MiniLM-L6-v2
+   RAG，Python/HF 栈，3072 输入截断，Task A top-5 / Task B top-2，max new tokens 900/320，成本未
+   披露）；DeepSeek 官方现行计价（Flash 高峰 2/8、空闲 1/4；Pro 高峰 9/27、空闲 4.5/13.5 元每百万
+   token；两线默认思考模式）。完整参赛队榜单仍未穷举；其余竞品沿用既有台账。
+3. **准确率×成本同图**：新增 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`
+   （`https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-llms4ol-accuracy-vs-cost.png`），
+   两面板（Task B / Task A）以每 100 例声明成本为 x、graph similarity 为 y，cortex 点均来自实测
+   artifact，冠军画为成本未披露的水平参考线，不造竞品成本点。五张既有图链接不变：
+   `https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-boards-mixed.png`、
+   `.../fig-beir-ndcg10.png`、`.../fig-locomo-accuracy-vs-cost.png`、
+   `.../fig-longmem-eval-accuracy-vs-cost.png`、`.../fig-longmem-eval-matched-model.png`。
+4. **是否穷尽可借鉴价值**：没有。semantic 官方向量同口径、冠军闭词表 RAG、LogMapLLM 选择性
+   LLM-as-oracle、purrdf refutation 仍未落地；强推理线相对 Flash 仍无准确率优势且 token 约 31 倍。
+5. **夺取 SOTA 剩余步骤**：见上表 **32–54 h / ≤¥5**；下一优先 semantic 官方向量 → 强推理线调优
+   → 评估/产品接线 → C7 → SHACL 1.2 → TREC-COVID。
+6. **自审**：
+   - 计算：Task A 全量、4 次 Pro 运行与 20 例对照均由 Runner 日志/artifact 实读，离线 fuzzy 重评
+     1.7 s 内完成且 ¥0；`pnpm check` 9,455 例 0 失败、279 文件门禁 0 ratchet、普查 787/23。
+   - 方向：semantic 只做算术并强制调用方标明向量模型，不用其他 embedding 冒充 `nomic`；冠军
+     数值只标为参考线与同数据集同族对照，不与 official 三族主表混排；强模型失败轨迹（截断/空回答）
+     全部保留并计入成本，不隐藏。
+   - 机制：产品侧 `createLearningGate`（`cue`/`admit`/`rank`）已在 `cortex-memory` 可用且与
+     `cortex-core` 学习层同源；但 LLMs4OL harness 仍未自动经 `admit` 落图——最后一公里仍是具名
+     待办（注意 16），下一轮优先处理；`--thinking` 与模型感知费率/上限均通过 `cortex-ai`
+     provider-agnostic 适配器实现。

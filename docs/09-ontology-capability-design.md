@@ -206,7 +206,7 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
 | **P3c（已完成）** | 演化即值：候选区、基线身份、块作用域、锁定不可变、草稿过期、确认、受治理读 + HMAC 证据（`O-09`/`O-10`/`O-51`–`O-55`/`O-74`/`O-76`/`O-77`/`O-79`） | P3 | 十条恒等式全绿；四个文件各自 100/100/100/100 | — | ¥0 |
 | **P3d（已完成）** | 语义契约 `O-42`–`O-44` + 提案读取 `O-56`/`O-57`/`O-59` | P3 | 七条理由全可达；六类违规必带字段路径；七种修复全记账；三文件 100/100/100/100 | — | ¥0 |
-| **P4（已出 Task B 全量 exact + fuzzy，§236.227）** | LLMs4OL 评测夹具：exact + fuzzy 打分器（36 例四维 100）、CLI、dispatch-only `ontology-llms4ol.yml` | P1、DeepSeek 可用 | **Task B 全量 1799 例 exact**：graph **0.8297** / Term-Typing **0.8663** / Taxonomy **0.8911** / Non-Tax 0（¥2.916804，`complete=true`）；fuzzy 离线重评 Task B 0.8343、Task A 0.7350；Task A 120 例 exact 0.6115；**semantic 未实现（需 `nomic-embed-text-v1.5`），全量三族同表口径未达成** | 已完成主体（本轮补 fuzzy 与全量） | **¥5.56 累计**（本轮 ¥3.88：600 例 ¥0.97 + 全量 ¥2.92） |
+| **P4（三族算法齐；Task A/B 全量 exact+fuzzy，§236.228）** | LLMs4OL 评测夹具：exact + fuzzy + semantic 算术打分器（44 例四维 100）、CLI、dispatch-only `ontology-llms4ol.yml`、模型感知费率与 thinking 开关 | P1、DeepSeek 可用 | Task B 1799 exact **0.8297** / TT **0.8663** / Taxonomy **0.8911** / ¥2.916804；Task A 2018 exact **0.6355** / TT **0.3204** / Taxonomy **0.7051** / ¥4.109882（离线 fuzzy 0.7396）；fuzzy 全量 B 0.8318、A 0.7396；**semantic 需调用方提供 embedding 表，官方 nomic 向量同口径未闭环；Pro 推理线 0.8797 < Flash 0.8904（约 31× token）** | 已完成主体（本轮补 semantic 算术、Task A 全量、费率与推理契约） | **¥14.63 累计**（本轮 ¥9.07，高峰费率口径） |
 | **P5（已完成，§236.223）** | OAEI Conference 夹具（21 组 + 两条逻辑准则）：转换器 `tools/oaei-prepare.py`、打分器 `cortex-eval/src/ontology-oaei.ts`（100/100/100/100）、CLI `tools/oaei-conference.mjs`、dispatch-only `ontology-oaei.yml` | —（纯词法基线，不依赖模型接线） | **已出 `ra1` 仪器读数**：21/21 对、0 拒绝，`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 0.5708；consistency violations **0**、non-conservative 7 对 / leaked 13；官方表用 `rar2-M3` 且未公开分发，**不与官方表同表比较** | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
 | **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
 
@@ -290,6 +290,16 @@ TT **0.8663** / Taxonomy **0.8911** / Non-Tax 0（¥2.916804，`complete=true`�
 （Exact 0.8480 / TT 0.9200 / Taxonomy 0.8540）：Exact 低 1.83 点、TT 低 5.37 点、Taxonomy 高 3.71 点；
 semantic（nomic-embed-text-v1.5）仍未实现，不宣称 SOTA。
 
+**2026-12-15 新增（§236.228）**：semantic 匹配族以纯算术落地（`llms4olCosineSimilarity` /
+`alignPredictedTriplesSemantic` / `scoreLlms4olCaseSemantic`，调用方 `Llms4olEmbeddingTable`，
+缺表/缺词拒绝，库内不加载模型）；模型感知费率（Flash 2/8、Pro/未知 9/27）与完成上限
+（推理线 12288，Flash 600/900）、`--thinking` 开关及空数组 raw sample 落地；测试 44 例单文件
+四维 100/100/100/100 + CLI 3 例。Runner：Task A 全量 2018 例 exact graph **0.6355** / TT
+**0.3204** / Taxonomy **0.7051** / ¥4.109882（`complete=true`），离线 fuzzy **0.7396**；
+Pro 推理线 20 例（12288）0.8797 仍低于 Flash 0.8904（低 1.07 点、token 约 31 倍），Pro 非思考
+40 例 0.3778 且 23/40 回答 `[]`——注意 12 未达成，列为下一优先调优项；累计成本 ¥14.625286
+（高峰费率口径）；新图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`。
+
 **2026-12-15 新增（§236.223）**：OAEI Conference harness 落地。打分器
 `packages/cortex-eval/src/ontology-oaei.ts` 复用公开本体子路径的 `proposeAlignments` 与
 `checkAlignment`（`owl:disjointWith` 以 `asserted` 桥接公理传入，检出 emptied-class 违规），
@@ -348,6 +358,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-15 §236.224 | P1 行写「SHACL 1.0/1.2 Core 快照接入，98/98」，但 1.2 快照当时未接入、98/98 是 1.0 读数 | 1.2 Core 套件已快照（`6c5ff0401783`）并出分栏读数：163 cases / 121 runnable / partial 114 / full 116 / blocked 43 / failed 8，另有 10 个 RDF 1.2 语法文件无法用 rdflib 转换并逐文件记录；1.0 仍严格 98/98 门禁 | 修正 P1 行并保留旧表述；差距清单写进 landscape §8.3 与 `docs/SHACL-CONFORMANCE.md` §8 |
 | 2026-12-15 §236.226 | P4 列为待派发；08 记 LLMs4OL「未出分」 | P4 harness 已落地并出 120 例 exact-only 读数（Task B graph 0.8343 / Term-Typing 1.0000 / Taxonomy 0.9009 / ¥0.191504；Task A graph 0.6115 / Term-Typing 0.2308 / Taxonomy 0.6765 / ¥0.240538），累计 ¥1.67；样本非全量、仅 exact，不可与官方全量三匹配族表同表 | 正文 P4 行、§10 与 08 行标注已出样本读数；原基线口径与阈值保留作同口径后的目标 |
 | 2026-12-15 §236.227 | LLMs4OL 仅 exact、Task B 仅 120 例样本 | fuzzy 匹配族已落地（36 例四维 100；Task A fuzzy 图 0.7350）；Task B 600 例 0.8348、全量 1799 例 0.8297（¥2.916804、`complete=true`），导出普查 779 孤儿 / 23 组；semantic 仍缺 | 正文 P4 行与 §10 更新，旧样本读数保留；全量读数为 exact 单族，不与官方三族主表混排 |
+| 2026-12-15 §236.228 | LLMs4OL semantic 未实现、Task A 仅 120 例、推断模型契约未验证 | semantic 算术族 + 费率/上限/thinking 契约落地（44 例四维 100）；Task A 全量 2018 例 0.6355（exact）/0.7396（fuzzy 离线）；强推理线 20 例 0.8797 < Flash 0.8904（31× token），非思考 0.3778；导出普查 787 孤儿 / 23 组；累计 ¥14.63 | 正文 P4 行、§10、§11 更新；旧读数保留；semantic 官方 nomic 向量口径仍具名缺口，不与官方三族主表混排 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），
