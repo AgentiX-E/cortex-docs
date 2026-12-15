@@ -56812,6 +56812,10 @@ SHACL 1.2 → TREC-COVID**。
   不是机制退化。Non-Taxonomic-RE 在 600 例中 tp 0 / pred 14 / ref 1（官方 gold 仅 2 条
   `disjoint-with`，模型基本未预测该关系）。
 - 全量读数：全量 1799/1799 与 600/120 的 graph 均落在 0.8297–0.8348：全量 0.8297 比 120 例低 0.0046、比 600 例低 0.0051（小样本效应）。在**全量同数据集、同 exact 家族**口径下，2026 冠军 pro-team 的 Exact SGS 为 0.8480（Semantic 0.8692），我方低 1.83 点；任务行对照：Taxonomy F1 **0.8911** 高于冠军 0.8540（P .9369/R .7846），Term-Typing F1 **0.8663** 低于冠军 0.9200（P .9324/R .9079），Non-Taxonomic-RE 双方 0。冠军配置为 Qwen2.5-14B + MiniLM RAG（Task B top-2、3072 截断、900 max new tokens），我方 DeepSeek single-shot 无 RAG、maxTokens 600、context 6k 字符截断，因此这是同数据集同 exact 家族的数值对照，不是同语义族/同预算的同表排名。全量共预测 6060 条 / 参考 7261 条 / 匹配 5902 条。
+- **全量 fuzzy 离线重评（¥0）**：对 run `49575946009` 的 1799 例保存预测跑 `--family fuzzy`：graph
+  **0.8318**（edgeF1 **0.8516** / neighbourhood **0.8329** / taxonomy **0.8108**），较 exact 0.8297
+  高 0.21 点；任务行保持精确口径（TT 0.8663 / Taxonomy 0.8911 / Non-Tax 0）。与冠军 Exact 0.8480
+  的差距缩小到 1.62 点（不同匹配族/配置，仍非同表排名）。
 - 成本：本轮 Runner 成本 = 600 例 ¥0.967578 + 全量 2.916804 = **¥3.884382**；离线 fuzzy
   重评 ¥0。累计（含 §236.226）¥5.557106。预算守卫按最坏 `maxTokens` 预扣，全量上限
   ¥11.5 只是守卫 ceiling，实际账本远低于它。

@@ -320,7 +320,8 @@ fuzzy **0.7350**（exact 0.6115；edge .7562 / neigh .7343 / tax .7146）。**Ta
 exact（run `49575946009`，`complete=true`）**：graph **0.8297**（edge .8496 / neigh .8307 /
 tax .8088）、Term-Typing **0.8663**（P .8950 / R .8394）、Taxonomy **0.8911**（P .9883 / R .8112）、
 Non-Tax 0、¥2.916804（1,057,986 prompt / 100,104 completion token）；600 例插值读数 graph 0.8348
-（¥0.967578）。与 2026 冠军（Exact **0.8480** / Semantic 0.8692 / Term-Typing 0.9200 / Taxonomy
+（¥0.967578）；对全量预测离线 fuzzy 重评（¥0）得 graph **0.8318**（edge .8516 / neigh .8329 /
+tax .8108），任务行保持精确口径不变。与 2026 冠军（Exact **0.8480** / Semantic 0.8692 / Term-Typing 0.9200 / Taxonomy
 0.8540）在**同数据集同 exact 家族**下：Exact 低 1.83 点、Term-Typing 低 5.37 点、Taxonomy 高
 3.71 点、Non-Tax 同为 0；semantic 族（`nomic-embed-text-v1.5`）未实现，仍不与官方三族主表同表。
 

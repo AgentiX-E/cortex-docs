@@ -286,7 +286,7 @@ scipy 同语义 Hungarian 指派，阈值 0.90）落地，`llms4olFuzzyRatio` / 
 四维 **100/100/100/100**；fuzzy 仅作用于图相似度行，任务行保持精确口径。Runner：Task B 600 例
 graph 0.8348 / TT 0.8168 / Taxonomy 0.8885（¥0.967578）与**全量 1799 例** graph **0.8297** /
 TT **0.8663** / Taxonomy **0.8911** / Non-Tax 0（¥2.916804，`complete=true`、`budgetStopped=0`）；
-离线 fuzzy ¥0 重评 120 例：Task B 0.8343、Task A 0.7350。同数据集同 exact 家族对照 2026 冠军
+离线 fuzzy ¥0 重评：120 例 Task B 0.8343、Task A 0.7350，全量 1799 例 **0.8318**（edge .8516 / neigh .8329 / tax .8108，任务行精确口径不变）。同数据集同 exact 家族对照 2026 冠军
 （Exact 0.8480 / TT 0.9200 / Taxonomy 0.8540）：Exact 低 1.83 点、TT 低 5.37 点、Taxonomy 高 3.71 点；
 semantic（nomic-embed-text-v1.5）仍未实现，不宣称 SOTA。
 
