@@ -221,7 +221,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 | LLMs4OL 2024–2026 | Term-Typing / Taxonomy / SGS；Task A Flagship 与 Task B Reuse 分段；Seen/Blind 分报 | **官方三族同口径已闭环（§236.229）：Task B 全量 1799 例 exact 0.8297 / fuzzy 0.8318 / semantic 0.8332 / TT 0.8663 / Taxonomy 0.8911 / ¥2.916804；Task A 全量 2018 例 exact 0.6355 / fuzzy 0.7396 / semantic 0.7372 / TT 0.3204 / Taxonomy 0.7051 / ¥4.109882（run `49582167810`，`complete=true`；semantic 由官方 `nomic-embed-text-v1.5` 向量离线重评 ¥0，run `49604378566`/`49604385047`）**；评估→产品学习门已接线（§236.230 模型关系提议 + 窗口复核入图）：model admitted 7558/8444（B）、18825/20833（A），`fabricated=0`，**edge F1 B 0.7199 / A 0.5770（cue 臂 0.0023 / 0.0024）**，proposal 边 4,889 / 12,178、heldEdges 1,171 / 3,520（九类拒绝理由）；Pro low-effort 20 例 Task B 0.8781 < Flash 0.8904、Task A 0.6345 > Flash 0.6284（¥0.660015 / ¥1.606626）；闭词表提示变体 Task B 100 例探测 graph 0.8515 vs 离线基线 0.8491（+0.24 点）、成本 +14%、TT 1.0000→0.9667，未达采纳门槛保留 opt-in（run `49690008466`，¥0.184712） | 2026 Reuse：Semantic SGS 0.8692 / Exact 0.8480 / TT 0.9200 / Taxonomy 0.8540 / Non-Tax 0；Flagship Semantic 0.7416 / Exact 0.5353 / Fuzzy 0.6889 / TT 0.4956 / Taxonomy 0.5926 / Non-Tax 0（Qwen2.5-14B-Instruct + MiniLM RAG；同数据集同三族：Task B semantic 低 3.60 点、exact 低 1.83 点；Task A semantic 低 0.44 点、exact 高 10.02 点、fuzzy 高 5.07 点） | ¥17.08 累计（§236.230 本轮 ¥0.184712：闭词表提示 Task B 100 例探测；§236.229 那轮 ¥2.27：Pro low-effort B ¥0.66 + A ¥1.61；semantic 重评 ¥0；均高峰费率口径） |
 | OAEI 2025 Conference / CE | 21 组参考对齐 micro P/R/F1 + consistency/conservativity 违规数 | **已出 `ra1` 仪器读数（§236.223，run `49482710456`，¥0）**：21/21 对、0 拒绝；`ra1-M1` P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13。官方表基于 `rar2-M3` 且该参考未公开分发→**不与官方表同表比较**；CE 未接 | Conference（`rar2-M3` 官方表）：ALIN 0.65、LogMap 0.64（P .76/R .56）、Matcha 0.63、Agent-OM 0.61（P .64/R .59）、MDMapper 0.58、edna 0.56、LogMapLt 0.56、LSMatch 0.55（P .83）、StringEquiv 0.53；CE：LogMap 0.646、Agent-OM 0.603（P .469/R .844） | ¥0（无模型调用，dispatch-only） |
 | BEIR 词法地板 | nDCG@10，同数据集同锚点 | 六集 `english` 0.4030（prod）/0.3829（anchored），锚点同六集 0.3963；TREC-COVID −4.70 为具名缺口 | BM25 均值来源 0.426–0.434（本文沿用 0.429）；逐集 BM25：SciFact 0.665 / NFCorpus 0.325 / ArguAna 0.315 / FiQA 0.236；`bge-small-en-v1.5` SciFact 0.7130；Qwen3-Embedding-0.6B MTEB 公开值 SciFact 69.72 / NFCorpus 36.71 / ArguAna 70.97 / FiQA 46.61 / SCIDOCS 24.41（非同台实测） | ¥0（dispatch-only 已出分） |
-| 规模台子 LUBM / WatDiv / SP²Bench / BSBM | LUBM 14 查询、UBA 生成器（LUBM1 82,415 triples、LUBM5 2,224,750 triples）；规模曲线 R²≥0.95 | 本地分区无损/子集/census 冻结已完成；runner 规模曲线待 C7 | 未做同台竞品对比 | ¥0（本地/runner） |
+| 规模台子 LUBM / WatDiv / SP²Bench / BSBM | LUBM 14 查询、UBA 生成器（LUBM1 82,415 triples、LUBM5 2,224,750 triples）；规模曲线 R²≥0.95 | **§236.233 runner run `49711780535` success（¥0）**：合成 LUBM-shaped 9,189→73,512 quads **R² index 0.9998 / query 0.9997**（14 查询），WatDiv-shaped 6,560→52,480 quads **R² index 1.0000 / query 0.9996**（5 查询类）；全图 / 查询相关分区切片 / 重组并集答案等价 yes；生成器显式标注 synthetic shaped，不与官方 UBA 输出混称 | 未做同台竞品对比 | ¥0（runner，无模型调用） |
 
 **竞品位置（本体线）**：这一线的可比对象不是图数据库（Nebula/Neo4j）而是语义契约 / 纯判定实现者
 （open-ontologies、foundry-ontology-open、auto-ontology、EvoOntology、ontobricks、helix-foundry、
@@ -231,19 +231,17 @@ ontogpt、clearai-dsh 等，详见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §
 「榜单覆盖 1/3」结论不变；本轮新增的是可复跑的评测夹具、逻辑准则实测（违规 0 / 非保守 7 对）
 与转换/打分门禁读数，不是与官方表可比的榜单分数。
 
-**六问回写（本体线局部，§236.232 更新）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/
-LUBM 等）；LLMs4OL 三匹配族与 Task A/B 全量同口径均已出（exact/fuzzy/semantic），SHACL 1.2
-**173/173 partial+full**（blocked 0、failed 0，197 文件全转换、无 unconvertible；此前 `163/163`
-漏算 10 个 RDF 1.2 文件各 1 例已修正）；仍缺 OAEI 官方 `rar2-M3` 参考、冠军闭词表 RAG 同台；
-② LLMs4OL 冠军 pro-team（Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF 栈，成本未披露）；DeepSeek 官方现行价
-Flash 高峰 2/8、Pro 9/27 元每百万 token，两线默认思考模式，Pro 有 `reasoning_effort low/high/max`；
-OAEI 的 Agent-OM 用 LLM；完整参赛队榜单未穷举；③ `docs/figures/fig-llms4ol-accuracy-vs-cost.png`
-已加入官方 nomic semantic 全量点与 Pro low-effort 点（冠军仍为成本未披露参考线，不造点）；五张
-既有图链接不变；④ 可借鉴价值未穷尽：冠军闭词表 RAG/逐 type 判定、LogMapLLM 选择性
-LLM-as-oracle、purrdf refutation 仍未落地；RDF 1.2 语法文件与 reifier 语义已闭合（§236.232：
-转换器 pyoxigraph 回退 197/197、内核 `TripleTerm`/`rdf:dirLangString`、`sh:reifierShape` 第 38 组件），
+**六问回写（本体线局部，§236.233 更新）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/
+LUBM/WatDiv 等）；LLMs4OL 三匹配族与 Task A/B 全量同口径均已出（exact/fuzzy/semantic），SHACL 1.2
+**173/173 partial+full**（blocked 0、failed 0，197 文件全转换），LUBM/WatDiv 规模曲线 runner 读数
+已出（§236.233）；仍缺 OAEI 官方 `rar2-M3` 参考、冠军闭词表 RAG 同台；② LLMs4OL 冠军 pro-team
+（Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF 栈，成本未披露）；DeepSeek 官方现行价 Flash 高峰
+2/8、Pro 9/27 元每百万 token，两线默认思考模式，Pro 有 `reasoning_effort low/high/max`；OAEI 的
+Agent-OM 用 LLM；完整参赛队榜单未穷举；③ `docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已加入
+官方 nomic semantic 全量点与 Pro low-effort 点（冠军仍为成本未披露参考线，不造点）；五张既有图
+链接不变；④ 可借鉴价值未穷尽：冠军闭词表 RAG/逐 type 判定、LogMapLLM 选择性 LLM-as-oracle、purrdf
+refutation 仍未落地；RDF 1.2 与 reifier 语义、LUBM/WatDiv 规模曲线已闭合（§236.232/§236.233）；
 模型关系提议已入产品默认路径（§236.230，edge F1 B 0.7199 / A 0.5770，`fabricated=0`）；⑤ 夺 SOTA
-剩余路径见 `03`：Task B 召回/强推理想线 → C7 LUBM/WatDiv → TREC-COVID → 竞品同台，合计约
-22–36 h / ≤¥3；⑥ 机制侧：评估→产品学习门已接线并实测（model admitted 7,558/8,444 B、18,825/20,833 A，
-`fabricated=0`），RDF 1.2 项与 SHACL 1.2 reifier 语义全部落在 `terms.ts`/`ntriples.ts`/`shapes.ts`
-同一纯值入口并随产物分发，无评估/产品割裂。
+剩余路径见 `03`：Task B 召回/强推理想线 → TREC-COVID → 竞品同台，合计约 16–26 h / ≤¥3；⑥ 机制侧：
+评估→产品学习门已接线并实测（model admitted 7,558/8,444 B、18,825/20,833 A，`fabricated=0`），
+规模仪器直接验收产品 `indexQuads` / `partitionByPredicate` 的答案等价与线性度，无评估/产品割裂。

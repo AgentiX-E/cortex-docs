@@ -230,7 +230,7 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 
 ### 8.6 规模台子与 RDF 测试集
 
-- LUBM（Guo, Pan, Heflin 2005，*LUBM: A Benchmark for OWL Knowledge Base Systems*）：大学本体 + UBA 数据生成器（可扩展任意规模；示例 LUBM1 82,415 triples、LUBM5 2,224,750 triples）+ **14 个 SPARQL 查询** + 推理/加载/查询多指标。相关台子还有 WatDiv、SP²Bench、BSBM。验收门槛采用「查询答案集一致 + 规模曲线 **R² ≥ 0.95**」，但本轮只完成本地分区断言，runner 派发未做。
+- LUBM（Guo, Pan, Heflin 2005，*LUBM: A Benchmark for OWL Knowledge Base Systems*）：大学本体 + UBA 数据生成器（可扩展任意规模；示例 LUBM1 82,415 triples、LUBM5 2,224,750 triples）+ **14 个 SPARQL 查询** + 推理/加载/查询多指标。相关台子还有 WatDiv、SP²Bench、BSBM。验收门槛采用「查询答案集一致 + 规模曲线 **R² ≥ 0.95**」；§236.233 已落地合成 shaped 生成器与 runner 读数（LUBM-shaped R² index 0.9998 / query 0.9997，WatDiv-shaped 1.0000 / 0.9996，切片答案等价 yes）。
 - W3C RDF 1.1 Test Suites（N-Triples / Evaluation）由 W3C RDF Tests Community Group 维护（manifest 使用 Turtle）；RDF 1.2 N-Triples 草案带约 **70 个 1.2 测试**；**RDF 1.1 测试精确总数未取到一手计数（未确认）**，不以第三方转述冒充。
 - 来源：LUBM 论文（Guo/Pan/Heflin 2005）、W3C RDF 1.2 N-Triples 测试页、W3C RDF Tests CG 仓库
 
@@ -238,7 +238,7 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 
 - X1 命名图折叠：本地断言可全验（逐位相同、倒序不变、`refuse` 具名、provenance 计数）；权威台子 W3C RDF 1.1 Evaluation 图同构属于 runner 派发项，未在本轮出分。
 - X2 形状缓存键 / X6 报告端口：本地以 98/98 partial+full 的规范化报告行等价为锚，共享键空间由 `violationRowKey` 与 `normalizeReportForFullCompliance` 逐行相等直接钉住；1.2 快照重跑仍待 runner。（§236.224：1.2 快照已接入并出分栏读数 114/121 partial、116/121 full、43 blocked、8 failed；dispatch-only 工作流 `ontology-conformance.yml` 在 runner 复跑。）
-- X3 谓词分区：本地断言无损、子集、census 冻结；LUBM 14 查询与 WatDiv 规模曲线仍待 runner 派发。
+- X3 谓词分区：本地断言无损、子集、census 冻结；LUBM-shaped 14 查询与 WatDiv-shaped 5 查询的规模曲线与切片答案等价已由 §236.233 runner 读数覆盖。
 - X4 守卫截断：分母固定 78/78、17/17，`refuse` 具名理由与 `report` 布尔同时可测；OWL 2 Test Suite 与 refutation 不在本轮范围。
 - X5 测评域侧车：零触碰 `BENCHMARKS` 19 与 101 行账本，由本地契约与 `capabilities` 校验证明；CONTRACT 属性套件与文档零漂移绿。
 - X7 消费契约门禁：内核侧 `tools/ontology-kernel.mjs --self-test` 五类失败全检出，保证导出 30 → 39；下游门禁形态（按清单逐项核对 `typeof`/`Function.length`、`runtime.io === false`、`sha256Hex("abc")` 向量、源码闭包相对说明符）由本仓库公开契约测试等价覆盖。
@@ -425,3 +425,17 @@ full 173/173 / blocked 0 / failed 0**；1.0 保持 98/98。新增单测 13 例�
 shapes-12 7），`ontology` 47 文件 1,190 passed；`pnpm check` EXIT=0（`test:tools` 4,377 passed、
 vitest 9,519 passed / 0 failed）；提交 `347c679d` → 远端 `34f22f7f`。Runner 成本 ¥0（累计 ¥17.076639，
 高峰费率口径）。
+
+**§236.233 补充（LUBM-shaped / WatDiv-shaped 规模曲线，R² ≥ 0.95）**：评估侧模块
+`packages/cortex-eval/src/ontology-scale.ts`（四维覆盖 100）提供确定性的合成 LUBM-shaped 生成器
+（每所大学 9,189 quads）与 WatDiv-shaped 生成器（每块 3,280 quads）、跑在产品 `QuadIndex` 上的
+合取查询求值器（14 个 LUBM-shaped 查询与 5 个 WatDiv-shaped 查询类）、最小二乘 R²，以及全图 /
+查询相关 `partitionByPredicate` 切片 / 重组并集的答案等价比较；`tools/ontology-scale.mjs --check`
+把确定性读数锁进 `tools/ontology-scale-baseline.json` 并闸门 R²≥0.95 与答案等价，dispatch-only
+`ontology-scale.yml` 在 runner 实跑。Runner run `49711780535` success（¥0）：LUBM-shaped
+9,189 → 18,378 → 36,756 → 73,512 quads，index ms 530.5 / 1,045.0 / 2,079.6 / 4,262.0，query ms
+265.4 / 582.0 / 1,261.7 / 2,674.2，**R² index 0.9998 / query 0.9997**；WatDiv-shaped 6,560 →
+52,480 quads，**R² index 1.0000 / query 0.9996**；切片答案等价 yes。生成器显式标注为 synthetic
+shaped，不与官方 UBA/WatDiv 生成器输出混称（UBA 参考线 LUBM1 82,415 / LUBM5 2,224,750 triples 仅
+作上下文）。`pnpm check` EXIT=0（vitest 9,539 passed）；提交 `f1d905a6` → 远端 `19257309`。
+Runner 成本 ¥0（累计 ¥17.076639，高峰费率口径）。

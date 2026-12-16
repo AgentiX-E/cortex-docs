@@ -57426,3 +57426,62 @@ Python/HF，成本未披露）；DeepSeek Flash 2/8、Pro 9/27 元每百万 toke
 冠军闭词表 RAG、LogMapLLM 选择性 oracle、purrdf refutation；RDF 1.2 语法文件项已闭合；⑤ 剩余路径见
 上表 22–36 h / ≤¥3；⑥ 机制侧：RDF 1.2 项与 reifier 语义全部落在 `terms.ts`/`ntriples.ts`/`shapes.ts`
 同一纯值入口，`cortex-core`/`cortex-memory` 再导出一致，无评估/产品割裂。
+
+## §236.233 C7 规模曲线：LUBM-shaped / WatDiv-shaped 负载曲线与分区答案等价（¥0）
+
+**交付**：
+
+1. **评估侧仪器**（`packages/cortex-eval/src/ontology-scale.ts`，新文件，四维覆盖 100/100/100/100）：
+   确定性合成生成器 `generateLubmShaped(universities)`（每所大学 9,189 quads：院系/教授/课程/
+   研究生与本科生/助教，教授数 ×2 = 课程数）与 `generateWatDivShaped(blocks)`（每块 3,280 quads：
+   User/Product/Offer/Retailer/Review/friendOf 环）；通用合取查询求值器 `answerQuery` 跑在产品的
+   `QuadIndex` 上（14 个 LUBM-shaped 查询 `q1`–`q14` 与 5 个 WatDiv-shaped 查询类
+   star/snowflake/complex/path/review）；`linearFit` 最小二乘 R²；`querySliceReading` 给出全图、
+   `partitionByPredicate` 查询相关切片与重组并集三份答案；`answersEqual` 比较答案。生成器是
+   **合成且显式标注 shaped**，不宣称是官方 UBA/WatDiv 生成器输出（UBA 参考线 LUBM1 82,415 /
+   LUBM5 2,224,750 triples 仅作上下文）。
+2. **CLI 与基线**：`tools/ontology-scale.mjs --check` 对每族四个规模测索引构建与 14/5 查询耗时
+   （2 次取 min），闸门三项：确定性读数（quad 数、行数、逐查询 digest）对齐
+   `tools/ontology-scale-baseline.json`（`--write` 生成）、每个查询的全图/相关切片/重组答案等价、
+   index 与 query 曲线 R² ≥ 0.95；时间只打印不入基线。新增 dispatch-only
+   `.github/workflows/ontology-scale.yml`。`ontology-conformance.yml` 注释与步骤更新为
+   `--suite core12 --check`（197 文件全转换、173/173）；`guard:shacl` 同时锁 1.0 与 1.2 两套。
+3. **队列与普查**：新模块导出记入 `tools/export-census-baseline.json`（813 已知孤儿 / 23 组）；
+   `tools/product-capability-declarations.json` 新增边界分组 `ontology-host-partition-port`
+   （`partitionByPredicate` 为 X3 host port，当前调用方是规模仪器），`pnpm ledger:write` 重生成
+   `docs/PRODUCT-CAPABILITY-LEDGER.md`（边界 68 exports）；`docs/ONTOLOGY-KERNEL.md` 增补
+   §「The scale reading, measured on a runner」与 P6 行。
+4. **单测**：`packages/cortex-eval/src/__tests__/ontology-scale.test.ts` 20 例（生成器非法参数与
+   线性/确定性、LUBM 结构与 14 查询非空、WatDiv 结构与 5 查询非空、连接投影排序去重、重复变量
+   一致性、变量谓词与未绑定投影报错、空模式、predicate 集合、答案比较、切片等价、最小二乘
+   退化与完美/噪声情形；慢测 30s 超时）。
+5. **Runner 读数**（run `49711780535` success，¥0）：LUBM-shaped 9,189 → 18,378 → 36,756 →
+   73,512 quads，index ms 530.5 / 1,045.0 / 2,079.6 / 4,262.0，query ms 265.4 / 582.0 / 1,261.7 /
+   2,674.2，**R² index 0.9998 / query 0.9997**；WatDiv-shaped 6,560 → 52,480 quads，**R² index
+   1.0000 / query 0.9996**；两族切片答案等价 yes。`ontology-conformance.yml` 同日重派 success
+   （SHACL 1.0 98/98、1.2 173/173 blocked 0、OWL 2 RL 78/78）。
+6. **门禁**（`/workspace/check-iter233c.log`）：`pnpm check` **EXIT=0**；`test:tools` 4,377 passed /
+   19 skipped / 310 subtests；vitest **9,539 passed / 0 failed**（core 2,525 · storage 167 · ai 484 ·
+   eval 4,146 · memory 2,217）；覆盖率门禁 cortex-core 99.62/98.73/99.91/99.89、storage 100×4、
+   ai 100×4、eval 99.65/98.78/99.86/99.81、memory 99.74/99.48/99.85/99.80；`docs:crosscheck` 80/81
+   （319 文档）；Prettier 全过。
+7. **提交**：`f1d905a6` → 远端 `19257309`（父 `34f22f7f`，11 files changed，+1,944/−33）。
+   Runner 成本 **¥0**，累计仍为 **¥17.076639**（高峰费率口径）。
+
+**当前位置与剩余步骤**｜当前位置：C7 规模曲线闭环（SHACL 1.0/1.2、OWL 2 RL、LLMs4OL、OAEI、BEIR、
+LUBM/WatDiv 全部有读数）；最大短板为 LLMs4OL Task B 漏召回与强模型未反超。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| Task B 召回（端点准入率/单继承策略）与强推理想线 | 8–12 h | ≤¥2 |
+| TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 |
+| 开源竞品接入 Runner 同台（注意 18） | 4–8 h | ≤¥1 |
+| **合计** | **16–26 h** | **≤¥3** |
+
+**六问回写（§236.233）**：① 权威测评集完备：SHACL 1.0/1.2、OWL 2 RL、LLMs4OL 三族、OAEI `ra1`、
+BEIR、LUBM/WatDiv 规模均已有读数；仍缺 OAEI 官方 `rar2-M3` 参考、竞品同台；② 冠军 pro-team
+（Task B semantic 0.8692 / exact 0.8480；Task A semantic 0.7416 / exact 0.5353，Python/HF，成本
+未披露）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③ 图链接不变；④ 尚未穷尽：冠军闭词表 RAG、
+LogMapLLM 选择性 oracle、purrdf refutation；LUBM/WatDiv 规模曲线已闭合（§236.233）；⑤ 剩余路径见
+上表 16–26 h / ≤¥3；⑥ 机制侧：规模仪器直接调用产品的 `indexQuads` / `partitionByPredicate` /
+词项模型，切片答案等价即产品能力验收，无评估/产品割裂。

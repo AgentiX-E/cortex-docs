@@ -12309,9 +12309,9 @@ zhipu 前缀 → CORTEX_LLM_MIN_INTERVAL_MS = 6000
 | C2 | X4 守卫覆盖：`materializeRlGuarded`（`report`/`refuse`）保持 78/78、17/17 与指纹 | **完成** | 小 limit 截断仍 78/78、17/17；`refuse` 返回具名理由；`report` 与 `materializeRl` 同指纹 |
 | C3 | X1 命名图折叠端口 + provenance | **完成** | 默认图与具名图计数、`codePointCompare` 排序、折叠后指纹、倒序不变、`refuse` 触发；无新增钉住边 |
 | C4 | X2 形状编译缓存键 + X6 报告端口 | **完成** | 键=`fingerprintQuads`，miss→hit→重排 hit→编辑 miss；违规行与 W3C 规范化行逐字一致；双口径 `accountsNotEquated:true`；未知 shape 显式列出 |
-| C5 | X3 谓词分区 + 离线全量 oracle | **本地完成 / runner 待派发** | 本地：无损（含重复）、relevant 子集、census 冻结、排序；LUBM 14 查询 / WatDiv 规模曲线 R²≥0.95 属 C7 |
+| C5 | X3 谓词分区 + 离线全量 oracle | **完成（§236.233 runner 验收）** | 本地：无损（含重复）、relevant 子集、census 冻结、排序；runner 上 LUBM-shaped 14 查询 / WatDiv-shaped 5 查询在全图、查询相关切片与重组并集上答案等价（§236.233） |
 | C6 | X5 测评域侧车 + 文档表行 | **完成** | `declareBenchmarkDomain` 排序冻结、双 tier 计数、重复 id 可见；`BENCHMARKS` 19 与 `ONTOLOGY_CAPABILITIES` 101 不变，`validateCapabilities()` 违规 0 |
-| C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | **部分完成（§236.224）** | SHACL 1.0/1.2 快照与 dispatch-only `ontology-conformance.yml` 已落地：1.0 98/98 严格门禁；1.2 快照 `6c5ff0401783` 读数 163 cases / **runnable 163 / partial 163 / full 163 / blocked 0 / failed 0**（§236.229 修复 8 个 1.2 语义差；§236.230 实现 `sh:condition` 11 例；§236.231 实现列表约束、`uniqueValuesFor`、`rootClass`、`subsetOf`、`targetWhere`、`singleLine`、`values`、`someValue`、列表 `datatype`/`nodeKind`、`closed sh:ByTypes`；10 个 RDF 1.2 语法文件列 manifest）；OWL 2 RL 测试同工作流；**LUBM/WatDiv 规模曲线仍待做** |
+| C7 | runner 派发：SHACL 快照（1.0/1.2）、OWL2-RL、LUBM、WatDiv | **完成（§236.232/§236.233）** | SHACL 1.0 98/98 严格门禁；1.2 快照 `6c5ff0401783` **197/197 文件全转换、runnable 173 / partial 173 / full 173 / blocked 0 / failed 0**（§236.232 修复分母 163→173 并实现 RDF 1.2 项与 reifier 语义），`ontology-conformance.yml` runner success；LUBM-shaped / WatDiv-shaped 规模曲线 runner run `49711780535` success：LUBM 9,189→73,512 quads R² index 0.9998 / query 0.9997，WatDiv 6,560→52,480 quads R² index 1.0000 / query 0.9996，切片答案等价 yes |
 | C8 | P4 LLMs4OL harness（term typing / taxonomy / blind split） | **完成（§236.226/227/228）** | 打分器 30 例四维 100/100/100/100、CLI + dispatch-only workflow 落地；Runner 终版（run `49553466561` / `49555447153`，均 `complete=true`、`budgetStopped=0`）：Task B 120 例 exact graph **0.8343** / Term-Typing **1.0000** / Taxonomy **0.9009** / Non-Tax 0 / ¥0.191504；Task A 120 例 graph **0.6115** / Term-Typing **0.2308** / Taxonomy **0.6765** / Non-Tax 0 / ¥0.240538；**§236.227 续**：fuzzy 匹配族（RapidFuzz Indel + Hungarian 0.90）落地并离线重评（Task B 0.8343；Task A 0.7350），Task B 600 例（graph 0.8348、TT 0.8168、Tax 0.8885、¥0.967578）与**全量 1799 例**（graph **0.8297**、TT **0.8663**、Tax **0.8911**、¥2.916804、`complete=true`）出分；同数据集同 exact 家族对照冠军 Exact 0.8480（低 1.83 点），Tax 高于冠军 0.8540、TT 低于 0.9200；semantic 仍缺 `nomic-embed-text-v1.5`，全量三族主表仍未同口径；冠军 Reuse 0.9200/0.8540/0.8692、Task A 0.4956/0.5926/0.7416 仍为参照 | **§236.228 续**：semantic 算术族（余弦 + Hungarian 0.90，调用方 embedding 表，缺表/缺词拒绝）、模型感知费率（Flash 2/8、Pro/未知 9/27）与推理完成上限 12288、`--thinking` 开关落地（44 例测试四维 100 + CLI 3 例）；**Task A 全量 2018 例** exact graph **0.6355** / TT **0.3204** / Taxonomy **0.7051**（¥4.109882，`complete=true`）、离线 fuzzy **0.7396**；同数据集同 exact 家族对照冠军 Task A Exact 0.5353：高 10.02 点，TT 低 17.52 点、Taxonomy 高 11.25 点；Pro 推理线 20 例 0.8797 vs Flash 0.8904（低 1.07 点、token 约 31 倍）→ 注意 12 未达成；semantic 官方 `nomic` 向量同口径仍未闭环；**§236.229 续**：官方 nomic 向量三族同口径闭环（B semantic **0.8332** / A **0.7372**，¥0）、评估→产品 `createLearningGate` 接线出全量读数（B model 7,558/8,444、A 18,825/20,833，`fabricated=0`，edge F1 0.0023/0.0037）、`reasoningEffort` 与 Pro low-effort 20 例（B 0.8781 < Flash 0.8904；A 0.6345 > Flash 0.6284）；**§236.230 续**：模型关系提议 + 窗口复核入图（`Edge.origin='proposal'`）、产品门全量 edge F1 **B 0.7199 / A 0.5770**（cue 0.0023/0.0024，`fabricated=0`）、SHACL 1.2 `sh:condition` 后 **132/132、blocked 32**、闭词表提示 100 例探测未达采纳门槛（graph 0.8515 vs 0.8491，成本 +14%） |
 | C9 | P5 OAEI harness（Conference P/R/F1 + 两逻辑准则） | **完成（§236.223）** | runner run `49482710456` success、¥0：官方分发的 `ra1` 参考 21/21 对、0 拒绝；`ra1-M1` micro P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13、added 2203；官方表 `rar2-M3` 未公开分发，不与官方表同表比较 |
 
@@ -12402,3 +12402,13 @@ vitest 9,519 passed / 0 failed，cortex-core 覆盖 99.63/98.74/99.92/99.89）�
 远端 `34f22f7f`（28 files，+1,228/−168）。Runner 成本 ¥0，累计 ¥17.076639。剩余：Task B 召回/强推理
 （8–12 h，≤¥2）→ C7 LUBM/WatDiv（6–10 h）→ TREC-COVID（4–6 h）→ 竞品同台（4–8 h，≤¥1），
 合计约 22–36 h / ≤¥3。
+
+**§236.233 更新（C7 规模曲线闭环）**：新增 `packages/cortex-eval/src/ontology-scale.ts`（合成
+LUBM-shaped / WatDiv-shaped 生成器、`QuadIndex` 上的合取查询求值器、最小二乘 R²、分区切片答案
+等价；20 例单测、四维覆盖 100）与 `tools/ontology-scale.mjs`（确定性基线 + R²≥0.95 + 答案等价
+三闸门）、dispatch-only `ontology-scale.yml`。Runner run `49711780535` success：LUBM-shaped
+9,189→73,512 quads **R² index 0.9998 / query 0.9997**，WatDiv-shaped 6,560→52,480 quads
+**R² index 1.0000 / query 0.9996**，切片答案等价 yes；`ontology-conformance.yml` 重派 success。
+`pnpm check` EXIT=0（vitest 9,539 passed）；提交 `f1d905a6` → 远端 `19257309`。Runner 成本 ¥0，
+累计 ¥17.076639。剩余：Task B 召回/强推理（8–12 h，≤¥2）→ TREC-COVID（4–6 h）→ 竞品同台
+（4–8 h，≤¥1），合计约 16–26 h / ≤¥3。
