@@ -30,6 +30,8 @@ Provenance:
   Task A 2018 term-typing pass semantic 0.7459 (official nomic vectors, offline rescore ¥0; run 49764309003)
   Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
   Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
+  Task B 100 competitor (pro-team pipeline on DeepSeek Flash) exact 0.9127, 202,367+6,327 tok, CNY 0.455350  run 49774500122
+  Task B 100 same-subset cortex exact 0.9202 (predictions from full term-typing run 49752284730, scored at zero cost)
 """
 from pathlib import Path
 
@@ -65,6 +67,10 @@ task_b_typing_cost = (2.916804 + 1.068010 + 0.011008) / 1799 * 100
 task_b_typing = (task_b_typing_cost, 0.9240, "term-typing pass exact (full)")
 task_b_typing_fuzzy = (task_b_typing_cost, 0.9280, "term-typing pass fuzzy (offline)")
 task_b_typing_semantic = (task_b_typing_cost, 0.9313, "term-typing pass semantic (official nomic)")
+# The pinned 2026 champion repository (pro-team) run with the same DeepSeek Flash generator on
+# the same first-100 sorted cases: cost is its measured token ledger for those 100 cases.
+task_b_competitor = (0.455350, 0.9127, "pro-team pipeline on DeepSeek Flash (100 cases)")
+task_b_competitor_cortex = (0.455350, 0.9202, "cortex same 100 cases")
 
 task_a_exact = [
     (0.240538 / 120 * 100, 0.6115, "120 cases"),
@@ -118,6 +124,18 @@ ax.scatter([task_b_typing[0]], [task_b_typing[1]], color=GOLD, marker="P", s=150
            label="cortex term-typing pass exact (full)")
 ax.scatter([task_b_typing_fuzzy[0]], [task_b_typing_fuzzy[1]], color=GREEN, marker="^", s=70)
 ax.scatter([task_b_typing_semantic[0]], [task_b_typing_semantic[1]], color=GREEN, marker="v", s=70)
+ax.scatter([task_b_competitor[0]], [task_b_competitor[1]], color="#d35400", marker="X", s=90,
+           label="pro-team pipeline on DeepSeek Flash (100-case subset)")
+ax.scatter([task_b_competitor_cortex[0]], [task_b_competitor_cortex[1]], color="#d35400", marker="x", s=70)
+ax.annotate(
+    f"pro-team pipeline on DeepSeek: {task_b_competitor[1]:.4f}\n¥0.455 / 100 cases · same 100: cortex {task_b_competitor_cortex[1]:.4f}",
+    (task_b_competitor[0], task_b_competitor[1]),
+    textcoords="offset points",
+    xytext=(70, -82),
+    ha="left",
+    fontsize=7,
+    color="#d35400",
+)
 ax.annotate(
     f"completion pass (full): exact {task_b_completion[1]:.4f} · fuzzy {task_b_completion_fuzzy[1]:.4f} · semantic {task_b_completion_semantic[1]:.4f}\n"
     f"term-typing pass (full): exact {task_b_typing[1]:.4f} · fuzzy {task_b_typing_fuzzy[1]:.4f} · semantic {task_b_typing_semantic[1]:.4f}\n"
@@ -191,8 +209,8 @@ ax.grid(True, which="both", alpha=0.25)
 ax.legend(fontsize=7, loc="lower left")
 
 fig.suptitle(
-    "LLMs4OL 2026: cortex measured runs vs champion reference lines\n"
-    "cortex = open-source/self-hostable (DeepSeek closed API model); champion baseline = open-weight Qwen2.5-14B-Instruct + MiniLM RAG",
+    "LLMs4OL 2026: cortex measured runs vs champion reference lines and same-model competitor run\n"
+    "cortex = open-source/self-hostable (DeepSeek closed API model); champion = open-weight Qwen2.5-14B-Instruct + MiniLM RAG pipeline; X = pro-team code on DeepSeek Flash",
     fontsize=10,
 )
 fig.tight_layout(rect=(0, 0, 1, 0.94))

@@ -26,15 +26,15 @@
     {
       "dataset": "scifact",
       "analyzer": "english",
-      "production": 0.6680768029650307,
-      "anchored": 0.6605640761315476,
+      "production": 0.6827331233539223,
+      "anchored": 0.675923823990441,
       "reference": 0.6789,
-      "constantsEffect": -0.007512726833483141,
-      "anchoredResidual": -0.018335923868452397,
+      "constantsEffect": -0.0068092993634812915,
+      "anchoredResidual": -0.0029761760095589063,
       "blankDocuments": 0,
       "scored": 300,
       "empty": 0,
-      "missed": 55
+      "missed": 49
     },
     {
       "dataset": "nfcorpus",
@@ -52,15 +52,15 @@
     {
       "dataset": "nfcorpus",
       "analyzer": "english",
-      "production": 0.3105788072146431,
-      "anchored": 0.3103076802896503,
+      "production": 0.32280149454014523,
+      "anchored": 0.32102770754733917,
       "reference": 0.3218,
-      "constantsEffect": -0.000271126924992815,
-      "anchoredResidual": -0.011492319710349697,
+      "constantsEffect": -0.001773786992806059,
+      "anchoredResidual": -0.0007722924526608055,
       "blankDocuments": 0,
       "scored": 323,
       "empty": 15,
-      "missed": 101
+      "missed": 100
     },
     {
       "dataset": "fiqa",
@@ -78,15 +78,15 @@
     {
       "dataset": "fiqa",
       "analyzer": "english",
-      "production": 0.24271919577905085,
-      "anchored": 0.22800049312952844,
+      "production": 0.2512457170269228,
+      "anchored": 0.23531759950118683,
       "reference": 0.2361,
-      "constantsEffect": -0.014718702649522408,
-      "anchoredResidual": -0.008099506870471562,
+      "constantsEffect": -0.015928117525735946,
+      "anchoredResidual": -0.0007824004988131739,
       "blankDocuments": 38,
       "scored": 648,
       "empty": 0,
-      "missed": 336
+      "missed": 329
     },
     {
       "dataset": "arguana",
@@ -104,15 +104,15 @@
     {
       "dataset": "arguana",
       "analyzer": "english",
-      "production": 0.48775248000298516,
-      "anchored": 0.4057116847693171,
+      "production": 0.48654278876707135,
+      "anchored": 0.4025400761484992,
       "reference": 0.397,
-      "constantsEffect": -0.08204079523366803,
-      "anchoredResidual": 0.008711684769317107,
+      "constantsEffect": -0.08400271261857217,
+      "anchoredResidual": 0.005540076148499162,
       "blankDocuments": 0,
       "scored": 1406,
       "empty": 0,
-      "missed": 315
+      "missed": 320
     },
     {
       "dataset": "scidocs",
@@ -130,15 +130,15 @@
     {
       "dataset": "scidocs",
       "analyzer": "english",
-      "production": 0.15218153011321786,
-      "anchored": 0.14484365767905039,
+      "production": 0.15585706357629506,
+      "anchored": 0.1497207585788909,
       "reference": 0.149,
-      "constantsEffect": -0.007337872434167475,
-      "anchoredResidual": -0.0041563423209496075,
+      "constantsEffect": -0.006136304997404168,
+      "anchoredResidual": 0.0007207585788908955,
       "blankDocuments": 0,
       "scored": 1000,
       "empty": 0,
-      "missed": 515
+      "missed": 510
     },
     {
       "dataset": "trec-covid",
@@ -156,15 +156,15 @@
     {
       "dataset": "trec-covid",
       "analyzer": "english",
-      "production": 0.5568472412172703,
-      "anchored": 0.5476741187279321,
+      "production": 0.6052124575030123,
+      "anchored": 0.5918884093419751,
       "reference": 0.5947,
-      "constantsEffect": -0.009173122489338104,
-      "anchoredResidual": -0.04702588127206786,
+      "constantsEffect": -0.013324048161037272,
+      "anchoredResidual": -0.002811590658024943,
       "blankDocuments": 1,
       "scored": 50,
       "empty": 0,
-      "missed": 3
+      "missed": 0
     }
   ],
   "anchors": [
@@ -182,7 +182,7 @@
       "analyzer": "english",
       "anchor": 0.6789,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.018335923868452397,
+      "delta": -0.0029761760095589063,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -200,7 +200,7 @@
       "analyzer": "english",
       "anchor": 0.3218,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.011492319710349697,
+      "delta": -0.0007722924526608055,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -218,7 +218,7 @@
       "analyzer": "english",
       "anchor": 0.2361,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.008099506870471562,
+      "delta": -0.0007824004988131739,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -236,7 +236,7 @@
       "analyzer": "english",
       "anchor": 0.397,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": 0.008711684769317107,
+      "delta": 0.005540076148499162,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -254,7 +254,7 @@
       "analyzer": "english",
       "anchor": 0.149,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.0041563423209496075,
+      "delta": 0.0007207585788908955,
       "tolerance": 0.02,
       "withinTolerance": true
     },
@@ -272,9 +272,9 @@
       "analyzer": "english",
       "anchor": 0.5947,
       "source": "pyserini/2cr@d1b77315499a601c1bf9c2d88a2baa72019244ee, BM25 flat, ndcg_cut.10",
-      "delta": -0.04702588127206786,
+      "delta": -0.002811590658024943,
       "tolerance": 0.02,
-      "withinTolerance": false
+      "withinTolerance": true
     }
   ],
   "means": [
@@ -296,11 +296,11 @@
     {
       "analyzer": "english",
       "production": {
-        "mean": 0.40302600954869966,
+        "mean": 0.41739877412789483,
         "over": 6
       },
       "anchored": {
-        "mean": 0.38285028512117103,
+        "mean": 0.396069729184722,
         "over": 6
       },
       "reference": {
@@ -312,33 +312,33 @@
   "analysisEffect": [
     {
       "dataset": "scifact",
-      "atProduction": 0.026723768490095612,
-      "atAnchored": 0.017342485429586052
+      "atProduction": 0.04138008887898725,
+      "atAnchored": 0.03270223328847954
     },
     {
       "dataset": "nfcorpus",
-      "atProduction": 0.015388336514649603,
-      "atAnchored": 0.018143022609281856
+      "atProduction": 0.02761102384015174,
+      "atAnchored": 0.028863049866970747
     },
     {
       "dataset": "fiqa",
-      "atProduction": 0.011650530101340012,
-      "atAnchored": 0.004348703791324016
+      "atProduction": 0.02017705134921194,
+      "atAnchored": 0.011665810162982404
     },
     {
       "dataset": "arguana",
-      "atProduction": 0.028226124364088556,
-      "atAnchored": 0.02090356910630664
+      "atProduction": 0.027016433128174755,
+      "atAnchored": 0.017731960485488696
     },
     {
       "dataset": "scidocs",
-      "atProduction": 0.003991220193817174,
-      "atAnchored": 0.0018631562765422105
+      "atProduction": 0.007666753656894371,
+      "atAnchored": 0.0067402571763827135
     },
     {
       "dataset": "trec-covid",
-      "atProduction": 0.02330576528646877,
-      "atAnchored": 0.009075130291184563
+      "atProduction": 0.07167098157221086,
+      "atAnchored": 0.05328942090522748
     }
   ],
   "skipped": [],

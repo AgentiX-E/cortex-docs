@@ -57727,3 +57727,116 @@ Pro 强模型未反超 Flash、TREC-COVID −4.70 未关闭、OAEI 官方参考�
 12–22 h / ≤¥3；⑥ 机制侧：闭词表与表面形式展开是评估侧纯值函数，同一预测经产品 `createLearningGate`
 验收（admitted 17,136/19,012、micro edge F1 0.6373、`fabricated=0`），学习门从预测到入图走同一 span
 复核入口，无评估/产品割裂。
+
+## §236.237 TREC-COVID 残差关闭（−4.70 → −0.28，六集全部进 ±0.02）+ Pro 在 term-typing 反超 Flash + 2026 冠军代码同模型同台（Runner ¥3.004762）
+
+**问题定位（三条剩余路径同轮推进）**：
+1. **BEIR 词法地板**：上轮 `TREC-COVID` 是唯一在 ±0.02 外的数据集（anchored −4.70），本仓把它记为
+   具名仪器缺口。逐 token 核对发现 `Lucene` 的 `StandardTokenizer` 按连字符切分（`SARS-CoV-2` →
+   `sars/cov/2`、`T-cell` → `t/cell`），而 `cortex-core` 的 span tokeniser 为保留原文跨度把连字符
+   复合词当作单个 token，`analyseEnglish` 随后把整词交给 33 词停用词表与 Porter——TREC-COVID 术语高度
+   连字符化，查询与判定文档的词族被拆成互不相遇的表面变体，50 条查询中有 3 条 top-10 无相关文档。
+2. **强模型 Pro**：推理线完整 typing pass 在默认 60 s 传输超时下第 3 次调用即 `The operation was
+   aborted due to timeout`，无法产出全量读数；需要与 `reader-transport` 思考模式同一对传输预算。
+3. **开源竞品同台（注意 18）**：2026 冠军 pro-team 代码（`shivam07041/team-pro-integration_OntoLearner_Submission`
+   @ `7c43bf7c4bad9d160552b23cdfedf17845cc6e94`，`START_HERE.py` + `task_b_reuse.py`）需要原样在 Runner
+   运行、生成器替换为 DeepSeek Flash，并在同一 100 例子集上与 cortex 预测离线直评。
+
+**交付**：
+1. **词法分析器边界修复**（`packages/cortex-core/src/text/english.ts`，提交 `ad6d74f9` → 远端
+   `15951545`）：`analyseEnglish` 对每个 token 按 `-` 分段，逐段做所有格剥离、停用词过滤与 Porter
+   词干；span tokeniser 与跨度语义不变（注释写明 `Lucene StandardTokenizer` 的分工）。
+   `text-english.test.ts` 新增 3 例：`COVID-19` → `['covid','19']`、`SARS-CoV-2` → `['sar','cov','2']`
+   （Porter `sars`→`sar`）、`T-cell` → `['t','cell']`，以及 `COVID-19's` 逐段所有格与
+   `the running-dogs 2` → `['run','dog','2']`。
+2. **推理线传输预算**（`packages/cortex-eval/src/ontology-llms4ol.ts`，提交 `fd8c024d` → 远端
+   `1117cc86`）：新增 `Llms4olTransportOptions` 与 `llms4olTransportOptions(model, thinking,
+   reasoningEffort)`，对 `pro` 模型、`thinking==='enabled'` 或非默认 `reasoningEffort`（且未显式禁用）
+   返回 `{ timeoutMs: 300000, retryBudgetMs: 420000 }`（取自 `reader-transport` 思考模式同一对值），
+   否则冻结空对象；`tools/llms4ol-bench.mjs` 三个 `OpenAICompatibleLLM` 构造点均展开 `...transport`，
+   并在 meta 增加 `transport` 字段。新增 1 例单测（文件 71 例）。
+3. **冠军流水线同台**（`tools/llms4ol-competitor.py`、`.github/workflows/ontology-competitor.yml`、
+   `tools/__tests__/test_llms4ol_competitor_cli.py`，提交 `8fb63693` → 远端 `c67bd732`；CI 无 numpy
+   修复 `c11dfec0` → 远端 `e1cffed7`）：Runner 下载冠军仓库 pinned SHA 的 `START_HERE.py` 与
+   `task_b_reuse.py`，用 `sentence-transformers`（CPU）的 `all-MiniLM-L6-v2` 为每例检索 top-2 示例，
+   复用 `build_prompt_b` / `parse_triples` / `pattern_type_terms` / `constrain_b`，`max_tokens=200`、
+   `temperature=0`、`stream=false`，每例记录最坏情况成本并受 `budget_cny` 闸门约束，按 id 排序取前
+   `--limit` 例；`--predictions` 离线直评两个臂（竞品与 cortex，0 token）。3 例 CLI 测试（按 id 排序、
+   请求契约与账本 `¥0.00092`、预算阻止首次请求、缺 key 拒绝；`retrieve_examples` 用纯 Python 点积、
+   stub 返回 list 不 import numpy）。
+
+**Runner 读数**：
+1. **BEIR（run `49775014114`，¥0，success；`docs/MEASURE-LEXICAL-FLOOR.md` §14）**：
+   `TREC-COVID english` **production 0.6052 / anchored 0.5919**（对照 0.5947，残差 **−0.28**，原
+   −4.70；missed **0/50**，原 3）；六集 english **anchored mean 0.3961 vs 锚点 0.3963（−0.0002）**，
+   **六集全部落在 ±0.02 内**：SciFact −0.0030（0.6759/0.6827）、NFCorpus −0.0008（0.3210/0.3228）、
+   FiQA −0.0008（0.2353/0.2512）、ArguAna +0.0055（0.4025/0.4865）、SciDocs +0.0007（0.1497/0.1559）、
+   TREC-COVID −0.0028（0.5919/0.6052）；六集 english **production mean 0.4174**（上轮 0.4030，+1.44；
+   较锚点 +2.11）；none 0.3848/0.3709 不变；`Δ analysis`（production/anchored）SciFact +0.0414/+0.0327、
+   NFCorpus +0.0276/+0.0289、FiQA +0.0202/+0.0117、ArguAna +0.0270/+0.0177、SciDocs +0.0077/+0.0067、
+   TREC-COVID +0.0717/+0.0533，均值 **+0.0326/+0.0252**；missed（english）：49/300、100/323、329/648、
+   320/1406、510/1000、0/50。ArguAna 因切分微退（anchored 0.4057→0.4025，仍高于锚点 0.55 点）。
+2. **Pro term-typing（两个任务均 `complete=true`，诊断全零）**：
+   - **Task B**（run `49774468959`，`reasoning_effort=low`，attempted 1799，18 例需补型 / 6 calls /
+     61 forced，4,872 prompt + 11,876 completion tok，**¥0.3645**，`transport` 300000/420000）：exact
+     graph **0.9240**（edge 0.9395 / neigh 0.9283 / tax 0.9043）、**Term-Typing F1 1.0000**
+     （467/467/467，P 1 R 1）、Taxonomy 0.9546、Non-Tax 0；对比 Flash（run `49752284730`，graph
+     0.92395、TT 0.9946、tp 464 / pred 466）：graph **+0.008 点**、TT **+0.54 点**，completion token
+     ~11.9k vs 158（约 33×），成本 ¥0.3645 vs ¥0.011008。
+   - **Task A**（最终完整 run `49778473602`，`complete=true`，attempted 2018，8 例需补型 / 4 calls /
+     61 forced，3,036 prompt + 8,989 completion tok，**¥0.270027**，`transport` 300000/420000）：exact
+     graph **0.661168**（edge 0.6980 / neigh 0.6500 / tax 0.6355）、**Term-Typing F1 0.8287**
+     （tp 975 / pred 1,182 / ref 1,171，P 0.8249 R 0.8326）、Taxonomy 0.7168、Non-Tax 0；对比 Flash
+     （run `49763930038`，graph 0.660958、TT 0.8239、tp 964 / pred 1,169）：graph **+0.021 点**、
+     TT **+0.48 点**。
+   - 失败/截断 run（实际已发生费用）：Task B high effort 失败 ¥0.1944（attempted 1034）；Task A 超时
+     ¥0.158301（attempted 303）、预算截断 ¥1.173231（attempted 1490，budgetStopped 528）与续跑
+     ¥0.388953（attempted 1664，budgetStopped 354）。Pro typing 累计实际支出 ¥2.549412。
+3. **冠军同台（run `49774500122`，success）**：竞品 `competitor-meta.json` requested/attempted 100、
+   `complete=true`、budgetStopped 0、202,367 prompt + 6,327 completion tok、**¥0.455350**、maxTokens
+   200、examplesPerCase 2、DeepSeek Flash。竞品读数（100 例）：exact graph **0.9127**（edge 0.9362 /
+   neigh 0.9221 / tax 0.8797）、Term-Typing F1 **0.9825**（28/28/29）、Taxonomy F1 **0.9255**
+   （323/328/370）、Non-Tax 0（pred 1 / ref 0）。cortex 同 100 例：exact graph **0.9202**（edge 0.9380 /
+   neigh 0.9270 / tax 0.8955）、Term-Typing **1.0000**（29/29/29）、Taxonomy **0.9586**（347/354/370）、
+   Non-Tax 0（pred 4）。同模型同子集 cortex graph **+0.75 点**、TT **+1.75 点**、Taxonomy **+3.31 点**；
+   竞品 ¥0.455/100 例，cortex 全量流水线账本 ¥3.995822/1799 例（每 100 例 ¥0.2221，按全量摊分口径）。
+
+**测试、门禁与推送**：`/workspace/check-iter237b.log` `pnpm check` **EXIT=0**：`test:tools` **4,384
+passed / 19 skipped / 312 subtests**；vitest **9,568 passed / 0 failed**（core 2,528 · storage 167 ·
+ai 484 · eval 4,172 · memory 2,217）；覆盖率门禁 cortex-core 99.62/98.73/99.91/99.89、storage 100×4、
+ai 100×4、eval 99.64/98.70/99.86/99.82、memory 99.74/99.48/99.85/99.80；`docs:crosscheck` 80/81 markers
+通过（1 skip）；Prettier 全过。CI Verify `49775828021` success。提交：cortex `ad6d74f9`→`15951545`、
+`fd8c024d`→`1117cc86`、`8fb63693`→`c67bd732`、`c11dfec0`→`e1cffed7`。**本轮 Runner 实际支出
+¥3.004762**（BEIR ¥0；Pro typing ¥2.549412，含失败/截断 run；竞品同台 ¥0.455350），累计
+**¥21.229193**（高峰费率口径）。
+
+**当前位置与剩余步骤**｜当前位置：BEIR 词法地板与 Pyserini 锚点同配置 **0.3961 vs 0.3963**、六集
+6/6 在 ±0.02 内（production English 0.4174，比锚点高 2.11 点）；LLMs4OL 强模型 Pro 在 Task B 与
+Task A 的 term-typing 阶段均反超 Flash（TT 1.0000 / 0.8287）；2026 冠军代码同模型同子集 cortex 图相似度
++0.75 点且成本更低。剩余未闭合项（按优先级）：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证 | 4–8 h | ¥0 |
+| 非分类关系抽取（双方均 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7** |
+
+**六问回写（§236.237）**：① 权威测评集完备：BEIR 六集两分析两常数全量读数并全部落在锚点 ±0.02
+内；LLMs4OL Task A/B 三族与三任务行全量读数；SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、OAEI `ra1`、
+LUBM/WatDiv 规模曲线均已有读数；仍缺 OAEI 官方 `rar2-M3` 参考与冠军 Task A/全量同台；② 竞品台账：
+冠军 pro-team 原论文（Qwen2.5-14B-Instruct + all-MiniLM-L6-v2 top-2 示例 RAG，Python/HF，成本未披露；
+Task B exact 0.8480 / semantic 0.8692 / TT 0.9200 / Taxonomy 0.8540；Task A semantic 0.7416 /
+exact 0.5353 / fuzzy 0.6889 / TT 0.4956 / Taxonomy 0.5926），本轮新增**同模型同子集实测**：DeepSeek
+Flash 驱动冠军流水线 100 例 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 / ¥0.455350，cortex 同 100 例
+0.9202 / 1.0000 / 0.9586；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已含竞品同台橙点（0.455350/100 例，0.9127）与 cortex
+同 100 例标记（0.9202），`docs/figures/fig-beir-ndcg10.png` 已更新为 0.6827/0.6759 新读数，其余图链接
+不变；④ 尚未穷尽：LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索、非分类关系抽取
+（双方 0）、冠军 Task A；⑤ LLMs4OL 两任务全部公开行领先 pro-team，Pro 在 typing 阶段反超 Flash，BEIR
+与锚点同配置差 0.02 点、六集全进 ±0.02，但全量生成阶段 Pro 尚未反超、距 BEIR dense 系统仍有差距、
+OAEI 官方参考缺失，剩余路径见上表 30–52 h / ≤¥7；⑥ 机制侧：词法分析器切分位于 span tokeniser 下游
+（跨度语义不变），传输预算与竞品驱动均为评估侧接线，预测仍经产品 `createLearningGate` 同一 span 复核
+入口入图，评估/产品无割裂。

@@ -12463,3 +12463,24 @@ Taxonomy 0.7168、Non-Tax 0；产品学习门 admitted 17,136/19,012（unlocatab
 Task A 五行全部领先——exact **+12.57**、fuzzy **+5.95**、semantic **+0.43**、TT **+32.83**、Taxonomy
 **+12.42**；Task B 维持全维领先。剩余：强模型反超探测（4–8 h，≤¥2）→ TREC-COVID −4.70（4–6 h，¥0）→
 开源竞品同台（4–8 h，≤¥1），合计约 **12–22 h / ≤¥3**。提交 `494fe153` → 远端 `517fec5f`。
+
+**§236.237 更新（TREC-COVID 残差关闭 + Pro typing 反超 Flash + 冠军代码同模型同台，Runner 实际支出 ¥3.004762）**：
+BEIR `TREC-COVID` 残差定位为 `Lucene StandardTokenizer` 连字符切分与 span tokeniser 保留连字符整词的
+差异：`analyseEnglish` 在分析器边界按 `-` 分段后逐段所有格剥离、停用词过滤与 Porter 词干（span
+tokeniser 与跨度不变；提交 `ad6d74f9`→`15951545`）。Runner run `49775014114`（¥0）：TREC-COVID
+english **production 0.6052 / anchored 0.5919**（锚点 0.5947，残差 −4.70 → **−0.28**，missed 0/50），
+六集 **anchored mean 0.3961 vs 0.3963**、**6/6 落在 ±0.02 内**，**production mean 0.4174**（+2.11）；`Δ analysis`
+均值 +0.0326/+0.0252。推理线新增 `llms4olTransportOptions`（300000/420000，`reader-transport` 思考
+模式同对值，纳入 bench 三个 LLM 构造点与 meta；提交 `fd8c024d`→`1117cc86`）：Pro typing Task B run
+`49774468959`（complete，4,872+11,876 tok，¥0.3645）exact **0.9240** / TT **1.0000**（467/467）/
+Taxonomy 0.9546；Task A run `49778473602`（complete，3,036+8,989 tok，¥0.270027）exact **0.661168** /
+TT **0.8287**（tp 975 / pred 1,182 / ref 1,171），两项均反超 Flash（B 0.92395 / 0.9946；A 0.660958 /
+0.8239）。冠军 pro-team 代码（pinned `7c43bf7c…`）经 `tools/llms4ol-competitor.py` +
+`ontology-competitor.yml` 在同模型 DeepSeek Flash 下跑同 100 例（提交 `8fb63693`→`c67bd732`、
+`c11dfec0`→`e1cffed7`）：竞品 graph **0.9127** / TT **0.9825** / Taxonomy **0.9255** / 202,367+6,327 tok /
+¥0.455350；cortex 同 100 例 graph **0.9202** / TT **1.0000** / Taxonomy **0.9586**（+0.75 / +1.75 /
++3.31），全量账本摊分 ¥0.222/100 例。`pnpm check` EXIT=0（`test:tools` 4,384 passed、vitest 9,568 passed）；
+CI Verify `49775828021` success。本轮实际支出 ¥3.004762（含失败/截断 run），累计 **¥21.229193**。
+剩余：强模型全量生成阶段（8–14 h，≤¥3）→ OAEI `rar2-M3`（4–8 h，¥0）→ 非分类关系抽取 + 冠军 Task A/
+全量同台（6–10 h，≤¥1）→ 竞品可借鉴机制（6–10 h，≤¥1）→ BEIR dense 差距（6–10 h，≤¥2），合计约
+**30–52 h / ≤¥7**。

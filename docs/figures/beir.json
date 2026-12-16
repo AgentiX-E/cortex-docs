@@ -1,6 +1,6 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 1.7 on this split and by 1.8 over all six datasets at production constants, and at the anchor's own configuration over six datasets the row is 1.3 short -- five of six datasets inside the +/-0.02 band after the instrument repairs of 2026-12-14.",
-  "asOf": "2026-12-14",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 4.1 on this split and by 3.3 over all six datasets at production constants, and at the anchor's own configuration over six datasets the row is 0.02 short -- all six datasets inside the +/-0.02 band after the instrument repairs of 2026-12-14 and the hyphen split of 2026-12-16.",
+  "asOf": "2026-12-16",
   "dataset": "scifact",
   "metric": "nDCG@10",
   "queries": 300,
@@ -35,35 +35,35 @@
     },
     {
       "system": "cortex BM25 + english analysis (production 1.2 / 0.75)",
-      "score": 0.6681,
+      "score": 0.6827,
       "type": "cortex",
-      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
-      "note": "Porter plus Lucene's 33-word stop list over the product's own constants: 0 tokens per query. The analysis is worth +2.7 here."
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run 49775014114 of 2026-12-16",
+      "note": "Porter plus Lucene's 33-word stop list over the product's own constants: 0 tokens per query. The analysis is worth +4.1 here."
     },
     {
       "system": "cortex BM25 + english analysis (anchored 0.9 / 0.4)",
-      "score": 0.6606,
+      "score": 0.6759,
       "type": "cortex",
-      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
-      "note": "The anchor's own configuration reproduced rather than argued about: 1.8 points short of 0.6789, inside the +/-0.02 band. This is the row that says the instrument is aligned."
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run 49775014114 of 2026-12-16",
+      "note": "The anchor's own configuration reproduced rather than argued about: 0.3 points short of 0.6789, inside the +/-0.02 band. This is the row that says the instrument is aligned."
     },
     {
       "system": "cortex BM25 (anchored 0.9 / 0.4)",
       "score": 0.6432,
       "type": "cortex",
-      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run 49775014114 of 2026-12-16",
       "note": "cortex-core rankByBm25 over the SciFact test split at the anchor's constants with no analysis: 0 tokens per query."
     },
     {
       "system": "cortex BM25 (production 1.2 / 0.75)",
       "score": 0.6414,
       "type": "cortex",
-      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run of 2026-12-13",
+      "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run 49775014114 of 2026-12-16",
       "note": "The product's own defaults with no analysis: 0 tokens per query. The row every earlier reading of this arm was taken at."
     }
   ],
   "absent": {
     "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
-    "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. Five of the six are inside +/-0.02 of their anchor (SciFact -1.83, NFCorpus -1.15, FiQA -0.81, ArguAna +0.87, SciDocs -0.42) and one is not (TREC-COVID -4.70); the earlier ArguAna -9.38 was the query's own document ranking first, which --remove-query excludes."
+    "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. All six are inside +/-0.02 of their anchor (SciFact -0.30, NFCorpus -0.08, FiQA -0.08, ArguAna +0.55, SciDocs +0.07, TREC-COVID -0.28); the earlier TREC-COVID -4.70 was the analyser keeping hyphenated compounds as one token, closed by splitting at the analyser boundary, and the earlier ArguAna -9.38 was the query's own document ranking first, which --remove-query excludes."
   }
 }

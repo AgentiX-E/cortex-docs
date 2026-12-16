@@ -509,3 +509,33 @@ semantic **+0.43 点**、Term-Typing **+32.83 点**、Taxonomy **+12.42 点**；
 （`namedindividual`）与 gold 空格写法（`named individual`）的差异，属数据集表面形式而非推理错误。剩余：
 Pro 强模型反超探测（4–8 h，≤¥2）、TREC-COVID −4.70（4–6 h，¥0）、开源竞品同台（4–8 h，≤¥1）。
 提交 `494fe153` → 远端 `517fec5f`；Runner 本轮 ¥0.058398（累计 ¥18.224431，高峰费率口径）。
+
+**§236.237 补充（BEIR 词法地板闭合 + Pro typing 反超 + 冠军代码同模型同台）**：① BEIR 词法地板：上轮
+唯一在 ±0.02 外的 `TREC-COVID`（anchored −4.70）定位为 `Lucene StandardTokenizer` 按连字符切分与
+`cortex-core` span tokeniser 保留整词之间的差异——`analyseEnglish` 把 `SARS-CoV-2`、`COVID-19`、
+`T-cell` 整词送进 33 词停用词表与 Porter，使词族碎片化。修复放在分析器边界：对每个 token 按 `-` 分段
+后逐段做所有格剥离、停用词过滤与词干（span tokeniser 与原文跨度不变；`packages/cortex-core/src/text/english.ts`，
+新增 3 例测试，提交 `ad6d74f9`→`15951545`）。Runner run `49775014114`（¥0，success）读数：六集
+`english` **anchored mean 0.3961 vs 锚点 0.3963（−0.0002）**、**6/6 落在 ±0.02 内**（SciFact −0.0030、
+NFCorpus −0.0008、FiQA −0.0008、ArguAna +0.0055、SciDocs +0.0007、TREC-COVID −0.0028），**production
+mean 0.4174**（较上轮 +1.44，较锚点 +2.11）；`TREC-COVID` production 0.6052 / anchored 0.5919、残差
+−4.70 → **−0.28**、missed 0/50（原 3）；none 0.3848/0.3709 不变；`Δ analysis` 均值 +0.0326（prod）/
++0.0252（anchored）；missed（english）：49/300、100/323、329/648、320/1406、510/1000、0/50。ArguAna
+因切分微退（0.4057→0.4025，仍高于锚点 0.55 点）。BEIR 上 cortex 仍非 SOTA（`bge-small` SciFact 0.713），
+但现在与 `BM25` 锚点同配置差 0.02 点，是继续追 dense/rerank 的起跑线。② 强模型 Pro：推理线传输需要
+与 `reader-transport` 思考模式同一对预算，新增 `llms4olTransportOptions`（300000/420000，纳入 bench
+三个 LLM 构造点与 meta，提交 `fd8c024d`→`1117cc86`）。完整 typing pass 上 Pro 两个任务均 `complete=true`：
+Task B run `49774468959`（low effort，4,872+11,876 tok，¥0.3645）exact **0.9240**、**TT 1.0000**
+（467/467/467）、Taxonomy 0.9546，对比 Flash 0.92395 / 0.9946；Task A run `49778473602`（3,036+8,989
+tok，¥0.270027）exact **0.661168**、**TT 0.8287**（tp 975 / pred 1,182 / ref 1,171）、Taxonomy 0.7168，
+对比 Flash 0.660958 / 0.8239；增量薄（graph +0.008 / +0.021 点）且 completion token 高约 4.6×–33×，
+全量生成阶段尚未证明 Pro 更高，因此默认仍保留 Flash。③ 2026 冠军同台（注意 18）：冠军 pro-team
+仓库 pinned `7c43bf7c4bad9d160552b23cdfedf17845cc6e94` 的 `START_HERE.py`、`task_b_reuse.py` 原样经
+Runner 下载，生成器替换为 DeepSeek Flash（`tools/llms4ol-competitor.py`、`ontology-competitor.yml`，
+提交 `8fb63693`→`c67bd732`、`c11dfec0`→`e1cffed7`）。run `49774500122`（success）：同 id 排序 100 例
+Task B 上冠军 graph **0.9127**（edge 0.9362 / neigh 0.9221 / tax 0.8797）、TT **0.9825**（28/28/29）、
+Taxonomy **0.9255**（323/328/370），202,367 prompt + 6,327 completion tok，**¥0.455350**；cortex 同 100
+例 graph **0.9202**（edge 0.9380 / neigh 0.9270 / tax 0.8955）、TT **1.0000**（29/29/29）、Taxonomy
+**0.9586**（347/354/370），Non-Tax 0（pred 4），即同模型同子集 **+0.75 / +1.75 / +3.31 点**；竞品
+¥0.455/100 例 vs cortex 全量账本摊分 ¥0.222/100 例（¥3.995822/1799）。冠军 Task A 与全量 1799 例尚未
+同台，OAEI 官方 `rar2-M3` 参考仍缺。本轮实际支出 ¥3.004762（含失败/截断 run），累计 **¥21.229193**。

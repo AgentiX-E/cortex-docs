@@ -16,7 +16,7 @@ because a point at `x = 0` on a logarithmic cost axis is not a point.
 
 ## What the bars are ordered by, and why the two published BM25 rows are both here
 
-Descending score, with the two `cortex` rows in the cortex colour and the four published rows in the
+Descending score, with the four `cortex` rows in the cortex colour and the four published rows in the
 open-source colour. The two BM25 rows differ by 1.4 points on the same split, and that difference is
 the point: it is the size of the harness difference a reader has to allow for before attributing any
 remaining gap to a tokeniser, and it is larger than the whole effect of this repository's two BM25
@@ -82,13 +82,13 @@ def render() -> None:
         0.012,
         0.015,
         'The four cortex rows were run in this repository (0 tokens per query), and they are two analyses at two\n'
-        'pairs of constants: the analysis is worth 2.7 points here and the constants under a point (0.8 at most).\n'
+        'pairs of constants: the analysis is worth 4.1 points here and the constants under a point (0.7 at most).\n'
         'The four published rows name their own source in beir.json; their two BM25 readings differ by 1.4\n'
-        'points, which is the harness spread a reader must allow before attributing the remaining 1.8 to anything.',
+        'points, which is the harness spread a reader must allow before attributing the remaining 0.3 to anything.',
         fontsize=8.4,
         color='#4d5656',
     )
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.tight_layout(rect=(0, 0.11, 1, 1))
     fig.savefig(OUT, dpi=160)
     plt.close(fig)
 
