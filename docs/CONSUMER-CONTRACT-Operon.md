@@ -50,7 +50,7 @@ import {
 | 受控 patch | `parseSigma`、`signApproval`、`applySigmaPatch`、`roundSample` | `σ=(u,a,δ,ρ)` 四元组；签名覆盖 domain/`baseKernelId`/`u`/`a`/`delta`/`rho`/`signer`；`generation+1` 且 `parentRef` 指向旧 `kernelId`；轮次上限 5、每轮 20% 抽样按 `sha256Hex("round:item")` 排序 |
 | 评分算术 | `reconcileDenominator`、`finalizeResult`、`holmAdjust`、`clusterBootstrap`、`signFlipExact`、`cohenDz`、`passAtK` | 分母对账、全 outcome 计数（非 `correct` 一律 0）、Holm、固定种子簇 bootstrap、精确符号翻转（`n>16` 返回 `too-many-differences`）、`dz`、`pass^k` |
 
-清单与门禁同步：`packages/cortex-core/src/ontology/manifest.ts` 的保证导出为 **68 条**（31 原始 + 9 主机端口 + 28 编译闸门；§236.240 新增 `extendAlignmentZone`），`tools/ontology-kernel.mjs` 的 `REQUIRED` 逐条核对；构建闭包 **54 个模块、157 条相对说明符**；入口预算是 **904 KiB**（实测 857,321 B = 837 KiB，54 文件）；`./ontology` 打包基线 **75,943 B gzip**（根入口 58,571 B）。`cortex/docs/ONTOLOGY-KERNEL.md` §7a 为同一组读数的外部设计说明。
+清单与门禁同步：`packages/cortex-core/src/ontology/manifest.ts` 的保证导出为 **69 条**（30 原始 + 9 主机端口 + 28 编译闸门 + `extendAlignmentZone` + §236.243 新增 `proposePropertyAlignments`），`tools/ontology-kernel.mjs` 的 `REQUIRED` 逐条核对；构建闭包 **54 个模块、157 条相对说明符**；入口预算是 **904 KiB**（实测 857,321 B = 837 KiB，54 文件）；`./ontology` 打包基线 **76,819 B gzip**（根入口 58,571 B）。`cortex/docs/ONTOLOGY-KERNEL.md` §7a 为同一组读数的外部设计说明。
 
 ### 2.2.1 `checkDl` 的端点规则与一致性不变量（§236.241 / issue #5）
 
@@ -218,7 +218,7 @@ next.previous.kernelId; // next.kernel.parentRef
 ## 9. 验收命令（本仓库实跑）
 
 ```bash
-node tools/ontology-kernel.mjs            # 68 guaranteed export(s), 54 built module(s), 157 relative specifier(s)
+node tools/ontology-kernel.mjs            # 69 guaranteed export(s), 54 built module(s), 157 relative specifier(s)
 node tools/ontology-kernel.mjs --self-test
 node tools/entry-guard.mjs                # 54 file(s), 857321 bytes, budget 904 KiB
 node tools/bundle-guard.mjs --package packages/cortex-core --baseline tools/bundle-guard-core-baseline.json
@@ -230,13 +230,13 @@ pnpm --filter @agentix-e/cortex-core exec vitest run src/ontology/__tests__/onto
 # 与 operon-lab/evidence/oak.json 的 oak.cortex.kernelSnapshot.dlProjectedSchema / dlClassOnlySchema
 ```
 
-新增六个纯值模块（`ontology/kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`）逐文件四维覆盖率 100/100/100/100；对应 65 例测试（`ontology-kernel-functions`、`-snapshot`、`-kernel`、`-sigma`、`-evaluator`），另 `ontology-kernel-contract.test.ts` 仅经公开子路径导入并核对 68 条保证导出。能力清单 119 项全部 shipped（`O-102`–`O-118` 为 kernel/measurement 族；§236.240 新增 `O-119` learning 族对齐补全），`docs/ONTOLOGY-KERNEL.md` §6 的能力表由 `tools/ontology-independence.mjs --write` 生成并与代码逐格比对。
+新增六个纯值模块（`ontology/kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`）逐文件四维覆盖率 100/100/100/100；对应 65 例测试（`ontology-kernel-functions`、`-snapshot`、`-kernel`、`-sigma`、`-evaluator`），另 `ontology-kernel-contract.test.ts` 仅经公开子路径导入并核对 69 条保证导出。能力清单 120 项全部 shipped（`O-102`–`O-118` 为 kernel/measurement 族；§236.240 新增 `O-119` learning 族对齐补全；§236.243 新增 `O-120` 属性对齐），`docs/ONTOLOGY-KERNEL.md` §6 的能力表由 `tools/ontology-independence.mjs --write` 生成并与代码逐格比对。
 
 ## 10. 互引
 
 - 代码侧 issue：`AgentiX-E/cortex#4`（G-01…G-08 的实现落点与验收）、`AgentiX-E/cortex#5`（`checkDl` datatype range 与 `unknown-datatype`，§236.241）。
 - 文档侧 issue：`AgentiX-E/cortex-docs#3`（本文与能力清单/测评口径/API 文档）、`AgentiX-E/cortex-docs#4`（本文 §2.2.1 端点规则与 Operon 投影见证）。
-- 第一消费契约（NovaDB）：`docs/ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`（该文件保留 39 导出时的读数，文末互引本文并注明当前为 68）。
+- 第一消费契约（NovaDB）：`docs/ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`（该文件保留 39 导出时的读数，文末互引本文并注明当前为 69）。
 - 外部设计文档：`cortex/docs/ONTOLOGY-KERNEL.md` §2、§3、§5、§7a（同一组读数的英文说明）。
 - 消费方文档：`AgentiX-E/operon-docs` 的 `OPERON-TECHNICAL-PLAN.md` §51 与 `OPERON-WHITEPAPER.md` §18（issue #3 指定的互引位置；以消费方仓库当前内容为准）。
 - 测评口径：`docs/ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` 的「编译闸门」本地等价构造（八任务族 × 种子、固定分母、配对统计；REFERENCE_ONLY）。

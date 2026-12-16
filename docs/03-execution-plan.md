@@ -12567,3 +12567,15 @@ cortex 提交 `7e7d5a9e`→`2833bdad`、`eb923701`→`32cd2969`；cortex-docs �
 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。`pnpm check` EXIT=0（`test:tools` 4,392 passed；vitest
 9,680 passed）；能力 119/119、导出 68；产品整体可发布信号仍否。剩余路径 **35–60 h / ≤¥7.5**（新增 OAEI
 属性对齐 5–8 h ≤¥0.5，移除已完成项）。
+
+**§236.243 更新（OAEI 属性对齐 M2；Runner ¥0.222950，累计 ¥22.021665）**：转换器提取完整属性（缺
+domain/range 者留在参考字母表，可预测上限 41/46）；`alignment.ts` 新增 `proposePropertyAlignments`
+（实体标记、kind/domain/range 对照类对齐区、`zone-mismatch`/`kind-mismatch` 拒绝、`owl:equivalentProperty`/
+`rdfs:subPropertyOf`）；评分器按 variant 过滤 zone；`ontology-oaei-oracle.ts` 新增属性 inventory/提示/解析，
+工作流支持 M2 属性与 M3 先类后属性。`ra1-M2` 验证臂 run `49927934074`（35 calls、29,639+634 tokens、
+¥0.064350）读 P **0.8571** / R **0.3913** / F1 **0.5373**（tp 18 / fp 3 / fn 28，predicted 21 / reference 46，
+consistency 0、conservative 21/21）。召回优先提示变体 run `49928807089`（¥0.158600，tp 18 不变、成本 2.46×）
+实证回退。能力 **120/120**（`O-120`）、保证导出 **69**、bundle 76,819 B gzip、export census 914 孤儿 /
+23 组。cortex 提交 `ff843972`→`9bff7a90`（核心 17 文件）、`ee0bfe64`→`34a5cbc4`（提示变体）、`f159875c`→`47eca54c`（按实证回退提示变体 + `O-120` 能力行 + bundle 基线 76,819 + 文档）；
+cortex-docs 更新 `04` §236.243、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`、
+`CONSUMER-CONTRACT-Operon.md`。剩余路径 **30–52 h / ≤¥7.0**（属性对齐 5–8 h ≤¥0.5 已完成，移除）。

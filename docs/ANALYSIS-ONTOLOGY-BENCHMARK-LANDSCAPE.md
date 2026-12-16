@@ -625,3 +625,15 @@ Cohen's dz **1.71**、n=40；每个消融臂只打掉自己那一族：去 Schem
 `cohenDz`、`passAtK`），由 `manifest.ts` 与 `tools/ontology-kernel.mjs` 双向核对；构建闭包 54 模块 /
 157 说明符，入口闭包 857,321 B（预算 904 KiB），`./ontology` bundle 75,104 B gzip。新增六个纯值模块
 逐文件四维覆盖 100/100/100/100，65 例测试全过；本轮 Runner LLM 支出 **¥0**，累计仍 **¥21.498435**。
+
+**2026-12-17 §236.243 更新（属性对齐 M2）**：`ra1` 参考 305 条映射中 46 条为属性对；本轮补齐属性字母表
+（`proposePropertyAlignments` + `extendAlignmentZone` 属性准入 + 转换器属性提取 + 评分器 variant 过滤 +
+属性 oracle 提案/验证）。由于 5 条参考属性端点在本体中没有完整 domain/range 声明而不入文档，可预测上限
+**41/46**。`ra1-M2` 验证臂 run `49927934074`（`deepseek-chat`，
+35 calls = 21 提案 + 14 验证，29,639 prompt + 634 completion tokens，**¥0.064350**，验证阶段 ¥0.008052）
+读 micro P **0.8571** / R **0.3913** / F1 **0.5373** / F2 0.4390 / F0.5 0.6923（tp 18 / fp 3 / fn 28，
+predicted 21 / reference 46），consistency violations 0、non-conservative cases 0、leaked 0、added 160，
+21/21 对 conservative。召回优先提示变体 run `49928807089`（432 提案、54 验证调用、48,460+7,710 tokens、
+**¥0.158600**）读 P 0.9000 / R 0.3913 / F1 0.5455（tp 18 / fp 2 / fn 28）：真对数量不变、成本 2.46×，
+按实证回退。结论：属性对齐已从 0 召回进入可用区间，但 28 条漏匹配与 2 条假对显示瓶颈在提案/验证的语义
+判断而非提示保守度；官方 `rar2-M3` 表 SOTA 仍为 ALIN 0.65 / LogMap 0.64（未分发、不同参考，禁止同表排序）。

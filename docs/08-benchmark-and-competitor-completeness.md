@@ -311,3 +311,16 @@ kebab 参数解析缺陷（`--budget-cny`/`--reasoning-effort` 此前未写入 c
 export census 907 孤儿 / 23 组；bundle 76,145 B gzip（+1,041，1.39% 带内）。官方 `rar2-M3` 表 SOTA 仍为
 ALIN 0.65 / LogMap 0.64（未分发、不同参考，禁止同表排序）；M2 属性对齐仍 0 召回（46 条参考）；本轮 Runner
 支出 ¥0.184548，累计 ¥21.798715；榜单覆盖与 SOTA 结论不变。
+
+**§236.243 补充（OAEI 属性对齐 M2 落地，不改变榜单覆盖结论）**：转换器 `tools/oaei-prepare.py` 提取
+完整属性（kind/domain/range/label；缺 domain/range 的属性仅留在参考字母表，46 条参考中 5 条不可预测，
+可预测上限 41/46）；`cortex-core/src/ontology/learning/alignment.ts` 新增 `proposePropertyAlignments`
+（与类同一词法三层，按类对齐区做 kind/domain/range 佐证，跨本体 `zone-mismatch`），`extendAlignmentZone`
+增 `kind-mismatch` 并支持属性对（`owl:equivalentProperty`/`rdfs:subPropertyOf`）；评分器按 variant 过滤
+zone；`ontology-oaei-oracle.ts` 增属性 inventory/提案/严格验证/解析。Runner `ra1-M2` 验证臂 run
+`49927934074`（35 calls、29,639+634 tokens、**¥0.064350**）读 P **0.8571** / R **0.3913** / F1 **0.5373** /
+F2 0.4390 / F0.5 0.6923（tp 18 / fp 3 / fn 28，predicted 21 / reference 46），consistency 0、
+non-conservative 0、leaked 0（召回由 0 起步）。召回优先提示变体 run `49928807089`（¥0.158600）tp 仍 18、
+F1 0.5455、成本 2.46×，实证回退严格提示。产品侧能力 **120/120**（`O-120`）、保证导出 **69**、bundle
+76,819 B gzip、export census 914 孤儿 / 23 组。官方 `rar2-M3` 表 SOTA 仍为 ALIN 0.65 / LogMap 0.64（未分发，
+禁止同表排序）；本轮 Runner 支出 **¥0.222950**，累计 **¥22.021665**；榜单覆盖与 SOTA 结论不变。

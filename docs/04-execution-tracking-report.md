@@ -58315,3 +58315,104 @@ LogMap 0.64；最优路径为上表 35–60 h / ≤¥7.5（先属性对齐 → �
 （默认 `oracle=none` 不产生调用）；已修 CLI kebab 参数解析缺陷、预算守卫跨两阶段逐调用计价、
 `verify` 在 oracle 臂默认开启保证最佳组合自动生效；产品侧 `extendAlignmentZone` 准入与 68 条保证导出
 不变，无评估/产品割裂与写死模型参数。
+
+## §236.243 OAEI 属性对齐 M2：从 0 召回进入可用区间（能力 120/120、导出 69；Runner ¥0.222950，累计 ¥22.021665）
+
+**问题定位**：`ra1` 参考 305 条映射中 259 条类别 + **46 条属性（M2）**，而此前 `proposeAlignments` 仅
+类别、转换器 `properties: []`、评分器无属性实体，M2 召回恒为 0。逐对复核参考属性结构：46 条真对中
+kind 一致 46/46；域在参考类对齐下 31/46、值域 16/46、任一 39/46；词法名 token Jaccard > 0 仅 24/46。
+7 个本体属性声明中部分缺 domain/range：转换器若把不完整属性写入文档会使 OWL/DL 校验失败，因此缺端点
+属性只留在参考字母表、不入文档，**46 条中有 5 条不可预测，可预测上限 41/46**。
+
+**交付（cortex，提交 `ff843972`→`9bff7a90`（核心 17 文件）、`ee0bfe64`→`34a5cbc4`（提示变体）、`f159875c`→`47eca54c`（回退 + O-120 + 基线））**：
+1. **核心对齐层**（`packages/cortex-core/src/ontology/learning/alignment.ts`）：
+   - `AlignmentEntity = 'class' | 'property'`，`AlignmentCandidate.entity`；候选 ID
+     `ALIGN:sha256(entity|relation|source|target)` 截 12 位；`alignmentAxiom` 属性对输出
+     `owl:equivalentProperty` / `rdfs:subPropertyOf`；拒绝码新增 `zone-mismatch`、`kind-mismatch`。
+   - `proposePropertyAlignments(source, target, classes: AlignmentZone)`（arity 3）：属性候选与类共用
+     exact → folded → token-normal 三层、双侧无歧义；进入 zone 前由类对齐区证明兼容性——kind 必须一致、
+     `classes.get(domain)` 相等、datatype range 为同一 XSD IRI / object range 在类对齐区相等；混合区忽略
+     非类候选并把冲突类映射视为无对应。
+   - `extendAlignmentZone` 按实体字母表分别检查已声明端点与一源一目标、拒绝类↔属性（`kind-mismatch`），
+     `held`/`targetsBySource` 键带 entity 前缀；`empties` 仅类别。
+2. **投影与转换器**：`OntologyProperty.label?` 投影到 `rdfs:label` 与 JSON-LD `label?`；
+   `tools/oaei-prepare.py` 提取完整属性（id/kind/domain/range/label），不完整属性不入 document；
+   `test_oaei_prepare.py` 新增提取与排除回归（5 例）。
+3. **评分器**：`packages/cortex-eval/src/ontology-oaei.ts` 新增 `inVariant(entity, variant)`，`scoreOaeiCase`
+   先按 variant 过滤 zone 再计算预测与 `checkAlignment`（避免组合 zone 在 M2 下混入类候选导致
+   `nonConservative` 假象），新增 2 例选择回归。
+4. **属性 oracle**（`packages/cortex-eval/src/ontology-oaei-oracle.ts`，四维 **100/100/100/100**）：
+   `OaeiOracleProperty`、`OaeiOraclePropertyInventory`、`oraclePropertyInventory`（未匹配属性 kind/domain/
+   range + 已对齐类上下文，缺失端点回退 localName）、`buildOaeiPropertyOraclePrompt`、
+   `parseOaeiOraclePropertyAssignments`（复用通用解析）、`buildOaeiPropertyOracleVerificationPrompt`
+   （`propertyOrGhost` 缺端点 `{id,name,kind:'object',domain:'?',range:'?'}`）；新增 6 例含排序平局。
+5. **工具与工作流**：`tools/oaei-conference.mjs` 按 variant 选 scope（M1 类 / M2 属性 / M3 类+属性），
+   属性通道用 `oraclePropertyInventory(..., classZones.get(id))`、独立提案/验证预算守卫与阶段统计；
+   `.github/workflows/ontology-oaei.yml` 说明与输入更新为类+属性。
+6. **文档与门禁**：`docs/ONTOLOGY-KERNEL.md` 新增属性段落、`P3o` 沿革行、保证导出 68→**69**
+   （`proposePropertyAlignments` arity 3）、bundle **76,819 B gzip**（+1,522 B，新基线）、能力
+   **119→120**（`O-120`，由 `tools/ontology-independence.mjs --write` 生成，`test_ontology_table.py`
+   `EXPECTED_ROWS=120`）；`tools/export-census-baseline.json` 914 孤儿 / 23 组（totals.exports 2,268）；
+   `micro/capabilities/domain-sidecar` 计数断言同步。
+
+**实测读数（`ra1`、`variant=M2`、`model=deepseek-chat`、`budget-cny=0.5`、`verify=true`、`verify-batch=10`）**：
+
+| 臂 | calls | micro P | micro R | F1 | F2 | F0.5 | tp / fp / fn | predicted / reference | 成本（CNY） |
+|---|---:|---:|---:|---:|---:|---:|---|---|---:|
+| 属性词法基线（此前） | 0 | — | 0 | 0 | 0 | 0 | 0 / 0 / 46 | 0 / 46 | 0 |
+| **严格提示验证臂（记录在案，run `49927934074`）** | **35** | **0.8571** | **0.3913** | **0.5373** | 0.4390 | 0.6923 | **18 / 3 / 28** | 21 / 46 | **0.064350** |
+| 召回优先提示变体（run `49928807089`，已回退） | 75 | 0.9000 | 0.3913 | 0.5455 | 0.4412 | 0.7143 | 18 / 2 / 28 | 20 / 46 | 0.158600 |
+
+- 记录在案臂：35 calls = 21 提案 + 14 验证；proposed 45、kept 20、dropped 25，unparsed/truncated/
+  failed 全 0；29,639 prompt + 634 completion tokens（验证 3,134 + 223，**¥0.008052**）；consistency
+  violations 0、nonConservativeCases 0、leaked 0、added 160，21/21 对 conservative；逐例 tp：cmt-confOf 2、
+  cmt-conference 1、cmt-edas 1、cmt-sigkdd 2、confOf-edas 2、confOf-sigkdd 1、conference-confOf 3、
+  conference-edas 2、conference-sigkdd 1、edas-sigkdd 3；假对 3 条（confOf-ekaw 1、conference-ekaw 2）。
+- 召回优先变体：432 提案（2 条 unknown target 丢弃）、54 次验证调用 kept 19 / dropped 413、48,460+7,710
+  tokens **¥0.158600**（验证 20,989+2,581，¥0.062626）；真对数仍 18、召回不变，成本 **2.46×**；按「实证
+  回归即回退」原则恢复严格提示（保留为记录在案的实验）。
+- 纪律：确定性词法臂仍是默认（`oracle=none`，0 CNY）；属性和类 oracle 均仅在显式派发时调用。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter243.log`）：`test:tools` **4,393
+passed / 19 skipped / 312 subtests**；vitest **9,697 passed / 0 failed**（core 2,621 / 108、storage 167 /
+13、ai 484 / 28、eval 4,208 / 180、memory 2,217 / 161）；覆盖率 core 99.66/98.9/99.92/99.9、storage/ai
+100/100/100/100、eval 99.65/98.72/99.87/99.82、memory 99.74/99.48/99.85/99.8；`ontology-oaei.ts` 与
+`ontology-oaei-oracle.ts` 定向四维 **100/100/100/100**；`guard:bundle` PASS（基线刷新为 76,819 B）；
+`docs:crosscheck` 通过；Runner `49927934074` 与 `49928807089` 均 success，本轮实际支出 **¥0.222950**
+（¥0.064350 + ¥0.158600），累计 **¥22.021665**。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%**（新增 `O-120`，产品可调用
+`proposePropertyAlignments` 与属性版 `extendAlignmentZone` 准入/`checkAlignment` 校验）；保证导出 **69**；
+浏览器轴既有验收维持全绿；**本体层可发布信号维持——是**；**产品整体可发布信号：否**（榜单覆盖仍 1/3、
+非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：OAEI Conference 官方表（`rar2-M3` 参考，仍未分发）
+SOTA 为 ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61，cortex `ra1` M1 验证臂 F1 0.7406 与
+M2 验证臂 F1 0.5373 均为不同参考的仪器读数，**不可与官方表同表排序**；LLMs4OL 仍距 pro-team 全量生成阶段；
+BEIR dense 仍为 `bge-small-en-v1.5`（SciFact 0.7130）。
+
+**当前位置与剩余步骤**｜当前位置：OAEI 属性对齐（M2）已落地并实测，召回由 0 到 0.3913；剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7.0** |
+
+**六问回写（§236.243）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1` M1+M2、BEIR 六集、LUBM/WatDiv）；OAEI M2 首次出分
+（可预测上限 41/46）；仍缺官方 `rar2-M3`，2026 results 页 preliminary 且 Conference 结果页 404。
+② 竞品穷举台账：不新增竞品；台账沿用 `08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team：
+Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF，LLM 是，成本未披露；LogMapLLM：LogMap + LLM Oracle，
+Python/Java 桥接，LLM 是，OpenAI/Gemini Flash 系列，按调用计费；DeepSeek Flash 2/8、Pro 9/27 元每百万
+token；Node/TypeScript 的 cortex 引擎零模型依赖）。③ 准确率×成本图：`docs/figures/fig-llms4ol-accuracy-vs-cost.png`
+与 `docs/figures/fig-beir-ndcg10.png` 不变；OAEI M2 两臂（¥0.064350 / ¥0.158600）未改图，台账在 `08`。
+④ 竞品可借鉴价值：本轮复刻 LogMapLLM 的「候选属性 + 类对应上下文」思路并验证属性域/值域可提供结构证据；
+仍待穷尽：LogMapLLM 多模板上下文（两级父类/同义词）、purrdf refutation、冠军 few-shot 检索、非分类关系
+抽取、冠军 Task A/全量。⑤ SOTA 差距与路径：cortex 非全维 SOTA；OAEI 官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 /
+LogMap 0.64；最优路径为上表 30–52 h / ≤¥7.0（先全量 Pro → `rar2-M3` 复核 → 非分类/冠军同台 → 竞品机制
+→ BEIR dense）。⑥ 机制自审：属性提议/准入/评分过滤与属性 oracle 均为纯函数并按需派发（默认 `oracle=none`
+不产生调用）；预算守卫跨提案/验证逐调用计价；召回优先提示变体经实测无真对增益且成本 2.46× 已回退；产品侧
+`proposePropertyAlignments` 与 `extendAlignmentZone` 的 69 条保证导出无评估/产品割裂与写死模型参数。
+
