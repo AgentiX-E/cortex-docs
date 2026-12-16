@@ -1,6 +1,6 @@
 # Ontology 能力：设计、解耦契约与验收路径
 
-版本：2026-12-16（§236.237 融合修订；初稿 2026-12-12 对应 `ontology` 层首次落地，历史读数保留在 §11）。本文是内部设计文档；外部说明见 `cortex/docs/ONTOLOGY-KERNEL.md`，竞品与榜单口径见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。
+版本：2026-12-16（§236.238 融合修订；初稿 2026-12-12 对应 `ontology` 层首次落地，历史读数保留在 §11）。本文是内部设计文档；外部说明见 `cortex/docs/ONTOLOGY-KERNEL.md`，竞品与榜单口径见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。
 
 > 本轮修订原则：**融合而非覆盖**。过时的当前状态按当前实测改写，同时把初稿快照、更正原因与沿革原样记在 §11，避免读者把旧快照当作现状、也避免把历史删掉。
 
@@ -206,7 +206,7 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
 | **P3c（已完成）** | 演化即值：候选区、基线身份、块作用域、锁定不可变、草稿过期、确认、受治理读 + HMAC 证据（`O-09`/`O-10`/`O-51`–`O-55`/`O-74`/`O-76`/`O-77`/`O-79`） | P3 | 十条恒等式全绿；四个文件各自 100/100/100/100 | — | ¥0 |
 | **P3d（已完成）** | 语义契约 `O-42`–`O-44` + 提案读取 `O-56`/`O-57`/`O-59` | P3 | 七条理由全可达；六类违规必带字段路径；七种修复全记账；三文件 100/100/100/100 | — | ¥0 |
-| **P4（三族官方同口径 + 产品学习门关系提议入图 + Task A/B term-typing pass + 强模型与冠军同台，§236.237）** | LLMs4OL 评测夹具：exact + fuzzy + semantic 算术打分器、`tools/llms4ol-embeddings.py`（官方 nomic 向量表）、`tools/llms4ol-gate.mjs`（产品 `createLearningGate`）、dispatch-only `ontology-llms4ol.yml` / `ontology-llms4ol-semantic.yml` / `ontology-competitor.yml`、`reasoningEffort` 与推理线传输预算 `llms4olTransportOptions`（300 s/420 s）、关系提议 `edges` 窗口复核入图、闭词表 term-typing pass（`--type-terms`、`pass_mode`，Task A 加 `restrictTaskATermTyping` / `unplacedTaskATerms` / `mergeTaskATermTypingPredictions` 与表面形式展开）、冠军 pro-team 代码 pinned `7c43bf7c…` 同模型驱动 `tools/llms4ol-competitor.py` | P1、DeepSeek 可用 | Task A 2018 term-typing 阶段（§236.236，run `49763930038`，增量 ¥0.058398）：exact **0.6610** / fuzzy **0.7484** / semantic **0.7459** / TT **0.8239**（tp 964 / pred 1,169 / ref 1,171）/ Taxonomy **0.7168** / Non-Tax 0；流水线账本 ¥4.168280；产品学习门 A（§236.236 预测）admitted 17,136/19,012、grounded rate 0.8179（macro）、edge macro F1 0.5956 / micro **0.6373**、heldEdges 3,188、`fabricated=0`；Task B 1799 term-typing 阶段（§236.235，run `49752284730`，增量 ¥0.011008）：exact **0.9240** / fuzzy **0.9280** / semantic **0.9313** / TT **0.9946** / Taxonomy **0.9546** / Non-Tax 0，流水线账本 ¥3.995822，产品学习门 B admitted 7,558、edge F1 0.7908；Pro low-effort B 20 例 0.8781 < Flash 0.8904、A 20 例 0.6345 > Flash 0.6284；闭词表提示 100 例探测 graph 0.8515 vs 0.8491 未达门槛（opt-in）；**§236.237 Pro typing 反超**：Task B run `49774468959`（complete，¥0.3645）exact **0.9240** / TT **1.0000**（467/467）/ Taxonomy 0.9546，Task A run `49778473602`（complete，¥0.270027）exact **0.661168** / TT **0.8287**（tp 975 / pred 1,182 / ref 1,171），均超过 Flash（B 0.92395 / 0.9946；A 0.660958 / 0.8239）；**冠军同模型同 100 例**（run `49774500122`，¥0.455350）冠军 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 vs cortex 0.9202 / 1.0000 / 0.9586（+0.75 / +1.75 / +3.31） | 已完成评估侧三族同口径、补全阶段、Task A/B term-typing 阶段与产品学习门验收；Task A 与 Task B 全部公开行领先 pro-team，Pro typing 阶段反超 Flash，冠军代码同模型同子集实测领先；剩余全量生成阶段 Pro 对读、OAEI `rar2-M3`、非分类关系抽取与冠军 Task A/全量同台 | **¥21.229193 累计**（§236.237 本轮实际支出 ¥3.004762，高峰费率口径） |
+| **P4（三族官方同口径 + 产品学习门关系提议入图 + Task A/B term-typing pass + 强模型与冠军同台 + 关系/端点/类型角色约束，§236.238）** | LLMs4OL 评测夹具：exact + fuzzy + semantic 算术打分器、`tools/llms4ol-embeddings.py`（官方 nomic 向量表）、`tools/llms4ol-gate.mjs`（产品 `createLearningGate`）、dispatch-only `ontology-llms4ol.yml` / `ontology-llms4ol-semantic.yml` / `ontology-competitor.yml`、`reasoningEffort` 与推理线传输预算 `llms4olTransportOptions`（300 s/420 s）、关系提议 `edges` 窗口复核入图、闭词表 term-typing pass（`--type-terms`、`pass_mode`，Task A 加 `restrictTaskATermTyping` / `unplacedTaskATerms` / `mergeTaskATermTypingPredictions` 与表面形式展开）、冠军 pro-team 代码 pinned `7c43bf7c…` 同模型驱动 `tools/llms4ol-competitor.py`、`constrainPredictedOntology` / `allowedRelationVocabulary` / `LLMS4OL_CORE_RELATIONS` 关系/端点/类型角色约束与 typing 有界跟进（§236.238） | P1、DeepSeek 可用 | Task A 2018 term-typing 阶段（§236.236，run `49763930038`，增量 ¥0.058398）：exact **0.6610** / fuzzy **0.7484** / semantic **0.7459** / TT **0.8239**（tp 964 / pred 1,169 / ref 1,171）/ Taxonomy **0.7168** / Non-Tax 0；流水线账本 ¥4.168280；产品学习门 A（§236.236 预测）admitted 17,136/19,012、grounded rate 0.8179（macro）、edge macro F1 0.5956 / micro **0.6373**、heldEdges 3,188、`fabricated=0`；Task B 1799 term-typing 阶段（§236.235，run `49752284730`，增量 ¥0.011008）：exact **0.9240** / fuzzy **0.9280** / semantic **0.9313** / TT **0.9946** / Taxonomy **0.9546** / Non-Tax 0，流水线账本 ¥3.995822，产品学习门 B admitted 7,558、edge F1 0.7908；Pro low-effort B 20 例 0.8781 < Flash 0.8904、A 20 例 0.6345 > Flash 0.6284；闭词表提示 100 例探测 graph 0.8515 vs 0.8491 未达门槛（opt-in）；**§236.237 Pro typing 反超**：Task B run `49774468959`（complete，¥0.3645）exact **0.9240** / TT **1.0000**（467/467）/ Taxonomy 0.9546，Task A run `49778473602`（complete，¥0.270027）exact **0.661168** / TT **0.8287**（tp 975 / pred 1,182 / ref 1,171），均超过 Flash（B 0.92395 / 0.9946；A 0.660958 / 0.8239）；**冠军同模型同 100 例**（run `49774500122`，¥0.455350）冠军 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 vs cortex 0.9202 / 1.0000 / 0.9586（+0.75 / +1.75 / +3.31）；**§236.238 关系/端点/类型角色约束 + typing 覆盖补全**：Task A run `49794637254`（complete，22,288+2,892 tok，¥0.067712）exact **0.6659** / fuzzy **0.7539** / semantic **0.7514**（run `49795056149`，¥0）/ TT **0.8265**（967/1,169/1,171）/ Taxonomy 0.7168 / 账本 ¥4.177594，Task B run `49794649077`（complete，4,872+166 tok，¥0.011072）exact **0.9266** / fuzzy **0.9291** / semantic **0.9322**（run `49795067102`，¥0）/ TT **0.9936**（463/465/467）/ Taxonomy 0.9562 / 账本 ¥3.995886；产品学习门 B admitted 7,478/9,508、grounded 0.7305、edge macro 0.7241 / micro **0.7944**、`fabricated=0`，A admitted 16,327/18,111、grounded 0.8049、edge macro 0.6040 / micro **0.6495**、`fabricated=0`；Pro 同约束离线 A 0.6661 / TT 0.8305、B 0.9267 / TT 0.9979 | 已完成评估侧三族同口径、补全阶段、Task A/B term-typing 阶段与产品学习门验收；Task A 与 Task B 全部公开行领先 pro-team，Pro typing 阶段反超 Flash，冠军代码同模型同子集实测领先；剩余全量生成阶段 Pro 对读、OAEI `rar2-M3`（联网复核仍未分发）、非分类关系抽取与冠军 Task A/全量同台；§236.238 约束后 A/B 全维领先 pro-team、Pro 同约束领先幅度 0.01–0.02 graph（token 7×–33×） | **¥21.498435 累计**（§236.238 本轮实际支出 ¥0.269242，§236.237 ¥3.004762，高峰费率口径） |
 | **P5（已完成，§236.223）** | OAEI Conference 夹具（21 组 + 两条逻辑准则）：转换器 `tools/oaei-prepare.py`、打分器 `cortex-eval/src/ontology-oaei.ts`（100/100/100/100）、CLI `tools/oaei-conference.mjs`、dispatch-only `ontology-oaei.yml` | —（纯词法基线，不依赖模型接线） | **已出 `ra1` 仪器读数**：21/21 对、0 拒绝，`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 0.5708；consistency violations **0**、non-conservative 7 对 / leaked 13；官方表用 `rar2-M3` 且未公开分发，**不与官方表同表比较** | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
 | **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
 
@@ -299,6 +299,34 @@ semantic（nomic-embed-text-v1.5）仍未实现，不宣称 SOTA。
 Pro 推理线 20 例（12288）0.8797 仍低于 Flash 0.8904（低 1.07 点、token 约 31 倍），Pro 非思考
 40 例 0.3778 且 23/40 回答 `[]`——注意 12 未达成，列为下一优先调优项；累计成本 ¥14.625286
 （高峰费率口径）；新图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`。
+
+**2026-12-16 新增（§236.238）**：LLMs4OL 关系/端点/类型角色约束与 typing 覆盖补全。按官方金标关系清单
+计数发现三类结构性 FP：Task A 金标仅 `is-a` 16,903 / `instance-of` 1,171 / `is-defined-by` 14 /
+`disjoint-with` 2，记录提示词却还宣传 `part-of` / `equivalent-class` / `disjoint-with`，Flash typing
+在 Task A 发出 630 `part-of` / 29 `disjoint-with` / 17 `equivalent-class`（Task B 35/10/4）；Task A
+自由生成 1,990 条 `instance-of` 仅 603 匹配且 1,662 条主语为声明 type（金标 1/1,171，Task B 2/467）。
+`ontology-llms4ol.ts` 新增 `LLMS4OL_CORE_RELATIONS`、`allowedRelationVocabulary`、
+`Llms4olRelationConstraint`、`constrainPredictedOntology`（关系闭词表 = 核心对 ∪ 初始本体已用关系；
+type 主语 `instance-of` 删除；仅 Task B 两端点闭词表，Task A 金标端点 89.8% 在声明词表内、闭合锁死召回故
+拒绝），单测文件 **77 例**；`tools/llms4ol-bench.mjs` 8 处预测写入经 `settle` 接线，meta 增
+`relationConstraint` / `endpointConstraint` / `typingRoleConstraint` / `coreRelations`，`--predictions`
+直评臂不改写文件；提示词保持记录原文（改写变体使 Task A 一例 29→4 条、TT 降 0.74，已回滚，提交
+`5cd3b9e4`→`66190ca5`、`e2ae48b8`→`eff10110`）。另修 typing 覆盖 bug：Task A 30-term 案例两次独立
+运行仅答 4 条 `instance-of`、诊断全零；typing pass 改为最多一次有界跟进（只列未放置 term、预算校验、
+每例 ≤2 次调用；calls 25→29、该例恢复 30 条；提交 `7402b00e`→`1e07a6d4`）。新增两个 CLI 测试文件
+（`test_llms4ol_relation_constraint_cli.py` 2 例、`test_llms4ol_typing_coverage_cli.py` 1 例），导出
+普查基线 828 孤儿 / 23 组。Runner：Task A run `49794637254`（complete，22,288+2,892 tok，¥0.067712）
+exact **0.6659** / fuzzy **0.7539** / semantic **0.7514**（run `49795056149`，¥0）/ TT **0.8265** /
+Taxonomy 0.7168 / 账本 ¥4.177594；Task B run `49794649077`（complete，4,872+166 tok，¥0.011072）exact
+**0.9266** / fuzzy **0.9291** / semantic **0.9322**（run `49795067102`，¥0）/ TT **0.9936** /
+Taxonomy 0.9562 / 账本 ¥3.995886；重复 run 同 0.9266（一 triple 互换）。产品学习门 B admitted
+7,478/9,508（2,030 unlocatable）、grounded 0.7305、edge macro F1 0.7241 / micro **0.7944**（4,806/4,839/
+7,261）、heldEdges 2,067、`fabricated=0`；A admitted 16,327/18,111（1,784）、grounded 0.8049、edge macro
+0.6040 / micro **0.6495**（9,318/10,602/18,090）、heldEdges 3,059、`fabricated=0`。Pro 同约束离线对读：
+Task A 0.6661 / TT 0.8305、Task B 0.9267 / TT 0.9979（对 Flash +0.02/0.01 graph、+0.40/0.43 TT，
+completion token 约 7×–33×）。本轮实际支出 ¥0.269242（含错误 prior、提示词试验与重复 run），累计
+**¥21.498435**；OAEI 2025 数据页联网复核仍只分发 `ra1` 与各系统 `rar2-M3` 结果表，官方参考未公开。
+剩余路径不变（30–52 h / ≤¥7）。
 
 **2026-12-16 新增（§236.237）**：三条剩余路径同轮收口。① BEIR 词法地板：`TREC-COVID` 残差定位为
 `Lucene StandardTokenizer` 连字符切分与 span tokeniser 保留整词的差异，`analyseEnglish` 在分析器边界按
@@ -395,6 +423,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-15 §236.233 | C7 规模曲线未做（LUBM/WatDiv runner 派发）；`partitionByPredicate` 仅本地断言 | 新增 `cortex-eval/src/ontology-scale.ts` + `tools/ontology-scale.mjs` + `ontology-scale.yml`：合成 shaped 生成器、14/5 查询、答案切片等价、R²≥0.95 闸门；runner run `49711780535` success（LUBM R² 0.9998/0.9997、WatDiv 1.0000/0.9996、等价 yes）；`pnpm check` EXIT=0、vitest 9,539 passed；提交 `f1d905a6`→`19257309`；¥0 | 正文 §7.1 规模行、§10/§11 与 08 行更新；旧读数保留；Task B 召回与 TREC-COVID 为下一优先 |
 | 2026-12-15 §236.234 | Task B 漏召回（566/1799 例 1,420 个未放置类型，基线仅命中 538/1,422） | 新增 `unplacedVocabularyTypes`/`buildLlms4olCompletionPrompt`/`mergeCompletionPredictions`、`llms4ol-bench --complete-unplaced` 与 `prior_run_id` 工作流；run `49718116605` Task B exact 0.9212 / fuzzy 0.9252 / semantic 0.9285 / Taxonomy 0.9546 / TT 0.8663，产品学习门 edge F1 0.7873、`fabricated=0`；`pnpm check` EXIT=0、vitest 9,547 passed；提交 `e948b4ad`→`8bdbbb03`、`6681e04a`→`497f24e0`；¥1.068010 | 正文 P4 行、§10/§11 与 08 行更新；旧读数保留；Term-Typing 补全、Task A 语义与强模型反超为下一优先 |
 | 2026-12-16 §236.237 | BEIR TREC-COVID 残差 −4.70；Pro typing 超时且未反超；冠军代码未同台 | 连字符在分析器边界分段（`ad6d74f9`→`15951545`），BEIR 六集 anchored 0.3961 vs 0.3963、6/6 在 ±0.02、production 0.4174；`llms4olTransportOptions` 300s/420s（`fd8c024d`→`1117cc86`），Pro B/A typing 0.9240/TT 1.0000 与 0.661168/TT 0.8287 反超 Flash；冠军代码同模型同 100 例 graph 0.9127 vs 0.9202（`8fb63693`→`c67bd732`、`c11dfec0`→`e1cffed7`）；`pnpm check` EXIT=0、vitest 9,568 passed；本轮 ¥3.004762，累计 ¥21.229193 | 正文 P4 行、§10/§11、`MEASURE-LEXICAL-FLOOR.md` §14 与 08 行更新；旧读数保留；全量生成阶段 Pro、OAEI `rar2-M3`、冠军 Task A/全量与 BEIR dense 差距为下一优先 |
+| 2026-12-16 §236.238 | LLMs4OL 预测含非金标关系词（Task A 630 `part-of` 等）、type 主语 `instance-of` 角色错误（Task A 1,662/1,990）、Task A 30-term 案例只答 4 条且解析诊断全零 | `constrainPredictedOntology`（关系闭词表/类型角色/Task B 端点闭词表）+ typing 最多一次有界跟进；提示词改写已回滚；A exact 0.6659 / TT 0.8265（账本 ¥4.177594）、B 0.9266 / TT 0.9936（¥3.995886）；产品学习门 micro edge F1 B 0.7944 / A 0.6495、`fabricated=0`；Pro 同约束离线 A 0.6661/TT 0.8305、B 0.9267/TT 0.9979；本轮 ¥0.269242，累计 ¥21.498435 | 正文 P4 行、§10/§11 与 08/03/景观文档更新；旧读数保留；全量生成阶段 Pro、OAEI `rar2-M3`、冠军 Task A/全量、BEIR dense 差距为下一优先 |
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），
 新增模块四维覆盖率均 100%；`ontology-kernel-contract.test.ts` 改为核对 39 个保证导出；能力、

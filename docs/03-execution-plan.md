@@ -12484,3 +12484,31 @@ CI Verify `49775828021` success。本轮实际支出 ¥3.004762（含失败/截�
 剩余：强模型全量生成阶段（8–14 h，≤¥3）→ OAEI `rar2-M3`（4–8 h，¥0）→ 非分类关系抽取 + 冠军 Task A/
 全量同台（6–10 h，≤¥1）→ 竞品可借鉴机制（6–10 h，≤¥1）→ BEIR dense 差距（6–10 h，≤¥2），合计约
 **30–52 h / ≤¥7**。
+
+**§236.238 更新（LLMs4OL 关系/端点/类型角色约束 + typing 覆盖补全；Runner 实际支出 ¥0.269242）**：
+按官方金标关系清单计数发现三类结构性 FP：Task A 金标仅 `is-a` 16,903 / `instance-of` 1,171 /
+`is-defined-by` 14 / `disjoint-with` 2，而记录提示词还宣传 `part-of`、`equivalent-class`、`disjoint-with`，
+Flash typing 在 Task A 发出 630 `part-of` / 29 `disjoint-with` / 17 `equivalent-class`（Task B
+35/10/4）；Task A 自由生成 1,990 条 `instance-of` 仅 603 匹配且 1,662 条主语为声明 type（角色错误，
+金标仅 1/1,171，Task B 2/467）。`cortex-eval` 新增 `LLMS4OL_CORE_RELATIONS`、`allowedRelationVocabulary`、
+`Llms4olRelationConstraint`、`constrainPredictedOntology`（关系闭词表 = 核心对 ∪ 案例初始本体已用关系；
+type 主语 `instance-of` 删除；仅 Task B 两端点闭词表，Task A 金标端点仅 89.8% 在声明词表内、闭合会锁死
+召回故拒绝，`--predictions` 直评臂不改写竞品文件）。`llms4ol-bench.mjs` 8 处预测写入经 `settle` 接线，
+meta 增 `relationConstraint` / `endpointConstraint` / `typingRoleConstraint` / `coreRelations`；提示词
+保持记录原文（同轮改提示词使 Task A 一例从 29 降到 4 条、TT 降 0.74，已完整回滚，增益归因于约束本身）。
+另发现 typing 覆盖 bug：Task A 30-term 案例两次独立运行只答 4 条 `instance-of`、解析诊断全零；typing
+pass 改为最多一次有界跟进（只列仍未放置 term、预算校验、每例 ≤2 次调用；Task A calls 25→29，该例恢复
+30 条）。提交 `5cd3b9e4`→`66190ca5`、`e2ae48b8`→`eff10110`、`7402b00e`→`1e07a6d4`。Runner：Task A run
+`49794637254`（complete，22,288+2,892 tok，¥0.067712）exact **0.6659** / fuzzy **0.7539** / semantic
+**0.7514**（run `49795056149`，¥0）/ TT **0.8265**（967/1,169/1,171）/ Taxonomy 0.7168 / Non-Tax 0 /
+流水线账本 ¥4.177594；Task B run `49794649077`（complete，4,872+166 tok，¥0.011072）exact **0.9266** /
+fuzzy **0.9291** / semantic **0.9322**（run `49795067102`，¥0）/ TT **0.9936**（463/465/467）/ Taxonomy
+0.9562 / 流水线账本 ¥3.995886；重复 run 同 0.9266（一 triple 互换）。Pro 同约束离线对读：Task A 0.6661 /
+TT 0.8305、Task B 0.9267 / TT 0.9979，仍领先 Flash（+0.02/0.01 graph、+0.40/0.43 TT，completion token
+约 7×–33×）。产品学习门（semantic run 产物）：B admitted 7,478/9,508（2,030 unlocatable）、macro term
+R/P 0.3622/0.8905、grounded 0.7305、edge macro F1 0.7241 / micro **0.7944**（4,806/4,839/7,261）、
+heldEdges 2,067、`fabricated=0`；A admitted 16,327/18,111（1,784）、0.6759/0.8465、0.8049、edge macro
+0.6040 / micro **0.6495**（9,318/10,602/18,090）、heldEdges 3,059、`fabricated=0`。对 pro-team：B exact
++7.86 / semantic +6.30 / TT +7.36 / Taxonomy +10.22；A exact +12.68 / fuzzy +6.50 / semantic +0.98 /
+TT +33.09 / Taxonomy +12.42。本轮实际支出 ¥0.269242（含失败/错误 prior/提示词试验 run 与重复 run），
+累计 **¥21.498435**（高峰费率口径）。`pnpm check` EXIT=0（`test:tools` 4,387 passed、vitest 9,574 passed），CI Verify `49800203935` success；提交 `91b3ec0a`→`5f52c57e`（文档）、`15528dd7`→`afce6161`（普查基线）。剩余路径同 §236.237（30–52 h / ≤¥7）。

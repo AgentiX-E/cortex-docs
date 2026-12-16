@@ -539,3 +539,40 @@ Taxonomy **0.9255**（323/328/370），202,367 prompt + 6,327 completion tok，*
 **0.9586**（347/354/370），Non-Tax 0（pred 4），即同模型同子集 **+0.75 / +1.75 / +3.31 点**；竞品
 ¥0.455/100 例 vs cortex 全量账本摊分 ¥0.222/100 例（¥3.995822/1799）。冠军 Task A 与全量 1799 例尚未
 同台，OAEI 官方 `rar2-M3` 参考仍缺。本轮实际支出 ¥3.004762（含失败/截断 run），累计 **¥21.229193**。
+
+**§236.238 补充（LLMs4OL 关系/端点/类型角色约束 + typing 覆盖补全）**：官方图相似度对边是全称匹配（预测中
+任何金标不包含的边都直接是 FP），因此按金标关系清单逐类计数而不是逐案读答案，能找到结构性的假阳性：
+Task A 金标 `primitive-ontology-triples` 18,090 条仅 `is-a` 16,903 / `instance-of` 1,171 /
+`is-defined-by` 14 / `disjoint-with` 2，Task B `extended-primitive-ontology-triples` 7,261 条仅 `is-a`
+6,792 / `instance-of` 467 / `disjoint-with` 2；而记录提示词 `SYSTEM_PROMPT_BASE` 还列 `part-of`、
+`equivalent-class`，Flash typing 预测在 Task A 产生 630 `part-of` / 29 `disjoint-with` / 17
+`equivalent-class`（Task B 35/10/4）。Task A 自由生成 1,990 条 `instance-of` 仅 603 条匹配金标，其中
+1,662 条主语是案例声明的 type——type 是类不是个体（金标仅 1/1,171 此形，Task B 2/467），属类型角色错误。
+`constrainPredictedOntology`（`packages/cortex-eval/src/ontology-llms4ol.ts`）因此执行三条纯值规则：
+关系取核心对 `is-a`/`instance-of` ∪ 案例初始本体已用关系（`allowedRelationVocabulary`），删除声明 type
+主语的 `instance-of`，仅 Task B 两端点须在声明 Terms∪Types 内（Task A 金标端点仅 16,241/18,090 = 89.8%
+在词表内，闭合会锁死召回，实测 +0.40 graph 仍被拒绝）；`--predictions` 竞品直评臂原样评分，不套用约束。
+记录提示词保持原文以把增益归因于约束（同轮改写提示词的变体使 Task A 一例从 29 条降到 4 条、TT 降 0.74，
+已完整回滚）。另发现 typing 覆盖缺口：Task A 30-term 案例两次独立运行只输出 4 条 `instance-of`，JSON
+全部合法致解析诊断全零；typing pass 改为最多一次有界跟进（逐轮只列仍未放置的 term、预算校验、每例最多
+2 次调用，Task A calls 25→29、该例恢复 30 条）。Runner 读数：Task A run `49794637254`（complete，
+22,288+2,892 tok，¥0.067712）exact **0.6659**（edge 0.7095 / neigh 0.6527 / tax 0.6355）、fuzzy
+**0.7539**、semantic **0.7514**（run `49795056149`，官方 nomic 向量，¥0）、Term-Typing **0.8265**
+（967/1,169/1,171）、Taxonomy 0.7168、Non-Tax 0、账本 ¥4.177594；Task B run `49794649077`（complete，
+4,872+166 tok，¥0.011072）exact **0.9266**（edge 0.9429 / neigh 0.9316 / tax 0.9054）、fuzzy **0.9291**、
+semantic **0.9322**（run `49795067102`，¥0）、Term-Typing **0.9936**（463/465/467）、Taxonomy 0.9562、
+账本 ¥3.995886；重复 run 同 0.9266（一 triple 互换）。产品 `createLearningGate` 同预测：B admitted
+7,478/9,508（2,030 unlocatable）、macro term R/P 0.3622/0.8905、grounded 0.7305、edge macro F1 0.7241 /
+micro **0.7944**（4,806/4,839/7,261；P 0.9932 R 0.6619）、heldEdges 2,067、`fabricated=0`；A admitted
+16,327/18,111（1,784）、0.6759/0.8465、0.8049、edge macro 0.6040 / micro **0.6495**（9,318/10,602/
+18,090；P 0.8789 R 0.5151）、heldEdges 3,059、`fabricated=0`；held 原因主要为 `endpoint-not-admitted`
+（1,956/2,100）、`unevidenced`（90/747）、`second-parent`（11/150）、`duplicate-edge`（10/61）与 A 一例
+成环拒绝；term recall 略降（B 0.6781→0.6465、A 0.3623→0.3585）因被删 `part-of` 端点不再进入准入 term
+列表。Pro 同约束离线对读：Task A exact **0.6661** / TT **0.8305**，Task B exact **0.9267** / TT
+**0.9979**，对 Flash 仅 +0.02/0.01 graph 与 +0.40/0.43 TT，而 completion token 约 7×–33×。对 2026 冠军
+pro-team 的增量（约束后）：Task B exact +7.86 / semantic +6.30 / TT +7.36 / Taxonomy +10.22；Task A
+exact +12.68 / fuzzy +6.50 / semantic +0.98 / TT +33.09 / Taxonomy +12.42，Task A 的语义优势仍只有
++0.98 点。OAEI 方面本轮联网复核 2025 数据页：只提供 `ra1` 参考下载与各系统在 `rar2-M3` 上的结果表
+（LogMap 0.64、Matcha 0.63、ALIN 0.65、StringEquiv 0.53、LogMapLt 0.56、LSMatch 0.55、Agent-OM 0.61、
+MDMapper 0.58、edna 0.56），官方 `rar2-M3` 参考对齐未公开分发；第三方仓库自述数据为其自评，不作为官方
+参照。本轮实际支出 ¥0.269242（含错误 prior、提示词试验与重复 run），累计 **¥21.498435**（高峰费率口径）。

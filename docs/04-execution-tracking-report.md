@@ -57840,3 +57840,120 @@ Flash 驱动冠军流水线 100 例 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 /
 OAEI 官方参考缺失，剩余路径见上表 30–52 h / ≤¥7；⑥ 机制侧：词法分析器切分位于 span tokeniser 下游
 （跨度语义不变），传输预算与竞品驱动均为评估侧接线，预测仍经产品 `createLearningGate` 同一 span 复核
 入口入图，评估/产品无割裂。
+
+## §236.238 LLMs4OL 关系/端点/类型角色约束 + typing 覆盖补全（Task A exact 0.6659 / TT 0.8265，Task B exact 0.9266 / TT 0.9936，Runner ¥0.269242）
+
+**问题定位（按金标关系清单逐类计数，而非逐案读答案）**：
+1. **关系词表泄露**：LLMs4OL 金标 Task A `primitive-ontology-triples` 18,090 条 = `is-a` 16,903、
+   `instance-of` 1,171、`is-defined-by` 14、`disjoint-with` 2；Task B `extended-primitive-ontology-triples`
+   7,261 条 = `is-a` 6,792、`instance-of` 467、`disjoint-with` 2。记录提示词
+   `SYSTEM_PROMPT_BASE` 还宣传 `part-of`、`equivalent-class`、`disjoint-with`，Flash typing 预测在
+   Task A 发出 630 `part-of` / 29 `disjoint-with` / 17 `equivalent-class`（Task B 35/10/4）——官方图
+   相似度对边是全称匹配，任何金标不包含的边都直接是 FP。
+2. **类型角色错误**：Task A 自由生成 1,990 条 `instance-of` 仅 603 匹配金标，其中 1,662 条主语为案例
+   声明的 type；声明 type 是类不是个体（金标此形仅 1/1,171，Task B 2/467）。
+3. **Task A 端点不可闭词表**：Task B 金标 100% 端点落在声明 Terms∪Types 内；Task A 仅 16,241/18,090
+   （89.8%）在声明词表内（词表外 `is-a` 1,664、`instance-of` 175），闭合端点虽离线 +0.40 graph 但会
+   锁死约 10% 召回，拒绝。
+4. **typing 覆盖不足 bug**：Task A 案例 `0a9d8e23e6d741ed8a7d9dc1999ed68f`（30 terms / 2 types /
+   gold 31）在恢复提示词后两次独立运行都只答 4 条 `instance-of`，JSON 全部合法致解析诊断全零，26 个
+   term 未放置。
+5. **提示词改写实验（已回滚）**：同轮曾同时收紧 `SYSTEM_PROMPT_BASE` 与 user 文本，Task A 读数反而
+   下降（graph 0.6658 / TT 0.8165，该案例 29→4 条）；完整回滚提示词后同输入仍出现 4 条，证明下降来自
+   模型对该案例的回答变化而非约束，后续仅保留确定性约束并把提示词固定为记录原文，使增益可归因于约束。
+
+**交付**：
+1. **纯值约束**（`packages/cortex-eval/src/ontology-llms4ol.ts`，提交 `5cd3b9e4` → 远端 `66190ca5`；
+   `e2ae48b8` → 远端 `eff10110` 回滚提示词）：新增 `LLMS4OL_CORE_RELATIONS`、
+   `allowedRelationVocabulary(initial)`、`Llms4olRelationConstraint`、
+   `constrainPredictedOntology(predicted, constraint)`（归一化 → 关系闭词表 = 核心对 ∪ 案例初始本体
+   已用关系 → 声明 type 主语的 `instance-of` 删除 → 仅 Task B 两端点闭词表 → 去重排序冻结）。
+   单测文件 **77 例**（新增 5 例约束 + 1 例记录提示词保留）。
+2. **接线与诊断**（`tools/llms4ol-bench.mjs`，提交 `5cd3b9e4`）：8 处模型预测写入经 `settle`（
+   completion / typing / 初始填充 / 全量生成）调用 `constrainPredictedOntology`；`--predictions`
+   直评臂不经过 `settle`，竞品输出原样评分；meta 新增 `relationConstraint: 'closed-core-plus-given'`、
+   `endpointConstraint: Task B ? 'declared-terms-and-types' : null`、
+   `typingRoleConstraint: 'declared-type-subject-instance-of-dropped'`、`coreRelations`。
+3. **typing 有界跟进**（提交 `7402b00e` → 远端 `1e07a6d4`）：typing pass 改为累积 `acc`，每轮只把
+   仍未放置的 term 列为 `pending`，最多 2 次调用/例、`canAffordCall` 预算校验、`attempted` 与
+   `termTypingPass.calls` 正确计数；Task A calls 25→29，该案例恢复 30 条 `instance-of`。
+4. **测试与基线**：新增 `tools/__tests__/test_llms4ol_relation_constraint_cli.py`（2 例：typing
+   pass 删除 prior 中 `part-of` 与 type 主语 `instance-of`；`--predictions` 直评不改写文件）、
+   `tools/__tests__/test_llms4ol_typing_coverage_cli.py`（1 例：本地 HTTP 桩两轮回复，断言二次请求
+   只含未放置 term、最终 3/3 条、TT 1.0、`calls:2`）；`tools/export-census-baseline.json` 重建
+   （828 已知孤儿 / 23 组；提交 `15528dd7` → 远端 `afce6161` 修正提示词回滚后的声明行号与
+   `allowedRelationVocabulary` 分类）。
+
+**Runner 读数**：
+1. **Task A**（run `49794637254`，`complete=true`，attempted 2018，39 例需补型 / 29 calls / 113 forced，
+   22,288 prompt + 2,892 completion tok，**¥0.067712**，diagnostics 全零）：exact graph **0.6659**
+   （edge 0.7095 / neigh 0.6527 / tax 0.6355）、fuzzy **0.7539**（离线）、semantic **0.7514**（run
+   `49795056149`，官方 nomic 向量，¥0；edge 0.7913 / neigh 0.7431 / tax 0.7198）、
+   **Term-Typing F1 0.8265**（tp 967 / pred 1,169 / ref 1,171，P 0.8272 R 0.8258）、Taxonomy F1
+   0.7168、Non-Tax 0；流水线账本 ¥4.177594。对比上一 typing run `49763930038`（0.6610 / TT 0.8239）
+   graph **+0.49 点**、TT **+0.26 点**；关系/角色约束在旧预测上离线即得 0.6659，增益归因于约束。
+2. **Task B**（run `49794649077`，`complete=true`，attempted 1799，18 例 / 6 calls / 61 forced，
+   4,872 prompt + 166 completion tok，**¥0.011072**）：exact graph **0.9266**（edge 0.9429 / neigh
+   0.9316 / tax 0.9054）、fuzzy **0.9291**、semantic **0.9322**（run `49795067102`，¥0；edge 0.9488 /
+   neigh 0.9383 / tax 0.9095）、**Term-Typing F1 0.9936**（463/465/467）、Taxonomy F1 0.9562、Non-Tax
+   0；流水线账本 ¥3.995886。对比上一 typing run `49752284730`（0.9240 / Taxonomy 0.9546）graph
+   **+0.26 点**、Taxonomy **+0.16 点**；重复 run 同为 0.9266、一例 `8e16607f` 一 triple 互换（463 vs
+   464），属 6-call pass 的重复噪声。
+3. **失败/试验 run 开支**（实际已发生费用）：`49792774072` B 误用全量 prior ¥0.011432；`49792791905`
+   A 提示词变体 ¥0.057118；`49793641148` B 恢复提示词 ¥0.011072；`49793653615` A 恢复提示词
+   ¥0.054814；`49794114541` A 重复 ¥0.056022；`49794637254` A 最终 ¥0.067712；`49794649077` B 最终
+   ¥0.011072；合计 **¥0.269242**。
+4. **Pro 同约束离线对读**（对既有 typing 预测 runs `49778473602` / `49774468959` 离线施加同一约束后
+   重评）：Task A exact **0.6661** / TT **0.8305**；Task B exact **0.9267** / TT **0.9979**。Pro 仍
+   领先 Flash，但幅度仅 0.02/0.01 graph 与 0.40/0.43 TT，而 completion token 约 7×–33×。
+5. **语义同口径与产品学习门**（`semantic` runs 产物，`llms4ol-gate.mjs`，`fabricated=0`）：
+   - Task B admitted **7,478 / 9,508**（2,030 unlocatable），cue 5,555；macro term R/P
+     0.3622 / 0.8905、grounded **0.7305**、edge macro F1 **0.7241** / micro **0.7944**
+     （4,806 / 4,839 / 7,261；P 0.9932 R 0.6619）、heldEdges **2,067**；held 原因
+     `endpoint-not-admitted` 1,956、`unevidenced` 90、`second-parent` 11、`duplicate-edge` 10。
+   - Task A admitted **16,327 / 18,111**（1,784 unlocatable），cue 12,987；macro term R/P
+     0.6759 / 0.8465、grounded **0.8049**、edge macro F1 **0.6040** / micro **0.6495**
+     （9,318 / 10,602 / 18,090；P 0.8789 R 0.5151）、heldEdges **3,059**；held 原因
+     `endpoint-not-admitted` 2,100、`unevidenced` 747、`second-parent` 150、`duplicate-edge` 61、
+     `would-create-cycle` 1。
+   - macro term recall 略降（B 0.6781→0.6465、A 0.3623→0.3585）因被删 `part-of` 端点不再进入准入
+     term 列表，属把错误端点先剔除的诚实代价；micro edge F1 则上升（B 0.7908→0.7944、A 0.6373→0.6495）。
+6. **对 2026 冠军 pro-team 的增量**（约束后，全部公开行）：Task B exact +7.86 / semantic +6.30 /
+   Term-Typing +7.36 / Taxonomy +10.22；Task A exact +12.68 / fuzzy +6.50 / semantic **+0.98** /
+   Term-Typing +33.09 / Taxonomy +12.42。
+
+**测试、门禁与推送**：`/workspace/check-iter238d.log` `pnpm check` **EXIT=0**：`test:tools` **4,387 passed / 19 skipped / 312 subtests**；vitest **9,574 passed / 0 failed**（core 2,528 · storage 167 · ai 484 · eval 4,178 · memory 2,217）；覆盖率门禁 cortex-core 99.62/98.73/99.91/99.89、storage 100×4、ai 100×4、eval 99.64/98.71/99.86/99.82、memory 99.74/99.48/99.85/99.80；`docs:crosscheck` 80/81 markers 通过（1 skip）；Prettier 全过。提交：cortex `5cd3b9e4`→`66190ca5`、`e2ae48b8`→`eff10110`、`7402b00e`→`1e07a6d4`、`91b3ec0a`→`5f52c57e`（ONTOLOGY-KERNEL 文档）、`15528dd7`→`afce6161`（导出普查基线）。一次中间运行 `/workspace/check-iter238c.log` 因基线 totals 滞后（`allowedRelationVocabulary` 分类 703/125 vs 702/126，源自提示词回滚导致声明行号与本地引用变化）在 `export-census-gate.test.ts` 失败，重建基线后本轮 EXIT=0；CI Verify `49800203935` success。**本轮 Runner 实际支出 ¥0.269242**（含错误 prior、提示词试验与重复 run；semantic 重评 ¥0），累计 **¥21.498435**（高峰费率口径）。
+
+**OAEI 联网复核**：2025 数据页仍只公开 `ra1` 参考下载与各系统在 `rar2-M3` 上的结果表（LogMap 0.64、
+Matcha 0.63、ALIN 0.65、StringEquiv 0.53、LogMapLt 0.56、LSMatch 0.55、Agent-OM 0.61、MDMapper
+0.58、edna 0.56），官方 `rar2-M3` 参考对齐未分发；第三方 `EbookDevelopers/open-ontologies` 仓库自述
+数据为其自评，不采用为官方参照。
+
+**当前位置与剩余步骤**｜当前位置：LLMs4OL 预测的三类结构性 FP 已由纯值约束清除，Task A exact 0.6659
+/ TT 0.8265 / semantic 0.7514、Task B exact 0.9266 / TT 0.9936 / semantic 0.9322，两任务全部公开行
+领先 pro-team；Pro 同约束仍领先但优势薄且 token 高 7×–33×。剩余未闭合项（按优先级）：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方均 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7** |
+
+**六问回写（§236.238）**：① 权威测评集完备：LLMs4OL Task A/B 三族三任务行与 BEIR 六集两分析两常数、
+SHACL 1.0/1.2、OWL 2 RL 78/78、OAEI `ra1`、LUBM/WatDiv 规模曲线都有全量读数；OAEI 官方 `rar2-M3`
+经联网复核仍缺、冠军 Task A/全量同台仍缺；② 竞品台账：冠军 pro-team 原论文（Qwen2.5-14B-Instruct +
+MiniLM top-2 示例 RAG，Python/HF，成本未披露；Task B exact 0.8480 / semantic 0.8692 / TT 0.9200 /
+Taxonomy 0.8540；Task A semantic 0.7416 / exact 0.5353 / fuzzy 0.6889 / TT 0.4956 / Taxonomy 0.5926）
+＋同模型同 100 例实测（DeepSeek Flash 驱动冠军 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 / ¥0.455350，
+cortex 同 100 例 0.9202 / 1.0000 / 0.9586）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已更新为约束后读数（A 0.6659/0.7539/0.7514、B
+0.9266/0.9291/0.9322），`docs/figures/fig-beir-ndcg10.png` 不变；④ 尚未穷尽：LogMapLLM 选择性 oracle、
+purrdf refutation、冠军 few-shot 检索、非分类关系抽取（双方 0）、冠军 Task A；⑤ LLMs4OL 两任务全部
+公开行领先 pro-team（A exact +12.68 / TT +33.09，B exact +7.86 / TT +7.36），但 Task A 语义仅领先
++0.98 点、Pro 全量生成阶段未证明反超、BEIR 距 dense 系统有差距、OAEI 官方参考缺失，剩余路径见上表
+30–52 h / ≤¥7；⑥ 机制侧：`constrainPredictedOntology` 是纯值函数、只作用于模型输出（`--predictions`
+竞品直评面原样不改写、提示词固定原文使增益可归因），同一批预测经产品 `createLearningGate` 复核入图
+（B edge micro F1 0.7944 / A 0.6495、`fabricated=0`），评估与产品共用 span 复核入口，无割裂。

@@ -28,6 +28,12 @@ Provenance:
   Task A 2018 term-typing pass exact 0.6610 (incremental CNY 0.058398, 18,479+2,680 tok, run 49763930038)
   Task A 2018 term-typing pass fuzzy 0.7484 (offline rescore, same ledger)
   Task A 2018 term-typing pass semantic 0.7459 (official nomic vectors, offline rescore ¥0; run 49764309003)
+  Task A 2018 constrained typing pass exact 0.6659 (incremental CNY 0.067712, 22,288+2,892 tok, run 49794637254)
+  Task A 2018 constrained typing pass fuzzy 0.7539 (offline rescore, same ledger)
+  Task A 2018 constrained typing pass semantic 0.7514 (official nomic vectors, offline rescore ¥0; run 49795056149)
+  Task B 1799 constrained typing pass exact 0.9266 (incremental CNY 0.011072, 4,872+166 tok, run 49794649077)
+  Task B 1799 constrained typing pass fuzzy 0.9291 (offline rescore, same ledger)
+  Task B 1799 constrained typing pass semantic 0.9322 (official nomic vectors, offline rescore ¥0; run 49795067102)
   Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
   Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
   Task B 100 competitor (pro-team pipeline on DeepSeek Flash) exact 0.9127, 202,367+6,327 tok, CNY 0.455350  run 49774500122
@@ -63,10 +69,12 @@ task_b_completion_fuzzy = (task_b_completion_cost, 0.9252, "completion pass fuzz
 task_b_completion_semantic = (task_b_completion_cost, 0.9285, "completion pass semantic (official nomic)")
 # The term-typing pass consumes the completion pass predictions, so its pipeline ledger adds the
 # term-typing bill on top of the baseline and completion ledger.
-task_b_typing_cost = (2.916804 + 1.068010 + 0.011008) / 1799 * 100
-task_b_typing = (task_b_typing_cost, 0.9240, "term-typing pass exact (full)")
-task_b_typing_fuzzy = (task_b_typing_cost, 0.9280, "term-typing pass fuzzy (offline)")
-task_b_typing_semantic = (task_b_typing_cost, 0.9313, "term-typing pass semantic (official nomic)")
+# The constrained typing pass adds the relation/endpoint/typing-role constraint and the bounded
+# coverage follow-up on top of the completion pass predictions; its ledger is the pipeline total.
+task_b_typing_cost = 3.995886 / 1799 * 100
+task_b_typing = (task_b_typing_cost, 0.9266, "constrained typing pass exact (full)")
+task_b_typing_fuzzy = (task_b_typing_cost, 0.9291, "constrained typing pass fuzzy (offline)")
+task_b_typing_semantic = (task_b_typing_cost, 0.9322, "constrained typing pass semantic (official nomic)")
 # The pinned 2026 champion repository (pro-team) run with the same DeepSeek Flash generator on
 # the same first-100 sorted cases: cost is its measured token ledger for those 100 cases.
 task_b_competitor = (0.455350, 0.9127, "pro-team pipeline on DeepSeek Flash (100 cases)")
@@ -81,10 +89,10 @@ task_a_semantic = (4.109882 / 2018 * 100, 0.7372, "full semantic (official nomic
 task_a_pro_low = (1.606626 / 20 * 100, 0.6345, "v4-pro thinking low, 20 cases")
 # The Task A closed-vocabulary term-typing pass consumes the baseline predictions; its pipeline
 # ledger adds the incremental typing bill to the baseline ledger.
-task_a_typing_cost = (4.109882 + 0.058398) / 2018 * 100
-task_a_typing = (task_a_typing_cost, 0.6610, "term-typing pass exact (full)")
-task_a_typing_fuzzy = (task_a_typing_cost, 0.7484, "term-typing pass fuzzy (offline)")
-task_a_typing_semantic = (task_a_typing_cost, 0.7459, "term-typing pass semantic (official nomic)")
+task_a_typing_cost = 4.177594 / 2018 * 100
+task_a_typing = (task_a_typing_cost, 0.6659, "constrained typing pass exact (full)")
+task_a_typing_fuzzy = (task_a_typing_cost, 0.7539, "constrained typing pass fuzzy (offline)")
+task_a_typing_semantic = (task_a_typing_cost, 0.7514, "constrained typing pass semantic (official nomic)")
 
 fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.6))
 
@@ -121,7 +129,7 @@ ax.scatter([task_b_completion_fuzzy[0]], [task_b_completion_fuzzy[1]], color=GRE
 ax.scatter([task_b_completion_semantic[0]], [task_b_completion_semantic[1]], color=GREEN, marker="v", s=70)
 
 ax.scatter([task_b_typing[0]], [task_b_typing[1]], color=GOLD, marker="P", s=150,
-           label="cortex term-typing pass exact (full)")
+           label="cortex constrained typing pass exact (full)")
 ax.scatter([task_b_typing_fuzzy[0]], [task_b_typing_fuzzy[1]], color=GREEN, marker="^", s=70)
 ax.scatter([task_b_typing_semantic[0]], [task_b_typing_semantic[1]], color=GREEN, marker="v", s=70)
 ax.scatter([task_b_competitor[0]], [task_b_competitor[1]], color="#d35400", marker="X", s=90,
@@ -138,7 +146,7 @@ ax.annotate(
 )
 ax.annotate(
     f"completion pass (full): exact {task_b_completion[1]:.4f} · fuzzy {task_b_completion_fuzzy[1]:.4f} · semantic {task_b_completion_semantic[1]:.4f}\n"
-    f"term-typing pass (full): exact {task_b_typing[1]:.4f} · fuzzy {task_b_typing_fuzzy[1]:.4f} · semantic {task_b_typing_semantic[1]:.4f}\n"
+    f"constrained typing pass (full): exact {task_b_typing[1]:.4f} · fuzzy {task_b_typing_fuzzy[1]:.4f} · semantic {task_b_typing_semantic[1]:.4f}\n"
     "(fuzzy offline; semantic official nomic vectors, ¥0)",
     (task_b_typing[0], task_b_typing[1]),
     textcoords="offset points",
@@ -186,16 +194,17 @@ ax.scatter([task_a_pro_low[0]], [task_a_pro_low[1]], color=BLUE, marker="s", s=5
 ax.annotate(f"{task_a_pro_low[2]}\n{task_a_pro_low[1]:.4f} · ~40x tokens", (task_a_pro_low[0], task_a_pro_low[1]),
             textcoords="offset points", xytext=(-8, 10), ha="right", fontsize=8, color=BLUE)
 ax.scatter([task_a_typing[0]], [task_a_typing[1]], color=GOLD, marker="P", s=150,
-           label="cortex term-typing pass exact (full)")
+           label="cortex constrained typing pass exact (full)")
 ax.scatter([task_a_typing_fuzzy[0]], [task_a_typing_fuzzy[1]], color=GREEN, marker="^", s=70)
 ax.scatter([task_a_typing_semantic[0]], [task_a_typing_semantic[1]], color=GREEN, marker="v", s=70)
 ax.annotate(
-    f"term-typing pass (full): exact {task_a_typing[1]:.4f} · fuzzy {task_a_typing_fuzzy[1]:.4f} · semantic {task_a_typing_semantic[1]:.4f}\n"
-    "(fuzzy offline; semantic official nomic vectors, ¥0)",
+    f"constrained typing pass (full): exact {task_a_typing[1]:.4f}\n"
+    f"fuzzy {task_a_typing_fuzzy[1]:.4f} · semantic {task_a_typing_semantic[1]:.4f} (offline / official nomic, ¥0)",
     (task_a_typing[0], task_a_typing[1]),
-    textcoords="offset points",
-    xytext=(16, 10),
+    textcoords="data",
+    xytext=(1.05, 0.73),
     ha="left",
+    va="top",
     fontsize=7,
     color=GOLD,
 )
