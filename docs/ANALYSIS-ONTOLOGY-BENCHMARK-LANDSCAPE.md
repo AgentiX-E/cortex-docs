@@ -276,6 +276,8 @@ LSMatch 0.55（P 0.83）/ StringEquiv 0.53 同表排序。即便以 `ra1` 看，
 （高 precision、低 recall），定位是可复现基线而非对齐 SOTA；语义匹配/LLM-as-oracle 在本轮未实现。
 `08` 的「榜单覆盖 1/3」因此不变：BEIR 有同锚点分数，OAEI 只有不同参考的仪器读数，LLMs4OL 待 C8。
 
+**2026-12-16 §236.240 更新（词法 token 归一 + 选择性 oracle 通道）**：本地以同一份 `ra1` 数据复现并升级词法基线——`proposeAlignments` 增加第三层 **token-normal** 键（camelCase/数字/分隔符切词、小写、保序，双侧无歧义才提议），`ra1-M1` 读数由 tp/fp/fn **129/18/130** 提升到 **139/19/120**：micro P **0.8797** / R **0.5367** / F1 **0.6667** / F2 0.5821 / F0.5 0.7800，consistency violations **0**、non-conservative merges 7、leaked 13、added 2285；`ra1-M3` 为 P 0.8797 / R 0.4557 / F1 **0.6004**（tp 139 / fp 19 / fn 166）。同一轮新增 `extendAlignmentZone`（调用方准入端口：声明端点、一源一目标、`caller-supplied` cue、`zone-mismatch`/悬空/自指/冲突拒绝）与 `--oracle deepseek` 选择性 oracle 通道（未匹配类 inventory + 父类、单次 completion、JSON 解析回声明 ID、`canAffordCall` 预算守卫），对应 LogMapLLM 的 LLM-as-oracle 方向。首次 Runner 派发 run `49827618448`（21 calls、accepted 581、dropped unknownTarget 60、30,810 prompt + 6,764 completion tok、**¥0.115732**）读数：micro P **0.3248** / R **0.9266** / F1 **0.4810** / F2 0.6761 / F0.5 0.3733（tp 240 / fp 499 / fn 19），consistency 0、non-conservative 21、leaked 4,530、added 12,277——高召回低精度，F1 低于词法基线 0.6667，**保持 opt-in（默认 `none`）**，下一步加验证/过滤；上表为 `--oracle none` 的确定性词法基线。**2026 榜单核对**：`oaei.ontologymatching.org/2026/results/` 已上线（自述 preliminary），但 Conference 结果页 `conference/index.html` 仍 404、2025 数据页仍只分发 `ra1`，因此**参考仍不相同，禁止与 `rar2-M3` 官方表同表排序**；cortex F1 0.6667 是 `ra1` 仪器读数，官方 `rar2-M3` 表 SOTA 仍为 ALIN 0.65 / LogMap 0.64。
+
 - 来源：https://oaei.ontologymatching.org/2025/conference/ （`data/conference.zip`、
   `data/reference-alignment.zip`）、run `49482710456` 日志与 artifact `oaei-conference`；
   §8.2 的官方表来源同上。

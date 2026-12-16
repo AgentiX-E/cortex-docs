@@ -58069,3 +58069,105 @@ oracle、purrdf refutation、冠军 few-shot 检索、非分类关系抽取、�
 （`reflection`/`optimization`/`skillGeneration`/`trainingSignal`/`promptUpdate`/`reward`/`gradient`），与宿主
 `E_AGENT_OPTIMIZATION_FORBIDDEN` 对齐；一次 `applySigmaPatch` 只能产生候选代 `generation+1`，推理期只读、无时钟、
 无随机、无网络，不存在评估/产品割裂与写死参数。
+
+## §236.240 OAEI Conference 词法 token 归一 + 选择性 oracle 通道（119 项能力、68 个保证导出，Runner ¥0.115732）
+
+**问题定位与方向**：§236.239 关闭编译闸门后，剩余路径上成本最低的是 OAEI Conference 夹具：词法基线
+只有 exact/folded 两层（`ra1-M1` R 0.4981、F1 0.6355），且没有把「LLM-as-oracle」的选择性补全能力接进来
+（LogMapLLM 方向）。联网复核 `oaei.ontologymatching.org/2026/results/` 已上线但自述 preliminary，
+Conference 结果页仍 404、2025 数据页仍只分发 `ra1`，官方表参考 `rar2-M3` 仍不可得；本地已有 2025
+Conference 数据与 `ra1` 参考（7 本体 / 21 对 / 305 条对应），可零成本升级词法基线并实测 oracle 通道。
+
+**交付（cortex，提交 `08235c1a`→`978b54b1`、`889389b3`→`9a368035`、`ff9ffa5d`→`0ed8750e`、
+`68815720`→`fdf7dfef`）**：
+1. **词法三层匹配**（`packages/cortex-core/src/ontology/learning/alignment.ts`）：`AlignmentCue` 扩为
+   `label-exact | label-folded | label-token | caller-supplied`；`foldKey` 与 `tokenKey`（camelCase、
+   数字、分隔符切词、小写、保序）均要求双侧无歧义才提议，folded 命中时保留更强 cue；新增导出
+   `ZONE_EXTENSION_REFUSAL_MEANING`、`extendAlignmentZone`（声明端点 / 一源一目标 / 非自指 /
+   非 `zone-mismatch`，重复对返回原区，新增 `same-as` 带 `caller-supplied` cue、排序并冻结）。
+2. **选择性 oracle 模块**（`packages/cortex-eval/src/ontology-oaei-oracle.ts`）：`oracleInventory`
+   （未匹配类 + 直接父类 local name 去重排序 + 已匹配对）、`buildOaeiOraclePrompt`、
+   `parseOaeiOracleAssignments`（整段 JSON 或首 `{` 至末 `}`；未知/歧义/非字符串计入 `dropped`）、
+   `oracleMaxCompletionTokens`（Flash 2048 / Pro 12288）。
+3. **CLI 与工作流**：`tools/oaei-conference.mjs` 新增 `--oracle none|deepseek`、`--model`、
+   `--budget-cny`、`--thinking`、`--reasoning-effort`，调用前 `canAffordCall` 预算守卫，报告记录
+   token/花费/接受/拒绝；`scoreOaeiDataset`/`scoreOaeiCase` 读取调用方提供的 zone map 并校验
+   `zone-mismatch`；`ontology-oaei.yml` 增加同名 dispatch inputs 与 env。
+4. **清单与门禁**：`manifest.ts` 67→**68** 条保证导出（`extendAlignmentZone` arity 4）；`capabilities.ts`
+   118→**119** 行（`O-119` learning 族，OAEI runner tier，benchmarked 49→50，byTier offline 74 / runner 45）；
+   `tools/ontology-kernel.mjs` 68 导出 / 54 构建模块 / 157 相对说明符；`export-census-baseline.json`
+   890→**903 已知孤儿 / 23 组**（oracle 模块归入 `oaei-conference-instrument-api` 组）；`bundle-guard`
+   `./ontology` 75,104→**75,943 B gzip**（+839，2% 带内）；`test_ontology_table.py` `EXPECTED_ROWS=119`；
+   `ontology-gate.test.ts` 能力断言 119；`docs/ONTOLOGY-KERNEL.md` 同步 119 行 / 68 导出 / OAEI 段落与
+   `P3m` 沿革行。
+
+**实测读数（`ra1`，本地同数据复核 + Runner 派发）**：
+
+| 臂 | micro P | micro R | F1 | F2 | F0.5 | tp / fp / fn |
+|---|---|---|---|---|---|---|
+| `ra1-M1` 旧词法（exact/folded） | 0.8776 | 0.4981 | 0.6355 | 0.5452 | 0.7615 | 129 / 18 / 130 |
+| `ra1-M1` 新词法（+token-normal） | **0.8797** | **0.5367** | **0.6667** | 0.5821 | 0.7800 | **139 / 19 / 120** |
+| `ra1-M3` 新词法 | 0.8797 | 0.4557 | 0.6004 | 0.5044 | 0.7417 | 139 / 19 / 166 |
+| `ra1-M1` + oracle deepseek（run `49827618448`） | 0.3248 | 0.9266 | 0.4810 | 0.6761 | 0.3733 | 240 / 499 / 19 |
+
+新词法逻辑准则：consistency violations **0**、non-conservative merges 7、leaked 13、added 2285。
+oracle 运行：21 calls、accepted 581、dropped unknownTarget 60、30,810 prompt + 6,764 completion
+tokens、**¥0.115732**、budgetStopped 0、unparsed/truncated/failedCalls 0；consistency 0、
+non-conservative 21、leaked 4,530、added 12,277。**结论（实证回归不采纳为默认）**：oracle 把召回从
+0.5367 拉到 0.9266 但 precision 崩到 0.3248，F1 0.4810 < 词法基线 0.6667；按「回归即保留 opt-in」纪律，
+`--oracle` 默认仍为 `none`，下一步需在 oracle 之后加验证/过滤（置信度或逻辑一致性筛选）再评估。
+
+**自审发现并修复**：① oracle 初版 `classesFor` 丢弃 id 导致无法回映射，重写 `OaeiOracleClass{id,name,parents}`
+与 `parseOaeiOracleAssignments(content, inventory)`；解析对 `[]`/`null` 误判 `unparsed`，改为 `extractAnswer`
+先整体 JSON.parse 再取对象；② 删除无可达分支的 assignments 排序 tie-break（一源一目标保证全序）；
+③ 补齐未覆盖分支：空白 label、同侧 folded 歧义、同侧 token 歧义、重复 source zone 排序、inventory
+同名 tie-break 与 matched 排序，`ontology-oaei-oracle.ts` 四维 **100/100/100/100**，`alignment.ts`
+**98.52/96.69/100/100**；④ 新增用例索引 `dataset.ontologies.source` 触发 TS18048，改为显式取键并守卫；
+⑤ 新测试文件 prettier 未对齐，`prettier --write` 后 `pnpm format` 通过。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter240.log`）：`test:tools` **4,387
+passed / 19 skipped / 312 subtests**（311.84 s）；vitest **9,669 passed / 0 failed**（core 2,609 / 108、
+storage 167 / 13、ai 484 / 28、eval 4,192 / 180、memory 2,217 / 161）；覆盖率 core 99.66/98.9/99.92/99.9、
+storage 100/100/100/100、ai 100/100/100/100、eval 99.65/98.72/99.87/99.82、memory 99.74/99.48/99.85/99.8，
+新文件 `ontology-oaei-oracle.ts` 四维 100%；`docs:crosscheck` 80/81 verified（1 skipped，既有）。
+Runner oracle 运行 `49827618448` success，实际支出 **¥0.115732**，累计 **¥21.614167**（高峰费率口径）。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **119/119 = 100%**（`O-119` shipped）；浏览器轴
+B1–B4 未改动维持全绿；**可发布信号（本体层）维持——是**（`shipped/total = 100% ≥ 80%`、`reverse = 0`、
+`closure = 0`、`specified = 0`、68 条保证导出可由清单自检）；**产品整体可发布信号：否**（榜单覆盖仍
+**1/3**、cortex 非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 说明**：OAEI Conference 官方表（`rar2-M3`
+参考，仍未分发）SOTA 为 ALIN 0.65 / LogMap 0.64 / Matcha 0.63 / Agent-OM 0.61；cortex `ra1-M1` F1
+0.6667 是不同参考的仪器读数，**不可同表排序**；LLMs4OL 仍距 pro-team 全量生成阶段（Pro 未反超）；
+BEIR dense 系统仍为 `bge-small-en-v1.5`（SciFact 0.7130）。
+
+**当前位置与剩余步骤**｜当前位置：词法基线升级与 oracle 通道已落地并首次实测（oracle 高召回低精度，
+opt-in）；剩余未闭合项与上轮一致：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| oracle 验证/过滤（置信度/逻辑准则筛选）并复测（本轮实证：裸 oracle F1 0.4810） | 4–6 h | ≤¥0.6 |
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **34–54 h** | **≤¥7.6** |
+
+**六问回写（§236.240）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1`、BEIR 六集、LUBM/WatDiv）；新增 OAEI 词法 token 归一
+与 oracle 实测读数，仍缺 OAEI 官方 `rar2-M3` 与冠军 Task A/全量同台，2026 results 页 preliminary 且
+Conference 结果页 404。② 竞品穷举台账：本轮不新增竞品；台账沿用 `08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`
+（pro-team：Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF，LLM 是，成本未披露；DeepSeek Flash 2/8、Pro
+9/27 元每百万 token；Node/TypeScript 的 cortex 引擎本身零模型依赖；榜表见 §4）。③ 准确率×成本图：
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 与 `docs/figures/fig-beir-ndcg10.png` 链接不变，
+区分开源自托管（cortex、pro-team 代码）与闭源参照（DeepSeek API 为托管服务）；本轮仅新增 OAEI oracle
+单臂（¥0.115732，F1 0.4810），未改图。④ 竞品可借鉴价值：LogMapLLM 选择性 oracle 的**通道部分**已落地并
+实测（裸 oracle 高召回低精度），但其置信度/逻辑修复过滤与 purrdf refutation、冠军 few-shot 检索、
+非分类关系抽取、冠军 Task A/全量仍未穷尽——本轮实证恰好说明「选择性」需验证器，而不是直接接受全部答案。
+⑤ SOTA 差距与路径：cortex 非全维 SOTA；本体层可验收基线完整，OAEI 仍为 `ra1` 仪器读数、oracle 需过滤，
+LLMs4OL 全量生成 Pro、BEIR dense 仍有差距；最优路径为上表 34–54 h / ≤¥7.6（先过滤 oracle → 全量 Pro →
+`rar2-M3` 复核 → 非分类/冠军同台 → 竞品机制 → BEIR dense），产品成熟度浏览器轴维持既有验收。⑥ 机制自审：
+新增 `O-119` 落在产品包 `@agentix-e/cortex-core/ontology`（`proposeAlignments`/`extendAlignmentZone` 由
+68 条保证导出清单与 contract 测试逐条核对，非仅 `cortex-eval`），oracle 模块在 `cortex-eval` 只做评估
+instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`--oracle` 默认 `none` 且预算守卫逐调用计价，
+无评估/产品割裂与写死参数。

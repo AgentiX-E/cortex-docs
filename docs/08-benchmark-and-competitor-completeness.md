@@ -279,3 +279,16 @@ LLMs4OL Task A/B 全量读数、BEIR 六集 6/6 在 ±0.02、LUBM/WatDiv R²≥0
 F 侧与冻结层契约（第二消费契约 `CONSUMER-CONTRACT-Operon.md`），不是新的公开榜名次。本轮 Runner LLM
 支出 **¥0**，累计仍 **¥21.498435**；剩余路径不变（LLMs4OL 全量生成 Pro 对读、OAEI `rar2-M3`、
 非分类关系抽取与冠军同台、竞品机制、BEIR dense：30–52 h / ≤¥7）。
+
+**§236.240 补充（OAEI Conference 词法基线与选择性 oracle 通道，不改变榜单覆盖结论）**：`proposeAlignments`
+新增第三层 token-normal 标签键（camelCase/数字/分隔符切词、小写、保序，双侧均无歧义才提议），本地复现
+`ra1-M1` 读数由 tp/fp/fn 129/18/130 提升至 **139/19/120**：micro P 0.8797 / R 0.5367 / **F1 0.6667** /
+F2 0.5821 / F0.5 0.7800，consistency violations 0、non-conservative 7、leaked 13、added 2285；`ra1-M3` F1
+0.6004（tp 139 / fp 19 / fn 166）。新增 `extendAlignmentZone`（调用方准入：声明端点、一源一目标、`caller-supplied`
+cue；能力 `O-119`，清单 **119/119 shipped**、保证导出 **68**）与 `cortex-eval/src/ontology-oaei-oracle.ts`
+（未匹配类 inventory/提示词/JSON 解析回声明 ID）+ `tools/oaei-conference.mjs --oracle deepseek` 预算守卫通道
+（LogMapLLM 选择性 oracle 方向）。首次 Runner 派发 run `49827618448`（21 calls、30,810+6,764 tok、**¥0.115732**）读 P 0.3248 / R 0.9266 / F1 0.4810（tp 240 / fp 499 / fn 19），consistency 0、non-conservative 21、leaked 4,530，高召回低精度、F1 低于词法基线，**保持 opt-in（默认 none）**并转入验证/过滤。2026 榜单核对：`oaei.ontologymatching.org/2026/results/`
+已上线（preliminary），Conference 结果页仍 404，官方表参考仍为未分发的 `rar2-M3`，`ra1` 读数属仪器读数，
+禁止同表排序；`08` 的「榜单覆盖 1/3」与权威台子结论不变，SOTA 参照仍为 ALIN 0.65 / LogMap 0.64（OAEI
+Conference `rar2-M3` 表）、pro-team（LLMs4OL）、`bge-small-en-v1.5`（BEIR dense）。本轮 Runner LLM 支出 **¥0.115732**，
+累计 **¥21.614167**。

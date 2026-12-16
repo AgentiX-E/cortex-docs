@@ -12530,3 +12530,18 @@ passed / 19 skipped / 312 subtests；vitest 9,639 passed / 0 failed；core 覆�
 （产品整体仍否：榜单覆盖 1/3、非 SOTA、发布凭据在仓库外）。剩余路径不变：全量生成 Pro（8–14 h ≤¥3）→ OAEI
 `rar2-M3`（4–8 h ¥0）→ 非分类关系 + 冠军同台（6–10 h ≤¥1）→ 竞品机制（6–10 h ≤¥1）→ BEIR dense（6–10 h ≤¥2），
 合计 **30–52 h / ≤¥7**。
+
+
+**§236.240 更新（OAEI 词法 token 归一 + 选择性 oracle 通道；Runner ¥0.115732，累计 ¥21.614167）**：`proposeAlignments`
+增加第三层 token-normal 标签键（camelCase/数字/分隔符切词、小写、保序、双侧无歧义才提议），`ra1-M1` 由
+129/18/130 提升到 **139/19/120**：P 0.8797 / R 0.5367 / F1 **0.6667** / F2 0.5821 / F0.5 0.7800（consistency 0、
+non-conservative 7、leaked 13、added 2285）；`ra1-M3` F1 0.6004。新增 `extendAlignmentZone`（`O-119`，能力
+**119/119**、保证导出 **68**）与 `cortex-eval/src/ontology-oaei-oracle.ts`（inventory/prompt/parser，四维
+100/100/100/100）+ `tools/oaei-conference.mjs --oracle deepseek` 预算守卫通道。首次 Runner 派发
+`49827618448`（21 calls、30,810+6,764 tok、¥0.115732）：P 0.3248 / R 0.9266 / F1 0.4810（tp 240 / fp 499 /
+fn 19），高召回低精度，**F1 低于词法基线故保持 opt-in（默认 none）**，下一步需验证/过滤。`./ontology`
+bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组。cortex 提交 `08235c1a`→`978b54b1`、
+`889389b3`→`9a368035`、`ff9ffa5d`→`0ed8750e`、`68815720`→`fdf7dfef`；cortex-docs 更新 `04` §236.240、`09`
+（119 项/O-119/68 导出/P3m）、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.9、`08`、`CONSUMER-CONTRACT-Operon.md`。
+`pnpm check` EXIT=0（`test:tools` 4,387 passed；vitest 9,669 passed）；产品完成度 119/119 = 100%；可发布信号
+（本体层）维持，产品整体仍否。剩余路径调整为 **34–54 h / ≤¥7.6**（新增 oracle 验证/过滤 4–6 h ≤¥0.6）。

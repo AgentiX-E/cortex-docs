@@ -10,8 +10,8 @@
 
 1. **本体是契约，不是库。** Cortex 不引入任何 Ontology DB（三元组库、图库、SPARQL 端点、推理服务），也不把它们做成「可选依赖」——因为「可选但缺失即降级」本身就是一种耦合，它让产品在客户机上悄悄变成另一个系统。
 2. **解耦不是声明，是三条可执行检查。** 依赖闭包零 I/O（禁止 `node:`/网络/数据库驱动/环境变量/时钟/随机）；反向依赖为零（除一个产品面文件外，任何非本体路径不得 import 本体层）；无存储端到端可跑（编译→校验→评分→推理→投影，零适配器）。
-3. **能力清单是数据，不是文档。** **118 项**能力写在 `packages/cortex-core/src/ontology/capabilities.ts`，每项带「落点 / 测试 / 权威测评 / 二值验收阈值 / 是否已交付」。文档里的表由代码生成并在构建时比对，**文档多一行或代码多一行都红门**。
-4. **当前交付 118 项，0 项已规格化未实现。** 初稿（2026-12-12）曾记为 90 项 / 38 已交付 / 52 未实现；那是 §236.213 关掉最后四行之前的快照，已移入 §11 沿革。今天仍保留同一条纪律：`specified` 不是「规划中」的散文，清零之后也不再把未测项写成已交付。
+3. **能力清单是数据，不是文档。** **119 项**能力写在 `packages/cortex-core/src/ontology/capabilities.ts`，每项带「落点 / 测试 / 权威测评 / 二值验收阈值 / 是否已交付」。文档里的表由代码生成并在构建时比对，**文档多一行或代码多一行都红门**。
+4. **当前交付 119 项，0 项已规格化未实现。** 初稿（2026-12-12）曾记为 90 项 / 38 已交付 / 52 未实现；那是 §236.213 关掉最后四行之前的快照，已移入 §11 沿革。今天仍保留同一条纪律：`specified` 不是「规划中」的散文，清零之后也不再把未测项写成已交付。
 5. **两处权威测评的挂载被更正。** 本体学习不能用 SHACL 评分（改用 LLMs4OL），本体对齐不能用 GERBIL 评分（改用 OAEI + 两条逻辑准则）。这两处更正不是学术洁癖，它们直接改变了验收阈值的定义（见 §6）。
 
 ---
@@ -73,7 +73,7 @@ patch.ts         ← 演化即值：基线身份、块作用域、确认、结�
 compliance.ts    ← 受治理读：fail-closed 端口绑定、五种具名拒绝、代价普查打字为 0、HMAC 证据
 schema.ts        ← 提案模式：required/type/range/值集/前缀白名单，违规必带字段路径，一批分「采纳/扣留」
 loose.ts         ← 松散读取：七种修复逐条记账，externalProposal 在类型上是 true
-capabilities.ts  ← 118 项清单本身，作为可校验的数据
+capabilities.ts  ← 119 项清单本身，作为可校验的数据
 ```
 
 依赖方向严格单向且无环，`terms` 是唯一零依赖的模块：
@@ -101,12 +101,12 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 | `named-graphs.ts` | 命名图 quad 折叠到三元组模型：`default-graph` 合并并返回 provenance，`refuse` 在非默认图出现时返回具名拒绝 | `terms.ts`（经 `fingerprintQuads` 复用既有摘要路径） |
 | `shape-cache.ts` | 内容寻址的形状缓存键 `shapesCacheKey = fingerprintQuads` 与调用方持有 `Map` 的缓存读取；`readShapesGraph` 仍是唯一编译器 | `terms.ts`、`shapes.ts` |
 | `partition.ts` | 按谓词把 quad 集划分为 relevant / irrelevant 并返回冻结的相关谓词 census；**限定为脏集界定，不是等价** | `terms.ts` |
-| `domain-sidecar.ts` | 宿主测评域侧车 `declareBenchmarkDomain`：排序冻结的 rows、domains 与双 tier 计数，不触碰 `BENCHMARKS`（19）与 118 行账本，重复 id 保留可见 | `terms.ts` |
+| `domain-sidecar.ts` | 宿主测评域侧车 `declareBenchmarkDomain`：排序冻结的 rows、domains 与双 tier 计数，不触碰 `BENCHMARKS`（19）与 119 行账本，重复 id 保留可见 | `terms.ts` |
 | `report-ports.ts` | 报告双向端口：`projectReport` 保留六字段比较行并把 `focusCount` / `scannedCount` 与 `accountsNotEquated: true` 并列；`liftReport` 按 `ShapesGraph` 解析 key 并点名 `unknownShapes` | `terms.ts`、`shapes.ts` |
 | `rl.ts` 薄守卫 | `materializeRlGuarded`：`onTruncated: 'report'` 保留闭包，`'refuse'` 在截断时返回具名理由；分母 78/78、17/17 与指纹不变 | 既有 `rl.ts` 自身选项 |
 
 这六个落点都是**纯值组合**：不持有跨调用状态（缓存 Map 在调用方），不改任何分母（78 规则 /
-17 false-headed / 118 能力行 / 19 内核基准 ID / 98 SHACL approved），不增第四条钉住边，不引入
+17 false-headed / 119 能力行 / 19 内核基准 ID / 98 SHACL approved），不增第四条钉住边，不引入
 运行时 I/O。X7 消费契约在 `manifest.ts` 与 `tools/ontology-kernel.mjs` 的基础上把 9 个新端口函数
 加入保证导出（30 → 39），并继续由 `--self-test` 五类失败与契约测试双向核对。
 
@@ -136,13 +136,13 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 
 ---
 
-## 5. 全部 Ontology 相关能力（118 项）
+## 5. 全部 Ontology 相关能力（119 项）
 
 按家族汇总（完整逐项表在 `cortex/docs/ONTOLOGY-KERNEL.md` 的 markers 区块内，由 `tools/ontology-independence.mjs --write` 生成）：
 
 | 家族 | 项数 | 已交付 | 编号 | 这一族在验收上靠什么 |
 |---|---:|---:|---|---|
-| 本体学习 learning | 11 | **11** | O-01…O-10、O-90 | LLMs4OL 三任务 F1/SGS；封闭类型空间靠契约测试；候选区与断言图零交叉 |
+| 本体学习 learning | 12 | **12** | O-01…O-10、O-90、O-119 | LLMs4OL 三任务 F1/SGS；封闭类型空间靠契约测试；候选区与断言图零交叉；OAEI 词法/选择性 oracle 对齐补全 |
 | 本体推理 reasoning | 23 | **23** | O-11…O-24、O-91…O-99 | SHACL 1.0/1.2 两级符合性；OWL2-RL 覆盖算术；焦点计数反空过；多跳遍历受 domain/range 许可 |
 | 统一语义内核 kernel | 26 | **26** | O-25…O-34、O-102…O-117 | 单一事件流、typed-at-write、双时态、索引与规范化；图投影丢弃重建签名相同；F 侧函数 DSL/九算子/双图试跑/关闭目录、`GraphSnapshot` 折叠与隔离、`kernelId` 十项覆盖与深冻结、`σ` 受控 patch 与 anchor 回归、逻辑 tick span |
 | 语义契约与投影 contract | 12 | 12 | O-35…O-44、O-89、O-100 | 往返确定性、指纹稳定、N-Triples 往返（RDF 1.1） |
@@ -153,9 +153,9 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 | 进化治理 evolution | 8 | **8** | O-73…O-80 | 配对门控（McNemar + bootstrap）；锁定实体不可变；发布状态由日志重推 |
 | 度量与验收 measurement | 10 | **10** | O-81…O-88、O-101、O-118 | 清单完整性与文档漂移、无存储验收、指纹、变异自检；分母对账、全 outcome 计数、Holm/簇 bootstrap/精确符号翻转/dz/pass^k |
 
-合计 **118 项，已交付 118 项，已规格化 0 项**（§236.213 关掉最后四行；§236.239 新增 17 行 `O-102`–`O-118` 全部 shipped）；其中条目声明里带 runner 级 benchmark 的仍是那批「要出分数得派发」的行，其余全部在本地纯函数即可判定。
+合计 **119 项，已交付 119 项，已规格化 0 项**（§236.213 关掉最后四行；§236.239 新增 17 行 `O-102`–`O-118` 全部 shipped；§236.240 新增 `O-119`）；其中条目声明里带 runner 级 benchmark 的仍是那批「要出分数得派发」的行，其余全部在本地纯函数即可判定。
 
-缺口的形状曾经很不均匀：推理侧先到 22/23，学习侧长期停在 2/11，合规、抽取、编译、进化四族一度是 0。到 §236.213 为止十族全满，于是今天这句话可以改成：**本层既能消费本体，也能产生本体**——产生那一侧由 learning 的 11 行（语料、候选、类型、边、准入、候选区、对齐）撑起来，而审批与进化两族是它能安全落地的前置。
+缺口的形状曾经很不均匀：推理侧先到 22/23，学习侧长期停在 2/11，合规、抽取、编译、进化四族一度是 0。到 §236.213 为止十族全满，于是今天这句话可以改成：**本层既能消费本体，也能产生本体**——产生那一侧由 learning 的 12 行（语料、候选、类型、边、准入、候选区、对齐）撑起来，而审批与进化两族是它能安全落地的前置。
 
 「已交付」的判据不是有代码，而是三条同时成立：有一个已发布的入口能到达（`cortex-core/ontology` 或 `cortex-memory` 的 gate）、有测试文件覆盖、有带阈值的验收条目。清单里每一行的 `surface` 字段就是那个入口。
 
@@ -182,6 +182,7 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 | O-116 | 受控补丁复核、anchor 回归与代际 | 同文件：`S` 走 `checkDl`（`dl-violation` 带 DL 码）、`F` 走双图试跑、anchor 回归拒绝、`generation+1` 且旧代可读 |
 | O-117 | 轮次上限与确定性 20% 抽样 | 同文件：>5 或非整数抛 `RangeError`；空列表 `[]`；抽样按 `sha256Hex("round:item")` 排序且 size=`max(1,ceil(0.2n))` |
 | O-118 | 分母对账、计数 outcome 与配对报告 | `ontology-kernel-evaluator.test.ts`：missing/duplicate/unknown/bad-input 拒绝；非 `correct` 记 0；Holm、固定种子簇 bootstrap、n>16 精确符号翻转拒绝、`dz`、`pass^k` |
+| O-119 | 闭词表对齐补全（token 归一 + 调用方准入） | `ontology-alignment.test.ts`：token 边界配对并记 `label-token`、folded 优先、双侧歧义不提议；`extendAlignmentZone` 接受排序冻结、重复返回原区、`zone-mismatch`/两侧 `dangling-endpoint`/`self-correspondence`/`conflicting-assignment` 拒绝；`ontology-oaei-oracle.test.ts` 12 例（inventory/提示词/解析/完成上限/排序） |
 
 **反空过设计（`O-20`）值得单独说。** 一个校验器返回 `conforms: true` 且 results 为空，与「它一个焦点节点都没选中」在报告上不可区分。`focusCensus` 记录每个形状选中的焦点数，于是「一次什么都没检查的通过」变成可读的数字。这与「在 0 道题上报 100% 正确率」是同一类缺陷。
 
@@ -216,12 +217,12 @@ compliance（canonical + cache/sha256）    candidate（approval + projection + 
 
 `node tools/ontology-independence.mjs` 在 `cortex` 仓库根输出：
 
-2026-12-16 实测（`node tools/ontology-independence.mjs`；`files` 现为 51，见 §236.239 沿革）：
+2026-12-16 实测（`node tools/ontology-independence.mjs`；`files` 现为 51，见 §236.239 沿革；§236.240 后 census 119 / benchmarked 50）：
 
 ```
 files: 51
 observations: {"fingerprint":"4295219c…","shapes":2,"owlQuads":8,"shaclQuads":11,"rlDerived":8,"rlCoverage":"78/78",…}
-census: {"total":118,"shipped":118,"specified":0,"byFamily":{"learning":11,"reasoning":23,"kernel":26,"contract":12,"approval":6,"compliance":5,"extraction":9,"compilation":8,"evolution":8,"measurement":10},"byTier":{"offline":74,"runner":44},"benchmarked":49}
+census: {"total":119,"shipped":119,"specified":0,"byFamily":{"learning":12,"reasoning":23,"kernel":26,"contract":12,"approval":6,"compliance":5,"extraction":9,"compilation":8,"evolution":8,"measurement":10},"byTier":{"offline":74,"runner":45},"benchmarked":50}
 ```
 
 `--self-test` 输出：`8 mutations, all detected`。
@@ -246,6 +247,7 @@ census: {"total":118,"shipped":118,"specified":0,"byFamily":{"learning":11,"reas
 | **P4（三族官方同口径 + 产品学习门关系提议入图 + Task A/B term-typing pass + 强模型与冠军同台 + 关系/端点/类型角色约束，§236.238）** | LLMs4OL 评测夹具：exact + fuzzy + semantic 算术打分器、`tools/llms4ol-embeddings.py`（官方 nomic 向量表）、`tools/llms4ol-gate.mjs`（产品 `createLearningGate`）、dispatch-only `ontology-llms4ol.yml` / `ontology-llms4ol-semantic.yml` / `ontology-competitor.yml`、`reasoningEffort` 与推理线传输预算 `llms4olTransportOptions`（300 s/420 s）、关系提议 `edges` 窗口复核入图、闭词表 term-typing pass（`--type-terms`、`pass_mode`，Task A 加 `restrictTaskATermTyping` / `unplacedTaskATerms` / `mergeTaskATermTypingPredictions` 与表面形式展开）、冠军 pro-team 代码 pinned `7c43bf7c…` 同模型驱动 `tools/llms4ol-competitor.py`、`constrainPredictedOntology` / `allowedRelationVocabulary` / `LLMS4OL_CORE_RELATIONS` 关系/端点/类型角色约束与 typing 有界跟进（§236.238） | P1、DeepSeek 可用 | Task A 2018 term-typing 阶段（§236.236，run `49763930038`，增量 ¥0.058398）：exact **0.6610** / fuzzy **0.7484** / semantic **0.7459** / TT **0.8239**（tp 964 / pred 1,169 / ref 1,171）/ Taxonomy **0.7168** / Non-Tax 0；流水线账本 ¥4.168280；产品学习门 A（§236.236 预测）admitted 17,136/19,012、grounded rate 0.8179（macro）、edge macro F1 0.5956 / micro **0.6373**、heldEdges 3,188、`fabricated=0`；Task B 1799 term-typing 阶段（§236.235，run `49752284730`，增量 ¥0.011008）：exact **0.9240** / fuzzy **0.9280** / semantic **0.9313** / TT **0.9946** / Taxonomy **0.9546** / Non-Tax 0，流水线账本 ¥3.995822，产品学习门 B admitted 7,558、edge F1 0.7908；Pro low-effort B 20 例 0.8781 < Flash 0.8904、A 20 例 0.6345 > Flash 0.6284；闭词表提示 100 例探测 graph 0.8515 vs 0.8491 未达门槛（opt-in）；**§236.237 Pro typing 反超**：Task B run `49774468959`（complete，¥0.3645）exact **0.9240** / TT **1.0000**（467/467）/ Taxonomy 0.9546，Task A run `49778473602`（complete，¥0.270027）exact **0.661168** / TT **0.8287**（tp 975 / pred 1,182 / ref 1,171），均超过 Flash（B 0.92395 / 0.9946；A 0.660958 / 0.8239）；**冠军同模型同 100 例**（run `49774500122`，¥0.455350）冠军 graph 0.9127 / TT 0.9825 / Taxonomy 0.9255 vs cortex 0.9202 / 1.0000 / 0.9586（+0.75 / +1.75 / +3.31）；**§236.238 关系/端点/类型角色约束 + typing 覆盖补全**：Task A run `49794637254`（complete，22,288+2,892 tok，¥0.067712）exact **0.6659** / fuzzy **0.7539** / semantic **0.7514**（run `49795056149`，¥0）/ TT **0.8265**（967/1,169/1,171）/ Taxonomy 0.7168 / 账本 ¥4.177594，Task B run `49794649077`（complete，4,872+166 tok，¥0.011072）exact **0.9266** / fuzzy **0.9291** / semantic **0.9322**（run `49795067102`，¥0）/ TT **0.9936**（463/465/467）/ Taxonomy 0.9562 / 账本 ¥3.995886；产品学习门 B admitted 7,478/9,508、grounded 0.7305、edge macro 0.7241 / micro **0.7944**、`fabricated=0`，A admitted 16,327/18,111、grounded 0.8049、edge macro 0.6040 / micro **0.6495**、`fabricated=0`；Pro 同约束离线 A 0.6661 / TT 0.8305、B 0.9267 / TT 0.9979 | 已完成评估侧三族同口径、补全阶段、Task A/B term-typing 阶段与产品学习门验收；Task A 与 Task B 全部公开行领先 pro-team，Pro typing 阶段反超 Flash，冠军代码同模型同子集实测领先；剩余全量生成阶段 Pro 对读、OAEI `rar2-M3`（联网复核仍未分发）、非分类关系抽取与冠军 Task A/全量同台；§236.238 约束后 A/B 全维领先 pro-team、Pro 同约束领先幅度 0.01–0.02 graph（token 7×–33×） | **¥21.498435 累计**（§236.238 本轮实际支出 ¥0.269242，§236.237 ¥3.004762，高峰费率口径） |
 | **P5（已完成，§236.223）** | OAEI Conference 夹具（21 组 + 两条逻辑准则）：转换器 `tools/oaei-prepare.py`、打分器 `cortex-eval/src/ontology-oaei.ts`（100/100/100/100）、CLI `tools/oaei-conference.mjs`、dispatch-only `ontology-oaei.yml` | —（纯词法基线，不依赖模型接线） | **已出 `ra1` 仪器读数**：21/21 对、0 拒绝，`ra1-M1` micro P 0.8776 / R 0.4981 / F1 0.6355（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 0.5708；consistency violations **0**、non-conservative 7 对 / leaked 13；官方表用 `rar2-M3` 且未公开分发，**不与官方表同表比较** | 1–2 轮（6–8 h） | **¥0**（无模型调用；初稿 ¥10–20/轮已作废并记入 §11） |
 | **P3k（已完成，§236.222）** | 主机消费端口 X1–X7 去名落地：命名图折叠、形状缓存键、谓词分区、守卫截断、测评域侧车、报告端口、消费契约扩至 39 导出；文档融合 | P0–P3j | 5 新模块四维 100%；78/17/101/19/98 分母不变；纯度/三条钉住边/预算保持；8 变异全检出 | — | ¥0 |
+| **P3m（已完成，§236.240）** | 对齐基线与选择性 oracle：词法 token 归一三层匹配（exact → folded → token-normal，双侧无歧义才提议）、`extendAlignmentZone` 准入（声明端点/一源一目标/`caller-supplied` cue、`O-119`）、`cortex-eval/src/ontology-oaei-oracle.ts`（inventory/prompt/parser）、`tools/oaei-conference.mjs --oracle deepseek` 与预算守卫 | P0–P3l | `ra1-M1` P 0.8797 / R 0.5367 / F1 0.6667（tp 139 / fp 19 / fn 120），consistency 0；`ontology-oaei-oracle.ts` 四维 100%；保证导出 68；能力 119/119；`./ontology` 75,943 B gzip（+839，2% 带内）；oracle 首次派发 `49827618448`（¥0.115732）读 P 0.3248 / R 0.9266 / F1 0.4810（tp 240/fp 499/fn 19），低于词法基线保持 opt-in | — | ¥0.115732 |
 | **P3l（已完成，§236.239）** | 编译闸门 F 侧与冻结层：`kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`；`manifest.ts` 39→67、`capabilities.ts` 101→118；Operon 消费契约；`tools/ontology-kernel.mjs` 追加 28 符号；entry 预算 904 KiB、bundle 基线 `./ontology` 75,104 B gzip | P0–P3k | 65 例新测试全过；六模块四维 100%；`ontology-kernel.mjs` 67 导出 / 54 模块 / 157 说明符；`test_ontology_table.py` 6 例通过（`EXPECTED_ROWS=118`）；`pnpm check` 全绿 | — | ¥0 |
 
 P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 runner 基础设施，P5 依赖 P4 的模型接线。**P4/P5 的成本下限由 token 计价决定，上限由「同一测试集反复调参」的次数决定**——因此这两步都必须保留留出集，并按 §6.1 的统计口径报差值，否则成本会变成没有尽头的调参预算。（§236.223 实测补充：P5 以纯词法 `proposeAlignments` 为预测区，不调用任何模型，因此不依赖模型接线，实际成本 ¥0；原依赖假设保留于此以保留历史。）
@@ -257,11 +259,11 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 | 维度 | 当前 | 判据 |
 |---|---|---|
 | 本体层可被用户使用 | **是** | `@agentix-e/cortex-core/ontology` 子路径 + `createOntologyGate`（文档或已发布提案）可用 |
-| 本体层 API 稳定性 | **草案 → 消费契约可自检** | 尚无 `1.0` 语义承诺；但子路径的 67 个保证导出已由 `ONTOLOGY_KERNEL_MANIFEST` 以数据暴露，`arity`/`typeof`/`runtime.io=false`/`sha256Hex("abc")` 向量由内核门禁与下游门禁双向核对 |
+| 本体层 API 稳定性 | **草案 → 消费契约可自检** | 尚无 `1.0` 语义承诺；但子路径的 68 个保证导出已由 `ONTOLOGY_KERNEL_MANIFEST` 以数据暴露，`arity`/`typeof`/`runtime.io=false`/`sha256Hex("abc")` 向量由内核门禁与下游门禁双向核对 |
 | 无 DB 可用性 | **已证明** | 三条独立性检查 + 无存储端到端运行 |
 | 验收完备度 | **已证明（推理侧）** | SHACL 1.0 Core **98/98** partial 与 full（快照 `f8f2489a46b1`）；OWL 2 RL **78/78**、**17/17** |
-| 能力覆盖率 | **118/118 = 100%** | 清单里 `shipped` 计数 |
-| 可发布 | **是（门槛已过）** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前 **118/118 = 100%**，`reverse = 0`、`closure = 0`、`specified = 0`。四行在 §236.213 关闭：learning 2（`O-07`/`O-08`，对齐候选区 + 两条逻辑准则）、kernel 1（`O-30` 投影重建）、reasoning 1（`O-24` 类型化多跳）；十族全满。注意这里说的「可发布」是**本体层**的门槛，不是产品整体：产品侧仍缺两个榜单分数与浏览器轴端到端验收（见 §236.213 第四、五节） |
+| 能力覆盖率 | **119/119 = 100%** | 清单里 `shipped` 计数 |
+| 可发布 | **是（门槛已过）** | 触发条件：`shipped / total ≥ 80%` 且非本体路径保持零 import；当前 **119/119 = 100%**，`reverse = 0`、`closure = 0`、`specified = 0`。四行在 §236.213 关闭：learning 2（`O-07`/`O-08`，对齐候选区 + 两条逻辑准则）、kernel 1（`O-30` 投影重建）、reasoning 1（`O-24` 类型化多跳）；十族全满。注意这里说的「可发布」是**本体层**的门槛，不是产品整体：产品侧仍缺两个榜单分数与浏览器轴端到端验收（见 §236.213 第四、五节） |
 
 **可发布信号**：当 P1、P2、P3 三门的产物同时绿，且 `census.shipped / census.total ≥ 0.8`、`reverse = 0`、`closure = 0` 时，本体层可以随下一个 minor 版本发布，并在 README 中声明「SHACL Core 子集 + OWL 2 RL 子集，附覆盖算术」——**声明里必须带分母**。
 
@@ -274,7 +276,7 @@ P1–P3 可以并行（互不依赖 P0 之外的产物），P4 依赖 P1 的 run
 1. **可审计性**：一条事实为什么被拒，现在是一个封闭理由码 + 一条结构化结果，而不是一句日志。
 2. **可迁移性**：用户的模型能导出成 OWL/SHACL/JSON-LD，字节确定——这意味着他们不会被锁在 Cortex 里。
 
-在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：51 个实现模块、三条按路径钉死的本地边、8 个变异自证的检查、118 项能力逐项带阈值、67 个可由清单自检的保证导出。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
+在这条线上，Cortex 的定位不是「比 ontobricks 更全」，而是「比任何一个竞品都更容易被验收」：51 个实现模块、三条按路径钉死的本地边、8 个变异自证的检查、119 项能力逐项带阈值、68 个可由清单自检的保证导出。**这不是 SOTA 宣称，这是 SOTA 的前提**——没有可验收的基线，任何「超越」都只能是叙事。
 
 ---
 
@@ -463,6 +465,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-16 §236.237 | BEIR TREC-COVID 残差 −4.70；Pro typing 超时且未反超；冠军代码未同台 | 连字符在分析器边界分段（`ad6d74f9`→`15951545`），BEIR 六集 anchored 0.3961 vs 0.3963、6/6 在 ±0.02、production 0.4174；`llms4olTransportOptions` 300s/420s（`fd8c024d`→`1117cc86`），Pro B/A typing 0.9240/TT 1.0000 与 0.661168/TT 0.8287 反超 Flash；冠军代码同模型同 100 例 graph 0.9127 vs 0.9202（`8fb63693`→`c67bd732`、`c11dfec0`→`e1cffed7`）；`pnpm check` EXIT=0、vitest 9,568 passed；本轮 ¥3.004762，累计 ¥21.229193 | 正文 P4 行、§10/§11、`MEASURE-LEXICAL-FLOOR.md` §14 与 08 行更新；旧读数保留；全量生成阶段 Pro、OAEI `rar2-M3`、冠军 Task A/全量与 BEIR dense 差距为下一优先 |
 | 2026-12-16 §236.238 | LLMs4OL 预测含非金标关系词（Task A 630 `part-of` 等）、type 主语 `instance-of` 角色错误（Task A 1,662/1,990）、Task A 30-term 案例只答 4 条且解析诊断全零 | `constrainPredictedOntology`（关系闭词表/类型角色/Task B 端点闭词表）+ typing 最多一次有界跟进；提示词改写已回滚；A exact 0.6659 / TT 0.8265（账本 ¥4.177594）、B 0.9266 / TT 0.9936（¥3.995886）；产品学习门 micro edge F1 B 0.7944 / A 0.6495、`fabricated=0`；Pro 同约束离线 A 0.6661/TT 0.8305、B 0.9267/TT 0.9979；本轮 ¥0.269242，累计 ¥21.498435 | 正文 P4 行、§10/§11 与 08/03/景观文档更新；旧读数保留；全量生成阶段 Pro、OAEI `rar2-M3`、冠军 Task A/全量、BEIR dense 差距为下一优先 |
 | 2026-12-16 §236.239 | 编译闸门 F 侧与冻结层缺失（G-01…G-08）；能力 101 / 导出 39 / 模块 45 / 闭包 48 模块 131 说明符 / 707,298 B（预算 746 KiB）/ bundle 59,993 B gzip / 第一消费契约仅 NovaDB | 新增 `kernel/` 六纯值模块与 65 例测试（逐文件四维 100%）；能力 **118/118**（`O-102`–`O-118`）；保证导出 **67**；闭包 **54 模块 157 说明符**、857,321 B（837 KiB，预算 904 KiB）；bundle `./ontology` **75,104 B gzip**（根 58,571 B）；`test_ontology_table.py` 期望 118；新增第二消费契约 `CONSUMER-CONTRACT-Operon.md`；`compileOntology.fingerprint` 不变；¥0 | 正文 §1/§4/§5/§6.3/§7/§8/§9 更新为现况；旧读数在本表保留；编译闸门测量口径写入 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（REFERENCE_ONLY） |
+| 2026-12-16 §236.240 | OAEI Conference 词法基线仅 exact/folded（R 0.4981、F1 0.6355）；无调用方准入端口；无选择性 oracle 通道 | 词法 token 归一三层匹配（`ra1-M1` tp/fp/fn 129/18/130→**139/19/120**，P 0.8797 / R 0.5367 / F1 **0.6667** / F2 0.5821 / F0.5 0.7800，consistency 0）；新增 `extendAlignmentZone`（`O-119`，能力 **119/119**、保证导出 **68**）；新增 `ontology-oaei-oracle.ts`（四维 100%）与 `--oracle deepseek` 预算守卫通道；`ra1-M3` F1 0.6004；`./ontology` 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组；oracle 首次派发 `49827618448` ¥0.115732 读 F1 0.4810，保持 opt-in；累计 ¥21.614167 | 正文 §1/§4/§5/§6.3/§7/§8/§9 更新为现况；旧读数在本表保留；oracle 首次派发 `49827618448`（¥0.115732）：P 0.3248 / R 0.9266 / F1 0.4810，高召回低精度，保持 opt-in |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），
