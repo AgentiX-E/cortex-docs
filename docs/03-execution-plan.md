@@ -12388,3 +12388,17 @@ sh:ByTypes`（`collectProperties` 索引）；`shacl-conformance.mjs --suite cor
 Runner 成本 ¥0，累计 ¥17.076639。剩余：Task B 召回/强推理想线（8–12 h，≤¥2）→ C7 LUBM/WatDiv
 （6–10 h）→ TREC-COVID（4–6 h）→ 竞品同台（4–8 h，≤¥1）→ 10 个 RDF 1.2 语法文件（4–8 h），
 合计约 26–44 h / ≤¥3。
+
+**§236.232 更新（SHACL 1.2 分母修复 + RDF 1.2 项模型与 reifier 语义）**：核查发现上一轮
+`163/163` 的分母漏掉 10 个 RDF 1.2 语法文件各含的 1 个用例；`tools/shacl-core-snapshot.py` 增加
+`pyoxigraph 0.5.14` 回退（rdflib 无法解析时），**197/197 文件全部转换、unconvertible 清零**，
+digest `2fbfd54ed00ab943`；产品内核 `terms.ts`/`ntriples.ts` 实现 `TripleTerm`、`rdf:dirLangString`
+方向标签与 `@lang--ltr` 解析/序列化；`shapes.ts` 实现 `sh:nodeKind sh:TripleTerm`、reifier 注解
+（message/severity 覆盖、deactivated 只停用该约束或 property 链接）、`sh:reifierShape` +
+`sh:reificationRequired`（第 38 组件 `sh:ReifierShapeConstraintComponent`）、`sh:uniqueLang` 方向。
+`shacl-conformance.mjs --suite core12 --check` 读数 **cases 173 / runnable 173 / partial 173/173 /
+full 173/173 / blocked 0 / failed 0**，1.0 保持 98/98；`pnpm check` EXIT=0（`test:tools` 4,377 passed、
+vitest 9,519 passed / 0 failed，cortex-core 覆盖 99.63/98.74/99.92/99.89）；提交 `347c679d` →
+远端 `34f22f7f`（28 files，+1,228/−168）。Runner 成本 ¥0，累计 ¥17.076639。剩余：Task B 召回/强推理
+（8–12 h，≤¥2）→ C7 LUBM/WatDiv（6–10 h）→ TREC-COVID（4–6 h）→ 竞品同台（4–8 h，≤¥1），
+合计约 22–36 h / ≤¥3。

@@ -409,3 +409,19 @@ U+000D）、`sh:subsetOf`（focus 路径可达集合）、`sh:rootClass`（数�
 1.0 保持 98/98；10 个 RDF 1.2 语法文件（`{| |}`/`<<( )>>`）仍为 rdflib 转换器缺口。单测新增
 21 例（`ontology-shapes-12.test.ts` 34 例），`shapes.ts` 覆盖 98.99/97.34/100/100，
 `pnpm check` EXIT=0、vitest 9,506 passed。Runner 成本 ¥0（累计 ¥17.076639，高峰费率口径）。
+
+**§236.232 补充（RDF 1.2 项模型与 SHACL 1.2 reifier 语义，173/173）**：核查发现 SHACL 1.2 Core
+读数 `163/163` 的分母漏掉 10 个 RDF 1.2 语法文件（`{| |}` 注解语法、`<<( )>>` triple term、
+`@ar--ltr` 方向标签）各含的 1 个 `sht:Validate` 用例——`rdflib 7.5.0`（以及 7.6.0）均不支持。
+`tools/shacl-core-snapshot.py` 增加 `pyoxigraph 0.5.14` 回退转换，**197/197 文件全部转换、
+unconvertible 清零**（digest `2fbfd54ed00ab943`）。产品内核 `terms.ts`/`ntriples.ts` 实现 RDF 1.2
+项模型（`TripleTerm`、`Literal.direction` / `rdf:dirLangString`、`termKey` 的 `T(<<…>>)` 与
+`@ar--ltr`、N-Triples 解析/序列化）；`shapes.ts` 实现 SHACL 1.2 剩余语义：`sh:nodeKind sh:TripleTerm`
+（七种 node kind）、reifier 注解（`sh:message`/`sh:severity` 覆盖该约束、`sh:deactivated` 只停用该
+约束或 `sh:property` 链接）、`sh:reifierShape` + `sh:reificationRequired`（第 38 组件
+`sh:ReifierShapeConstraintComponent`）、`sh:uniqueLang` 区分方向标签。读数：
+`shacl-conformance.mjs --suite core12 --check` **cases 173 / runnable 173 / partial 173/173 /
+full 173/173 / blocked 0 / failed 0**；1.0 保持 98/98。新增单测 13 例（ntriples 4、terms 2、
+shapes-12 7），`ontology` 47 文件 1,190 passed；`pnpm check` EXIT=0（`test:tools` 4,377 passed、
+vitest 9,519 passed / 0 failed）；提交 `347c679d` → 远端 `34f22f7f`。Runner 成本 ¥0（累计 ¥17.076639，
+高峰费率口径）。

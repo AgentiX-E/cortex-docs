@@ -57362,3 +57362,67 @@ Flash 2/8、Pro 9/27 元每百万 token；③ 图链接不变；④ 尚未穷尽
 选择性 oracle、purrdf refutation、10 个 RDF 1.2 语法文件；⑤ 剩余路径见上表 26–44 h / ≤¥3；
 ⑥ 机制侧：新约束全部落在 `validateShapes` 同一纯值入口，`cortex-core`/`cortex-memory` 再导出
 一致，无评估/产品割裂。
+
+## §236.232 SHACL 1.2 分母修复与 RDF 1.2 项模型 / reifier 语义（¥0）
+
+**前置缺陷（本轮实测发现）**：上一轮报出的 SHACL 1.2 Core 读数 `163/163` 的分母有误——源目录 197 个
+`.ttl` 中有 10 个 RDF 1.2 语法文件（`{| |}` 注解语法、`<<( )>>` triple term、`@ar--ltr` 方向语言
+标签）因 `rdflib 7.5.0` 无法解析被列为 unconvertible，但这 10 个文件各含 1 个 `sht:Validate` 用例
+（`misc/deactivated-003`、`misc/message-002/003`、`misc/severity-003/006`、`property/nodeKind-002`、
+`property/reifierShape-001/002/003`、`property/uniqueLang-003`），因此 163 例读数漏掉了这 10 例。
+
+**修复与交付**：
+
+1. **转换器 RDF 1.2 回退**：`tools/shacl-core-snapshot.py` 在 rdflib 转换失败时回退 `pyoxigraph`
+   0.5.14（`Store.load(..., RdfFormat.TURTLE, base_iri=public)`），把四类项归一为 tuple 后走同一条
+   内容寻址空白节点路径；`rdflib 7.6.0` 实测仍不支持 RDF 1.2，故选 pyoxigraph。重建快照：
+   **197/197 文件全部转换、`unconvertible` 清零、原有 187 个 `.nt` 字节不变**，manifest digest
+   `fe044825f549d606` → `2fbfd54ed00ab943`，manifest 新增 `converted` 版本记录（`rdflib 7.5.0` /
+   `pyoxigraph 0.5.14`）。`tools/requirements-dev.txt` 追加 `rdflib>=7.5,<8`、`pyoxigraph>=0.5,<0.6`；
+   `tools/__tests__/test_shacl_snapshot_suites.py` 改为断言 197 文件全转换、无 unconvertible、新增
+   `test_convert_falls_back_for_rdf12_turtle`（5 passed）。
+2. **产品内核 RDF 1.2 项模型**：`terms.ts` 新增 `TripleTerm`（`kind:'triple'`）、`Literal.direction`
+   （`rdf:dirLangString`）、`dirLangLiteral()`、`tripleTerm()`；`termKey` 给 triple term 规范拼写
+   `T(<<…>>)`、给方向标签 `@ar--ltr`；`ntriples.ts` 解析/序列化 `<<( … )>>` 与 `@lang--ltr`。
+3. **产品内核 SHACL 1.2 剩余语义**（`shapes.ts`，组件 37→38）：`sh:nodeKind sh:TripleTerm`
+   （七种 node kind）；reifier 注解索引（`rdf:reifies <<( S P O )>>` 上的 `sh:message`/`sh:severity`
+   覆盖该约束、`sh:deactivated` 只停用该约束或 `sh:property` 链接）；`sh:reifierShape` +
+   `sh:reificationRequired`（第 38 个组件 `sh:ReifierShapeConstraintComponent`，对
+   `(focus,path,value)` 的每个 reifier 校验、缺失且 required 时报错）；`sh:uniqueLang` 区分
+   `ar--ltr`/`ar--rtl`。`alignment.ts` 的 `mentionsOnly` 显式拒绝 triple term。
+4. **单测**：`ontology-ntriples.test.ts` 新增 4 例、`ontology-terms.test.ts` 新增 2 例、
+   `ontology-shapes-12.test.ts` 新增 7 例（TripleTerm 匹配、reifierShape 两坏 reifier、reificationRequired、
+   reifier deactivated 停用约束与 property 链接、message/severity 覆盖、方向 uniqueLang、非 triple
+   reifies 被忽略）；`cortex-memory` 组件数断言 37→38；`tools/export-census-baseline.json` 重建
+   （789 已知孤儿 / 23 组）；`docs/SHACL-CONFORMANCE.md`、`docs/ONTOLOGY-KERNEL.md` 同步。
+5. **读数**：`node tools/shacl-conformance.mjs --suite core12 --check` → **cases 173 / runnable 173 /
+   partial 173/173 / full 173/173 / blocked 0 / failed 0**（此前漏掉的 10 例全部运行并通过）；1.0 保持
+   **98/98**；两个套件 `--check` 均 "the recorded reading still holds"。
+6. **门禁**（`/workspace/check-iter232b.log`）：`pnpm check` **EXIT=0**；`test:tools` 4,377 passed /
+   19 skipped / 308 subtests；vitest **9,519 passed / 0 failed**（core 2,525 · storage 167 · ai 484 ·
+   eval 4,126 · memory 2,217）；覆盖率门禁 cortex-core 99.63/98.74/99.92/99.89、storage 100×4、
+   ai 100×4、eval 99.64/98.77/99.86/99.81、memory 99.75/99.48/99.86/99.80；`docs:crosscheck` 80/81
+   （319 文档）；bundle guard `./ontology` 64,650 gzip vs baseline 63,491（+1,159，在 +2% 预算内 PASS）；
+   `ontology` 定向 47 文件 1,190 passed。
+7. **提交**：`347c679d` → 远端 `34f22f7f`（父 `c87d1732`，28 files changed，+1,228/−168）。
+   Runner 成本 **¥0**（无模型调用），累计仍为 **¥17.076639**（高峰费率口径）。
+
+**当前位置与剩余步骤**｜当前位置：SHACL 1.0/1.2 两套 W3C Core 套件分别 98/98 与 173/173（无 blocked
+候选、无 unconvertible 文件），RDF 1.2 项模型与 reifier 语义已入产品内核；最大短板仍为 LLMs4OL
+Task B 漏召回与强模型未反超。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| Task B 召回（端点准入率/单继承策略）与强推理想线 | 8–12 h | ≤¥2 |
+| C7 LUBM / WatDiv 规模曲线（R²≥0.95） | 6–10 h | ¥0 |
+| TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 |
+| 开源竞品接入 Runner 同台（注意 18） | 4–8 h | ≤¥1 |
+| **合计** | **22–36 h** | **≤¥3** |
+
+**六问回写（§236.232）**：① SHACL 1.0/1.2 Core 完备且分母已修正为 173/173（197 文件全转换、无
+unconvertible）；LLMs4OL 三族全量与 OAEI `ra1` 读数已出；仍缺 OAEI 官方 `rar2-M3` 参考与竞品同台；
+② 冠军 pro-team（Task B semantic 0.8692 / exact 0.8480；Task A semantic 0.7416 / exact 0.5353，
+Python/HF，成本未披露）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③ 图链接不变；④ 尚未穷尽：
+冠军闭词表 RAG、LogMapLLM 选择性 oracle、purrdf refutation；RDF 1.2 语法文件项已闭合；⑤ 剩余路径见
+上表 22–36 h / ≤¥3；⑥ 机制侧：RDF 1.2 项与 reifier 语义全部落在 `terms.ts`/`ntriples.ts`/`shapes.ts`
+同一纯值入口，`cortex-core`/`cortex-memory` 再导出一致，无评估/产品割裂。

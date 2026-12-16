@@ -216,7 +216,7 @@ Mem0：BEAM-1M 64.1%（6,719 tok/题）、BEAM-10M 48.6%（6,914 tok/题），�
 
 | 台子 | 权威口径 | Cortex 当前读数 | 竞品/公开参照 | 成本口径 |
 |---|---|---|---|---|
-| W3C SHACL 1.0/1.2 Core | partial（`sh:conforms`）+ full（规范化报告行等价）；1.0 approved cases 98，1.2 Core 套件 163 cases | 1.0 快照 `f8f2489a46b1` **98/98** partial+full、blocked 0；1.2 快照 `6c5ff0401783`（§236.231）：197 源文件中 187 转 NT、10 为 RDF 1.2 语法无法转换（manifest 逐文件记录），163 cases、**runnable 163、partial 163/163、full 163/163、blocked 0、failed 0**（§236.229 实现 8 个 1.2 语义差；§236.230 实现 `sh:condition`；§236.231 实现列表约束 `minListLength`/`maxListLength`/`memberShape`/`uniqueMembers`、`sh:uniqueValuesFor`、`sh:rootClass`、`sh:subsetOf`、`sh:targetWhere`、`sh:singleLine`、`sh:values`、`sh:someValue`、列表值 `sh:datatype`/`sh:nodeKind`、`sh:closed sh:ByTypes`） | Shifty 0.7.0-alpha.2 **98/98**（SPARQL 21 通过 + 1 预期失败）；RDF Studio **98/98**（Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1） | ¥0（离线快照，dispatch-only workflow） |
+| W3C SHACL 1.0/1.2 Core | partial（`sh:conforms`）+ full（规范化报告行等价）；1.0 approved cases 98，1.2 Core 套件 173 cases | 1.0 快照 `f8f2489a46b1` **98/98** partial+full、blocked 0；1.2 快照 `6c5ff0401783`（§236.232）：**197/197 源文件全部转换**（rdflib + `pyoxigraph` 回退，unconvertible 0，digest `2fbfd54ed00ab943`），**173 cases、runnable 173、partial 173/173、full 173/173、blocked 0、failed 0**（§236.229 实现 8 个 1.2 语义差；§236.230 实现 `sh:condition`；§236.231 实现列表约束 `minListLength`/`maxListLength`/`memberShape`/`uniqueMembers`、`sh:uniqueValuesFor`、`sh:rootClass`、`sh:subsetOf`、`sh:targetWhere`、`sh:singleLine`、`sh:values`、`sh:someValue`、列表值 `sh:datatype`/`sh:nodeKind`、`sh:closed sh:ByTypes`；§236.232 修正此前漏掉 10 个 RDF 1.2 文件 10 例的分母缺陷，并实现 `sh:nodeKind sh:TripleTerm`、reifier 注解覆盖/停用、`sh:reifierShape`/`sh:reificationRequired`（组件 38）、方向标签 `sh:uniqueLang` 与 RDF 1.2 项模型） | Shifty 0.7.0-alpha.2 **98/98**（SPARQL 21 通过 + 1 预期失败）；RDF Studio **98/98**（Node 32 / Property 38 / Paths 13 / Targets 7 / Complex 2 / Misc 5 / Reports 1） | ¥0（离线快照，dispatch-only workflow） |
 | OWL 2 RL Tables 4–9 | `implemented/78`、`falseHeadedImplemented/17` | **78/78**、**17/17**，每条 false 带见证；`materializeRlGuarded` 可拒绝截断闭包 | GROWL 自报 76/78；purrdf 明确 17 条 false 与 refutation 结构；Table 8 仅实现 3/5 | ¥0（本地纯函数） |
 | LLMs4OL 2024–2026 | Term-Typing / Taxonomy / SGS；Task A Flagship 与 Task B Reuse 分段；Seen/Blind 分报 | **官方三族同口径已闭环（§236.229）：Task B 全量 1799 例 exact 0.8297 / fuzzy 0.8318 / semantic 0.8332 / TT 0.8663 / Taxonomy 0.8911 / ¥2.916804；Task A 全量 2018 例 exact 0.6355 / fuzzy 0.7396 / semantic 0.7372 / TT 0.3204 / Taxonomy 0.7051 / ¥4.109882（run `49582167810`，`complete=true`；semantic 由官方 `nomic-embed-text-v1.5` 向量离线重评 ¥0，run `49604378566`/`49604385047`）**；评估→产品学习门已接线（§236.230 模型关系提议 + 窗口复核入图）：model admitted 7558/8444（B）、18825/20833（A），`fabricated=0`，**edge F1 B 0.7199 / A 0.5770（cue 臂 0.0023 / 0.0024）**，proposal 边 4,889 / 12,178、heldEdges 1,171 / 3,520（九类拒绝理由）；Pro low-effort 20 例 Task B 0.8781 < Flash 0.8904、Task A 0.6345 > Flash 0.6284（¥0.660015 / ¥1.606626）；闭词表提示变体 Task B 100 例探测 graph 0.8515 vs 离线基线 0.8491（+0.24 点）、成本 +14%、TT 1.0000→0.9667，未达采纳门槛保留 opt-in（run `49690008466`，¥0.184712） | 2026 Reuse：Semantic SGS 0.8692 / Exact 0.8480 / TT 0.9200 / Taxonomy 0.8540 / Non-Tax 0；Flagship Semantic 0.7416 / Exact 0.5353 / Fuzzy 0.6889 / TT 0.4956 / Taxonomy 0.5926 / Non-Tax 0（Qwen2.5-14B-Instruct + MiniLM RAG；同数据集同三族：Task B semantic 低 3.60 点、exact 低 1.83 点；Task A semantic 低 0.44 点、exact 高 10.02 点、fuzzy 高 5.07 点） | ¥17.08 累计（§236.230 本轮 ¥0.184712：闭词表提示 Task B 100 例探测；§236.229 那轮 ¥2.27：Pro low-effort B ¥0.66 + A ¥1.61；semantic 重评 ¥0；均高峰费率口径） |
 | OAEI 2025 Conference / CE | 21 组参考对齐 micro P/R/F1 + consistency/conservativity 违规数 | **已出 `ra1` 仪器读数（§236.223，run `49482710456`，¥0）**：21/21 对、0 拒绝；`ra1-M1` P **0.8776** / R **0.4981** / F1 **0.6355**（F2 0.5452 / F0.5 0.7615；tp 129 / fp 18 / fn 130），`ra1-M3` F1 **0.5708**；consistency violations **0**、non-conservative 7 对 / leaked 13。官方表基于 `rar2-M3` 且该参考未公开分发→**不与官方表同表比较**；CE 未接 | Conference（`rar2-M3` 官方表）：ALIN 0.65、LogMap 0.64（P .76/R .56）、Matcha 0.63、Agent-OM 0.61（P .64/R .59）、MDMapper 0.58、edna 0.56、LogMapLt 0.56、LSMatch 0.55（P .83）、StringEquiv 0.53；CE：LogMap 0.646、Agent-OM 0.603（P .469/R .844） | ¥0（无模型调用，dispatch-only） |
@@ -231,18 +231,19 @@ ontogpt、clearai-dsh 等，详见 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §
 「榜单覆盖 1/3」结论不变；本轮新增的是可复跑的评测夹具、逻辑准则实测（违规 0 / 非保守 7 对）
 与转换/打分门禁读数，不是与官方表可比的榜单分数。
 
-**六问回写（本体线局部，§236.231 更新）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/
+**六问回写（本体线局部，§236.232 更新）**：① 权威测评集完整（SHACL/OWL2-RL/LLMs4OL/OAEI/BEIR/
 LUBM 等）；LLMs4OL 三匹配族与 Task A/B 全量同口径均已出（exact/fuzzy/semantic），SHACL 1.2
-163/163 partial+full（blocked 0、failed 0）；仍缺 OAEI 官方 `rar2-M3` 参考、冠军闭词表 RAG 同台；
+**173/173 partial+full**（blocked 0、failed 0，197 文件全转换、无 unconvertible；此前 `163/163`
+漏算 10 个 RDF 1.2 文件各 1 例已修正）；仍缺 OAEI 官方 `rar2-M3` 参考、冠军闭词表 RAG 同台；
 ② LLMs4OL 冠军 pro-team（Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF 栈，成本未披露）；DeepSeek 官方现行价
 Flash 高峰 2/8、Pro 9/27 元每百万 token，两线默认思考模式，Pro 有 `reasoning_effort low/high/max`；
 OAEI 的 Agent-OM 用 LLM；完整参赛队榜单未穷举；③ `docs/figures/fig-llms4ol-accuracy-vs-cost.png`
 已加入官方 nomic semantic 全量点与 Pro low-effort 点（冠军仍为成本未披露参考线，不造点）；五张
 既有图链接不变；④ 可借鉴价值未穷尽：冠军闭词表 RAG/逐 type 判定、LogMapLLM 选择性
-LLM-as-oracle、purrdf refutation 仍未落地；模型关系提议经 span 复核入图已闭合（§236.230，
-edge F1 B 0.7199 / A 0.5770，`fabricated=0`），闭词表全量规则提示 100 例探测未达采纳门槛并保留
-opt-in；SHACL 1.2 全部 1.2 增量已在 §236.231 实现并 163/163 通过，10 个 RDF 1.2 语法文件仍为
-转换器缺口；⑤ 夺 SOTA 剩余路径见 `03`：Task B 召回/强推理想线 → C7 LUBM/WatDiv → TREC-COVID →
-竞品同台 → RDF 1.2 语法文件，合计约 26–44 h / ≤¥3；⑥ 机制侧：评估→产品学习门已接线并
-实测（model admitted 7,558/8,444 B、18,825/20,833 A，`fabricated=0`），模型关系提议 + 窗口复核
-已入产品默认路径（`heldEdges` 九类拒绝理由，剩余差距定位为端点准入率与单继承策略）。
+LLM-as-oracle、purrdf refutation 仍未落地；RDF 1.2 语法文件与 reifier 语义已闭合（§236.232：
+转换器 pyoxigraph 回退 197/197、内核 `TripleTerm`/`rdf:dirLangString`、`sh:reifierShape` 第 38 组件），
+模型关系提议已入产品默认路径（§236.230，edge F1 B 0.7199 / A 0.5770，`fabricated=0`）；⑤ 夺 SOTA
+剩余路径见 `03`：Task B 召回/强推理想线 → C7 LUBM/WatDiv → TREC-COVID → 竞品同台，合计约
+22–36 h / ≤¥3；⑥ 机制侧：评估→产品学习门已接线并实测（model admitted 7,558/8,444 B、18,825/20,833 A，
+`fabricated=0`），RDF 1.2 项与 SHACL 1.2 reifier 语义全部落在 `terms.ts`/`ntriples.ts`/`shapes.ts`
+同一纯值入口并随产物分发，无评估/产品割裂。
