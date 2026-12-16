@@ -292,3 +292,11 @@ cue；能力 `O-119`，清单 **119/119 shipped**、保证导出 **68**）与 `c
 禁止同表排序；`08` 的「榜单覆盖 1/3」与权威台子结论不变，SOTA 参照仍为 ALIN 0.65 / LogMap 0.64（OAEI
 Conference `rar2-M3` 表）、pro-team（LLMs4OL）、`bge-small-en-v1.5`（BEIR dense）。本轮 Runner LLM 支出 **¥0.115732**，
 累计 **¥21.614167**。
+
+
+**§236.241 补充（`checkDl` 数据属性 range 修复，不改变榜单覆盖结论）**：`AgentiX-E/cortex#5` /
+`AgentiX-E/cortex-docs#4`：`projection.ts` 新增共享 `XSD_RANGES`，`checkDl` 按 `kind` 分支校验端点
+（`object`→已声明类 `unknown-class`；`datatype`→`XSD_RANGES`，否则 **`unknown-datatype`**；非法 kind→
+`bad-property`），Operon `OAK_SCHEMA`（3 类/13 属性）从 `unknown-class` 修复为 `{ok:true}` 并可冻结；
+新增 3 例测试、`kernel.ts` 四维 100%；能力 119/119、导出 68、bundle 75,943 B gzip 不变；本轮 Runner 支出
+¥0，累计 ¥21.614167；榜单覆盖与 SOTA 结论不变。

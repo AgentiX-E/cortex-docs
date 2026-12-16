@@ -58171,3 +58171,44 @@ LLMs4OL 全量生成 Pro、BEIR dense 仍有差距；最优路径为上表 34–
 68 条保证导出清单与 contract 测试逐条核对，非仅 `cortex-eval`），oracle 模块在 `cortex-eval` 只做评估
 instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`--oracle` 默认 `none` 且预算守卫逐调用计价，
 无评估/产品割裂与写死参数。
+
+
+## §236.241 `checkDl` 数据属性 range 缺陷修复：共享 `XSD_RANGES` 与 `unknown-datatype`（¥0）
+
+**问题定位（新 issue `AgentiX-E/cortex#5` / `AgentiX-E/cortex-docs#4`）**：Operon 跨仓库验收发现同一份带
+数据属性的 `OntologyDocument`（`OAK_SCHEMA`：3 类 / 13 属性，10 datatype + 3 object），`compileOntology`
+接受并导出合法 OWL/SHACL，但 `compileKernel` 的 `checkDl` 把 `datatype` 属性的 XSD range 当成未知类，
+返回 `{ok:false, code:'unknown-class'}`，任何带数据属性的本体都无法冻结；且诊断码与真实未知类混用。
+
+**交付（cortex，提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`）**：
+1. `packages/cortex-core/src/ontology/projection.ts` 新增集中常量 `XSD_RANGES`（封闭绝对 XSD 1.1 数据类型
+   IRI 集合：string/boolean/decimal/integer 族/byte…unsignedLong/float/double/dateTime/dateTimeStamp/date/
+   time/gYear…gDay/duration 族/anyURI/language/string 族/hexBinary/base64Binary/QName/NOTATION），作为
+   document 与 kernel 的唯一共享源，不两处各写一份。
+2. `kernel.ts` 的 `checkDl` 按 `kind` 分支：`domain` 必须已声明类；`object` range 必须已声明类
+   （`unknown-class` 不变）；`datatype` range 必须属于 `XSD_RANGES`，非字符串/空串/相对 IRI/非 XSD/未知
+   XSD 一律新码 **`unknown-datatype`**；非法 `kind` 返回 `bad-property`。不改变 `kernelId` 十项覆盖域、
+   `compileOntology.fingerprint` 或 `S` 公开形态，仍纯值闭包。
+3. 测试（TDD）：`ontology-kernel-kernel.test.ts` 新增 2 例（datatype+object 文档 `checkDl` 通过、
+   `compileOntology` 投影后仍通过、两次 `compileKernel` 同 `kernelId` 且 `verifyKernelDigest` 通过；
+   `unknown-datatype` 覆盖未知 XSD/urn/空串/相对 IRI/非字符串与 `bad-property` kind）；`ontology-kernel-sigma.test.ts`
+   更新注入夹具为 `xsd:string` 并新增非法 datatype range 的 `applySigmaPatch` `dl-violation/unknown-datatype` 断言。
+4. 文档：`cortex/docs/ONTOLOGY-KERNEL.md` 模块说明加入端点规则；`cortex-docs/docs/CONSUMER-CONTRACT-Operon.md`
+   新增 §2.2.1（端点规则、共享常量、一致性不变量、Operon `OAK_SCHEMA` 投影见证与可复算片段、证据键
+   `oak.cortex.kernelSnapshot.dlProjectedSchema`/`dlClassOnlySchema`、断言
+   `OAK_cortex_kernel_exports_match_the_operator_table_and_snapshot_gate`），§4 `dl-violation` 码表加入
+   `unknown-datatype`，§9 增补可运行验收命令，§10 互引 `cortex#5` / `cortex-docs#4`；`09` 同步说明与 §11 沿革；
+   `04`/`03`/`08` 记录本节。
+
+**测试、门禁与成本**：`pnpm check` EXIT=0（`/workspace/check-iter241.log`）；`kernel.ts` 定向覆盖
+**100/100/100/100**；修复前 `checkDl(OAK_SCHEMA)` = `{ok:false, code:'unknown-class'}`，修复后
+`{ok:true}`、`compileKernel().ok === true`、`verifyKernelDigest === {ok:true}`，`compileOntology` 产物
+（OWL 45 quads / SHACL 56 quads / `validateShapes` conforms / `materializeRl` 78/78）与 `kernelId`
+语义不变；能力清单 119/119、保证导出 68、bundle 75,943 B gzip 均不变。本轮 Runner LLM 支出 **¥0**，
+累计 **¥21.614167**。**产品完成度与可发布信号**：机制完成度维持 **119/119 = 100%**；本体层可发布信号维持
+（是），产品整体仍否（榜单覆盖 1/3、非 SOTA、发布凭据在仓库外）。**剩余路径**同 §236.240（34–54 h / ≤¥7.6）。
+
+**六问回写（§236.241）**：①–⑤ 权威测评/竞品台账/图/SOTA 差距与剩余路径与 §236.240 一致，本轮为跨仓库缺陷
+修复，不新增竞品或榜表行；⑥ 机制自审：修复落在产品包 `@agentix-e/cortex-core/ontology` 的 `checkDl`
+（68 条保证导出自检、`ontology-kernel.mjs` 兜底），`XSD_RANGES` 由 projection 与 kernel 共用消除漂移；
+`compileKernel` 与 `compileOntology` 对同一合法 `S` 达成一致，评估/产品无割裂。

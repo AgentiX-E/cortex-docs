@@ -12545,3 +12545,12 @@ bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组�
 （119 项/O-119/68 导出/P3m）、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.9、`08`、`CONSUMER-CONTRACT-Operon.md`。
 `pnpm check` EXIT=0（`test:tools` 4,387 passed；vitest 9,669 passed）；产品完成度 119/119 = 100%；可发布信号
 （本体层）维持，产品整体仍否。剩余路径调整为 **34–54 h / ≤¥7.6**（新增 oracle 验证/过滤 4–6 h ≤¥0.6）。
+
+
+**§236.241 更新（`checkDl` 数据属性 range 修复；Runner ¥0，累计 ¥21.614167）**：`AgentiX-E/cortex#5` /
+`AgentiX-E/cortex-docs#4` 修复：`projection.ts` 新增共享 `XSD_RANGES`，`checkDl` 按 `kind` 分支校验
+（`object` range 已声明类→`unknown-class`；`datatype` range 属于 `XSD_RANGES`→否则 **`unknown-datatype`**；
+非法 kind→`bad-property`），新增 3 例测试并同步 `CONSUMER-CONTRACT-Operon.md` §2.2.1/§4/§9/§10 与
+`docs/ONTOLOGY-KERNEL.md`；Operon `OAK_SCHEMA`（3 类/13 属性）由修复前 `{ok:false, code:'unknown-class'}`
+变为 `{ok:true}` 并可 `compileKernel` 冻结。能力 119/119、导出 68、bundle 75,943 B gzip 不变；`pnpm check`
+EXIT=0；cortex 提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`。

@@ -2,7 +2,7 @@
 
 本文是 `@agentix-e/cortex-core/ontology` 的第二消费契约，服务以 **OaK 编译闸门（OCK）** 方式消费本体内核的宿主（Operon）。第一消费契约（NovaDB 的第三投影）见 `docs/ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`，该文件逐字保留、不做兼容性改写；两份契约共享同一个入口、同一个清单与同一组门禁，只在「谁是消费方」与「消费方要钉住哪些字段」上不同。
 
-所有数字均来自本仓库构建产物与门禁脚本的实测（2026-12-16，§236.239 / `AgentiX-E/cortex#4`），不来自下游转述。
+所有数字均来自本仓库构建产物与门禁脚本的实测（2026-12-16，§236.239 / §236.241，`AgentiX-E/cortex#4`、`#5`），不来自下游转述。
 
 ## 1. 定位与一条原则
 
@@ -46,11 +46,46 @@ import {
 | 算子与 DSL | `OPERATOR_TABLE`、`checkDsl`、`composeFunction`、`executeFunction` | 九算子闭集（`extract_runtime_slots`、`lookup_entities`、`traverse_relations`、`project_properties`、`filter_property_categorical`、`filter_relation_connected`、`filter_numeric`、`filter_set_overlap`、`aggregate_values`）；受限步进 DSL；禁节点/禁字符串一律 `forbidden-node` |
 | 目录与试跑 | `trialFunction`、`createFunctionCatalog`、`registerFunction`、`freezeFunctionCatalog`、`verifyFunctionCatalog` | 双图试跑（先 sample 后 full，两次 full 摘要相同）后才可注册；目录关闭后拒绝注册；目录摘要 = 排序后的 `(name, digest)` 列表摘要 |
 | 图快照 | `buildGraphSnapshot`、`graphIndex`、`gateGraph`、`gateRows`、`mergeSnapshots` | 规范化折叠 `κ=(type, pk)`、冲突保留 canonical 较小者并计数、`quarantine` 迭代至不动点、派生边、倒序/任意分块同指纹、增量合并等于拼接后重建 |
-| 内核 | `compileKernel`、`verifyKernelDigest`、`mutateKernel`、`executeKernel`、`checkDl` | 深冻结值、`kernelId` 覆盖十项、DL 复核（`S` 变更）、写尝试返回 `frozen-kernel`、每次执行产出一条 span（逻辑 `tick`/`ticks`，无墙钟） |
+| 内核 | `compileKernel`、`verifyKernelDigest`、`mutateKernel`、`executeKernel`、`checkDl` | 深冻结值、`kernelId` 覆盖十项、DL 复核（`S` 变更；`domain`/`object` range 必须是已声明类，`datatype` range 必须属于共享 `XSD_RANGES`）、写尝试返回 `frozen-kernel`、每次执行产出一条 span（逻辑 `tick`/`ticks`，无墙钟） |
 | 受控 patch | `parseSigma`、`signApproval`、`applySigmaPatch`、`roundSample` | `σ=(u,a,δ,ρ)` 四元组；签名覆盖 domain/`baseKernelId`/`u`/`a`/`delta`/`rho`/`signer`；`generation+1` 且 `parentRef` 指向旧 `kernelId`；轮次上限 5、每轮 20% 抽样按 `sha256Hex("round:item")` 排序 |
 | 评分算术 | `reconcileDenominator`、`finalizeResult`、`holmAdjust`、`clusterBootstrap`、`signFlipExact`、`cohenDz`、`passAtK` | 分母对账、全 outcome 计数（非 `correct` 一律 0）、Holm、固定种子簇 bootstrap、精确符号翻转（`n>16` 返回 `too-many-differences`）、`dz`、`pass^k` |
 
 清单与门禁同步：`packages/cortex-core/src/ontology/manifest.ts` 的保证导出为 **68 条**（31 原始 + 9 主机端口 + 28 编译闸门；§236.240 新增 `extendAlignmentZone`），`tools/ontology-kernel.mjs` 的 `REQUIRED` 逐条核对；构建闭包 **54 个模块、157 条相对说明符**；入口预算是 **904 KiB**（实测 857,321 B = 837 KiB，54 文件）；`./ontology` 打包基线 **75,943 B gzip**（根入口 58,571 B）。`cortex/docs/ONTOLOGY-KERNEL.md` §7a 为同一组读数的外部设计说明。
+
+### 2.2.1 `checkDl` 的端点规则与一致性不变量（§236.241 / issue #5）
+
+`checkDl(document)` 对 `S` 做确定性复核，端点规则按属性 `kind` 分支（源码：`packages/cortex-core/src/ontology/kernel/kernel.ts`；共享常量：`packages/cortex-core/src/ontology/projection.ts` 的 `XSD_RANGES`）：
+
+- **`domain` 始终必须是已声明类**（否则 `unknown-class`）；
+- **`kind === 'object'` 的 `range` 必须是已声明类**（否则 `unknown-class`，保持原语义）；
+- **`kind === 'datatype'` 的 `range` 必须属于 `XSD_RANGES`**——一个封闭的绝对 XSD 1.1 数据类型 IRI 集合（`xsd:string`、`integer`、`decimal`、`boolean`、`dateTime`、`date`、`time`、`float`、`double`、`byte`/`short`/`int`/`long` 等整数族、`gYear`/`duration` 等）；非字符串、空串、相对 IRI、非 XSD 类型、未知 XSD 类型一律 **`unknown-datatype`**，不再与 `unknown-class` 混用；
+- `kind` 不是 `object`/`datatype` 的属性返回 `bad-property`。
+
+`XSD_RANGES` 只在 `projection.ts` 声明一次，`checkDl` 直接从同一模块读取，禁止两处各写一份导致漂移。本修复不改变 `kernelId` 的十项覆盖域，不改变 `compileOntology.fingerprint` 语义，不改变 `S` 的公开值形态，仍为纯值闭包（无 I/O、时钟、随机、网络）。
+
+**一致性不变量（回归断言）**：对一份端点完整、数据类型合法且无环的 `OntologyDocument`（`compileOntology` 接受并投影成功），`checkDl` 必须返回 `{ok: true}`；同一 `S` 两次 `compileKernel` 必须给出相同 `kernelId` 且 `verifyKernelDigest` 为 `{ok: true}`。测试位于 `ontology-kernel-kernel.test.ts`（`accepts datatype properties with a supported XSD range beside object properties`）与 `ontology-kernel-sigma.test.ts`（`rejects a datatype property whose range is not a supported XSD datatype`）。
+
+**Operon 投影见证（真实消费方）**：以 Operon 的 `OAK_SCHEMA`（3 个类、13 个属性：10 个 `datatype` + 3 个 `object`）投影出的 `OntologyDocument` 为例：`compileOntology(doc).fingerprint` 可成功计算（OWL 45 quads / SHACL 56 quads，`validateShapes` `conforms: true`，`materializeRl` 78/78）；修复前 `checkDl(doc)` 返回 `{ok:false, code:'unknown-class'}`（仅 `datatype` 属性触发，过滤为仅对象属性的文档则 `{ok:true}`），修复后 `checkDl(doc)` 返回 **`{ok:true}`** 且 `compileKernel` 可冻结。可复算片段：
+
+```ts
+import { checkDl, compileKernel, compileOntology } from '@agentix-e/cortex-core/ontology';
+
+const doc = {
+  id: 'urn:oak:schema',
+  classes: [{ id: 'urn:oak:Goal' }, { id: 'urn:oak:Task' }, { id: 'urn:oak:Metric' }],
+  properties: [
+    { id: 'urn:oak:title', kind: 'datatype', domain: 'urn:oak:Goal', range: 'http://www.w3.org/2001/XMLSchema#string' },
+    { id: 'urn:oak:weight', kind: 'datatype', domain: 'urn:oak:Goal', range: 'http://www.w3.org/2001/XMLSchema#integer' },
+    { id: 'urn:oak:dependsOn', kind: 'object', domain: 'urn:oak:Task', range: 'urn:oak:Goal' },
+  ],
+} as const;
+compileOntology(doc).fingerprint; // string
+checkDl(doc);                      // { ok: true }
+checkDl({ ...doc, properties: [{ id: 'urn:oak:bad', kind: 'datatype', domain: 'urn:oak:Goal', range: 'urn:oak:Goal' }] });
+// { ok: false, code: 'unknown-datatype' }
+```
+
+消费方证据键：`operon-docs` 的 `operon-lab/evidence/oak.json` → `oak.cortex.kernelSnapshot.dlProjectedSchema`（修复前 `{ok:false, code:'unknown-class'}` → 修复后 `{ok:true}`）与 `dlClassOnlySchema`（始终 `{ok:true}`）；对应断言 `OAK_cortex_kernel_exports_match_the_operator_table_and_snapshot_gate`（`operon-lab/suites/oak.mjs`）。
 
 ## 3. 冻结摘要的覆盖域（字段闭集）
 
@@ -86,7 +121,7 @@ import {
 | `not-a-snapshot` / `snapshot-mismatch` | `gateGraph` | 图不是快照或指纹移动，拒绝作为内核 `G` |
 | `rows-outside-snapshot` | `gateRows` | 结果行指向快照外实体，拒绝返回 |
 | `bad-parts` / `dl-violation` / `function-catalog-invalid` / `bad-graph` / `bad-evaluator` / `bad-generation` / `bad-parent` | `compileKernel` | 内核编译拒绝；`path` 透传子码（如 DL 检查码、目录校验码） |
-| `dl-violation`（带 `path`=DL 码：`bad-document`、`bad-class`、`duplicate-class`、`unknown-class`、`bad-property`、`cycle`） | `checkDl` / `applySigmaPatch` | `S` 变更破坏类唯一性、父类存在性、属性端点或子类无环 |
+| `dl-violation`（带 `path`=DL 码：`bad-document`、`bad-class`、`duplicate-class`、`unknown-class`、`unknown-datatype`、`bad-property`、`cycle`） | `checkDl` / `applySigmaPatch` | `S` 变更破坏类唯一性、父类存在性、属性端点（类端点缺失=`unknown-class`，数据端点非法=`unknown-datatype`）或子类无环 |
 | `kernelId-mismatch` / `not-frozen` / `not-a-kernel` | `verifyKernelDigest` / `executeKernel` | 内核被篡改、未冻结或不是内核值 |
 | `frozen-kernel` | `mutateKernel` | 写尝试被具名拒绝，返回 `{refused:true, code:"frozen-kernel", kernelId, attempt}` |
 | `bad-tick` / `unknown-function` | `executeKernel` | `tick` 非非负整数或请求的函数不在冻结目录 |
@@ -190,14 +225,17 @@ node tools/bundle-guard.mjs --package packages/cortex-core --baseline tools/bund
 node tools/ontology-independence.mjs --self-test
 python3 -m pytest tools/__tests__/test_ontology_table.py -q
 pnpm --filter @agentix-e/cortex-core exec vitest run src/ontology/__tests__/ontology-kernel-contract.test.ts
+pnpm --filter @agentix-e/cortex-core exec vitest run src/ontology/__tests__/ontology-kernel-kernel.test.ts src/ontology/__tests__/ontology-kernel-sigma.test.ts
+# 消费方交叉见证：operon-docs/operon-lab/suites/oak.mjs 的 OAK_cortex_kernel_exports_match_the_operator_table_and_snapshot_gate
+# 与 operon-lab/evidence/oak.json 的 oak.cortex.kernelSnapshot.dlProjectedSchema / dlClassOnlySchema
 ```
 
 新增六个纯值模块（`ontology/kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`）逐文件四维覆盖率 100/100/100/100；对应 65 例测试（`ontology-kernel-functions`、`-snapshot`、`-kernel`、`-sigma`、`-evaluator`），另 `ontology-kernel-contract.test.ts` 仅经公开子路径导入并核对 68 条保证导出。能力清单 119 项全部 shipped（`O-102`–`O-118` 为 kernel/measurement 族；§236.240 新增 `O-119` learning 族对齐补全），`docs/ONTOLOGY-KERNEL.md` §6 的能力表由 `tools/ontology-independence.mjs --write` 生成并与代码逐格比对。
 
 ## 10. 互引
 
-- 代码侧 issue：`AgentiX-E/cortex#4`（G-01…G-08 的实现落点与验收）。
-- 文档侧 issue：`AgentiX-E/cortex-docs#3`（本文与能力清单/测评口径/API 文档）。
+- 代码侧 issue：`AgentiX-E/cortex#4`（G-01…G-08 的实现落点与验收）、`AgentiX-E/cortex#5`（`checkDl` datatype range 与 `unknown-datatype`，§236.241）。
+- 文档侧 issue：`AgentiX-E/cortex-docs#3`（本文与能力清单/测评口径/API 文档）、`AgentiX-E/cortex-docs#4`（本文 §2.2.1 端点规则与 Operon 投影见证）。
 - 第一消费契约（NovaDB）：`docs/ONTOLOGY-KERNEL-CONSUMPTION-CONTRACT.md`（该文件保留 39 导出时的读数，文末互引本文并注明当前为 68）。
 - 外部设计文档：`cortex/docs/ONTOLOGY-KERNEL.md` §2、§3、§5、§7a（同一组读数的英文说明）。
 - 消费方文档：`AgentiX-E/operon-docs` 的 `OPERON-TECHNICAL-PLAN.md` §51 与 `OPERON-WHITEPAPER.md` §18（issue #3 指定的互引位置；以消费方仓库当前内容为准）。
