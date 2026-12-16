@@ -200,7 +200,7 @@ census: {"total":101,"shipped":101,"specified":0,"byFamily":{"learning":11,"reas
 | 步骤 | 工作 | 依赖 | 验收门 | 预计耗时 | 预计成本 |
 |---|---|---|---|---|---|
 | **P0（首轮，已完成）** | 5 模块 + 90 项清单 + 4 项守卫检查 + 98 例测试 | — | 四维覆盖率 ≥95%/文件；6 变异全检出；文档表零漂移 | — | ¥0（无 LLM 调用） |
-| **P1（已完成；1.2 分栏见 §236.224）** | W3C SHACL 1.0/1.2 Core 快照接入，partial 与 full 分栏 | P0 | 1.0：**98/98** partial 与 full，快照 `f8f2489a46b1`，blocked 0；1.2：快照 `6c5ff0401783`（187/197 文件转换，10 个 RDF 1.2 语法文件列 manifest），**121 runnable / partial 114 / full 116 / blocked 43 / failed 8**（具名 1.2 语义差），`--drift` 锁读数 | — | ¥0 |
+| **P1（已完成；1.2 全量闭环见 §236.231）** | W3C SHACL 1.0/1.2 Core 快照接入，partial 与 full 分栏 | P0 | 1.0：**98/98** partial 与 full，快照 `f8f2489a46b1`，blocked 0；1.2：快照 `6c5ff0401783`（187/197 文件转换，10 个 RDF 1.2 语法文件列 manifest），**runnable 163 / partial 163 / full 163 / blocked 0 / failed 0**（组件 37；列表约束、`uniqueValuesFor`、`rootClass`、`subsetOf`、`targetWhere`、`singleLine`、`values`、`someValue`、列表 `datatype`/`nodeKind`、`closed sh:ByTypes` 均已实现），`--check` 锁读数 | — | ¥0 |
 | **P2（已完成）** | RL 78 条全部落地，按表序，一条一测 | P0 | **78/78**、**17/17** 条 false-headed 各带见证，分母不变 | — | ¥0 |
 | **P3（已完成）** | 审批链 `O-45`–`O-50` + `createOntologyGate(proposal)` | P0 | 未发布/已撤回的提案被拒；已发布的指纹与直接传文档相同 | — | ¥0 |
 | **P3b（剩余）** | gate 以**可选**方式接入写路径，缺席时输出字节不变 | P3 | 非本体路径零 import；缺席态逐字节相等 | 1 轮 | ¥0 |
@@ -300,6 +300,8 @@ Pro 推理线 20 例（12288）0.8797 仍低于 Flash 0.8904（低 1.07 点、to
 40 例 0.3778 且 23/40 回答 `[]`——注意 12 未达成，列为下一优先调优项；累计成本 ¥14.625286
 （高峰费率口径）；新图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png`。
 
+**2026-12-15 新增（§236.231）**：`shapes.ts` 补齐 SHACL 1.2 剩余 9 个约束组件与语法：列表约束（`sh:minListLength`/`sh:maxListLength`/`sh:memberShape`/`sh:uniqueMembers`）、`sh:someValue`、`sh:singleLine`、`sh:subsetOf`、`sh:rootClass`、`sh:uniqueValuesFor`、`sh:values` 值节点、`sh:targetWhere` 目标、列表值 `sh:datatype`/`sh:nodeKind`、`sh:closed sh:ByTypes`（规范 `collectProperties` 允许属性索引）；组件数 28→37。`shacl-conformance.mjs --suite core12 --check` 读数 **163/163 partial+full、blocked 0、failed 0**，1.0 保持 98/98；新增 21 例单测，`shapes.ts` 覆盖 98.99/97.34/100/100；全量 `pnpm check` EXIT=0（vitest 9,506 passed）；提交 `13c97470` → 远端 `c87d1732`。Runner 成本 ¥0。
+
 **2026-12-15 新增（§236.230）**：`admitLearning` 接受可选 `edges` 关系提议（仅接受声明规则 `relation` 承载、两端点已准入同文档、两处准入 span 间非空文本窗口被重读的边；接受边标 `origin:'proposal'` 并覆盖两提及 span，单继承/无环/domain-range 策略照常执行；拒绝记 `heldEdges` 九类理由），`tools/llms4ol-gate.mjs` 全量读数 edge F1 **Task B 0.7199 / Task A 0.5770**（cue 0.0023/0.0024，proposal 4,889/12,178，`fabricated=0`）；SHACL 1.2 `sh:condition`（含类条件超类 NodeShape 闭包与 deactivated 条件）实现后 **132/132 partial+full、blocked 32、failed 0**；闭词表规则提示变体在 Task B 100 例探测（run `49690008466`，¥0.184712）graph 0.8515 vs 基线 0.8491（+0.24 点）、成本 +14%、TT 1.0000→0.9667，未达采纳门槛不设默认。累计 Runner 成本 ¥17.076639。
 
 **2026-12-15 新增（§236.223）**：OAEI Conference harness 落地。打分器
@@ -363,6 +365,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-15 §236.228 | LLMs4OL semantic 未实现、Task A 仅 120 例、推断模型契约未验证 | semantic 算术族 + 费率/上限/thinking 契约落地（44 例四维 100）；Task A 全量 2018 例 0.6355（exact）/0.7396（fuzzy 离线）；强推理线 20 例 0.8797 < Flash 0.8904（31× token），非思考 0.3778；导出普查 787 孤儿 / 23 组；累计 ¥14.63 | 正文 P4 行、§10、§11 更新；旧读数保留；semantic 官方 nomic 向量口径仍具名缺口，不与官方三族主表混排 |
 | 2026-12-15 §236.229 | semantic 缺官方 nomic 同口径、评估→产品未接线、SHACL 1.2 8 失败 | 官方 nomic 向量三族闭环（B semantic 0.8332 / A 0.7372，¥0）；`LearningContext.rules` + `createLearningGate` 接线并出全量产品门读数（`fabricated=0`）；Pro low-effort A 20 例反超 Flash、B 仍低 1.23 点；SHACL 1.2 121/121 partial+full、0 failed；累计 ¥16.89 | 正文 P4 行、§10/§11 与 08 行更新；旧读数保留；模型关系提议入图列为下一机制 |
 | 2026-12-15 §236.230 | 模型关系提议入图未落地（edge F1 0.0023/0.0037）、SHACL 1.2 blocked 43、Task B 闭词表漏召回未定位 | 关系提议门（`edges`、九类 `heldEdges` 拒绝、`origin:'proposal'`）落地，产品门全量 edge F1 B 0.7199 / A 0.5770（`fabricated=0`）；`sh:condition` 实现后 1.2 132/132 partial+full、blocked 32；闭词表提示 100 例探测 +0.24 点、成本 +14% 未达采纳门槛保留 opt-in；累计 ¥17.08 | 正文 P4 行、§10/§11 与 08 行更新；旧读数保留；blocked 32 与 Task B 召回为下一优先 |
+| 2026-12-15 §236.231 | SHACL 1.2 blocked 32（列表约束/uniqueValuesFor/rootClass/subsetOf/targetWhere/singleLine/values/someValue/列表值/ByTypes） | 9 个 1.2 组件与语法全部实现，`shacl-conformance --suite core12 --check` 163/163 partial+full、blocked 0；组件数 37；新增 21 例单测，shapes.ts 四维 98.99/97.34/100/100；`pnpm check` EXIT=0、vitest 9,506 passed；提交 `13c97470`→`c87d1732`；¥0 | 正文 P1 行、§10/§11 与 08 行更新；旧读数保留；Task B 召回与 C7 为下一优先 |
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
 `ontology-partition` / `ontology-rl-guard` / `ontology-domain-sidecar` / `ontology-report-ports`），
 新增模块四维覆盖率均 100%；`ontology-kernel-contract.test.ts` 改为核对 39 个保证导出；能力、

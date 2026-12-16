@@ -57314,3 +57314,51 @@ Runner 成本累计 **¥17.076639**（高峰费率口径；本轮 ¥0.184712）�
    未采纳反而记录成本与 TT 退化；SHACL 1.2 计数由 `shacl-conformance.mjs --check` 重算；
    机制上评估侧预测经 `createLearningGate.admit` 同一产品路径（span 回读 + 窗口复核）入图，
    `cortex-core`/`cortex-memory` 再导出齐全，无评估/产品割裂。
+
+## §236.231 SHACL 1.2 Core 全量闭环：剩余 9 类约束与 163/163 通过（¥0）
+
+**代码交付**：`packages/cortex-core/src/ontology/shapes.ts` 实现 SHACL 1.2 剩余全部约束与语法，
+组件清单由 28 扩至 **37**：`sh:minListLength` / `sh:maxListLength` / `sh:memberShape` /
+`sh:uniqueMembers`（数据图 SHACL list 校验，非列表/畸形/环为违规）、`sh:someValue`（至少一个
+value node 符合）、`sh:singleLine`（四个换行码点 U+000A/U+000B/U+000C/U+000D）、`sh:subsetOf`
+（focus 经路径可达集合包含全部 value node）、`sh:rootClass`（数据图 `rdfs:subClassOf` 闭包、
+非 IRI 违规）、`sh:uniqueValuesFor`（按 shape 自身 targets 比较精确值元组，支持属性列表复合键，
+focus 来自 `sh:node` 时仍与 targets 比较）、`sh:values`（常量节点表达式并入属性形状 value
+nodes，`sh:defaultValue` 仅在并集仍为空时生效）、`sh:targetWhere`（数据图全部节点中符合指定
+shape 者为焦点）、列表值 `sh:datatype` / `sh:nodeKind`（并集语义）、`sh:closed sh:ByTypes`
+（读取期按规范 `collectProperties` 算法构建类型→允许属性索引，覆盖 `sh:property/sh:path`、
+`rdfs:subClassOf`、`sh:targetClass`、`sh:node` 与 `rdf:type`，支持 `sh:ignoredProperties`）。
+所有畸形参数写入 `ignored` 而非静默丢弃；新增目标选择器 `where`，`ShapesGraph` 仅在用到
+ByTypes 时附带 `closedTypes` 索引以保持既有值形状。同步更新 `projection.ts` 的 `datatypes`。
+
+**读数**：`node tools/shacl-conformance.mjs --suite core12 --check` → `cases 163  runnable 163
+partial 163/163  full 163/163  blocked 0`；1.0 套件保持 `98/98 partial+full  blocked 0`；10 个
+RDF 1.2 语法文件（`{| |}` / `<<( )>>`）仍为 `rdflib 7.5.0` 转换器无法解析的具名缺口，逐文件记录
+在 manifest。测试：`ontology-shapes-12.test.ts` 34 例（新增 21 例：列表约束、复合键、ByTypes
+传递闭包、targetWhere、子类环与非法字面量等），`shapes.ts` 覆盖 98.99/97.34/100/100；
+`cortex-memory` 组件数断言更新为 37；浏览器包基线与 SHACL 1.2 基线按能力变更更新。
+`pnpm check` **EXIT=0**：`test:tools` 4,376 passed / 19 skipped / 308 subtests；vitest
+**9,506 passed / 0 failed**（483 文件：core 2,512 · storage 167 · ai 484 · eval 4,126 ·
+memory 2,217）；cortex-core 覆盖率 99.69/98.84/99.91/99.93；docs:crosscheck 80/81（319 文档）；
+Prettier 全过。提交 `13c97470` → 远端 `c87d1732`（父 `a6aa88e2`），Runner 成本 **¥0**（无模型
+调用），累计仍为 **¥17.076639**。
+
+**当前位置与剩余步骤**｜当前位置：本体语义内核 SHACL 1.0/1.2 两套 W3C Core 套件全部通过
+（98/98 与 163/163，blocked 0）；最大短板转为 LLMs4OL Task B 漏召回与强模型未反超。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| Task B 召回（端点准入率/单继承策略）与强推理想线 | 8–12 h | ≤¥2 |
+| C7 LUBM / WatDiv 规模曲线（R²≥0.95） | 6–10 h | ¥0 |
+| TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 |
+| 开源竞品接入 Runner 同台（注意 18） | 4–8 h | ≤¥1 |
+| 10 个 RDF 1.2 语法文件解析器支持 | 4–8 h | ¥0 |
+| **合计** | **26–44 h** | **≤¥3** |
+
+**六问回写（§236.231）**：① SHACL 1.0/1.2 Core 已完备无 blocked；LLMs4OL 三族全量与 OAEI
+`ra1` 仪器读数已出；仍缺 OAEI 官方 `rar2-M3` 参考与竞品同台；② 冠军 pro-team（Task B semantic
+0.8692 / exact 0.8480；Task A semantic 0.7416 / exact 0.5353，Python/HF，成本未披露）；DeepSeek
+Flash 2/8、Pro 9/27 元每百万 token；③ 图链接不变；④ 尚未穷尽：冠军闭词表 RAG、LogMapLLM
+选择性 oracle、purrdf refutation、10 个 RDF 1.2 语法文件；⑤ 剩余路径见上表 26–44 h / ≤¥3；
+⑥ 机制侧：新约束全部落在 `validateShapes` 同一纯值入口，`cortex-core`/`cortex-memory` 再导出
+一致，无评估/产品割裂。

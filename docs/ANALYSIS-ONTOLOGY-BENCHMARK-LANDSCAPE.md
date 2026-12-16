@@ -396,3 +396,16 @@ held 1,171（endpoint 1,038、unevidenced 110、second-parent 12、duplicate 11�
 opt-in 闭词表规则提示 100 例探测（run `49690008466`，¥0.184712）graph 0.8515 vs 离线同 100 例
 基线 0.8491（+0.24 点）、成本 +14%、TT F1 1.0000→0.9667，未达采纳门槛不设默认。累计 Runner 成本
 ¥17.076639（高峰费率口径）。
+
+**§236.231 补充（SHACL 1.2 Core 全量闭环）**：`shapes.ts` 组件由 28 扩至 37，补齐 SHACL 1.2
+剩余约束：`sh:minListLength`/`sh:maxListLength`/`sh:memberShape`/`sh:uniqueMembers`（数据图
+SHACL list，非列表/畸形/环为违规）、`sh:someValue`、`sh:singleLine`（U+000A/U+000B/U+000C/
+U+000D）、`sh:subsetOf`（focus 路径可达集合）、`sh:rootClass`（数据图 subClassOf 闭包）、
+`sh:uniqueValuesFor`（按 shape targets 比较精确值元组，支持属性列表复合键）、`sh:values`（常量
+节点表达式并入 value nodes）、`sh:targetWhere`（数据图符合 where-shape 的节点）、列表值
+`sh:datatype`/`sh:nodeKind`（并集语义）、`sh:closed sh:ByTypes`（规范 `collectProperties` 索引，
+含 `sh:property/sh:path`、subClassOf、targetClass、sh:node 递归与 `rdf:type`）。读数：
+`shacl-conformance.mjs --suite core12 --check` **163/163 partial+full、blocked 0、failed 0**；
+1.0 保持 98/98；10 个 RDF 1.2 语法文件（`{| |}`/`<<( )>>`）仍为 rdflib 转换器缺口。单测新增
+21 例（`ontology-shapes-12.test.ts` 34 例），`shapes.ts` 覆盖 98.99/97.34/100/100，
+`pnpm check` EXIT=0、vitest 9,506 passed。Runner 成本 ¥0（累计 ¥17.076639，高峰费率口径）。
