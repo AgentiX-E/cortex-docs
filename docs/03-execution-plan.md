@@ -12579,3 +12579,4 @@ consistency 0、conservative 21/21）。召回优先提示变体 run `4992880708
 23 组。cortex 提交 `ff843972`→`9bff7a90`（核心 17 文件）、`ee0bfe64`→`34a5cbc4`（提示变体）、`f159875c`→`47eca54c`（按实证回退提示变体 + `O-120` 能力行 + bundle 基线 76,819 + 文档）；
 cortex-docs 更新 `04` §236.243、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`、
 `CONSUMER-CONTRACT-Operon.md`。剩余路径 **30–52 h / ≤¥7.0**（属性对齐 5–8 h ≤¥0.5 已完成，移除）。
+另修 Dependabot 告警 #15（Vite CVE-2026-140097）：`vite` `^7.3.7`→`^7.3.8` + lockfile（提交 `61844ca8`→`82451909`）。

@@ -58381,6 +58381,10 @@ passed / 19 skipped / 312 subtests**；vitest **9,697 passed / 0 failed**（core
 `docs:crosscheck` 通过；Runner `49927934074` 与 `49928807089` 均 success，本轮实际支出 **¥0.222950**
 （¥0.064350 + ¥0.158600），累计 **¥22.021665**。
 
+**依赖安全（Dependabot 告警 #15）**：`GHSA-p4f5-76q4-ffq7` / `CVE-2026-140097`（Vite dev server 网络暴露 RCE，
+critical）覆盖 `vite >= 7.0.0, < 7.3.8`；将 `package.json` 的 `vite` 由 `^7.3.7` 升到 `^7.3.8` 并更新
+`pnpm-lock.yaml`（提交 `61844ca8`→`82451909`），本地 `pnpm check` 复验；升级后无开放 PR/issue/告警。
+
 **产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%**（新增 `O-120`，产品可调用
 `proposePropertyAlignments` 与属性版 `extendAlignmentZone` 准入/`checkAlignment` 校验）；保证导出 **69**；
 浏览器轴既有验收维持全绿；**本体层可发布信号维持——是**；**产品整体可发布信号：否**（榜单覆盖仍 1/3、
