@@ -12554,3 +12554,16 @@ bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组�
 `docs/ONTOLOGY-KERNEL.md`；Operon `OAK_SCHEMA`（3 类/13 属性）由修复前 `{ok:false, code:'unknown-class'}`
 变为 `{ok:true}` 并可 `compileKernel` 冻结。能力 119/119、导出 68、bundle 75,943 B gzip 不变；`pnpm check`
 EXIT=0；cortex 提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`、`d7ac4982`→`69eafc42`（export-census 基线 totals 2256→2257）、`d4aa2edf`→`74092dc1`（格式）。
+
+**§236.242 更新（OAEI oracle 严格验证阶段；Runner ¥0.184548，累计 ¥21.798715）**：按 LogMapLLM 诊断式
+验证机制新增 `oracleVerificationBatches` / `buildOaeiOracleVerificationPrompt` / `parseOaeiOracleVerdicts`
+（`ontology-oaei-oracle.ts` 四维 100%）与 CLI `--verify`/`--verify-batch`、工作流 `verify` 默认 true；
+修复 `parseArgs` kebab 参数未写入 camel 键的缺陷并加 `test_oaei_conference_cli.py`（5 例）。
+`ra1-M1` 验证臂 run `49844450921`：67 次验证调用、kept 34 / dropped 533、51,978+10,074 tokens、
+**¥0.184548**，P **0.8698** / R **0.6448** / F1 **0.7406** / F2 0.6799 / F0.5 0.8130（tp 167 / fp 25 /
+fn 92），consistency 0、non-conservative 7、leaked 62、added 2,619；较词法 0.6667 +0.0739、较裸 oracle
+0.4810 +0.2596。export census 903→907 孤儿 / 23 组；bundle 实测 76,145 B gzip（+1,041，1.39%）。
+cortex 提交 `7e7d5a9e`→`2833bdad`、`eb923701`→`32cd2969`；cortex-docs 更新 `04` §236.242、`09`、`08`、
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。`pnpm check` EXIT=0（`test:tools` 4,392 passed；vitest
+9,680 passed）；能力 119/119、导出 68；产品整体可发布信号仍否。剩余路径 **35–60 h / ≤¥7.5**（新增 OAEI
+属性对齐 5–8 h ≤¥0.5，移除已完成项）。

@@ -300,3 +300,14 @@ Conference `rar2-M3` 表）、pro-team（LLMs4OL）、`bge-small-en-v1.5`（BEIR
 `bad-property`），Operon `OAK_SCHEMA`（3 类/13 属性）从 `unknown-class` 修复为 `{ok:true}` 并可冻结；
 新增 3 例测试、`kernel.ts` 四维 100%；能力 119/119、导出 68、bundle 75,943 B gzip 不变；本轮 Runner 支出
 ¥0，累计 ¥21.614167；榜单覆盖与 SOTA 结论不变。
+
+**§236.242 补充（OAEI 选择性 oracle 严格验证阶段，不改变榜单覆盖结论）**：按 LogMapLLM（EACL 2026）
+诊断式验证实现 oracle 提案后的逐项严格 yes/no 验证（标签 + 直接父类上下文，仅显式 true 准入）：
+`ra1-M1` 验证臂 run `49844450921`（88 calls = 21 提案 + 67 验证、kept 34 / dropped 533、51,978 prompt +
+10,074 completion tokens、**¥0.184548**）读 P **0.8698** / R **0.6448** / F1 **0.7406** / F2 0.6799 /
+F0.5 0.8130（tp 167 / fp 25 / fn 92），consistency 0、non-conservative 7、leaked 62、added 2,619；较词法
+基线 0.6667 +0.0739，较裸 oracle 0.4810 +0.2596；工作流 `verify` 默认 true（oracle 臂）。同时修复 CLI
+kebab 参数解析缺陷（`--budget-cny`/`--reasoning-effort` 此前未写入 camel 键）并新增 5 例回归测试；
+export census 907 孤儿 / 23 组；bundle 76,145 B gzip（+1,041，1.39% 带内）。官方 `rar2-M3` 表 SOTA 仍为
+ALIN 0.65 / LogMap 0.64（未分发、不同参考，禁止同表排序）；M2 属性对齐仍 0 召回（46 条参考）；本轮 Runner
+支出 ¥0.184548，累计 ¥21.798715；榜单覆盖与 SOTA 结论不变。

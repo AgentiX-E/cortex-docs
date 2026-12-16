@@ -58220,3 +58220,98 @@ eval 4,192 / 180、memory 2,217 / 161；`docs:crosscheck` 80/81 verified、`form
 修复，不新增竞品或榜表行；⑥ 机制自审：修复落在产品包 `@agentix-e/cortex-core/ontology` 的 `checkDl`
 （68 条保证导出自检、`ontology-kernel.mjs` 兜底），`XSD_RANGES` 由 projection 与 kernel 共用消除漂移；
 `compileKernel` 与 `compileOntology` 对同一合法 `S` 达成一致，评估/产品无割裂。
+
+
+## §236.242 OAEI 选择性 oracle 严格验证阶段（F1 0.6667→0.7406；Runner ¥0.184548，累计 ¥21.798715）
+
+**问题定位与方向**：§236.240 的裸 oracle 提案在 `ra1-M1` 上召回 0.9266 但精度 0.3248、F1 0.4810，
+低于词法基线 0.6667。复核 LogMapLLM（EACL 2026 / OAEI 2025 Bio-ML top-2）的开源实现
+`city-artificial-intelligence/logmap-llm`：其 LLM 不是从完整清单自由生成映射，而是对候选映射逐项做
+**诊断式验证**（给出双方标签与父类上下文，输出该候选是否成立），只把通过验证的候选交给匹配器；
+本轮据此为 cortex 的 oracle 通道加入独立的严格验证阶段。
+
+**交付（cortex，提交 `7e7d5a9e`→`2833bdad`、`eb923701`→`32cd2969`）**：
+1. **验证纯函数**（`packages/cortex-eval/src/ontology-oaei-oracle.ts`，四维覆盖 **100/100/100/100**）：
+   - `oracleVerificationBatches(assignments, batchSize)`：保序分批，非法批量抛 `RangeError`；
+   - `buildOaeiOracleVerificationPrompt(inventory, batch)`：每项只给自身 source/target 类名与直接父类，
+     要求「仅当概念完全等价时答 true；更宽/更窄/部分/事件/角色/仅相关或不确定一律 false」，输出
+     编号到布尔值的 JSON 对象；inventory 缺失端点回退 local name；
+   - `parseOaeiOracleVerdicts(content, batch)`：复用整段 JSON 或首 `{` 至末 `}` 提取，仅显式布尔
+     `true` 保留；缺失/非法键/非布尔/非对象分别计数与拒绝；`kept + dropped = batch.length`。
+2. **工具两阶段**（`tools/oaei-conference.mjs`）：新增 `--verify` 与 `--verify-batch`（默认 10）；
+   提案阶段不再直接写入 zone（验证开启时挂起），第二阶段逐批验证后只把 kept 经
+   `extendAlignmentZone` 准入；预算守卫跨两阶段逐调用计价（`canAffordCall`），报告新增 `proposed`
+   与 `verify` 阶段统计（calls/kept/dropped/missing/invalid/tokens/cny/budgetStopped）。
+3. **自审发现的真实缺陷修复**：原 `parseArgs` 用 `options[arg.slice(2)]` 存参数，`--budget-cny` 与
+   `--reasoning-effort` 被写到 kebab 键上而校验读 camel 键，两个输入实际上一直用默认值（上一轮恰好传入
+   0.5 与默认一致才未暴露）；现统一 camel 映射，并新增 `tools/__tests__/test_oaei_conference_cli.py`
+   （5 例：`--help`、`--verify` 依赖、`--verify-batch` 校验、kebab 参数到达校验器、未知/缺值参数），
+   `node tools/oaei-conference.mjs --budget-cny abc` 等回归可由测试直接复现。
+4. **工作流**（`.github/workflows/ontology-oaei.yml`）：新增 `verify`（**默认 `true`**，仅在显式选择
+   `oracle=deepseek` 时生效）与 `verify-batch`（默认 10），命令行用 bash 数组构建并条件附加 `--verify`。
+5. **文档与普查**：`docs/ONTOLOGY-KERNEL.md` 更新 OAEI 段落（两种 oracle 臂与实测）、新增 `P3n` 沿革行、
+   bundle 实测更新为 **76,145 B gzip**（+1,041，1.39%，2% 带内；含 §236.241 `XSD_RANGES`）；
+   `tools/export-census-baseline.json` 903→**907 已知孤儿 / 23 组**（4 个新导出归入
+   `oaei-conference-instrument-api` 组）。能力 119/119、保证导出 68、54 模块 / 157 相对说明符不变。
+
+**实测读数（`ra1`、`variant=M1`、`model=deepseek-chat`、`budget-cny=0.5`、temperature 0）**：
+
+| 臂 | calls | micro P | micro R | F1 | F2 | F0.5 | tp / fp / fn | 成本（CNY） |
+|---|---:|---:|---:|---:|---:|---:|---|---:|
+| 词法基线（`oracle=none`） | 0 | 0.8797 | 0.5367 | 0.6667 | 0.5821 | 0.7800 | 139 / 19 / 120 | 0 |
+| 裸 oracle 提案（run `49827618448`） | 21 | 0.3248 | 0.9266 | 0.4810 | 0.6761 | 0.3733 | 240 / 499 / 19 | 0.115732 |
+| **验证后 oracle（run `49844450921`）** | **88** | **0.8698** | **0.6448** | **0.7406** | 0.6799 | 0.8130 | **167 / 25 / 92** | **0.184548** |
+
+- 验证前提案 567 条（53 条 unknown target 被丢弃），67 次验证调用（batch 10）后 **kept 34 / dropped 533**，
+  missing/invalid/unparsed/truncated/failed 均为 0；34 条 kept 中 **28 条真匹配、6 条假阳性**（保留精度
+  82.4%），F1 较词法基线 **+0.0739**，较裸 oracle **+0.2596**；验证阶段 token 21,168 prompt + 3,491
+  completion、**¥0.070264**，两阶段合计 51,978 + 10,074 tokens、**¥0.184548**；budgetStopped 0。
+- 逻辑准则：consistency violations **0**、non-conservative merges 7、leaked 62、added 2,619。
+- 纪律：验证臂是记录在案的最佳组合（工作流在 oracle 臂默认开启 `verify`），确定性词法臂仍是默认
+  （`oracle=none`，0 CNY）；裸提案臂保留为 `verify=false` 消融对照。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter242.log`）：`test:tools` **4,392
+passed / 19 skipped / 312 subtests**（311.63 s）；vitest **9,680 passed / 0 failed**（core 2,612 / 108、
+storage 167 / 13、ai 484 / 28、eval 4,200 / 180、memory 2,217 / 161）；覆盖率 core 99.66/98.9/99.92/99.9、
+storage/ai 100/100/100/100、eval 99.65/98.72/99.87/99.82、memory 99.74/99.48/99.85/99.8；
+`ontology-oaei-oracle.ts` 定向四维 **100/100/100/100**（20 例）；`docs:crosscheck` 80/81 verified；
+`export-census --check` 无新孤儿；Runner 运行 `49844450921` success，实际支出 **¥0.184548**，累计
+**¥21.798715**。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **119/119 = 100%**（本轮为 eval 仪器与工具增强，产品
+侧 `extendAlignmentZone` 准入机制未变，保证导出 68）；浏览器轴既有验收维持全绿；**本体层可发布信号维持
+——是**；**产品整体可发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：
+OAEI Conference 官方表（`rar2-M3` 参考，仍未分发）SOTA 为 ALIN 0.65 / LogMap 0.64 / Matcha 0.63 /
+Agent-OM 0.61，cortex `ra1` F1 0.7406 是不同参考的仪器读数、**不可与官方表同表排序**（相对 `ra1` 词法
+0.6667 与裸 oracle 0.4810 的可比提升）；LLMs4OL 仍距 pro-team 全量生成阶段；BEIR dense 仍为
+`bge-small-en-v1.5`（SciFact 0.7130）。
+
+**当前位置与剩余步骤**｜当前位置：选择性 oracle 的提案 + 严格验证两阶段均已落地并实测，验证臂显著优于
+词法基线与裸 oracle；剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 属性对齐（M2 46 条属性参考当前 0 召回；扩充转换器与属性提议/上下文匹配） | 5–8 h | ≤¥0.5 |
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **35–60 h** | **≤¥7.5** |
+
+**六问回写（§236.242）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1`、BEIR 六集、LUBM/WatDiv）；OAEI 新增验证臂 `ra1-M1`
+读数；仍缺官方 `rar2-M3` 与属性对齐（M2 0），2026 results 页 preliminary 且 Conference 结果页 404。
+② 竞品穷举台账：不新增竞品；台账沿用 `08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team：
+Qwen2.5-14B-Instruct + MiniLM RAG，Python/HF，LLM 是，成本未披露；LogMapLLM：LogMap + LLM Oracle，
+Python/Java 桥接，LLM 是，OpenAI/Gemini Flash 系列，按调用计费；DeepSeek Flash 2/8、Pro 9/27 元每百万
+token；Node/TypeScript 的 cortex 引擎零模型依赖）。③ 准确率×成本图：`docs/figures/fig-llms4ol-accuracy-vs-cost.png`
+与 `docs/figures/fig-beir-ndcg10.png` 不变；OAEI 新增验证臂（¥0.184548，F1 0.7406）未改图，台账在 `08`。
+④ 竞品可借鉴价值：LogMapLLM 的选择性 oracle **诊断式验证**机制本轮已复刻并实测有效；仍待穷尽的有
+LogMapLLM 多模板上下文（两级父类/同义词）、purrdf refutation、冠军 few-shot 检索、非分类关系抽取、
+冠军 Task A/全量。⑤ SOTA 差距与路径：cortex 非全维 SOTA；OAEI 官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 /
+LogMap 0.64；最优路径为上表 35–60 h / ≤¥7.5（先属性对齐 → 全量 Pro → `rar2-M3` 复核 → 非分类/冠军同台
+→ 竞品机制 → BEIR dense）。⑥ 机制自审：验证纯函数在 `cortex-oaei-oracle.ts` 内、工具与工作流按需派发
+（默认 `oracle=none` 不产生调用）；已修 CLI kebab 参数解析缺陷、预算守卫跨两阶段逐调用计价、
+`verify` 在 oracle 臂默认开启保证最佳组合自动生效；产品侧 `extendAlignmentZone` 准入与 68 条保证导出
+不变，无评估/产品割裂与写死模型参数。
