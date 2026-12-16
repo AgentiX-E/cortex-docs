@@ -377,3 +377,22 @@ grounded .8365、edge F1 .0037；两侧 `fabricated=0`。edge F1 近零来自规
 SHACL 1.2 八个失败（Debug/Trace、`conformanceDisallows`、property `closed`、列表 `class`、
 `defaultValue`、data `sh:shape`、`sh:ShapeClass`）实现后 1.2 为 121/121 partial+full、blocked 43、
 failed 0；10 个 RDF 1.2 语法文件仍为转换器缺口。
+
+**§236.230 补充（关系提议入图、`sh:condition` 与闭词表提示探测）**：`admitLearning` 现接受可选
+`edges: [{from, relation, to}]`，仅接受由已声明规则 `relation` 承载、两端点已准入且同文档、两处准入 span
+间非空文本窗口被重读的边；接受边写 `origin:'proposal'`、`cue` 为窗口文本、`span` 覆盖两提及，
+单继承/无环/domain-range 策略照常执行；拒绝记 `heldEdges`（`not-an-edge`/`undeclared-relation`/
+`endpoint-not-admitted`/`unevidenced`/`duplicate-edge`/`second-parent`/`would-create-cycle`/
+`domain-violation`/`range-violation`）。`tools/llms4ol-gate.mjs` 全量读数：Task B proposal 4,889、
+held 1,171（endpoint 1,038、unevidenced 110、second-parent 12、duplicate 11），model edge F1
+**0.7199**（micro P/R/F1 .9769/.6593/.7873）vs cue .0023；Task A proposal 12,178、held 3,520
+（endpoint 2,406、unevidenced 903、second-parent 148、duplicate 62、cycle 1），edge F1 **0.5770**
+（.7427/.5027/.5996）vs cue .0024；两侧 `fabricated=0`。剩余差距从「关系无路入图」转为端点准入率与
+单继承策略。SHACL 1.2 `sh:condition`（类条件 BFS 超类 NodeShape 闭包、deactivated 条件视为满足）
+实现后 11 个 `misc/condition-*` 通过，读数 132/132 partial+full、blocked 32（list constraints 约 10、
+`uniqueValuesFor` 6、`subsetOf` 3、`rootClass` 2、`singleLine` 2、`someValue` 2、`values` 1、
+`targetWhere` 1 及 5 个非 1.0 形状值）、failed 0，10 个 RDF 1.2 语法文件仍为转换器缺口。Task B
+漏召回归因：gold 7,261 条漏 1,359，其中 1,079 条至少一端点字面不出现在 context 而只在闭词表；
+opt-in 闭词表规则提示 100 例探测（run `49690008466`，¥0.184712）graph 0.8515 vs 离线同 100 例
+基线 0.8491（+0.24 点）、成本 +14%、TT F1 1.0000→0.9667，未达采纳门槛不设默认。累计 Runner 成本
+¥17.076639（高峰费率口径）。

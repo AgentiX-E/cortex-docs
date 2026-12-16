@@ -57196,3 +57196,121 @@ C7 → TREC-COVID**。
    冠军成本未知值造点，Pro 失败/截断轨迹保留；机制：评估侧预测经 `createLearningGate.admit`
    产品路径（span 复核、fabricated=0）落图，同源 `cortex-core` 学习层，无割裂；仍存在的机制差
    （规则 cue 边召回≈0.003）已具名并列为下一项，不夸称闭合。
+
+
+## §236.230 产品学习门关系提议入图 + SHACL 1.2 `sh:condition` + 闭词表提示探测（≈¥0.184712）
+
+### 一、代码侧交付（cortex）
+
+1. **模型关系提议 + span 复核入图（注意 16 深化）**：`packages/cortex-core/src/ontology/learning/admission.ts`
+   的 `LearningReport` 增加 `heldEdges`，`Edge` 增加可选 `origin: 'proposal'`；提案可选携带
+   `edges: [{from, relation, to}]`。准入逐条检查：关系必须由已声明规则的 `relation` 承载
+   （闭合词表）；两端点必须已准入且在同一文档；两处准入 span 之间必须有非空文本窗口，被准入
+   重读为 `cue`，span 覆盖两处提及；随后套用与 `searchEdges` 相同的策略（单继承、无环、
+   规则声明的 domain/range）；cue 边先入图，重复提案记 `duplicate-edge`。拒绝理由闭合为
+   `ProposedEdgeReason` 九值：`not-an-edge` / `undeclared-relation` / `endpoint-not-admitted` /
+   `unevidenced` / `duplicate-edge` / `second-parent` / `would-create-cycle` / `domain-violation` /
+   `range-violation`，全部带 `detail`。新类型经 `cortex-core/ontology` 与 `cortex-memory` 再导出。
+   `tools/llms4ol-gate.mjs` 将预测三元组作为 `edges` 送入 `gate.admit`，报告新增
+   `proposalEdges`、`heldEdges`、`heldEdgeReasons`。
+2. **SHACL 1.2 `sh:condition`**：`shapes.ts` 的 `Shape` 增加可选 `conditions`；读取器消费
+   `sh:condition`（把条件形状登记为根），对「同时是类」的条件按 `rdfs:subClassOf` 闭包并入其
+   超类的 NodeShape 条件；`evaluateShape` 在 deactivated 检查之后、约束之前对焦点节点逐一
+   `conformsTo`，任一条件不满足则形状不适用（debug/trace 之外的任何结果都使条件不满足）。
+   `projection.ts` 补偿新增字段。`docs/SHACL-CONFORMANCE.md` §8 与 baseline 更新。
+3. **闭词表提示变体（实验性，默认不启用）**：`buildLlms4olPrompt` 增 `variant?:
+   'baseline'|'closed-vocabulary'`（Task B 追加「每个闭词表 type/term 都需归类、按最具体 type
+   归属、不得因未在段落出现而省略」三条规则）；`llms4ol-bench.mjs` 增
+   `--prompt-variant baseline|closed-vocabulary` 并在 `meta.promptVariant` 记录；
+   `ontology-llms4ol.yml` 增 `prompt_variant` 输入。默认仍为 baseline，保持历史读数可比。
+
+### 二、Runner / 离线读数
+
+**产品学习门关系提议全量读数（离线驱动既有 Runner artifacts，¥0）**：
+
+| 任务 | model admitted | cue admitted | macro term R / P | grounded triple rate | edge F1 model / cue（proposal 边） | micro edge P / R / F1 | fabricated |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B（1799） | 7,558 / 8,444 | 5,555 | 0.3673 / 0.8916 | 0.7739 | **0.7199** / 0.0023（4,889） | 0.9769 / 0.6593 / 0.7873（4,900/7,261，tp 4,787） | 0 |
+| A（2018） | 18,825 / 20,833 | 12,987 | 0.7646 / 0.8755 | 0.8365 | **0.5770** / 0.0024（12,178） | 0.7427 / 0.5027 / 0.5996（12,244/18,090，tp 9,094） | 0 |
+
+拒绝理由分布：Task B 1,171 条（`endpoint-not-admitted` 1,038、`unevidenced` 110、
+`second-parent` 12、`duplicate-edge` 11）；Task A 3,520 条（`endpoint-not-admitted` 2,406、
+`unevidenced` 903、`second-parent` 148、`duplicate-edge` 62、`would-create-cycle` 1），**无
+`undeclared-relation`**。模型臂在 term recall/precision、grounded triple rate、edge F1 四个维度
+全部高于零 token cue 臂；剩余边召回缺口来自端点准入率与单继承策略，不再是「关系无路入图」。
+
+**SHACL 1.2 Core**：`misc/condition-001…011` 通过，读数更新为 cases 163 / **runnable 132 /
+partial 132 / full 132 / blocked 32 / failed 0**；SHACL 1.0 保持 98/98；新增 4 例 `sh:condition`
+单测（`ontology-shapes-12.test.ts` 13 例）。blocked 32 为 list constraints（约 10）、
+`sh:uniqueValuesFor` 6、`sh:subsetOf` 3、`sh:rootClass` 2、`sh:singleLine` 2、`sh:someValue` 2、
+`sh:values` 1、`sh:targetWhere` 1 及 5 个非 1.0 形状值；10 个 RDF 1.2 语法文件仍不可转换。
+
+**闭词表提示 100 例探测（Task B，Flash，run `49690008466`，`complete=true`）**：
+
+| 变体 | graph | edgeF1 | neighbourhood | taxonomy | Term-Typing F1 | Taxonomy P / R / F1 | prompt / completion tok | CNY |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| baseline 同 100 例（离线抽取自全量报告） | 0.8491 | 0.8708 | 0.8555 | 0.8209 | 1.0000（29/29/29） | 0.9903 / 0.8297 / 0.9029 | 按全量均值折算约 ¥0.1621 | ≈¥0.1621 |
+| closed-vocabulary 100 例 | **0.8515** | 0.8744 | 0.8590 | 0.8210 | 0.9667（29/31/29） | 0.9840 / 0.8324 / 0.9019 | 70,020 / 5,584 | ¥0.184712 |
+
+graph 仅 +0.24 点、成本 +14%、Term-Typing 因多出 2 条 `instance-of` 假阳性从 1.0 降至 0.9667，
+证据不足以把变体设为默认；保留为 opt-in 并在 `meta.promptVariant` 记录，默认 baseline 不变。
+
+### 三、测试、门禁与推送
+
+- `pnpm check` **EXIT=0**：vitest **9,485 例 / 0 失败**（483 文件；core 2,491 · storage 167 ·
+  ai 484 · eval 4,126 · memory 2,217）；覆盖率门禁 279 文件 / 20 豁免 / 0 ratcheted
+  （core 99.71/98.96/99.92/99.92、storage 100×4、ai 100×4、eval 99.64/98.77/99.86/99.81、
+  memory 99.75/99.48/99.86/99.80）；`test:tools` 4,376 passed / 19 skipped / 308 subtests；
+  SHACL 1.0 98/98、1.2 132/132；导出普查无新孤儿；`docs:crosscheck` 80/81（319 文档）；Prettier 全通过。
+- 真实门禁修复：① cortex-core `./ontology` 浏览器包 gzip 59,993→61,820（两处新能力）触发 2%
+  预算门禁 → 以 `bundle-guard --write` 更新 `tools/bundle-guard-core-baseline.json`（能力变更而非重构，
+  记录在案）；② 新增两个导出（`HeldProposedEdge`、`ProposedEdgeReason`）使 export-census
+  totals 2105→2107、withCaller 1318→1320（orphan 787 不变）→ 用 `rebuild-export-census-baseline.py`
+  重建台账并复核 `--check`；③ 测试夹具 N-Triples 不支持逗号对象列表与裸布尔/无类型字面量 → 按语法拆分/加类型。
+- 提交（Lambertyan 署名）：`46ab5b09`→远端 `a6aa88e2`（父 `bed49b23`），Verify run
+  `49690002991` **success**；探测 run `49690008466` **success**。
+
+### 四、当前位置、最优路径与剩余步骤
+
+**当前状态**：评估→产品学习门的关系通道已闭合（全量 edge F1 B 0.7199 / A 0.5770，cue 臂
+0.0023/0.0024，`fabricated=0`）；LLMs4OL 官方三族同口径不变（B exact 0.8297 / fuzzy 0.8318 /
+semantic 0.8332；A exact 0.6355 / fuzzy 0.7396 / semantic 0.7372）；SHACL 1.2 **132/132
+partial+full、blocked 32、0 failed**，SHACL 1.0 98/98；闭词表提示探测未达采纳门槛；**cortex 仍非
+LLMs4OL SOTA**：2026 冠军 **pro-team**（Task B Semantic 0.8692 / Exact 0.8480 / TT 0.9200 /
+Taxonomy 0.8540；Task A Semantic 0.7416 / Exact 0.5353 / TT 0.4956 / Taxonomy 0.5926）。
+Runner 成本累计 **¥17.076639**（高峰费率口径；本轮 ¥0.184712）。
+
+| 优先 | 工作 | 时间 | CNY | 出分 |
+| --- | --- | --- | --- | --- |
+| 1 | SHACL 1.2 剩余 blocked 32（list constraints、`sh:uniqueValuesFor`、`sh:subsetOf`、`sh:rootClass`、`sh:singleLine`、`sh:someValue`、`sh:values`、`sh:targetWhere`）与 10 个 RDF 1.2 语法文件 | 6–10 h | ¥0 | 是（1.2 分母） |
+| 2 | Task B 召回（冠军闭词表 RAG / top-k 上下文选择与强推理选择性路由，先小样本后全量） | 8–12 h | ≤¥2 | 是（注意 12 + 差距） |
+| 3 | C7 收尾：LUBM/WatDiv 规模曲线 R²≥0.95 | 6–10 h | ¥0 | 是（规模） |
+| 4 | TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 | 否 |
+| 5 | 竞品同台：开源竞品接入 Runner 以 DeepSeek 公平比较 | 4–8 h | ≤¥1 | 是（注意 18） |
+
+合计 **28–46 h / ≤¥3**；最优路径：**SHACL 1.2 blocked 32 → Task B 召回 → C7 → TREC-COVID**。
+
+### 五、六个必答问题
+
+1. **测评集与榜单完备性**：本体线 SHACL 1.0/1.2、OWL2-RL、LLMs4OL 三族全量、OAEI `ra1`、BEIR、
+   LUBM/WatDiv（待曲线）均已挂载；SHACL 1.2 runnable 132/132。仍不完备：OAEI 官方 `rar2-M3`
+   未分发；LLMs4OL 冠军实现无同台代码复跑；完整参赛队榜单未穷举；SHACL 1.2 32 blocked + 10 个
+   RDF 1.2 语法文件。
+2. **竞品穷举与成本**：LLMs4OL 2026 冠军 pro-team（Qwen2.5-14B-Instruct + all-MiniLM-L6-v2 RAG，
+   Python/HF，成本未披露）；DeepSeek 官方现行价 Flash 高峰 2/8、空闲 1/4，Pro 高峰 9/27、空闲
+   4.5/13.5 元/百万 token；OAEI Agent-OM 用 LLM；其余沿用既有台账。
+3. **准确率×成本同图**：
+   `https://github.com/AgentiX-E/cortex-docs/blob/master/docs/figures/fig-llms4ol-accuracy-vs-cost.png`
+   （官方 nomic semantic 全量点与 Pro low-effort 点已入图；本轮探测为 100 例子集且未提升默认，
+   不入图）；五张既有图链接不变：`fig-boards-mixed.png`、`fig-beir-ndcg10.png`、
+   `fig-locomo-accuracy-vs-cost.png`、`fig-longmem-eval-accuracy-vs-cost.png`、
+   `fig-longmem-eval-matched-model.png`。
+4. **是否穷尽可借鉴价值**：没有。冠军闭词表 RAG/top-k 上下文、LogMapLLM 选择性 LLM-as-oracle、
+   purrdf refutation、SHACL 1.2 剩余 32 blocked 与 10 个语法文件仍未落地；闭词表提示仅算一次
+   已证伪（不采纳）的探测。
+5. **夺取 SOTA 剩余步骤**：见上表 **28–46 h / ≤¥3**；下一优先 SHACL 1.2 blocked 32 与 Task B 召回。
+6. **自审**：关系边全量复算（模型/ cue 两臂同输入、proposal 边 4,889/12,178、micro P/R/F1 与
+   拒绝理由逐项可查，`fabricated=0` 来自准入路径而非声明）；提示探测用同 100 id 离线基线对比，
+   未采纳反而记录成本与 TT 退化；SHACL 1.2 计数由 `shacl-conformance.mjs --check` 重算；
+   机制上评估侧预测经 `createLearningGate.admit` 同一产品路径（span 回读 + 窗口复核）入图，
+   `cortex-core`/`cortex-memory` 再导出齐全，无评估/产品割裂。
