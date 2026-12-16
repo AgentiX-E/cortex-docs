@@ -57957,3 +57957,115 @@ purrdf refutation、冠军 few-shot 检索、非分类关系抽取（双方 0）
 30–52 h / ≤¥7；⑥ 机制侧：`constrainPredictedOntology` 是纯值函数、只作用于模型输出（`--predictions`
 竞品直评面原样不改写、提示词固定原文使增益可归因），同一批预测经产品 `createLearningGate` 复核入图
 （B edge micro F1 0.7944 / A 0.6495、`fabricated=0`），评估与产品共用 span 复核入口，无割裂。
+
+## §236.239 编译闸门 F 侧与冻结层：118 项能力全部交付、67 个保证导出（¥0）
+
+**问题定位（两条新 issue）**：`AgentiX-E/cortex#4`（G-01…G-08）指出 `S` 侧（编译/投影/校验/RL/审批）已足够强，但
+OaK 编译闸门需要的 `F` 侧与冻结层不存在：无 `FunctionCatalog` / `FunctionSpec`、无九算子白名单、无 `σ=(u,a,δ,ρ)`
+结构化 patch 端口、`compileOntology.fingerprint` 只覆盖 `S`、无纯值 `GraphSnapshot`（折叠/冲突/隔离/派生边/门禁）、
+manifest/能力清单/门禁不含新符号、测评侧无 F 侧与 σ 侧的测量口径。`AgentiX-E/cortex-docs#3` 则要求新增第二消费
+契约《Operon 消费契约》、对齐能力清单与保证导出、补测评口径、补消费方 API 文档，且不修改 NovaDB 版契约。
+
+**交付（cortex，提交 `a8f66edb`→`270f8c20`、`409bc78f`→`9678a6f1`、`64f7c459`→`5eea8ece`）**：
+1. **六个纯值模块**（`packages/cortex-core/src/ontology/kernel/`）：
+   - `operators.ts`：九算子闭集（`extract_runtime_slots`、`lookup_entities`、`traverse_relations`、`project_properties`、
+     `filter_property_categorical`、`filter_relation_connected`、`filter_numeric`、`filter_set_overlap`、
+     `aggregate_values`）、声明参数类型与 repair 原因闭集（`missing-slot`、`unknown-entity`）；
+   - `functions.ts`：`FunctionSpec={name,accepts,returns,params,steps,digest}`、受限 DSL `{op, ref: in|prev|slot|step}`、
+     禁节点/禁字符串（`eval`/`Function`/`require`/`process`/`constructor`/`prototype`/`__proto__`/`$*`）一律
+     `forbidden-node`、类型流、规范化 digest、双图试跑 `trialFunction`（sample 后 full 两次同摘要、返回 kind 相符、
+     结果行在样例图内）、`FunctionCatalog` 注册/冻结/校验；
+   - `snapshot.ts`：`GraphSnapshot` 纯值——`κ=(type,pk)` 折叠与冲突（保留 canonical 较小者并记 `dropped`）、
+     `quarantine` 迭代至不动点、派生边（默认 `{field:'city', relation:'same-location'}`）、`graphIndex`、
+     `gateGraph`/`gateRows`、倒序/任意 `chunkSize` 同指纹、`mergeSnapshots` 等于拼接后重建并累加隔离计数；
+   - `kernel.ts`：`compileKernel`（`K=(S,F,O,G,OWS,policy,evaluator,toolchain,generation,parentRef)`；`kernelId`
+     覆盖十项，`G` 取 `G.fingerprint`；`compileOntology.fingerprint` 不变）、`checkDl`、`verifyKernelDigest`
+     （`not-a-kernel`/`not-frozen`/`kernelId-mismatch`）、`mutateKernel`（`frozen-kernel`）、`executeKernel`
+     （span：`kernelId/generation/refused/code/rows/operators/repairs/tick/ticks`，`ticks=operators.length`，无时钟）；
+   - `sigma.ts`：`parseSigma`/`signApproval`/`applySigmaPatch`/`roundSample`——`u∈{S,F,Q}`、`a∈{add,tighten,relax,
+     rename,inject}`、`delta.op===a`、`delta.unit===u`、`ρ∈[0,1]`、`baseKernelId` 必填；签名 =
+     `sha256Hex(canonicalJson({domain:'cortex.sigma.approval',baseKernelId,u,a,delta,rho,signer}))`；检查序
+     parse → unsigned → signature-mismatch → base-mismatch → bad-round → round-cap(1..5) → 单元补丁
+     （S 走 `checkDl`、F 走 compose+trial+register+freeze、Q 仅 add/inject/rename）→ 编译 `generation+1`
+     （`parentRef=old kernelId`）→ anchor 回归（`anchor-regressed`）；`roundSample` size=`max(1,ceil(0.2n))`
+     按 `sha256Hex("${round}:${item}")` 排序，round 非整数或超 5 抛 `RangeError`；
+   - `evaluator.ts`：`reconcileDenominator`（`missing-score`/`duplicate-score`/`unknown-item`/`bad-input`）、
+     `finalizeResult`（`correct=1`，其余全 0）、`holmAdjust`、`clusterBootstrap`（`{resamples:2000, seed:0x5eed,
+     alpha:0.05}`）、`signFlipExact`（n>16 报 `too-many-differences`）、`cohenDz`、`passAtK`。
+2. **测试**：新增 5 个测试文件 65 例（`ontology-kernel-functions` 19、`-snapshot` 14、`-sigma` 14、`-evaluator` 10、
+   `-kernel` 8），全部真实断言、无 mock；六个模块逐文件覆盖 **100/100/100/100**（`pnpm check` 日志逐行核实）。
+3. **清单与门禁**：`manifest.ts` 39→**67** 条保证导出（新增 28 个编译闸门符号）；`capabilities.ts` 101→**118** 行
+   （`O-102`–`O-117` kernel 族 16 行、`O-118` measurement 族 1 行，全部 shipped）；`tools/ontology-kernel.mjs`
+   `REQUIRED` 追加 28 名（读 67 导出 / 54 构建模块 / 157 相对说明符，`--self-test` 通过）；`tools/entry-guard.mjs`
+   预算 746→**904 KiB**（实测 857,321 B = 837 KiB，54 文件）；`tools/bundle-guard-core-baseline.json` 重写
+   （`./ontology` 59,993→**75,104 B gzip**，根 58,554→58,571 B）；`test_ontology_table.py` `EXPECTED_ROWS` 101→118
+   （6 例通过）；`export-census-baseline.json` 重建（890 已知孤儿 / 23 组，无新孤儿）；`PRODUCT-CAPABILITY-LEDGER.md`
+   重生成（39 行：28 product / 9 gated、2 blocked、9 instrument、0 gap；boundary 68 exports；module census 149
+   reached / 29 named / 120 none）；`cortex-memory/src/__tests__/ontology-gate.test.ts` 能力计数断言 101→118。
+4. **文档**（cortex）：`docs/ONTOLOGY-KERNEL.md` 同步（模块 51、能力 118、67 导出与 28 新名列表、预算 904 KiB、bundle
+   75,104/58,571、§2 内核即用示例、§4 `kernelId` 与逻辑 tick 确定性、§5「The compile gate, a local equivalent
+   construction」、§7a 内核调用返回形状与拒绝表、§8 沿革 `P3l` 行）。
+5. **文档**（cortex-docs）：新建 `docs/CONSUMER-CONTRACT-Operon.md`（调用面、`kernelId` 十项字段闭集、失败码到消费方
+   语义映射闭集、`σ` 仅作编译候选代输入并具名禁止进入行为历史七个优化字段 `reflection/optimization/skillGeneration/
+   trainingSignal/promptUpdate/reward/gradient`（对应宿主 `E_AGENT_OPTIMIZATION_FORBIDDEN`）、cortex/宿主边界、七项
+   配置、控制面/数据面 API 与示例、审计链可验证范围的如实说明、验收命令）；NovaDB 契约原文不动，文末追加 §8 互引并
+   注明 39→67、48→54 模块、131→157 说明符、101→118 行、bundle 读数；`09-ontology-capability-design.md` 更新至 118
+   项/51 模块、新增 `kernel/` 六模块依赖表与 `O-102`–`O-118` 可失败断言表、§6.3 census、§7 `P3l`、§8/§9 与 §11 沿革；
+   `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11「编译闸门（OCK）的本地等价构造」（八任务族 × 五种子 × 十二臂、
+   固定分母、逐题轨迹、配对簇 bootstrap/精确符号翻转/Holm/dz/pass^k、REFERENCE_ONLY、协议对齐 ≠ 数据集摄入 ≠
+   榜上有分；宿主读数 B6−B0 +75.00 pp / CI [60.00, 87.50] / p=0 / dz=1.71 / n=40，去 Schema −25.00 pp，去图闸门/
+   去组合/去 σ 循环/去确定性收尾各 −12.50 pp）；`08` 追加 §236.239（榜单覆盖结论不变）。
+
+**自审发现并修复的真实缺陷（要求 13）**：① `freezeDeep`/`deepFreeze` 早退 `if (Object.isFrozen(value)) return`
+导致复用已冻结子对象（`DOC`/`SNAPSHOT`）时外层未冻结，`verifyKernelDigest` 报 `not-frozen`——改为先递归后冻结；
+② `traverse_relations` 在环上把起始 id 再返回一次（3 行 vs 2）——起始 id 即加入 `seen`；③ `mergeSnapshots`
+指纹与直接 build 不等，根因是测试 base 含悬空 link 在默认非隔离下被剔除——修正测试夹具为无损拆分；④ 内存包
+`ontologySupport` 计数断言仍为 101——更新为 118。无 skip、无 mock、无 `|| true`。
+
+**测试、门禁与成本**：`/workspace/check-iter239c.log` `pnpm check` **EXIT=0**：`test:tools` **4,387 passed /
+19 skipped / 312 subtests**（304.73 s）；vitest **9,639 passed / 0 failed**（core 2,593 / 108 文件、storage 167 /
+13、ai 484 / 28、eval 4,178 / 179、memory 2,217 / 161）；覆盖率 core **99.66/98.9/99.92/99.9**、memory
+99.74/99.48/99.85/99.8、eval 99.64/98.71/99.86/99.82、storage/ai 100/100/100/100，内核六文件 **100/100/100/100**；
+`docs:crosscheck` 80/81 verified（1 skipped，既有）、`format` 全通过。本轮无 Runner LLM 调用，**实际支出 ¥0**，
+累计仍 **¥21.498435**（高峰费率口径）。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **118/118 = 100%**（`O-102`–`O-118` 全部 shipped）；浏览器轴
+B1–B4 维持全绿（本轮未改动）；**可发布信号（本体层）维持——是**（`shipped/total = 100% ≥ 80%`、`reverse = 0`、
+`closure = 0`、`specified = 0`、67 条保证导出可由清单自检）；**产品整体可发布信号：否**（榜单覆盖仍 **1/3**、
+cortex 不是 SOTA、发布凭据在仓库外）。**量化 SOTA 说明**：本体层 SOTA 依据为可验收基线（SHACL 1.0 98/98、
+SHACL 1.2 173/173、OWL 2 RL 78/78·17/17、LLMs4OL Task A exact 0.6659 / TT 0.8265、Task B exact 0.9266 / TT
+0.9936、OAEI `ra1` P 0.8776 / R 0.4981 / F1 0.6355、BEIR 六集 6/6 在 ±0.02、LUBM/WatDiv R²≥0.95），整体尚未达到
+全维 SOTA；仍需追的 SOTA 竞品/参照：LLMs4OL pro-team（Task A semantic 0.7416 vs cortex 0.7514 已超但优势 +0.98
+点）、BEIR dense 系统 `bge-small-en-v1.5`（SciFact 0.7130）、OAEI 官方 `rar2-M3` 表 ALIN 0.65 / LogMap 0.64 等。
+
+**当前位置与剩余步骤**｜当前位置：两个新 issue（`cortex#4`、`cortex-docs#3`）的实现与文档已全部落地，等待关闭评论；
+本轮未推进榜单分数。剩余未闭合项（按优先级，沿用上轮实证排序）：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方均 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7** |
+
+**六问回写（§236.239）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1`、BEIR 六集、LUBM/WatDiv）；新增「编译闸门」仅为本地等价构造
+（REFERENCE_ONLY），无对应公开榜，仍缺 OAEI 官方 `rar2-M3` 与冠军 Task A/全量同台。② 竞品穷举台账：本轮不新增
+竞品；台账沿用 `08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team：Qwen2.5-14B-Instruct + MiniLM
+RAG，Python/HF，LLM 是，成本未披露；DeepSeek Flash 2/8、Pro 9/27 元每百万 token，Node/TypeScript 的 cortex 引擎
+本身零模型依赖；榜表见 §4）。③ 准确率×成本图：`docs/figures/fig-llms4ol-accuracy-vs-cost.png`（约束后 Task A/B
+读数）与 `docs/figures/fig-beir-ndcg10.png` 链接不变，区分开源自托管（cortex、pro-team 代码）与闭源参照
+（DeepSeek API 为托管服务）；本轮无新模型支出，图未改。④ 竞品可借鉴价值：尚未穷尽项不变（LogMapLLM 选择性
+oracle、purrdf refutation、冠军 few-shot 检索、非分类关系抽取、冠军 Task A/全量）；本轮新增的 F 侧/冻结层把
+「Selective oracle」「受控 patch」等机制变成 cortex 自有纯值能力（`σ`/anchor/轮次上限），但未声称穷尽。⑤ SOTA
+差距与路径：cortex 非全维 SOTA；本体层以可验收基线著称但 LLMs4OL 等仍有薄差距、BEIR 距 dense、OAEI 官方参考
+缺失；最优路径仍为上表 30–52 h / ≤¥7（优先级按上轮实证：全量生成 Pro → OAEI → 非分类关系/冠军同台 → 竞品机制
+→ BEIR dense），并先完成产品成熟度（浏览器轴）既有验收，本轮未回退。⑥ 机制自审：评估侧的 `reconcileDenominator`、
+`finalizeResult`、`holmAdjust`、`clusterBootstrap`、`signFlipExact`、`cohenDz`、`passAtK` 与 F 侧/冻结层全部
+落在产品包 `@agentix-e/cortex-core/ontology` 并以 67 条保证导出对用户交付（非仅 `cortex-eval`），存在 100% 稳定
+的嫁接路径（产品子路径直接导出、清单门禁逐条核对、无评估侧私有实现）；`σ` 被具名禁止进入行为历史七个优化字段
+（`reflection`/`optimization`/`skillGeneration`/`trainingSignal`/`promptUpdate`/`reward`/`gradient`），与宿主
+`E_AGENT_OPTIMIZATION_FORBIDDEN` 对齐；一次 `applySigmaPatch` 只能产生候选代 `generation+1`，推理期只读、无时钟、
+无随机、无网络，不存在评估/产品割裂与写死参数。

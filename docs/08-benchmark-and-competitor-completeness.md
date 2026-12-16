@@ -263,3 +263,19 @@ semantic +0.98 / TT +33.09 / Taxonomy +12.42；B：exact +7.86 / semantic +6.30 
 0.713）有差距，剩余路径见 `03` 30–52 h / ≤¥7；⑥ 机制侧：约束是 `cortex-eval` 纯值函数并只作用于模型
 输出（`--predictions` 直评面原样），同一预测经产品 `createLearningGate` 验收（B edge micro F1 0.7944 /
 A 0.6495、`fabricated=0`），评估→产品学习门共用 span 复核入口，无评估/产品割裂。
+
+**§236.239 补充（本体层编译闸门：F 侧与冻结层，不改变榜单覆盖结论）**：`AgentiX-E/cortex#4` 的 G-01…G-08
+已落地——`ontology/kernel/` 六个纯值模块（`operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、
+`sigma.ts`、`evaluator.ts`）与 65 例测试，能力清单 **118/118 shipped**（`O-102`–`O-118`），保证导出
+**67 条**，构建闭包 54 模块 / 157 说明符，入口闭包 857,321 B（预算 904 KiB），`./ontology` bundle
+75,104 B gzip；`compileOntology.fingerprint` 不变。新增测量维度「编译闸门」以**本地等价构造**（八任务族 ×
+五种子 × 十二臂、固定分母、逐题轨迹、配对簇 bootstrap / 精确符号翻转 / Holm / dz / pass^k）作为
+**REFERENCE_ONLY** 口径记录于 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11：宿主实验主假设 B6−B0
+= +75.00 pp（CI [60.00, 87.50]、p=0、dz 1.71、n=40），消融臂去 Schema −25.00 pp、去图闸门 / 去组合 /
+去 σ 循环 / 去确定性收尾各 −12.50 pp；cortex 侧以可失败断言复现同一结构。按口径纪律，**协议对齐 ≠ 数据集
+摄入 ≠ 榜上有分**：本轮的本地构造不进入 SHACL / OWL 2 RL / LLMs4OL / OAEI / BEIR / LUBM 任何权威表，
+§8 前述榜单覆盖结论（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL 78/78·17/17、OAEI `ra1` 仪器读数、
+LLMs4OL Task A/B 全量读数、BEIR 六集 6/6 在 ±0.02、LUBM/WatDiv R²≥0.95）保持不变；新增的是可验收的
+F 侧与冻结层契约（第二消费契约 `CONSUMER-CONTRACT-Operon.md`），不是新的公开榜名次。本轮 Runner LLM
+支出 **¥0**，累计仍 **¥21.498435**；剩余路径不变（LLMs4OL 全量生成 Pro 对读、OAEI `rar2-M3`、
+非分类关系抽取与冠军同台、竞品机制、BEIR dense：30–52 h / ≤¥7）。

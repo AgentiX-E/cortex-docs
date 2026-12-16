@@ -12512,3 +12512,21 @@ heldEdges 2,067、`fabricated=0`；A admitted 16,327/18,111（1,784）、0.6759/
 +7.86 / semantic +6.30 / TT +7.36 / Taxonomy +10.22；A exact +12.68 / fuzzy +6.50 / semantic +0.98 /
 TT +33.09 / Taxonomy +12.42。本轮实际支出 ¥0.269242（含失败/错误 prior/提示词试验 run 与重复 run），
 累计 **¥21.498435**（高峰费率口径）。`pnpm check` EXIT=0（`test:tools` 4,387 passed、vitest 9,574 passed），CI Verify `49800203935` success；提交 `91b3ec0a`→`5f52c57e`（文档）、`15528dd7`→`afce6161`（普查基线）。剩余路径同 §236.237（30–52 h / ≤¥7）。
+
+**§236.239 更新（编译闸门 F 侧与冻结层；Runner ¥0，累计 ¥21.498435）**：`AgentiX-E/cortex#4`（G-01…G-08）与
+`AgentiX-E/cortex-docs#3` 已实现：新增六个纯值模块（`kernel/operators.ts`、`functions.ts`、`snapshot.ts`、
+`kernel.ts`、`sigma.ts`、`evaluator.ts`），65 例新测试全过、逐文件四维覆盖 100/100/100/100；`manifest.ts` 保证导出
+39→**67**，`capabilities.ts` 101→**118** 行（`O-102`–`O-117` kernel、`O-118` measurement，全部 shipped）；
+`tools/ontology-kernel.mjs` 追加 28 符号（67 导出 / 54 构建模块 / 157 相对说明符），`entry-guard` 预算 904 KiB
+（实测 857,321 B / 54 文件），`bundle-guard-core-baseline.json` `./ontology` 75,104 B gzip（根 58,571 B），
+`test_ontology_table.py` 期望 118，`export-census-baseline.json` 890 孤儿 / 23 组，`PRODUCT-CAPABILITY-LEDGER.md`
+重生成（39 行；boundary 68 exports；149 reached / 29 named / 120 none）；cortex-docs 新增
+`docs/CONSUMER-CONTRACT-Operon.md`，更新 `09`（118 项/51 模块、`O-102`–`O-118` 可失败断言表、沿革 §11）、
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11（编译闸门本地等价构造，八任务族 × 五种子 × 十二臂，固定分母、
+配对统计，REFERENCE_ONLY，协议对齐 ≠ 数据集摄入 ≠ 榜上有分）、`08`、`03`（本节）与 `04` §236.239。提交
+`a8f66edb`→`270f8c20`、`409bc78f`→`9678a6f1`、`64f7c459`→`5eea8ece`。`pnpm check` EXIT=0（`test:tools` 4,387
+passed / 19 skipped / 312 subtests；vitest 9,639 passed / 0 failed；core 覆盖 99.66/98.9/99.92/99.9、memory
+99.74/99.48/99.85/99.8、eval 99.64/98.71/99.86/99.82）。产品完成度 118/118 = 100%；可发布信号（本体层）维持
+（产品整体仍否：榜单覆盖 1/3、非 SOTA、发布凭据在仓库外）。剩余路径不变：全量生成 Pro（8–14 h ≤¥3）→ OAEI
+`rar2-M3`（4–8 h ¥0）→ 非分类关系 + 冠军同台（6–10 h ≤¥1）→ 竞品机制（6–10 h ≤¥1）→ BEIR dense（6–10 h ≤¥2），
+合计 **30–52 h / ≤¥7**。

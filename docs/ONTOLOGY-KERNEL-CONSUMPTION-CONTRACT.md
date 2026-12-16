@@ -159,3 +159,11 @@ pnpm --filter @agentix-e/cortex-core exec vitest run src/ontology/__tests__/onto
 
 - `AgentiX-E/cortex#2`：子路径导出、清单、契约测试与包元数据（本仓库侧实现）。
 - `AgentiX-E/cortex-docs#1`：消费契约文档（本文）。
+
+## 8. 与第二消费契约的互引（§236.239 追加；正文 §1–§7 保持原文）
+
+本文只服务第一消费方（NovaDB 的第三投影）。以 OaK 编译闸门（OCK）方式消费同一子路径的第二消费方（Operon），其契约见 `docs/CONSUMER-CONTRACT-Operon.md`。
+
+- 入口、`ONTOLOGY_KERNEL_MANIFEST` 的 `runtime` 条件与 `exports` 结构不变；**保证导出由 39 增至 67**（新增 28 个编译闸门符号：函数 DSL/目录、`GraphSnapshot`、`compileKernel`/`executeKernel`、`σ` 受控 patch、评分算术）。
+- 构建闭包由 48 模块 / 131 说明符增至 **54 模块 / 157 说明符**；源码闭包 857,321 B（837 KiB，预算 904 KiB）；bundle `./ontology` 基线 **75,104 B gzip**（根入口 58,571 B）。
+- 能力清单由 101 行增至 **118 行**（`O-102`–`O-118`）。本文 §1–§7 中的 39 / 48 / 131 / 707,298 B / 746 KiB / 59,993 B / 101 等数字是 §236.222 时点的快照，按 issue `AgentiX-E/cortex-docs#3` 的要求逐字保留，不改写为兼容性重述；当前读数以 `cortex/docs/ONTOLOGY-KERNEL.md`、`docs/09-ontology-capability-design.md` 与本文 §8 为准。
