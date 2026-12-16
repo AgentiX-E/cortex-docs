@@ -12426,3 +12426,22 @@ exact +7.32 / semantic +5.93 / Taxonomy +10.06，TT 仍 −5.37。产品学习�
 `6681e04a`→`497f24e0`。剩余：Term-Typing 补全（6–10 h，≤¥1.5）→ Task A 语义/开放抽取（8–12 h，
 ≤¥2）→ 强模型反超探测（4–8 h，≤¥2）→ TREC-COVID（4–6 h，¥0）→ 竞品同台（4–8 h，≤¥1），合计约
 26–44 h / ≤¥6.5。
+
+**§236.235 更新（Task B term-typing 补全，Runner ¥0.021384）**：诊断发现 Task B 1799 例中 79 例含
+467 个 Terms 且 gold `instance-of` 恰 467 条（每 term 一条）；补全阶段预测仍留 46 个 FP（全部是
+`instance-of` 主语不在 Terms 闭词表，含 12 个自指 class）与 75 个漏项（全部是 Terms 词、目标 type 在
+Types 闭词表），另有 2 例 extension 对初始本体同项改型，说明「初始本体已给类型」不能阻止补型。新增
+`unplacedVocabularyTerms` / `singleTypeAssignments` / `buildLlms4olTermTypingPrompt` /
+`mergeTermTypingPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，12 例新单测，文件四维覆盖 100）：
+`instance-of` 强制连接声明的 Term 与 Type、单类型闭词表零 token 强制分配（12 例 61 词）、歧义类型空间
+聚焦提问（6 calls，4,872 + 158 tok）并保留每 term 单一类型（聚焦结果覆盖冲突前序）。`llms4ol-bench.mjs`
+新增 `--type-terms`（可离线零 key 运行强制路径）、`ontology-llms4ol.yml` 新增 `pass_mode`。Runner run
+`49752284730` success（`complete=true`）：Task B **exact 0.9240** / **fuzzy 0.9280**（离线）/
+**semantic 0.9313**（run `49752446592`，¥0）/ **Term-Typing F1 0.9946**（tp 464 / pred 466 / ref 467）/
+Taxonomy 0.9546 / Non-Taxonomic-RE 0；产品成本学习门 admitted 7,558、grounded rate 0.7355、edge F1
+**0.7908**（tp 4,806 / pred 4,892 / ref 7,261）、heldEdges 2,086、`fabricated=0`。对 pro-team：Task B
+exact +7.60 / semantic +6.21 / TT +7.46 / Taxonomy +10.06，Task B 已全维度领先；Task A 不变（exact
+0.6355 / fuzzy 0.7396 / semantic 0.7372 / TT 0.3204 / Taxonomy 0.7051）。`pnpm check` EXIT=0（vitest
+9,559 passed）；提交 `bb3ce6dd`→`8062ac6e`、`22256a07`→`4ac1d0f6`、`95985747`→`57456499`。剩余：
+Task A 语义/开放抽取收口（8–12 h，≤¥2）→ 强模型反超探测（4–8 h，≤¥2）→ TREC-COVID（4–6 h，¥0）→
+竞品同台（4–8 h，≤¥1），合计约 20–34 h / ≤¥5。

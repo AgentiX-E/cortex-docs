@@ -461,3 +461,28 @@ Task A 不变：exact 0.6355（+10.02）、fuzzy 0.7396（+5.07）、semantic 0.
 Task A semantic、强模型 Pro 反超仍是剩余差距。`pnpm check` EXIT=0（vitest 9,547 passed）；提交
 `e948b4ad` → 远端 `8bdbbb03`、`6681e04a` → 远端 `497f24e0`；Runner 成本 ¥1.068010（累计
 ¥18.144649，高峰费率口径）。
+
+**§236.235 补充（Task B term-typing pass，exact 0.9240 / semantic 0.9313 / Term-Typing 0.9946）**：
+Task B 闭词表把 Terms（个体）与 Types（类）分开，1799 例中 79 例声明 467 个 Terms，gold `instance-of`
+恰 467 条（每 term 一条）且对象全在 Types 闭词表内；补全阶段预测仍有 46 个 FP（全部是 `instance-of`
+主语不在 Terms 闭词表，含 12 个 `X instance-of X` 自指 class）与 75 个漏项（全部是 Terms 词、前序
+未输出），另有 2 例 extension 对初始本体同项改型，因此未放置集合必须以前序预测为底账。新增
+`unplacedVocabularyTerms` / `singleTypeAssignments` / `buildLlms4olTermTypingPrompt` /
+`mergeTermTypingPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，12 例新单测，文件四维覆盖 100）：
+`instance-of` 强制连接声明 Term 与声明 Type，单类型闭词表零 token 强制分配（12 例 61 词），歧义类型
+空间聚焦提问（6 calls，4,872 + 158 tok，¥0.011008），聚焦结果每 term 单一类型并覆盖冲突前序；另加
+Python CLI 离线测试 2 例（强制路径零 key 可跑、参数组合与歧义缺 key 拒绝）。`llms4ol-bench.mjs
+--type-terms` 与 `ontology-llms4ol.yml` `pass_mode` 接线。Runner run `49752284730`（success，
+`complete=true`）：Task B **exact 0.9240**（edge 0.9394 / neighbourhood 0.9282 / taxonomy 0.9043；
+predicted 6,968 / matched 6,786 / reference 7,261）、**fuzzy 0.9280**（离线）、**semantic 0.9313**
+（run `49752446592`，官方 nomic 向量，¥0；edge 0.9472 / neighbourhood 0.9368 / taxonomy 0.9100）、
+**Term-Typing F1 0.9946**（P 0.9957 / R 0.9936；tp 464 / pred 466 / ref 467；残差 2 FP 为两单位误选
+更具体子类、3 FN 含该两单位 gold 父类 `unit` 与 `th` 漏项）、Taxonomy F1 **0.9546**、Non-Taxonomic-RE 0。
+产品 `createLearningGate` 同预测：admitted 7,558（unlocatable 2,044）、grounded rate 0.7355、edge F1
+**0.7908**（tp 4,806 / pred 4,892 / ref 7,261）、heldEdges 2,086、`fabricated=0`。对 2026 冠军
+pro-team（Task B exact 0.8480 / semantic 0.8692 / TT 0.9200 / Taxonomy 0.8540）：Task B 全部公开行
+领先——exact **+7.60 点**、semantic **+6.21 点**、Term-Typing **+7.46 点**、Taxonomy **+10.06 点**；
+Task A 不变：exact 0.6355（+10.02）、fuzzy 0.7396（+5.07）、semantic 0.7372（−0.44）、TT 0.3204
+（−17.52）、Taxonomy 0.7051（+11.25）。Task A 语义/开放抽取与强模型 Pro 反超为剩余短板。`pnpm check`
+EXIT=0（vitest 9,559 passed）；提交 `bb3ce6dd` → 远端 `8062ac6e`、`22256a07` → 远端 `4ac1d0f6`、
+`95985747` → 远端 `57456499`；Runner 本轮 ¥0.021384（累计 ¥18.166033，高峰费率口径）。

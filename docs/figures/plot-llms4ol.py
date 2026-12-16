@@ -21,6 +21,9 @@ Provenance:
   Task B 1799 completion pass exact 0.9212 (incremental CNY 1.068010, 426,273+26,933 tok, run 49718116605)
   Task B 1799 completion pass fuzzy 0.9252 (offline rescore, same ledger)
   Task B 1799 completion pass semantic 0.9285 (official nomic vectors, offline rescore ¥0; run 49719011040)
+  Task B 1799 term-typing pass exact 0.9240 (incremental CNY 0.011008, 4,872+158 tok, run 49752284730)
+  Task B 1799 term-typing pass fuzzy 0.9280 (offline rescore, same ledger)
+  Task B 1799 term-typing pass semantic 0.9313 (official nomic vectors, offline rescore ¥0; run 49752446592)
   Task A 2018 semantic 0.7372 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604385047)
   Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
   Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
@@ -53,6 +56,12 @@ task_b_completion_cost = (2.916804 + 1.068010) / 1799 * 100
 task_b_completion = (task_b_completion_cost, 0.9212, "completion pass exact (full)")
 task_b_completion_fuzzy = (task_b_completion_cost, 0.9252, "completion pass fuzzy (offline)")
 task_b_completion_semantic = (task_b_completion_cost, 0.9285, "completion pass semantic (official nomic)")
+# The term-typing pass consumes the completion pass predictions, so its pipeline ledger adds the
+# term-typing bill on top of the baseline and completion ledger.
+task_b_typing_cost = (2.916804 + 1.068010 + 0.011008) / 1799 * 100
+task_b_typing = (task_b_typing_cost, 0.9240, "term-typing pass exact (full)")
+task_b_typing_fuzzy = (task_b_typing_cost, 0.9280, "term-typing pass fuzzy (offline)")
+task_b_typing_semantic = (task_b_typing_cost, 0.9313, "term-typing pass semantic (official nomic)")
 
 task_a_exact = [
     (0.240538 / 120 * 100, 0.6115, "120 cases"),
@@ -95,14 +104,20 @@ ax.scatter([task_b_completion[0]], [task_b_completion[1]], color=GOLD, marker="*
            label="cortex vocabulary completion pass exact (full)")
 ax.scatter([task_b_completion_fuzzy[0]], [task_b_completion_fuzzy[1]], color=GREEN, marker="^", s=70)
 ax.scatter([task_b_completion_semantic[0]], [task_b_completion_semantic[1]], color=GREEN, marker="v", s=70)
+
+ax.scatter([task_b_typing[0]], [task_b_typing[1]], color=GOLD, marker="P", s=150,
+           label="cortex term-typing pass exact (full)")
+ax.scatter([task_b_typing_fuzzy[0]], [task_b_typing_fuzzy[1]], color=GREEN, marker="^", s=70)
+ax.scatter([task_b_typing_semantic[0]], [task_b_typing_semantic[1]], color=GREEN, marker="v", s=70)
 ax.annotate(
-    f"completion pass (full):\nexact {task_b_completion[1]:.4f} · fuzzy {task_b_completion_fuzzy[1]:.4f}\n"
-    f"semantic (official nomic) {task_b_completion_semantic[1]:.4f}",
-    (task_b_completion[0], task_b_completion[1]),
+    f"completion pass (full): exact {task_b_completion[1]:.4f} · fuzzy {task_b_completion_fuzzy[1]:.4f} · semantic {task_b_completion_semantic[1]:.4f}\n"
+    f"term-typing pass (full): exact {task_b_typing[1]:.4f} · fuzzy {task_b_typing_fuzzy[1]:.4f} · semantic {task_b_typing_semantic[1]:.4f}\n"
+    "(fuzzy offline; semantic official nomic vectors, ¥0)",
+    (task_b_typing[0], task_b_typing[1]),
     textcoords="offset points",
-    xytext=(16, -6),
+    xytext=(24, 12),
     ha="left",
-    fontsize=8,
+    fontsize=7,
     color=GOLD,
 )
 ax.annotate(f"{task_b_pro_low[2]}\n{task_b_pro_low[1]:.4f}", (task_b_pro_low[0], task_b_pro_low[1]),

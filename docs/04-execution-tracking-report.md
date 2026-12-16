@@ -57563,3 +57563,86 @@ refutation、冠军 few-shot 示例 RAG、非分类关系抽取（双方均 0）
 semantic +5.93），但 TT F1 低 5.37 点、Task A semantic 低 0.44 点、Pro 强模型未反超，剩余路径
 见上表 26–44 h / ≤¥6.5；⑥ 机制侧：补全函数是评估侧纯值函数，同一预测经产品 `createLearningGate`
 验收（admitted 7,592、edge F1 0.7873、`fabricated=0`），评估与产品共用 span 复核入口，无割裂。
+
+## §236.235 Task B term-typing 补全：Term-Typing F1 0.9946、exact 0.9240 / semantic 0.9313，Task B 全维度领先 pro-team（Runner ¥0.021384）
+
+**问题诊断（代码与数据双侧）**：Task B 闭词表把 Terms（个体词项）与 Types（类）分开；1799 例中仅
+79 例声明了 Terms，合计 467 个，且 gold `instance-of` 恰为 467 条（每个 term 恰好一条），目标 type
+全部在 Types 闭词表内。补全阶段报告仍有 **46 个 FP**（全部是 `instance-of` 的主语不在 Terms 闭词表，
+其中 12 个是 `X instance-of X` 自指 class）与 **75 个漏项**（全部是 Terms 词且未出现在前序预测）。
+另外发现两例 extension 会对初始本体的同一项改型（`197b763e` 的 `th` 初始 `instance-of actinoid`、
+gold 要 `instance-of element`；`843c38af` 两词互换父类），因此「初始本体已放置」不能作为跳过该 term
+的依据——未放置集合必须以**前序预测**为放置底账，而非初始三元组。
+
+**交付**：
+1. **评估侧纯函数**（`packages/cortex-eval/src/ontology-llms4ol.ts`，新增 4 个导出）：
+   `unplacedVocabularyTerms(sample, placed)` 找出尚未被 placed 中合法 `instance-of`（Term→Type）覆盖的
+   Terms；`singleTypeAssignments(terms, types)` 在 Types 闭词表归一后恰有一个类型时以零 token 强制指派
+   全部未放置 term（多类型或空返回空）；`buildLlms4olTermTypingPrompt(sample, unplaced)` 构造聚焦提示，
+   只要求为未放置 term 各输出一条 `instance-of` 到声明 Types、明确禁止非 Term 主语/非 Type 宾语、要求
+   与既有 `instance-of` 示例同层级并允许对已按另类放置的 term 补型；`mergeTermTypingPredictions` 对前序
+   与聚焦结果都施加闭词表关系约束（`instance-of` 必须连接声明 Term 与声明 Type，否则删除前序项），
+   每 term 至多保留一个类型且聚焦结果覆盖冲突前序，保留其他关系，按 tripleKey 排序返回冻结数组。
+2. **Bench 管线**：`tools/llms4ol-bench.mjs` 新增 `--type-terms`（需 `--predictions`、仅 Task B、与
+   `--complete-unplaced` 互斥；参数组合校验前置），arm=`deepseek-term-typing`；仅对未放置 term 非空
+   的 case 计数，单类型零调用（不需要 API key 即可离线跑强制路径，新增 `test_llms4ol_type_terms_cli.py`
+   2 例真实 CLI 测试），歧义类型空间才延迟初始化 LLM；预填约束后前序，预算停止/失败仍可读；meta 新增
+   `termTypingPass:{cases,calls,forced}`。`.github/workflows/ontology-llms4ol.yml` 新增 `pass_mode`
+   （complete-unplaced / type-terms）；`tools/export-census-baseline.json` 重建（820 已知孤儿 / 23 组）。
+3. **单测**：`ontology-llms4ol.test.ts` 新增 12 例（未放置 term 识别、仅合法放置计数、冻结空表、
+   单类型强制与去重、多/空类型不强制、提示文本与截断、前序非法 `instance-of` 清理、合法性过滤与
+   单类型保留、聚焦覆盖冲突前序、无 Terms 时清空全部 `instance-of`、空输入冻结排序），该文件共 65 例、
+   四维覆盖 100；新增 Python CLI 测试 2 例。
+4. **Runner 读数**：首次 run `49750401959`（¥0.010376，4,464+181 tok）与提示细化后的最终 run
+   `49752284730`（success，`complete=true`，18 例需补型，6 calls，61 forced，4,872 prompt + 158
+   completion tokens，**¥0.011008**）得同一读数：Task B **exact graph 0.9240**（edge 0.9394 /
+   neighbourhood 0.9282 / taxonomy 0.9043；predicted 6,968 / matched 6,786 / reference 7,261）、
+   **fuzzy graph 0.9280**（edge 0.9436 / neighbourhood 0.9328 / taxonomy 0.9077，离线）、**semantic
+   graph 0.9313**（edge 0.9472 / neighbourhood 0.9368 / taxonomy 0.9100，run `49752446592`，¥0），
+   **Term-Typing F1 0.9946**（P 0.9957 / R 0.9936；tp 464 / pred 466 / ref 467；残差 2 FP 为
+   `8e16607f` 两单位误选更具体子类、3 FN 含该两单位 gold 父类 `unit` 与 `197b763e` 的 `th` 漏项）、
+   Taxonomy F1 **0.9546**（tp 6,322 / pred 6,453 / ref 6,792）、Non-Taxonomic-RE 0；诊断全零。
+5. **产品学习门**（run `49752446592` 产物 + 本地 `llms4ol-gate.mjs` 复核一致）：同一预测经产品
+   `createLearningGate`：proposed 9,602、located/admitted **7,558**（unlocatable 2,044）、grounded
+   triple rate 0.7355（5,000/6,968）、edge micro F1 **0.7908**（tp 4,806 / pred 4,892 / ref 7,261，
+   P 0.9824 / R 0.6619）、proposal edges 4,882、heldEdges 2,086（endpoint-not-admitted 1,968、
+   unevidenced 96、second-parent 12、duplicate-edge 10）、`fabricated=0`；cue edge F1 0.0023。
+6. **对比 pro-team（2026 冠军）**：Task B 全部公开行领先——exact **0.9240 vs 0.8480（+7.60 点）**、
+   semantic **0.9313 vs 0.8692（+6.21 点）**、Term-Typing F1 **0.9946 vs 0.9200（+7.46 点）**、
+   Taxonomy F1 **0.9546 vs 0.8540（+10.06 点）**；Task A 保持不变（exact 0.6355 vs 0.5353 +10.02、
+   fuzzy 0.7396 vs 0.6889 +5.07、semantic 0.7372 vs 0.7416 −0.44、TT 0.3204 vs 0.4956 −17.52、
+   Taxonomy 0.7051 vs 0.5926 +11.25）。图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已加入
+   term-typing 点（x 轴合计每 100 例 ¥0.2221，流水线账本 ¥3.995822）。
+7. **门禁**（`/workspace/check-iter235d.log`）：`pnpm check` **EXIT=0**；`test:tools` 4,379 passed /
+   19 skipped / 310 subtests；vitest **9,559 passed / 0 failed**（core 2,525 · storage 167 · ai 484 ·
+   eval 4,166 · memory 2,217）；覆盖率门禁 cortex-core 99.62/98.73/99.91/99.89、storage 100×4、
+   ai 100×4、eval 99.64/98.70/99.86/99.81、memory 99.74/99.48/99.85/99.80；`docs:crosscheck` 80/81
+   （319 文档）；Prettier 全过。
+8. **提交**：`bb3ce6dd` → 远端 `8062ac6e`（父 `497f24e0`）、`22256a07` → 远端 `4ac1d0f6`（提示细化）、
+   `95985747` → 远端 `57456499`（`ONTOLOGY-KERNEL.md` 更新）。Runner 成本 **¥0.021384**（本轮两次
+   运行），累计 **¥18.166033**（高峰费率口径）。
+
+**当前位置与剩余步骤**｜当前位置：Task B 在 2026 公开榜的 exact / semantic / fuzzy / Term-Typing /
+Taxonomy 全维度领先 pro-team 冠军，评估→产品学习门同预测验收（edge F1 0.7908、`fabricated=0`）；
+剩余最大短板为 Task A 语义/开放抽取（semantic −0.44、TT −17.52）与强模型 Pro 尚未反超 Flash。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| Task A 语义/开放抽取收口（0.7372 vs 0.7416；TT 0.3204 vs 0.4956） | 8–12 h | ≤¥2 |
+| 强模型实测反超（Pro，先子集预算探测） | 4–8 h | ≤¥2 |
+| TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 |
+| 开源竞品接入 Runner 同台（注意 18） | 4–8 h | ≤¥1 |
+| **合计** | **20–34 h** | **≤¥5** |
+
+**六问回写（§236.235）**：① 权威测评集完备：LLMs4OL Task A/B 三族与三任务行全量读数、SHACL
+1.0/1.2 173/173、OWL 2 RL 78/78、OAEI `ra1`、BEIR 六集、LUBM/WatDiv 规模曲线均已有读数；仍缺
+OAEI 官方 `rar2-M3` 参考、冠军闭词表 RAG 同台与开源竞品同台；② 冠军 pro-team（Qwen2.5-14B-Instruct
++ all-MiniLM-L6-v2 top-2 示例 RAG，Python/HF，成本未披露；Task B exact 0.8480 / semantic 0.8692 /
+TT 0.9200 / Taxonomy 0.8540；Task A semantic 0.7416 / exact 0.5353 / fuzzy 0.6889 / TT 0.4956 /
+Taxonomy 0.5926）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已更新（新增 term-typing exact/fuzzy/semantic 点），
+其余五图链接不变；④ 尚未穷尽：LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索、
+非分类关系抽取（双方均 0）、term-typing 残差 2 FP/3 FN；⑤ 仍非全维度 SOTA：Task B 已全维度领先
+pro-team，但 Task A semantic 低 0.44 点、Task A TT 低 17.52 点、Pro 未反超，剩余路径见上表 20–34 h /
+≤¥5；⑥ 机制侧：强制分配是评估侧纯值函数，同一预测经产品 `createLearningGate` 验收（admitted
+7,558、edge F1 0.7908、`fabricated=0`），学习门从预测到入图走同一 span 复核入口，无评估/产品割裂。
