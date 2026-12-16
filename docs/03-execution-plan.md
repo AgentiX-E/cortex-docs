@@ -12553,4 +12553,4 @@ bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组�
 非法 kind→`bad-property`），新增 3 例测试并同步 `CONSUMER-CONTRACT-Operon.md` §2.2.1/§4/§9/§10 与
 `docs/ONTOLOGY-KERNEL.md`；Operon `OAK_SCHEMA`（3 类/13 属性）由修复前 `{ok:false, code:'unknown-class'}`
 变为 `{ok:true}` 并可 `compileKernel` 冻结。能力 119/119、导出 68、bundle 75,943 B gzip 不变；`pnpm check`
-EXIT=0；cortex 提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`。
+EXIT=0；cortex 提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`、`d7ac4982`→`69eafc42`（export-census 基线 totals 2256→2257）、`d4aa2edf`→`74092dc1`（格式）。

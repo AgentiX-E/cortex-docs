@@ -58180,7 +58180,7 @@ instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`-
 接受并导出合法 OWL/SHACL，但 `compileKernel` 的 `checkDl` 把 `datatype` 属性的 XSD range 当成未知类，
 返回 `{ok:false, code:'unknown-class'}`，任何带数据属性的本体都无法冻结；且诊断码与真实未知类混用。
 
-**交付（cortex，提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`）**：
+**交付（cortex，提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`、`d7ac4982`→`69eafc42`、`d4aa2edf`→`74092dc1`）**：
 1. `packages/cortex-core/src/ontology/projection.ts` 新增集中常量 `XSD_RANGES`（封闭绝对 XSD 1.1 数据类型
    IRI 集合：string/boolean/decimal/integer 族/byte…unsignedLong/float/double/dateTime/dateTimeStamp/date/
    time/gYear…gDay/duration 族/anyURI/language/string 族/hexBinary/base64Binary/QName/NOTATION），作为
@@ -58203,7 +58203,8 @@ instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`-
 **自审发现并修复**：新增 `XSD_RANGES` 导出使导出普查 `totals.exports` 2256→2257，而
 `tools/export-census-baseline.json` 未同步，首轮 `pnpm check` 中 `export-census-gate.test.ts` 1 项失败
 （expected 2257 to be 2256）；用 `tools/rebuild-export-census-baseline.py` 重建基线（903 孤儿 / 23 组不变，
-仅 totals 与 locations 更新，提交 `d7ac4982`→`69eafc42`）后复测通过。
+仅 totals 与 locations 更新，提交 `d7ac4982`→`69eafc42`）后复测通过；另 `projection.ts` 与 sigma 测试
+prettier 未对齐触发 `format` 失败，`prettier --write` 后提交 `d4aa2edf`→`74092dc1`，`pnpm format` 通过。
 
 **测试、门禁与成本**：`pnpm check` EXIT=0（`/workspace/check-iter241.log`）；`kernel.ts` 定向覆盖
 **100/100/100/100**；修复前 `checkDl(OAK_SCHEMA)` = `{ok:false, code:'unknown-class'}`，修复后
