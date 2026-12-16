@@ -12445,3 +12445,21 @@ exact +7.60 / semantic +6.21 / TT +7.46 / Taxonomy +10.06，Task B 已全维度�
 9,559 passed）；提交 `bb3ce6dd`→`8062ac6e`、`22256a07`→`4ac1d0f6`、`95985747`→`57456499`。剩余：
 Task A 语义/开放抽取收口（8–12 h，≤¥2）→ 强模型反超探测（4–8 h，≤¥2）→ TREC-COVID（4–6 h，¥0）→
 竞品同台（4–8 h，≤¥1），合计约 20–34 h / ≤¥5。
+
+**§236.236 更新（Task A 闭词表 term-typing 补全，Runner ¥0.058398）**：诊断发现 Task A 2018 例中
+188 例声明 Terms（1,173 个，185 例含全部 1,171 条 gold `instance-of`），1,830 例无 terms；词表把部分标识符
+写成下划线（`mm_topic_7252`）而三元组与官方 `normalize` 用单空格，且开放式提示让模型把 `instance-of`
+也写进无 terms 的案例——基线 2,593 个预测仅 603 个 TP（1,657 个 FP 在无 terms 案例）。新增
+`vocabularySurfaceText` / `restrictTaskATermTyping` / `unplacedTaskATerms` /
+`mergeTaskATermTypingPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，5 例新单测，文件总 70 例）：
+仅对 `instance-of` 施加闭词表约束（主语为声明 Term、宾语为声明 Type、无自指、无 terms 时清空），下划线
+展开为自然语言表面形式，其余关系原样保留；单类型闭词表零 token 强制分配（14 例 113 词），歧义类型
+25 calls（18,479 prompt + 2,680 completion tok）。`llms4ol-bench.mjs --type-terms` 现同时支持 Task A/B，
+CLI 离线测试 3 例。Runner run `49763930038` success（`complete=true`，诊断全零）：Task A **exact 0.6610**
+（edge 0.6977 / nbr 0.6497 / tax 0.6355）、**fuzzy 0.7484**（离线）、**semantic 0.7459**（run
+`49764309003`，官方 nomic 向量，¥0）、**Term-Typing F1 0.8239**（tp 964 / pred 1,169 / ref 1,171）、
+Taxonomy 0.7168、Non-Tax 0；产品学习门 admitted 17,136/19,012（unlocatable 1,876）、grounded rate
+0.8179（macro）、edge macro F1 0.5956 / micro F1 0.6373、heldEdges 3,188、`fabricated=0`。对 pro-team：
+Task A 五行全部领先——exact **+12.57**、fuzzy **+5.95**、semantic **+0.43**、TT **+32.83**、Taxonomy
+**+12.42**；Task B 维持全维领先。剩余：强模型反超探测（4–8 h，≤¥2）→ TREC-COVID −4.70（4–6 h，¥0）→
+开源竞品同台（4–8 h，≤¥1），合计约 **12–22 h / ≤¥3**。提交 `494fe153` → 远端 `517fec5f`。

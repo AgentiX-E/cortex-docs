@@ -486,3 +486,26 @@ Task A 不变：exact 0.6355（+10.02）、fuzzy 0.7396（+5.07）、semantic 0.
 （−17.52）、Taxonomy 0.7051（+11.25）。Task A 语义/开放抽取与强模型 Pro 反超为剩余短板。`pnpm check`
 EXIT=0（vitest 9,559 passed）；提交 `bb3ce6dd` → 远端 `8062ac6e`、`22256a07` → 远端 `4ac1d0f6`、
 `95985747` → 远端 `57456499`；Runner 本轮 ¥0.021384（累计 ¥18.166033，高峰费率口径）。
+
+**§236.236 补充（Task A 闭词表 term-typing pass，exact 0.6610 / fuzzy 0.7484 / semantic 0.7459 / TT 0.8239）**：
+Task A 2018 例中 188 例声明 Terms（1,173 个，185 例承载 1,171 条 gold `instance-of`），1,830 例无 terms 且
+gold 无任何 `instance-of`；词表部分标识符带下划线（`mm_topic_7252`）而三元组与官方 `normalize` 用空格。
+基线 2,593 个 `instance-of` 仅 603 TP：1,657 FP 在无 terms 案例，其余含非声明主语/宾语、自指 class 与拼写
+差异。新增 `vocabularySurfaceText` / `restrictTaskATermTyping` / `unplacedTaskATerms` /
+`mergeTaskATermTypingPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，5 例新单测，文件 70 例）：仅对
+`instance-of` 闭词表约束（Term→Type、非自指、无 terms 清空）、下划线展开为自然语言表面形式、其余关系原样
+保留；单类型闭词表零 token 强制分配（14 例 113 词），歧义类型 25 calls（18,479+2,680 tok，¥0.058398）；
+`llms4ol-bench.mjs --type-terms` 同时支持 Task A/B。Runner run `49763930038` success（`complete=true`，
+诊断全零）：Task A **exact 0.6610**（edge 0.6977 / neigh 0.6497 / tax 0.6355）、**fuzzy 0.7484**
+（edge 0.7802 / neigh 0.7424 / tax 0.7225）、**semantic 0.7459**（run `49764309003`，官方 nomic 向量，
+¥0；edge 0.7782 / neigh 0.7395 / tax 0.7199）、**Term-Typing F1 0.8239**（P 0.8246 / R 0.8232；tp 964 /
+pred 1,169 / ref 1,171）、Taxonomy F1 **0.7168**、Non-Taxonomic-RE 0。产品 `createLearningGate` 同预测：
+admitted 17,136/19,012（unlocatable 1,876）、macro term recall/precision 0.6781/0.9260、grounded rate
+0.8179（macro）、edge macro F1 0.5956 / micro F1 **0.6373**（tp 9,317 / pred 11,149 / ref 18,090）、
+heldEdges 3,188、`fabricated=0`。对 2026 冠军 pro-team（Task A exact 0.5353 / fuzzy 0.6889 / semantic
+0.7416 / TT 0.4956 / Taxonomy 0.5926）：Task A 五行全部领先——exact **+12.57 点**、fuzzy **+5.95 点**、
+semantic **+0.43 点**、Term-Typing **+32.83 点**、Taxonomy **+12.42 点**；Task B 维持全维领先。残差主因：
+111 个同 Term 选错 Type 与 100 个 gold `instance-of` 宾语不在声明 Types 闭词表；最大四例为词表连接写法
+（`namedindividual`）与 gold 空格写法（`named individual`）的差异，属数据集表面形式而非推理错误。剩余：
+Pro 强模型反超探测（4–8 h，≤¥2）、TREC-COVID −4.70（4–6 h，¥0）、开源竞品同台（4–8 h，≤¥1）。
+提交 `494fe153` → 远端 `517fec5f`；Runner 本轮 ¥0.058398（累计 ¥18.224431，高峰费率口径）。

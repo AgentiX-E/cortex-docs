@@ -57646,3 +57646,84 @@ Taxonomy 0.5926）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③
 pro-team，但 Task A semantic 低 0.44 点、Task A TT 低 17.52 点、Pro 未反超，剩余路径见上表 20–34 h /
 ≤¥5；⑥ 机制侧：强制分配是评估侧纯值函数，同一预测经产品 `createLearningGate` 验收（admitted
 7,558、edge F1 0.7908、`fabricated=0`），学习门从预测到入图走同一 span 复核入口，无评估/产品割裂。
+
+## §236.236 Task A 闭词表 term-typing 补全：Task A 五行全部超过 pro-team，Term-Typing 0.3204 → 0.8239（Runner ¥0.058398）
+
+**问题诊断（代码与数据双侧）**：Task A 2018 例中有 188 例声明 Terms（1,173 个，185 例承载全部
+1,171 条 gold `instance-of`），1,830 例完全没有 terms，gold 中也没有任何 `instance-of`（只有 16,200
+条 `is-a`、14 条 `is-defined-by`、1 条 `disjoint-with`）。基线预测 2,593 个 `instance-of` 只有 603 个
+TP：其中 **1,657 个 FP 出现在无 terms 的案例里**，其余包括把声明 Term 指向未声明类型、自指型 class 与
+词表下划线拼写（`mm_topic_7252`）和 gold 自然语言空格拼写（`mm topic 7252`）不一致的未命中。离线模拟表明
+仅施加闭词表 + 下划线展开即可把 exact graph 0.6355 → 0.6582、TT F1 0.3204 → 0.7432（零 token）。
+
+**交付**：
+1. **评估侧纯函数**（`packages/cortex-eval/src/ontology-llms4ol.ts`，新增 4 个导出）：
+   `vocabularySurfaceText` 把标识符下划线展开为三元组的自然语言表面形式；`restrictTaskATermTyping`
+   统一格式化端点与去重、对 `instance-of` 施加闭词表约束（主语∈Terms、宾语∈Types、非自指；无 terms
+   时删除全部 `instance-of`），对 `is-a` 等关系原样保留（gold 非 TT 端点有 1,436 处在词表外，不能
+   过滤）；`unplacedTaskATerms` 以表面形式列出尚未被合法 `instance-of` 放置的声明 Term；
+   `mergeTaskATermTypingPredictions` 将聚焦结果合并入约束前序，每 Term 单一类型且聚焦结果覆盖冲突前序，
+   忽略聚焦非 `instance-of` 与非法行，按 tripleKey 排序冻结。
+2. **Bench 管线**：`tools/llms4ol-bench.mjs --type-terms` 现同时支持 Task A 与 Task B（不再拒绝
+   Task A），按任务选择闭词表函数；提示用表面形式词表，`initial` 只放约束后的 `instance-of` 示例以省
+   token；单类型闭词表继续零 token 强制分配（复用 `singleTypeAssignments`），歧义才延迟初始化 LLM。
+   `.github/workflows/ontology-llms4ol.yml` `pass_mode=type-terms` 直接对 Task A 生效（`prior_run_id`
+   取 Task A 全量 run `49582167810`）。`tools/export-census-baseline.json` 重建（824 已知孤儿）。
+3. **单测**：`ontology-llms4ol.test.ts` 新增 5 例（表面展开、闭词表约束与保留其他关系、无 terms 清空、
+   未放置 Term 与非法放置忽略、合并覆盖与非法忽略、冻结/空输入），文件共 70 例；CLI 测试新增 Task A
+   离线零 key 案例（下划线展开、无 terms 清除 `instance-of`、单类型强制分配），文件共 3 例。
+4. **Runner 读数**：run `49763930038` success（`complete=true`，39 例需补型 / 25 calls / 113 forced，
+   18,479 prompt + 2,680 completion tokens，**¥0.058398**，诊断全零）：Task A **exact graph 0.6610**
+   （edge 0.6977 / neighbourhood 0.6497 / taxonomy 0.6355；matched 11,477 / predicted 14,274 /
+   reference 18,090）、**fuzzy graph 0.7484**（edge 0.7802 / neigh 0.7424 / tax 0.7225，离线同账本）、
+   **semantic graph 0.7459**（edge 0.7782 / neigh 0.7395 / tax 0.7199，run `49764309003`，官方 nomic
+   向量，¥0）、**Term-Typing F1 0.8239**（P 0.8246 / R 0.8232；tp 964 / pred 1,169 / ref 1,171）、
+   Taxonomy F1 0.7168、Non-Taxonomic-RE 0。
+5. **产品学习门**（run `49764309003` 产物与本地 `llms4ol-gate.mjs` 一致）：同一预测经产品
+   `createLearningGate`：proposed 19,012、admitted **17,136**（unlocatable 1,876）、macro term
+   recall/precision 0.6781/0.9260、grounded triple rate 0.8179（macro；micro 0.8457）、macro edge F1
+   **0.5956**、micro edge F1 **0.6373**（tp 9,317 / pred 11,149 / ref 18,090，P 0.8357 / R 0.5150）、
+   proposal edges 11,086、heldEdges 3,188（endpoint-not-admitted 2,203、unevidenced 773、
+   second-parent 150、duplicate-edge 61、would-create-cycle 1）、`fabricated=0`；cue arm edge F1 0.0024。
+6. **对比 pro-team（2026 冠军）**：Task A 五行全部领先——exact **0.6610 vs 0.5353（+12.57 点）**、
+   fuzzy **0.7484 vs 0.6889（+5.95 点）**、semantic **0.7459 vs 0.7416（+0.43 点）**、Term-Typing F1
+   **0.8239 vs 0.4956（+32.83 点）**、Taxonomy F1 **0.7168 vs 0.5926（+12.42 点）**；Task B 维持
+   §236.235 的全维领先（exact 0.9240 / fuzzy 0.9280 / semantic 0.9313 / TT 0.9946 / Taxonomy 0.9546）。
+   图 `docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已加入 Task A typing 三点（x 轴流水线合计每 100
+   例 ¥0.2066）。
+7. **残差诊断**：Task A TT 残余 198 FP / 200 FN，主因是 111 个「同 Term 选错 Type」与 100 个 gold
+   `instance-of` 宾语不在声明 Types 闭词表；最大四例来自词表把类型写成无空格连接（`namedindividual`）
+   而 gold 写成 `named individual`，属于数据集表面形式差异，非推理错误；不做过拟合 gold 的硬编码替换。
+8. **门禁**（`/workspace/check-iter236b.log`）：`pnpm check` **EXIT=0**；`test:tools` 4,380 passed /
+   19 skipped / 310 subtests；vitest **9,564 passed / 0 failed**（core 2,525 · storage 167 · ai 484 ·
+   eval 4,171 · memory 2,217）；覆盖率门禁 cortex-core 99.63/98.74/99.92/99.89、storage 100×4、
+   ai 100×4、eval 99.65/98.71/99.87/99.82、memory 99.75/99.48/99.86/99.80（`ontology-llms4ol.ts`
+   行/函数 100、分支 97.98）；`docs:crosscheck` 通过；Prettier 全过。提交 `494fe153` → 远端
+   `517fec5f`（5 files，+394/−79）与 `ONTOLOGY-KERNEL.md` 文档提交，本轮 Runner 成本 **¥0.058398**，
+   累计 **¥18.224431**（高峰费率口径）。
+
+**当前位置与剩余步骤**｜当前位置：Task A 与 Task B 在 LLMs4OL 2026 公开榜的全部公开行（三族图相似度 +
+Term-Typing + Taxonomy）均已领先 pro-team 冠军；评估→产品学习门同预测验收（A micro edge F1 0.6373 /
+B 0.7908、`fabricated=0`）；剩余最大短板为强模型 Pro 尚未在 Task B 反超 Flash，以及 TREC-COVID 残差与
+开源竞品同台。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---|---|
+| 强模型实测反超（Pro，先子集预算探测） | 4–8 h | ≤¥2 |
+| TREC-COVID −4.70 残差定位 | 4–6 h | ¥0 |
+| 开源竞品接入 Runner 同台（注意 18） | 4–8 h | ≤¥1 |
+| **合计** | **12–22 h** | **≤¥3** |
+
+**六问回写（§236.236）**：① 权威测评集完备：LLMs4OL Task A/B 三族与三任务行全量读数、SHACL 1.0/1.2
+173/173、OWL 2 RL 78/78、OAEI `ra1`、BEIR 六集、LUBM/WatDiv 规模曲线均已有读数；仍缺 OAEI 官方
+`rar2-M3` 参考、冠军闭词表 RAG 同台与开源竞品同台；② 冠军 pro-team（Qwen2.5-14B-Instruct +
+all-MiniLM-L6-v2 top-2 示例 RAG，Python/HF，成本未披露；Task B exact 0.8480 / semantic 0.8692 /
+TT 0.9200 / Taxonomy 0.8540；Task A semantic 0.7416 / exact 0.5353 / fuzzy 0.6889 / TT 0.4956 /
+Taxonomy 0.5926）；DeepSeek Flash 2/8、Pro 9/27 元每百万 token；③
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 已更新（新增 Task A typing exact/fuzzy/semantic 点），
+其余五图链接不变；④ 尚未穷尽：LogMapLLM 选择性 oracle、purrdf refutation、冠军 few-shot 检索、
+非分类关系抽取（双方均 0）；⑤ LLMs4OL 两任务全部公开行已领先 pro-team，但整体仍未全维度 SOTA：
+Pro 强模型未反超 Flash、TREC-COVID −4.70 未关闭、OAEI 官方参考缺失、开源竞品未同台，剩余路径见上表
+12–22 h / ≤¥3；⑥ 机制侧：闭词表与表面形式展开是评估侧纯值函数，同一预测经产品 `createLearningGate`
+验收（admitted 17,136/19,012、micro edge F1 0.6373、`fabricated=0`），学习门从预测到入图走同一 span
+复核入口，无评估/产品割裂。

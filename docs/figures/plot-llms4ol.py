@@ -25,6 +25,9 @@ Provenance:
   Task B 1799 term-typing pass fuzzy 0.9280 (offline rescore, same ledger)
   Task B 1799 term-typing pass semantic 0.9313 (official nomic vectors, offline rescore ¥0; run 49752446592)
   Task A 2018 semantic 0.7372 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604385047)
+  Task A 2018 term-typing pass exact 0.6610 (incremental CNY 0.058398, 18,479+2,680 tok, run 49763930038)
+  Task A 2018 term-typing pass fuzzy 0.7484 (offline rescore, same ledger)
+  Task A 2018 term-typing pass semantic 0.7459 (official nomic vectors, offline rescore ¥0; run 49764309003)
   Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
   Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
 """
@@ -70,6 +73,12 @@ task_a_exact = [
 task_a_fuzzy = (4.109882 / 2018 * 100, 0.7396, "full fuzzy (offline)")
 task_a_semantic = (4.109882 / 2018 * 100, 0.7372, "full semantic (official nomic vectors)")
 task_a_pro_low = (1.606626 / 20 * 100, 0.6345, "v4-pro thinking low, 20 cases")
+# The Task A closed-vocabulary term-typing pass consumes the baseline predictions; its pipeline
+# ledger adds the incremental typing bill to the baseline ledger.
+task_a_typing_cost = (4.109882 + 0.058398) / 2018 * 100
+task_a_typing = (task_a_typing_cost, 0.6610, "term-typing pass exact (full)")
+task_a_typing_fuzzy = (task_a_typing_cost, 0.7484, "term-typing pass fuzzy (offline)")
+task_a_typing_semantic = (task_a_typing_cost, 0.7459, "term-typing pass semantic (official nomic)")
 
 fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.6))
 
@@ -158,6 +167,20 @@ ax.scatter([task_a_pro_low[0]], [task_a_pro_low[1]], color=BLUE, marker="s", s=5
            label="cortex deepseek-v4-pro thinking low (20-case subset)")
 ax.annotate(f"{task_a_pro_low[2]}\n{task_a_pro_low[1]:.4f} · ~40x tokens", (task_a_pro_low[0], task_a_pro_low[1]),
             textcoords="offset points", xytext=(-8, 10), ha="right", fontsize=8, color=BLUE)
+ax.scatter([task_a_typing[0]], [task_a_typing[1]], color=GOLD, marker="P", s=150,
+           label="cortex term-typing pass exact (full)")
+ax.scatter([task_a_typing_fuzzy[0]], [task_a_typing_fuzzy[1]], color=GREEN, marker="^", s=70)
+ax.scatter([task_a_typing_semantic[0]], [task_a_typing_semantic[1]], color=GREEN, marker="v", s=70)
+ax.annotate(
+    f"term-typing pass (full): exact {task_a_typing[1]:.4f} · fuzzy {task_a_typing_fuzzy[1]:.4f} · semantic {task_a_typing_semantic[1]:.4f}\n"
+    "(fuzzy offline; semantic official nomic vectors, ¥0)",
+    (task_a_typing[0], task_a_typing[1]),
+    textcoords="offset points",
+    xytext=(16, 10),
+    ha="left",
+    fontsize=7,
+    color=GOLD,
+)
 ax.set_xscale("log")
 ax.set_xlabel("declared cost per 100 cases (CNY, peak rates, log scale)")
 ax.set_ylabel("graph similarity (official formula)")
