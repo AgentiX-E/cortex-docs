@@ -58200,6 +58200,11 @@ instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`-
    `unknown-datatype`，§9 增补可运行验收命令，§10 互引 `cortex#5` / `cortex-docs#4`；`09` 同步说明与 §11 沿革；
    `04`/`03`/`08` 记录本节。
 
+**自审发现并修复**：新增 `XSD_RANGES` 导出使导出普查 `totals.exports` 2256→2257，而
+`tools/export-census-baseline.json` 未同步，首轮 `pnpm check` 中 `export-census-gate.test.ts` 1 项失败
+（expected 2257 to be 2256）；用 `tools/rebuild-export-census-baseline.py` 重建基线（903 孤儿 / 23 组不变，
+仅 totals 与 locations 更新，提交 `d7ac4982`→`69eafc42`）后复测通过。
+
 **测试、门禁与成本**：`pnpm check` EXIT=0（`/workspace/check-iter241.log`）；`kernel.ts` 定向覆盖
 **100/100/100/100**；修复前 `checkDl(OAK_SCHEMA)` = `{ok:false, code:'unknown-class'}`，修复后
 `{ok:true}`、`compileKernel().ok === true`、`verifyKernelDigest === {ok:true}`，`compileOntology` 产物
