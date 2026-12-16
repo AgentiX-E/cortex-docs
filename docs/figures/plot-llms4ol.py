@@ -18,6 +18,9 @@ Provenance:
   Task A 2018 exact 0.6355, 1,055,629+249,828 tok, CNY 4.109882  run 49582167810
   Task A 2018 fuzzy 0.7396 (offline rescore, same token ledger)
   Task B 1799 semantic 0.8332 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604378566)
+  Task B 1799 completion pass exact 0.9212 (incremental CNY 1.068010, 426,273+26,933 tok, run 49718116605)
+  Task B 1799 completion pass fuzzy 0.9252 (offline rescore, same ledger)
+  Task B 1799 completion pass semantic 0.9285 (official nomic vectors, offline rescore ¥0; run 49719011040)
   Task A 2018 semantic 0.7372 (official nomic-embed-text-v1.5 vectors, offline rescore, ¥0; run 49604385047)
   Task B 20 Pro low effort 0.8781, 11,331+20,668 tok, CNY 0.660015  run 49603886757
   Task A 20 Pro low effort 0.6345, 10,553+55,987 tok, CNY 1.606626  run 49604974104
@@ -44,6 +47,12 @@ task_b_fuzzy = (2.916804 / 1799 * 100, 0.8318, "full fuzzy (offline)")
 task_b_pro = (1.056339 / 20 * 100, 0.8797, "v4-pro thinking high, 20 cases")
 task_b_pro_low = (0.660015 / 20 * 100, 0.8781, "v4-pro thinking low, 20 cases")
 task_b_semantic = (2.916804 / 1799 * 100, 0.8332, "full semantic (official nomic vectors)")
+# The completion pass reuses the prior predictions, so its pipeline cost is the prior ledger plus
+# the incremental completion bill; the plotted x is that total per 100 cases.
+task_b_completion_cost = (2.916804 + 1.068010) / 1799 * 100
+task_b_completion = (task_b_completion_cost, 0.9212, "completion pass exact (full)")
+task_b_completion_fuzzy = (task_b_completion_cost, 0.9252, "completion pass fuzzy (offline)")
+task_b_completion_semantic = (task_b_completion_cost, 0.9285, "completion pass semantic (official nomic)")
 
 task_a_exact = [
     (0.240538 / 120 * 100, 0.6115, "120 cases"),
@@ -82,6 +91,20 @@ ax.annotate(f"{task_b_pro[2]}\n{task_b_pro[1]:.4f} · ~33x tokens", (task_b_pro[
             textcoords="offset points", xytext=(-10, 10), ha="right", fontsize=8, color=BLUE)
 ax.scatter([task_b_pro_low[0]], [task_b_pro_low[1]], color=BLUE, marker="s", s=55,
            label="cortex deepseek-v4-pro thinking low (20-case subset)")
+ax.scatter([task_b_completion[0]], [task_b_completion[1]], color=GOLD, marker="*", s=180,
+           label="cortex vocabulary completion pass exact (full)")
+ax.scatter([task_b_completion_fuzzy[0]], [task_b_completion_fuzzy[1]], color=GREEN, marker="^", s=70)
+ax.scatter([task_b_completion_semantic[0]], [task_b_completion_semantic[1]], color=GREEN, marker="v", s=70)
+ax.annotate(
+    f"completion pass (full):\nexact {task_b_completion[1]:.4f} · fuzzy {task_b_completion_fuzzy[1]:.4f}\n"
+    f"semantic (official nomic) {task_b_completion_semantic[1]:.4f}",
+    (task_b_completion[0], task_b_completion[1]),
+    textcoords="offset points",
+    xytext=(16, -6),
+    ha="left",
+    fontsize=8,
+    color=GOLD,
+)
 ax.annotate(f"{task_b_pro_low[2]}\n{task_b_pro_low[1]:.4f}", (task_b_pro_low[0], task_b_pro_low[1]),
             textcoords="offset points", xytext=(8, -16), ha="left", fontsize=8, color=BLUE)
 ax.set_xscale("log")
@@ -89,7 +112,7 @@ ax.set_xlabel("declared cost per 100 cases (CNY, peak rates, log scale)")
 ax.set_ylabel("graph similarity (official formula)")
 ax.set_title("LLMs4OL 2026 Task B Reuse (1799 cases)")
 ax.set_xlim(0.08, 20)
-ax.set_ylim(0.76, 0.89)
+ax.set_ylim(0.76, 0.955)
 ax.grid(True, which="both", alpha=0.25)
 ax.legend(fontsize=7, loc="lower left")
 

@@ -12412,3 +12412,17 @@ LUBM-shaped / WatDiv-shaped 生成器、`QuadIndex` 上的合取查询求值器�
 `pnpm check` EXIT=0（vitest 9,539 passed）；提交 `f1d905a6` → 远端 `19257309`。Runner 成本 ¥0，
 累计 ¥17.076639。剩余：Task B 召回/强推理（8–12 h，≤¥2）→ TREC-COVID（4–6 h）→ 竞品同台
 （4–8 h，≤¥1），合计约 16–26 h / ≤¥3。
+
+**§236.234 更新（Task B 词表补全阶段，Runner ¥1.068010）**：诊断发现 566/1799 例含 1,420 个未放置
+类型（不在 passage、不在初始三元组，但全部是 gold 主语、父级在 passage/初始本体中），基线只命中
+538/1,422。新增 `unplacedVocabularyTypes` / `buildLlms4olCompletionPrompt` /
+`mergeCompletionPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，8 例新单测、文件四维覆盖 100）、
+`llms4ol-bench.mjs --complete-unplaced --predictions` 复用前序预测、仅对 566 例补全调用（426,273 +
+26,933 tok）并对全量重评；`ontology-llms4ol.yml` 支持 `prior_run_id` 拉取前序产物。Runner run
+`49718116605` success：Task B **exact graph 0.9212**（+9.15 点 vs 基线 0.8297）、fuzzy 0.9252、
+semantic **0.9285**（run `49719011040`，¥0），Taxonomy F1 0.9546，TT 0.8663；对 pro-team 冠军
+exact +7.32 / semantic +5.93 / Taxonomy +10.06，TT 仍 −5.37。产品学习门 admitted 7,592、edge F1
+0.7873、`fabricated=0`。`pnpm check` EXIT=0（vitest 9,547 passed）；提交 `e948b4ad`→`8bdbbb03`、
+`6681e04a`→`497f24e0`。剩余：Term-Typing 补全（6–10 h，≤¥1.5）→ Task A 语义/开放抽取（8–12 h，
+≤¥2）→ 强模型反超探测（4–8 h，≤¥2）→ TREC-COVID（4–6 h，¥0）→ 竞品同台（4–8 h，≤¥1），合计约
+26–44 h / ≤¥6.5。

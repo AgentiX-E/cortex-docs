@@ -439,3 +439,25 @@ vitest 9,519 passed / 0 failed）；提交 `347c679d` → 远端 `34f22f7f`。Ru
 shaped，不与官方 UBA/WatDiv 生成器输出混称（UBA 参考线 LUBM1 82,415 / LUBM5 2,224,750 triples 仅
 作上下文）。`pnpm check` EXIT=0（vitest 9,539 passed）；提交 `f1d905a6` → 远端 `19257309`。
 Runner 成本 ¥0（累计 ¥17.076639，高峰费率口径）。
+
+**§236.234 补充（Task B 词表补全阶段，exact 0.9212 / semantic 0.9285）**：Task B 1799 例中 566 例
+含 1,420 个未放置类型（passage 未点名且非初始三元组端点），它们全部是 gold 主语、父级总在 passage
+或初始本体中（1,422 条 gold 均为 `is-a`）；基线提示只许输出 passage 陈述的三元组，仅命中
+538/1,422。新增 `unplacedVocabularyTypes` / `buildLlms4olCompletionPrompt` /
+`mergeCompletionPredictions`（`cortex-eval/src/ontology-llms4ol.ts`，纯值函数、文件四维覆盖 100），
+`llms4ol-bench.mjs --complete-unplaced --predictions` 复用前序预测、只对含未放置类型 case 调用模型
+（566 calls，426,273 + 26,933 tok，¥1.068010）并合并后全量重评；`ontology-llms4ol.yml` 通过
+`prior_run_id` 拉取前序 predictions。Runner run `49718116605`（success，`complete=true`）：Task B
+**exact 0.9212**（edge 0.9354 / neighbourhood 0.9238 / taxonomy 0.9043）、fuzzy **0.9252**（离线）、
+semantic **0.9285**（官方 nomic 向量，run `49719011040`，¥0；edge 0.9432 / neighbourhood 0.9323 /
+taxonomy 0.9100），Taxonomy F1 **0.9546**，Term-Typing F1 **0.8663**，Non-Taxonomic-RE 0；matched
+6,714 / 7,261。产品 `createLearningGate` 同预测：admitted 7,592（unlocatable 1,990）、grounded rate
+0.7236、edge F1 **0.7873**（tp 4,787 / pred 4,900 / ref 7,261）、cue 0.0028、heldEdges 2,051、
+`fabricated=0`。对 2026 冠军 pro-team（Qwen2.5-14B-Instruct + MiniLM top-2 RAG，成本未披露）：
+Task B exact **+7.32 点**（0.9212 vs 0.8480）、semantic **+5.93 点**（0.9285 vs 0.8692）、
+Taxonomy **+10.06 点**（0.9546 vs 0.8540），Term-Typing 仍 **−5.37 点**（0.8663 vs 0.9200）；
+Task A 不变：exact 0.6355（+10.02）、fuzzy 0.7396（+5.07）、semantic 0.7372（−0.44）、TT 0.3204
+（−17.52）、Taxonomy 0.7051（+11.25）。Task B 图相似度三族与 Taxonomy 已超过公开冠军，TT F1 与
+Task A semantic、强模型 Pro 反超仍是剩余差距。`pnpm check` EXIT=0（vitest 9,547 passed）；提交
+`e948b4ad` → 远端 `8bdbbb03`、`6681e04a` → 远端 `497f24e0`；Runner 成本 ¥1.068010（累计
+¥18.144649，高峰费率口径）。
