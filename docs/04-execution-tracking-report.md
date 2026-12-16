@@ -58206,7 +58206,9 @@ instrument，产品侧无需 LLM 即可使用词法对齐与调用方准入；`-
 仅 totals 与 locations 更新，提交 `d7ac4982`→`69eafc42`）后复测通过；另 `projection.ts` 与 sigma 测试
 prettier 未对齐触发 `format` 失败，`prettier --write` 后提交 `d4aa2edf`→`74092dc1`，`pnpm format` 通过。
 
-**测试、门禁与成本**：`pnpm check` EXIT=0（`/workspace/check-iter241.log`）；`kernel.ts` 定向覆盖
+**测试、门禁与成本**：`pnpm check` EXIT=0（`/workspace/check-iter241.log`；`test:tools` 4,387 passed /
+19 skipped / 312 subtests；vitest **9,672 passed / 0 failed**：core 2,612 / 108、storage 167 / 13、ai 484 / 28、
+eval 4,192 / 180、memory 2,217 / 161；`docs:crosscheck` 80/81 verified、`format` 通过）；`kernel.ts` 覆盖率
 **100/100/100/100**；修复前 `checkDl(OAK_SCHEMA)` = `{ok:false, code:'unknown-class'}`，修复后
 `{ok:true}`、`compileKernel().ok === true`、`verifyKernelDigest === {ok:true}`，`compileOntology` 产物
 （OWL 45 quads / SHACL 56 quads / `validateShapes` conforms / `materializeRl` 78/78）与 `kernelId`
