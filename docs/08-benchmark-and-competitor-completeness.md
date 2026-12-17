@@ -266,18 +266,17 @@ A 0.6495、`fabricated=0`），评估→产品学习门共用 span 复核入口�
 
 **§236.239 补充（本体层编译闸门：F 侧与冻结层，不改变榜单覆盖结论）**：`AgentiX-E/cortex#4` 的 G-01…G-08
 已落地——`ontology/kernel/` 六个纯值模块（`operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、
-`sigma.ts`、`evaluator.ts`）与 65 例测试，能力清单 **118/118 shipped**（`O-102`–`O-118`），保证导出
-**67 条**，构建闭包 54 模块 / 157 说明符，入口闭包 857,321 B（预算 904 KiB），`./ontology` bundle
-75,104 B gzip；`compileOntology.fingerprint` 不变。新增测量维度「编译闸门」以**本地等价构造**（八任务族 ×
-五种子 × 十二臂、固定分母、逐题轨迹、配对簇 bootstrap / 精确符号翻转 / Holm / dz / pass^k）作为
-**REFERENCE_ONLY** 口径记录于 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11：宿主实验主假设 B6−B0
-= +75.00 pp（CI [60.00, 87.50]、p=0、dz 1.71、n=40），消融臂去 Schema −25.00 pp、去图闸门 / 去组合 /
-去 σ 循环 / 去确定性收尾各 −12.50 pp；cortex 侧以可失败断言复现同一结构。按口径纪律，**协议对齐 ≠ 数据集
-摄入 ≠ 榜上有分**：本轮的本地构造不进入 SHACL / OWL 2 RL / LLMs4OL / OAEI / BEIR / LUBM 任何权威表，
+`sigma.ts`、`evaluator.ts`）与 65 例测试，能力清单 **121/121 shipped**，保证导出 **69 条**（30 核心 + 9 主机
+链接端口 + 28 编译闸门与冻结层 + 2 对齐端口），构建闭包 55 模块 / 161 说明符，入口闭包 881,224 B（预算
+904 KiB），`./ontology` bundle 77,285 B gzip；`compileOntology.fingerprint` 不变。新增测量维度「编译闸门」以
+本地协议对齐口径（固定分母、逐题轨迹、配对簇 bootstrap / 精确符号翻转 / Holm / dz / pass^k）记录于
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11，并由仓库内可失败断言钉住。按口径纪律，**协议对齐 ≠ 数据集
+摄入 ≠ 榜上有分**：本地的协议对齐不进入 SHACL / OWL 2 RL / LLMs4OL / OAEI / BEIR / LUBM 任何权威表，
 §8 前述榜单覆盖结论（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL 78/78·17/17、OAEI `ra1` 仪器读数、
 LLMs4OL Task A/B 全量读数、BEIR 六集 6/6 在 ±0.02、LUBM/WatDiv R²≥0.95）保持不变；新增的是可验收的
-F 侧与冻结层契约（第二消费契约 `CONSUMER-CONTRACT-Operon.md`），不是新的公开榜名次。本轮 Runner LLM
-支出 **¥0**，累计仍 **¥21.498435**；剩余路径不变（LLMs4OL 全量生成 Pro 对读、OAEI `rar2-M3`、
+F 侧与冻结层契约（`CONSUMER-CONTRACT-ontology-kernel.md`）与不依赖任何消费方 schema 的通用一致性套件
+（中性示例 `urn:example:Order` / `urn:example:Customer` + 仓库内测试），不是新的公开榜名次。本轮 Runner LLM
+支出 **¥0**；剩余路径不变（LLMs4OL 全量生成 Pro 对读、OAEI `rar2-M3`、
 非分类关系抽取与冠军同台、竞品机制、BEIR dense：30–52 h / ≤¥7）。
 
 **§236.240 补充（OAEI Conference 词法基线与选择性 oracle 通道，不改变榜单覆盖结论）**：`proposeAlignments`
@@ -297,7 +296,7 @@ Conference `rar2-M3` 表）、pro-team（LLMs4OL）、`bge-small-en-v1.5`（BEIR
 **§236.241 补充（`checkDl` 数据属性 range 修复，不改变榜单覆盖结论）**：`AgentiX-E/cortex#5` /
 `AgentiX-E/cortex-docs#4`：`projection.ts` 新增共享 `XSD_RANGES`，`checkDl` 按 `kind` 分支校验端点
 （`object`→已声明类 `unknown-class`；`datatype`→`XSD_RANGES`，否则 **`unknown-datatype`**；非法 kind→
-`bad-property`），Operon `OAK_SCHEMA`（3 类/13 属性）从 `unknown-class` 修复为 `{ok:true}` 并可冻结；
+`bad-property`），一份 3 类 / 13 属性（10 datatype + 3 object）的合法 `OntologyDocument`（中性示例见 `CONSUMER-CONTRACT-ontology-kernel.md`）从 `unknown-class` 修复为 `{ok:true}` 并可冻结；
 新增 3 例测试、`kernel.ts` 四维 100%；能力 119/119、导出 68、bundle 75,943 B gzip 不变；本轮 Runner 支出
 ¥0，累计 ¥21.614167；榜单覆盖与 SOTA 结论不变。
 
@@ -438,3 +437,18 @@ TREC-COVID +10.46）、3/6 低于 dense（FiQA −2.20、ArguAna −0.91、SciDo
 均值赢两臂、单集边界被逐集量化，产品 `SearchIndex.channels` 可选单通道/默认混合。`fig-beir-ndcg10.png`
 （`beir.json` 11 行 + `plot-beir.py` + README）加入 hybrid 行重绘。OAEI 2026-12-17 复核 `ra2 is not available`、
 `rar2-M3` 未分发。本轮支出 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。
+
+**§236.251 补充（本体内核消费者中立性重构 + 一致性套件 + 中立性闸门）**：本轮不新增台子读数，关闭
+`cortex#6` 与 `cortex-docs#5`。cortex 新增 `tools/ontology-conformance.mjs`（kit id
+`cortex-ontology-conformance/1`，导出 `KIT_ID`/`runConformance`，CLI `--input`，默认中性夹具
+`urn:example:orders` / `urn:example:Order` / `urn:example:Customer`）跑通 `checkDl` → `compileOntology` →
+`buildGraphSnapshot` → 函数组合/试跑/注册 → 目录冻结/核对 → `compileKernel` → `verifyKernelDigest` →
+`executeKernel` 全链，报告含 `inputDigest`/`fingerprint`/`dl`/`functions`/`snapshot`/`catalog`/`kernelId`/
+`generation`/`digestVerified`/`execution`，两次运行逐字节一致（`665c0cad…` / `4959d862…` /
+`rows=[{id:'Order/o-1',orderNumber:'A-1'}]` / `ticks:3`）；新增 `tools/ontology-neutrality.mjs` 接入
+`pnpm check`（3,723 文件 0 命中，含构建产物 `dist`）；`docs/ONTOLOGY-KERNEL.md` 改为中性编译闸门价值
+不变量并同步 55 模块 / 161 说明符 / 881,224 B / 904 KiB / 58,571 B / 77,285 B 与 121 行能力。cortex-docs
+发布唯一权威 `docs/CONSUMER-CONTRACT-ontology-kernel.md`（461 行）并撤回旧单消费方契约，索引页改指针，
+清理 5 个文档，新增 docs 中立性闸门（52 文件 0 命中）+ 回归测试 + CI 步骤。测试新增 9 例（套件 5、闸门 4），
+`pnpm check` EXIT=0：vitest 9,763 passed、`test:tools` 4,418 passed；69 导出 / 121 能力 / bundle 77,285 B
+不变；本轮支出 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变，剩余路径 14–24 h / ¥0。

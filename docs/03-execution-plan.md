@@ -12521,9 +12521,9 @@ TT +33.09 / Taxonomy +12.42。本轮实际支出 ¥0.269242（含失败/错误 p
 （实测 857,321 B / 54 文件），`bundle-guard-core-baseline.json` `./ontology` 75,104 B gzip（根 58,571 B），
 `test_ontology_table.py` 期望 118，`export-census-baseline.json` 890 孤儿 / 23 组，`PRODUCT-CAPABILITY-LEDGER.md`
 重生成（39 行；boundary 68 exports；149 reached / 29 named / 120 none）；cortex-docs 新增
-`docs/CONSUMER-CONTRACT-Operon.md`，更新 `09`（118 项/51 模块、`O-102`–`O-118` 可失败断言表、沿革 §11）、
-`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11（编译闸门本地等价构造，八任务族 × 五种子 × 十二臂，固定分母、
-配对统计，REFERENCE_ONLY，协议对齐 ≠ 数据集摄入 ≠ 榜上有分）、`08`、`03`（本节）与 `04` §236.239。提交
+`docs/CONSUMER-CONTRACT-ontology-kernel.md`，更新 `09`（118 项/51 模块、`O-102`–`O-118` 可失败断言表、沿革 §11）、
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.11（编译闸门本地协议对齐：固定分母、逐题轨迹、配对统计；
+协议对齐 ≠ 数据集摄入 ≠ 榜上有分）、`08`、`03`（本节）与 `04` §236.239。提交
 `a8f66edb`→`270f8c20`、`409bc78f`→`9678a6f1`、`64f7c459`→`5eea8ece`。`pnpm check` EXIT=0（`test:tools` 4,387
 passed / 19 skipped / 312 subtests；vitest 9,639 passed / 0 failed；core 覆盖 99.66/98.9/99.92/99.9、memory
 99.74/99.48/99.85/99.8、eval 99.64/98.71/99.86/99.82）。产品完成度 118/118 = 100%；可发布信号（本体层）维持
@@ -12542,7 +12542,7 @@ non-conservative 7、leaked 13、added 2285）；`ra1-M3` F1 0.6004。新增 `ex
 fn 19），高召回低精度，**F1 低于词法基线故保持 opt-in（默认 none）**，下一步需验证/过滤。`./ontology`
 bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组。cortex 提交 `08235c1a`→`978b54b1`、
 `889389b3`→`9a368035`、`ff9ffa5d`→`0ed8750e`、`68815720`→`fdf7dfef`；cortex-docs 更新 `04` §236.240、`09`
-（119 项/O-119/68 导出/P3m）、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.9、`08`、`CONSUMER-CONTRACT-Operon.md`。
+（119 项/O-119/68 导出/P3m）、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.9、`08`、`CONSUMER-CONTRACT-ontology-kernel.md`。
 `pnpm check` EXIT=0（`test:tools` 4,387 passed；vitest 9,669 passed）；产品完成度 119/119 = 100%；可发布信号
 （本体层）维持，产品整体仍否。剩余路径调整为 **34–54 h / ≤¥7.6**（新增 oracle 验证/过滤 4–6 h ≤¥0.6）。
 
@@ -12550,9 +12550,9 @@ bundle 75,943 B gzip（+839，2% 带内）；export census 903 孤儿 / 23 组�
 **§236.241 更新（`checkDl` 数据属性 range 修复；Runner ¥0，累计 ¥21.614167）**：`AgentiX-E/cortex#5` /
 `AgentiX-E/cortex-docs#4` 修复：`projection.ts` 新增共享 `XSD_RANGES`，`checkDl` 按 `kind` 分支校验
 （`object` range 已声明类→`unknown-class`；`datatype` range 属于 `XSD_RANGES`→否则 **`unknown-datatype`**；
-非法 kind→`bad-property`），新增 3 例测试并同步 `CONSUMER-CONTRACT-Operon.md` §2.2.1/§4/§9/§10 与
-`docs/ONTOLOGY-KERNEL.md`；Operon `OAK_SCHEMA`（3 类/13 属性）由修复前 `{ok:false, code:'unknown-class'}`
-变为 `{ok:true}` 并可 `compileKernel` 冻结。能力 119/119、导出 68、bundle 75,943 B gzip 不变；`pnpm check`
+非法 kind→`bad-property`），新增 3 例测试并同步 `CONSUMER-CONTRACT-ontology-kernel.md` §3.2/§5/§8 与
+`docs/ONTOLOGY-KERNEL.md`；一份 3 类 / 13 属性（10 datatype + 3 object）的合法 `OntologyDocument` 由修复前
+`{ok:false, code:'unknown-class'}` 变为 `{ok:true}` 并可 `compileKernel` 冻结。能力 119/119、导出 68、bundle 75,943 B gzip 不变；`pnpm check`
 EXIT=0；cortex 提交 `b92a5fca`→`e706d726`、`70201f42`→`130d99c3`、`d7ac4982`→`69eafc42`（export-census 基线 totals 2256→2257）、`d4aa2edf`→`74092dc1`（格式）。
 
 **§236.242 更新（OAEI oracle 严格验证阶段；Runner ¥0.184548，累计 ¥21.798715）**：按 LogMapLLM 诊断式
@@ -12578,7 +12578,7 @@ consistency 0、conservative 21/21）。召回优先提示变体 run `4992880708
 实证回退。能力 **120/120**（`O-120`）、保证导出 **69**、bundle 76,819 B gzip、export census 914 孤儿 /
 23 组。cortex 提交 `ff843972`→`9bff7a90`（核心 17 文件）、`ee0bfe64`→`34a5cbc4`（提示变体）、`f159875c`→`47eca54c`（按实证回退提示变体 + `O-120` 能力行 + bundle 基线 76,819 + 文档）；
 cortex-docs 更新 `04` §236.243、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`、
-`CONSUMER-CONTRACT-Operon.md`。剩余路径 **30–52 h / ≤¥7.0**（属性对齐 5–8 h ≤¥0.5 已完成，移除）。
+`CONSUMER-CONTRACT-ontology-kernel.md`。剩余路径 **30–52 h / ≤¥7.0**（属性对齐 5–8 h ≤¥0.5 已完成，移除）。
 另修 Dependabot 告警 #15（Vite CVE-2026-140097）：`vite` `^7.3.7`→`^7.3.8` + lockfile（提交 `61844ca8`→`82451909`）。
 
 **§236.244 更新（OAEI 同参考竞品读数 + M3 验证臂；Runner ¥0.250860，累计 ¥22.272525）**：新增提交通用
@@ -12668,3 +12668,18 @@ OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 未分发。`pnpm chec
 （eval 4,257）、`test:tools` 4,409 passed / 19 skipped / 318 subtests。本轮支出 ¥0，累计 ¥29.715166。剩余：
 BEIR 加权/自适应融合复测 4–6 h ¥0、OAEI `rar2-M3` 分发后复核 4–8 h ¥0、BEIR 更强向量/重排 6–10 h ¥0
 （合计 14–24 h ¥0）。
+
+**§236.251 更新（本体内核消费者中立性重构 + 可执行一致性套件 + 中立性闸门）**：关闭两仓库开放 P1 issue
+（`cortex#6`、`cortex-docs#5`）。cortex 新增 `tools/ontology-conformance.mjs` + 中性夹具
+`tools/ontology-conformance.fixture.json`（kit id `cortex-ontology-conformance/1`，`urn:example:Order` /
+`urn:example:Customer`，十二步全链输出确定性 JSON，`fingerprint 665c0cad…`、`kernelId 4959d862…`、
+`ticks:3`，拒绝按 `stage`/`code` 闭集 + exit 1/2）、`tools/ontology-neutrality.mjs` 并接入 `pnpm check`
+（`packages` 含 `dist`、`docs`、`README.md`、`ARCHITECTURE.md`、`tools` 得 3,723 文件 0 命中，`--self-test`
+自证 5 词命中与常见词不误报），`docs/ONTOLOGY-KERNEL.md` 删除单消费方实验段/消融表改为六条编译闸门价值
+不变量，§7a 读数同步 55 模块 / 161 说明符 / 881,224 B / 904 KiB / 58,571 / 77,285 B。cortex-docs 撤回单
+消费方契约并发布 461 行 `docs/CONSUMER-CONTRACT-ontology-kernel.md`（唯一权威），索引页改 19 行指针，
+清理 5 个历史/设计/分析文档；docs 中立性闸门 `tools/neutrality-check.mjs` + 回归测试接入
+`check-analysis-record` workflow（52 文件 0 命中，`check-analysis-record.sh` 全过）。`pnpm check` EXIT=0：
+vitest 9,763 passed、`test:tools` 4,418 passed（+9）、69 导出 / 121 能力 / bundle 基线 +0 不变；本轮
+支出 ¥0，累计 ¥29.715166。剩余仍为 BEIR 加权/自适应融合 4–6 h ¥0、OAEI `rar2-M3` 分发后复核 4–8 h ¥0、
+BEIR 更强向量/重排 6–10 h ¥0（合计 14–24 h ¥0）。

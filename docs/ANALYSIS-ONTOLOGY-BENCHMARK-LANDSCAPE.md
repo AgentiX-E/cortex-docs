@@ -581,22 +581,19 @@ exact +12.68 / fuzzy +6.50 / semantic +0.98 / TT +33.09 / Taxonomy +12.42，Task
 MDMapper 0.58、edna 0.56），官方 `rar2-M3` 参考对齐未公开分发；第三方仓库自述数据为其自评，不作为官方
 参照。本轮实际支出 ¥0.269242（含错误 prior、提示词试验与重复 run），累计 **¥21.498435**（高峰费率口径）。
 
-### 8.11 编译闸门（OCK）维度的本地等价构造（§236.239，REFERENCE_ONLY）
+### 8.11 编译闸门维度的本地协议对齐（§236.239）
 
 `AgentiX-E/cortex#4` 的 F 侧与冻结层落地后，本体层的测量口径新增一个维度：**编译闸门**。它与 §1–§8.10 的
 权威台子（SHACL 1.0/1.2、OWL 2 RL 78·17、LLMs4OL Task A/B、OAEI `ra1`、BEIR 六集、LUBM/WatDiv 规模）
 分开记账，原因是分母不同、权威不同、可比性不同。
 
-**本地等价构造（八任务族 × 种子）**：宿主实验（`AgentiX-E/operon-docs` 的 `operon-lab/oak/` 与
-`suites/oak.mjs`，33 条断言）构造 **8 个任务族 × 5 个种子 × 12 个臂**，每个臂在固定题目集（固定分母）
-上逐题产出轨迹，主假设为 B6 − B0 = **+75.00 pp**，配对簇 bootstrap 95% CI **[60.00, 87.50]**、`p=0`、
-Cohen's dz **1.71**、n=40；每个消融臂只打掉自己那一族：去 Schema −25.00 pp、去图闸门 / 去组合 / 去 σ 循环 /
-去确定性收尾各 −12.50 pp。这些是**宿主侧 REFERENCE_ONLY 读数**，不是 cortex 自己的分数，也不进入任何
-公开排行榜。
+**本地协议对齐**：编译闸门维度的口径由固定分母、逐题轨迹与配对统计定义——同一题目集上逐项算分，
+配对簇 bootstrap / 精确符号翻转 / Holm / Cohen's dz / pass^k 并列给出。该口径只作协议对齐（同结构、
+同分母、同配对统计），不引用外部读数、不进入任何公开排行榜。
 
 **cortex 侧的对应断言（可本地复算，不依赖 runner、不调用模型，¥0）**：
 
-| 臂的机制 | cortex 的纯值落点 | 可失败断言（`packages/cortex-core/src/ontology/__tests__/`） |
+| 机制 | cortex 的纯值落点 | 可失败断言（`packages/cortex-core/src/ontology/__tests__/`） |
 |---|---|---|
 | F 组合（DSL + 九算子 + 关闭目录） | `composeFunction` / `executeFunction` / `trialFunction` / `registerFunction` | `ontology-kernel-functions.test.ts`：禁节点 `forbidden-node`；类型流不匹配拒绝；双图试跑四种拒绝；冻结目录拒绝注册；同一内容 digest 相等 |
 | 图闸门（`GraphSnapshot` + 门禁） | `buildGraphSnapshot` / `gateGraph` / `gateRows` / `mergeSnapshots` | `ontology-kernel-snapshot.test.ts`：倒序/分块同指纹；冲突保留 canonical 较小者并计数；隔离迭代至不动点；指纹移动、越界行拒绝 |
@@ -606,25 +603,22 @@ Cohen's dz **1.71**、n=40；每个消融臂只打掉自己那一族：去 Schem
 
 **口径纪律（三点）**：
 
-1. **固定分母与逐题轨迹**：每个臂在同一题目集上算分；`reconcileDenominator` 拒绝漏计、重复计分与未知项，
+1. **固定分母与逐题轨迹**：每组计划在同一题目集上算分；`reconcileDenominator` 拒绝漏计、重复计分与未知项，
    `finalizeResult` 把空/错误/abstain 记为 0 而不是删除，因此「只统计答对的题」不能伪装成高分。
 2. **配对统计**：`clusterBootstrap({resamples: 2000, seed: 0x5eed, alpha: 0.05})` 为固定种子簇 bootstrap；
    `signFlipExact` 为精确检验，n>16 时报 `too-many-differences` 而不是近似；`holmAdjust` 做族系校正；
    `cohenDz` 与 `passAtK` 作为效应量与稳定性口径并列给出。
-3. **协议对齐 ≠ 数据集摄入 ≠ 榜上有分**：八任务族的本地等价构造只是协议对齐（同结构、同分母、同配对统计），
+3. **协议对齐 ≠ 数据集摄入 ≠ 榜上有分**：本地协议对齐只是结构对齐（同结构、同分母、同配对统计），
    **不是**导入了 LLMs4OL/OAEI/SHACL 的官方数据，**不是**在权威榜上取得名次。它不改变 §4/§8 的榜单覆盖
    结论（SHACL 98/98、SHACL 1.2 173/173、OWL 2 RL 78/78·17/17、OAEI `ra1` 仪器读数、LLMs4OL 全量读数、
    BEIR 六集 6/6 在 ±0.02、LUBM/WatDiv R²≥0.95）；任何把本地构造与权威表并排的写法都不被接受。
 
-**新增能力的机器可读账本**：能力清单 **118 行**（`O-102`–`O-118` 为本次新增，全部 shipped），
-保证导出 **67 条**（28 条新增：`checkDsl`、`composeFunction`、`executeFunction`、`trialFunction`、
-`createFunctionCatalog`、`registerFunction`、`freezeFunctionCatalog`、`verifyFunctionCatalog`、
-`buildGraphSnapshot`、`graphIndex`、`gateGraph`、`gateRows`、`mergeSnapshots`、`compileKernel`、
-`verifyKernelDigest`、`mutateKernel`、`executeKernel`、`parseSigma`、`signApproval`、`applySigmaPatch`、
-`roundSample`、`reconcileDenominator`、`finalizeResult`、`holmAdjust`、`clusterBootstrap`、`signFlipExact`、
-`cohenDz`、`passAtK`），由 `manifest.ts` 与 `tools/ontology-kernel.mjs` 双向核对；构建闭包 54 模块 /
-157 说明符，入口闭包 857,321 B（预算 904 KiB），`./ontology` bundle 75,104 B gzip。新增六个纯值模块
-逐文件四维覆盖 100/100/100/100，65 例测试全过；本轮 Runner LLM 支出 **¥0**，累计仍 **¥21.498435**。
+**新增能力的机器可读账本**：能力清单 **121 行**（`O-102`–`O-121`，全部 shipped），保证导出 **69 条**
+（30 核心本体值 + 9 主机链接端口 + 28 编译闸门与冻结层 + 2 对齐端口），由 `manifest.ts` 与
+`tools/ontology-kernel.mjs` 双向核对；构建闭包 55 模块 / 161 说明符，入口闭包 881,224 B（预算 904 KiB），
+`./ontology` bundle 77,285 B gzip（根 58,571 B gzip）。新增六个纯值模块逐文件四维覆盖 100/100/100/100；
+通用一致性套件 `tools/ontology-conformance.mjs` 以 `urn:example:Order` / `urn:example:Customer` 中性夹具
+在构建产物上跑通整条链路并输出确定性 JSON 报告。本轮 Runner LLM 支出 **¥0**。
 
 **2026-12-17 §236.243 更新（属性对齐 M2）**：`ra1` 参考 305 条映射中 46 条为属性对；本轮补齐属性字母表
 （`proposePropertyAlignments` + `extendAlignmentZone` 属性准入 + 转换器属性提取 + 评分器 variant 过滤 +
@@ -728,3 +722,19 @@ LLMs4OL Task A「Flash 生成 + Pro typing」run `49982387850`（¥0.568872，2,
 −0.91、SciDocs −0.18）。自托管 dense 六集补齐（SciFact 0.720106 对公开 `bge-small-en-v1.5` 0.7130 +0.71 点，
 INT8 对 float 臂 0.720004 +0.01 点、NFCorpus 0.338546 对 0.337520 +0.10 点）。`fig-beir-ndcg10.png` 增至 11 行
 并加入 hybrid 行。OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 未分发。本轮支出 ¥0，累计 ¥29.715166。
+
+**§236.251 更新（本体内核消费者中立性重构 + 一致性套件 + 中立性闸门）**：不新增榜单读数。cortex 新增
+`tools/ontology-conformance.mjs`（kit id `cortex-ontology-conformance/1`，导出一致性报告，CLI `--input`，
+默认中性夹具 `urn:example:orders` / `urn:example:Order` / `urn:example:Customer`）跑通 DL 校验 → 本体编译 →
+图快照 → 函数组合/试跑/注册 → 目录冻结 → 内核编译/校验 → 执行全链，报告字段含 `inputDigest`、`fingerprint`、
+`snapshot`、`catalog`、`kernelId`、`digestVerified`、`execution`，两次运行逐字节一致（`fingerprint 665c0cad…`、
+`kernelId 4959d862…`、`ticks:3`），拒绝按 `stage`/`code` 闭集与退出码 1/2 返回；新增 `tools/ontology-neutrality.mjs`
+并接入 `pnpm check`（`packages` 含 `dist` + `docs` + `README.md` + `ARCHITECTURE.md` + `tools` 共 3,723 文件
+0 命中，`--self-test` 自证）；`docs/ONTOLOGY-KERNEL.md` 删除单消费方实验段与消融表，替换为六条编译闸门
+价值不变量，§7a 读数同步 55 模块 / 161 说明符 / 881,224 B / 904 KiB / 58,571 B / 77,285 B、能力 121 行。
+cortex-docs 撤回单消费方契约并发布 461 行 `docs/CONSUMER-CONTRACT-ontology-kernel.md` 为唯一权威（§1–§9：
+入口与预算、69 条导出分组与 121 能力、七类值契约、配置约束、按函数拒绝码闭集、中性示例、kit 规格、验证
+读数、双向互引），索引页改 19 行指针，清理 5 个文档，新增 docs 中立性闸门（52 文件 0 命中）+ 回归测试
++ CI 步骤。`pnpm check` EXIT=0：vitest 9,763 passed、`test:tools` 4,418 passed（+9）；69 导出 / 121 能力 /
+bundle 77,285 B 不变；确认协议对齐 ≠ 数据集摄入 ≠ 榜上有分，榜单覆盖 1/3 与整体 SOTA 结论不变；本轮
+支出 ¥0，累计 ¥29.715166。

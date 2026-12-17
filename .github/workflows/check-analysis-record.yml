@@ -30,6 +30,12 @@ jobs:
           node-version: '22'
       - name: Run the analysis-record checker
         run: bash tools/check-analysis-record.sh
+      - name: Check documentation neutrality
+        # The ontology kernel is consumer-agnostic; docs/** and README.md must carry no consumer
+        # lexicon. The self-test proves the gate can fail, then the repository scan must be 0 hits.
+        run: node tools/neutrality-check.mjs --self-test && node tools/neutrality-check.mjs
+      - name: Test the documentation neutrality gate
+        run: node tools/neutrality-check.test.mjs
       - name: Reconcile the published split
         # The tool prints a refusal with a nonzero exit when the two committed tables cannot be put
         # on one ruler, so a failure here is a defect in the evidence file rather than in the runner.
