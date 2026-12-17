@@ -202,6 +202,19 @@ F0.5 0.7907（tp 176 / fp 26 / fn 129；pred 202 / ref 305），consistency 0、
 46、added 4,872；ra1 同参考下 M3 领先 ALIN 0.6794（+0.0149）、M2 领先 ALIN 0.5000（+0.0373）、M1 落后
 Matcha 0.7438（−0.0032）。能力 120/120、导出 69、bundle 76,819 B、export census 919 孤儿 / 23 组（5 条评估侧新导出按理由入基线）。
 
+**§236.245 OAEI 概念验证 profile 与 M3 属性上下文**：`ontology-oaei-oracle.ts` 新增 `OaeiVerifyProfile`
+（`'strict' | 'concept'`）；`strict` 保持原验证提示（历史读数可复现），`concept` 保留同一组 false 条件
+（严格更宽、更窄、部分、事件、角色、仅仅相关）并明确「同一概念的不同措辞——同义词、拼写变体
+（Organisation/Organization）、缩写与复合改写——为 true」。`buildOaeiOracleVerificationPrompt` 与
+`buildOaeiPropertyOracleVerificationPrompt` 接受第三参数 `profile`（默认 `strict`）；`tools/oaei-conference.mjs`
+新增 `--verify-profile strict|concept`（报告 `oracle.verifyProfile`），工作流新增 input `verify-profile`。
+M3 属性 scope 以 `runScope('class')` 前的 `lexicalClassZones` 快照作为 domain/range 上下文（与独立 M2
+臂同口径），评分仍用扩展后的 class zone。实测 `ra1` concept 臂：M1 run `49950390139` P 0.7912 / R 0.7606 /
+F1 **0.7756**（¥0.200750）；M2 run `49951233826` P 0.8148 / R 0.4783 / F1 **0.6027**（¥0.065652）；M3 run
+`49950387188` P 0.8022 / R 0.7049 / F1 **0.7504**（¥0.268826）；三变体同参考第一，consistency 违规 0。
+定向覆盖 27 例全过、`ontology-oaei-oracle.ts` 四维 100/100/100/100；能力 120/120、导出 69、export census
+920 孤儿 / 23 组。
+
 **反空过设计（`O-20`）值得单独说。** 一个校验器返回 `conforms: true` 且 results 为空，与「它一个焦点节点都没选中」在报告上不可区分。`focusCensus` 记录每个形状选中的焦点数，于是「一次什么都没检查的通过」变成可读的数字。这与「在 0 道题上报 100% 正确率」是同一类缺陷。
 
 ---
@@ -268,6 +281,7 @@ census: {"total":119,"shipped":119,"specified":0,"byFamily":{"learning":12,"reas
 | **P3n（已完成，§236.242）** | OAEI oracle 严格验证阶段：`oracleVerificationBatches` / `buildOaeiOracleVerificationPrompt` / `parseOaeiOracleVerdicts`（标签+父类逐项 yes/no，仅显式 true 准入）、CLI `--verify`/`--verify-batch` 与阶段统计、工作流 `verify` 默认 true、CLI kebab 参数解析缺陷修复 + 5 例回归 | P0–P3m | `ra1-M1` 验证臂 run `49844450921` P 0.8698 / R 0.6448 / F1 0.7406（tp 167/fp 25/fn 92），较词法 0.6667 +0.0739、较裸 oracle 0.4810 +0.2596；`ontology-oaei-oracle.ts` 四维 100%；export census 907 孤儿 / 23 组；¥0.184548 | — | ¥0.184548 |
 | **P3o（已完成，§236.243）** | OAEI 属性对齐（M2）：`proposePropertyAlignments`（entity 标记、kind/domain/range 兼容性、`zone-mismatch`/`kind-mismatch` 拒绝、`equivalentProperty`/`subPropertyOf`）、转换器属性提取（缺端点属性不入文档）、评分器 variant 过滤、属性 oracle inventory/提示/解析、工作流 M2/M3 scope | P0–P3n | `ra1-M2` 验证臂 run `49927934074` P 0.8571 / R 0.3913 / F1 0.5373（tp 18/fp 3/fn 28），consistency 0、conservative 21/21；召回优先提示变体 `49928807089` 无真对增益且成本 2.46×，已回退；能力 120/120（`O-120`）；导出 69；bundle 76,819 B gzip；export census 914 孤儿 / 23 组 | — | ¥0.222950 |
 | **P3p（已完成，§236.244）** | OAEI 同参考竞品读数与 M3 验证臂：`scoreSubmission` / `scoreSubmittedAlignment` / `selectSubmittedPairs`、`oaei-prepare.py --submissions`、dispatch-only `oaei-competitors.mjs` + 工作流 | P0–P3o | 7 系统 ra1 读数 run `49939483604`；cortex M3 run `49939506091` P 0.8713 / R 0.5770 / F1 0.6943（tp 176/fp 26/fn 129），¥0.250860；ra1-M3/M2 领先 7 系统、M1 落后 Matcha 0.0032；定向覆盖 100% | — | ¥0.250860 |
+| **P3q（已完成，§236.245）** | OAEI 概念验证 profile 与 M3 属性上下文：`OaeiVerifyProfile`（strict/concept）+ 类/属性验证提示参数化、`--verify-profile` 与工作流 input、M3 属性 scope 用词法类 zone 快照作上下文 | P0–P3p | ra1 concept 三臂 run `49950390139` / `49951233826` / `49950387188` F1 0.7756 / 0.6027 / 0.7504，同参考三变体第一（+0.0318 / +0.1027 / +0.0710），consistency 0，定向覆盖 100% | — | ¥0.535228 |
 | **P3m（已完成，§236.240）** | 对齐基线与选择性 oracle：词法 token 归一三层匹配（exact → folded → token-normal，双侧无歧义才提议）、`extendAlignmentZone` 准入（声明端点/一源一目标/`caller-supplied` cue、`O-119`）、`cortex-eval/src/ontology-oaei-oracle.ts`（inventory/prompt/parser）、`tools/oaei-conference.mjs --oracle deepseek` 与预算守卫 | P0–P3l | `ra1-M1` P 0.8797 / R 0.5367 / F1 0.6667（tp 139 / fp 19 / fn 120），consistency 0；`ontology-oaei-oracle.ts` 四维 100%；保证导出 68；能力 119/119；`./ontology` 75,943 B gzip（+839，2% 带内）；oracle 首次派发 `49827618448`（¥0.115732）读 P 0.3248 / R 0.9266 / F1 0.4810（tp 240/fp 499/fn 19），低于词法基线保持 opt-in | — | ¥0.115732 |
 | **P3l（已完成，§236.239）** | 编译闸门 F 侧与冻结层：`kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`；`manifest.ts` 39→67、`capabilities.ts` 101→118；Operon 消费契约；`tools/ontology-kernel.mjs` 追加 28 符号；entry 预算 904 KiB、bundle 基线 `./ontology` 75,104 B gzip | P0–P3k | 65 例新测试全过；六模块四维 100%；`ontology-kernel.mjs` 67 导出 / 54 模块 / 157 说明符；`test_ontology_table.py` 6 例通过（`EXPECTED_ROWS=118`）；`pnpm check` 全绿 | — | ¥0 |
 
@@ -490,6 +504,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-16 §236.242 | 裸 oracle 提案高召回低精度（F1 0.4810），无候选验证；CLI kebab 参数未写入 camel 键 | 严格验证阶段（逐项 yes/no + 标签/父类上下文，仅显式 true 准入）：`ra1-M1` 验证臂 P 0.8698 / R 0.6448 / F1 0.7406（+0.0739 vs 词法，+0.2596 vs 裸 oracle），67 次验证调用 kept 34 / dropped 533，¥0.184548；工作流 `verify` 默认 true；kebab 参数修复 + 5 例 CLI 测试；export census 907；bundle 76,145 B gzip | 正文 §5.1 注、§11 更新；旧读数保留 |
 | 2026-12-17 §236.243 | OAEI M2 属性对齐 46 条参考 0 召回；转换器丢弃属性；对齐层与评分器无属性实体 | 属性词法提议 + 类对齐域/值域佐证 + `extendAlignmentZone` 属性准入（`O-120`，能力 120/120、导出 69）；属性 oracle 提案+严格验证：`ra1-M2` run `49927934074` P 0.8571 / R 0.3913 / F1 0.5373（tp 18/fp 3/fn 28，¥0.064350，consistency 0）；召回优先提示变体 `49928807089`（¥0.158600，tp 18 不变、成本 2.46×）实证回退；bundle 76,819 B gzip；export census 914；累计 ¥22.021665 | 正文 §5.1 注、§11 更新；旧读数保留 |
 | 2026-12-17 §236.244 | 缺少同参考竞品复核；M1/M2 分开运行无 M3 单次验证臂；官方提交大小写命名空间与 sigkdd 实体大小写碰撞 | 新增提交打分与 `--submissions` 解析、dispatch-only 竞品工作流；ra1 7 系统读数与 cortex M3 验证臂 P 0.8713 / R 0.5770 / F1 0.6943（¥0.250860，run `49939506091`）；M3/M2 领先、M1 落后 Matcha 0.0032；定向覆盖 100%；累计 ¥22.272525 | 正文 §5.1 注、§11 更新；旧读数保留 |
+| 2026-12-17 §236.245 | strict 验证器丢弃约 88% 真提案（M1 提案 recall 0.9266 → 验证后 0.6448）；M3 属性上下文用了未验证的类 oracle 扩展区（属性真对 9 vs M2 18） | `OaeiVerifyProfile` strict/concept + `--verify-profile` + 工作流 input；M3 属性 scope 改用词法类 zone 快照；ra1 concept 臂 M1/M2/M3 F1 0.7756/0.6027/0.7504（¥0.200750/¥0.065652/¥0.268826），三变体同参考第一；定向覆盖 100% 27 例；census 920；累计 ¥22.807753 | 正文 §236.245 段、P3q 行、历史行更新；旧读数保留 |
 | 2026-12-16 §236.241 | `checkDl` 把 `datatype` 属性的 XSD range 误判为 `unknown-class`，带数据属性的 `S` 无法 `compileKernel` 冻结（cortex#5 / docs#4） | 新增共享 `XSD_RANGES`（`projection.ts`），`checkDl` 按 kind 分支：object range/domain→已声明类（`unknown-class`），datatype range→`XSD_RANGES`（否则新码 `unknown-datatype`），非法 kind→`bad-property`；新增 3 例测试（合法冻结+同 `kernelId`+`verifyKernelDigest`、非法 range 形态、`applySigmaPatch` DL 复核）；`kernel.ts` 四维 100%；能力 119/119、导出 68、bundle 75,943 B 不变；`CONSUMER-CONTRACT-Operon.md` §2.2.1/§4/§9/§10 与 Operon OAK 投影见证；¥0 | 正文 §5.1 注、§11 更新；旧读数保留 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /

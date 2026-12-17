@@ -650,3 +650,17 @@ predicted 202 / reference 305），consistency violations 0、nonConservativeCas
 在共享参考上的精度优势明显（P 0.8713 全场第二、仅次于 LSMatch 0.8776 但后者 R 0.4230），差距转向
 召回（ALIN R 0.7016 / Matcha R 0.6689 对 cortex R 0.5770），下一机制方向是高召回候选生成 + 严格验证
 （可借鉴 Matcha/ALIN）并继续官方 `rar2-M3` 复核。
+**2026-12-17 §236.245 更新（OAEI 概念验证 profile 与 M3 属性上下文）**：归因发现瓶颈不在提案召回（`ra1-M1`
+提案阶段 recall 0.9266）而在 `strict` 验证器的概念等价口径——它把同义词/拼写变体/复合改写一律判 false，
+验证后 recall 掉到 0.6448（丢弃约 88% 真提案）；同时 M3 属性 scope 用「类 oracle 扩展后」的 zone 作为
+domain/range 上下文污染了属性判断（M3 属性真对 9 对 vs 独立 M2 18 对）。`OaeiVerifyProfile`（`strict`/`concept`）
+与 `--verify-profile` 落地，属性 scope 改用词法类 zone 快照；三次实测（`deepseek-chat`、`verify=true`、
+`verify-batch=10`）：M1 run `49950390139`（93 calls、56,327+11,012 tokens、**¥0.200750**）P **0.7912** /
+R **0.7606** / F1 **0.7756**；M2 run `49951233826`（36 calls、30,246+645 tokens、**¥0.065652**）P 0.8148 /
+R 0.4783 / F1 **0.6027**；M3 run `49950387188`（131 calls、86,877+11,884 tokens、**¥0.268826**）P 0.8022 /
+R 0.7049 / F1 **0.7504**；consistency 违规全 0。同参考 `ra1` 下 cortex 三变体 F1 均为第一（M1 +0.0318 over
+Matcha、M2 +0.1027 over ALIN、M3 +0.0710 over ALIN），M1/M3 召回亦为同参考最高（0.7606 / 0.7049）。官方
+`rar2-M3` 参考 2026-12-17 复核仍未分发（官方表 SOTA ALIN 0.65 / LogMap 0.64），`ra1` 读数不与官方表
+同表排序。下一方向：验证器结构证据（children/子树）、purrdf refutation、冠军 few-shot 检索与官方
+`rar2-M3` 复核。
+

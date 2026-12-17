@@ -12589,3 +12589,13 @@ cortex-docs 更新 `04` §236.243、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENC
 （tp 176 / fp 26 / fn 129，predicted 202 / reference 305，consistency 0）；cortex 在 ra1-M3/M2 领先 7 系统、
 M1 落后 Matcha 0.0032。cortex 提交 `8aa42e78`→`2d281d84`（实现/工作流）、`81567dd1`→`f68208b1`（文档/格式/census 基线 919）；
 cortex-docs 更新 `04` §236.244、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。剩余路径 **30–52 h / ≤¥7.0** 不变。
+**§236.245 更新（OAEI 概念验证 profile + M3 属性上下文；Runner ¥0.535228，累计 ¥22.807753）**：`OaeiVerifyProfile`
+（`strict`/`concept`）参数化类/属性验证提示（`concept` 明确同义词、拼写变体、缩写与复合改写为 true），
+`--verify-profile`/工作流 input 默认 `strict`；M3 属性 scope 改用词法类 zone 作为 domain/range 上下文
+（消除未验证类提案反传）。`ra1` concept 臂三次实测：M1 run `49950390139` P 0.7912 / R 0.7606 / F1 **0.7756**
+（¥0.200750）；M2 run `49951233826` P 0.8148 / R 0.4783 / F1 **0.6027**（¥0.065652）；M3 run `49950387188`
+P 0.8022 / R 0.7049 / F1 **0.7504**（¥0.268826）；三变体在同参考 7 系统对比中均为第一（M1 +0.0318 over
+Matcha、M2 +0.1027 over ALIN、M3 +0.0710 over ALIN），consistency 违规 0。cortex 提交 `6cb6efad`→`8817869d`；
+cortex-docs 更新 `04` §236.245、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。剩余路径
+**30–52 h / ≤¥7.0**（本轮完成「高召回候选+严格验证」的验证器根因修复；剩余项见 §236.245 表）。
+

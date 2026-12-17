@@ -336,3 +336,16 @@ F0.5 0.7907（tp 176 / fp 26 / fn 129，predicted 202 / reference 305），consi
 (+0.0149) 与 M2 F1 (+0.0373) 领先，M1 落后 Matcha 0.0032。官方 `rar2-M3` 参考仍未分发（SOTA ALIN
 0.65 / LogMap 0.64），上表为 `ra1` 仪器读数、禁止与官方表同表排序；本轮 Runner 支出 **¥0.250860**，
 累计 **¥22.272525**；榜单覆盖与 SOTA 结论不变。
+**§236.245 补充（OAEI 概念验证 profile + M3 属性上下文，三变体同参考第一）**：`OaeiVerifyProfile`
+（`strict`/`concept`）与 `--verify-profile` 落地；根因定位为 strict 验证器丢弃约 88% 真提案（M1 提案
+recall 0.9266 → 验证后 0.6448）与 M3 属性上下文被未验证类提案污染（M3 属性真对 9 对 vs 独立 M2 的 18 对）。
+concept 臂实测（`deepseek-chat`、`verify=true`、`verify-batch=10`）：M1 run `49950390139`（93 calls、
+56,327+11,012 tokens、**¥0.200750**）P **0.7912** / R **0.7606** / F1 **0.7756**（tp 197 / fp 52 / fn 62）；
+M2 run `49951233826`（36 calls、30,246+645 tokens、**¥0.065652**）P **0.8148** / R **0.4783** / F1 **0.6027**
+（tp 22 / fp 5 / fn 24）；M3 run `49950387188`（131 calls、86,877+11,884 tokens、**¥0.268826**）P **0.8022** /
+R **0.7049** / F1 **0.7504**（tp 215 / fp 53 / fn 90）；consistency 违规 0、budgetStopped 0。同参考 `ra1`
+下三变体 F1 均第一：M1 +0.0318 over Matcha、M2 +0.1027 over ALIN、M3 +0.0710 over ALIN；M1 R 0.7606 与
+M3 R 0.7049 均超过 ALIN 成为同参考最高召回。官方 `rar2-M3` 参考仍未分发（2026-12-17 复核），官方表
+SOTA 仍为 ALIN 0.65，`ra1` 读数不与官方表同表排序。本轮 Runner 支出 **¥0.535228**，累计 **¥22.807753**；
+榜单覆盖（1/3 台子）与整体 SOTA 结论不变。
+

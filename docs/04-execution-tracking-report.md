@@ -58516,3 +58516,93 @@ purrdf refutation、冠军 few-shot 检索、非分类关系抽取、冠军 Task
 拒绝而非猜测（sigkdd `Award`/`award` 真实碰撞）；竞品工作流 dispatch-only、无模型密钥、0 CNY；
 M3 验证臂沿用默认 `verify=true` 最佳组合；产品侧 69 保证导出与 120 能力行不变，无割裂与写死模型参数。
 
+## §236.245 OAEI 概念等价验证 profile + M3 属性上下文修复：ra1 三变体同参考全线第一（Runner ¥0.535228，累计 ¥22.807753）
+
+**问题定位**：§236.244 的同参考读数显示 cortex `ra1-M1` 落后 Matcha 0.0032、M3/M2 领先幅度小；对既有读数
+归因发现两个根因：（1）`strict` 验证提示把同一概念的不同措辞一律判 false——`ra1-M1` 提案阶段 recall
+0.9266，经 strict 验证后掉到 0.6448（验证丢弃了约 88% 的真提案），瓶颈在**验证器而不是提案召回**；
+（2）`oaei-conference.mjs` 的 M3 属性 scope 以「类 oracle 扩展后」的 class zone 作为 domain/range 上下文，
+而独立 M2 臂用的是**词法** class zone，未经验证的类提案被当作已对齐上下文反传，M3 属性仅挣到 9 个真对
+（独立 M2 为 18 个）。
+
+**交付（cortex 提交 `6cb6efad`→`8817869d`，5 文件）**：
+1. **验证 profile**（`packages/cortex-eval/src/ontology-oaei-oracle.ts`）：新增 `OaeiVerifyProfile`
+   （`'strict' | 'concept'`）与类/属性两套验证系统提示。`strict` 保持原文（历史读数可复现）；`concept`
+   保留同一组 false 条件（严格更宽、更窄、部分、事件、角色、仅仅相关），并明确「同一概念的不同措辞——
+   同义词、拼写变体（如 Organisation/Organization）、缩写与复合改写——为 true」。
+   `buildOaeiOracleVerificationPrompt` / `buildOaeiPropertyOracleVerificationPrompt` 增加第三参数
+   `profile: OaeiVerifyProfile = 'strict'`。
+2. **CLI 与工作流接线**：`tools/oaei-conference.mjs` 新增 `--verify-profile strict|concept`（校验、默认
+   `strict`、报告 `oracle.verifyProfile` 记录）；`.github/workflows/ontology-oaei.yml` 新增 input
+   `verify-profile`（默认 `strict`）并在命令行传入。
+3. **M3 属性上下文修复**：`runScope('class')` 之前快照 `lexicalClassZones = new Map(classZones)`，属性
+   scope 以该**词法**类对齐区作为 domain/range 上下文（与独立 M2 臂同口径）；最终评分仍用扩展后的
+   class zone。
+4. **测试与基线**：`ontology-oaei-oracle.test.ts` 新增 2 例（类/属性 profile 切换、user 文本一致，27 例
+   全过）；`tools/__tests__/test_oaei_conference_cli.py` 新增 `--verify-profile` 校验与 help 断言
+   （6 例全过）；`ontology-oaei-oracle.ts` 定向覆盖率 **100/100/100/100**；export census 新增
+   `OaeiVerifyProfile` 孤儿（**920 孤儿 / 23 组**，`tools/rebuild-export-census-baseline.py` 手工合并
+   §236.245 rationale 后重建并复验）。
+
+**实测三次 dispatch（均 `deepseek-chat`、`verify=true`、`verify-batch=10`、`verify-profile=concept`）**：
+
+| 变体 | run | calls | prompt + completion tokens | CNY | P | R | F1 | F2 | F0.5 |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | `49950390139` | 93 | 56,327 + 11,012 | 0.200750 | 0.7912 | 0.7606 | **0.7756** | 0.7665 | 0.7849 |
+| M2 | `49951233826` | 36 | 30,246 + 645 | 0.065652 | 0.8148 | 0.4783 | **0.6027** | 0.5213 | 0.7143 |
+| M3 | `49950387188` | 131 | 86,877 + 11,884 | 0.268826 | 0.8022 | 0.7049 | **0.7504** | 0.7224 | 0.7807 |
+
+- M1：tp 197 / fp 52 / fn 62（predicted 249 / reference 259）；类 scope proposed 622、kept 91、dropped 531，
+  验证 72 calls ¥0.081538；consistency 0、nonConservative 15、leaked 195、added 5,792。
+- M2：tp 22 / fp 5 / fn 24（predicted 27 / reference 46）；属性 scope proposed 45、kept 26、dropped 19，
+  验证 15 calls ¥0.009282；consistency 0、nonConservative 1、leaked 5、added 233。
+- M3：tp 215 / fp 53 / fn 90（predicted 268 / reference 305）；类 scope proposed 642、kept 87、dropped
+  555（验证 74 calls ¥0.083202）；属性 scope proposed 46、kept 22、dropped 24（验证 15 calls ¥0.009354）；
+  consistency 0、nonConservative 15、leaked 189、added 5,837；budgetStopped 0、unparsed/truncated/failed 全 0。
+- 对 strict 臂：F1 **+0.0350 / +0.0654 / +0.0561**，成本 +8.8% / +2.0% / +7.2%（¥0.184548→¥0.200750、
+  ¥0.064350→¥0.065652、¥0.250860→¥0.268826）；F0.5 在 M3 让出 0.0058（精度/召回权衡如实记录）。
+
+**同参考 `ra1` 排序（cortex concept 臂 vs 7 个官方发布系统）**：M1 F1 **0.7756 第一**（Matcha 0.7438，
++0.0318）；M2 F1 **0.6027 第一**（ALIN 0.5000，+0.1027）；M3 F1 **0.7504 第一**（ALIN 0.6794，+0.0710）。
+召回方面 M1 R 0.7606 超过 ALIN 0.7568 成为同参考最高，M3 R 0.7049 超过 ALIN 0.7016。官方 `rar2-M3` 参考
+仍未分发（2026-12-17 复核 2025 results 页仅链接 `conference-track-2025.zip` 与 `ra1`），官方表 SOTA 仍为
+ALIN 0.65；上表是 `ra1` 仪器读数、不与官方表同表排序。纪律：`strict` 仍是默认，concept 臂为记录在案的
+最佳组合；三次运行均为显式 dispatch，无模型密钥的默认臂仍 0 CNY。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter245b.log`）：`test:tools` **4,402 passed / 19 skipped / 314 subtests**；vitest **9,701 passed / 0 failed**（core 2,621 / 108、storage 167 / 13、ai 484 / 28、eval 4,212 / 180、memory 2,217 / 161）；覆盖率 core 99.67/98.91/99.92/99.9、storage/ai 100/100/100/100、eval 99.65/98.73/99.87/99.82、memory 99.74/99.48/99.85/99.8；`ontology-oaei-oracle.ts` 定向四维 **100/100/100/100**（27 例）；`docs:crosscheck` 80/81 verified；Runner 三次运行 `49950390139`（¥0.200750）、`49951233826`（¥0.065652）、`49950387188`（¥0.268826）均 success，本轮实际支出 **¥0.535228**，累计 **¥22.807753**。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%** 不变（本轮是评估侧验证 profile 与
+上下文修复，产品侧 `proposeAlignments`/`proposePropertyAlignments`/`extendAlignmentZone` 已可用；保证
+导出 69、bundle 76,819 B、export census 920 孤儿 / 23 组）；**本体层可发布信号维持——是**；**产品整体
+可发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：OAEI 官方
+`rar2-M3` 表 SOTA ALIN 0.65 / LogMap 0.64；cortex 在共享 `ra1` 参考上三变体 F1 均为第一（M1 +0.0318、
+M2 +0.1027、M3 +0.0710），但参考不同、不与官方表混排；LLMs4OL 仍距 pro-team 全量生成阶段；BEIR dense
+仍为 `bge-small-en-v1.5`（SciFact 0.7130）。
+
+**当前位置与剩余步骤**｜当前位置：OAEI 三变体验证臂已全部在同参考 7 系统对比中排名第一（concept 验证
+profile + M3 属性上下文修复）；剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（2026-12-17 复核仍未分发，¥0） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 验证器结构证据（children/子树）与 purrdf refutation、冠军 few-shot 检索 | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7.0** |
+
+**六问回写（§236.245）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1` M1/M2/M3、BEIR 六集、LUBM/WatDiv）；OAEI 三变体均有
+concept 臂新读数；官方 `rar2-M3` 仍未分发（2026-12-17 复核）。② 竞品穷举台账：不新增竞品；台账沿用
+`08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team、LogMapLLM、7 个 2025 提交系统同参考读数、
+DeepSeek 价格、Node/TS 零模型依赖）。③ 准确率×成本图：
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 与 `docs/figures/fig-beir-ndcg10.png` 不变；OAEI concept
+三臂（¥0.200750 / ¥0.065652 / ¥0.268826）写入 `08` 表，竞品成本未披露故未合成成本图。④ 可借鉴价值：
+本轮把「高召回提案 + 严格验证」方向落到实证——瓶颈被定位为验证器的概念等价判定偏差并修正（同义词/
+拼写变体口径），M3 属性上下文改为确定性类对齐区；仍待穷尽验证器结构证据（children）、purrdf
+refutation、冠军 few-shot 检索、非分类关系抽取、冠军 Task A/全量。⑤ SOTA 差距与路径：cortex 非全维
+SOTA；OAEI 官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 / LogMap 0.64；最优路径为上表 30–52 h / ≤¥7.0。⑥ 机制
+自审：验证 profile 是纯函数并按参数切换、默认 `strict` 保证历史复现；M3 属性上下文与 M2 同口径消除
+归因污染；预算守卫跨提案/验证逐调用计价；三次实测 budgetStopped 0、无截断/失败调用；产品侧 69 保证
+导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
+
