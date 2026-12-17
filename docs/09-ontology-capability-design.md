@@ -526,3 +526,5 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 函数、语句、分支、行五维全绿由 `pnpm check` 实跑确认（读数见 `04-execution-tracking-report.md`
 §236.222）。所有新文件、注释与文档均不包含下游产品名，统一以「宿主 / 下游消费方 / 语义契约
 平面」表述。
+
+| 2026-12-17 §236.250 | BEIR dense 仅两集；混合检索未进评估臂；等权 RRF 是否同时超两臂未知 | 新增 `beir-hybrid.ts` + `bench/beir-hybrid.ts` + `beir-hybrid.yml`（复用产品 `reciprocalRankFusion`/`DEFAULT_RRF_K=60`，`english` BM25 + 本地 INT8 ONNX `bge-small` dense，候选 100，逐行同报三臂），20 例四维 100%；三并行 Runner 运行 `49996977031`/`49996981764`/`49996987353` 全 success（¥0）：六集 lexical 0.4174 / dense 0.4835 / hybrid **0.5027** / 锚点 0.3963（SciFact 0.7382、NFCorpus 0.3634、FiQA 0.3628、ArguAna 0.5882、SciDocs 0.1951、TREC-COVID 0.7682）；hybrid 6/6 超 lexical、3/6 同时超两臂、3/6 低于 dense（FiQA/ArguAna/SciDocs）；dense 六集补齐（SciFact 0.7201 对公开 0.7130 +0.71 点，INT8 vs float +0.01/+0.10 点）；OAEI 复核 rar2 仍未分发；census 939 孤儿 / 23 组；`pnpm check` EXIT=0、vitest 9,763 passed；本轮 ¥0，累计 ¥29.715166 | 正文 §7/§8、03/04/08/景观文档与 `docs/ONTOLOGY-KERNEL.md`（hybrid 段 + 六集表）更新；`fig-beir-ndcg10.png` 11 行重绘；旧读数保留；剩余 BEIR 加权/自适应融合、OAEI rar2 分发后复核、更强向量/重排 |

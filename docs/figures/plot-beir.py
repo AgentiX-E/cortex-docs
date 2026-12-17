@@ -81,9 +81,10 @@ def render() -> None:
     fig.text(
         0.012,
         0.015,
-        'The six cortex rows were run in this repository: four BM25 rows (two analyses at two pairs of constants;\n'
+        'The seven cortex rows were run in this repository: four BM25 rows (two analyses at two pairs of constants;\n'
         'the analysis is worth 4.1 points here, the constants under a point), a self-hosted bge-small-en-v1.5\n'
-        'dense row at 0 CNY, and a remote embedding-3 dense row (0.985 CNY estimated for SciFact). The four\n'
+        'dense row at 0 CNY, a remote embedding-3 dense row (0.985 CNY estimated for SciFact), and a hybrid row\n'
+        'fusing the english BM25 channel and the self-hosted dense channel by the product RRF at 0 CNY. The four\n'
         'published rows name their own source in beir.json; their two BM25 readings differ by 1.4 points.',
         fontsize=8.4,
         color='#4d5656',

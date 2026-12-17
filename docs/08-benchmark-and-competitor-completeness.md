@@ -420,3 +420,21 @@ Pro 对读 0.6661 / 0.8305 逐位一致；维持 Pro typing 为 opt-in（`prior_
 `rar2-M3` 未分发，主表锚点 ALIN 0.65 / LogMap 0.64 不变。本轮支出 ¥0.568872，累计 **¥29.715166**；榜单覆盖
 1/3、整体 SOTA 结论不变。
 
+
+**§236.250 补充（BEIR 混合检索六集读数 + 自托管 dense 补齐六集 + OAEI 复核）**：新增 `beir-hybrid.ts` +
+`bench/beir-hybrid.ts` + dispatch-only `beir-hybrid.yml`（默认 `local-bge-small`，`fastembed` INT8 ONNX
+`BAAI/bge-small-en-v1.5` 384 维归一化、0 CNY；融合直接调用 `cortex-core` `reciprocalRankFusion` 与
+`DEFAULT_RRF_K=60`，与 `cortex-memory` `SearchIndex` 同源；`analyzer=english`、BM25 1.2/0.75、候选 100、
+可注入参数）。`beir-hybrid.test.ts` 20 例四维 100%；export census 939 孤儿 / 23 组；能力 121/121、导出 69、
+bundle 77,285 B 不变。运行 `49996977031`（SciFact/NFCorpus/ArguAna）、`49996981764`（FiQA/SciDocs）、
+`49996987353`（TREC-COVID）全部 success（¥0，provenance `openai-compatible / BAAI/bge-small-en-v1.5 (INT8 ONNX
+via fastembed) / 384`，pricing 0，spending 0）。六集（lexical / dense / hybrid / anchor）：SciFact 0.682733 /
+0.720106 / **0.738229** / 0.6789；NFCorpus 0.322801 / 0.338546 / **0.363440** / 0.3218；FiQA 0.251246 /
+**0.384791** / 0.362795 / 0.2361；ArguAna 0.486543 / **0.597272** / 0.588180 / 0.3970；SciDocs 0.155857 /
+**0.196944** / 0.195123 / 0.1490；TREC-COVID 0.605212 / 0.663605 / **0.768231** / 0.5947；均值 0.417399 /
+0.483544 / **0.502667** / 0.39625。hybrid 6/6 超 lexical、3/6 同时超两臂（SciFact +1.81、NFCorpus +2.49、
+TREC-COVID +10.46）、3/6 低于 dense（FiQA −2.20、ArguAna −0.91、SciDocs −0.18）；dense 六集 0.483544 对锚点
+全正、SciFact 对公开 `bge-small-en-v1.5` 0.7130 +0.71 点（INT8 vs float 对读 +0.01/+0.10 点）。等权 RRF 混合
+均值赢两臂、单集边界被逐集量化，产品 `SearchIndex.channels` 可选单通道/默认混合。`fig-beir-ndcg10.png`
+（`beir.json` 11 行 + `plot-beir.py` + README）加入 hybrid 行重绘。OAEI 2026-12-17 复核 `ra2 is not available`、
+`rar2-M3` 未分发。本轮支出 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。

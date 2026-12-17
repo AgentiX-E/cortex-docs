@@ -12647,3 +12647,24 @@ LLMs4OL Task A「Flash 生成 + Pro typing」run `49982387850` success（2,018/2
 19 skipped；本轮 ¥0.568872，累计 **¥29.715166**；`fig-beir-ndcg10.png` 已加两行并重绘。剩余：OAEI rar2 分发后
 复核 4–8 h ¥0、BEIR 其余四集自托管 bge-small 同台 6–10 h ¥0、BEIR 混合检索 6–10 h ≤¥1（合计 16–28 h ≤¥1）。
 
+
+**§236.250 更新（BEIR 混合检索六集 + 自托管 dense 补齐六集 + OAEI 复核）**：新增 `cortex-eval/src/beir-hybrid.ts`
+（`scoreBeirHybrid`、`HYBRID_CANDIDATES=100`、`BeirHybrid*` 类型，复用 `cortex-core` 的 `reciprocalRankFusion` /
+`DEFAULT_RRF_K=60`，`english` BM25 生产常数 + dense 余弦，候选 100，逐行同报 `arms.lexical/dense/hybrid`）、
+`bench/beir-hybrid.ts` 与 dispatch-only `.github/workflows/beir-hybrid.yml`（`embedding_backend` 默认
+`local-bge-small`，Runner 以 `fastembed` INT8 ONNX `BAAI/bge-small-en-v1.5` 提供 OpenAI 兼容 `/v1/embeddings`，
+384 维归一化，`--price-per-million 0 --interval-ms 0`）；`beir-hybrid.test.ts` **20 例四维 100/100/100/100**；
+export census 939 孤儿 / 23 组（4 个类型导出，`eval-harness-surface` 加 §236.250 句）。三个并行 Runner 分片全部
+success（¥0）：`49996977031`（SciFact/NFCorpus/ArguAna，28 min）、`49996981764`（FiQA/SciDocs）、`49996987353`
+（TREC-COVID，~4 h 45 min）。六集读数（lexical / dense / hybrid / BM25 锚点）：SciFact 0.682733 / 0.720106 /
+**0.738229** / 0.6789；NFCorpus 0.322801 / 0.338546 / **0.363440** / 0.3218；FiQA 0.251246 / **0.384791** /
+0.362795 / 0.2361；ArguAna 0.486543 / **0.597272** / 0.588180 / 0.3970；SciDocs 0.155857 / **0.196944** /
+0.195123 / 0.1490；TREC-COVID 0.605212 / 0.663605 / **0.768231** / 0.5947；均值 lexical 0.417399 / dense
+0.483544 / hybrid **0.502667** / 锚点 0.39625。混合 6/6 超 lexical、3/6 同时超两臂（SciFact +1.81、NFCorpus
++2.49、TREC-COVID +10.46 对 dense）、3/6 低于 dense（FiQA −2.20、ArguAna −0.91、SciDocs −0.18）；dense 六集
+对锚点全正（+1.67 到 +20.03），SciFact 0.720106 对公开 `bge-small-en-v1.5` 0.7130 +0.71 点，对 float 臂
+0.720004 +0.01 点（NFCorpus +0.10 点）量化后端无实质偏移。`fig-beir-ndcg10.png` 加 hybrid 行（11 行）重绘。
+OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 未分发。`pnpm check` EXIT=0：vitest 9,763 passed
+（eval 4,257）、`test:tools` 4,409 passed / 19 skipped / 318 subtests。本轮支出 ¥0，累计 ¥29.715166。剩余：
+BEIR 加权/自适应融合复测 4–6 h ¥0、OAEI `rar2-M3` 分发后复核 4–8 h ¥0、BEIR 更强向量/重排 6–10 h ¥0
+（合计 14–24 h ¥0）。

@@ -713,3 +713,18 @@ LLMs4OL Task A「Flash 生成 + Pro typing」run `49982387850`（¥0.568872，2,
 （−7.69 / 27×）。OAEI 2026-12-17 复核 `ra2 is not available`，`rar2-M3` 仍未分发。本轮 ¥0.568872，
 累计 **¥29.715166**。
 
+
+**§236.250 更新（BEIR 混合臂六集 + 自托管 dense 六集补齐 + OAEI 复核）**：新增 `beir-hybrid.ts` /
+`bench/beir-hybrid.ts` / `beir-hybrid.yml`，`scoreBeirHybrid` 把产品 `english` BM25（1.2/0.75）与自托管
+`bge-small-en-v1.5`（`fastembed` INT8 ONNX，384 维归一化，0 CNY）候选各 100 经 `cortex-core`
+`reciprocalRankFusion`（`DEFAULT_RRF_K=60`，与 `cortex-memory` `SearchIndex` 同源）融合，逐行同报三种得分；
+20 例四维 100%。运行 `49996977031`（SciFact/NFCorpus/ArguAna）、`49996981764`（FiQA/SciDocs）、`49996987353`
+（TREC-COVID）全 success（¥0）：六集 lexical / dense / hybrid / anchor 为 SciFact 0.682733 / 0.720106 /
+**0.738229** / 0.6789；NFCorpus 0.322801 / 0.338546 / **0.363440** / 0.3218；FiQA 0.251246 / **0.384791** /
+0.362795 / 0.2361；ArguAna 0.486543 / **0.597272** / 0.588180 / 0.3970；SciDocs 0.155857 / **0.196944** /
+0.195123 / 0.1490；TREC-COVID 0.605212 / 0.663605 / **0.768231** / 0.5947；均值 0.417399 / 0.483544 /
+**0.502667** / 0.39625。等权 RRF 混合均值超 dense +1.91、超 lexical +8.53、超锚点 +10.64，单集 6/6 超 lexical、
+3/6 同时超两臂（SciFact +1.81、NFCorpus +2.49、TREC-COVID +10.46）、3/6 低于 dense（FiQA −2.20、ArguAna
+−0.91、SciDocs −0.18）。自托管 dense 六集补齐（SciFact 0.720106 对公开 `bge-small-en-v1.5` 0.7130 +0.71 点，
+INT8 对 float 臂 0.720004 +0.01 点、NFCorpus 0.338546 对 0.337520 +0.10 点）。`fig-beir-ndcg10.png` 增至 11 行
+并加入 hybrid 行。OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 未分发。本轮支出 ¥0，累计 ¥29.715166。

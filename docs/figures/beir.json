@@ -1,5 +1,5 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Six rows were run in this repository (four BM25 rows at two analyses and two constant pairs, plus two dense rows: the remote embedding-3 arm and the self-hosted bge-small-en-v1.5 arm) and four are published. The self-hosted dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130) on the same corpus, queries and judgements: the dense gap was the embedding weights, not the arm. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Seven rows were run in this repository (four BM25 rows at two analyses and two constant pairs, two dense rows (the remote embedding-3 arm and the self-hosted bge-small-en-v1.5 arm), and one hybrid row fusing BM25 and dense by the product's RRF) and four are published. The self-hosted dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130); the hybrid row reads 0.7382, above both of its channels (BM25 english 0.6827 and dense 0.7201) at 0 CNY. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
   "asOf": "2026-12-17",
   "dataset": "scifact",
   "metric": "nDCG@10",
@@ -74,6 +74,13 @@
       "type": "cortex",
       "source": "this repository, beir-dense.yml run 49972963637 of 2026-12-17 (zhipu backend)",
       "note": "The same dense arm with the remote general-purpose embedding-3 at 1,024 dimensions: estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M), 300 scored queries."
+    },
+    {
+      "system": "cortex hybrid, BM25 + bge-small-en-v1.5 (RRF)",
+      "score": 0.7382,
+      "type": "cortex",
+      "source": "this repository, beir-hybrid.yml run 49996977031 of 2026-12-17 (local-bge-small backend)",
+      "note": "The product's reciprocalRankFusion (k=60) over the english BM25 channel (0.6827) and the self-hosted bge-small INT8 ONNX dense channel (0.7201): 0 CNY, 300 scored queries, 0 missed counted as lexical+dense both present."
     }
   ],
   "absent": {

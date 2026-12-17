@@ -59038,3 +59038,126 @@ SciFact 同台已超公开 `bge-small` 参考 +0.70 点、NFCorpus 与 embedding
 写入报告 `pricing` 字段（不伪装远程计价）；Pro typing 组合完全走既有工作流参数，无写死模型；无新增导出
 与孤儿；预算预检在调用前拒绝；所有数字来自 Runner artifact。
 
+
+## §236.250 BEIR 混合检索六集读数（均值 0.5027 超两臂均值，3/6 单集同时超两臂）+ 自托管 dense 补齐六集 + OAEI `rar2-M3` 复核
+
+**零、结论先行**：上一轮剩余两项（BEIR 其余四集自托管 dense 同台、BEIR 混合检索）本轮以同一批 Runner 运行闭合，
+OAEI 复核维持未分发。① 新增评估侧混合臂（`cortex-eval/src/beir-hybrid.ts`、`bench/beir-hybrid.ts`、
+dispatch-only `.github/workflows/beir-hybrid.yml`），复用产品自身的 `reciprocalRankFusion` 与
+`DEFAULT_RRF_K = 60`（与 `cortex-memory` `SearchIndex` 同一融合函数与常数），词法通道为 `english` 分析 +
+生产常数 `BM25`，向量通道为同一 `title+body` 截断嵌入，候选深度 100，并逐行同时报出
+`arms.lexical` / `arms.dense` / 融合 `ndcg10`（同一判分 query 集上的减法）；20 例单测四维 **100/100/100/100**。
+② 自托管 `BAAI/bge-small-en-v1.5` INT8 ONNX 后端（`fastembed`，384 维、归一化、0 CNY）三个并行 Runner 分片
+全部 success（`49996977031` SciFact/NFCorpus/ArguAna、`49996981764` FiQA/SciDocs、`49996987353` TREC-COVID，
+¥0）：六集 dense 均值 **0.483544**（对 BM25 锚点均值 0.39625 **+8.73 点**；SciFact 0.7201 对公开
+`bge-small-en-v1.5` 0.7130 **+0.71 点**），六集 hybrid 均值 **0.502667**（对 dense 均值 **+1.91**、对
+lexical 均值 **+8.53**、对锚点均值 **+10.64 点**）；逐集 hybrid **6/6 超 lexical**（+3.93 到 +16.30 点）、
+**3/6 同时超两臂**（SciFact +1.81、NFCorpus +2.49、TREC-COVID +10.46 对 dense），**3/6 低于 dense 单独**
+（FiQA −2.20、ArguAna −0.91、SciDocs −0.18）——“混合必然同时超过两臂”的假设在等权 RRF 下被实证否定，
+等权融合在词法通道有竞争力时增益、在 dense 已显著占优时被词法候选稀释；产品侧 `SearchIndex` 已暴露
+`channels` 可选单通道或默认混合，评估与产品共用同一融合函数与常数。③ 2026-12-17 复核 OAEI 2025
+Conference 数据页仍写明 “ra2 is not available”，`rar2-M3` 官方参考未分发。
+
+**一、混合臂实现与产品同源（提交 `7dbf793a`→`7b270474`、`b8f04250`→`73f8577c`、`4ea70611`→`26f417d4`）**
+
+- 评估侧 `packages/cortex-eval/src/beir-hybrid.ts`：导出 `scoreBeirHybrid`、`HYBRID_CANDIDATES = 100` 与
+  `BeirHybrid{QueryScore,Arms,Score,Options}`；`analyzer` 默认 `english`，`k1`/`b` 默认产品 `BM25_DEFAULTS`
+  （1.2 / 0.75），`candidates` 默认 100 且必须 ≥ `depth`，`rrfK` 默认 `DEFAULT_RRF_K`（60），定价与预算
+  预检沿用 dense 臂（零费率自托管可过零预算，非法费率/预算/常数/深度/候选拒绝且不调模型），向量宽度与
+  短响应拒绝沿用 dense 臂。每查询：词法 `rankByBm25`（`candidates+1` 后删查询自身文档，`--remove-query`
+  语义）与 dense 余弦排序（同 dense 臂 tie-break）各取候选，`reciprocalRankFusion([lexical, dense], id, rrfK)`
+  取前 `depth`；`arms.lexical`/`arms.dense`/`arms.hybrid` 在同一 `scored` 集上求均值。融合实现直接导入
+  `cortex-core` 的 `reciprocalRankFusion`/`DEFAULT_RRF_K`，不重写公式。
+- 测试 `packages/cortex-eval/src/__tests__/beir-hybrid.test.ts` **20 例**，覆盖互补 fixture 上融合同时超过
+  两单通道（graded 手算 ideal）、融合与单通道臂逐位一致（`arms.lexical` = lexical 生产读数、
+  `arms.dense` = `scoreBeirDense`）、查询自身文档双通道排除、候选截断（`candidates=1/2`）、缺失候选、无
+  identity 模型、零正 judgement 跳过、空融合计数、显式参数（`analyzer/k1/b/rrfK/batchIntervalMs`）、截断计数、
+  文档拒绝（empty-id）、以及全部拒绝分支；单文件四维 **100/100/100/100**。
+- CLI `packages/cortex-eval/bench/beir-hybrid.ts`：`--data/--only/--out/--depth/--max-chars/--candidates/
+  --analyzer/--k1/--b/--rrf-k/--budget-cny/--interval-ms/--price-per-million`；无 embedding 凭据拒绝离线
+  hash，preflight 失败退出 3，逐行打印 lexical/dense/hybrid 与嵌入估算，`report.mean` 同时给三臂均值
+  （`over` 分母）与 `pricing/provenance/spending/skipped/failures`。
+- 工作流 `.github/workflows/beir-hybrid.yml`（仅 `workflow_dispatch`）：默认六集、`budget_cny=1`、
+  `depth=10`、`max_chars=12000`、`candidates=100`、`analyzer=english`、`embedding_backend` 默认
+  `local-bge-small`（可选 `zhipu`）；本地臂安装 `fastembed`，以 `TextEmbedding('BAAI/bge-small-en-v1.5')`
+  的 INT8 ONNX 导出经标准库 `ThreadingHTTPServer` 暴露 `/v1/embeddings`，numpy 归一化，provenance 如实记为
+  `BAAI/bge-small-en-v1.5 (INT8 ONNX via fastembed)`；`--price-per-million 0 --interval-ms 0`。首轮 float
+  `sentence-transformers` 后端的三个运行在 17.5k 文本耗时 30 min 后取消（TREC-COVID 将超过 350 min 超时），
+  改用 fastembed 后同三集 28 min 完成（`4ea70611`）。
+- 导出 ledger：4 个类型导出记入 `eval-harness-surface`（§236.250 句），export census **935→939 孤儿 / 23 组**，
+  `--check` 通过；`docs-crosscheck` 80/81（320 文档）；`test_ontology_table.py` 6 passed；能力 **121/121**、
+  保证导出 **69**、bundle **77,285 B gzip** 均不变。
+
+**二、Runner 读数（三并行分片，自托管 INT8 ONNX `bge-small-en-v1.5`，¥0）**
+
+| 运行 | 数据集 | 状态 | 耗时 | provenance |
+|---|---|---|---:|---|
+| `49996977031` | scifact, nfcorpus, arguana | success | 28 min（评分步 28 min） | `openai-compatible / BAAI/bge-small-en-v1.5 (INT8 ONNX via fastembed) / 384` |
+| `49996981764` | fiqa, scidocs | success | ~95 min | 同上 |
+| `49996987353` | trec-covid | success | ~4 h 45 min | 同上 |
+
+| 数据集 | lexical (english 1.2/0.75) | dense (INT8 ONNX) | hybrid (RRF k=60) | BM25 锚点 | scored / docs / missed | tokens est / requests |
+|---|---:|---:|---:|---:|---|---|
+| SciFact | 0.682733 | 0.720106 | **0.738229** | 0.6789 | 300 / 5,183 / 38 | 1,969,913 / 702 |
+| NFCorpus | 0.322801 | 0.338546 | **0.363440** | 0.3218 | 323 / 3,633 / 89 | 1,465,117 / 558 |
+| FiQA | 0.251246 | **0.384791** | 0.362795 | 0.2361 | 648 / 57,638 / 232 | 11,179,932 / 3,938 |
+| ArguAna | 0.486543 | **0.597272** | 0.588180 | 0.3970 | 1,406 / 8,674 / 197 | 2,655,538 / 916 |
+| SciDocs | 0.155857 | **0.196944** | 0.195123 | 0.1490 | 1,000 / 25,657 / 407 | 7,752,949 / 2,710 |
+| TREC-COVID | 0.605212 | 0.663605 | **0.768231** | 0.5947 | 50 / 171,332 / 0 | 47,842,646 / 16,735 |
+| **均值 (6)** | 0.417399 | 0.483544 | **0.502667** | 0.39625 | 3,727 / — / 963 | 72,866,095 / 25,559 |
+
+  差值：hybrid − lexical 六集全正（SciFact +5.55、NFCorpus +4.06、FiQA +11.15、ArguAna +10.16、
+  SciDocs +3.93、TREC-COVID +16.30 点）；hybrid − dense：SciFact **+1.81**、NFCorpus **+2.49**、
+  TREC-COVID **+10.46**，FiQA −2.20、ArguAna −0.91、SciDocs −0.18；hybrid − 锚点每集全正（+4.16 到
+  +19.12 点）；均值 hybrid − dense **+1.91**、hybrid − lexical **+8.53**、hybrid − 锚点 **+10.64**。
+  dense 通道（六集补齐）对锚点每集全正：SciFact +4.12、NFCorpus +1.67、FiQA +14.87、ArguAna +20.03、
+  SciDocs +4.79、TREC-COVID +6.89 点；SciFact 0.720106 对公开 `bge-small-en-v1.5` 0.7130 **+0.71 点**。
+  量化后端对读：INT8 SciFact 0.720106 vs float `bge-small` dense 臂（`49982498177`）0.720004（**+0.01 点**）、
+  NFCorpus 0.338546 vs 0.337520（**+0.10 点**），后端切换不改变比较；截断文档仅 FiQA 3 篇、TREC-COVID 7 篇，
+  `empty=0`、`failures=0`、`skipped=0`、`spending=0`。结论：等权 RRF 混合在六集均值上超过两臂（0.5027 >
+  0.4835 > 0.4174），单集 3/6 同时超两臂、6/6 超词法；dense 单独在 FiQA/ArguAna/SciDocs 更强，产品
+  `SearchIndex` 的 `channels` 选项（`lexical` / `vector` / 两者默认）正是对应的部署开关；等权融合的进一步
+  增益需 dense 优先加权或归一化分数融合（进入下一轮）。
+
+**三、图表**：`docs/figures/beir.json` 增至 11 行（新增 `cortex hybrid, BM25 + bge-small-en-v1.5 (RRF)` 0.7382，
+0 CNY，来源 run `49996977031`），`plot-beir.py` 页脚与 `fig-beir-ndcg10.png` 重绘，`README.md` 行说明同步。
+
+**四、OAEI 复核（0 CNY，2026-12-17）**：2025 Conference 页仍写明 “ra2 is not available”，无 `rar2` 下载链接；
+官方主表 SOTA 参照不变 ALIN 0.65 / LogMap 0.64（`rar2-M3`），已用 `ra1` 三变体读数替代验证。
+
+**五、门禁、成本与产品状态**：`pnpm check` **EXIT=0**（`/workspace/check-iter250.log`）：vitest **9,763 passed**
+（core 2,638 / storage 167 / ai 484 / eval 4,257 / memory 2,217），覆盖率 core 99.67/98.93/99.92/99.9、
+storage/ai 100/100/100/100、eval 99.66/98.76/99.87/99.83、memory 99.74/99.48/99.83/99.8；`test:tools`
+**4,409 passed / 19 skipped / 318 subtests**；census 939 孤儿 / 23 组无新孤儿；Prettier 全过。Runner 本轮三运行
+全部 success（¥0）；Verify run `49970366`（`26f417d4`）success。**本轮支出 ¥0，累计 ¥29.715166**。两仓库开放
+PR / issue / Dependabot 告警复核为 0（cortex-docs 未启用 Dependabot）。
+**产品完成度与可发布信号（要求 10）**：机制完成度 **121/121 = 100%** 不变（本轮为评估侧混合臂 + 图表，产品能力、
+导出、bundle、census 主体均不变：69 保证导出、77,285 B、939 孤儿含 4 个类型）；本体层可发布信号**是**，
+产品整体可发布信号**否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：BEIR 六集
+hybrid 0.5027 vs 公开 `bge-small-en-v1.5` SciFact 0.7130，SciFact hybrid 0.7382 **+2.52 点**、dense +0.71 点；
+FiQA/ArguAna/SciDocs dense 优于 hybrid（−2.20/−0.91/−0.18，非 SOTA 由 dense 单通道占优）；OAEI `rar2-M3`
+主表 ALIN 0.65 / LogMap 0.64 参考未分发；LLMs4OL 维持领先 pro-team。
+
+**当前位置与剩余步骤**：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| BEIR 融合加权/自适应（dense 优先加权 RRF 或归一化分数融合，重点 FiQA/ArguAna/SciDocs；可先加嵌入产物缓存） | 4–6 h | ¥0 |
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-17 复核仍未分发） | 4–8 h | ¥0 |
+| BEIR 更强自托管向量/重排（如 bge-base 或 cross-encoder rerank，冲击六集绝对 SOTA） | 6–10 h | ¥0（本地 Runner） |
+| **合计** | **14–24 h** | **¥0** |
+
+**六问回写（§236.250）**：① 权威测评集完备性：BEIR 自托管 dense 六集齐全（INT8 ONNX 后端对读误差 ≤0.10 点）、
+混合臂六集齐全；OAEI `rar2-M3` 官方参考仍未分发；其余台子分母不变。② 竞品穷举台账：不新增竞品；新增
+cortex 自有两行（dense 六集 0.4835、hybrid 六集 0.5027，均为开源自托管 NodeJS/TypeScript 评估臂 + 本地 ONNX
+嵌入 0 CNY、0 LLM token；公开 `bge-small-en-v1.5` 开源 dense SciFact 0.7130 已被 hybrid 0.7382 超出 2.52 点）。
+③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png` 增至 11 行并加入 hybrid 0.7382（0 CNY，无成本轴说明
+沿用：公开行不发布 token）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png` 最优组合未变。
+④ 可借鉴价值：产品 RRF 融合已作为评估臂复用并与 `SearchIndex` 同函数/常数；等权融合的适用边界被逐集量化
+（3/6 胜 dense、3/6 负 dense、6/6 胜 lexical）；剩余可借鉴为加权/自适应融合与更强重排。⑤ SOTA 差距与路径：
+cortex 非全维 SOTA；BEIR SciFact hybrid 0.7382 超公开 dense 参考 2.52 点，但 FiQA/ArguAna/SciDocs hybrid
+低于 dense 单通道，六集均值 hybrid 0.5027；OAEI `rar2-M3` 参考未分发；最优路径为上表 14–24 h / ¥0。
+⑥ 机制自审：融合直接调用 `cortex-core` 导出函数与常数（评测=产品同源，且单测逐位对齐单通道臂）；预算预检
+沿用 dense 臂且零费率自托管不虚报远程价格；INT8 ONNX 后端在 provenance 中如实标注并与 float 臂对读误差
+量化；无写死模型/数据集阈值，`--depth/--candidates/--rrf-k/--analyzer/--k1/--b` 全部可注入且默认与产品一致；
+产品侧 `SearchIndex.channels` 默认混合、可选单通道，评估结论可直接映射到部署选择。
