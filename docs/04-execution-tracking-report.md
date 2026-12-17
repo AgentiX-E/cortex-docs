@@ -58997,7 +58997,10 @@ Flash typing 基线（0.665908 / 0.826496，¥0.067712）为 graph +0.02 点、T
 99.74/99.48/99.85/99.8；`test:tools` **4,409 passed / 19 skipped / 316 subtests**；`guard:bundle`（77,285 B
 基线）、`docs:crosscheck` 80/81（320 文档）、`census:check`（935 孤儿 / 23 组，无新导出）、Prettier 全过。
 Runner：`49982498177`（BEIR 本地 bge-small，success，¥0）、`49982387850`（Task A Pro typing，success，
-¥0.568872）；本轮支出 **¥0.568872**，累计 **¥29.715166**。两仓库开放 PR / issue / Dependabot 告警复核为 0
+¥0.568872）；CI：文档提交后 Verify run `49986104980`（`3d0a1602`）仅失败于
+`test_the_committed_document_holds_the_rendered_table`（Prettier 重排了生成的能力表），以
+`node tools/ontology-independence.mjs --write` 恢复生成表并重提交（`51993c5f`→远端 `aae5892d`），
+Verify run `49988464063` 全绿；本轮支出 **¥0.568872**，累计 **¥29.715166**。两仓库开放 PR / issue / Dependabot 告警复核为 0
 （cortex-docs Dependabot 未启用）。
 
 **产品完成度与可发布信号（要求 10）**：机制完成度 **121/121 = 100%** 不变（本轮为评估侧定价选项、自托管
