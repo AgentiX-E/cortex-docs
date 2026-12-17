@@ -382,3 +382,21 @@ cortex concept 臂 0.7756 / 0.6027 / 0.7504 三变体均高于官方表最高（
 官方主表 `rar2-M3` 参考仍未分发，SOTA ALIN 0.65 / LogMap 0.64）。本轮 Runner 支出 **¥2.159341**，累计
 **¥25.627334**；榜单覆盖（1/3）与整体 SOTA 结论不变。
 
+**§236.248 补充（refutation 通道 `O-121` + BEIR 向量臂 + 冠军 few-shot 检索受控实验）**：`cortex-core/src/ontology/refutation.ts`
+新增 `negationOf`/`refuteNegativeFacts`（`O-121`，能力 **121/121 shipped**）：同一 78 规则 chase 上先确认前提一致（不一致全部
+`undecided/inconsistent-premise`、永不出 `entailed`），再逐事实追加断言否定重跑，clash 为 `entailed` 带见证、无 clash 为
+`not-established/consistent-extension`、预算 64 耗尽为 `undecided/budget`、非法事实不耗预算；78/78、17/17 与闭包指纹不变，
+17 例定向测试四维 100/100/100/100，`./ontology` 77,285 B gzip（+466 / +0.61%，基线刷新），export census 935 孤儿 / 23 组。
+BEIR 向量臂新建 `beir-dense.ts` + `bench/beir-dense.ts` + dispatch-only `beir-dense.yml`（18 例四维 100%），run `49972963637`
+（`scifact,nfcorpus`、`budget_cny=2`、provenance `embedding-3/1024`）：SciFact nDCG@10 **0.638451**（300 query / 5,183 docs、
+62 missed）、NFCorpus **0.345025**（323 / 3,633 / 82 missed）、两集均值 **0.491738**，预估 ¥1.717515；对同集 BM25 锚点
+（0.6789 / 0.3218）分别为 −4.04 / +2.32 点，距 `bge-small-en-v1.5` SciFact 0.7130 差 7.45 点——词法地板 6/6 在 ±0.02 内
+维持，向量臂记录为非 SOTA 边界。冠军 Task B few-shot 检索（`selectRetrievedExamples` + 提示 examples 块 + CLI
+`--examples-from/--examples-k`，训练集 2,774 例 sha256 `6eb4213e…`）同 id 序 300 例受控实验 run `49974979395`
+（`deepseek-chat` baseline exact，`complete=true`）：few-shot k=2 graph **0.845942**（edge .866249 / neigh .846653 /
+tax .824924）、TT F1 0.8993、Taxonomy F1 0.9032、predicted 1,043、parsedEmpty 22，对比基线 **0.933708** / 1.0000 / 0.9501、
+1,182、0：graph **−8.78 点**、TT −10.07、Taxonomy −4.69，54 例回归 / 14 例改善 / 232 持平；成本 ¥1.137282 +
+嵌入估算 ¥0.664163。按实证**拒绝采纳**（workflow 默认 `few_shot: off`，无产品能力新增）。OAEI 2025 数据页 2026-12-17
+复核仍只提供 `ra1`（"ra2 is not available"），官方 `rar2-M3` 未分发。本轮预估支出 ¥3.518960、累计 ¥29.146294；榜单
+覆盖 1/3、整体 SOTA 结论不变。
+

@@ -58793,3 +58793,130 @@ cortex 非全维 SOTA；OAEI 官方主表 `rar2-M3` SOTA 为 ALIN 0.65 / LogMap 
 以离线同打分器实测并拒绝；所有数字来自 Runner artifact 或同哈希数据集离线重评（数据集 sha256 与既有报告
 一致）；产品侧 69 保证导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
 
+## §236.248 本体层 refutation 通道 + BEIR 向量臂读数 + 冠军 few-shot 检索受控实验（Runner 预估 ¥3.518960，累计 ¥29.146294）
+
+**零、结论先行**：本轮闭合上一轮剩余三项中的两项机制实验与一项复核——① OWL 2 RL 反驳（refutation）
+通道作为产品能力 `O-121` 落地（能力清单 **121/121 = 100% shipped**，不新增规则，规则覆盖仍 78/78、
+17/17）；② BEIR 向量臂在 SciFact/NFCorpus 上出读（0.6385 / 0.3450，均值 0.4917），未超过 BM25 锚点均值、
+距 dense 系统 `bge-small-en-v1.5` SciFact 0.7130 差 7.45 点，记录为非 SOTA 边界；③ 冠军 Task B
+few-shot 检索复刻进 cortex 提示层后，在 Task B 同 id 序 300 例上相对基线回归 **−8.78 graph 点**
+（0.9337→0.8459）、TT −10.07 点、Taxonomy −4.69 点，按实证**拒绝采纳**（workflow 默认 off，保留
+opt-in 实验旋钮并记录负结果）。
+
+**一、OWL 2 RL 反驳通道 `O-121`（0 CNY）**：`packages/cortex-core/src/ontology/refutation.ts` 新增
+`negationOf` / `refuteNegativeFacts`（能力行 `O-121` reasoning 族；清单 **121/121**、按族 reasoning 24 /
+kernel 26 / learning 13 / contract 12 / approval 6 / compliance 5 / extraction 9 / compilation 8 /
+evolution 8 / measurement 10，byTier offline 75 / runner 46，benchmarked 52）。负事实两类：`distinct`
+（否定为 `a owl:sameAs b`）与 `not-instance-of`（否定为 `i rdf:type C`，C 为 `owl:complementOf` 目标类）。
+判定序列：先用同一 78 规则 `materializeRl` 物化前提，前提不一致则全部 `undecided/inconsistent-premise`
+且永不出 `entailed`；前提一致则逐事实在副本上断言否定、重跑同一 chase，clash 即 `entailed` 并带规则
+见证（`cax-dw` / `cls-com` 等），无 clash 报 `not-established/consistent-extension`（不宣称 false），
+`REFUTATION_BUDGET=64` 耗尽后剩余报 `undecided/budget`；非法事实（空串或非 IRI 类）在预算检查前拒绝、
+不耗预算。不新增规则：规则覆盖 **78/78**、false-headed 见证 **17/17**、闭包指纹前后相同；定向测试
+**17 例四维 100/100/100/100**；`./ontology` gzip **77,285 B**（+466 B / +0.61%，2% 带内并刷新基线）；
+保证导出 **69**、闭包 **55 模块 / 161 说明符**不变；export census **920→935 孤儿 / 23 组**（`refutation` 7
+个 + BEIR dense 5 个 + few-shot 检索 3 个，均按理由入基线）。
+
+**二、BEIR 向量臂（run `49972963637` success，预估 ¥1.717515）**：新建 `cortex-eval/src/beir-dense.ts`
+与 `bench/beir-dense.ts`、dispatch-only `.github/workflows/beir-dense.yml`。与词法地板共用
+`buildBeirTextCorpus`（title+body 单空格、空白文档 em dash），注入 `EmbeddingModel`（工厂 provenance），
+按归一化向量点积排序（同分按文档序）、排除 `document.id === query.id`、nDCG@10 ideal 取该 query 全部
+qrel；`DENSE_MAX_CHARS=12000` 控制在上游 3072 token 内，超长计 `truncatedDocuments`；预算预检
+（`ceil(chars/4)` × 0.5 元/M，`embedding-3` 公开价）在调用前拒绝超限，宽度矛盾/短答案空向量拒绝，
+新增拒绝原因 `embedding-refused` / `budget-exceeded`；**18 例四维 100/100/100/100**。Runner run
+`49972963637`（`datasets=scifact,nfcorpus`、`budget_cny=2`、depth 10、maxChars 12000，provenance
+`openai-compatible / embedding-3 / 1024`）：
+
+| 数据集 | nDCG@10 | 判分 query / 文档 | missed | 截断 | tokens 估算 | 预估 CNY | BM25 锚点 | 差值 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| SciFact | **0.638451** | 300 / 5,183 | 62 | 0 | 1,969,913 | 0.9849565 | 0.6789 | **−4.04 点** |
+| NFCorpus | **0.345025** | 323 / 3,633 | 82 | 0 | 1,465,117 | 0.7325585 | 0.3218 | **+2.32 点** |
+| 两集均值 | **0.491738** | — | — | — | 3,435,030 | **1.717515** | 0.50035 | −0.87 点 |
+
+距 `bge-small-en-v1.5` SciFact 0.7130 差 **−7.45 点**；结论：词法地板 6/6 在 ±0.02 内维持，向量臂
+NFCorpus 超过 BM25 锚点但 SciFact 与两集均值仍低于 BM25 锚点，且不是 dense SOTA——如实记录边界，
+不宣称 SOTA，也不以嵌入臂替代已对齐的词法口径。
+
+**三、冠军 few-shot 检索复刻与受控实验（run `49974979395` success，¥1.137282 + 预估 ¥0.664163）**：
+复刻冠军 `task_b_reuse.py` 的 `SemanticRetriever` 机制到 cortex 提示/检索层：`ontology-llms4ol.ts` 新增
+`selectRetrievedExamples`（按 context 向量余弦取 top-k，同分保候选顺序、`topK<0`/非整数拒绝、维度不
+匹配拒绝、零向量得 0 分）与 `Llms4olPromptExample`/`Llms4olRetrievalCandidate` 类型，`buildLlms4olPrompt`
+支持 `examples`/`exampleContextChars`（默认 1500 字截断；无示例时不输出示例块以保持历史读数可复现）；
+`tools/llms4ol-bench.mjs` 新增 `--examples-from <train.json>`、`--examples-k`（默认 2，与冠军
+`TOP_K_EXAMPLES=2` 一致）、`--example-context-chars`，训练集按 id 排序并排除同 id 查询；嵌入经共享工厂
+（`ZHIPU_API_KEY` → `embedding-3`，无凭据回落 hash 并如实记录 `provider=hash`），provenance/费用估算
+写入 `meta.retrieval` 且不占用 DeepSeek 预算上限；`ontology-llms4ol.yml` 新增 `few_shot`（默认 **off**）、
+`few_shot_k`、`few_shot_embedding`（zhipu/hash）并抓取同任务训练文件。单测 5 例（`ontology-llms4ol.test.ts`
+共 82 例全过）+ 新增 CLI 单测 `test_llms4ol_few_shot_cli.py` 6 例全过（示例顺序与截断、同 id 不自证、
+`k=0` 不出示例块、hash 回落记录、基线无示例、参数校验）。Runner run `49974979395`（Task B、limit 300、
+`deepseek-chat`、baseline、exact、`few_shot=on k=2 zhipu`，`complete=true`，300/300；训练集 2,774 例、
+sha256 `6eb4213eb361bced27cfee8c0a2f7ff50e26020feca99ba48492c885ca733dca`、1024 维、472 次嵌入请求、
+3,074 texts、1,328,326 token 估算）：
+
+| 臂（同 id 序前 300 例） | exact graph | edge / neigh / tax | TT F1 | Taxonomy F1 | predicted triples | parsedEmpty | tokens | CNY |
+|---|---:|---|---:|---:|---:|---:|---|---:|
+| baseline（全量报告同 300 例） | **0.933708** | 0.950321 / 0.938388 / 0.912413 | **1.0000** | **0.9501** | 1,182 | 0 | 全量账本折算 | 折算 |
+| few-shot k=2 | 0.845942 | 0.866249 / 0.846653 / 0.824924 | 0.8993 | 0.9032 | 1,043 | 22 | 500,049 + 17,148 | ¥1.137282 + ¥0.664163 |
+
+差值 graph **−8.78 点**、TT **−10.07 点**、Taxonomy **−4.69 点**；54 例回归 / 14 例改善 / 232 例持平；
+零分 case 24 vs 5；预测三元组少 139 条、空解析 22 vs 0。按"实测回归即拒绝"：**不采纳**，workflow 默认
+`few_shot: off`，不新增任何产品能力/导出契约，保留 opt-in 旋钮与本文负结果记录（冠军的 few-shot 收益
+在其 Qwen2.5-14B 配置上成立，不能迁移到 DeepSeek Flash 的闭词表高频三元组输出分布）。
+
+**四、OAEI `rar2-M3` 复核与 CI 修复**：2026-12-17 联网复核 OAEI 2025 Conference 数据页仍只提供
+`ra1`（`data/reference-alignment.zip`），页面明确 "ra2 is not available"，官方 `rar2-M3` 参考未分发；
+官方主表同表排序不可做，SOTA 参照仍为 ALIN 0.65 / LogMap 0.64（已用官方 `ra1` 三变体表替代验证）。
+CI：上一提交 `9163462a`（远端 `c945529f`）的 Verify run `49972946098` 失败于 `tools/__tests__/test_ontology_table.py`
+仍断言 120 行（O-121 后应为 121）；修复后提交 `49dd9525` 的 Verify run `49974147884` 又暴露
+`cortex-memory/src/__tests__/ontology-gate.test.ts:157` 残留 `support.capabilities = 120` 断言，已一并修正
+为 121；本轮最终提交后由 push 自动触发 Verify 全绿确认。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter248.log`）：vitest **9,741 passed / 0 failed**（core 2,638 / storage 167 / ai 484 / eval 4,235 / memory 2,217），覆盖率 core 99.67/98.93/99.92/99.9、storage/ai 100/100/100/100、eval 99.66/98.75/99.87/99.82、memory 99.74/99.48/99.85/99.8；`test:tools` **4,409 passed / 19 skipped / 316 subtests**；`guard:bundle` PASS（`./ontology` 77,285 B
+基线）、`docs:crosscheck` 80/81 verified（320 文档）、`census:check` 通过（935 孤儿 / 23 组）、Prettier 通过。
+新增/更新测试：`ontology-refutation.test.ts` 17 例、`beir-dense.test.ts` 18 例、`ontology-llms4ol.test.ts`
+新增 5 例（共 82）、`test_llms4ol_few_shot_cli.py` 6 例、`test_llms4ol_few_shot_cli` 相关单测；
+`test_ontology_table.py` 与 `ontology-gate.test.ts` 行数断言 120→121。Runner 运行 `49972963637`（BEIR
+dense，success）与 `49974979395`（LLMs4OL few-shot，success）；本轮预估支出 **¥3.518960**（DeepSeek
+¥1.137282 + embedding-3 估算 ¥2.381678 = BEIR ¥1.717515 + few-shot ¥0.664163；embedding 费用为
+`ceil(chars/4) × 0.5 元/M` 估算，Provider 账单为权威），累计 **¥29.146294**。两仓库开放 PR / issue /
+Dependabot 告警复核为 0（cortex-docs 无 Dependabot 访问）。推送后 Verify 见最终提交 CI 运行状态。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **121/121 = 100%**（新增 `O-121` refutation 为
+reasoning 族产品能力，定向 100% 覆盖）；保证导出 **69**、bundle `./ontology` **77,285 B gzip**（基线刷新）、
+export census **935 孤儿 / 23 组**；**本体层可发布信号维持——是**；**产品整体可发布信号：否**（榜单
+覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：OWL 2 RL 覆盖 78/78 + 17/17 且新增
+反驳通道不增规则；BEIR dense 参照 `bge-small-en-v1.5` SciFact 0.7130（cortex 向量臂 0.6385，−7.45 点；
+词法臂仍在锚点 ±0.02 内）；OAEI 官方主表 `rar2-M3` SOTA ALIN 0.65 / LogMap 0.64（参考仍未分发，官方
+`ra1` 三变体表 cortex concept 3/3 高于官方表最高）；LLMs4OL Task A/B 全部公开行领先 pro-team，但
+few-shot 检索在其同模型配置外不迁移（DeepSeek Flash 回归 −8.78 点，已拒绝采纳）。
+
+**当前位置与剩余步骤**｜本轮闭合：refutation 通道 `O-121`、BEIR 向量臂读数、冠军 few-shot 检索受控实验。
+剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-17 仍未分发，已用官方 ra1 表替代验证） | 4–8 h | ¥0 |
+| BEIR 向量臂换 `bge-small-en-v1.5` 同台（自托管/离线向量）以区分 embedding 模型差价与 arm 差价 | 6–10 h | ≤¥2 |
+| LLMs4OL 强模型全量生成阶段/Pro typing 是否纳入默认配置（现有成对读数支持 Flash 生成 + Pro typing 可选） | 4–8 h | ≤¥1 |
+| **合计** | **14–26 h** | **≤¥3** |
+
+**六问回写（§236.248）**：① 权威测评集完备性：权威台子读数与分母不变（SHACL 1.0 98/98、1.2 173/173、
+OWL 2 RL 78/78·17/17、LLMs4OL Task A/B 三族与三任务行、OAEI `ra1` 与方法验证、BEIR 六集词法 6/6 在
+±0.02 内、LUBM/WatDiv R²≥0.95）；新增 BEIR 向量臂两集读数与 few-shot 受控对照；官方 `rar2-M3` 仍未
+分发（2026-12-17 复核）。② 竞品穷举台账：不新增竞品；台账沿用 `08` 与
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team Task A v2 / Task B、LogMapLLM 选择性 oracle、
+OAEI 7 系统、purrdf/GROWL 78 规则与 refutation 结构、DeepSeek Flash 2/8 与 Pro 9/27 元每百万 token，
+Node/TS cortex 零模型依赖）；本轮借鉴 purrdf 的 refutation 判定与冠军的 few-shot 检索并给出实测。
+③ 准确率×成本图：`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-beir-ndcg10.png` 不变
+（BEIR dense 与 few-shot 为新增点，均未超过现有记录最佳，未改图；链接仍为
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png`、`docs/figures/fig-oaei-ra1-f1.png`、
+`docs/figures/fig-beir-ndcg10.png`）。④ 可借鉴价值：purrdf refutation 已产品化为 `O-121`（不增规则、
+前提一致/预算/非法事实三态全断言）；冠军 few-shot 检索已同台受控实测并因回归拒绝；剩余可借鉴为
+「BEIR dense 换检索专用 embedding/rerank」与「OAEI rar2-M3 分发后复核」。⑤ SOTA 差距与路径：cortex 仍
+非全维 SOTA；OWL 2 RL 覆盖/反驳、LLMs4OL 公开行领先 pro-team；BEIR dense 差 7.45 点、OAEI 官方主表
+参考未分发；最优路径为上表 14–26 h / ≤¥3。⑥ 机制自审：refutation 为纯值函数、无 I/O/时钟且不修改前提，
+能力与文档/导出普查/bundle 基线同步；BEIR dense 与词法共用解析与 nDCG 口径，预算预检、provenance 与
+`embedding-3` 公开价写入报告，未静默替换 backend；few-shot 检索的训练集 sha256、嵌入 provenance、估算
+成本与 LLM 账本分离，零示例/默认 off 保证历史读数可复现；`--predictions` 直评面未受影响；所有数字来自
+Runner artifact 或同哈希离线重评，产品侧 69 保证导出与 121 能力行同步，无评估/产品割裂与模型参数写死。
+

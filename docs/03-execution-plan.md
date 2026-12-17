@@ -12619,3 +12619,15 @@ Taxonomy 0.6758，cortex 同 100 例 **0.6854** / 0.9693 / 0.6820（+5.35 / +49.
 0.74/0.50/0.68，cortex concept 0.7756/0.6027/0.7504；官方 `rar2-M3` 仍未分发。本轮 ¥2.159341，累计
 ¥25.627334；剩余项见 §236.247（purrdf/few-shot 检索、BEIR dense、rarp2 分发后复核）。
 
+**§236.248 更新（refutation `O-121` + BEIR 向量臂 + 冠军 few-shot 检索实测拒绝）**：新增 `cortex-core/src/ontology/refutation.ts`
+（`negationOf`/`refuteNegativeFacts`，`O-121`，17 例四维 100/100/100/100，78/78 与 17/17 不变，能力 **121/121**，保证导出 69，
+bundle 77,285 B gzip，census 935 孤儿 / 23 组）；新增 `cortex-eval/src/beir-dense.ts` + `bench/beir-dense.ts` +
+`beir-dense.yml`（18 例四维 100%），run `49972963637` success：SciFact **0.638451** / NFCorpus **0.345025** / 均值
+**0.491738**（预估 ¥1.717515，对 BM25 锚点 −4.04 / +2.32 点，距 `bge-small` SciFact 0.7130 差 7.45 点）；冠军 few-shot 检索
+（`selectRetrievedExamples` + 提示 examples + `--examples-from/--examples-k` + workflow `few_shot` 默认 off，5+6 例单测全过）
+run `49974979395` success（Task B 300 例、训练 2,774 例 sha256 `6eb4213e…`）：few-shot graph 0.845942 / TT 0.8993 /
+Taxonomy 0.9032 vs 基线 0.933708 / 1.0000 / 0.9501（**−8.78 / −10.07 / −4.69 点**，54 回归 / 14 改善 / 232 持平），按实证
+拒绝采纳；成本 ¥1.137282 + 嵌入估算 ¥0.664163。OAEI `rar2-M3` 2026-12-17 复核仍未分发。修复前序提交残留断言
+（`test_ontology_table.py` 120→121、`ontology-gate.test.ts` 120→121）。本轮预估支出 ¥3.518960，累计 ¥29.146294；
+剩余项见 §236.248（OAEI rar2 分发后复核、BEIR 换 `bge-small` 同台、LLMs4OL 强模型生成/typing 配置确认）。
+

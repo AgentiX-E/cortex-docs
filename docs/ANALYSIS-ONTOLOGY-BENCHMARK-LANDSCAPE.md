@@ -688,3 +688,15 @@ low，budgetStopped 15，¥1.551429）graph 0.8762 vs Flash 同 35 例 0.9531（
 本轮 Runner 支出 ¥2.159341，累计 ¥25.627334；剩余：purrdf/few-shot 检索机制、BEIR dense 差距、
 BEIR 向量接入或边界、官方 `rar2-M3` 分发后复核。
 
+**§236.248 更新（refutation 产品化 + BEIR dense 读数 + 冠军 few-shot 检索实测）**：purrdf/GROWL 的 refutation 结构已从
+「结构事实」落成产品能力 `O-121`（`refuteNegativeFacts`：一致前提 + 否定反驳，三态 verdict，预算 64，不增规则，17 例
+四维 100%，78/78·17/17 不变）。BEIR 向量臂 run `49972963637`：`embedding-3`（1024 维、原始余弦、title+body）SciFact
+**0.638451**（300 query / 5,183 docs）、NFCorpus **0.345025**（323 / 3,633 docs）、均值 **0.491738**，预估 ¥1.717515；
+对 BM25 锚点 0.6789 / 0.3218 为 −4.04 / +2.32 点，距 `bge-small-en-v1.5` SciFact 0.7130 −7.45 点——下一方向是检索
+专用 embedding（`bge-small` 同台）或 rerank，而非继续加长文本。冠军 Task B 的 MiniLM top-2 示例检索被复刻进
+cortex 提示层（`selectRetrievedExamples`、训练集 2,774 例、k=2、1500 字示例截断）并在同 id 序 300 例上与基线成对：
+few-shot graph **0.845942** vs 基线 **0.933708**（−8.78 点）、TT 0.8993 vs 1.0000、Taxonomy 0.9032 vs 0.9501、预测三元组
+1,043 vs 1,182、parsedEmpty 22 vs 0；成本 ¥1.137282 + 嵌入估算 ¥0.664163——按实证拒绝采纳，默认 off。冠军机制在
+其 Qwen2.5-14B 配置上的收益不可迁移到 DeepSeek Flash。OAEI `rar2-M3` 仍仅 `ra1` 可下载（2026-12-17 复核）。
+本轮预估支出 ¥3.518960，累计 ¥29.146294。
+
