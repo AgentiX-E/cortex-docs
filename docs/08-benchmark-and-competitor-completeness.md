@@ -324,3 +324,15 @@ non-conservative 0、leaked 0（召回由 0 起步）。召回优先提示变体
 F1 0.5455、成本 2.46×，实证回退严格提示。产品侧能力 **120/120**（`O-120`）、保证导出 **69**、bundle
 76,819 B gzip、export census 914 孤儿 / 23 组。官方 `rar2-M3` 表 SOTA 仍为 ALIN 0.65 / LogMap 0.64（未分发，
 禁止同表排序）；本轮 Runner 支出 **¥0.222950**，累计 **¥22.021665**；榜单覆盖与 SOTA 结论不变。
+
+**§236.244 补充（OAEI 同参考竞品读数 + M3 类+属性验证臂，不改变榜单覆盖结论）**：官方 2025 Conference
+结果页公开 `conference-track-2025.zip`（7 系统 × 21 对提交文件）；新增 `scoreSubmission` /
+`scoreSubmittedAlignment` / `selectSubmittedPairs`（cortex-eval 定向 100%）、`tools/oaei-prepare.py
+--submissions`（大小写折叠精确优先、歧义拒绝、丢弃未声明 `#root`）、dispatch-only 竞品工具与工作流
+（0 CNY）。同参考 `ra1` 读数（run `49939483604`）：cortex M3 验证臂 run `49939506091`（124 calls、
+82,262+10,792 tokens、**¥0.250860**）读 P **0.8713** / R **0.5770** / F1 **0.6943** / F2 0.6188 /
+F0.5 0.7907（tp 176 / fp 26 / fn 129，predicted 202 / reference 305），consistency 0、conservative 20/21；
+7 系统 ra1 读数 M1 最高 Matcha 0.7438、M2 最高 ALIN 0.5000、M3 最高 ALIN 0.6794——cortex 在 M3 F1
+(+0.0149) 与 M2 F1 (+0.0373) 领先，M1 落后 Matcha 0.0032。官方 `rar2-M3` 参考仍未分发（SOTA ALIN
+0.65 / LogMap 0.64），上表为 `ra1` 仪器读数、禁止与官方表同表排序；本轮 Runner 支出 **¥0.250860**，
+累计 **¥22.272525**；榜单覆盖与 SOTA 结论不变。

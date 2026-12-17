@@ -637,3 +637,16 @@ predicted 21 / reference 46），consistency violations 0、non-conservative cas
 **¥0.158600**）读 P 0.9000 / R 0.3913 / F1 0.5455（tp 18 / fp 2 / fn 28）：真对数量不变、成本 2.46×，
 按实证回退。结论：属性对齐已从 0 召回进入可用区间，但 28 条漏匹配与 2 条假对显示瓶颈在提案/验证的语义
 判断而非提示保守度；官方 `rar2-M3` 表 SOTA 仍为 ALIN 0.65 / LogMap 0.64（未分发、不同参考，禁止同表排序）。
+
+**2026-12-17 §236.244 更新（OAEI 同参考竞品读数与 M3 组合臂）**：官方 2025 results 页仅提供 `ra1`
+参考下载与 7 系统提交归档 `conference-track-2025.zip`（official `rar2-M3` 参考仍未分发，页面链接核对
+无 rar2 文件），因此用同一打分器在 `ra1` 上对所有系统复核：cortex M3 验证臂 run `49939506091`
+（`deepseek-chat`，124 calls = 88 类 + 36 属性，82,262 prompt + 10,792 completion tokens，**¥0.250860**）
+读 P **0.8713** / R **0.5770** / F1 **0.6943** / F2 0.6188 / F0.5 0.7907（tp 176 / fp 26 / fn 129，
+predicted 202 / reference 305），consistency violations 0、nonConservativeCases 8、leaked 46、added 4,872；
+7 系统同参考读数（run `49939483604`，0 CNY）最高 F1 分别为 M1 Matcha 0.7438、M2 ALIN 0.5000、M3 ALIN
+0.6794；cortex 在 ra1-M3 (+0.0149) 与 ra1-M2 (+0.0373) 领先，M1 落后 Matcha 0.0032。注意官方表用
+`rar2-M3`（SOTA ALIN 0.65 / LogMap 0.64），`ra1` 读数不与官方表同表排序；竞品成本未披露。结论：cortex
+在共享参考上的精度优势明显（P 0.8713 全场第二、仅次于 LSMatch 0.8776 但后者 R 0.4230），差距转向
+召回（ALIN R 0.7016 / Matcha R 0.6689 对 cortex R 0.5770），下一机制方向是高召回候选生成 + 严格验证
+（可借鉴 Matcha/ALIN）并继续官方 `rar2-M3` 复核。

@@ -58420,3 +58420,99 @@ LogMap 0.64；最优路径为上表 30–52 h / ≤¥7.0（先全量 Pro → `ra
 不产生调用）；预算守卫跨提案/验证逐调用计价；召回优先提示变体经实测无真对增益且成本 2.46× 已回退；产品侧
 `proposePropertyAlignments` 与 `extendAlignmentZone` 的 69 条保证导出无评估/产品割裂与写死模型参数。
 
+## §236.244 OAEI 同参考竞品读数 + 类+属性 M3 验证臂：ra1-M3 F1 0.6943 领先 7 个已发布系统（Runner ¥0.250860，累计 ¥22.272525）
+
+**问题定位**：§236.243 已补齐 M2 属性对齐并单独实测 M1（0.7406）与 M2（0.5373），但还缺两件事：
+（1）官方 2025 Conference 结果页除 `ra1` 外还公开 `conference-track-2025.zip`（7 个系统 × 21 对的
+对齐文件），而 cortex 从未用同一打分器在**同一参考**上逐系统复核，无法判断自身相对位置；
+（2）M1/M2 分开运行，尚未有官方口径的 `M3`（类+属性）单次验证臂读数。另复核 OAEI 2025 结果页与
+归档：官方表仍只公布 `rar2-M3` 数字、页面仅从数据页下载 `ra1`，`rar2-M3` 参考文件仍未分发。
+
+**交付（cortex，提交 `8aa42e78`→`2d281d84`（实现与工作流）、`81567dd1`→`f68208b1`（文档、格式与 census 基线））**：
+1. **提交对齐打分纯函数**（`packages/cortex-eval/src/ontology-oaei.ts`，定向四维 **100/100/100/100**）：
+   - `selectSubmittedPairs(pairs, variant, sourceEntities, targetEntities)`：按 variant 成对筛选
+     （M1 类-类、M2 属性-属性、M3 两者并集），剔除 `owl:Thing` 与未声明端点，去重排序；
+   - `scoreSubmittedAlignment` 与 `scoreSubmission(dataset, variant, system, submissions)`：
+     缺失 case 记 `missing-submission` 拒绝而非静默 0，micro 按原始 tp/fp/fn 求和；复用
+     `caseInputOf` 避免重复分支；新增 3 例测试（18 例全过）。
+2. **转换器竞品提交解析**（`tools/oaei-prepare.py --submissions`）：
+   `entity_lookup` 允许本体自身大小写碰撞（sigkdd 同时有 `Award` 与 `award`，此前首版直接拒绝实际
+   数据）；`parse_submission` 精确拼写优先、折叠后唯一才解析、折叠后多候选拒绝 `ambiguous entity
+   reference`；只保留 `<relation>=</relation>` 且两端均声明的 Cell，丢弃竞品发布的合成 `#root`；
+   `collect_submissions` 按 `{System}-{case-id}.rdf` 后缀匹配并拒绝未知文件/重复提交。新增 4 例测试
+   （9 例全过）。
+3. **派发式竞品读数工具与工作流**：`tools/oaei-competitors.mjs`（`--input/--label/--variants/--out`，
+   按 F1→P→R→system 排序输出 JSON 与文本表）、`.github/workflows/ontology-oaei-competitors.yml`
+   （仅 `workflow_dispatch`，拉取 conference.zip、reference-alignment.zip、conference-track-2025.zip，
+   无模型无密钥，0 CNY）；新增 4 例 CLI 测试。
+4. **同参考竞品读数实测**（run `49939483604`，`label=ra1`，7 系统全 21/21 scored，0 CNY）与
+   **M3 类+属性验证臂实测**（run `49939506091`，`variant=M3`、`deepseek-chat`、`budget-cny=0.5`、
+   `verify=true`、`verify-batch=10`，¥0.250860）：读数见下表。
+
+**同参考 `ra1` 实测（micro P / R / F1）**：
+
+| 系统 | M1 类 | M2 属性 | M3 类+属性 |
+|---|---|---|---|
+| **cortex（lexical+oracle+verify）** | 0.8698 / 0.6448 / 0.7406 | **0.8571 / 0.3913 / 0.5373** | **0.8713 / 0.5770 / 0.6943** |
+| Matcha | **0.8000 / 0.6950 / 0.7438** | 0.2824 / 0.5217 / 0.3664 | 0.6581 / 0.6689 / 0.6634 |
+| LogMap | 0.8367 / 0.6332 / 0.7209 | 0.5909 / 0.2826 / 0.3824 | 0.8119 / 0.5803 / 0.6769 |
+| AgentOM | 0.7652 / 0.6795 / 0.7198 | 0.1556 / 0.1522 / 0.1538 | 0.6655 / 0.6000 / 0.6310 |
+| ALIN | 0.6555 / 0.7568 / 0.7025 | 0.6923 / 0.3913 / 0.5000 | 0.6585 / 0.7016 / 0.6794 |
+| MDMapper | 0.7931 / 0.6216 / 0.6970 | 0.0000 / 0.0000 / 0.0000 | 0.7931 / 0.5279 / 0.6339 |
+| LogMapLt | 0.8443 / 0.5444 / 0.6620 | 0.2439 / 0.2174 / 0.2299 | 0.7260 / 0.4951 / 0.5887 |
+| LSMatch | 0.8776 / 0.4981 / 0.6355 | 0.0000 / 0.0000 / 0.0000 | 0.8776 / 0.4230 / 0.5708 |
+
+- M3 验证臂（run `49939506091`）：124 calls = 88 类 + 36 属性，82,262 prompt + 10,792 completion
+  tokens、**¥0.250860**；类范围 proposed 578 / kept 24 / dropped 554（44 个 unknown target），验证
+  67 calls ¥0.071500；属性范围 proposed 43 / kept 19 / dropped 24，验证 15 calls ¥0.008004；
+  budgetStopped 0、unparsed/truncated/failed 全 0；micro P **0.8713** / R **0.5770** / F1 **0.6943** /
+  F2 0.6188 / F0.5 0.7907（tp 176 / fp 26 / fn 129；predicted 202 / reference 305），consistency
+  violations 0、nonConservativeCases 8、leaked 46、added 4,872。
+- 结论：在同一 `ra1` 参考与同一打分器下，cortex M3 验证臂 F1 领先 7 个已发布系统（对 ALIN +0.0149），
+  M2 领先（对 ALIN +0.0373），M1 仅落后 Matcha 0.0032；最大对手机制差异集中在 M1 类召回（Matcha
+  R 0.6950 / ALIN R 0.7568 对 cortex R 0.6448）与 M3 召回（ALIN R 0.7016），下一步可借鉴其高召回
+  模式（词法/结构相似度或更多候选）配合严格验证。
+- 纪律：官方表仍用未分发的 `rar2-M3`（SOTA ALIN 0.65），上表是 `ra1` 仪器读数、不冒充官方表；竞品
+  工作流 dispatch-only、0 模型调用、`--variants` 可按需选择；`--submissions` 若遇折叠歧义拒绝而非
+  猜测。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter244.log`）：`test:tools` **4,401
+passed / 19 skipped / 314 subtests**；vitest **9,700 passed / 0 failed**（core 2,621 / 108、storage 167 / 13、ai 484 / 28、
+eval 4,211 / 180、memory 2,217 / 161；覆盖率 core 99.67/98.91/99.92/99.9、storage/ai 100/100/100/100、
+eval 99.65/98.73/99.87/99.82、memory 99.74/99.48/99.85/99.8）；`ontology-oaei.ts` 定向四维 **100/100/100/100**（18 例）；`guard:bundle`
+PASS（76,819 B 基线）；`docs:crosscheck` 通过；Runner 运行 `49939483604`（¥0）与 `49939506091`
+（¥0.250860）均 success，本轮实际支出 **¥0.250860**，累计 **¥22.272525**。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%**（本轮为评估侧工具与读数，产品
+侧 `proposePropertyAlignments`/`extendAlignmentZone` 已可用；保证导出 69、能力行 120、bundle 76,819
+、export census 919 孤儿 / 23 组新增 5 条评估侧提交导出并记录理由）；浏览器轴既有验收维持全绿；**本体层可发布信号维持——是**；**产品整体可
+发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：OAEI 官方
+`rar2-M3` 表 SOTA ALIN 0.65 / LogMap 0.64；cortex `ra1-M3` 仪器读数 F1 0.6943 与 7 系统同参考对比
+第一，但与官方表参考不同、不可同表排序；LLMs4OL 仍距 pro-team 全量生成阶段；BEIR dense 仍为
+`bge-small-en-v1.5`（SciFact 0.7130）。
+
+**当前位置与剩余步骤**｜当前位置：OAEI 属性对齐、M3 组合验证臂与同参考竞品读数已闭合；剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（联网复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| 竞品可借鉴机制（高召回候选 + 严格验证、purrdf refutation、冠军 few-shot 检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **30–52 h** | **≤¥7.0** |
+
+**六问回写（§236.244）**：① 权威测评集完备性：权威台子读数不变；OAEI 新增官方提交归档的 7 系统
+同参考读数与 cortex `ra1-M3` 验证臂；官方 `rar2-M3` 参考仍未分发（结果页无下载链接，数据页仅 `ra1`）。
+② 竞品穷举台账：不新增竞品；台账沿用 `08` 与景观文档（pro-team、LogMapLLM、DeepSeek 价格、
+Node/TS cortex 零模型依赖）；本轮新增 7 系统在 `ra1` 的同打分器读数（Matcha/LogMap/AgentOM/ALIN/
+MDMapper/LogMapLt/LSMatch）。③ 准确率×成本图：`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 与
+`docs/figures/fig-beir-ndcg10.png` 不变；OAEI M3 验证臂（¥0.250860，F1 0.6943）与竞品读数写入 08 表，
+竞品成本未披露故未合成成本图。④ 可借鉴价值：本轮复刻「同参考同打分器复核竞品」的评测方法；竞品
+M1 高召回（Matcha R 0.6950、ALIN R 0.7568）提示候选生成可再扩，仍待穷尽 LogMapLLM 多模板上下文、
+purrdf refutation、冠军 few-shot 检索、非分类关系抽取、冠军 Task A/全量。⑤ SOTA 差距与路径：cortex
+非全维 SOTA；OAEI 官方 `rar2-M3` 表 SOTA ALIN 0.65 / LogMap 0.64；最优路径为上表 30–52 h / ≤¥7.0。
+⑥ 机制自审：`scoreSubmission` 与变体配对过滤复用同一 `inKindPair` 规则；转换器对大小写折叠歧义
+拒绝而非猜测（sigkdd `Award`/`award` 真实碰撞）；竞品工作流 dispatch-only、无模型密钥、0 CNY；
+M3 验证臂沿用默认 `verify=true` 最佳组合；产品侧 69 保证导出与 120 能力行不变，无割裂与写死模型参数。
+

@@ -12580,3 +12580,12 @@ consistency 0、conservative 21/21）。召回优先提示变体 run `4992880708
 cortex-docs 更新 `04` §236.243、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`、
 `CONSUMER-CONTRACT-Operon.md`。剩余路径 **30–52 h / ≤¥7.0**（属性对齐 5–8 h ≤¥0.5 已完成，移除）。
 另修 Dependabot 告警 #15（Vite CVE-2026-140097）：`vite` `^7.3.7`→`^7.3.8` + lockfile（提交 `61844ca8`→`82451909`）。
+
+**§236.244 更新（OAEI 同参考竞品读数 + M3 验证臂；Runner ¥0.250860，累计 ¥22.272525）**：新增提交通用
+打分（`scoreSubmission`/`scoreSubmittedAlignment`/`selectSubmittedPairs`，定向 100%）、`oaei-prepare.py
+--submissions`（大小写折叠解析与歧义拒绝）、dispatch-only `tools/oaei-competitors.mjs` +
+`ontology-oaei-competitors.yml`。同参考 `ra1` 7 系统读数 run `49939483604`（0 CNY），cortex M3 验证臂 run
+`49939506091`（124 calls、82,262+10,792 tokens、¥0.250860）读 P **0.8713** / R **0.5770** / F1 **0.6943**
+（tp 176 / fp 26 / fn 129，predicted 202 / reference 305，consistency 0）；cortex 在 ra1-M3/M2 领先 7 系统、
+M1 落后 Matcha 0.0032。cortex 提交 `8aa42e78`→`2d281d84`（实现/工作流）、`81567dd1`→`f68208b1`（文档/格式/census 基线 919）；
+cortex-docs 更新 `04` §236.244、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。剩余路径 **30–52 h / ≤¥7.0** 不变。
