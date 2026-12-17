@@ -59260,3 +59260,43 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 纯值函数，不写死数据集/模型/阈值；默认夹具为中性示例，输入可替换且版本化 `kit` id；拒绝路径覆盖输入解析
 （exit 2）与内核闭集码（exit 1），两次运行逐字节确定；中立性闸门双向自证（正例命中、负例不误报）并同时
 覆盖源码与构建产物，CI 与本地同一命令。
+
+## §236.252 BEIR 混合检索加权融合预注册实测（产品加权 RRF + `SearchIndex.channelWeights` + 六集设计读数）
+
+**零、结论先行**：上一轮等权 RRF 在 FiQA/ArguAna/SciDocs 低于 dense 单通道；本轮以**预注册固定设计 + 产品侧同源加权融合 + Runner 六集实测**一次性回答“加权能否把混合推回 SOTA 区间”。① 产品侧：`cortex-core` 的 `reciprocalRankFusion` / `fuseWithScores` 新增第 4 参数 `weights`（每列表一权重，零权重表示该列表不投票整列跳过，非法权重抛 `RangeError`），`cortex-memory` `SearchIndexOptions.channelWeights?: { lexical?: number; vector?: number }` 透传同一产品函数，`SearchIndex` 删除第二份 RRF 公式（`fuseWithScores` 离开导出孤儿榜，新增 `BeirFusionQueryScore`/`BeirFusionScore` 两个评估类型，孤儿 939→940），`SearchCensus.channelWeights` 报告解析后的权重对；② 评估侧新增 `packages/cortex-eval/src/beir-fusion.ts`，预注册 6 个固定设计（`rrf-1:1`、`1:1.5`、`1:2`、`1:3` 与单通道锚点 `1:0`/`0:1`），`scoreBeirHybrid.fusionDesigns` 与 `bench/beir-hybrid.ts` 报告逐查询记录；③ 实测（run `50063093171`/`50063100875`/`50063111744` 全部 success，¥0，本地 bge-small INT8）：单通道锚点与上一轮 `arms.lexical`/`arms.dense` **逐位一致**（SciFact 0.682733/0.720106、NFCorpus 0.322801/0.338546、ArguAna 0.486543/0.597272、FiQA 0.251246/0.384791、SciDocs 0.155857/0.196944、TREC-COVID 0.605212/0.663605），证明候选列表与评分共享；六集宏均值等权 0.502667 → **1:1.5 0.507202**（+0.004535，配对 bootstrap +0.0076 CI[+0.0049,+0.0104]）/ 1:2 0.506675 / 1:3 0.507126 / 1:0 0.417399 / 0:1 0.483544；④ 产品结论：等权保持默认（不回写死数据集/权重），`channelWeights: { lexical: 1, vector: 1.5 }` 作为实测最优宏均值的**可选起点**写入 `USER-MANUAL`（ArguAna +1.35、FiQA +1.47、SciDocs +0.27、TREC-COVID +0.61，NFCorpus −0.80、SciFact −0.18），1:2/1:3 池化增益更大但 TREC-COVID −1.08/−2.36、NFCorpus −0.80/−0.92，交由产品配置按语料取舍；⑤ 门禁：`pnpm check` **EXIT=0**，vitest 9,782 passed、`test:tools` 4,418 passed，覆盖率 core 99.67/98.93/99.92/99.9、eval 99.66/98.77/99.87/99.83、其余 100×4 或 ≥99.48，新增/修改文件逐文件 100%；本轮 Runner 支出 **¥0**，累计 **¥29.715166**（高峰费率口径）。OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 仍未分发。
+
+**一、cortex 产品侧（提交 `a81bc02a`→`f1031dbd`；手册提交 `76d6d8c4`→`a9cbeffc`）**
+
+- **`packages/cortex-core/src/retrieval/fuse.ts`**：`reciprocalRankFusion<T>(lists, keyOf, k = 60, weights?)` 与 `fuseWithScores<T>(lists, keyOf, k = 60, weights?)`。校验闭集：`weights.length !== lists.length`、任一项非有限或为负、全零 → `RangeError`；权重 0 表示该列表不投票（整列跳过，而非贡献零分）；并列口径仍为首次出现；默认 `weights === undefined` 即归档等权口径。新增 5 例测试（含权重不改单列序、全 1 等价、零权重跳过、六种非法权重），`fuse.ts` 四维 100%。
+- **`packages/cortex-memory/src/retrieval/search-index.ts`**：`SearchIndexOptions.channelWeights?: { lexical?: number; vector?: number }`（默认 1/1）；`normalizeChannelWeights` 在构造时拒绝非有限或 ≤0（提示用 `channels` 关闭通道而非零权重）；单查询路径向 `#fuse([lexical, vectors], k, [lex, vec])` 传权重，多查询路径按存在的通道推入权重；`#fuse` 直接调用产品 `fuseWithScores`（`SearchIndex` 不再保留第二份 RRF 公式）；`SearchCensus.channelWeights: { lexical, vector }` 由 `census()` 与 `lastIndexCensus()` 报告；`USER-MANUAL` §6.9 文档化默认、等比例缩放不变、拒绝规则与六集实测推荐。新增 4 例（默认等权与 census、`{vector:2}` 翻转决策、相对缩放不变与部分权重、多查询同权重、非法权重拒绝 lexical/vector），`search-index.ts` 改动路径 100%；`index-cost.test.ts` 两处 `SearchCensus` 字面量补齐字段。
+- **参数与产物**：`docs/USER-MANUAL.md` 增补六集实测段（1:1.5 宏均值 0.5072 对 0.5027、3,727 查询配对 +0.0076 正区间、4 集改善 2 集小幅回退、默认仍等权）；根入口 bundle 因 `SearchIndex` 改用产品 `fuseWithScores` 由 58,571 增至 **58,746 B gzip（+175，在 2% 允许内）**，`./ontology` 保持 **77,285 B gzip（+0）**，`tools/bundle-guard-core-baseline.json` 以 `--write` 更新，`docs/ONTOLOGY-KERNEL.md` 与 cortex-docs 两份契约页同步 58,746（cortex-docs 历史章节读数保留）；`tools/export-census-baseline.json` 重建为 **940** 个孤儿（+`cortex-eval: BeirFusionQueryScore`/`BeirFusionScore`，−`cortex-core: fuseWithScores`），`eval-harness-surface` rationale 追加 §236.251 说明。
+
+**二、cortex-eval 评估侧（预注册固定设计，产品同源融合）**
+
+- **`packages/cortex-eval/src/beir-fusion.ts`（新建）**：`BeirFusionDesign`、冻结的 `BEIR_FUSION_DESIGNS`（6 设计：`rrf-1:1`、`rrf-1:1.5`、`rrf-1:2`、`rrf-1:3`、`rrf-1:0`、`rrf-0:1`；后两者为单通道锚点）、`fusionDesignProblem(designs)`（空列表、空名、重名、非两权重、非有限/负/全零 → 拒绝原因字符串，供调用前校验）、`fuseBeirDesign(lexical, dense, weights, depth, rrfK)`（调用产品 `reciprocalRankFusion([lexical, dense], …)` 后截断 `depth`）。5 例单测。
+- **`packages/cortex-eval/src/beir-hybrid.ts`**：`BeirHybridScore.fusion?: { baseline: 'rrf-1:1', designs: [{ name, weights, ndcg10, mean, perQuery:[{query, ndcg10}] }] }`；`BeirHybridOptions.fusionDesigns?` 在任何嵌入调用前经 `fusionDesignProblem` 校验（非法 → `invalid-options`），未传时 `fusion` 字段不存在（旧报告逐字节不变）；新增 5 例测试。`bench/beir-hybrid.ts` 默认传 `BEIR_FUSION_DESIGNS`，报告加入 `fusion.baseline` 与逐设计 `mean`/`deltaVsBaseline`/`wins`/`ties`/`losses`/`byDataset`，stdout/stderr 打印设计汇总表。
+- **实测读数（三片运行均 success，provenance `openai-compatible / BAAI/bge-small-en-v1.5 (INT8 ONNX via fastembed) / 384`，pricing 0，spending ¥0）**：
+
+| 数据集 | 查询 | rrf-1:1 | 1:1.5 | 1:2 | 1:3 | 1:0（lexical 锚） | 0:1（dense 锚） |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ArguAna | 1,406 | 0.588180 | 0.601647 | 0.608289 | 0.613470 | 0.486543 | 0.597272 |
+| FiQA | 648 | 0.362795 | 0.377518 | 0.382683 | 0.390837 | 0.251246 | 0.384791 |
+| NFCorpus | 323 | 0.363440 | 0.355478 | 0.355466 | 0.354286 | 0.322801 | 0.338546 |
+| SciDocs | 1,000 | 0.195123 | 0.197843 | 0.198267 | 0.200757 | 0.155857 | 0.196944 |
+| SciFact | 300 | 0.738229 | 0.736431 | 0.737917 | 0.738786 | 0.682733 | 0.720106 |
+| TREC-COVID | 50 | 0.768231 | 0.774293 | 0.757425 | 0.744623 | 0.605212 | 0.663605 |
+| **六集宏均值** | 3,727 | **0.502667** | **0.507202** | 0.506675 | 0.507126 | 0.417399 | 0.483544 |
+
+- **配对 bootstrap（同查询对 `rrf-1:1`，5,000 次重采样，seed 20261217，共 3,727 对）**：`1:1.5` +0.0076 CI[+0.0049,+0.0104]，W/T/L 650/2644/433；`1:2` +0.0110 CI[+0.0077,+0.0144]，819/2328/580；`1:3` +0.0149 CI[+0.0106,+0.0190]，975/2071/681；`1:0` −0.0784 CI[−0.0843,−0.0726]，376/1786/1565；`0:1` +0.0027 CI[−0.0040,+0.0095]，1002/1640/1085。逐数据集相对 `1:1` 差值：`1:1.5` ArguAna +0.0135、FiQA +0.0147、NFCorpus −0.0080、SciDocs +0.0027、SciFact −0.0018、TREC-COVID +0.0061；`1:2` +0.0201/+0.0199/−0.0080/+0.0031/−0.0003/−0.0108；`1:3` +0.0253/+0.0280/−0.0092/+0.0056/+0.0006/−0.0236。锚点逐位复现 lexical/dense 单通道臂证明候选与评分同源；dense 单通道宏均值 0.483544 低于等权融合 0.502667，说明问题不是融合公式“算错”，而是两通道票权在部分语料上失衡。SciFact 上加权无实质增益（最好 `1:3` +0.0006），`fig-beir-ndcg10.png` 11 行不变。
+
+**三、门禁、测试与成本**：`/workspace/check-iter252.log` `pnpm check` **EXIT=0**：`test:tools` **4,418 passed / 19 skipped**；vitest **9,782 passed**（core 2,643 · storage 167 · ai 484 · eval 4,266 · memory 2,222）；覆盖率 core **99.67/98.93/99.92/99.9**、storage/ai **100×4**、eval **99.66/98.77/99.87/99.83**、memory **99.75/99.48/99.85/99.8**；新增/修改文件（`fuse.ts`、`search-index.ts`、`beir-fusion.ts`、`beir-hybrid.ts`）四维 100%。`ontology kernel: 69 guaranteed export(s), 55 built module(s), 161 relative specifier(s)`；`ontology neutrality: 3728 file(s), 0 hit(s)`；`docs:crosscheck` 80/81 markers、320 文档；`manual:check` 53 例、83/83 选项演示；Prettier 全过；bundle 根 **58,746 B gzip / baseline 58,746（+0）**、`./ontology 77,285 / baseline 77,285（+0）`；export census **940** 孤儿。机制完成度 **121/121 = 100%**；本体层可发布信号**是**，整体可发布信号**否**（榜单覆盖 1/3、非全维 SOTA）。**本轮支出 ¥0，累计 ¥29.715166**（高峰费率口径）。
+
+**当前位置与剩余步骤**：本轮完成上一轮清单中的第一项（BEIR 加权/自适应融合），并以预注册设计+产品同源+六集配对 CI 收口；OAEI 2026-12-17 再次复核官方下载页仍写 `ra2 is not available`、只发布 `ra1`，`rar2-M3` 未分发。剩余可并行项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 官方 `rar2-M3` 参考分发后复核（已再次确认未分发，分发后再跑） | 4–8 h（待外部触发） | ¥0 |
+| BEIR 更强自托管向量/重排（如 bge-base 或 cross-encoder rerank，针对 NFCorpus/TREC-COVID 之外单集与全维） | 6–10 h | ¥0（本地 Runner） |
+| **合计** | **10–18 h** | **¥0** |
+
+**六问回写（§236.252）**：① 权威测评集完备性：BEIR 六集全部有读数且同一批查询共享候选，新增 6 个预注册融合设计；OAEI `ra1` 与 `rar2-M3` 仍未分发（2026-12-17 复核），LLMs4OL/SHACL/OWL 读数不变。② 竞品穷举台账：不新增竞品；本轮新增的是自有设计读数，与公开 dense/hybrid 读数同表对照，未改变竞品名单与 token/成本字段。③ 准确率×成本同图：`fig-beir-ndcg10.png` 11 行不变（SciFact 上加权无实质增益）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png` 不变；加权融合仍为 0 CNY（本地自托管）。④ 可借鉴价值：穷尽“加权 RRF / 分数归一化”这一公开常见路线：用产品已有 RRF 加权（零成本、无新依赖、与 `SearchIndex` 同源）拿到六集宏均值 +0.45 点与池化 +0.76 点正区间，并量出 1:2/1:3 在 FiQA/ArguAna 更大增益与 TREC-COVID/NFCorpus 回退的边界，无需引入外部融合库。⑤ SOTA 差距与路径：非全维 SOTA 结论不变；下一最优路径为上表 10–18 h / ¥0（OAEI 待外部分发；更强向量/重排）。⑥ 机制自审：融合权重为运行时配置（默认不写死、不按数据集分支），产品与评估共用同一 `fuseWithScores`；锚点设计逐位复现单通道臂作为自证；预注册设计与校验在任何嵌入调用前拦截非法权重；旧报告逐字节不变；全部新增路径以真实测试覆盖 100%，无 mock。

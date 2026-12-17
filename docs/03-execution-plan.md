@@ -12683,3 +12683,17 @@ BEIR 加权/自适应融合复测 4–6 h ¥0、OAEI `rar2-M3` 分发后复核 4
 vitest 9,763 passed、`test:tools` 4,418 passed（+9）、69 导出 / 121 能力 / bundle 基线 +0 不变；本轮
 支出 ¥0，累计 ¥29.715166。剩余仍为 BEIR 加权/自适应融合 4–6 h ¥0、OAEI `rar2-M3` 分发后复核 4–8 h ¥0、
 BEIR 更强向量/重排 6–10 h ¥0（合计 14–24 h ¥0）。
+
+**§236.252 更新（BEIR 混合检索加权融合预注册实测）**：产品侧 `cortex-core` 的 `reciprocalRankFusion` /
+`fuseWithScores` 新增权重参数（零权重视为不投票整列跳过，非法抛 `RangeError`），`cortex-memory`
+`SearchIndexOptions.channelWeights` 透传同一产品函数并进入 `SearchCensus.channelWeights`，`SearchIndex`
+删除第二份 RRF 实现（`fuseWithScores` 离开孤儿榜，export census 939→940）；评估侧新增
+`beir-fusion.ts` 预注册 6 个固定设计（`rrf-1:1`/`1:1.5`/`1:2`/`1:3` + 单通道锚点 `1:0`/`0:1`），
+`beir-hybrid` 报告逐查询记录，三片运行全部 success（¥0）。单通道锚点与上一轮 lexical/dense 臂逐位一致；
+六集宏均值等权 0.502667 → `1:1.5` 0.507202（配对 +0.0076 CI[+0.0049,+0.0104]，W/T/L 650/2644/433）/
+`1:2` 0.506675 / `1:3` 0.507126 / `1:0` 0.417399 / `0:1` 0.483544；`1:1.5` 在 ArguAna +1.35、FiQA +1.47、
+SciDocs +0.27、TREC-COVID +0.61，NFCorpus −0.80、SciFact −0.18；默认等权保持，`{ lexical: 1, vector: 1.5 }`
+作为可选起点写入 `USER-MANUAL`。`pnpm check` EXIT=0（vitest 9,782 passed、`test:tools` 4,418 passed、
+新增/修改文件四维 100%），根 bundle 58,746（+175，基线已同步）、`./ontology` 77,285 不变；OAEI
+2026-12-17 复核 `rar2-M3` 仍未分发。本轮 ¥0，累计 ¥29.715166。剩余 OAEI `rar2-M3` 分发后复核 4–8 h ¥0、
+BEIR 更强向量/重排 6–10 h ¥0（合计 10–18 h ¥0）。

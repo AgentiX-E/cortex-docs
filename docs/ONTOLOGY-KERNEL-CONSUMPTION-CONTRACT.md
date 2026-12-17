@@ -7,7 +7,7 @@
 
 - 入口 `@agentix-e/cortex-core/ontology`、69 条保证导出（30 核心本体值 + 9 主机链接端口 + 28 编译闸门与
   冻结层 + 2 对齐端口）与 121 项能力行；
-- 构建闭包 55 模块 / 161 说明符、入口闭包 881,224 B（预算 904 KiB）、bundle 基线（根 58,571 B gzip、
+- 构建闭包 55 模块 / 161 说明符、入口闭包 881,224 B（预算 904 KiB）、bundle 基线（根 58,746 B gzip、
   `./ontology` 77,285 B gzip）；
 - S 编译与指纹、`checkDl` 端点规则、F 函数 DSL / 试跑 / 目录、G 图快照 / 门禁 / 合并、`compileKernel`
   十项 `kernelId`、`mutateKernel` 拒绝、`executeKernel` span（逻辑 tick，无墙钟）、`σ` 受控 patch 与

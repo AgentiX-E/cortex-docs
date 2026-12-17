@@ -738,3 +738,14 @@ cortex-docs 撤回单消费方契约并发布 461 行 `docs/CONSUMER-CONTRACT-on
 + CI 步骤。`pnpm check` EXIT=0：vitest 9,763 passed、`test:tools` 4,418 passed（+9）；69 导出 / 121 能力 /
 bundle 77,285 B 不变；确认协议对齐 ≠ 数据集摄入 ≠ 榜上有分，榜单覆盖 1/3 与整体 SOTA 结论不变；本轮
 支出 ¥0，累计 ¥29.715166。
+
+**§236.252 更新（BEIR 加权融合预注册设计六集读数）**：产品 `reciprocalRankFusion`/`fuseWithScores` 支持
+每列表权重（零权重整列跳过，非法 `RangeError`），`SearchIndex.channelWeights` 同源透传并进入 census，
+`SearchIndex` 删除第二份 RRF；评估新增 `beir-fusion.ts` 预注册 6 设计（`rrf-1:1`/`1:1.5`/`1:2`/`1:3` +
+锚点 `1:0`/`0:1`）并由 `beir-hybrid` 逐查询报告。三片运行全部 success（¥0，本地 bge-small INT8），锚点与
+单通道臂逐位一致；六集宏均值 `1:1` 0.502667 → `1:1.5` **0.507202**（+0.45 点，配对 +0.0076
+CI[+0.0049,+0.0104]）、`1:2` 0.506675、`1:3` 0.507126，dense 单通道 0.483544。逐数据集 `1:1.5` 改善
+ArguAna +1.35、FiQA +1.47、SciDocs +0.27、TREC-COVID +0.61，回退 NFCorpus −0.80、SciFact −0.18；`1:3`
+池化 +0.0149 但 TREC-COVID −2.36。默认等权保持，`{ lexical: 1, vector: 1.5 }` 作为可选起点写入
+`USER-MANUAL`；`fig-beir-ndcg10.png` 11 行不变。OAEI 2026-12-17 复核 `rar2-M3` 仍未分发。本轮 ¥0，累计
+¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。

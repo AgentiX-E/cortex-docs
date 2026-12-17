@@ -37,7 +37,7 @@ import {
   **55 个文件、881,224 B（861 KiB）**；`tools/entry-guard.mjs` 预算 **904 KiB**（按 1.08 余量规则
   对当前读数设定）。
 - **bundle 基线**：`tools/bundle-guard-core-baseline.json`（esbuild 0.28.2，`platform: browser`）
-  为根入口 **58,571 B gzip**、`./ontology` **77,285 B gzip**；复跑必须逐字节重现基线。
+  为根入口 **58,746 B gzip**、`./ontology` **77,285 B gzip**；复跑必须逐字节重现基线。
 - **运行时结论**：内核可在浏览器、无 I/O 的 worker 与 Node 中不加改动地加载；它没有 I/O、时钟、
   随机源或网络。`tools/ontology-independence.mjs` 检查源码闭包、反向依赖、无存储运行与库存一致性，
   `--self-test` 注入 8 个变异并逐一捕获；`tools/ontology-neutrality.mjs` 接入 `pnpm check`，扫描
