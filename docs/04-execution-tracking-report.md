@@ -58596,8 +58596,10 @@ profile + M3 属性上下文修复）；剩余未闭合项：
 concept 臂新读数；官方 `rar2-M3` 仍未分发（2026-12-17 复核）。② 竞品穷举台账：不新增竞品；台账沿用
 `08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team、LogMapLLM、7 个 2025 提交系统同参考读数、
 DeepSeek 价格、Node/TS 零模型依赖）。③ 准确率×成本图：
-`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 与 `docs/figures/fig-beir-ndcg10.png` 不变；OAEI concept
-三臂（¥0.200750 / ¥0.065652 / ¥0.268826）写入 `08` 表，竞品成本未披露故未合成成本图。④ 可借鉴价值：
+`docs/figures/fig-llms4ol-accuracy-vs-cost.png` 与 `docs/figures/fig-beir-ndcg10.png` 不变；新增 OAEI 同参考
+排名图 `docs/figures/fig-oaei-ra1-f1.png`（`plot-oaei.py`，三变体 F1 排序，cortex 臂成本印在面板上；竞品
+成本未披露故不造伪成本轴，与 `plot-beir.py` 同规则），OAEI concept 三臂（¥0.200750 / ¥0.065652 /
+¥0.268826）写入 `08` 表。④ 可借鉴价值：
 本轮把「高召回提案 + 严格验证」方向落到实证——瓶颈被定位为验证器的概念等价判定偏差并修正（同义词/
 拼写变体口径），M3 属性上下文改为确定性类对齐区；仍待穷尽验证器结构证据（children）、purrdf
 refutation、冠军 few-shot 检索、非分类关系抽取、冠军 Task A/全量。⑤ SOTA 差距与路径：cortex 非全维

@@ -349,3 +349,5 @@ M3 R 0.7049 均超过 ALIN 成为同参考最高召回。官方 `rar2-M3` 参考
 SOTA 仍为 ALIN 0.65，`ra1` 读数不与官方表同表排序。本轮 Runner 支出 **¥0.535228**，累计 **¥22.807753**；
 榜单覆盖（1/3 台子）与整体 SOTA 结论不变。
 
+OAEI 同参考排名图：`docs/figures/fig-oaei-ra1-f1.png`（`docs/figures/plot-oaei.py` + `oaei.json`；
+三变体 F1 排序，cortex 臂 calls/tokens/CNY 印在面板上；竞品未披露成本，不造伪成本轴）。

@@ -1,0 +1,164 @@
+{
+  "note": "OAEI Conference track, shared ra1 reference: cortex (lexical+oracle+concept verify, deepseek-chat) and the seven systems whose 2025 submissions ship in conference-track-2025.zip, all scored by the same cortex-eval instrument (tools/oaei-competitors.mjs / tools/oaei-conference.mjs). The official 2025 table uses rar2-M3, which is not distributed, so these are instrument readings on ra1 and are not orderable beside the official table. Competitor API cost is not published, so this is a ranking chart with the cortex arms' CNY printed on it rather than an invented cost axis (same rule as plot-beir.py).",
+  "asOf": "2026-12-17",
+  "reference": "ra1",
+  "metric": "F1",
+  "boards": [
+    {
+      "variant": "M1 (classes)",
+      "cortex": {
+        "calls": 93,
+        "promptTokens": 56327,
+        "completionTokens": 11012,
+        "cny": 0.20075,
+        "run": "49950390139"
+      },
+      "rows": [
+        {
+          "system": "cortex (concept verify)",
+          "score": 0.7756,
+          "type": "cortex"
+        },
+        {
+          "system": "Matcha",
+          "score": 0.7438,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMap",
+          "score": 0.7209,
+          "type": "open-source"
+        },
+        {
+          "system": "AgentOM",
+          "score": 0.7198,
+          "type": "open-source"
+        },
+        {
+          "system": "ALIN",
+          "score": 0.7025,
+          "type": "open-source"
+        },
+        {
+          "system": "MDMapper",
+          "score": 0.697,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMapLt",
+          "score": 0.662,
+          "type": "open-source"
+        },
+        {
+          "system": "LSMatch",
+          "score": 0.6355,
+          "type": "open-source"
+        }
+      ]
+    },
+    {
+      "variant": "M2 (properties)",
+      "cortex": {
+        "calls": 36,
+        "promptTokens": 30246,
+        "completionTokens": 645,
+        "cny": 0.065652,
+        "run": "49951233826"
+      },
+      "rows": [
+        {
+          "system": "cortex (concept verify)",
+          "score": 0.6027,
+          "type": "cortex"
+        },
+        {
+          "system": "ALIN",
+          "score": 0.5,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMap",
+          "score": 0.3824,
+          "type": "open-source"
+        },
+        {
+          "system": "Matcha",
+          "score": 0.3664,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMapLt",
+          "score": 0.2299,
+          "type": "open-source"
+        },
+        {
+          "system": "AgentOM",
+          "score": 0.1538,
+          "type": "open-source"
+        },
+        {
+          "system": "MDMapper",
+          "score": 0.0,
+          "type": "open-source"
+        },
+        {
+          "system": "LSMatch",
+          "score": 0.0,
+          "type": "open-source"
+        }
+      ]
+    },
+    {
+      "variant": "M3 (classes + properties)",
+      "cortex": {
+        "calls": 131,
+        "promptTokens": 86877,
+        "completionTokens": 11884,
+        "cny": 0.268826,
+        "run": "49950387188"
+      },
+      "rows": [
+        {
+          "system": "cortex (concept verify)",
+          "score": 0.7504,
+          "type": "cortex"
+        },
+        {
+          "system": "ALIN",
+          "score": 0.6794,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMap",
+          "score": 0.6769,
+          "type": "open-source"
+        },
+        {
+          "system": "Matcha",
+          "score": 0.6634,
+          "type": "open-source"
+        },
+        {
+          "system": "MDMapper",
+          "score": 0.6339,
+          "type": "open-source"
+        },
+        {
+          "system": "AgentOM",
+          "score": 0.631,
+          "type": "open-source"
+        },
+        {
+          "system": "LogMapLt",
+          "score": 0.5887,
+          "type": "open-source"
+        },
+        {
+          "system": "LSMatch",
+          "score": 0.5708,
+          "type": "open-source"
+        }
+      ]
+    }
+  ]
+}
