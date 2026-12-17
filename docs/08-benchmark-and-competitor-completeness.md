@@ -359,3 +359,26 @@ F1 0.6432 / ¥0.208734（均已回退），`verify-batch 20` run `49958032830` F
 2026-12-17 复核 OAEI 2025 结果页仍只提供 `conference-track-2025.zip` 与 `ra1`，官方 `rar2-M3` 参考未分发。
 本轮 Runner 支出 ¥0.660240，累计 ¥23.467993；榜单覆盖与整体 SOTA 结论不变。
 
+**§236.247 补充（冠军 Task A 同台 + 强模型生成阶段对读 + 非分类关系普查 + OAEI 官方 ra1 表锚点）**：
+竞品驱动新增 `--task a|b`，镜像 2026 冠军 `main.py` 实际分发的 Task A 旗舰 v2 管线（5 条 MiniLM
+few-shot 示例、其强化系统提示、`MAX_NEW_TOKENS=900`、其解析器与保序去重；其自身 run 明确不合并 regex
+抽取器）；工作流新增 `task` 输入、按任务取 train/test、拉取 `task_a_flagship_v2.py` 并以 `--task` 打分；
+新增 Task A 驱动单测（`test_llms4ol_competitor_cli.py` 4 例全过）。同模型同 100 例子集（run `49964437098`，
+`complete=true`，100/100，242,320 + 15,409 tokens、**¥0.607912**）：pro-team Task A exact graph
+**0.6319**（edge .6758 / neigh .6130 / tax .6069）、TT **0.4776**、Taxonomy **0.6758**；cortex 同 100 例
+exact graph **0.6854**（edge .7249 / neigh .6806 / tax .6506）、TT **0.9693**、Taxonomy **0.6820**
+（+5.35 / +49.17 / +0.62 点）；冠军成本 ¥0.608/100 例 vs cortex 全量账本折算 ¥0.207/100 例（¥4.177594/2,018，
+约 2.9×）。强模型全量生成阶段（非仅 typing）成对读数：Task B id 序子集，`deepseek-v4-pro`、thinking
+enabled、`reasoning_effort=low`（run `49965151950`，预算 ¥1.8）尝试 35/50 例后预算止步（`complete=false`，
+`budgetStopped=15`，20,626 + 50,585 tokens、**¥1.551429**）：exact graph **0.8762**（edge .9000 / neigh .8786 /
+tax .8500）、TT 1.0000、Taxonomy 0.9027；Flash 同 35 例 graph **0.9531**（edge .9690 / neigh .9615 / tax .9289）、
+TT 1.0000、Taxonomy 0.9600——强模型生成阶段低 7.69 点且每例成本约 27×，与既有 20 例读数一致，记录最佳组合
+继续用 Flash 做生成、Pro 仅在 typing pass 经证实。非分类关系根因普查（`evidence/llms4ol-nontax-census.json`）：
+Task A 18,090 条金标中 16 条非分类（14 条 `is-defined-by` 自环跨 7 例、2 条 `disjoint-with`），Task B 7,261 条中
+2 条 `disjoint-with`，均未在段落文本中言明；`disjoint-with` 对称闭包离线重评（Task B）新增 5 条边、1 真 4 假，
+exact graph 0.92662→0.92654，按实证拒绝。OAEI 2025 `eval.html` 2026-12-17 复核公布同一 `ra1` 参考的官方
+三变体表（`ra1-M1` 最高 0.74 Matcha、`ra1-M2` 最高 0.50 ALIN、`ra1-M3` 最高 0.68 Matcha/ALIN/LogMap），
+cortex concept 臂 0.7756 / 0.6027 / 0.7504 三变体均高于官方表最高（本仓库重打分器对 7 系统与官方表差 ≤0.02；
+官方主表 `rar2-M3` 参考仍未分发，SOTA ALIN 0.65 / LogMap 0.64）。本轮 Runner 支出 **¥2.159341**，累计
+**¥25.627334**；榜单覆盖（1/3）与整体 SOTA 结论不变。
+

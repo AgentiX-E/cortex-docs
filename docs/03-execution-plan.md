@@ -12607,3 +12607,15 @@ run `49958032830` F1 0.7589、¥0.188202（−6.2% 成本），未采纳。conce
 cortex 提交 `d8445e15`→`f1acf17f`、`bbc5a9ec`→`3d08b877`（均回退）；`pnpm check` EXIT=0（9,701 vitest /
 4,402 test:tools）；OAEI 2025 结果页 2026-12-17 复核仍无 `rar2-M3`。剩余路径 **28–48 h / ≤¥6.8**。
 
+**§236.247 更新（冠军 Task A 同台 + 强模型生成阶段 + 非分类普查 + OAEI 官方 ra1 表）**：`llms4ol-competitor.py`
+支持 `--task a|b` 并镜像冠军 Task A v2 管线（5 检索示例、其提示、900 输出 token、其解析与保序去重），
+工作流增 `task` 输入与按任务数据/文件拉取，新增 Task A 驱动单测。冠军 Task A 同模型同 100 例 run
+`49964437098`（complete，242,320+15,409 tok，¥0.607912）：pro-team graph **0.6319** / TT 0.4776 /
+Taxonomy 0.6758，cortex 同 100 例 **0.6854** / 0.9693 / 0.6820（+5.35 / +49.17 / +0.62 点；成本 ¥0.207/100 对
+¥0.608/100）；强模型 Task B 全量生成 run `49965151950`（Pro low-effort，35/50 budgetStopped=15，
+20,626+50,585 tok，¥1.551429）graph **0.8762** vs Flash 同 35 例 **0.9531**（−7.69 点，约 27× 成本），
+记录最佳组合仍为 Flash 生成；非分类关系普查 16+2 条均无文本依据（14 条自环、4 条 disjoint-with），
+对称闭包 1 真 4 假被拒（`evidence/llms4ol-nontax-census.json`）；OAEI 官方 `ra1` 三变体表复核：官方最高
+0.74/0.50/0.68，cortex concept 0.7756/0.6027/0.7504；官方 `rar2-M3` 仍未分发。本轮 ¥2.159341，累计
+¥25.627334；剩余项见 §236.247（purrdf/few-shot 检索、BEIR dense、rarp2 分发后复核）。
+

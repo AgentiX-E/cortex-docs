@@ -674,3 +674,17 @@ correspondence 0.6432 三点同处一条精度-召回曲线，concept 为 F1 峰
 0.7756 / 0.6027 / 0.7504，同参考 7 系统第一）。OAEI 2025 结果页 2026-12-17 复核仍无 `rar2-M3` 分发。
 下一方向：换机制而非继续提示单轴（purrdf refutation、冠军 few-shot 检索、强模型全量阶段、BEIR dense）。
 
+**2026-12-17 §236.247 更新（冠军 Task A 同台、强模型生成阶段、非分类普查、OAEI 官方 ra1 表）**：竞品驱动
+支持 Task A 并镜像冠军 `task_a_flagship_v2` 管线（5 检索示例、其强化提示、900 输出 token、其解析与保序去重）；
+run `49964437098` 同模型同 100 例（complete，242,320+15,409 tok、¥0.607912）pro-team graph 0.6319 / TT 0.4776 /
+Taxonomy 0.6758，cortex 0.6854 / 0.9693 / 0.6820（+5.35 / +49.17 / +0.62 点），冠军成本 ¥0.608/100 例 vs
+cortex 账本折算 ¥0.207/100 例。强模型全量生成阶段 Task B 35/50 例 run `49965151950`（Pro thinking enabled
+low，budgetStopped 15，¥1.551429）graph 0.8762 vs Flash 同 35 例 0.9531（−7.69 点、约 27× 成本），结论：
+生成阶段保留 Flash、Pro 仅保留 typing 阶段实证优势。非分类关系双方 0 根因为金标 16+2 条均为段外结构事实
+（14 条 `is-defined-by` 自环、4 条 `disjoint-with`），`disjoint-with` 对称闭包 1 真 4 假、graph −0.00008 拒绝；
+证据 `evidence/llms4ol-nontax-census.json`。OAEI 2025 `eval.html` 公布同一 `ra1` 参考官方三变体表：官方最高
+`ra1-M1` 0.74（Matcha）/ `ra1-M2` 0.50（ALIN）/ `ra1-M3` 0.68（Matcha/ALIN/LogMap），cortex concept 臂
+0.7756 / 0.6027 / 0.7504 均高于官方表；官方主表 `rar2-M3` 参考仍未分发（SOTA ALIN 0.65 / LogMap 0.64）。
+本轮 Runner 支出 ¥2.159341，累计 ¥25.627334；剩余：purrdf/few-shot 检索机制、BEIR dense 差距、
+BEIR 向量接入或边界、官方 `rar2-M3` 分发后复核。
+

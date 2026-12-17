@@ -58681,3 +58681,115 @@ M2 0.6027、M3 0.7504）；LLMs4OL 距 pro-team 全量生成阶段；BEIR dense 
 `concept` 为记录最佳组合且默认 `strict` 保证复现；预算守卫逐调用计价；三次实测 budgetStopped 0、无截断/
 失败调用；产品侧 69 保证导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
 
+## §236.247 冠军 Task A 同台 + 强模型生成阶段对读 + 非分类关系普查 + OAEI 官方 ra1 表锚点（Runner ¥2.159341，累计 ¥25.627334）
+
+**问题定位**：§236.246 的剩余路径列了四项可并行工作，本轮各推进一步：（1）冠军 Task A 从未在 Runner
+同模型同子集实测，只做了 Task B 100 例；（2）强模型只在 typing pass 证明反超 Flash，全量生成阶段只有旧的
+20 例读数，需要新的成对读数且预算 ≤¥3；（3）非分类关系抽取双方 0 需要根因判定，不能靠猜提示词或调阈值；
+（4）官方 `rar2-M3` 参考仍未分发，但 OAEI 2025 `eval.html` 在同一页公布 `ra1` 的官方三变体表，可作为已分发
+参考的官方锚点做替代验证。
+
+**交付（cortex，提交 `244e768c`→`efb29f47`，3 文件）**：
+1. **竞品驱动支持 Task A 与 Task B**（`tools/llms4ol-competitor.py`）：新增 `--task a|b`（默认 `b` 保持既有
+   读数可复现）。Task A 镜像 2026 冠军 `main.py` 实际分发的 `task_a_flagship_v2.py`：5 条 MiniLM 检索示例、
+   其强化系统提示、`MAX_NEW_TOKENS=900`、其 `parse_triples` 与保序去重；该仓库自身 run 明确不合并 regex
+   `pattern_extract`（"sentence-fragment junk hurt precision"），驱动也不合并；Task B 路径保持原样
+   （2 示例、`build_prompt_b`、`pattern_type_terms`、`constrain_b`、排序后合并）。`meta` 记录
+   `task`、`maxTokens`、`examplesPerCase`（Task B 仍为 2，Task A 为 5）。
+2. **工作流按任务接线**（`.github/workflows/ontology-competitor.yml`）：新增 `task` 选择输入（默认 `b`），
+   fetch 步骤按任务取 `TaskA-Flagship` 或 `TaskB-Reuse` 的 test/train 到统一临时路径；固定 SHA 拉取
+   `START_HERE.py`、`task_b_reuse.py`、`task_a_flagship_v2.py`；生成与同子集打分两步都传 `--task "$TASK"`。
+3. **TDD 单测**（`tools/__tests__/test_llms4ol_competitor_cli.py` 新增
+   `test_task_a_mirrors_the_flagship_v2_pipeline_and_dedupes_in_order`）：驱动 4 例全过，覆盖 Task A 的
+   `MAX_NEW_TOKENS=900`、5 示例、解析与保序去重、请求契约与 ledger。
+4. **非分类关系根因普查**（`evidence/llms4ol-nontax-census.json`，cortex-docs）：对两份公开金标做确定性
+   普查，并离线重评 `disjoint-with` 对称闭包（0 模型调用）。
+5. **OAEI 官方 `ra1` 表复核**（0 CNY）：2026-12-17 抓取 `results/conference/eval.html`，页面除主表
+   `rar2-M3`（参考文件仍未分发）外，也公布同一 `ra1` 参考的官方 `ra1-M1/M2/M3` 表。
+6. **文档**：cortex `docs/ONTOLOGY-KERNEL.md` 新增官方 ra1 表锚点、Task A 同台、强模型生成阶段与非分类
+   普查段落；cortex-docs `04`（本节）、`03`、`08`、`09`、`ANALYSIS-ONTO...` 同步。
+
+**实测一：冠军 Task A 同台（同模型 `deepseek-chat`、同 id 序 100 例子集；run `49964437098`，`complete=true`，100/100，242,320 prompt + 15,409 completion tokens，¥0.607912）**
+
+| 引擎 | exact graph | edge / neigh / tax | Term-Typing F1 | Taxonomy F1 | 成本（100 例） |
+|---|---:|---|---:|---:|---:|
+| pro-team Task A v2 管线（DeepSeek Flash） | 0.6319 | 0.6758 / 0.6130 / 0.6069 | 0.4776（32/52/82） | 0.6758（567/802/876） | ¥0.607912 |
+| **cortex（同 100 例）** | **0.6854** | 0.7249 / 0.6806 / 0.6506 | **0.9693**（79/81/82） | **0.6820**（505/605/876） | 账本折算 ¥0.207 |
+
+- 差值：graph **+0.0535**、Term-Typing **+0.4917**、Taxonomy **+0.0062**；成本冠军 ¥0.607912/100 例 vs
+  cortex 全量账本 ¥4.177594/2,018 例（¥0.207/100 例，约 2.9×）。注意：该 100 例子集的 cortex 读数 0.6854
+  来自既有全量预测同子集打分，与全量 0.6659 是不同分母；两侧均用同一打分器、同一预测来源约束。
+- 结论：在 Task A 上 cortex 也领先冠军同模型（Task B 此前为 +0.75 / +1.75 / +3.31），成本更低；冠军
+  旗舰管线的 few-shot 检索与强化提示未带来相对 cortex 的增益，记录最佳组合不变。
+
+**实测二：强模型全量生成阶段对读（Task B，`deepseek-v4-pro`、thinking enabled、`reasoning_effort=low`、预算 ¥1.8；run `49965151950`）**
+
+| 臂 | attempted | exact graph | edge / neigh / tax | TT F1 | Taxonomy F1 | tokens | CNY |
+|---|---:|---:|---|---:|---:|---|---:|
+| Pro 全量生成 | 35/50（budgetStopped 15，`complete=false`） | **0.8762** | 0.9000 / 0.8786 / 0.8500 | 1.0000 | 0.9027 | 20,626 + 50,585 | **¥1.551429** |
+| Flash 同 35 例（离线同子集） | 35 | **0.9531** | 0.9690 / 0.9615 / 0.9289 | 1.0000 | 0.9600 | 全量账本折算 | ≈¥0.057（折算） |
+
+- 差值：Pro **−0.0769** graph、−0.0573 Taxonomy、TT 持平；每例成本约 27×。与该任务旧的 20 例 low-effort
+  读数（Pro 0.8781 vs Flash 0.8904）方向一致：强模型优势只在 typing pass（此前 Pro TT 1.0000 / 0.8287 反超
+  Flash），全量生成阶段落后。按实证保留 Flash 作为生成阶段默认，Pro 只作 typing pass 的可选配置。
+- 预算守卫如实记录：`complete=false`、`budgetStopped=15`，35 例为成对可比样本，不冒充 50 例完整读数。
+
+**实测三：非分类关系普查与对称闭包（0 CNY）**
+
+- 金标计数：Task A 18,090 条三元组 = is-a 16,903 + instance-of 1,171 + **is-defined-by 14**（全部自环，
+  subject == object，跨 7 个 case）+ **disjoint-with 2**；Task B 7,261 条 = is-a 6,792 + instance-of 467 +
+  **disjoint-with 2**。这些非分类关系均未在段落文本中陈述（语义为 OWL disjointness 或数据自引用），
+  文本接地抽取器无法在不编造未声明公理的前提下召回，双方 0 是基准伪影而非可恢复的能力缺口。
+- `disjoint-with` 对称闭包（对初始本体或预测中的每条 disjoint-with 补反向边）离线重评：Task A 无初始
+  三元组且闭词表约束未留 disjoint-with 预测，新增 0；Task B 新增 5 边、1 真 4 假，exact graph
+  0.926622→0.926540（−0.000082），按"实证回归即回退"拒绝，产品与评估代码不变。
+
+**实测四：OAEI 2025 官方 `ra1` 表锚点（0 CNY，2026-12-17 复核）**
+
+- 官方 `eval.html` 同时公布同一 `ra1` 参考的 `ra1-M1/M2/M3` 表（提交文件阈值优化口径）：`ra1-M1` 最高
+  Matcha **0.74**、`ra1-M2` 最高 ALIN **0.50**、`ra1-M3` 最高 Matcha/ALIN/LogMap **0.68**；cortex concept 臂
+  **0.7756 / 0.6027 / 0.7504** 三变体均高于官方表最高（重打分器对 7 系统与官方表差 ≤0.02：ALIN M3 0.6794
+  vs 0.68、Matcha M1 0.7438 vs 0.74）。官方主表仍用 `rar2-M3`（参考文件仍未分发，SOTA ALIN 0.65 /
+  LogMap 0.64），因此"官方主表同表排序"仍不可做；本轮完成的是已分发参考上的官方替代验证。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter247.log`）：vitest **9,701 passed / 0 failed**（core 2,621 / storage 167 / ai 484 / eval 4,212 / memory 2,217），覆盖率 core 99.67/98.91/99.92/99.9、storage/ai 100/100/100/100、eval 99.65/98.73/99.87/99.82、memory 99.74/99.48/99.85/99.8；`test:tools` **4,403 passed / 19 skipped / 314 subtests**；`guard:bundle` PASS（76,819 B 基线）、`docs:crosscheck` 80/81 verified（320 文档）、Prettier 通过。新增/更新测试：
+`tools/__tests__/test_llms4ol_competitor_cli.py` 4 例全过（新增 Task A 1 例），无源码 TS 改动；工作流
+`ontology-competitor.yml` YAML 校验通过。Runner 运行 `49964437098`（竞品 Task A，¥0.607912）与
+`49965151950`（Pro Task B，¥1.551429）均 success；本轮实际支出 **¥2.159341**，累计 **¥25.627334**。
+两仓库开放 PR / issue / Dependabot 告警复核为 0（cortex-docs 无 Dependabot 访问）。推送后 Verify 运行
+`49964432737` success。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%** 不变（本轮为评估侧竞品驱动与读数、
+基准普查，无新产品能力；保证导出 69、bundle 76,819 B gzip、export census 920 孤儿 / 23 组不变）；
+**本体层可发布信号维持——是**；**产品整体可发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。
+**量化 SOTA 差距**：OAEI 官方主表 `rar2-M3` SOTA 为 ALIN 0.65 / LogMap 0.64（参考未分发）；在官方已公布
+同一 `ra1` 三变体表上 cortex concept 三变体均高于官方最高；LLMs4OL Task A/B 全部公开行领先 pro-team
+（Task A 同模型同 100 例 graph +5.35 点，Task B 全量 exact +7.86 / semantic +6.30 点）；BEIR dense 仍为
+`bge-small-en-v1.5`（SciFact 0.7130）待接入。
+
+**当前位置与剩余步骤**｜本轮闭合：冠军 Task A 同台、强模型全量生成阶段成对读数、非分类关系根因普查、
+OAEI 官方 `ra1` 表替代验证。剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| 竞品可借鉴机制（purrdf refutation、冠军 few-shot 检索复刻进 cortex 提示/检索） | 6–10 h | ≤¥1 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/离线 embedding 或明确边界 | 6–10 h | ≤¥2 |
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-17 仍未分发，已用官方 ra1 表替代验证） | 4–8 h | ¥0 |
+| **合计** | **16–28 h** | **≤¥3** |
+
+**六问回写（§236.247）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1` M1/M2/M3 与官方 `ra1` 表锚点、BEIR 六集、LUBM/WatDiv）；
+官方 `rar2-M3` 参考仍未分发；LLMs4OL 冠军 Task A 同台读数已补。② 竞品穷举台账：不新增竞品；台账沿用
+`08` 与 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team Task A v2 / Task B、LogMapLLM 选择性 oracle、
+OAEI 7 系统、DeepSeek Flash 2/8、Pro 9/27 元每百万 token，Node/TS cortex 零模型依赖）。③ 准确率×成本图：
+`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-beir-ndcg10.png` 不变（Task A 同台与 Pro
+生成读数写入 08 台账；竞品成本同为 token 账本口径，冠军成本已披露为 ¥0.608/100 例）。④ 可借鉴价值：
+冠军 Task A v2 的 few-shot 检索/强化提示已同模型同台实测，未带来相对 cortex 的优势（cortex +5.35 graph、
+成本 1/2.9）；仍待穷尽 purrdf refutation 与 few-shot 检索进入 cortex 提示的受控实验。⑤ SOTA 差距与路径：
+cortex 非全维 SOTA；OAEI 官方主表 `rar2-M3` SOTA 为 ALIN 0.65 / LogMap 0.64（参考未分发，已用官方 ra1
+表证明高于全部已发布系统）；LLMs4OL 全部公开行领先 pro-team；BEIR dense 差距仍在；最优路径为上表
+16–28 h / ≤¥3（先机制实验 → BEIR dense → rar2 复核）。⑥ 机制自审：Task A 驱动与冠军 `main.py` 语义一致
+（v2 模块、5 示例、900 token、无 regex），预算守卫在调用前计价，workflow 保持 dispatch-only；对称闭包
+以离线同打分器实测并拒绝；所有数字来自 Runner artifact 或同哈希数据集离线重评（数据集 sha256 与既有报告
+一致）；产品侧 69 保证导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
+

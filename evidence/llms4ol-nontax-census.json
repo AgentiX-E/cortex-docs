@@ -1,0 +1,55 @@
+{
+  "note": "Gold non-taxonomic census for the public LLMs4OL 2026 test files and the offline rescore of the rejected disjoint-with symmetry closure (zero model calls).",
+  "sources": {
+    "taskA": "2026/TaskA-Flagship/test_task_a.json",
+    "taskB": "2026/TaskB-Reuse/test_task_b.json"
+  },
+  "taskA": {
+    "cases": 2018,
+    "goldTriples": 18090,
+    "relations": {
+      "disjoint-with": 2,
+      "instance-of": 1171,
+      "is-a": 16903,
+      "is-defined-by": 14
+    },
+    "nonTaxonomicCases": {
+      "disjoint-with": 2,
+      "is-defined-by": 7
+    },
+    "nonTaxonomicTriples": 16,
+    "sha256": "8b0005c59d8f7d2e3e9bd30d3207719bee7053013a801af24be2d6aecc57d464"
+  },
+  "taskB": {
+    "cases": 1799,
+    "goldTriples": 7261,
+    "relations": {
+      "disjoint-with": 2,
+      "instance-of": 467,
+      "is-a": 6792
+    },
+    "nonTaxonomicCases": {
+      "disjoint-with": 2
+    },
+    "nonTaxonomicTriples": 2,
+    "sha256": "e9349d33d97af58b5607d464fcb509a5efc54216cbc6780d26c25eed322ef26d"
+  },
+  "rejectedExperiment": {
+    "name": "disjoint-with symmetry closure (add inverse of any disjoint-with in the case initial ontology or prediction)",
+    "taskA": {
+      "added": 0,
+      "reason": "Task A hands in no initial triples and the closed-vocabulary constraint leaves no disjoint-with prediction."
+    },
+    "taskB": {
+      "added": 5,
+      "truePositives": 1,
+      "falsePositives": 4,
+      "graphSimilarityBefore": 0.9266220400411237,
+      "graphSimilarityAfter": 0.9265402043714817,
+      "graphDelta": -8.18356696423e-05,
+      "nonTaxonomicF1": 0.28571428571428575,
+      "verdict": "rejected: 1 true and 4 false extra edges; macro graph similarity fell."
+    }
+  },
+  "finding": "Task A has 16 non-taxonomic gold triples, 14 of them self-referential is-defined-by loops (subject equals object, across 7 cases) and 2 disjoint-with pairs; Task B has 2 disjoint-with pairs. None of these relations is verbalised in the surrounding passage, so a text-grounded extractor cannot recover them without inventing unstated axioms; both cortex and pro-team scoring 0 is consistent with the benchmark artifact rather than a recoverable capability gap."
+}
