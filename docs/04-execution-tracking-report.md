@@ -58607,4 +58607,77 @@ SOTA；OAEI 官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 / LogMap 0.64；最优路径
 自审：验证 profile 是纯函数并按参数切换、默认 `strict` 保证历史复现；M3 属性上下文与 M2 同口径消除
 归因污染；预算守卫跨提案/验证逐调用计价；三次实测 budgetStopped 0、无截断/失败调用；产品侧 69 保证
 导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
+## §236.246 OAEI 验证器三条假设实测全部落败（结构上下文 / 对应语义 / 批大小），概念 profile 仍为记录最佳（Runner ¥0.660240，累计 ¥23.467993）
+
+**问题定位**：§236.245 后 `ra1-M1` 概念臂提案阶段 recall 0.9266，验证后 0.7606（tp 197 / fp 52 /
+fn 62），验证丢弃 101 条真提案中的 43 条、保留 33 条假提案；三条可检验假设同时提出：（1）LLM-as-Oracle
+论文（arXiv 2508.08500 / EACL 2026）报告自然语言友好提示更稳定、扩展上下文（两级父类）与同义词正向，
+并把子类等更广结构上下文列为下一步；（2）OAEI Conference 参考是多本体「最近对应」而非严格 DL 等价
+（如 `cmt:Paper` ↔ `confOf:Contribution`），而 `concept` 提示明确要求严格更宽/更窄判 false；（3）验证批
+越大固定系统提示重复越少，可降 token 成本。三项均为单变量显式 dispatch（`deepseek-chat`、`verify=true`、
+`budget-cny=0.35/0.3`）。
+
+**三次实测（`ra1-M1`，同参考、同打分器）**：
+
+| 实验 | run | calls | prompt + completion tokens | CNY | P | R | F1 | kept / proposed |
+|---|---|---|---|---|---|---|---|---|
+| concept（记录最佳） | `49950390139` | 93 | 56,327 + 11,012 | 0.200750 | 0.7912 | 0.7606 | **0.7756** | 91 / 622 |
+| concept-context（已回退） | `49956166639` | 87 | 90,120 + 10,383 | 0.263304 | 0.7876 | 0.6873 | 0.7340 | 68 / 579 |
+| concept-correspondence（已回退） | `49957320702` | 91 | 61,419 + 10,737 | 0.208734 | 0.5067 | 0.8803 | 0.6432 | 292 / 602 |
+| concept + verify-batch 20（未采纳） | `49958032830` | 61 | 50,773 + 10,832 | 0.188202 | 0.7773 | 0.7413 | 0.7589 | 89 / 609 |
+
+**结论与科学归因**：
+1. **结构上下文 + NLF 句子（`concept-context`）**：inventory 增加两级祖先（grandparents）与直接子类，
+   每项候选改为带结构上下文的自然语言句子。结果验证更保守（kept 68/579 对 91/622），F1 **−0.0416**，
+   成本 **+31%**（¥0.263304）；论文的自然语言/扩展上下文结论在本 completion+verification 管线与该数据上
+   不迁移。提交 `d8445e15` 已按实证回退（`f1acf17f`→远端 `afedc06c`）。
+2. **对应语义松动（`concept-correspondence`）**：去掉 blanket「严格更宽/更窄判 false」，保留同义词容忍与
+   「不同种类/部分/松散相关判 false」。召回升至 **0.8803**（tp 228）但 kept 中仅 89 真 / 203 假（P 0.5067），
+   F1 **0.6432**；与 strict（F1 0.7406）/ concept（0.7756）同处一条精度-召回曲线，concept 为该松动轴的
+   F1 峰值点。提交 `bbc5a9ec` 已回退（`3d08b877`→远端 `75acf690`）。
+3. **批大小 20**：验证调用 72→40、总成本 **−6.2%**（¥0.188202），但 F1 −0.0167（tp 192 对 197；提案阶段
+   本身有 609 对 622 的模型输出波动），按实证不采纳，`verify-batch` 保持 10。
+4. **代码状态**：两次回退后工作树与 §236.245 完全一致（无净改动）；`ontology-oaei-oracle.ts` 27 例定向
+   测试四维 **100/100/100/100**；能力 120/120、保证导出 69、`./ontology` bundle 76,819 B、export census
+   **920 孤儿 / 23 组** 均不变。
+5. **零成本复核**：2026-12-17 再次抓取 OAEI 2025 results 页，仍只链接 `conference-track-2025.zip` 与
+   `ra1` 归档，官方 `rar2-M3` 参考仍未分发（官方表 SOTA 仍为 ALIN 0.65 / LogMap 0.64）。
+
+**测试、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter246.log`）：`test:tools` **4,402
+passed / 19 skipped / 314 subtests**；vitest **9,701 passed / 0 failed**（core 2,621 / storage 167 / ai 484 /
+eval 4,212 / memory 2,217）；覆盖率 core 99.67/98.91/99.92/99.9、storage/ai 100/100/100/100、eval
+99.65/98.73/99.87/99.82、memory 99.74/99.48/99.85/99.8；`docs:crosscheck` 80/81 verified；export census
+无新孤儿。本轮 Runner 实际支出 **¥0.660240**（0.263304 + 0.208734 + 0.188202），累计 **¥23.467993**；
+两仓库开放 PR / Dependabot / issue 复核均为 0。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **120/120 = 100%** 不变；**本体层可发布信号维持——是**；
+**产品整体可发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。**量化 SOTA 差距**：OAEI
+官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 / LogMap 0.64（cortex 在共享 `ra1` 参考上三变体 F1 仍第一：M1 0.7756、
+M2 0.6027、M3 0.7504）；LLMs4OL 距 pro-team 全量生成阶段；BEIR dense 仍为 `bge-small-en-v1.5`（SciFact
+0.7130）。
+
+**当前位置与剩余步骤**｜本轮把验证器单轴松动与结构上下文两种假设实测排除，并确认批大小 10 为质量-成本
+折中；剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| 强模型全量生成阶段（非仅 typing）Pro vs Flash 完整对读 | 8–14 h | ≤¥3 |
+| OAEI 官方 `rar2-M3` 参考对齐补齐/替代验证（2026-12-17 复核仍未分发） | 4–8 h | ¥0 |
+| 非分类关系抽取（双方 0）与冠军 Task A / 全量同台 | 6–10 h | ≤¥1 |
+| purrdf refutation、冠军 few-shot 检索（验证器结构证据本轮已实测否定，移出） | 4–6 h | ≤¥0.8 |
+| BEIR 距 dense 系统（`bge-small` SciFact 0.713）的差距：接入向量/重排或明确边界 | 6–10 h | ≤¥2 |
+| **合计** | **28–48 h** | **≤¥6.8** |
+
+**六问回写（§236.246）**：① 权威测评集完备性：权威台子读数不变（SHACL 1.0 98/98、1.2 173/173、OWL 2 RL
+78/78·17/17、LLMs4OL Task A/B 三族、OAEI `ra1` M1/M2/M3、BEIR 六集、LUBM/WatDiv）；官方 `rar2-M3` 仍未
+分发（2026-12-17 复核）。② 竞品穷举台账：不新增竞品；台账沿用 `08` 与
+`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`（pro-team、LogMapLLM、7 个 2025 提交系统同参考读数、DeepSeek
+价格、Node/TS 零模型依赖）。③ 准确率×成本图：`docs/figures/fig-llms4ol-accuracy-vs-cost.png`、
+`docs/figures/fig-oaei-ra1-f1.png`、`docs/figures/fig-beir-ndcg10.png` 不变（概念臂读数未变，回退实验不入图）。
+④ 可借鉴价值：本轮检验了 LLM-as-Oracle 论文的 NLF/扩展上下文建议与 Conference 参考语义，均在实证下被
+否定并回退；仍待穷尽 purrdf refutation、冠军 few-shot 检索、非分类关系、强模型全量阶段。⑤ SOTA 差距与
+路径：cortex 非全维 SOTA；OAEI 官方 `rar2-M3` 表 SOTA 为 ALIN 0.65 / LogMap 0.64（`ra1` 仪器读数第一）；
+最优路径为上表 28–48 h / ≤¥6.8。⑥ 机制自审：两次回退后最终树与 §236.245 一致（无净代码改动），
+`concept` 为记录最佳组合且默认 `strict` 保证复现；预算守卫逐调用计价；三次实测 budgetStopped 0、无截断/
+失败调用；产品侧 69 保证导出与 120 能力行不变，无评估/产品割裂与写死模型参数。
 

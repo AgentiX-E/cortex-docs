@@ -663,4 +663,14 @@ Matcha、M2 +0.1027 over ALIN、M3 +0.0710 over ALIN），M1/M3 召回亦为同�
 `rar2-M3` 参考 2026-12-17 复核仍未分发（官方表 SOTA ALIN 0.65 / LogMap 0.64），`ra1` 读数不与官方表
 同表排序。下一方向：验证器结构证据（children/子树）、purrdf refutation、冠军 few-shot 检索与官方
 `rar2-M3` 复核。
+**2026-12-17 §236.246 更新（OAEI 验证器三假设实测落败）**：针对概念臂「验证丢弃 43/101 真提案」的瓶颈，
+三条单变量假设均以显式 dispatch 实测并被否定：① LLM-as-Oracle（arXiv 2508.08500 / EACL 2026）报告的
+自然语言友好提示与扩展上下文（两级父类）+ 直接子类结构证据（`concept-context`）使验证更保守（kept 68/579），
+run `49956166639` P 0.7876 / R 0.6873 / F1 0.7340、¥0.263304（+31% 成本），回退；② Conference 参考为多本体
+「最近对应」而 concept 提示要求严格更宽/更窄判 false，去掉该拒绝（`concept-correspondence`）使召回升至
+0.8803 但 kept 仅 89 真 / 203 假（P 0.5067），run `49957320702` F1 0.6432，回退；③ `verify-batch 20`
+（run `49958032830`）成本 −6.2% 但 F1 0.7589（−0.0167），未采纳。strict 0.7406 → concept **0.7756** →
+correspondence 0.6432 三点同处一条精度-召回曲线，concept 为 F1 峰值；记录最佳组合不变（`ra1` M1/M2/M3
+0.7756 / 0.6027 / 0.7504，同参考 7 系统第一）。OAEI 2025 结果页 2026-12-17 复核仍无 `rar2-M3` 分发。
+下一方向：换机制而非继续提示单轴（purrdf refutation、冠军 few-shot 检索、强模型全量阶段、BEIR dense）。
 

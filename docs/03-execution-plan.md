@@ -12598,4 +12598,12 @@ P 0.8022 / R 0.7049 / F1 **0.7504**（¥0.268826）；三变体在同参考 7 �
 Matcha、M2 +0.1027 over ALIN、M3 +0.0710 over ALIN），consistency 违规 0。cortex 提交 `6cb6efad`→`8817869d`；
 cortex-docs 更新 `04` §236.245、`03`、`08`、`09`、`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md`。剩余路径
 **30–52 h / ≤¥7.0**（本轮完成「高召回候选+严格验证」的验证器根因修复；剩余项见 §236.245 表）。
+**§236.246 更新（验证器三条假设实测落败并回退；Runner ¥0.660240，累计 ¥23.467993）**：`ra1-M1` 单变量
+三次显式 dispatch：`concept-context`（inventory 加 grandparents/children + NLF 句子）run `49956166639`
+P 0.7876 / R 0.6873 / F1 0.7340、¥0.263304（+31% 成本），回退；`concept-correspondence`（去 blanket
+broader/narrower 拒绝）run `49957320702` P 0.5067 / R 0.8803 / F1 0.6432、¥0.208734，回退；`verify-batch 20`
+run `49958032830` F1 0.7589、¥0.188202（−6.2% 成本），未采纳。concept 仍是该精度-召回轴 F1 峰值（strict
+0.7406 → **concept 0.7756** → correspondence 0.6432），记录最佳组合不变；最终工作树与 §236.245 一致。
+cortex 提交 `d8445e15`→`f1acf17f`、`bbc5a9ec`→`3d08b877`（均回退）；`pnpm check` EXIT=0（9,701 vitest /
+4,402 test:tools）；OAEI 2025 结果页 2026-12-17 复核仍无 `rar2-M3`。剩余路径 **28–48 h / ≤¥6.8**。
 

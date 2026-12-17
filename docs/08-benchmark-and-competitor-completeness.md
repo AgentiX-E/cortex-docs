@@ -351,3 +351,11 @@ SOTA 仍为 ALIN 0.65，`ra1` 读数不与官方表同表排序。本轮 Runner 
 
 OAEI 同参考排名图：`docs/figures/fig-oaei-ra1-f1.png`（`docs/figures/plot-oaei.py` + `oaei.json`；
 三变体 F1 排序，cortex 臂 calls/tokens/CNY 印在面板上；竞品未披露成本，不造伪成本轴）。
+**§236.246 补充（OAEI 验证器三假设实测落败）**：`ra1-M1` 同参考三次 dispatch：`concept-context` run
+`49956166639` F1 0.7340 / ¥0.263304、`concept-correspondence` run `49957320702` P 0.5067 / R 0.8803 /
+F1 0.6432 / ¥0.208734（均已回退），`verify-batch 20` run `49958032830` F1 0.7589 / ¥0.188202（未采纳）。
+概念臂（`49950390139` M1 0.7756、`49951233826` M2 0.6027、`49950387188` M3 0.7504）仍为记录最佳，同参考
+7 系统排序第一不变；strict / concept / correspondence 三点位于同一精度-召回曲线，concept 为 F1 峰值。
+2026-12-17 复核 OAEI 2025 结果页仍只提供 `conference-track-2025.zip` 与 `ra1`，官方 `rar2-M3` 参考未分发。
+本轮 Runner 支出 ¥0.660240，累计 ¥23.467993；榜单覆盖与整体 SOTA 结论不变。
+

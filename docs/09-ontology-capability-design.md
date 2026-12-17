@@ -215,6 +215,14 @@ F1 **0.7756**（¥0.200750）；M2 run `49951233826` P 0.8148 / R 0.4783 / F1 **
 定向覆盖 27 例全过、`ontology-oaei-oracle.ts` 四维 100/100/100/100；能力 120/120、导出 69、export census
 920 孤儿 / 23 组。
 
+**§236.246 OAEI 验证器假设被实测否定**：`ra1-M1` 单变量三次显式 dispatch 均未超过 concept 臂（F1 0.7756）：
+`concept-context`（两级祖先 + 直接子类 + 自然语言句子）run `49956166639` P 0.7876 / R 0.6873 / F1 0.7340、
+¥0.263304；`concept-correspondence`（去掉 blanket broader/narrower 拒绝）run `49957320702` P 0.5067 /
+R 0.8803 / F1 0.6432、¥0.208734；`verify-batch 20` run `49958032830` P 0.7773 / R 0.7413 / F1 0.7589、
+¥0.188202。前两者已回退（`f1acf17f`、`3d08b877`），最终树与 §236.245 一致；strict/concept/correspondence
+位于同一精度-召回轴，concept 为 F1 峰值。`ontology-oaei-oracle.ts` 27 例四维 100/100/100/100；能力 120/120、
+导出 69、bundle 76,819 B、export census 920 孤儿 / 23 组不变。
+
 **反空过设计（`O-20`）值得单独说。** 一个校验器返回 `conforms: true` 且 results 为空，与「它一个焦点节点都没选中」在报告上不可区分。`focusCensus` 记录每个形状选中的焦点数，于是「一次什么都没检查的通过」变成可读的数字。这与「在 0 道题上报 100% 正确率」是同一类缺陷。
 
 ---
@@ -282,6 +290,7 @@ census: {"total":119,"shipped":119,"specified":0,"byFamily":{"learning":12,"reas
 | **P3o（已完成，§236.243）** | OAEI 属性对齐（M2）：`proposePropertyAlignments`（entity 标记、kind/domain/range 兼容性、`zone-mismatch`/`kind-mismatch` 拒绝、`equivalentProperty`/`subPropertyOf`）、转换器属性提取（缺端点属性不入文档）、评分器 variant 过滤、属性 oracle inventory/提示/解析、工作流 M2/M3 scope | P0–P3n | `ra1-M2` 验证臂 run `49927934074` P 0.8571 / R 0.3913 / F1 0.5373（tp 18/fp 3/fn 28），consistency 0、conservative 21/21；召回优先提示变体 `49928807089` 无真对增益且成本 2.46×，已回退；能力 120/120（`O-120`）；导出 69；bundle 76,819 B gzip；export census 914 孤儿 / 23 组 | — | ¥0.222950 |
 | **P3p（已完成，§236.244）** | OAEI 同参考竞品读数与 M3 验证臂：`scoreSubmission` / `scoreSubmittedAlignment` / `selectSubmittedPairs`、`oaei-prepare.py --submissions`、dispatch-only `oaei-competitors.mjs` + 工作流 | P0–P3o | 7 系统 ra1 读数 run `49939483604`；cortex M3 run `49939506091` P 0.8713 / R 0.5770 / F1 0.6943（tp 176/fp 26/fn 129），¥0.250860；ra1-M3/M2 领先 7 系统、M1 落后 Matcha 0.0032；定向覆盖 100% | — | ¥0.250860 |
 | **P3q（已完成，§236.245）** | OAEI 概念验证 profile 与 M3 属性上下文：`OaeiVerifyProfile`（strict/concept）+ 类/属性验证提示参数化、`--verify-profile` 与工作流 input、M3 属性 scope 用词法类 zone 快照作上下文 | P0–P3p | ra1 concept 三臂 run `49950390139` / `49951233826` / `49950387188` F1 0.7756 / 0.6027 / 0.7504，同参考三变体第一（+0.0318 / +0.1027 / +0.0710），consistency 0，定向覆盖 100% | — | ¥0.535228 |
+| **P3r（已实测否定，§236.246）** | OAEI 验证器三条单变量假设：`concept-context`（grandparents/children + NLF）、`concept-correspondence`（去 blanket broader/narrower）、`verify-batch 20` | P0–P3q | 三次 dispatch 均未超过 concept（M1 F1 0.7756）：run `49956166639` 0.7340 / ¥0.263304、run `49957320702` 0.6432 / ¥0.208734、run `49958032830` 0.7589 / ¥0.188202；前两者已回退，记录最佳组合不变；定向覆盖 100% | — | ¥0.660240 |
 | **P3m（已完成，§236.240）** | 对齐基线与选择性 oracle：词法 token 归一三层匹配（exact → folded → token-normal，双侧无歧义才提议）、`extendAlignmentZone` 准入（声明端点/一源一目标/`caller-supplied` cue、`O-119`）、`cortex-eval/src/ontology-oaei-oracle.ts`（inventory/prompt/parser）、`tools/oaei-conference.mjs --oracle deepseek` 与预算守卫 | P0–P3l | `ra1-M1` P 0.8797 / R 0.5367 / F1 0.6667（tp 139 / fp 19 / fn 120），consistency 0；`ontology-oaei-oracle.ts` 四维 100%；保证导出 68；能力 119/119；`./ontology` 75,943 B gzip（+839，2% 带内）；oracle 首次派发 `49827618448`（¥0.115732）读 P 0.3248 / R 0.9266 / F1 0.4810（tp 240/fp 499/fn 19），低于词法基线保持 opt-in | — | ¥0.115732 |
 | **P3l（已完成，§236.239）** | 编译闸门 F 侧与冻结层：`kernel/operators.ts`、`functions.ts`、`snapshot.ts`、`kernel.ts`、`sigma.ts`、`evaluator.ts`；`manifest.ts` 39→67、`capabilities.ts` 101→118；Operon 消费契约；`tools/ontology-kernel.mjs` 追加 28 符号；entry 预算 904 KiB、bundle 基线 `./ontology` 75,104 B gzip | P0–P3k | 65 例新测试全过；六模块四维 100%；`ontology-kernel.mjs` 67 导出 / 54 模块 / 157 说明符；`test_ontology_table.py` 6 例通过（`EXPECTED_ROWS=118`）；`pnpm check` 全绿 | — | ¥0 |
 
@@ -505,6 +514,7 @@ NFCorpus −0.99），ArguAna 仍差 9.4 点、被单独具名为未解缺口。
 | 2026-12-17 §236.243 | OAEI M2 属性对齐 46 条参考 0 召回；转换器丢弃属性；对齐层与评分器无属性实体 | 属性词法提议 + 类对齐域/值域佐证 + `extendAlignmentZone` 属性准入（`O-120`，能力 120/120、导出 69）；属性 oracle 提案+严格验证：`ra1-M2` run `49927934074` P 0.8571 / R 0.3913 / F1 0.5373（tp 18/fp 3/fn 28，¥0.064350，consistency 0）；召回优先提示变体 `49928807089`（¥0.158600，tp 18 不变、成本 2.46×）实证回退；bundle 76,819 B gzip；export census 914；累计 ¥22.021665 | 正文 §5.1 注、§11 更新；旧读数保留 |
 | 2026-12-17 §236.244 | 缺少同参考竞品复核；M1/M2 分开运行无 M3 单次验证臂；官方提交大小写命名空间与 sigkdd 实体大小写碰撞 | 新增提交打分与 `--submissions` 解析、dispatch-only 竞品工作流；ra1 7 系统读数与 cortex M3 验证臂 P 0.8713 / R 0.5770 / F1 0.6943（¥0.250860，run `49939506091`）；M3/M2 领先、M1 落后 Matcha 0.0032；定向覆盖 100%；累计 ¥22.272525 | 正文 §5.1 注、§11 更新；旧读数保留 |
 | 2026-12-17 §236.245 | strict 验证器丢弃约 88% 真提案（M1 提案 recall 0.9266 → 验证后 0.6448）；M3 属性上下文用了未验证的类 oracle 扩展区（属性真对 9 vs M2 18） | `OaeiVerifyProfile` strict/concept + `--verify-profile` + 工作流 input；M3 属性 scope 改用词法类 zone 快照；ra1 concept 臂 M1/M2/M3 F1 0.7756/0.6027/0.7504（¥0.200750/¥0.065652/¥0.268826），三变体同参考第一；定向覆盖 100% 27 例；census 920；累计 ¥22.807753 | 正文 §236.245 段、P3q 行、历史行更新；旧读数保留 |
+| 2026-12-17 §236.246 | 概念臂提案 recall 0.9266 → 验证后 0.7606（验证丢弃 43/101 真提案）；文献 NLF/扩展上下文建议与 Conference 最近对应语义待验证 | 三次单变量 dispatch：concept-context F1 0.7340（¥0.263304，回退）、concept-correspondence F1 0.6432（¥0.208734，回退）、verify-batch 20 F1 0.7589（¥0.188202，未采纳）；concept 为精度-召回轴 F1 峰值；`rar2-M3` 2026-12-17 复核仍未分发；累计 ¥23.467993 | 正文 §236.246 段、P3r 行、历史行更新；旧读数保留 |
 | 2026-12-16 §236.241 | `checkDl` 把 `datatype` 属性的 XSD range 误判为 `unknown-class`，带数据属性的 `S` 无法 `compileKernel` 冻结（cortex#5 / docs#4） | 新增共享 `XSD_RANGES`（`projection.ts`），`checkDl` 按 kind 分支：object range/domain→已声明类（`unknown-class`），datatype range→`XSD_RANGES`（否则新码 `unknown-datatype`），非法 kind→`bad-property`；新增 3 例测试（合法冻结+同 `kernelId`+`verifyKernelDigest`、非法 range 形态、`applySigmaPatch` DL 复核）；`kernel.ts` 四维 100%；能力 119/119、导出 68、bundle 75,943 B 不变；`CONSUMER-CONTRACT-Operon.md` §2.2.1/§4/§9/§10 与 Operon OAK 投影见证；¥0 | 正文 §5.1 注、§11 更新；旧读数保留 |
 
 **本轮新增文件与验证**：5 个新模块 + 6 个测试文件（`ontology-named-graphs` / `ontology-shape-cache` /
