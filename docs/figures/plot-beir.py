@@ -81,10 +81,10 @@ def render() -> None:
     fig.text(
         0.012,
         0.015,
-        'The four cortex rows were run in this repository (0 tokens per query), and they are two analyses at two\n'
-        'pairs of constants: the analysis is worth 4.1 points here and the constants under a point (0.7 at most).\n'
-        'The four published rows name their own source in beir.json; their two BM25 readings differ by 1.4\n'
-        'points, which is the harness spread a reader must allow before attributing the remaining 0.3 to anything.',
+        'The six cortex rows were run in this repository: four BM25 rows (two analyses at two pairs of constants;\n'
+        'the analysis is worth 4.1 points here, the constants under a point), a self-hosted bge-small-en-v1.5\n'
+        'dense row at 0 CNY, and a remote embedding-3 dense row (0.985 CNY estimated for SciFact). The four\n'
+        'published rows name their own source in beir.json; their two BM25 readings differ by 1.4 points.',
         fontsize=8.4,
         color='#4d5656',
     )

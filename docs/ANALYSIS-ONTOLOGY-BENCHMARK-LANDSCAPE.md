@@ -700,3 +700,16 @@ few-shot graph **0.845942** vs 基线 **0.933708**（−8.78 点）、TT 0.8993 
 其 Qwen2.5-14B 配置上的收益不可迁移到 DeepSeek Flash。OAEI `rar2-M3` 仍仅 `ra1` 可下载（2026-12-17 复核）。
 本轮预估支出 ¥3.518960，累计 ¥29.146294。
 
+**§236.249 更新（BEIR 自托管 dense 同台 + 强模型 typing 端到端 + OAEI 复核）**：BEIR 向量臂新增
+`embedding_backend=local-bge-small` 后端（Runner 本地 `sentence-transformers` `BAAI/bge-small-en-v1.5`，
+归一化、384 维、512 token 窗，OpenAI 兼容协议；`--price-per-million 0` 零费率如实入报告）：run `49982498177`
+（¥0）SciFact **0.720004**、NFCorpus **0.337520**、均值 **0.528762**。同一解析/打分口径下远程通用
+`embedding-3` 臂为 0.638451 / 0.345025 / 0.491738：SciFact **+8.16 点**、均值 **+3.70 点**——上一轮的
+dense 差距源于 embedding 权重（不是臂或解析）；自托管 dense 臂在 SciFact 上高于公开 `bge-small-en-v1.5`
+行（0.7130）**+0.70 点**且服务成本 ¥0，对 BM25 锚点 +4.11 / +1.57 点。`fig-beir-ndcg10.png` 加入两行重绘。
+LLMs4OL Task A「Flash 生成 + Pro typing」run `49982387850`（¥0.568872，2,018/2,018 complete）：graph
+**0.666087** / TT **0.830494** vs Flash typing 0.665908 / 0.826496（¥0.067712）：+0.02 / **+0.40 点**，
+1 改善 0 回归 2,017 持平，8.4×，与离线 Pro 对读逐位一致 → opt-in 非默认；强模型全量生成仍落后 Flash
+（−7.69 / 27×）。OAEI 2026-12-17 复核 `ra2 is not available`，`rar2-M3` 仍未分发。本轮 ¥0.568872，
+累计 **¥29.715166**。
+

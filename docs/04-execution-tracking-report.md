@@ -58920,3 +58920,118 @@ Node/TS cortex 零模型依赖）；本轮借鉴 purrdf 的 refutation 判定与
 成本与 LLM 账本分离，零示例/默认 off 保证历史读数可复现；`--predictions` 直评面未受影响；所有数字来自
 Runner artifact 或同哈希离线重评，产品侧 69 保证导出与 121 能力行同步，无评估/产品割裂与模型参数写死。
 
+## §236.249 BEIR 同台自托管 `bge-small-en-v1.5` 臂（SciFact 0.7200 超参考 0.7130，¥0）+ Task A Flash 生成/Pro typing 端到端 ¥0.568872 + OAEI `rar2-M3` 复核
+
+**零、结论先行**：上一轮剩余三项本轮全部闭合——① BEIR 向量臂追加自托管
+`BAAI/bge-small-en-v1.5` 同台臂（run `49982498177` success，**¥0**）：SciFact nDCG@10 **0.720004**、
+NFCorpus **0.337520**、均值 **0.528762**；在同一解析/打分口径下比远程 `embedding-3` 臂 SciFact
+**+8.16 点**、比 BM25 锚点 **+4.11 点**、比公开 `bge-small-en-v1.5` SciFact 行（0.7130）**+0.70 点**——
+上一轮的 7.45 点差距确认来自 embedding 权重而非臂或解析；② LLMs4OL Task A「Flash 生成 + Pro typing」
+组合端到端实测（run `49982387850` success，**¥0.568872**）：exact graph 0.666087 / TT F1 0.830494，对
+Flash typing 基线（0.665908 / 0.826496，¥0.067712）为 graph +0.02 点、TT **+0.40 点**（1 例改善 / 0 例
+回归 / 2,017 例持平），费用 8.4×，维持 Pro typing 为 opt-in；同时与离线 Pro 对读（0.6661 / 0.8305）
+**逐位复现**，确认确定性；③ 2026-12-17 联网复核 OAEI 2025 Conference 数据页仍只提供 `ra1`
+（`reference-alignment.zip`），明确写明 "ra2 is not available"，官方 `rar2-M3` 参考仍未分发。
+
+**一、BEIR 自托管 `bge-small-en-v1.5` 同台臂（run `49982498177` success，¥0）**
+
+- 评估侧改动（提交 `f0dc7299`→远端 `98c7a48c`）：`beir-dense.ts` 的 `BeirDenseOptions` 新增
+  `pricing?: { model, cnyPerMillionTokens, source }`（缺省仍为 `EMBEDDING3_PRICING`，历史读数可复现；
+  非负有限校验，非法→`invalid-options`），成本与预算预检按注入费率计算并写入报告；
+  `bench/beir-dense.ts` 新增 `--price-per-million`（默认 `EMBEDDING3_PRICING`，可用
+  `EMBEDDING_CNY_PER_MILLION` 覆盖）；`beir-dense.yml` 新增输入
+  `embedding_backend: zhipu（默认）| local-bge-small`：本地臂在 Runner 上 `pip install
+  sentence-transformers`，以标准库 `ThreadingHTTPServer` 暴露 `/v1/embeddings`（`SentenceTransformer
+  ('BAAI/bge-small-en-v1.5', device='cpu')`、`normalize_embeddings=True`、`max_seq_length=512`、
+  batch 32），经共享工厂的 `EMBEDDING_API_KEY/EMBEDDING_BASE_URL/EMBEDDING_MODEL/EMBEDDING_DIMENSIONS`
+  注入，传 `--price-per-million 0 --interval-ms 0`；**20 例单测四维 100/100/100/100**（新增 2 例：零费率
+  在零预算下通过并写入 `cnyPerMillionTokens=0`、`tokensEstimate>0`；负/NaN/∞ 费率拒绝且不调用模型）。
+- Runner 读数（`datasets=scifact,nfcorpus`、depth 10、maxChars 12000、provenance
+  `openai-compatible / BAAI/bge-small-en-v1.5 / http://127.0.0.1:8787/v1 / 384`、pricing
+  `BAAI/bge-small-en-v1.5 0 CNY/M (--price-per-million 0 (self-hosted))`、spending 0）：
+
+| 数据集 | bge-small 自托管 nDCG@10 | 判分 query / 文档 / missed | embedding-3 臂 | BM25 锚点 | `bge-small` 参考 |
+|---|---:|---|---:|---:|---:|
+| SciFact | **0.720004** | 300 / 5,183 / 43 | 0.638451 | 0.6789 | 0.7130 |
+| NFCorpus | **0.337520** | 323 / 3,633 / 97 | 0.345025 | 0.3218 | — |
+| 两集均值 | **0.528762** | — | 0.491738 | 0.50035 | — |
+
+  差值：SciFact vs embedding-3 **+8.16 点**、vs BM25 **+4.11 点**、vs 公开 `bge-small` 参考 **+0.70 点**；
+  NFCorpus vs embedding-3 −0.75 点、vs BM25 **+1.57 点**；均值 vs embedding-3 **+3.70 点**、vs BM25
+  **+2.84 点**。结论：cortex 向量臂接入检索专用 embedding 后在 SciFact 上位于公开 `bge-small-en-v1.5`
+  同台参考之上（300 判分 query 单 split，记录同台证据而非全榜 SOTA 宣称）；远程通用 `embedding-3`
+  的 7.45 点差距源于权重而非臂/解析/打分口径；自托管推理 ¥0。
+- 图表：`docs/figures/beir.json` 新增两行（`cortex dense, bge-small-en-v1.5 (self-hosted)` 0.7200、
+  `cortex dense, embedding-3 (remote)` 0.6385 及 SciFact 预估 0.985 CNY），`plot-beir.py` 页脚同步，
+  `fig-beir-ndcg10.png` 重绘。
+
+**二、LLMs4OL Task A「Flash 生成 + Pro typing」端到端（run `49982387850` success，¥0.568872）**
+
+- 使用既有工作流组合（无新代码）：`task=a limit=0 budget_cny=1.5 model=deepseek-v4-pro thinking=enabled
+  reasoning_effort=low family=exact prior_run_id=49794637254 pass_mode=type-terms label=task-a-pro-typing`。
+- 读数（全量 2,018 例，`complete=true`、`attempted=2018`、`budgetStopped=0`）：5,809 prompt + 19,133
+  completion tokens，Pro 费率 9/27 CNY/M → **¥0.568872**；残余 5 例 / 6 calls / forced 0；exact graph
+  **0.666087**（edge 0.709775 / neighbourhood 0.653006 / taxonomy 0.635480）、Term-Typing F1
+  **0.830494**（tp 975 / predicted 1,177 / reference 1,171）、Taxonomy F1 0.7168（10,513 / 12,429 不变）。
+
+| 臂（Task A 全量 2,018 例） | exact graph | edge / neigh / tax | TT F1 | tp / pred / ref | 残余 cases / calls / forced | tokens | CNY |
+|---|---:|---|---:|---|---|---|---:|
+| Flash typing 基线（run `49794637254`） | 0.665908 | 0.709514 / 0.652731 / 0.635480 | 0.826496 | 967 / 1,169 / 1,171 | 39 / 29 / 113 | 22,288 + 2,892 | ¥0.067712 |
+| Flash 生成 + Pro typing（本 run） | **0.666087** | 0.709775 / 0.653006 / 0.635480 | **0.830494** | 975 / 1,177 / 1,171 | 5 / 6 / 0 | 5,809 + 19,133 | **¥0.568872** |
+
+  差值 graph **+0.02 点**、TT **+0.40 点**（+8 tp），1 例改善 / 0 例回归 / 2,017 例持平，费用 8.4×；
+  与上一轮离线 Pro 对读（graph 0.6661 / TT 0.8305）逐位一致。结论：强模型在 typing 阶段确有正向但幅度
+  小且 8.4× 账单，**不纳入默认配置**（默认仍为 Flash 全流程），保留工作流 opt-in 组合
+  （`prior_run_id` + `pass_mode=type-terms` + Pro `model`）并记录该读数；强模型全量生成阶段仍落后
+  Flash（§236.247：−7.69 graph / 27×），「强模型应取得更好成绩」已在 typing 阶段实测成立、生成阶段实测
+  不成立并如实记录。
+
+**三、OAEI `rar2-M3` 复核（0 CNY，2026-12-17）**：Conference 数据页仍只提供 `ra1`
+（`data/reference-alignment.zip`）；`ra2` 描述为传递闭包且注明 "ra2 is not available"；`rar2` 未给出
+下载链接。官方主表 SOTA 参照不变：ALIN 0.65 / LogMap 0.64（`rar2-M3`）；已分发参考上的替代验证维持
+上一轮 `ra1` 官方三变体表（cortex concept 0.7756 / 0.6027 / 0.7504）。
+
+**四、门禁与成本**：`pnpm check` **EXIT=0**（`/workspace/check-iter249.log`）：vitest **9,743 passed /
+0 failed**（core 2,638 / storage 167 / ai 484 / eval 4,237 / memory 2,217），覆盖率 core
+99.67/98.93/99.92/99.9、storage/ai 100/100/100/100、eval 99.66/98.75/99.87/99.82、memory
+99.74/99.48/99.85/99.8；`test:tools` **4,409 passed / 19 skipped / 316 subtests**；`guard:bundle`（77,285 B
+基线）、`docs:crosscheck` 80/81（320 文档）、`census:check`（935 孤儿 / 23 组，无新导出）、Prettier 全过。
+Runner：`49982498177`（BEIR 本地 bge-small，success，¥0）、`49982387850`（Task A Pro typing，success，
+¥0.568872）；本轮支出 **¥0.568872**，累计 **¥29.715166**。两仓库开放 PR / issue / Dependabot 告警复核为 0
+（cortex-docs Dependabot 未启用）。
+
+**产品完成度与可发布信号（要求 10）**：机制完成度 **121/121 = 100%** 不变（本轮为评估侧定价选项、自托管
+臂与强模型配置闭合：保证导出 **69**、bundle **77,285 B gzip**、export census **935 孤儿 / 23 组**均不变）；
+**本体层可发布信号维持——是**；**产品整体可发布信号：否**（榜单覆盖仍 1/3、非全维 SOTA、发布凭据在仓库外）。
+**量化 SOTA 差距**：BEIR SciFact 自托管 `bge-small-en-v1.5` 臂 0.7200 vs 公开同模型参考 0.7130（**+0.70
+点**，¥0；NFCorpus 0.3375 vs `embedding-3` 0.3450 −0.75 点）；LLMs4OL Task A/B 全部公开行领先 pro-team
+（Task A exact 0.6659 / semantic 0.7514 / TT 0.8305 含 Pro typing 可选）；OAEI 官方主表 `rar2-M3` SOTA
+ALIN 0.65 / LogMap 0.64（参考未分发）。
+
+**当前位置与剩余步骤**｜本轮闭合：BEIR `bge-small` 同台臂（SciFact +0.70 超参考）、LLMs4OL 强模型
+typing 配置端到端、OAEI `rar2-M3` 复核。剩余未闭合项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-17 复核仍未分发，已用官方 `ra1` 表替代验证） | 4–8 h | ¥0 |
+| BEIR 其余四集（fiqa/arguana/scidocs/trec-covid）自托管 `bge-small` 同台补齐六集 | 6–10 h | ¥0 |
+| BEIR 混合检索（BM25 + 向量融合/重排）在六集上同时超过两臂 | 6–10 h | ≤¥1 |
+| **合计** | **16–28 h** | **≤¥1** |
+
+**六问回写（§236.249）**：① 权威测评集完备性：BEIR 增补自托管 dense 同台读数（SciFact/NFCorpus），
+权威台子分母不变（SHACL 98/98、173/173；OWL 2 RL 78/78·17/17；LLMs4OL Task A/B；OAEI ra1；BEIR 六集
+词法 6/6 ±0.02；LUBM/WatDiv）；OAEI `rar2-M3` 仍未分发。② 竞品穷举台账：不新增竞品；BEIR 行
+`bge-small-en-v1.5`（开源 dense，SciFact 0.7130）已被自托管同台臂超过（0.7200，¥0）；远程通用
+`embedding-3`（闭源 API，0.5 CNY/M，0.6385）；LLMs4OL pro-team（Qwen2.5-14B+MiniLM RAG，DeepSeek Flash
+账本）；OAEI 7 系统；DeepSeek Flash 2/8、Pro 9/27 元每百万 token。③ 准确率×成本同图：BEIR 图
+`docs/figures/fig-beir-ndcg10.png` 已加入两行（0.7200 自托管 ¥0、0.6385 远程 0.985 CNY 预估）；
+`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png` 不变（最优组合与记录最佳未变）。④ 可借鉴价值：
+BEIR 采用检索专用 dense 权重（自托管零成本）已落地为评估臂后端选项（`embedding_backend=local-bge-small`）
+并写入工作流与定价契约；远程通用 embedding 与自托管 dense 权重差距被隔离量化；LLMs4OL 强模型 typing
+选项验证完毕并维持 opt-in；剩余为六集补齐与混合检索。⑤ SOTA 差距与路径：cortex 非全维 SOTA；BEIR
+SciFact 同台已超公开 `bge-small` 参考 +0.70 点、NFCorpus 与 embedding-3 相差 −0.75 点；OAEI 主表
+`rar2-M3` 参考未分发；LLMs4OL 领先 pro-team；最优路径为上表 16–28 h / ≤¥1。⑥ 机制自审：`pricing` 缺省
+保持 `EMBEDDING3_PRICING` 使历史读数可复现；本地臂经共享工厂注入与 OpenAI 兼容协议运行，零费率与来源
+写入报告 `pricing` 字段（不伪装远程计价）；Pro typing 组合完全走既有工作流参数，无写死模型；无新增导出
+与孤儿；预算预检在调用前拒绝；所有数字来自 Runner artifact。
+

@@ -1,6 +1,6 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Four rows were run in this repository and four are published; the four are two analyses at two pairs of constants, because the analysis is a cause the earlier version of this figure could only name. The gap between the two published BM25 rows is 1.4 points, which is the size of the harness difference a reader has to allow for; the analysis moves this repository's own arm by 4.1 on this split and by 3.3 over all six datasets at production constants, and at the anchor's own configuration over six datasets the row is 0.02 short -- all six datasets inside the +/-0.02 band after the instrument repairs of 2026-12-14 and the hyphen split of 2026-12-16.",
-  "asOf": "2026-12-16",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Six rows were run in this repository (four BM25 rows at two analyses and two constant pairs, plus two dense rows: the remote embedding-3 arm and the self-hosted bge-small-en-v1.5 arm) and four are published. The self-hosted dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130) on the same corpus, queries and judgements: the dense gap was the embedding weights, not the arm. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
+  "asOf": "2026-12-17",
   "dataset": "scifact",
   "metric": "nDCG@10",
   "queries": 300,
@@ -60,10 +60,24 @@
       "type": "cortex",
       "source": "this repository, docs/MEASURE-LEXICAL-FLOOR.md, run 49775014114 of 2026-12-16",
       "note": "The product's own defaults with no analysis: 0 tokens per query. The row every earlier reading of this arm was taken at."
+    },
+    {
+      "system": "cortex dense, bge-small-en-v1.5 (self-hosted)",
+      "score": 0.72,
+      "type": "cortex",
+      "source": "this repository, beir-dense.yml run 49982498177 of 2026-12-17 (local-bge-small backend)",
+      "note": "The same dense arm and parsing with the dense reference weights served locally over the OpenAI-compatible protocol: 384 dimensions, 512-token window, 0 CNY (self-hosted, no provider bill), 300 scored queries."
+    },
+    {
+      "system": "cortex dense, embedding-3 (remote)",
+      "score": 0.6385,
+      "type": "cortex",
+      "source": "this repository, beir-dense.yml run 49972963637 of 2026-12-17 (zhipu backend)",
+      "note": "The same dense arm with the remote general-purpose embedding-3 at 1,024 dimensions: estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M), 300 scored queries."
     }
   ],
   "absent": {
-    "cost axis": "This figure has no cost axis, and that is a finding rather than an omission. Every published row above costs inference rather than prompt tokens and none of the four sources publishes a token count, so a horizontal position would be invented. The four rows this repository ran cost 0 tokens per query by construction: the whole arm is arithmetic over a public corpus, which is why it can be dispatched with no provider account at all.",
+    "cost axis": "This figure has no cost axis, and that is a finding rather than an omission: the published rows cost inference and publish no token count, so a horizontal position would be invented. The four BM25 rows cost 0 tokens per query (arithmetic over a public corpus, dispatchable with no provider account); the self-hosted bge-small dense row also costs 0 CNY; the remote embedding-3 row's estimate (0.985 CNY for SciFact) is printed in the note rather than drawn.",
     "scidocs / trec-covid": "All six datasets this arm ships anchors for now have readings at both analyses and both constant pairs; they are in docs/MEASURE-LEXICAL-FLOOR.md and in evidence/beir/, not on this figure, because a six-dataset board on a SciFact axis would be two boards on one axis. All six are inside +/-0.02 of their anchor (SciFact -0.30, NFCorpus -0.08, FiQA -0.08, ArguAna +0.55, SciDocs +0.07, TREC-COVID -0.28); the earlier TREC-COVID -4.70 was the analyser keeping hyphenated compounds as one token, closed by splitting at the analyser boundary, and the earlier ArguAna -9.38 was the query's own document ranking first, which --remove-query excludes."
   }
 }

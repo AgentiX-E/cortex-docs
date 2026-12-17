@@ -12631,3 +12631,19 @@ Taxonomy 0.9032 vs 基线 0.933708 / 1.0000 / 0.9501（**−8.78 / −10.07 / �
 （`test_ontology_table.py` 120→121、`ontology-gate.test.ts` 120→121）。本轮预估支出 ¥3.518960，累计 ¥29.146294；
 剩余项见 §236.248（OAEI rar2 分发后复核、BEIR 换 `bge-small` 同台、LLMs4OL 强模型生成/typing 配置确认）。
 
+**§236.249 更新（BEIR 自托管 `bge-small-en-v1.5` 同台 + Task A Pro typing 端到端 + OAEI 复核）**：`beir-dense.ts`
+新增 `pricing` 选项（缺省 `EMBEDDING3_PRICING` 不变；非负有限校验）、`bench/beir-dense.ts` 新增
+`--price-per-million`、`beir-dense.yml` 新增 `embedding_backend: zhipu|local-bge-small`（本地 Runner 起
+`sentence-transformers` `BAAI/bge-small-en-v1.5` 384 维 OpenAI 兼容服务，`--price-per-million 0 --interval-ms 0`）；
+`beir-dense.test.ts` **20 例四维 100/100/100/100**。Run `49982498177` success（¥0）：SciFact **0.720004**
+（300 query / 5,183 docs / 43 missed）、NFCorpus **0.337520**（323 / 3,633 / 97）、均值 **0.528762**；
+对 `embedding-3` 臂（0.638451 / 0.345025 / 0.491738）SciFact +8.16 / NFCorpus −0.75 / 均值 +3.70 点，
+对 BM25 锚点 +4.11 / +1.57 点，对公开 `bge-small` SciFact 0.7130 **+0.70 点**——差距确认为 embedding 权重。
+LLMs4OL Task A「Flash 生成 + Pro typing」run `49982387850` success（2,018/2,018，complete）：exact graph
+**0.666087** / TT F1 **0.830494**（tp 975/1,177/1,171）、Taxonomy 0.7168，5 例/6 calls，5,809+19,133 tokens，
+**¥0.568872**；对 Flash typing 基线（0.665908 / 0.826496，¥0.067712）graph +0.02 / TT +0.40 点，1 改善
+0 回归 2,017 持平，8.4× 成本 → 维持 opt-in、默认 Flash。OAEI 2026-12-17 复核 `ra2 is not available`、
+`rar2-M3` 仍未分发。`pnpm check` EXIT=0：vitest **9,743 passed**（eval 4,237）、`test:tools` 4,409 passed /
+19 skipped；本轮 ¥0.568872，累计 **¥29.715166**；`fig-beir-ndcg10.png` 已加两行并重绘。剩余：OAEI rar2 分发后
+复核 4–8 h ¥0、BEIR 其余四集自托管 bge-small 同台 6–10 h ¥0、BEIR 混合检索 6–10 h ≤¥1（合计 16–28 h ≤¥1）。
+

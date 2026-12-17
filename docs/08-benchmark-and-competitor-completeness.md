@@ -400,3 +400,23 @@ tax .824924）、TT F1 0.8993、Taxonomy F1 0.9032、predicted 1,043、parsedEmp
 复核仍只提供 `ra1`（"ra2 is not available"），官方 `rar2-M3` 未分发。本轮预估支出 ¥3.518960、累计 ¥29.146294；榜单
 覆盖 1/3、整体 SOTA 结论不变。
 
+**§236.249 补充（BEIR 自托管 `bge-small-en-v1.5` 同台臂 + Task A Pro typing 端到端 + OAEI 复核）**：
+`beir-dense.ts` 新增 `pricing` 选项（缺省 `EMBEDDING3_PRICING`；非负有限校验）、bench 新增
+`--price-per-million`、workflow 新增 `embedding_backend=zhipu|local-bge-small`（Runner 本地
+`sentence-transformers` `BAAI/bge-small-en-v1.5`，384 维、归一化、512 token 窗，OpenAI 兼容
+`/v1/embeddings`；`--price-per-million 0 --interval-ms 0`）；`beir-dense.test.ts` 20 例四维 100%。Run
+`49982498177` success（¥0，provenance `openai-compatible / BAAI/bge-small-en-v1.5 / 384`，pricing 0 费率，
+spending 0）：SciFact nDCG@10 **0.720004**（300 / 5,183 / 43 missed）、NFCorpus **0.337520**（323 / 3,633 / 97
+missed）、均值 **0.528762**。对 embedding-3 臂（0.638451 / 0.345025 / 0.491738）：SciFact **+8.16 点**、
+NFCorpus −0.75 点、均值 **+3.70 点**；对 BM25 锚点（0.6789 / 0.3218）：**+4.11 / +1.57 点**；对公开
+`bge-small-en-v1.5` SciFact 行 0.7130：**+0.70 点**——确认上一轮 7.45 点差距源于 embedding 权重而非臂。
+`fig-beir-ndcg10.png`（`beir.json` + `plot-beir.py`）新增两行后重绘。LLMs4OL Task A「Flash 生成 + Pro typing」
+run `49982387850` success（`deepseek-v4-pro` thinking enabled effort low，prior `49794637254`，`pass_mode=type-terms`，
+2,018/2,018 complete）：exact graph **0.666087** / TT F1 **0.830494**（tp 975 / 1,177 / 1,171）/ Taxonomy 0.7168；
+5 残余例 / 6 calls；5,809 prompt + 19,133 completion = **¥0.568872**。对 Flash typing 基线（0.665908 /
+0.826496，¥0.067712）：graph +0.02 点、TT **+0.40 点**，1 例改善 / 0 回归 / 2,017 持平，8.4×成本；与离线
+Pro 对读 0.6661 / 0.8305 逐位一致；维持 Pro typing 为 opt-in（`prior_run_id`+`pass_mode=type-terms`+Pro
+`model`），默认 Flash 全流程。OAEI 数据页 2026-12-17 复核仍只提供 `ra1`（"ra2 is not available"），
+`rar2-M3` 未分发，主表锚点 ALIN 0.65 / LogMap 0.64 不变。本轮支出 ¥0.568872，累计 **¥29.715166**；榜单覆盖
+1/3、整体 SOTA 结论不变。
+
