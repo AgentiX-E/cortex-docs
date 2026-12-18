@@ -59509,3 +59509,41 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **六、门禁、成本与完成度**：`pnpm check` 在提交 `24152efe` 上 EXIT=0（见上）；cortex-docs `neutrality-check` / `check-analysis-record` 全过。**本轮 Runner 支出 79.525492 CNY，累计 123.376330 CNY**（`R2` 79.525492 为 partial，`R2c` 另计 ≤ 115）。机制完成度 **121/121 = 100%**；本体层可发布信号**是**，整体可发布信号**否**（榜单覆盖 1/3、非全维 SOTA）。
 
 **七、六问回写（§236.256）**：① 权威测评集完备性：BEIR 六集在 hybrid / dense / 融合设计上已有完整读数（§236.255），交叉编码器重排新增五集读数（jina 五集全正、bge-v2-m3-int8 五集两负），ArguAna 待两在途 run 补齐；OAEI `ra1` 与官方 `rar2-M3` 九行表已记录（参考不分发，无需用户操作）。② 竞品穷举台账：不新增竞品；OAEI 九行、主榜基线 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8% 不变；重排器读数均为本地开源模型（0 CNY）。③ 准确率×成本同图：`fig-beir-ndcg10.png` 13 行不变（重排读数尚未进图，待 arguana 补齐与产品等价核对后同批更新）；`fig-oaei-ra1-f1.png`、`fig-llms4ol-accuracy-vs-cost.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：本轮无外部依赖；R2 的两个缺陷说明读者家族实验的“记账”与“身份”纪律比换模型更先决——第五键 `failed` 与入口清槽是家族无关的产品改进，已进主干。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；重排读数显示 jina-reranker-v2 在五集全部为正、TREC-COVID 0.8113 / FiQA 0.4443 刷新本仓自托管板读数；剩余路径（均 ¥0 或预注册内）：arguana 重排补齐 1–2 h、R2c 处理臂派发与判读 2–4 h（≤100 CNY）、点 16 产品等价核对 1–2 h、OAEI 待分发（无需用户操作）。⑥ 机制自审：`failed` 计数与清槽由 `thrown-reader-call.test.ts` 5 条真实 LLM 抛错（`ProviderContentRefusal`）测试钉住；报告层对旧产物缺失 `failed` 渲染 `n/a` 不伪造 0；`bench-memory-arm` 对 `failed` 非法值 fail-closed；`#completeReader` 包住全部四条读者调用路径、无遗漏；产品代码不写死数据集、不按数据集分支；重排评估经产品 `rerankHits`/`OpenAICompatibleReranker`，`SearchIndex` 的 `k`/`pool` 等价条件已写明待核。
+
+## §236.257 点 16 产品闭环（`SearchIndexOptions.candidates`）+ BEIR 重排五集终值（jina +3.55 点，ArguAna 触顶）+ R2c 对照臂完成、处理臂在途
+
+**一、点 16 闭环：评估侧重排配置现在可由产品逐项表达（commit `c8219de3` → 远端 `192d6c4b`；手册 `4ab76ece` → `736112d8`）**
+
+- **缺口**：评估臂的 rerank 最佳组合是 `--candidates 100 --rerank-pool 30 --depth 10`（每通道前 100 融合，取融合前 30 送交叉编码器，按 top-10 计分）。产品 `SearchIndex` 此前只有 `k` 一个宽度：`search(q, 30)` 是“每通道 30 → 融合 → 整池 30 重排”，与评估配置不是同一个候选集——RRF k=60 下，双通道均第 2 的候选得 `2/62 = 0.0323`，高于仅单通道第 1 的 `1/61 = 0.0164`，前者在 30 宽的通道表里根本不存在。这是 §236.253 记下“重排未采纳故无偏差”后、jina 被采纳时必然出现的“评估采用、产品无法复现”偏差。
+- **实现**：`SearchIndexOptions.candidates?: number`（缺省 = 本次搜索宽度 `k`，历史读数逐位不变）；`SearchCensus.candidates` 报告解析后的深度（`k` 相同、深度不同不再读作同一排序）；`SearchCensusRecord.candidates?: number` 可选（旧产物缺失时不伪造；存在但非非负整数时整条记录拒收）；导出 `assertSearchCandidates()` 在 `SearchIndex` 构造与 `CortexMemory` 构造（`assembleMemory` 阶段、任何 `remember()` 之前）各拦一次；每次搜索 `k > candidates` 抛 `RangeError` 且不污染上一次 census；单通道无重排路径截断到 `k`；多查询路径的每通道内层融合改用 `candidates`。
+- **评估 ↔ 产品映射（写入手册 §6.9）**：`--candidates C --rerank-pool P --depth D` ↔ `new SearchIndex({ candidates: C, rerank })` + `search(q, P)` 取前 D 条。BEIR 最佳组合即 `{ candidates: 100, rerank }` + `search(q, 30)` 取前 10；`k = 100` 会多付 3.3 倍重排对且不是同一池，`candidates = 30` 会换掉融合头。
+- **测试（TDD）**：新建 `search-candidates.test.ts` 10 条——深度改变榜首（窄 [A] → 宽 [C]）、重排恰好收到 `k` 个来自深层融合的候选（`['2','0']`，pairs = 2）、单通道截断到 `k`、多查询计划内层融合用深度（[E] → [D]）、构造拒 5 类非法值、窄于默认宽度拒绝（`candidates:10` 单独配置被拒）、per-call 超宽拒绝且 census 保持上次读数、`assembleMemory` 传递（`k=30, candidates=100` 到 census）与组装期拒绝（默认宽度 256）；`search-census-account.test.ts` +3 条（携带 100 与 k=30 并列、旧 payload 缺失不写伪值、非法值整条拒绝）。
+- **门禁（`c8219de3`）**：build / `test:tools` 4,418 passed · 19 skipped · 318 subtests / 全部 guard / lint / typecheck / `manual:check`（2 页 55 例 87/87 选项）/ `census:check`（989 孤儿）/ vitest **9,951 passed**（core 2,647 · storage 167 · ai 485 · eval 4,345 · memory 2,307）/ `coverage:gate` 297 文件 4 维 20 豁免 0 ratchet（eval 99.69/98.81/99.88/99.84、memory 99.77/99.45/99.87/99.82）/ readings · acceptance · `docs:crosscheck` 80/81 / prettier 全过；`export-census-baseline.json` 重建（exports 2,393→**2,394**、withCaller 1,404→**1,405**、孤儿 **989** 不变，并刷新 R2 修复后 `report.ts` / `llm-factory.ts` / `rerank.ts` 的行号）。Verify `50397395485`（`0ad32da1`）4/4 success；`50404817698`（`192d6c4b`）在途。
+
+**二、BEIR 交叉编码器重排：ArguAna 两 run 均被 350 分钟上限取消，读数定为五集**
+
+| 后端（自托管 ONNX，0 CNY） | SciFact | NFCorpus | FiQA | SciDocs | TREC-COVID | 五集宏均值 | 池化配对 Δ（95% CI） | W/T/L |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| hybrid 基线（candidates 100） | 0.738229 | 0.363440 | 0.362795 | 0.195123 | 0.768231 | 0.485564 | — | — |
+| `BAAI/bge-reranker-v2-m3-int8`（pool 30） | 0.747760 | 0.356529 | 0.429122 | 0.182223 | 0.807917 | 0.504710（+1.91 点） | +0.0141 [+0.0069,+0.0213] | 646/1075/600 |
+| `jinaai/jina-reranker-v2-base-multilingual`（pool 30） | **0.775854** | **0.377244** | **0.444255** | **0.196397** | **0.811346** | **0.521019（+3.55 点）** | **+0.0310 [+0.0242,+0.0377]** | 713/1101/507 |
+
+- 缺口：`50347453054`（jina）与 `50347856328`（bge-v2-m3-int8）自 17:16Z/17:18Z 起跑满 350 分钟后被取消（`cancelled`，无产物）；ArguAna（1,406 查询 × 30 对、长文档）与上一轮 MiniLM 的 ArguAna 失败同形，TREC-COVID 式的分片只切 dense 文档通道、不切查询。两后端读数均明确标为**五集**（2,321 查询），不写成六集 SOTA。
+- 采纳与交付：`jina-reranker-v2` 五集全正，交付形态即上节 `{ candidates: 100, rerank }` + `search(q, 30)`；`OpenAICompatibleReranker` 指向自托管 `/rerank`（工作流用 fastembed 起 `jinaai/jina-reranker-v2-base-multilingual` 服务）。此前三个负面重排读数（MiniLM-L-6 −3.17 点、bge-reranker-base 两集回退、bge-v2-m3-int8 两集回退）保留在手册同段。
+- 图表：`docs/figures/beir.json` 13→**15 行**（新增 `bge-reranker-v2-m3-int8` 0.7478、`jina-reranker-v2` 0.7759，均 0 CNY），`plot-beir.py` x 轴上限 0.78→0.80，`fig-beir-ndcg10.png` 重绘且 `--check` 通过。手册 §6.9 新增 `candidates` 段并更新重排段（五集读数 + ArguAna 触顶 + 第六集 open），`manual:check`、manual probe 7 测试、`docs:crosscheck` 全过。
+
+**三、R2c（`PREREGISTRATION-READER-FAMILY.md` §8）**
+
+- 对照臂 **`50398284811`**（head `0ad32da1`，22:06Z–22:27Z，21 分钟，success）：121 题 × 4 轮；`abstentionReasons { empty:0, threshold:0, llm:3, answered:481, failed:0 }`（五键合计 **484**，第五键首次在真实产物中出现）；`ablation.baselineAggregate.avg 86.57%`（104.75/121）、`featureAggregate.avg 89.88%`（108.75/121，臂内两臂，不作家族判据）；calls 1,217、prompt 7,269,427（cacheHit 6,156,233 = 84.7%）、completion 949,508、truncatedCalls 0、transportRetry attempts 1,257 / retried 0；判官两臂钉 `deepseek-chat`（`source: pinned`）；按 `spend-projection` 计约 **6.31 CNY**（≤15 预算）。
+- 处理臂 **`50402292463`**（`zhipu:glm-4.6`，预算上限 100 CNY，`--pair-with 50398284811`，同一 head `0ad32da1`）22:31Z 派发，`Run cortex-memory A/B` 步骤运行中；判读与判据不变（`R2.1` ≥ +5 题、`R2.2` p<0.05、`R2.3` 121/121 同一、`R2.4` llm ≤ 5）。两臂完成后按 §5 后果表处置。
+
+**四、六问回写（§236.257）**：① 权威测评集完备性：BEIR 交叉编码器重排新增两后端五集读数（ArguAna 被 350 分钟上限取消，缺口显式保留并列为剩余项）；hybrid/dense/融合设计六集读数不变；OAEI `ra1` 与官方 `rar2-M3` 九行表不变（参考不分发、无需用户操作）；R2c 在途。② 竞品穷举台账：不新增闭源竞品；新增自托管开源重排器两行（`jinaai/jina-reranker-v2-base-multilingual`、`BAAI/bge-reranker-v2-m3-int8`，ONNX 自托管 0 CNY，pairs 可计费：SciFact 9,000 = 300 × 30）；主榜基线保持 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8%。③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png` 15 行（新增 0.7759 / 0.7478 两行，0 CNY）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：开箱交叉编码器路线已穷尽（四个后端：MiniLM-L-6 负、bge-reranker-base 负、bge-v2-m3-int8 两集负、jina-reranker-v2 五集全正）；得到的通用能力是 `candidates` 深度与 `k` 解耦，不写死模型/数据集。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；BEIR SciFact 板最高读数为本仓 jina 重排 0.7759（0 CNY），五集宏均值 0.5210 对融合 0.4856；OAEI `rar2-M3` SOTA 仍 ALIN 0.65；主榜差距 −2.2 点（93.40% / 7,346 对 95.6% / 7,400）。剩余：R2c 处理臂判读 1–3 h（≤¥100 预注册内）、ArguAna 重排查询分片补齐 3–5 h ¥0、OAEI 待外部分发（无需用户操作）。⑥ 机制自审：`candidates` 缺省等于 `k` 使旧路径逐位不变（`new SearchIndex({k,candidates:k})` 与无选项对照测试）；per-call 拒绝在写槽位之前；`SearchCensusRecord` 可选字段保持旧产物可读；重排读数经产品 `rerankHits`、失败以 `rerank-refused` 拒绝发布；手册数字与产物 JSON 逐一核对（0.7759/0.7478/0.5210/0.5047/2,321/713/1101/507）。
+
+**五、当前位置与剩余步骤**：机制完成度 **121/121 = 100%**；本体层可发布信号**是**、整体**否**。本轮 cortex 支出 ¥0，Runner 累计 **123.376330 CNY**（`50402292463` 预注册上限 100，另计）。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| R2c 处理臂完成与判读（`50402292463` 运行中，完成即跑 `reader-rung.py --require-identity --require-pinned-judge`） | 1–3 h | ≤ ¥100（预注册内） |
+| ArguAna 重排补齐（评估侧按查询分片或独立查询切片，需先加法与测试再派发） | 3–5 h | ¥0（本地 Runner） |
+| OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
+| **合计** | **4–8 h** | **≤ ¥100** |

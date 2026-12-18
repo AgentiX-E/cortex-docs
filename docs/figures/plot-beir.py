@@ -69,7 +69,7 @@ def render() -> None:
             fontsize=10,
             fontweight='bold' if row['type'] == 'cortex' else 'normal',
         )
-    ax.set_xlim(0.58, 0.78)
+    ax.set_xlim(0.58, 0.80)
     ax.set_xlabel(
         f"{board['metric']} on BEIR {board['dataset']} ({board['queries']} queries), higher is better"
     )

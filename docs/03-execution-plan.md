@@ -12733,3 +12733,15 @@ Python 工具全过。按 `PREREGISTRATION-READER-FAMILY.md` §8 在当前修订
 参考官方不单独分发，**无需用户操作**，按 `ra1` 同集对照与官方九行表记录并禁止跨参考同表排序。本轮 ¥79.525492，
 累计 ¥123.376330。剩余：ArguAna 重排补齐 1–2 h ¥0、R2c 处理臂派发与判读 2–4 h（≤¥100）、点 16 重排 `k=pool` 产品
 等价核对与 `USER-MANUAL` §6.9/`beir.json`/图更新 1–2 h ¥0。
+
+**§236.257 更新（点 16 产品闭环 `candidates` + BEIR 重排五集终值 + R2c 对照臂完成/处理臂在途）**：产品 `SearchIndexOptions.candidates`
+解耦通道深度与搜索宽度（缺省 = k 逐位不变；`SearchCensus.candidates` 与 `SearchCensusRecord.candidates` 可选报告；`assertSearchCandidates`
+在 `SearchIndex` 与 `assembleMemory` 构造期拦截；per-call 超宽抛 `RangeError`），评估 `--candidates 100 --rerank-pool 30 --depth 10`
+↔ 产品 `{ candidates: 100, rerank }` + `search(q, 30)` 取前 10（手册 §6.9）；`c8219de3`→远端 `192d6c4b`。TDD 新测 10 + 3 条；
+门禁 vitest 9,951 passed、coverage gate 297 文件 0 ratchet（memory 99.77/99.45/99.87/99.82、eval 99.69/98.81/99.88/99.84）、
+manual 2 页 55 例 87/87、census 孤儿 989、export baseline exports 2,394 / withCaller 1,405。BEIR 交叉编码器重排：ArguAna 两 run
+（`50347453054`/`50347856328`）触 350 分钟上限 cancelled，读数定为五集（2,321 查询）：jina-reranker-v2 宏均值 0.485564→**0.521019**
+（池化 +0.0310 CI[+0.0242,+0.0377] W/T/L 713/1101/507，五集全正）、bge-reranker-v2-m3-int8 0.504710（+0.0141 CI[+0.0069,+0.0213]，
+NFCorpus/SciDocs 回退）；`beir.json` 13→15 行（0.7759 / 0.7478，0 CNY），`fig-beir-ndcg10.png` 重绘。R2c 对照臂 `50398284811`
+success（484 题-轮 = answered 481 + llm 3，failed 0，6.31 CNY），处理臂 `50402292463`（`zhipu:glm-4.6`，≤100 CNY，同 head `0ad32da1`）
+运行中。本轮 Runner 支出 ¥0，累计 ¥123.376330。剩余：R2c 判读 1–3 h（≤¥100）、ArguAna 查询分片重排 3–5 h ¥0、OAEI rar2-M3 待外部触发（无需用户操作）。

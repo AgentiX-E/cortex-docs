@@ -767,3 +767,10 @@ bge-base 六集宏均值补齐：等权 **0.511762**（bge-small 0.502667）、1
 §236.253 的 `over 5` 标注关闭。官方 OAEI Conference 结果页现公布 `rar2-M3` 九行主表与阈值列（ALIN F1 0.65 最高、LogMap 0.64、Matcha 0.63、LLM 系统 Agent-OM 0.61、
 LSMatch P 0.83），但 `rar2-M3` 参考对齐仍未分发（`reference-alignment.zip` 仅 21 个 `ra1` 文件、`conference-track-2025.zip` 为 7 系统对齐），cortex `ra1` 仪器读数
 0.7756 / 0.6027 / 0.7504 不与官方表同表排序。本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。
+
+**§236.257 补记（BEIR 交叉编码器重排五集终值 + 产品 `candidates` 深度）**：四个开箱重排器已有三个被否、一个为正——
+`jinaai/jina-reranker-v2-base-multilingual` 五集全正（宏均值 0.485564→0.521019，池化 +0.0310 CI[+0.0242,+0.0377]；
+SciFact 0.7759 / TREC-COVID 0.8113 / FiQA 0.4443），`BAAI/bge-reranker-v2-m3-int8` 0.504710（NFCorpus/SciDocs 回退），
+MiniLM-L-6 与 bge-reranker-base 此前已否；ArguAna 两 run 触 350 分钟上限取消，读数为**五集**（2,321 查询）。产品
+`SearchIndexOptions.candidates` 让评估 `--candidates 100 --rerank-pool 30` 可被 `{ candidates: 100, rerank }` + `search(q, 30)`
+逐项复现，无评估→产品偏差；`fig-beir-ndcg10.png` 增至 15 行（两重排行 0.7759 / 0.7478，0 CNY）。
