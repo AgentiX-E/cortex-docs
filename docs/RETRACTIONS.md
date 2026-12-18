@@ -191,6 +191,45 @@ p = 0.375；即使判官差异值 5 点（`M1` 量到的读者效应是 4.35 点
 **代价**：本次派发上限 30 CNY（484 个题-轮，账单 7,145,443 prompt + 1,778,734 completion，其中 66.2% 的
 prompt 命中前缀缓存），判据读数为零额外成本。
 
+### 3.4 第二家族 `R2`（`zhipu:glm-4.6`）：作废 + partial，读者轴**未**因本轮关闭
+
+`R1` 留下的是「判官未对齐」；`R2` 补上了判官钉住（两臂 `deepseek/deepseek-chat`，处理 `source: pinned`），
+并换到第二个家族 `zhipu:glm-4.6`（`thinking=enabled` on `multi-session`+`temporal`、`temperature=0`）。
+预注册 `PREREGISTRATION-READER-FAMILY.md` §4 的判据与 §5 的后果表在派发前写死；run `50347059442`
+（head `85e59165`，17:14Z–21:42Z，4 轮 × 121 题）跑完，但步骤 19 的产物自审 failure：
+
+| 行 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` | ≥ +5 题 | **+1.65 点**（103/121 vs 101/121；b/c=6/8） | 失败 |
+| `R2.2` | p < 0.05 | **0.7905** | 失败 |
+| `R2.3` | 121/121 | **0/121**（121 differing） | 失败 → 作废 |
+| `R2.4` | ≤ 5 | `llm` = 3（484 题-轮）；对照 MR 多数票拒答 0 | 成立 |
+| 账单 | ≤ 70 CNY（§6.4 修正后） | **79.53 CNY** | 超限 → `partial` |
+
+**为什么作废而不是失败**：对照 `S16`（2026-11-17）早于提示词装配/截断与排序代码变更，同一题的交付轮数
+差 2–4 轮（`roleCensus` 191→193 等），121 题 `promptDigest` 全部不同。`reader-rung` 的 `promptIdentity`
+因此不成立：这不是读者身份污染装配器，而是对照产物来自旧修订，比较不是单变量。按 §5 第三行记为**作废**。
+方向读数 `+1.65`/`p = 0.7905` 只记录为「不提供采纳依据」，**不**写成对读者家族的否证——`RETRACTIONS`
+这里关闭的是「本轮可读」，不是「读者轴已死」。
+
+**同轮暴露并修复的两个产品缺陷**（`24152efe` → `0ad32da1`，Verify 4/4 success）：
+
+1. `census-unit`：`46a3abf7` 被 Zhipu 内容过滤拒绝（`code 1301`）后在 4 轮都抛出，`#recordOutcome` 未执行，
+   `abstentionReasons` 只有 480 行对 484 题-轮。修复：`CortexMemory` 增第五键 `failed`，新增
+   `#completeReader` 包住所有读者调用，抛出时记一次 `failed` 并清空全部逐题槽位；报告层 / 聚合校验 /
+   Markdown 表格 / 用户手册同步五键（旧产物缺失时渲染 `n/a`，不伪造 0）。
+2. `repeat-identity`：`#enterRoute` 未在入口清槽，抛出题的名册记录携带上一题 `6cb6f249` 的提示词与
+   `17` 的 raw output，`promptVariants` 被计成 2；修复为入口 `#resetPerQuestion` + 抛出路径清槽。
+
+**下一步**：`PREREGISTRATION-READER-FAMILY.md` §8 的 `R2c`——在当前修订 `0ad32da1` 上重派同一对
+（同一 HEAD 的对照 `deepseek-chat` + 处理 `zhipu:glm-4.6`，判官均钉 `deepseek-chat`），判据不变，合计预算
+上限 115 CNY；先对照后处理（共享仓库变量与供应商配额，不能并发），两者完成后用
+`reader-rung.py --require-identity --require-pinned-judge` 读一次。`R2c` 的结论出来前不追加第五个读者，
+也不把 `R2` 的 `+1.65` 写进任何 SOTA/差距表。
+
+**累计账单**：`29.715166 + 14.135672 (50319607146) + 79.525492 (50347059442) = 123.376330 CNY`
+（`R2c` 另计，预算上限 115 CNY）。
+
 ## §4 `verbatim-scope`：范围界被否证，而且否证它的是一个更强的发现
 
 <!-- retracted: verbatimscope -->

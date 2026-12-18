@@ -59449,3 +59449,63 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | **合计（不含待触发项）** | **8–16 h** | **¥0 + ≤¥30** |
 
 **六问回写（§236.255）**：① 权威测评集完备性：BEIR 六集在 bge-small 384 维与 bge-base 768 维上均有等权 hybrid、dense、1:1.5、1:3（bge-small 另含 1:2 与全融合设计）读数，768 维 `over 5` 缺口关闭；OAEI `ra1` 与官方 `rar2-M3` 表九行已复核（参考未分发）、LLMs4OL/SHACL/OWL 读数不变。② 竞品穷举台账：不新增竞品；OAEI 官方主表九行（含 LLM 系统 Agent-OM 0.61）与 F1 阈值列已入 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.2，token/成本字段未变；主榜基线保持 93.40% @7,346 `[product]` 对 Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8%。③ 准确率×成本同图：`fig-beir-ndcg10.png` 13 行不变（SciFact 板，bge-base dense 0.7364 / hybrid 0.7477）；TREC-COVID 新读数同为 0 CNY；`fig-llms4ol-accuracy-vs-cost.png` 与 `fig-oaei-ra1-f1.png` 不变。④ 可借鉴价值：本轮无需外部依赖；分片是纯评估侧工程（不进入产品、不作为产品能力宣传），官方 `rar2-M3` 表显示 LLM 系统（Agent-OM 0.61）仍低于非 LLM 的 ALIN 0.65、LogMap 0.64，说明当前赛道不是“接入 LLM 即 SOTA”，与本仓 `ra1` 上“严格验证/选择性 oracle 才带来增益”的结论同向。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；BEIR 仅覆盖六集且自托管读数 0 CNY，SciFact 上 cortex hybrid bge-base 0.7477（1:3 0.7520）为全板最高；六集宏均值 bge-base 等权 0.5118 / 1:1.5 0.5198 / 1:3 0.5242，均高于同集 bge-small；OAEI `rar2-M3` SOTA 仍为 ALIN 0.65（cortex 仅 `ra1` 读数）；下一最优路径为上表 8–16 h / ¥0（OAEI 待外部触发、重排器对照、R2 需额度）。⑥ 机制自审：分片与合并等值由构造证明（全局 top-c ⊆ 各分片 top-c 的并集）并被 1/2/3/5 分片 `toEqual` 单测与 TREC 锚点/词法臂逐位一致实测双重钉住；拒绝码复用 `invalid-options`，对所有畸形分片 fail-closed；产品代码零改动、不写死数据集、不按数据集分支；旧报告逐字节不变（`shards` 字段仅在合并/分片路径出现）；全部新增路径真实测试覆盖 100%、无 mock。
+
+## §236.256 R2 读者家族作废+partial（79.53 CNY，累计 123.376330）+ 两缺陷修复 + R2c 派发；BEIR 交叉编码器重排五集全正（jina-reranker-v2 池化 +3.10 点）
+
+**一、R2（run `50347059442`，head `85e59165`，17:14Z–21:42Z，268 分钟）读数与裁定**
+
+运行正常结束（4 臂审计 18 项中 17 项通过），但 `reader-rung.py --treatment <R2> --control S16 --capability MR` 与 `repeat-identity.mjs --require-one --moved-cap 2` 都读出阻断：
+
+| 判据 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` 准确率增益 | ≥ +5 题（MR 121 题） | 对照 83.47%（101/121）vs 处理 85.12%（103/121），Δ **+1.65 点**（b/c 6/8） | 失败 |
+| `R2.2` 显著性 | McNemar p < 0.05 | **0.7905** | 失败 |
+| `R2.3` 提示词同一性 | 121/121 逐字节相同 | **0/121**（121 题 differing） | 失败 → **作废** |
+| `R2.4` 处理拒答 | ≤ 5（`abstentionReasons.llm`） | **3**（对照 131） | 成立 |
+| 账单 | ≤ 70 CNY（§6.4 修正上限） | **79.53 CNY**（6,839,885 prompt × ¥4/M + 3,260,372 completion × ¥16/M = 27.359540 + 52.165952） | 超限 → `partial` |
+
+- `R2.3` 根因：对照产物 `S16`（2026-11-17）早于提示词装配/截断与排序代码变更；同题 `0a995998` 的 `promptChars` 45,627 vs 45,878、`roleCensus` 191 vs 193、共同前缀 2,878 字符后在截断边界分叉，121 题每题交付轮数差 2–4 轮。旧修订对照使“提示词同一”在物理上不可能成立，因此按 §5 第三行记为**作废**而非失败；方向读数 `+1.65`/`p = 0.7905` 不提供任何采纳依据，也**不**写成对读者家族的否证，读者轴未关闭。
+- 用量全貌：calls 1,202；prompt 6,839,885（cacheHit **0**）；completion 3,260,372；answerChars 372,464；truncatedCalls 30；baseline 613 calls / 702,126 / 28,347；feature 480 calls / 6,121,952 / 3,231,916；residual 109；transportRetry attempts 1,216 / retried 1 / refused 0；selfIndex 484 indexes / 117,332 turns / embedCalls 1,715。判官两臂 `deepseek/deepseek-chat`（处理 `source: pinned`）；provider refusals 8（全在 MR）。
+- 登记漂移：`departs capability,judge,model`；`reader.model` `deepseek-chat` → `glm-4.6`；`judge.source` `reader` → `pinned`。账单字段对 `50347059442` 的**完整**记录为 79.53 CNY（已写入 `PREREGISTRATION-READER-FAMILY.md` §7 与 `RETRACTIONS.md` §3.4）。
+
+**二、同轮暴露并修复的两个真实产品缺陷（`24152efe` → `0ad32da1`）**
+
+| # | 症状 | 根因 | 修复 | 测试 |
+| --- | --- | --- | --- | --- |
+| A | `abstentionReasons` 合计 480 vs 484 题-轮（`census-unit` FAIL） | `46a3abf7` 被 Zhipu 内容过滤拒绝（code 1301），4 轮读者调用全部抛出，`#recordOutcome` 从未执行 | `CortexMemory.#reasons` 增第五键 `failed`；新增 `#completeReader(prompt, route, opts?)` 包住答案调用 / bare-decline 重试 / 审计 pass / second look，catch 中 `#reasons.failed += 1` + `#resetPerQuestion()` + 重抛 | `thrown-reader-call.test.ts` 5 条（会话/平面路由清槽、只记一次 `failed`、后续题计数、重试路径 `lastRawOutput` 为 null） |
+| B | `repeat-identity` 报 `46a3abf7(2)`（1 题发过两个提示词） | `#enterRoute` 未在入口清槽，抛出题的名册记录携带上一题 `6cb6f249` 的 `promptChars 45,784`/`digest 076341d831fb8d1b` 与 `17` 的 raw output；`featurePromptVariants[13]=2` | `#enterRoute` 第一行 `#resetPerQuestion()`（入口清零，抛出路径也清槽） | 同上 + `repeat-identity.mjs` 语义保持 |
+
+- 报告层与聚合层同步五键：`report.ts` 的 `AbstentionReasons` 增可选 `failed`，`abstentionReasonLines` 合计与表格纳入 `failed`（旧产物缺失时渲染 `n/a`，**不**伪造 0），每轮计数与 share 行同步；`bench-memory-arm.ts` 的 `abstentionReasonsAcross` 求和 + `abstentionReasonsOf` 校验 `failed` 若存在须为非负整数（缺失按 0，旧产物仍可评；真正抛错时 `census-unit` 仍会抓到）；`docs/USER-MANUAL.md` §7 改五键并说明“抛出的调用在逐题槽位不留提示词/原始输出且只计一次 `failed`”。
+- 测试与门禁：cortex-memory **165 文件 2,297 passed**（`abstention-reasons` 10 处、`abstention-recovery-route` 1 处四键断言改五键）；cortex-eval **188 文件 4,342 passed**（`report-abstention-census` 追加 3 条：failed 行 4/0.83% 与 Total 484、旧产物 `n/a` 且 Total 480、四键产物不伪造每轮 failed；`bench-memory-arm-census` 增 `failed` 非法 3 例 + `pool-census` 五键）；`coverage:gate ok: 297 files gated on 4 dimensions, 20 exempt, 0 ratcheted`（memory 99.76/99.45/99.86/99.82；eval 99.69/98.81/99.88/99.84）；typecheck / lint / prettier / build 通过；`export-census --check` 无新孤儿；`manual-examples` 2 页 55 例通过；`docs-crosscheck` 80/81；Python 工具 347 passed。Verify run `50397395485`（`0ad32da1`）前 3 个 job 已 success，`Verify library` 步骤运行中。
+
+**三、R2c 预注册与派发（`PREREGISTRATION-READER-FAMILY.md` §8，远端 `167dcefa`）**
+
+- 设计：在当前修订 `0ad32da1` 上重派同一对，消除 §6.6 的旧修订漂移；对照 `deepseek-chat`（预算上限 15 CNY）+ 处理 `zhipu:glm-4.6`（上限 100 CNY），合计 ≤ 115 CNY；判官两臂钉 `deepseek-chat`；`--pair-with` 互钉同一 HEAD；判据 `R2.1–R2.4` 与 §5 后果表不变。
+- 已派发对照臂 **`50398284811`**（head `0ad32da1`，22:06Z 起，`capability=MR`、`ablation_runs=4`、`--budget 15`、`CORTEX_JUDGE_MODEL=deepseek-chat`）。处理臂派发被 `in_flight_refusal` 拦下（共享仓库变量与供应商配额不可并发，`--allow-concurrent` 会破坏 pair）——**待 `50398284811` 完成后立即**执行：
+  `CORTEX_JUDGE_MODEL=deepseek-chat CORTEX_READER_PRICES=tools/prices/zhipu-glm-4-6.json python3 tools/dispatch-cortex-memory-ab.py --set model=zhipu:glm-4.6 --set capability=MR --set ablation_runs=4 --budget 100 --pair-with 50398284811`
+- 判读工具：`python3 tools/reader-rung.py --treatment <treat> --control <ctrl> --capability MR --require-identity --require-pinned-judge`，`node tools/repeat-identity.mjs <...> --require-one --moved-cap 2`，`python3 tools/readout-arm-run.py --audit <report>`。
+
+**四、BEIR 交叉编码器重排矩阵（本地 Runner，¥0；评估侧经产品 `rerankHits` 排序）**
+
+| 数据集 | 查询 | hybrid 基线 | jina-reranker-v2 | Δ | W/T/L | bge-reranker-v2-m3-int8 | Δ | W/T/L |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| SciFact | 300 | 0.738229 | **0.775854** | +0.037625 | 57/215/28 | 0.747760 | +0.009531 | 52/203/45 |
+| NFCorpus | 323 | 0.363440 | **0.377244** | +0.013805 | 108/133/82 | 0.356529 | −0.006911 | 92/128/103 |
+| FiQA | 648 | 0.362795 | **0.444255** | +0.081459 | 248/306/94 | 0.429122 | +0.066327 | 231/309/108 |
+| SciDocs | 1,000 | 0.195123 | **0.196397** | +0.001274 | 273/444/283 | 0.182223 | −0.012900 | 244/430/326 |
+| TREC-COVID | 50 | 0.768231 | **0.811346** | +0.043114 | 27/3/20 | 0.807917 | +0.039685 | 27/5/18 |
+| **五集宏均值** | 2,321 | **0.485564** | **0.521019**（+3.55 点） | — | 池化 +0.0310 CI[+0.0242,+0.0377] 713/1101/507 | **0.504710**（+1.91 点） | — | 池化 +0.0141 CI[+0.0069,+0.0213] 646/1075/600 |
+
+- jina-reranker-v2（`jinaai/jina-reranker-v2-base-multilingual (ONNX via fastembed)`）**五集全正**，池化配对均值 +0.0310、置信区间整体在 0 之上；bge-reranker-v2-m3-int8 池化 +0.0141 但 NFCorpus / SciDocs 为负。前轮被否的 MiniLM-L-6（六集宏均值 −3.17 点）与 bge-reranker-base（两集回退）不重复计入。
+- 缺口：ArguAna 两 run `50347453054`（jina）/ `50347856328`（bge）17:16Z/17:18Z 起仍在跑，接近 350 分钟作业上限；补齐后方可发布六集终值与选型结论（当前只能给“jina-reranker-v2 在已有五集全正”的读数，不写成六集 SOTA 声明）。
+- **点 16 产品等价性**：`bench/beir-hybrid.ts` 已通过产品 `rerankHits` 与 `OpenAICompatibleReranker` 调 `/rerank`（`rerank.pool` 默认 `candidates`）；产品 `SearchIndex` 的 `#rerank` 位于 `#searchOne`/`#searchMany` 中 `#fuse(...)`（切到 `k`）之后、`#byRank` 之前——当 `k = candidates = pool` 时评估侧与产品侧路径等价。仍待：核对一次 `candidates=30, pool=30` 的等价性并写入 `USER-MANUAL` §6.9、`beir.json` 与图，再决定是否把 jina 作为可选 rerank backend 记入手册推荐。
+
+**五、对三项质询的直接答复**
+
+1. **OAEI `rar2-M3` 参考分发待外部触发**：OAEI 官方本身不分发 `rar2-M3` 参考对齐（`reference-alignment.zip` 仅 21 个 `ra1` 文件，结果页只公布九行主表与阈值列），因此没有可等的我方动作，**用户无需做任何操作**；cortex 的 `ra1` 三变体仪器读数与官方 `ra1` 表保持同集对照，官方 `rar2-M3` 九行表（ALIN 0.65 最高）记录于 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.2，禁止跨参考同表排序。
+2. **更强/域适配重排器**：已推进至 jina-reranker-v2 五集全正（宏均值 +3.55 点、池化 +3.10 点 CI 全正），arguana 补齐即出六集结论；此前被否的重排器不重复投入。
+3. **Zhipu 余额**：已立即在 `0ad32da1` 上派发 R2c 对照臂 `50398284811`，不再搁置；处理臂在对照臂完成后按 `--pair-with` 紧接着派发（合计上限 115 CNY）。`R2` 的 `+1.65` 不作为任何增益依据。
+
+**六、门禁、成本与完成度**：`pnpm check` 在提交 `24152efe` 上 EXIT=0（见上）；cortex-docs `neutrality-check` / `check-analysis-record` 全过。**本轮 Runner 支出 79.525492 CNY，累计 123.376330 CNY**（`R2` 79.525492 为 partial，`R2c` 另计 ≤ 115）。机制完成度 **121/121 = 100%**；本体层可发布信号**是**，整体可发布信号**否**（榜单覆盖 1/3、非全维 SOTA）。
+
+**七、六问回写（§236.256）**：① 权威测评集完备性：BEIR 六集在 hybrid / dense / 融合设计上已有完整读数（§236.255），交叉编码器重排新增五集读数（jina 五集全正、bge-v2-m3-int8 五集两负），ArguAna 待两在途 run 补齐；OAEI `ra1` 与官方 `rar2-M3` 九行表已记录（参考不分发，无需用户操作）。② 竞品穷举台账：不新增竞品；OAEI 九行、主榜基线 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8% 不变；重排器读数均为本地开源模型（0 CNY）。③ 准确率×成本同图：`fig-beir-ndcg10.png` 13 行不变（重排读数尚未进图，待 arguana 补齐与产品等价核对后同批更新）；`fig-oaei-ra1-f1.png`、`fig-llms4ol-accuracy-vs-cost.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：本轮无外部依赖；R2 的两个缺陷说明读者家族实验的“记账”与“身份”纪律比换模型更先决——第五键 `failed` 与入口清槽是家族无关的产品改进，已进主干。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；重排读数显示 jina-reranker-v2 在五集全部为正、TREC-COVID 0.8113 / FiQA 0.4443 刷新本仓自托管板读数；剩余路径（均 ¥0 或预注册内）：arguana 重排补齐 1–2 h、R2c 处理臂派发与判读 2–4 h（≤100 CNY）、点 16 产品等价核对 1–2 h、OAEI 待分发（无需用户操作）。⑥ 机制自审：`failed` 计数与清槽由 `thrown-reader-call.test.ts` 5 条真实 LLM 抛错（`ProviderContentRefusal`）测试钉住；报告层对旧产物缺失 `failed` 渲染 `n/a` 不伪造 0；`bench-memory-arm` 对 `failed` 非法值 fail-closed；`#completeReader` 包住全部四条读者调用路径、无遗漏；产品代码不写死数据集、不按数据集分支；重排评估经产品 `rerankHits`/`OpenAICompatibleReranker`，`SearchIndex` 的 `k`/`pool` 等价条件已写明待核。
