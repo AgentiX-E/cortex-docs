@@ -187,6 +187,49 @@ larger quota, and re-dispatch rather than reading the number this pass would pro
 （`custom:` 前缀已经支持任意 OpenAI 兼容端点，缺的是凭据）。**判据不动**：`R2.1`–`R2.4` 原样保留，
 下一次派发沿用本文件的阈值。
 
+### 6.3 配额恢复之后的第一次派发（`50319607146`）：读者没有失败，传输上限先失败了
+
+2026-12-18，`probe-quota.yml`（run `50319075345`）实测：DeepSeek 余额 113.24 CNY、DeepSeek chat HTTP 200、
+**Zhipu chat `glm-4.6` HTTP 200**（15 tokens，reasoning 1）、Zhipu `embedding-3` HTTP 200、rerank 阶梯通过。
+额度问题已经消失。把 `CORTEX_LLM_MIN_INTERVAL_MS` 从 6000 提到 12000 后，按本文件 §4 的判据派发
+（run `50319607146`，head `cc1e295a`）：`--set model=zhipu:glm-4.6 --set capability=MR --set ablation_runs=4
+--budget 30`，`CORTEX_JUDGE_MODEL=deepseek-chat`，价格表 `tools/prices/zhipu-glm-4-6.json`。注册门禁、预算守卫、
+余额守卫三道前置检查全部 success。
+
+**结果：104 分钟后失败于 `run=0 q=121/121`（`id=21d02d0d`，`+1762.6s`），到达 119/121。** 这一次没有 429：
+
+| 事实 | 读数 |
+| --- | --- |
+| 速率限制 | `rateLimited: 0`，`refusedCalls: 0`（382 次调用、391 次尝试） |
+| 失败形状 | `retry: exhausted after attempts=4 retried=3 rateLimited=0 elapsed=1273540ms`，`fetch failed` |
+| 每次尝试 | `attemptsMs=[300857,300760,300753,300749]`，`deadline=600000ms budget=1200000ms` |
+| 账单（本次失败） | **14.14 CNY**：prompt 2,115,234 × 4 + completion 354,671 × 16，**缓存命中 0** |
+
+**根因：声明的 600 s 期限被 Node 的 `fetch` 在 300 s 处截断。** 重试日志写着 `deadline=600000ms`，
+但每次尝试都在 ~300.75 s 以 `TypeError: fetch failed` 结束——不是 `TimeoutError`。Node 的内置 `fetch`
+是 undici，`headersTimeout`/`bodyTimeout` 默认 **300 s**；OpenAI 兼容的非流式响应在生成结束前不会发出
+响应头，所以一次超过 5 分钟的读取在 `AbortSignal.timeout(600000)` 之前就被传输层中断，而错误读起来
+像网络故障。四次尝试都撞在同一处，重试阶梯耗尽的是 1200 s 预算而不是逻辑。
+
+**修复**（commit `30e14e69` → 远端 `542d4543`，`packages/cortex-eval`）：新增 `reader-fetch.ts`，
+`createDeadlineFetch(deadlineMs)` 用 undici `Agent` 把 `headersTimeout`/`bodyTimeout` 设到声明期限
+**+30 s**，通过适配器已有的 `fetchFn` 注入；`buildReader` 用 `resolveReaderTransport` 的同一个
+`timeoutMs`（缺省 `DEFAULT_RETRY_TIMEOUT_MS`）定它。6 条新测试（边界、init 透传、异常传播、真实本地交换）
+加 1 条源码级接线断言；cortex-eval 全量覆盖率 99.68/98.81/99.88/99.83，新文件 100/100/100/100。
+
+### 6.4 预算上限的修正（在任何 `R2.1`–`R2.4` 读数存在之前）
+
+`50319607146` 没有产出任何判据读数（停在 run 0 的最后一题，未判分，按 §5 记作作废并保留 partial）。
+但它留下一个可测量的价格事实：**一次 run 的 Zhipu 读者账单是 14.14 CNY**。原投影（`spend-projection.mjs`）
+给四次 run 报 **14.69 CNY（LOWER BOUND）**，按 DeepSeek 基线的缓存命中 **76.9%** 与 completion 0.51M
+计算；实际 Zhipu **没有提示缓存折扣**（`cacheHitPromptTokens: 0`），且 GLM-4.6 的 completion 是一次 run
+**0.355M**（四次 1.42M，投影的 2.8 倍）。因此四次完整 `R2` 的实测外推是 **≈ 56.6 CNY**（读者）+ 判官（DeepSeek）
+少量开销，**30 CNY 的原上限在算术上装不下这次实验**。
+
+在**任何 `R2.1`–`R2.4` 读数都不存在**的前提下，把本文件的账单上限从 **30 CNY** 修正为 **70 CNY**
+（含判官方与余量）；`R2.1`–`R2.4` 阈值、判官钉住、提示词同一性要求一律不变。这不是事后改判据：被修正的
+是成本预算而不是判据，而且修正发生在第一次可读结果之前。
+
 ---
 
 ## 7. 读数
