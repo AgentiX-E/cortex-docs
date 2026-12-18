@@ -85,7 +85,7 @@
 | `R2.1` 不成立、`R2.2` 不显著 | **读者轴按两个独立家族关闭**（第三个否证） | 记入 `RETRACTIONS.md` §3；下一个候选是 20 道失败题的**判官审计**，而不是第五个读者 |
 | `R2.3` 不成立 | **作废**（不是失败） | 装配器读到了读者身份字段；修完再派发 |
 | `R2.4` 不成立 | **不采纳，即使准确率上升** | 与 `R1` §5 同一行 |
-| 账单 > 30 CNY | 按 `partial` 记录，超时按作废处理 | 派发前已把上界定在 30 |
+| 账单 > 70 CNY（上限按 §6.4 由 30 修正） | 按 `partial` 记录，超时按作废处理 | 派发前已把上界定在 30，§6.4 在任何读数前修正为 70 |
 
 ## 6. 成本与可行性（探针实测）
 
@@ -212,10 +212,16 @@ larger quota, and re-dispatch rather than reading the number this pass would pro
 像网络故障。四次尝试都撞在同一处，重试阶梯耗尽的是 1200 s 预算而不是逻辑。
 
 **修复**（commit `30e14e69` → 远端 `542d4543`，`packages/cortex-eval`）：新增 `reader-fetch.ts`，
-`createDeadlineFetch(deadlineMs)` 用 undici `Agent` 把 `headersTimeout`/`bodyTimeout` 设到声明期限
-**+30 s**，通过适配器已有的 `fetchFn` 注入；`buildReader` 用 `resolveReaderTransport` 的同一个
-`timeoutMs`（缺省 `DEFAULT_RETRY_TIMEOUT_MS`）定它。6 条新测试（边界、init 透传、异常传播、真实本地交换）
-加 1 条源码级接线断言；cortex-eval 全量覆盖率 99.68/98.81/99.88/99.83，新文件 100/100/100/100。
+`createDeadlineFetch(connectionTimeoutMs)` 用 undici `Agent` 把 `headersTimeout`/`bodyTimeout` 设到
+连接上限，经适配器已有的 `fetchFn` 注入；`reader-transport.ts` 新增 `readerConnectionTimeoutMs(timeoutMs)`
+= 声明期限（缺省 `DEFAULT_RETRY_TIMEOUT_MS`）**+30 s**，`buildReader` 用 `resolveReaderTransport` 的同一个
+`timeoutMs` 定它。**测试口径**：`reader-fetch.test.ts` 新增 4 条（init 透传、无 init 也注入 dispatcher、
+异常传播、真实本地 `node:http` 交换）；`reader-transport.test.ts` 新增 3 条（600 000 → 630 000 且 > 600 000、
+缺省 → `DEFAULT_RETRY_TIMEOUT_MS + 30_000`、`resolveTimeoutMs({type:'enabled'})` → 330 000）加 1 条源码级
+接线断言。随后两次纯结构提交（`89c0c9f4` → 远端 `0ddc687c` 把 `ConnectionTimeouts`/`connectionTimeoutsFor`
+改为模块私有，`dfaf1f0b` → 远端 `85e59165` 把两个新导出记入 `tools/export-census-baseline.json` 的
+`totals`：exports 2391→2393、withCaller 1402→1404，孤儿集不变）。cortex-eval 全量覆盖率
+99.68/98.81/99.88/99.83，`reader-fetch.ts` 与 `llm-factory.ts` 100/100/100/100。
 
 ### 6.4 预算上限的修正（在任何 `R2.1`–`R2.4` 读数存在之前）
 
@@ -232,6 +238,95 @@ larger quota, and re-dispatch rather than reading the number this pass would pro
 
 ---
 
-## 7. 读数
+### 6.5 派发本身（`50347059442`）与它暴露的两个缺陷
 
-（待回填）
+第四次派发（run `50347059442`，head `85e59165`，17:14Z 起、21:42Z 报告写完，实际墙钟 **268 分钟**，在 340 分钟预算内）跑完了全部 4 轮 × 121 题。作业状态是 `failure`，但**失败发生在读数之后的审计步骤**，不是模型或传输失败：步骤 14（A/B）success，步骤 16–18 上传 success，步骤 19「Audit the artifact against itself」failure。审计 18 项里 17 项 PASS，只有一行红：
+
+```text
+FAIL  census-unit   480 outcomes, 484 question-answers (121 x 4)
+```
+
+同时 `tools/repeat-identity.mjs --require-one` 以 exit 1 退出：
+
+```text
+120/121 question(s) sent one prompt across every pass
+  **moved**: 1 question(s) sent more than one prompt -- 46a3abf7(2)
+```
+
+两行是同一个事件的两种表述。题 `46a3abf7`（"How many tanks do I currently have, including the one I set up for my friend's kid?"，金标 `3`）在 4 轮里都被 Zhipu 的内容过滤拒绝（`400 Bad Request … contentFilter … code 1301`），`#consult` 抛出后 `#recordOutcome` 没有执行。后果有两个：`abstentionReasons` 只有 480 行（缺 4 个题-轮）；`#enterRoute` 进入下一题前没有清空上一题的槽位，`lastRawOutput()` 与 `lastPromptText()` 仍持有上一题 `6cb6f249`（"How many days did I take social media breaks in total?"，金标 `17`）的答案和提示词，名册因此把 `6cb6f249` 的答案发在 `46a3abf7` 名下（`answer: ""`，`rawOutput` 是 17 天的 Step 1 文本），`promptVariants` 把陈旧提示词计成第二个变体。
+
+**修复（commit `24152efe` → 远端 `0ad32da1`）**：
+
+- `packages/cortex-memory/src/memory.ts`：`#reasons` 增第五键 `failed`；新增私有 `#completeReader`，在 catch 中 `failed += 1` 并调用 `#resetPerQuestion()` 后重抛（覆盖答案调用、bare-decline 重试、审计 pass 与 second look 全部读者调用）；`#enterRoute` 开头调用 `#resetPerQuestion()`，使任何在写槽位前抛出的路径也不可能继承上一题。
+- `packages/cortex-eval/src/report.ts` / `bench-memory-arm.ts`：`AbstentionReasons` 增 `failed`（旧产物缺失时渲染为 `n/a` 而不是测得的 0，合计与每轮计数同步纳入）；`abstentionReasonsOf` 校验 `failed` 存在时是非负整数，缺失时按 0 处理（旧系统仍可评，且真正抛错时 census 总量仍小于题-轮数，`census-unit` 仍会抓住）。
+- 测试：新增 `thrown-reader-call.test.ts` 5 条（会话路由/平面路由槽位清空、`failed` 记账、后续题恢复、bare-decline 重试只记一次）；`report-abstention-census.test.ts` 3 条（`failed` 行与 0.83% 份额、`n/a` 旧产物、不伪造每轮 `failed`）；`bench-memory-arm-census.test.ts` 3 条 `failed` 非法值拒绝；4 键精确断言同步改为 5 键。cortex-memory 165 文件 2,297 测试、cortex-eval 188 文件 4,342 测试全过；覆盖率 gate 297 文件 4 维 95% 全过（memory 99.76/99.45/99.86/99.82，eval 99.69/98.81/99.88/99.84）；Verify `0ad32da1` 4/4 success。
+
+**为什么这不是「失败」而是「作废」：** `census-unit` 与 `repeat-identity` 都是审计闸门，它们拒绝的是「这个产物可以按预注册读」这个陈述，而不是读者家族假设。修复后同一配置重派可以正常通过审计（`failed` 计入后 484 合计吻合；抛错题的所有槽位为空，`repeat-identity` 报 `opaque` 而不是 `moved`，而 `opaque` 不触发 gate）。
+
+### 6.6 为什么 `R2.3` 在 `0/121` 处失败：对照 `S16` 早于提示词装配代码变更
+
+`reader-rung.py --treatment <R2> --control <S16> --capability MR` 的读数里，提示词同一性是 **0/121**（121 全部 differing）。这不是读者身份污染装配器——把两臂中同一题 `0a995998` 的提示词文本逐字比对可以看到分叉位置与长度：
+
+| 字段 | `S16`（2026-11-17） | `R2`（2026-12-18） |
+| --- | ---: | ---: |
+| `promptChars` | 45,627 | 45,878 |
+| `deliveredPromptChars` | 48,155 | 48,406 |
+| 交付轮数（`roleCensus.user`） | 191 | 193 |
+| `evidenceChars` | 83,565 | 83,565 |
+| 共同前缀 | 2,878 字符 | — |
+| 分叉处的证据轮文本 | `…the safety concerns I should` | `…the safety concerns I should be aware of, and any must-see attractions…` |
+
+121 题**每一题**的交付轮数都差 2–4 轮（`roleCensus` 191→193、205→207、203→207），说明 `S16` 的装配/截断口径（2026-11-17）与 `R2` 的代码不是同一份：`S16` 早于 11 月 19 日的 `relevance-order.ts` 1e-4 网格与后续的提示词装配改动。`R2` 的两臂（feature 与 reference-pipeline）在同一个 job 内比较是有效的；但 `reader-rung` 的对照是 `S16` 这份**旧修订**的产物，所以「同一提示词字节」这一条件在物理上不可能成立。于是按 §5 第三行记为 **作废**，不是失败：它不能把 `+1.65` 当有效单变量读数，也不能据此关闭读者家族轴。
+
+**修复方式（§8）**：在当前修订 `0ad32da1` 上重派**一对**同 job 代码的产物——对照（`deepseek-chat`、判官钉住 `deepseek-chat`）与处理（`zhipu:glm-4.6`、同一判官钉住）——用 `--pair-with` 断言两边同一 HEAD，并用 `tools/prompt-identity.mjs` 要求 121/121 字节同一。`R2c` 的判据阈值保持不变。
+
+---
+
+## 7. 读数（`R2` 已回：作废 + partial）
+
+原始证据：`longmemeval-s-report`（artifact `17268014669`）与 `longmemeval-s-readout`（artifact `17269197443`）。读数工具：`python3 tools/reader-rung.py --treatment <R2> --control /workspace/s16/… --capability MR` 与 `node tools/repeat-identity.mjs … --require-one --moved-cap 2`。
+
+| 行 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` | ≥ +5 题 | **+1.65 点**（103/121 = 85.12% 对 101/121 = 83.47%；b/c = 6/8，neither 12） | 失败（+1.65 < +5） |
+| `R2.2` | p < 0.05 | **0.7905**（精确 McNemar） | 失败（不显著） |
+| `R2.3` | 121/121 | **0/121**（121 differing） | 失败 → **作废** |
+| `R2.4` | ≤ 5 | `abstentionReasons.llm` = **3**（4 轮 484 题-轮；末轮名册拒答 1 题 `dd2973ad`；多数票拒答题数 ≤ 3）；对照 `S16` 的 `MR` 多数票拒答 **0** | 成立（整轮仍作废） |
+
+**判据执行**：按 §5，`R2.3` 不成立即作废（不是失败），因此**读者家族轴不因本轮关闭**；方向读数 `+1.65`、`p = 0.7905` 在统计上远离 `+5`/`0.05`，但因为它不是单变量读数，只作为「不提供采纳依据」记录，不写成否证结论。下一步是 §8 `R2c`：在当前修订上重派同一对（对照 + 处理），成本上限 §8 写死；`R2c` 读数出来前不新增第五个读者。
+
+**其他字段**（`R2` 产物）：
+
+| 事实 | 读数 |
+| --- | --- |
+| 读者 / 判官 | 读者 `zhipu:glm-4.6`（`thinking=enabled` on `multi-session`+`temporal`，`temperature=0`，`deadlineMs=600000`）；判官两臂 `deepseek/deepseek-chat`（处理 `pinned`、对照 `reader`） |
+| 调用 / token | calls 1,202；prompt 6,839,885（cacheHit **0**）；completion 3,260,372；`answerChars` 372,464；`truncatedCalls` 30 |
+| 侧别 | baseline 613 calls / 702,126 prompt / 28,347 completion；feature 480 calls / 6,121,952 prompt / 3,231,916 completion（30 truncated）；residual 109 calls |
+| 传输 | attempts 1,216；retried 1；rateLimited 0；refusedCalls 0；retryRate 0.00082（1 次重试，非限流） |
+| 自索引 | indexes 484；turns 117,332；texts 80,659；hits 36,689；embedCalls 1,715；rerank 0 |
+| 拒答 / 传输损失 | provider refusals 8 (MR 8)（4 次 × 4 轮中 `46a3abf7` 的调用与重试计数）；transport losses 0（ceiling 3 of 121） |
+| 审计 | 18 项中 17 PASS，仅 `census-unit` FAIL（§6.5）；`repeat-identity` exit 1（`46a3abf7(2)`） |
+| **账单** | **79.53 CNY**（`6,839,885 × 4 + 3,260,372 × 16 = 27.35954 + 52.165952 = 79.525492`；价格表 `tools/prices/zhipu-glm-4-6.json`，cacheHit 0）|
+
+**账单口径**：79.53 CNY **超过** §6.4 在任何读数前修正的 **70 CNY** 上限，按 §5 最后一行记为 **`partial`**（预算超限不改变判据结果，但必须如实记账）。派发时 `--budget 70` 是作业预算守卫与投影口径；实际账单在运行中由 token 用量决定，超出 9.53 CNY（13.6%）。**本轮累计**：此前 `29.715166`（截至 §236.255）+ 失败 run `50319607146` `14.135672` + 本轮 `79.525492` = **123.376330 CNY**（≈ 123.38 CNY；高峰费率口径，含判官调用余量按账单读回）。
+
+---
+
+## 8. `R2c`：在当前修订上重派同一对（作废后的仪器修复）
+
+**派发前写死。** 起因是 §6.6：`R2` 的对照 `S16` 是 2026-11-17 修订的产物，提示词装配代码在 11 月 19 日与 12 月之间已变更（同一题交付轮数差 2–4、`promptDigest` 0/121 相同），所以 `R2.3` 不成立、整轮作废。**`R2c` 不是新的假设，也不是第五个读者**：它是 `R2` 这同一个单变量设计（`reader.model`: `deepseek-chat` → `zhipu:glm-4.6`，判官钉住 `deepseek-chat`），在对照与处理都取**当前修订 `0ad32da1`** 的条件下重读一次。
+
+| 字段 | 对照 `R2c-control` | 处理 `R2c-treatment` |
+| --- | --- | --- |
+| 修订 | `0ad32da1` | `0ad32da1` |
+| `reader.model` | `deepseek-chat` | `zhipu:glm-4.6`（`thinking=enabled` on `multi-session`+`temporal`，`temperature=0`） |
+| `judge.source` / `judge.model` | `pinned` / `deepseek-chat` | `pinned` / `deepseek-chat` |
+| `capability` | `MR`（121 题） | `MR`（121 题） |
+| `ablation_runs` | 4 | 4 |
+| 其余开关 | 全部取登记值 | 全部取登记值 |
+
+**判据**：与 §4 完全一致——`R2.1` 净 ≥ +5 题、`R2.2` p < 0.05、`R2.3` 提示词 121/121、`R2.4` 拒答 ≤ 5；两臂都必须过 `readout-arm-run.py --audit`（含 `census-unit`）与 `repeat-identity --require-one`（不得有 `moved`；被内容过滤拒绝的题允许 `opaque`）。
+
+**后果表**：与 §5 相同，除了两行成本数字以本节为准。若 `R2.1`/`R2.2` 不成立且 `R2.3` 成立 → 读者家族轴按两个独立家族关闭，记入 `RETRACTIONS.md` §3，下一步为 20 道失败题的判官审计；若 `R2.1`+`R2.2`+`R2.3` 成立、`R2.4` 成立 → 进入 §5 第一行的采纳动作；若 `R2.3` 再次不成立 → 继续作废并定位到具体开关差异（不得换读者）。
+
+**预算**：对照 ≤ 15 CNY（DeepSeek chat 有提示缓存折扣，`S16` 实测 17.86M prompt / 2.29M completion 全量账单约 12.4 CNY，`MR` 子集约为其 24%）；处理 ≤ 100 CNY（`R2` 实测 79.53 CNY，预留 25% 余量）；**两臂合计上限 115 CNY**，超出按 `partial` 记录。`CORTEX_JUDGE_MODEL=deepseek-chat`，价格表 `tools/prices/zhipu-glm-4-6.json`；处理派发 `--budget 100`、对照 `--budget 15`。两臂以 `--pair-with` 互相钉住同一 HEAD，且在同一批并发派发中完成；派发时间从 2026-12-19 06:20 +0800 起算。
