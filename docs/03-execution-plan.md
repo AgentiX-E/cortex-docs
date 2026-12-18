@@ -12745,3 +12745,17 @@ manual 2 页 55 例 87/87、census 孤儿 989、export baseline exports 2,394 / 
 NFCorpus/SciDocs 回退）；`beir.json` 13→15 行（0.7759 / 0.7478，0 CNY），`fig-beir-ndcg10.png` 重绘。R2c 对照臂 `50398284811`
 success（484 题-轮 = answered 481 + llm 3，failed 0，6.31 CNY），处理臂 `50402292463`（`zhipu:glm-4.6`，≤100 CNY，同 head `0ad32da1`）
 运行中。本轮 Runner 支出 ¥0，累计 ¥123.376330。剩余：R2c 判读 1–3 h（≤¥100）、ArguAna 查询分片重排 3–5 h ¥0、OAEI rar2-M3 待外部触发（无需用户操作）。
+
+**§236.258 更新（评估侧查询分片 + ArguAna 重排派发）**：cortex `c4a4ff93` 新增 `BeirHybridOptions.queryShard`
+与 `mergeBeirHybridQueryShards`：按 `queries.jsonl` 位置取模切片，每片在全语料上评自己的查询（词法、稠密、融合、重排），
+`perQuery` 账本新增 `lexical`/`dense` 逐行字段，合并按数据集顺序重加得逐字段等值的 `BeirHybridScore`；合并对分片/形状/
+签名/件内均值/覆盖全部 fail-closed。CLI 新增 `--query-shard/--query-shards/--from-query-shards`（与文档分片互斥、合并
+不需要 embedding 或重排凭据），工作流新增 `shard_unit`（documents/queries）与 `beir-hybrid-query-shard` 作业 + 合并双分支；
+两段本地 Python 服务脚本抽为两个复合动作（5 个使用点共用，embedding 有后端白名单）。`beir-hybrid.test.ts` 53→54、
+`beir-hybrid.ts` 四维 100%、eval 4,356 passed、Python 工具 8 passed/40 subtests、prettier 后 `pnpm check` 全绿项不变、
+export baseline exports 2,396 / withCaller 1,407 / orphaned 989；本地模拟服务端到端冒烟合并与完整 run 逐字段相等。
+ArguAna 查询分片 6 片两 run 已派发：`50412448671`（jina-reranker-v2）、`50412459086`（bge-v2-m3-int8），
+`embedding_backend=local-bge-small`、`candidates=100`、`rerank_pool=30`、`depth=10`、`shard_unit=queries`，¥0。
+R2c 处理臂 `50402292463` 仍在 `Run cortex-memory A/B`。Verify `50412226268` 3/4 已 success、`Verify library` 运行中。
+本轮 Runner 支出 ¥0，累计 ¥123.376330（处理臂上限 100 另计）。剩余：ArguAna 到齐与并图/手册 1–2 h ¥0、R2c 判读 1–2 h（≤¥100）、
+OAEI rar2-M3 待外部触发（无需用户操作）。

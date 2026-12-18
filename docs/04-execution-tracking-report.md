@@ -59547,3 +59547,49 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | ArguAna 重排补齐（评估侧按查询分片或独立查询切片，需先加法与测试再派发） | 3–5 h | ¥0（本地 Runner） |
 | OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
 | **合计** | **4–8 h** | **≤ ¥100** |
+
+## §236.258 评估侧按查询分片（`queryShard` + 精确账本合并）+ ArguAna 重排两 run 派发；R2c 处理臂在途
+
+**一、为什么切查询而不是切文档（commit `7d979966` → 远端 `c4a4ff93`）**
+
+- ArguAna 重排两 run（`50347453054` jina、`50347856328` bge-v2-m3-int8）在文档分片之外仍于 17:16Z/17:18Z 起跑满 350 分钟被 `cancelled`：文档分片只切 dense 文档通道，而交叉编码器是串行在融合之后的（`bench/beir-hybrid.ts` 注释“the reranker runs after the fusion”），每片仍要重排全部 1,406 查询 → 切文档不能把重排墙钟降下来。因此必须按**查询**分片：每片在全语料上评估自己那份查询（词法、稠密、融合、重排全链），合并只重加逐查询账本。
+- 分片规则：按 `queries.jsonl` 位置 `position % shards === shard` 取本片查询；零拥有查询的分片在开始前就拒绝（`queryShard i of N owns none of M queries, so this job would score nothing`），只拥有“存在但未评分”查询的分片合法地 `scored = 0`。文档分片与查询分片互斥：`--shard/--shards`、`--from-shards` 与 `--query-shard/--query-shards`、`--from-query-shards` 任意混用均由 CLI 拒绝（`dense document sharding (...) cannot be combined with query sharding (...)` 等五类错误）。
+- 等值性构造：`perQuery` 账本每行新增 `lexical` 与 `dense` 两个内部字段（`BeirHybridQueryScore` 7 字段；报告的基线行仍只投影原 5 字段，已归档报告字节级不变），因此合并可按数据集查询顺序逐字段重加，得到与未分片**逐字段相同**的 `BeirHybridScore`（仅 `embedding.texts/requests` 为各片之和）。
+- 合并校验（`mergeBeirHybridQueryShards`，全部 fail-closed、缺一即拒）：非空列表 → 语料/qrels 构造 → 逐件 `{dataset, shard, shards, score}` 对象的 shard 整型/范围、`shards` 总数一致、`score` 形状（depth/candidates/dimensions/documents 正安全整数；k1/b/ndcg10 有限；rrfK 正有限；truncatedDocuments/scored/empty/missed 非负安全整数）→ dataset 一致 → `perQuery` 类型与长度 = scored、行内 query id / 有限分数（ndcg10/lexical/dense）/ 非负整数计数（hits/gold/retrieved）→ `fusion.designs`（非空列表、名称非空、两有限权重、perQuery 长度对齐且逐位 query 一致、分数有限）→ `rerank`（非空 model、pool 正、pairs/moved 非负整、ndcg10 有限、perQuery 对齐且逐位一致）→ `queryShardSignature` 跨件比对（depth/analyzer/k1/b/candidates/rrfK/model/dimensions/documents/truncatedDocuments/pricing/fusion 设计名+权重/rerank model+pool）→ `pieceAggregateProblem` 件内自洽（重算 empty/missed、ndcg10 与 arms.lexical/dense/hybrid、每个 fusion 设计 ndcg10、rerank ndcg10 与逐行均值差 ≤1e-9）→ 查询须在数据集已评分集合内、不得跨片重复、gold 与 qrels 一致、并集覆盖全部 scored queries（`cover X of Y scored queries`）。
+- 类型面：`BeirHybridOptions.queryShard?: { shard, shards }` 内联（原计划导出的 `BeirQueryShard` 改为模块本地，避免新增孤儿导出），新增导出 `BeirHybridQueryShard` 供 bench 与测试使用。
+
+**二、CLI 与工作流**
+
+- `packages/cortex-eval/bench/beir-hybrid.ts`：新增 `--query-shard i --query-shards N`（分片评分，走 embedding 与重排服务，产物 `{provenance, queryShard: piece}`）与 `--from-query-shards dir`（合并，不读任何 embedding/重排凭据、不起服务，也不得传重排旗标）；`renderReport` 的重排参数收窄为 `{ model } | null`（合并路径无服务），报告新增 `queryShards` 字段与表头 `; query sharding: N shard(s)`；`main` 分派 `fromQueryShards → fromShards → queryShard → shard → 默认`。
+- `.github/workflows/beir-hybrid.yml`：新增输入 `shard_unit`（choice：`documents` 默认 / `queries`；`shard_count` 语义随之扩展，`1` 仍走单作业）；新增作业 `beir-hybrid-query-shard`（`needs: plan`、`shard_unit == 'queries'`、350 分钟、`fail-fast: false`、矩阵 `shard`，起本地 embedding 与本地 rerank 服务，`Score the query shard` 以 `--query-shard ${{ matrix.shard }} --query-shards "$SHARD_COUNT"` 评分，`if: always()` 上传 `beir-query-shard-<i>`）；文档分片作业 `if` 追加 `shard_unit == 'documents'`；合并作业 `needs: [plan, beir-hybrid-shard, beir-hybrid-query-shard]`、`if: !cancelled() && (任一分片作业 success)`，下载 `beir-shard-*` 或 `beir-query-shard-*`，新增 `Merge the query shards` 步骤（env 不含 `RERANK_*`/`ZHIPU_API_KEY`，调 `--from-query-shards`），输出仍为 `beir-hybrid`（`hybrid-report.json`）。
+- 两段内联 Python 服务脚本抽为复合动作 `.github/actions/start-local-embedding/action.yml`（白名单 `local-bge-small|local-bge-base`，未知后端 `::error::` 退出）与 `.github/actions/start-local-rerank/action.yml`（步骤一命名 `RERANK_MODEL`，步骤二 `pip install fastembed` 后服务 6 个后端），五个使用点（单作业、文档分片、查询分片×2、合并重排）统一 `uses:`，杜绝副本漂移。
+
+**三、测试、门禁与本地端到端冒烟**
+
+- `beir-hybrid.test.ts` 53 → **54**：`query-sharded hybrid` 6 条（2/3/6 分片在 fusion+rerank 下与未分片逐字段相等含逆序/JSON 往返与 embedding 求和；预算预检只计本片查询且拒绝前零嵌入调用；全未评分分片零分合并；非法选项 7 例零调用；零拥有查询分片拒绝；语料/嵌入拒绝传播）+ `query-sharded hybrid merge` 5 条（约 60 个畸形变异逐一断言 `invalid-options` 及 detail 子串：非列表/空/非对象、shard 越界/重复/非法、shards 总数、score 形状、dataset、analyzer、model、各标量字段、arms、embedding 计数与金额、perQuery 长度与行、fusion 设计与逐位对齐、rerank 与逐位对齐、签名跨件不一致、件内聚合不自洽、查询越界/跨片重复/gold 不符/覆盖不全；语料拒绝先于读取；全零 qrels；重算 missed 与 empty；另 `row-string` 变异）。
+- `beir-hybrid.ts` 四维覆盖率 **100/100/100/100**；eval 套件 **188 文件 4,356 passed**（+11）；`tools/__tests__/test_beir_query_shard_wiring.py` 新建 7 tests（`shard_unit` 选项、单作业与文档分片对 documents 不变、查询分片起两服务并带 `--query-shard`、合并双模式、服务脚本只活在复合动作、所有起本地模型的作业都走动作）+ `test_workflow_yaml.py` 3 tests → **8 passed, 40 subtests passed**；`typecheck`（`tsconfig.json` + `tsconfig.bench.json`）与 `tsc -p tsconfig.build.json` 声明发射通过。
+- `pnpm check`（13m45s）除 3 个 TS 文件未 prettier 外全绿：`test:tools` **4,424 passed · 19 skipped · 318 subtests**、全部 guard 通过、vitest 合计 **9,962**（core 2,647 · storage 167 · ai 485 · eval 4,356 · memory 2,307）、`coverage:gate ok: 297 files, 20 exempt, 0 ratcheted`、`docs:crosscheck 80/81`；`prettier --write` 后 `pnpm format`、`pnpm lint`、重跑 54 tests、typecheck 全过。
+- `export-census-baseline.json` 重建：**exports 2,396 / withCaller 1,407 / orphaned 989 / referencedLocally 825 / unreferenced 164**（无新增孤儿；`BeirHybridQueryShard` 计为 withCaller，`BeirQueryShard` 留模块本地）。
+- 本地端到端冒烟（Python 模拟 `/embeddings` + `/rerank` 服务 + 4 文档/4 查询夹具）：完整 run 与两分片 run 合并后 **rows 相等、depth/maxChars/candidates/analyzer/k1/b/rrfK/provenance/mean/fusion/rerank 全等**，表头含 `; query sharding: 2 shard(s)`；合并路径在剔除全部 `EMBEDDING_*`/`RERANK_*`/`ZHIPU_API_KEY` 环境变量后仍成功；四类冲突参数均报错退出。
+- Verify `50412226268`（`c4a4ff93`）运行中：`Verify browser suites`、`Firefox browser suite`、`Verify against PostgreSQL` 已 success，`Verify library` 运行中。
+
+**四、ArguAna 查询分片派发**
+
+| run | 重排后端 | 参数 | 状态 |
+| --- | --- | --- | --- |
+| `50412448671` | `local-jina-reranker-v2` | `datasets=arguana`、`embedding_backend=local-bge-small`、`budget_cny=1`、`depth=10`、`max_chars=12000`、`candidates=100`、`analyzer=english`、`rerank_pool=30`、`shard_count=6`、`shard_unit=queries` | 23:42Z 派发，6 个 `beir hybrid query shard` 作业排队 |
+| `50412459086` | `local-bge-reranker-v2-m3-int8` | 同上 | 23:43Z 派发，`plan` 排队 |
+
+- 6 片各约 234 查询 × 30 对（ArguAna 1,406 查询），单片重排墙钟预计 ≤ 1/4 原整跑，留足 350 分钟余量；两 run 均本地模型（¥0）。产物：逐片 `beir-query-shard-<i>` 与合并 `beir-hybrid`，到齐后并入 `docs/figures/beir.json`（15 → 17 行）重绘 `fig-beir-ndcg10.png`、更新手册 §6.9 与六集终值表。
+- R2c 处理臂 `50402292463`（`zhipu:glm-4.6`，≤100 CNY，head `0ad32da1`）22:31:59Z 起 `Run cortex-memory A/B` 已运行约 75 分钟，仍在运行；对照臂 `50398284811` 产物已在本地 `/workspace/r2c/50398284811/`。
+
+**五、六问回写（§236.258）**：① 权威测评集完备性：BEIR 交叉编码器重排仍为五集读数，ArguAna 第六集已按查询分片重新派发在途；hybrid/dense/融合设计六集不变；OAEI `ra1` 与官方 `rar2-M3` 九行不变（官方不分发，无需用户操作）。② 竞品穷举台账：不新增竞品；自托管重排器两行仍为 0 CNY；主榜基线 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8% 不变。③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png` 暂为 15 行（ArguAna 到齐后升 17 行同批重绘）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：评估侧查询分片是纯测量工程（不进入产品、不作产品能力宣传），价值在于让 350 分钟上限内的真实语料读数可复现且与未分片逐位相同；对手册的唯一影响是“如何复现六集终值”。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；BEIR SciFact 板最高本仓 jina 重排 0.7759（0 CNY）；OAEI `rar2-M3` SOTA 仍 ALIN 0.65；主榜差距 −2.2 点。剩余：ArguAna 查询分片两 run 到齐与并图/写手册 1–2 h（作业在途）、R2c 判读 1–2 h（≤¥100 预注册内）、OAEI 待外部分发（无需用户操作）。⑥ 机制自审：等值性由构造（每片在全语料上评自己的查询，`perQuery` 带 lexical/dense 逐行账本）保证，并被 2/3/6 分片 `toEqual` 与本地端到端合并逐字段相等钉住；合并对时序、重复、跨片覆盖、签名一致性、件内均值一致性全部 fail-closed；分片查询用位置取模、不按数据集名分支、不写死任何阈值；归档报告字节级不变；新增路径 100% 真实测试覆盖、无 mock；工作流服务器脚本唯一化且查询分片合并路径不持有凭据。
+
+**六、当前位置与剩余步骤**：机制完成度 **121/121 = 100%**；本体层可发布信号**是**、整体**否**。本轮 Runner 支出 ¥0，累计 **123.376330 CNY**（`50402292463` 预注册上限 100 另计）。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| ArguAna 查询分片两 run（`50412448671` / `50412459086`）到齐 → 六集终值 + `beir.json`/图/手册 | 1–2 h（作业在途） | ¥0（本地 Runner） |
+| R2c 处理臂 `50402292463` 完成与判读（`reader-rung.py --require-identity --require-pinned-judge`） | 1–2 h | ≤ ¥100（预注册内） |
+| OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
+| **合计** | **2–4 h（不含待触发项）** | **≤ ¥100** |
