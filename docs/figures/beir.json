@@ -1,6 +1,6 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Seven rows were run in this repository (four BM25 rows at two analyses and two constant pairs, two dense rows (the remote embedding-3 arm and the self-hosted bge-small-en-v1.5 arm), and one hybrid row fusing BM25 and dense by the product's RRF) and four are published. The self-hosted dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130); the hybrid row reads 0.7382, above both of its channels (BM25 english 0.6827 and dense 0.7201) at 0 CNY. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
-  "asOf": "2026-12-17",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Nine rows were run in this repository (four BM25 rows at two analyses and two constant pairs, three dense rows (the remote embedding-3 arm, the self-hosted bge-small-en-v1.5 arm and the self-hosted bge-base-en-v1.5 arm), and two hybrid rows fusing BM25 and the self-hosted dense channels by the product's RRF) and four are published. The self-hosted bge-small dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130), and its hybrid row reads 0.7382; the 768-dimension bge-base dense row reads 0.7364 and its hybrid row 0.7477, the highest reading on this board, all at 0 CNY. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
+  "asOf": "2026-12-18",
   "dataset": "scifact",
   "metric": "nDCG@10",
   "queries": 300,
@@ -81,6 +81,20 @@
       "type": "cortex",
       "source": "this repository, beir-hybrid.yml run 49996977031 of 2026-12-17 (local-bge-small backend)",
       "note": "The product's reciprocalRankFusion (k=60) over the english BM25 channel (0.6827) and the self-hosted bge-small INT8 ONNX dense channel (0.7201): 0 CNY, 300 scored queries, 0 missed counted as lexical+dense both present."
+    },
+    {
+      "system": "cortex dense, bge-base-en-v1.5 (self-hosted)",
+      "score": 0.7364,
+      "type": "cortex",
+      "source": "this repository, beir-hybrid.yml run 50178574749 of 2026-12-17 (local-bge-base backend)",
+      "note": "The same dense arm with BAAI/bge-base-en-v1.5 served locally: 768 dimensions, INT8 ONNX via fastembed, 0 CNY, 300 scored queries."
+    },
+    {
+      "system": "cortex hybrid, BM25 + bge-base-en-v1.5 (RRF)",
+      "score": 0.7477,
+      "type": "cortex",
+      "source": "this repository, beir-hybrid.yml run 50178574749 of 2026-12-17 (local-bge-base backend)",
+      "note": "The product's reciprocalRankFusion (k=60) over the english BM25 channel (0.6827) and the 768-dimension bge-base dense channel (0.7364): 0 CNY, 300 scored queries; the same run's pre-registered fusion designs read 0.7520 for a 1:3 lexical-to-vector vote."
     }
   ],
   "absent": {

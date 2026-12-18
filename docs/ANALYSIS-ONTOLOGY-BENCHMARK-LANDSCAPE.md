@@ -749,3 +749,12 @@ ArguAna +1.35、FiQA +1.47、SciDocs +0.27、TREC-COVID +0.61，回退 NFCorpus 
 池化 +0.0149 但 TREC-COVID −2.36。默认等权保持，`{ lexical: 1, vector: 1.5 }` 作为可选起点写入
 `USER-MANUAL`；`fig-beir-ndcg10.png` 11 行不变。OAEI 2026-12-17 复核 `rar2-M3` 仍未分发。本轮 ¥0，累计
 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。
+
+**§236.253 更新（BEIR 重排否决与 bge-base 768 维读数）**：评估臂新增交叉编码器重排阶段（产品 `rerankHits` + `OpenAICompatibleReranker`，失败
+`rerank-refused` 拒绝），两个开箱重排器在 BEIR 混合臂上均被否：MiniLM-L-6 六集 top-30 宏均值 0.502662→0.470956（池化 −0.0627 CI[−0.0707,−0.0544]，
+ArguAna −14.76 因金标文档是相反立场而模型偏好支持段落、SciFact −3.96、SciDocs −2.15、NFCorpus −0.33，仅 FiQA +1.21、TREC-COVID +0.97），
+bge-reranker-base SciFact 0.7382→0.7238、NFCorpus 0.3634→0.3338；解释为交叉编码器以自身尺度重写池头并以自身质量封顶。`bge-base-en-v1.5` 768 维
+五集 hybrid 0.449554→0.460157（+0.0121 CI[+0.0077,+0.0163]）、1:3 到 0.476776（bge-small 1:3 0.459627；1:3 对 1:1 池化 +0.0229 CI[+0.0186,+0.0272]）；
+SciFact 0.7477/1:3 0.7520 为全板最高，`fig-beir-ndcg10.png` 13 行（新增 bge-base dense 0.7364 与 hybrid 0.7477，0 CNY）。产品以 `embed` + `channelWeights`
+直接表达（`USER-MANUAL` §6.9），无需代码改动。TREC-COVID 768 维受 350 分钟 CPU 上限未完成（over 5）；OAEI 2026-12-18 复核 `rar2-M3` 未单独分发。
+本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。

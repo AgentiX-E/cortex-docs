@@ -59300,3 +59300,64 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | **合计** | **10–18 h** | **¥0** |
 
 **六问回写（§236.252）**：① 权威测评集完备性：BEIR 六集全部有读数且同一批查询共享候选，新增 6 个预注册融合设计；OAEI `ra1` 与 `rar2-M3` 仍未分发（2026-12-17 复核），LLMs4OL/SHACL/OWL 读数不变。② 竞品穷举台账：不新增竞品；本轮新增的是自有设计读数，与公开 dense/hybrid 读数同表对照，未改变竞品名单与 token/成本字段。③ 准确率×成本同图：`fig-beir-ndcg10.png` 11 行不变（SciFact 上加权无实质增益）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png` 不变；加权融合仍为 0 CNY（本地自托管）。④ 可借鉴价值：穷尽“加权 RRF / 分数归一化”这一公开常见路线：用产品已有 RRF 加权（零成本、无新依赖、与 `SearchIndex` 同源）拿到六集宏均值 +0.45 点与池化 +0.76 点正区间，并量出 1:2/1:3 在 FiQA/ArguAna 更大增益与 TREC-COVID/NFCorpus 回退的边界，无需引入外部融合库。⑤ SOTA 差距与路径：非全维 SOTA 结论不变；下一最优路径为上表 10–18 h / ¥0（OAEI 待外部分发；更强向量/重排）。⑥ 机制自审：融合权重为运行时配置（默认不写死、不按数据集分支），产品与评估共用同一 `fuseWithScores`；锚点设计逐位复现单通道臂作为自证；预注册设计与校验在任何嵌入调用前拦截非法权重；旧报告逐字节不变；全部新增路径以真实测试覆盖 100%，无 mock。
+
+## §236.253 BEIR 自托管重排与更强向量实测（评估臂扩展、两重排器被否、bge-base 768 维 +1.2 点）
+
+**零、结论先行**：上一轮剩余项是“BEIR 更强自托管向量/重排”。本轮以三项并行实验收口：① **评估臂新增可选交叉编码器重排阶段**——`scoreBeirHybrid.rerank` 经产品 `rerankHits` 排序、`bench/beir-hybrid.ts` 由产品 `OpenAICompatibleReranker` 调用 `/rerank` 协议，打分器的抛错、非列表、长度不符、非有限分数一律以新拒绝码 `rerank-refused` 拒绝发布，而不是把降级顺序当成重排读数；bench 新增 `--rerank` / `--rerank-pool`；工作流新增 `rerank_backend`（`local-ms-marco-minilm` / `local-bge-reranker-base`）与 `local-bge-base`（768 维）嵌入后端。② **两个开箱重排器在 BEIR 混合臂上都被否**：`Xenova/ms-marco-MiniLM-L-6-v2` 在六集 top-30 重排下宏均值 0.502662→**0.470956**（−3.17 点；池化配对 −0.0627，95% CI [−0.0707, −0.0544]，3,727 查询，胜/平/负 **794/1516/1417**），仅 FiQA +1.21、TREC-COVID +0.97（该集 pool 100 时反而 −0.93），ArguAna **−14.76**、SciFact −3.96、SciDocs −2.15、NFCorpus −0.33；`BAAI/bge-reranker-base` 在试过的两集也都回退（SciFact 0.7382→0.7238、NFCorpus 0.3634→0.3338）。③ **更强自托管向量是正收益**：`BAAI/bge-base-en-v1.5`（768 维，INT8 ONNX，本地 ¥0）在已完成的五集把等权混合宏均值 0.449554→**0.460157**（+1.06 点；池化配对 +0.0121，CI [+0.0077, +0.0163]，3,677 查询，胜/平/负 886/2118/673），五集逐集皆正；叠加 `{ lexical: 1, vector: 3 }` 加权融合到 **0.476776**（同一五集上 bge-small 的 1:3 为 0.459627；base 的 1:3 对 1:1 池化 +0.0229，CI [+0.0186, +0.0272]），SciFact 单集 0.7477（1:3 为 0.7520）刷新本仓 BEIR 板最高读数，`fig-beir-ndcg10.png` 由 11 行增至 13 行（仍全部 0 CNY）。④ **TREC-COVID 的 768 维运行在 350 分钟 CPU 作业上限内未完成**（171,332 篇文档；run `50220059226`，03:51Z 起在评分阶段，至 08:40Z 仍在运行，预计触发 `timeout-minutes: 350` 取消），因此 bge-base 宏均值明确标注 **over 5**，不混入缺失集。⑤ **产品侧无需新代码**：`SearchIndexOptions.embed` 已支持注入任意 embedder、`channelWeights` 已透传产品 RRF、`rerank` 已接受 `RerankScoreFn`，`USER-MANUAL` §6.9 已记录 bge-base 五集实测、权重起点与重排负面读数；产品根 bundle 仍 **58,746 B gzip**、`./ontology` 仍 **77,285 B gzip（均 +0）**，导出孤儿 940→**942**（+`BeirRerankQueryScore`、`BeirRerankScore`，均在评估侧）。⑥ **门禁**：最终 HEAD `pnpm check` **EXIT=0**（`/workspace/check-iter253-final.log`）、`test:tools` 与 vitest 全过、新增/修改评估文件四维 100%。本轮 Runner 支出 **¥0**（全部本地 fastembed 自托管），累计仍 **¥29.715166**（高峰费率口径）。OAEI 2026-12-18 复核：页面仍只提供 `conference-track-2025.zip` 对齐子集，未单独分发 `rar2-M3` 参考对齐文件。
+
+**一、评估臂与工作流改动（cortex：`6e69ce4a`→`fedf0745`、`7b1e94d9`→`d8904542`、`5f3642db`→`ea2bfdf1`、`748aa679`→`41720d1f`、`10439ced`→`97c2b86a`）**
+
+- **`packages/cortex-eval/src/beir.ts`**：拒绝原因闭集新增 `rerank-refused`（“打分器未能给候选池打分，拒绝把降级输入顺序作为重排读数发布”）。
+- **`packages/cortex-eval/src/beir-hybrid.ts`**：新增 `BeirRerankQueryScore` / `BeirRerankScore` 与 `BeirHybridOptions.rerank?: { score: RerankScoreFn; model: string; pool?: number }`；`model` 非空、`pool` 为 `[depth, candidates]` 内安全整数，否则 `invalid-options`（任何 provider 调用前）；池为产品 RRF 前 `pool` 项（`{ id, text: 截断后的同一文档文本, score: 0 }`），经产品 `rerankHits` 重排，按 `depth` 计 nDCG@10；`pairs` 为送打分器的 `(query, doc)` 对数，`moved` 为 top-`depth` 顺序真变动的查询数；任何 scorer 抛错/返回非列表/长度不符/非有限分数都即时返回 `rerank-refused`，绝不以输入顺序冒充重排；未传 `rerank` 时报告无该字段、旧报告逐字节不变。
+- **测试**：`beir-hybrid.test.ts` 新增 6 例（重排把金标提升到首位并核对配对、打分相等保持顺序、未请求时字段缺席、非法 `model`/`pool` 选项在任何嵌入前拒绝、五种 scorer 失败路径、全零 qrels 重排臂为 0 且逐查询为空）；`beir-hybrid.ts` 与 `beir.ts` 覆盖率四维 **100/100/100/100**。
+- **`packages/cortex-eval/bench/beir-hybrid.ts`**：新增 `--rerank` 与 `--rerank-pool <n>`；`--rerank` 由产品 `OpenAICompatibleReranker` 指向 `RERANK_BASE_URL` / `RERANK_MODEL` / `RERANK_API_KEY`（工作流本地服务实现同一 `/rerank` 协议，评估调用与部署同款适配器）；报告新增 `rerank: { model, pool, baseline: 'hybrid', mean, deltaVsBaseline, wins, ties, losses, byDataset, perQuery }` 与逐数据集 stdout 配对表；stderr 每集打印 hybrid / lexical / dense / reranked。
+- **`.github/workflows/beir-hybrid.yml`**：新增输入 `rerank_backend`（`none` 默认 / `local-ms-marco-minilm` / `local-bge-reranker-base`）、`rerank_pool`（默认 100）；`embedding_backend` 新增 `local-bge-base`（`BAAI/bge-base-en-v1.5`，768 维）；本地交叉编码器服务用 fastembed 0.10 的 `fastembed.rerank.cross_encoder.TextCrossEncoder`（首次因 PIN 旧版 0.5.1 在 Python 3.14 编译 pillow 失败，改为不 pin 并更新导入路径后服务成功启动）；`timeout-minutes: 350`。
+- **`docs/USER-MANUAL.md` §6.9**：新增两段实测指引——bge-base 五集宏均值与加权融合（1:3 在五集上皆正、池化 +0.0229）、重排负面证据（MiniLM 六集宏均值 0.4678 对 0.5027、池化 −0.0630；bge-reranker-base 两集均跌；说明交叉编码器替换池顺序、以自身质量封顶，需在自有语料验证后才启用，并用 `rerankDegraded` / `rerankChanged` 读数）。
+- **导出普查与 bundle**：`tools/export-census-baseline.json` 重建为 **942** 孤儿（+`cortex-eval: BeirRerankQueryScore`、`BeirRerankScore`，rationale 续记于 `eval-harness-surface` 组）；产品无源改动，根/`./ontology` bundle 保持 58,746 / 77,285（+0），`docs/ONTOLOGY-KERNEL.md` 与两契约页基线无需变更。
+
+**二、重排实验（六集，同一查询同一候选池的配对读数）**
+
+- **`ms-marco-MiniLM-L-6-v2`（pool 30；TREC-COVID 另有 pool 100 运行 `50178265817`）**：
+
+| 数据集 | 查询 | hybrid（RRF 等权） | rerank（pool 30） | 差值 | 胜/平/负 |
+|---|---:|---:|---:|---:|---:|
+| ArguAna | 1,406 | 0.588180 | 0.440574 | −0.147606 | 259/431/716 |
+| FiQA | 648 | 0.362795 | 0.374880 | +0.012084 | 170/307/171 |
+| NFCorpus | 323 | 0.363414 | 0.360145 | −0.003270 | 90/142/91 |
+| SciDocs | 1,000 | 0.195123 | 0.173617 | −0.021507 | 206/446/348 |
+| SciFact | 300 | 0.738229 | 0.698582 | −0.039647 | 43/188/69 |
+| TREC-COVID | 50 | 0.768231 | 0.777936（pool 100：0.758950） | +0.009705（pool 100：−0.009281） | 26/2/22（pool 100：19/2/29） |
+| **六集宏均值** | 3,727 | **0.502662** | **0.470956**（pool 30） | −0.031707 | 794/1516/1417 |
+
+  池化配对 bootstrap（5,000 次，seed 20261217，3,727 对）：**−0.062698，95% CI [−0.0707, −0.0544]**。逐集解释：ArguAna 的查询是论证句、金标文档是**相反立场**的反驳，而 MS MARCO 问答相关性训练的交叉编码器偏好“支持查询”的段落，因此该集灾难性回退（−14.76）；其余多集也因交叉编码器以自身相关性尺度重写整个池的头而封顶在自身质量之下（SciFact −3.96、SciDocs −2.15、NFCorpus −0.33），只有 FiQA 与 pool-30 的 TREC-COVID 小幅正收益，整体六集宏均值显著为负。
+- **`BAAI/bge-reranker-base`（pool 30，两集试点即止）**：SciFact 0.738229→0.723813（−1.44，42/197/61），NFCorpus 0.363440→0.333788（−2.97，73/125/125），同样回退；没有继续铺全集，避免以更多算力重复已被证否的方向。
+- **产品对应关系（点 16 自审）**：产品 `SearchIndex.search(question, k)` 以 `k` 为每通道深度（lexical 取前 k、vector 取前 k）融合后对整条 k 池重排，因此评估侧与产品逐位等价的配置是 `candidates = rerank.pool = k`（如 `k=30`）；本轮探索性运行沿用了上一轮 `candidates=100` 再截断 `pool=30`（对融合池更宽的条件），是偏宽松的探索设计；由于两个重排器都未被采纳，不存在“评估采用、产品无法复现”的偏差。bge-base 与加权融合则完全由产品配置表达：注入 768 维 embedder（`SearchIndexOptions.embed`）+ `channelWeights: { lexical: 1, vector: 3 }`，无需代码改动，分发即用。
+
+**三、bge-base-en-v1.5（768 维）实验（五集，bge-small 对照为同一五集）**
+
+| 数据集 | 查询 | bge-small hybrid | bge-base hybrid | 差值 | base dense | base 1:1.5 | base 1:3 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| ArguAna | 1,406 | 0.588180 | 0.606053 | +0.017872 | 0.638503 | 0.623002 | 0.642541 |
+| FiQA | 648 | 0.362795 | 0.373463 | +0.010668 | 0.391623 | 0.385657 | 0.396768 |
+| NFCorpus | 323 | 0.363440 | 0.371624 | +0.008184 | 0.369424 | 0.373249 | 0.375537 |
+| SciDocs | 1,000 | 0.195123 | 0.201950 | +0.006827 | 0.214751 | 0.207655 | 0.217000 |
+| SciFact | 300 | 0.738229 | 0.747695 | +0.009466 | 0.736396 | 0.752455 | 0.752036 |
+| **五集宏均值** | 3,677 | 0.449554 | **0.460157** | **+0.012062** | 0.470139 | 0.468404 | **0.476776** |
+
+- **配对比较（同查询，5,000 次 bootstrap，seed 20261217）**：bge-base 对 bge-small 等权混合池化 **+0.012062，CI [+0.0077, +0.0163]**（W/T/L 886/2118/673）；逐集 CI：ArguAna [+0.0092,+0.0267]、FiQA [+0.0007,+0.0209]、NFCorpus [+0.0003,+0.0166]、SciDocs [+0.0019,+0.0119]、SciFact [−0.0070,+0.0262]。base 的 `1:3` 对 `1:1` 池化 **+0.022850，CI [+0.0186, +0.0272]**（1062/2035/580），逐集 ArguAna +0.036488 [+0.0274,+0.0458]、FiQA +0.023305 [+0.0136,+0.0330]、SciDocs +0.015050 [+0.0106,+0.0193]、NFCorpus +0.003913 [−0.0026,+0.0102]、SciFact +0.004340 [−0.0121,+0.0201]；base 的 `1:1.5` 对 `1:1` 池化 +0.010713 [+0.0079,+0.0137]。单通道锚点 `1:0`/`0:1` 与上一轮 `arms.lexical`/`arms.dense` 逐位一致（SciFact 0.682733/0.736396 等），证明候选与评分同源。
+- **结论**：在同一五集上 bge-base 的等权混合高于 bge-small（+1.06 点，五集逐集皆正、四集单独 CI 不为负），且强向量通道下 dense 优先权重（1:3）带来再 +1.66 点的稳定增益（五集逐集皆正、池化 CI 远离 0）；但 `1:1.5` 仍是低风险的较保守起点（对等权池化 +1.07 点且五集逐集皆正）。这印证“更强向量 > 融合常数微调”的优先级判断：bge-base 的 1:3（0.476776）是五集最优组合。
+- **TREC-COVID 768 维缺口与限制**：该集 171,332 篇文档在托管 runner（350 分钟上限）上 03:50Z–08:40Z 仍处于评分阶段（run `50220059226`），预计超时；不编造读数，宏均值按 over 5 报告。后续可行路径：为评估嵌入增加分片/续跑（corpus shard）或缩短到 512 token 上限的语料截断选项，或使用 GPU runner；本轮先如实留空。
+- **图表**：`docs/figures/beir.json` 新增 `cortex dense, bge-base-en-v1.5 (self-hosted)` 0.7364 与 `cortex hybrid, BM25 + bge-base-en-v1.5 (RRF)` 0.7477 两行（asOf 2026-12-18，note 与 `plot-beir.py` 脚注九行 cortex、x 上限 0.78），重新生成 `fig-beir-ndcg10.png`；SciFact 上 `cortex hybrid BM25 + bge-base` 0.7477 为全板最高（高于公开 bge-small dense 0.7130、cortex BM25 0.6827 与 bge-base dense 0.7364），1:3 融合设计同读 0.7520。
+
+**四、门禁、测试与成本**：`/workspace/check-iter253-final.log` `pnpm check` **EXIT=0**：`test:tools` **4,418 passed / 19 skipped**；vitest **9,788 passed**（core 2,643 · storage 167 · ai 484 · eval 4,272 · memory 2,222）；覆盖率 core 99.67/98.93/99.92/99.9、storage/ai 100×4、eval 99.66/98.78/99.87/99.83、memory 99.75/99.48/99.85/99.8，新增/修改文件（`beir-hybrid.ts`、`beir.ts`）四维 **100%**；`ontology kernel: 69 guaranteed export(s), 55 built module(s), 161 relative specifier(s)`；`ontology neutrality: 3728 file(s), 0 hit(s)`；`docs:crosscheck` 80/81 markers、320 文档；`manual:check` 53 例、83/83 选项演示；Prettier 全过；bundle 根 **58,746 / 58,746（+0）**、`./ontology 77,285 / 77,285（+0）`；export census **942** 孤儿。机制完成度 **121/121 = 100%**；本体层可发布信号**是**，整体可发布信号**否**（榜单覆盖 1/3、非全维 SOTA）。**本轮支出 ¥0，累计 ¥29.715166**（高峰费率口径）。
+
+**当前位置与剩余步骤**：本轮完成上一轮清单中的第二项（BEIR 更强自托管向量/重排）：重排路线拿到明确否决证据并文档化；向量路线以 bge-base + 加权融合把 SciFact 推到 0.7477 / 1:3 0.7520，五集宏均值 +1.2~+3.7 点（对 bge-small 等权/对应权重）。剩余可并行项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-18 复核仍未分发） | 4–8 h（待外部触发） | ¥0 |
+| TREC-COVID 的 bge-base 768 维读数补齐（评估嵌入分片/续跑或 GPU runner；不写死数据集、不改截断口径） | 4–8 h | ¥0（本地 Runner） |
+| 更强/域适配重排器（`bge-reranker-v2-m3-int8` 或按域微调）对照验证（仅当能超过混合臂才采纳） | 4–8 h | ¥0（本地 Runner） |
+| **合计** | **12–24 h** | **¥0** |
+
+**六问回写（§236.253）**：① 权威测评集完备性：BEIR 六集保持读数（bge-small 六集、bge-base 五集，缺口明确标明），OAEI `ra1` 与 `rar2-M3` 分发状态复核（2026-12-18 仅对齐 zip 子集、无单独 `rar2-M3` 参考），LLMs4OL/SHACL/OWL 读数不变。② 竞品穷举台账：不新增竞品；本轮新增的是自有重排与 768 维嵌入设计读数，与公开 dense/hybrid 对照，竞品名单与 token/成本字段不变。③ 准确率×成本同图：`fig-beir-ndcg10.png` 更新为 13 行（新增 bge-base dense 0.7364 与 hybrid 0.7477，全部 0 CNY/0 token；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png` 不变）。④ 可借鉴价值：穷尽了 BEIR 常见的两类开箱重排器（MiniLM-L-6、bge-reranker-base）并给出六集/两集配对证据与可解释边界（ArguAna 立场反转、交叉编码器质量封顶），同时把强向量（bge-base）与加权融合的产品配置验证到底；无新的外部融合/重排依赖需要引入。⑤ SOTA 差距与路径：非全维 SOTA 结论不变——BEIR SciFact 板 cortex hybrid bge-base 0.7477 居首（公开 bge-small dense 0.7130、Pyserini BM25 0.6789），但 BEIR 仅覆盖六集且 OAEI conference `rar2-M3` SOTA 仍为 ALIN F1 0.65（cortex 仅 `ra1` 读数）、LLMs4OL/OAEI 其他赛道未全维登顶；下一最优路径为上表 12–24 h / ¥0。⑥ 机制自审：产品与评估共用 `rerankHits` / `OpenAICompatibleReranker` / `reciprocalRankFusion`，重排失败严格拒绝而非静默降级；`candidates/pool/k` 等价关系已核明，重排未被采纳所以无割裂；bge-base 与权重均为运行时配置（不写死、不按数据集分支），旧报告逐字节不变；全部新增路径真实测试覆盖 100%、无 mock。

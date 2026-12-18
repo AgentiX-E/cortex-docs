@@ -467,3 +467,13 @@ ArguAna 0.588180/0.601647/0.608289/0.613470、FiQA 0.362795/0.377518/0.382683/0.
 2/6 小幅回退，作为可选起点写入 `USER-MANUAL`，默认等权保持；SciFact 加权无实质增益，`fig-beir-ndcg10.png`
 11 行不变。OAEI 2026-12-17 复核 `ra2 is not available`、`rar2-M3` 未分发。本轮 ¥0，累计 ¥29.715166；
 榜单覆盖 1/3、整体 SOTA 结论不变。
+
+**§236.253 补充（BEIR 自托管重排否决 + bge-base 768 维五集读数）**：新增交叉编码器重排评估臂（`beir-hybrid` `rerank`、`rerank-refused` 拒绝码、
+`--rerank`/`--rerank-pool`、工作流 `local-ms-marco-minilm`/`local-bge-reranker-base` 与 `local-bge-base`）。MiniLM-L-6 六集 top-30 重排宏均值
+0.502662→0.470956（池化 −0.0627 CI[−0.0707,−0.0544]，W/T/L 794/1516/1417；ArguAna −14.76、SciFact −3.96、SciDocs −2.15、NFCorpus −0.33、
+FiQA +1.21、TREC-COVID +0.97，该集 pool 100 时 −0.93）；bge-reranker-base SciFact 0.7382→0.7238、NFCorpus 0.3634→0.3338。两重排器被否，产品默认不启用。
+bge-base 768 维五集：hybrid 0.449554→0.460157（+0.0121 CI[+0.0077,+0.0163]，W/T/L 886/2118/673），逐集 ArguAna +1.79、FiQA +1.07、NFCorpus +0.82、
+SciDocs +0.68、SciFact +0.95；base dense 0.470139、1:1.5 0.468404、1:2 0.471724、1:3 0.476776（1:3 对 1:1 池化 +0.0229 CI[+0.0186,+0.0272]，
+五集皆正）。TREC-COVID 768 维在 350 分钟 CPU 上限内未完成（run `50220059226`），宏均值标注 over 5。SciFact 图上新增 cortex dense bge-base 0.7364 与
+hybrid bge-base 0.7477 两行（13 行，asOf 2026-12-18），全板最高读数 0.7477（1:3 0.7520），全部本地自托管 0 CNY。OAEI 2026-12-18 复核仍未单独分发
+`rar2-M3`。本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变（OAEI conference `rar2-M3` SOTA ALIN F1 0.65）。

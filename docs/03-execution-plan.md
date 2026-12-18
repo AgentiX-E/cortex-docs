@@ -12697,3 +12697,16 @@ SciDocs +0.27、TREC-COVID +0.61，NFCorpus −0.80、SciFact −0.18；默认�
 新增/修改文件四维 100%），根 bundle 58,746（+175，基线已同步）、`./ontology` 77,285 不变；OAEI
 2026-12-17 复核 `rar2-M3` 仍未分发。本轮 ¥0，累计 ¥29.715166。剩余 OAEI `rar2-M3` 分发后复核 4–8 h ¥0、
 BEIR 更强向量/重排 6–10 h ¥0（合计 10–18 h ¥0）。
+
+**§236.253 更新（BEIR 自托管重排与更强向量实测）**：评估臂新增可选交叉编码器重排阶段——`scoreBeirHybrid.rerank` 经产品 `rerankHits` 排序、
+`bench/beir-hybrid.ts` 由产品 `OpenAICompatibleReranker` 调 `/rerank`，打分失败一律 `rerank-refused` 拒绝发布；bench 新增 `--rerank` /
+`--rerank-pool`，工作流新增 `rerank_backend`（MiniLM-L-6 / bge-reranker-base）与 `local-bge-base`（768 维）嵌入后端。结果：① 两个重排器都被否——
+MiniLM-L-6 六集 top-30 宏均值 0.502662→0.470956（池化 −0.0627 CI[−0.0707,−0.0544]，W/T/L 794/1516/1417；仅 FiQA +1.21、TREC-COVID +0.97，
+ArguAna −14.76、SciFact −3.96、SciDocs −2.15、NFCorpus −0.33）；bge-reranker-base 两集也回退（SciFact 0.7382→0.7238、NFCorpus 0.3634→0.3338）。
+② `bge-base-en-v1.5` 768 维在五集把等权混合宏均值 0.449554→0.460157（池化 +0.0121 CI[+0.0077,+0.0163]，3677 查询，886/2118/673），逐集皆正；
+`{lexical:1, vector:3}` 到 0.476776（五集上 bge-small 1:3 为 0.459627；1:3 对 1:1 池化 +0.0229 CI[+0.0186,+0.0272]）——SciFact 0.7477、1:3 0.7520
+刷新本仓 BEIR 板最高读数；`fig-beir-ndcg10.png` 11→13 行（新增 bge-base dense 0.7364、hybrid 0.7477，0 CNY）。③ TREC-COVID 768 维（171,332 文档）
+受 350 分钟 CPU 作业上限未完成（run `50220059226`），五集宏均值明确 over 5。产品侧零新代码：`embed` 注入 768 维 embedder + `channelWeights`
+已可表达，`USER-MANUAL` §6.9 记录实测；bundle 58,746/77,285 不变，export census 942 孤儿；`pnpm check` EXIT=0（vitest 9,788 passed，
+`test:tools` 4,418 passed，新增/修改评估文件四维 100%）。OAEI 2026-12-18 复核仍未单独分发 `rar2-M3`。本轮 ¥0，累计 ¥29.715166。
+剩余 OAEI `rar2-M3` 分发后复核 4–8 h ¥0、TREC-COVID 768 维补齐 4–8 h ¥0、更强重排器对照 4–8 h ¥0（合计 12–24 h ¥0）。
