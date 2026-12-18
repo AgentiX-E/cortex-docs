@@ -59388,3 +59388,64 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **三、六问回写（§236.254）**：① 权威测评集完备性：评估协议文档化覆盖 LongMemEval-S / MemoryAgentBench / BEAM / STATE-Bench / HotPotQA / ALCE / AIS / RAGTruth / LitQA2 / BEIR / LoCoMo（带审计局限）；本轮未新增付费读数。② 竞品穷举台账：不新增竞品，基线重述保持 Synap 95.6% @7,400、Exabase M-1 96.40% vendor、独立复现 86.5%/85.8% 与 93.40% @7,346 `[product]` 同表并区分 grade。③ 准确率×成本同图：不变（BEIR 13 行与主榜图未改动）；本轮无新成本。④ 可借鉴价值：把公开的“引用可验证 + 作用域策略 + 多步可配 + 预注册评估”收敛进单一契约（引用验证器、路由表、多步 wrapper 与引用质量工具均为产品/评估共享实现，无第二份逻辑），未引入新的外部依赖。⑤ SOTA 差距与路径：非 SOTA 结论不变（93.40% 对 Synap 95.6% 差 2.2 点；7,346 token 超 6,000 成本上限）；R0–R3 已与 #7 验收编号绑定，下一最优路径为 R2 预注册派发（多步/引用质量与成本压缩）与既有 BEIR/OAEI 缺口。⑥ 机制自审：所有新增公开面均行为可测、无消费方词表、默认关闭保证旧读数逐字节不变；`answerRouteFor` 单一事实源、`withMultiStep` 0 步逐字节对等、`verifyAnswerCitations` 与 `verifyCitation` 共用实现、`applyScope` fail-closed；无写死配置或按数据集分支。
 
 **四、门禁与成本**：cortex 最终 `pnpm check` 结果见本轮收尾记录（`EXIT=0`、`test:tools`、vitest、覆盖率、census、bundle、manual、format 全绿）；cortex-docs `neutrality-check` 53 文件 0 命中、`check-analysis-record` 通过。既有 TREC-COVID 768 维运行 `50220059226` 最终状态为 `cancelled`（触发 350 分钟作业上限），bge-base 五集缺口保持 `over 5` 标注；其余 BEIR 运行均 success。本轮 Runner 支出 **¥0**，累计 **¥29.715166**（高峰费率口径）。
+
+## §236.255 BEIR dense 通道分片与 TREC-COVID 768 维补齐（六集 bge-base 宏均值、OAEI rar2-M3 官方表复核）
+
+**零、结论先行**：上一轮剩余路径第一项是“TREC-COVID 的 bge-base 768 维读数补齐”。本轮以**评估侧 dense 通道分片**收口，不改产品代码、不改截断口径、不写死数据集。① **分片与合并实现**：`scoreBeirHybridShard` 按连续文档切片嵌入并输出每查询 top-`candidates` 候选（`index` 为全语料位置、排除查询自身文档），`scoreBeirHybridFromShards` 把各分片候选并集按 `(score desc, index asc)` 排序取前 `candidates` 后走与未分片完全相同的 `scoreHybridWithDense` 计算 BM25、RRF、融合设计与指标；因为全局 top-c 必在每个分片的 top-c 中，合并结果与整跑逐位相等，单测以 1/2/3/5 分片断言 `{...merged.value, embedding: null}` 与整跑 `toEqual`，并在 TREC-COVID 上以单通道锚点与 lexical 臂逐位一致（0.605212）再次自证。② **CLI 与工作流**：`bench/beir-hybrid.ts` 新增 `--shard N --shards K`（须成对、`--only` 恰一集、禁止与 `--rerank` 同用、需 `--out`）与 `--from-shards <dir>`（读 `*.json`、校验 provenance 全部一致后合并并经同一 `renderReport` 出报告，顶层多 `shards` 字段）；`beir-hybrid.yml` 新增 `shard_count`（2–12），`plan` 生成 shard 矩阵、`beir-hybrid-shard`（`fail-fast: false`、350 分钟上限）上传分片产物、`beir-hybrid-merge` 下载合并。③ **运行 `50277230675` 全部 success**（`local-bge-base` 768 维、`datasets=trec-covid`、`shard_count=6`）：`plan` 10:34:55Z、6 个分片 10:35:19–10:35:54Z 启动、最长分片 3h39m（shard 1，14:14:58Z 结束，其余 1h55m–2h33m，全部在 350 分钟上限内）、`merge` 2m03s（14:15:54–14:17:57Z）；嵌入 171,632 文本（171,332 文档 + 50 查询 × 6 分片）、16,739 次请求、估算 47,847,081 token、定价 0（本地 fastembed），**Runner 支出 ¥0**。④ **TREC-COVID 768 维读数**：hybrid **0.769788**（bge-small 0.768231，+0.16 点）、dense **0.672985**（bge-small 0.663605，+0.94 点）、lexical 0.605212 与 bge-small 逐位相同；50 查询、171,332 文档、7 篇截断、0 空、0 漏；融合设计 1:1.5 **0.776862**（+0.007074，W/T/L 21/9/20，该集最高）、1:2 0.773193（+0.003405，22/7/21）、1:3 0.761609（−0.008179，23/6/21）、单通道锚点 1:0 0.605212 / 0:1 0.672985 与两臂逐位一致。⑤ **六集 bge-base 宏均值补齐**：等权 hybrid **0.511762**（bge-small 0.502667，+0.91 点）、dense **0.503947**（+2.04 点）、1:1.5 **0.519813**（+1.26 点）、1:3 **0.524248**（+1.71 点，六集最高）；1:3 在六集中五集高于等权、TREC-COVID 回退 0.82 点，1:1.5 在**全部六集**高于等权。bge-base 宏均值不再标 `over 5`。⑥ **OAEI 复核**：官方 Conference 结果页首页现公布 `rar2-M3` 全表九行与阈值列（F1：Agent-OM 0.61、ALIN 0.65、edna 0.56、LogMap 0.64、LogMapLt 0.56、LSMatch 0.55、Matcha 0.63、MDMapper 0.58、StringEquiv 0.53；ALIN P 0.62 / F0.5 0.63 / F2 0.67 / R 0.68；LogMap P 0.76 / F0.5 0.71 / F2 0.59 / R 0.56；Matcha P 0.77 / F0.5 0.71 / F2 0.57 / R 0.53；LSMatch P 0.83），但 `reference-alignment.zip` 仍只有 21 个 `ra1` 文件（2010 时间戳）、`conference-track-2025.zip` 为 7 个参赛系统对齐，**`rar2-M3` 参考仍不分发**，cortex `ra1` 仪器读数不与官方表同表排序。⑦ **成本与门禁**：Runner 支出 **¥0**，累计仍 **¥29.715166**（高峰费率口径）；最终 HEAD `pnpm check` EXIT=0，新增/修改评估文件四维 100%，产品 bundle 不变。
+
+**一、评估侧实现（cortex：`370fa4b6`→`084e3502`，手册更新 `f406bdd9`→`b25f1b82`、`a496e4cb`→`3497bdf7`）**
+
+- **`packages/cortex-eval/src/beir-hybrid.ts`**：新增 `BeirDenseHit`、`BeirHybridShardQuery`、`BeirHybridShard`、`BeirHybridShardOptions` 与 `scoreBeirHybridShard(sources, embedding, { shard, shards, maxChars?, candidates?, batchIntervalMs?, budgetCny?, pricing? })`（切片 `start=floor(shard*total/shards)`、`end=floor((shard+1)*total/shards)`；嵌入切片文档 + 全部查询；每查询输出 `candidates` 个 `{ index, id, score }`，排除查询自身文档；返回 `embedding{texts,requests}` 增量）；`scoreBeirHybridFromShards(sources, shards, options?)` 合并分片候选：`mergeShardCandidates` 校验 `dataset`、`shards`、`model`/`dimensions` 跨分片一致、`documents` 与语料一致、查询覆盖无重复/缺失、`hit.index` 越界/非整数、`hit.id` 与语料位置不符、`hit.score` 非有限等全部拒绝为 `invalid-options`；并集按 `(score desc, index asc)` 取前 `candidates`；随后共用提取的 `scoreHybridWithDense`（lexical BM25、RRF、`fusionDesigns`、`rerank`、指标）。`tokensEstimate` 计文档一次 + 查询每分片一次。`invalid-options` 复用既有拒绝码；`rerank` 仍不得与分片评分同用（CLI 层禁止）。
+- **`packages/cortex-eval/bench/beir-hybrid.ts`**：新参数 `--shard N --shards K` 与 `--from-shards <dir>`；提取 `rowFromScore`、`pricingFor`、`buildReranker`、`renderReport` 供整跑/分片/合并共用；`runShard` 写 `{ provenance, shard }`，`runMerge` 读目录所有 `*.json`（按文件名排序）校验 provenance 一致并调 `scoreBeirHybridFromShards`，报告顶层 `shards` 字段、表头注明 `dense sharding: N shard(s)`。
+- **`.github/workflows/beir-hybrid.yml`**：输入 `shard_count`（默认 `'1'`，2–12）；原 job 加 `if: (inputs.shard_count || '1') == '1'`；新 `plan`（校验 2–12 整数且 `datasets` 恰一集，输出矩阵 JSON）、`beir-hybrid-shard`（`needs: plan`、matrix、`fail-fast: false`、`timeout-minutes: 350`、内联本地 fastembed embedding server、上传 `beir-shard-${{ matrix.shard }}`）、`beir-hybrid-merge`（`needs: [plan, beir-hybrid-shard]`、`if: needs.beir-hybrid-shard.result == 'success'`、`timeout-minutes: 120`、`merge-multiple: true` 下载、`--from-shards`、上传 `beir-hybrid`）。
+- **测试与覆盖率**：`src/__tests__/beir-hybrid.test.ts` 42→**43** 例（新增约 720 行）：分片等值（1/2/3/5 分片，含 `fusionDesigns`）、分片内截断、分片形状（`slice 2`、`texts 4`、`requests 1`）、排除查询自身文档、空切片合并、全无候选回退、无 identity → `model: null`、非法分片/预算/选项拒绝、超预算不调 provider、语料/embedding 拒绝传播；合并拒绝 36 个畸形/缺失/不一致 mutation（非对象、空列表、shard 越界/重复、shards 不一致、dataset/model/dimensions 不一致、embedding 统计非法、queries 非列表/未知/重复/缺失、hit 非对象/索引越界/非整数/id 不符/score 非有限）、合并超预算与非法预算、rerank 经合并传播。`beir-hybrid.ts` 单文件四维覆盖率 **100/100/100/100**。
+- **手册与基线**：`docs/USER-MANUAL.md` §6.9 将 bge-base 段更新为六集（等权 0.5027→0.5118；1:3 0.5242 对 bge-small 0.5071、六集中五集高于等权、TREC-COVID −0.82 点；1:1.5 0.5198 六集皆高于等权；说明 TREC-COVID 经分片测得同值）；`tools/export-census-baseline.json` 重建（totals `exports 2391 / withCaller 1402`，孤儿仍 **989**/25 组，3 个新条目 `BeirDenseHit`/`BeirHybridShardOptions`/`BeirHybridShardQuery` 记入 `eval-harness-surface` rationale §236.255）；产品无源改动，bundle 保持 58,746 / 77,285 B gzip。
+
+**二、TREC-COVID 768 维运行 `50277230675` 读数（六分片 + 合并，全部 success，¥0）**
+
+| 作业 | 启动（UTC） | 结束（UTC） | 时长 |
+|---|---|---|---:|
+| `plan dense shards` | 10:34:55 | 10:35:00 | 5 s |
+| shard 4 / shard 2 | 10:35:21 / 10:35:52 | 12:30:29 / 12:30:50 | 1h55m / 1h55m |
+| shard 3 / shard 0 | 10:35:29 / 10:35:54 | 12:45:35 / 12:45:36 | 2h10m / 2h10m |
+| shard 5 | 10:35:19 | 13:08:34 | 2h33m |
+| shard 1 | 10:35:31 | 14:14:58 | **3h39m（最长，仍在 350 分钟上限内）** |
+| `beir-hybrid merge` | 14:15:54 | 14:17:57 | 2m03s |
+
+- **读数**（`shards: 6`、provenance `openai-compatible / BAAI/bge-base-en-v1.5 (INT8 ONNX via fastembed) / 768`、pricing 0）：`ndcg10 0.769788`、`arms.lexical 0.605212`、`arms.dense 0.672985`、`arms.hybrid 0.769788`、`scored 50`、`documents 171,332`、`truncatedDocuments 7`、`empty 0`、`missed 0`；`embedding { texts: 171,632, requests: 16,739, tokensEstimate: 47,847,081, estimatedCostCny: 0 }`。
+- **融合设计与锚点**（同查询）：`rrf-1:1` 0.769788（基线，50 平）；`rrf-1:1.5` **0.776862**（+0.007074，W/T/L 21/9/20）；`rrf-1:2` 0.773193（+0.003405，22/7/21）；`rrf-1:3` 0.761609（−0.008179，23/6/21）；`rrf-1:0` 0.605212 与 `arms.lexical` 逐位相同；`rrf-0:1` 0.672985 与 `arms.dense` 逐位相同——锚点与两臂逐位一致，合并路径与整跑的候选/评分同源得到自证。
+- **bge-small 同集对照**：hybrid 0.768231、dense 0.663605、1:1.5 0.774293、1:2 0.757425、1:3 0.744623、lexical 0.605212、0:1 0.663605。bge-base 相对 bge-small：dense +0.009380、hybrid +0.001557、1:1.5 +0.002569、1:3 +0.016986；lexical 完全相同（同一 BM25 与同一语料，分词/截断不变）。
+
+**三、六集宏均值与逐集表（bge-base 768 维，与 bge-small 同五集/同六集对照）**
+
+| 数据集 | 查询 | bge-small hybrid | base hybrid | base dense | base 1:1.5 | base 1:3 |
+|---|---:|---:|---:|---:|---:|---:|
+| ArguAna | 1,406 | 0.588180 | 0.606053 | 0.638503 | 0.623002 | 0.642541 |
+| FiQA | 648 | 0.362795 | 0.373463 | 0.391623 | 0.385657 | 0.396768 |
+| NFCorpus | 323 | 0.363440 | 0.371624 | 0.369424 | 0.373249 | 0.375537 |
+| SciDocs | 1,000 | 0.195123 | 0.201950 | 0.214751 | 0.207655 | 0.217000 |
+| SciFact | 300 | 0.738229 | 0.747695 | 0.736396 | 0.752455 | 0.752036 |
+| TREC-COVID | 50 | 0.768231 | **0.769788** | **0.672985** | **0.776862** | 0.761609 |
+| **六集宏均值** | 3,727 | **0.502667** | **0.511762**（+0.91 点） | **0.503947**（+2.04 点） | **0.519813**（+1.26 点） | **0.524248**（+1.71 点） |
+
+- 五集（不含 TREC-COVID）仍为 hybrid 0.449554→0.460157（池化配对 +0.012062，CI [+0.0077, +0.0163]，3,677 查询，W/T/L 886/2118/673）、1:3 0.459627→0.476776（1:3 对 1:1 池化 +0.022850，CI [+0.0186, +0.0272]），与 §236.253 一致；六集补齐后，**1:3 仍是六集宏均值最高（0.524248）**，但 TREC-COVID 上 1:3 相对等权回退 0.82 点（1:1.5 在该集 +0.71 点且为全六集唯一相对等权全部为正的加权设计），故手册保留“等权默认、1:1.5 为低风险起点、1:3 为高向量权重起点”的分层表述；bge-base 宏均值不再有 `over` 缺口。
+- 产品对应：六集的所有加权设计均由 `SearchIndexOptions.channelWeights` 表达（与评估共用 `reciprocalRankFusion`），TREC-COVID 读数的评测侧分片不改变产品配置；产品 bundle 58,746 / 77,285 B gzip 不变。
+
+**四、OAEI 复核（2026-12-18，官网一手）**
+
+- 结果页 `results/conference/index.html` 首页现公布 `rar2-M3` 主表九行与阈值列：Agent-OM F1 0.61（P 0.64 / R 0.59）、ALIN **0.65**（P 0.62 / F0.5 0.63 / F2 0.67 / R 0.68）、edna 0.56、LogMap 0.64（P 0.76 / F0.5 0.71 / F2 0.59 / R 0.56）、LogMapLt 0.56、LSMatch 0.55（P **0.83**）、Matcha 0.63（P 0.77 / F0.5 0.71 / F2 0.57 / R 0.53）、MDMapper 0.58、StringEquiv 0.53。
+- 数据包核对：`https://oaei.ontologymatching.org/2025/conference/data/reference-alignment.zip` 仅含 21 个 `ra1` 文件（2010 年时间戳）；`results/conference/conference_files/conference-track-2025.zip` 是 7 个参赛系统对齐（AgentOM、ALIN 等）；数据页、结果页、`eval.html` 的链接均无 `rar2` 文件。**`rar2-M3` 参考仍不分发**，因此 cortex `ra1` 三变体仪器读数（0.7756 / 0.6027 / 0.7504）不得与官方 `rar2-M3` 表同表排序；官方 `ra1` 三变体表（官方最高 0.74 / 0.50 / 0.68）同集对照保持。
+- 竞品位置：官方 `rar2-M3` 表最高仍为 ALIN 0.65（LLM 系统 Agent-OM 0.61 次之），与 §8.2 一致；`ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.2 已补全九行与阈值列并重申不同参考禁令。
+
+**五、门禁、测试与成本**：`pnpm check` **EXIT=0**（`/tmp/check-255.log`，提交 `370fa4b6`）：vitest **9,921 passed**（core 2,647 · storage 167 · ai 484 · eval 4,331 · memory 2,292）；`coverage:gate ok: 296 files gated on 4 dimensions, 20 exempt, 0 ratcheted`；`beir-hybrid.ts` 单文件四维 100%；`manual:check ok -- 2 page(s), 55 example(s) compiled, 3 contract table(s) matched (87/87 option(s))`；`docs:crosscheck 80 of 81 marker(s) verified … 321 document(s)`；`census:check no new orphans beyond the recorded baseline`（989 孤儿/25 组）。手册两次更新（`f406bdd9`、`a496e4cb`）均过 `manual:check` 与 `docs:crosscheck`；cortex-docs `neutrality-check` 53 文件 0 命中、`check-analysis-record` 全过。机制完成度 **121/121 = 100%**；本体层可发布信号**是**，整体可发布信号**否**（榜单覆盖 1/3、非全维 SOTA）。**本轮 Runner 支出 ¥0，累计 ¥29.715166**（高峰费率口径）。
+
+**当前位置与剩余步骤**：本轮补齐上一轮剩余项第一项（TREC-COVID 768 维读数），bge-base 六集宏均值完整（等权 0.5118 / 1:1.5 0.5198 / 1:3 0.5242）；分片机制经等值单测与锚点逐位一致自证，产品零改动。剩余可并行项：
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| OAEI 官方 `rar2-M3` 参考分发后复核（2026-12-18 复核仍未分发，官方表九行已记录） | 4–8 h（待外部触发） | ¥0 |
+| 更强/域适配重排器（`bge-reranker-v2-m3-int8` 或按域微调）对照验证（仅当能超过混合臂才采纳） | 4–8 h | ¥0（本地 Runner） |
+| R2 预注册付费派发（多步/引用质量/成本压缩，按需触发；受 Zhipu 额度与预注册条款约束） | 4–6 h | ≤ ¥30（待额度） |
+| **合计（不含待触发项）** | **8–16 h** | **¥0 + ≤¥30** |
+
+**六问回写（§236.255）**：① 权威测评集完备性：BEIR 六集在 bge-small 384 维与 bge-base 768 维上均有等权 hybrid、dense、1:1.5、1:3（bge-small 另含 1:2 与全融合设计）读数，768 维 `over 5` 缺口关闭；OAEI `ra1` 与官方 `rar2-M3` 表九行已复核（参考未分发）、LLMs4OL/SHACL/OWL 读数不变。② 竞品穷举台账：不新增竞品；OAEI 官方主表九行（含 LLM 系统 Agent-OM 0.61）与 F1 阈值列已入 `ANALYSIS-ONTOLOGY-BENCHMARK-LANDSCAPE.md` §8.2，token/成本字段未变；主榜基线保持 93.40% @7,346 `[product]` 对 Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8%。③ 准确率×成本同图：`fig-beir-ndcg10.png` 13 行不变（SciFact 板，bge-base dense 0.7364 / hybrid 0.7477）；TREC-COVID 新读数同为 0 CNY；`fig-llms4ol-accuracy-vs-cost.png` 与 `fig-oaei-ra1-f1.png` 不变。④ 可借鉴价值：本轮无需外部依赖；分片是纯评估侧工程（不进入产品、不作为产品能力宣传），官方 `rar2-M3` 表显示 LLM 系统（Agent-OM 0.61）仍低于非 LLM 的 ALIN 0.65、LogMap 0.64，说明当前赛道不是“接入 LLM 即 SOTA”，与本仓 `ra1` 上“严格验证/选择性 oracle 才带来增益”的结论同向。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；BEIR 仅覆盖六集且自托管读数 0 CNY，SciFact 上 cortex hybrid bge-base 0.7477（1:3 0.7520）为全板最高；六集宏均值 bge-base 等权 0.5118 / 1:1.5 0.5198 / 1:3 0.5242，均高于同集 bge-small；OAEI `rar2-M3` SOTA 仍为 ALIN 0.65（cortex 仅 `ra1` 读数）；下一最优路径为上表 8–16 h / ¥0（OAEI 待外部触发、重排器对照、R2 需额度）。⑥ 机制自审：分片与合并等值由构造证明（全局 top-c ⊆ 各分片 top-c 的并集）并被 1/2/3/5 分片 `toEqual` 单测与 TREC 锚点/词法臂逐位一致实测双重钉住；拒绝码复用 `invalid-options`，对所有畸形分片 fail-closed；产品代码零改动、不写死数据集、不按数据集分支；旧报告逐字节不变（`shards` 字段仅在合并/分片路径出现）；全部新增路径真实测试覆盖 100%、无 mock。

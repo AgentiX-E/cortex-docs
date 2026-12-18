@@ -202,6 +202,7 @@ Cortex 不做图存储，所以真正的可比对象不是 Nebula/Neo4j 这类�
 - Conference 赛道（`rar2-M3`，7 个 OntoFarm 本体完整空间上的 21 组主盲参考对齐；过滤 instance-to-any 与 `owl:Thing`-to-any 对应后计算，micro 平均）：
   - ALIN F1 **0.65**；LogMap **0.64**（P 0.76 / R 0.56）；Matcha **0.63**；Agent-OM **0.61**（P 0.64 / R 0.59，LLM 驱动）；MDMapper **0.58**；edna **0.56**；LogMapLt **0.56**；LSMatch **0.55**（P **0.83**，最高精度）；StringEquiv **0.53**。
   - 与旧文差异：旧文 LSMap/LogMap 主数与官方页一致；旧文 LSMatch P 0.88 与官方页 0.83 不一致，已在上文标注待核，正式口径取 0.83。
+  - 2026-12-18 一手复核（§236.255）：结果页首页现公布 `rar2-M3` 全表九行及阈值列，F1 依次为 Agent-OM 0.61（P 0.64 / R 0.59）、ALIN **0.65**（P 0.62 / F0.5 0.63 / F2 0.67 / R 0.68）、edna 0.56、LogMap 0.64（P 0.76 / F0.5 0.71 / F2 0.59 / R 0.56）、LogMapLt 0.56、LSMatch 0.55（P **0.83**）、Matcha 0.63（P 0.77 / F0.5 0.71 / F2 0.57 / R 0.53）、MDMapper 0.58、StringEquiv 0.53；同页数据包仍只含 `ra1`（`reference-alignment.zip` 21 个 `ra1` 文件、2010 时间戳）与 7 系统提交 `conference-track-2025.zip`，**`rar2-M3` 参考对齐仍不分发**，cortex 的 `ra1` 仪器读数（M1/M2/M3 0.7756 / 0.6027 / 0.7504）不得与该表同表排序。
 - CE 赛道：Agent-OM F1 **0.603**（P 0.469 / R 0.844；商业 LLM 自带对齐，阈值 0.9）、LogMap **0.646**、LogMapLt **0.556**、Matcha **0.6**——旧文 CE 的 LogMap 0.646 / Agent-OM 0.603 与官方页一致。
 - OAEI 2025 综合论文（DTU/HAL PDF）登记 **20 个参赛系统、12 个赛道**：Anatomy 赛道 Matcha 0.941 最高、Agent-OM 0.92、ALIN 0.912、LogMapLLM 0.899。
 - LLM-as-oracle 方向：arXiv:2508.08500（LogMapLLM）在 Bio-ML 的 top-2 F1 报 **0.751**，只在自动对齐高不确定对应上调用 Gemini 2.5 Flash（Youden 0.55 对比自动 LogMap 0.094）。这是「逻辑准则零违规 + 可复现基线」之上的未来优化线索，本轮不宣称复刻。
@@ -758,3 +759,11 @@ bge-reranker-base SciFact 0.7382→0.7238、NFCorpus 0.3634→0.3338；解释为
 SciFact 0.7477/1:3 0.7520 为全板最高，`fig-beir-ndcg10.png` 13 行（新增 bge-base dense 0.7364 与 hybrid 0.7477，0 CNY）。产品以 `embed` + `channelWeights`
 直接表达（`USER-MANUAL` §6.9），无需代码改动。TREC-COVID 768 维受 350 分钟 CPU 上限未完成（over 5）；OAEI 2026-12-18 复核 `rar2-M3` 未单独分发。
 本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。
+
+**§236.255 更新（BEIR dense 分片与 TREC-COVID 768 维）**：评估侧 dense 通道可切片并行（`scoreBeirHybridShard` + `scoreBeirHybridFromShards`，合并按
+`(score desc, index asc)` 取前 `candidates` 后走同一评分路径，等值由 1/2/3/5 分片单测与 TREC 锚点逐位一致证明）。run `50277230675` 六分片 + 合并全部 success（¥0）：
+TREC-COVID（171,332 文档、50 查询）768 维 hybrid **0.769788**、dense **0.672985**、lexical 0.605212；1:1.5 0.776862（该集最高）、1:2 0.773193、1:3 0.761609。
+bge-base 六集宏均值补齐：等权 **0.511762**（bge-small 0.502667）、1:1.5 **0.519813**、1:3 **0.524248**（六集最高，TREC-COVID −0.82 点）、dense **0.503947**（+2.04 点对 bge-small）；
+§236.253 的 `over 5` 标注关闭。官方 OAEI Conference 结果页现公布 `rar2-M3` 九行主表与阈值列（ALIN F1 0.65 最高、LogMap 0.64、Matcha 0.63、LLM 系统 Agent-OM 0.61、
+LSMatch P 0.83），但 `rar2-M3` 参考对齐仍未分发（`reference-alignment.zip` 仅 21 个 `ra1` 文件、`conference-track-2025.zip` 为 7 系统对齐），cortex `ra1` 仪器读数
+0.7756 / 0.6027 / 0.7504 不与官方表同表排序。本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变。
