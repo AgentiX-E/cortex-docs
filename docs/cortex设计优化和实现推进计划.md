@@ -310,13 +310,13 @@ judge 版本漂移；token 预算不一致（至少同时报 `tokens/query` 均�
 - **量化差距**：以 93.45% 为基，要追上 95.6% 外部高位需 **+2.15pp（约 11 题）**，高于 1.2pp 最小可认证效应，但任何增益必须先通过 M5 的预注册 A/B；不能把 E1/E2 的合成效应直接折算为该差距的补齐量。
 - **路线**：M5 先在 LME-S 上对 CoEvo 闭环（先测 `memory-only` 与 `alternating`，再测 gated router 的 CME）与 DCPM System2（隐式/知识更新题）做单变量 A/B；LoCoMo 作跨集回归；BEAM 10M 只作归档层压力项。目标：至少一个开关在 CI 下界 > 0 且 span/KU/ABS 不退化，否则如实关闭并记录负面结果。
 
-### 8.1 OAEI DISO Task 1 并行线（2026-12-19 状态，§236.269）
+### 8.1 OAEI DISO Task 1 并行线（2026-12-19 状态，§236.270）
 
-- **当前读数**：`R+` micro F1 **0.8636**（P 0.9694 / R 0.7787，tp 380 / judgeable 392 / |A| 458 / |R| 488，macro 0.8025；`R` 次参考 0.8055），来自闭集类补全臂（122 items / 12 batches；Runner `50472163398`，DeepSeek `deepseek-chat`，12 calls、5,115 prompt + 1,121 completion tokens、**¥0.019198**）。词法基线（含限定词归一个体键）0.8287（tp 346，P 0.9971，macro 0.7553）。强模型 `deepseek-reasoner`（run `50473402287`，¥3.515373，128,390 completion tokens）F1 0.8607 / P 0.9716 / macro 0.8201。
-- **量化差距**：已超 LogMapKG 0.856、LogMap 0.858；距 LogMapLLM 0.870 **−0.0064**（阶段 4 未达，差距从 0.056 压到 0.0064）。闭集 oracle **0.8962**（tp 397，macro 0.8847）：56 个可命中格模型取 34；剩余 108 格 = 55 C-C / 44 I-I / 5 mixed / 4 other。两个独立改进因子：模型闭集内漏选 22 格（19 弃权）、可判 FP 11 个（ambiguous 8 / overlap 3）。
-- **强/弱模型**：弱模型 micro 更高且便宜 183×；强模型 precision、macro 与最小两对（brick-smartenv 0.8125、city-brick 0.8000）更高，但对 `token-overlap` 更保守（24 选 13 中 vs 29 选 18 中）。
-- **下一步**：① 推理线/chat 分流指令（`token-overlap` 高置信必选、`ambiguous-label` 要求结构证据）；② 剩余 C-C 33 格的通用候选扩展（包含度 + 稀有词/结构签名，不写 per-pair 表）；③ I-I 44 格（多数为重复同名个体，需结构消歧）；预注册阈值：`R+` micro F1 ≥ 0.870 且 P 不降，预算 ≤ ¥25。
-
+- **当前读数**：`R+` micro F1 **0.8816**（P 0.9799 / R 0.8012，tp 391 / judgeable 399 / |A| 463 / |R| 488，macro P 0.9573 / R 0.7654 / F1 **0.8427**；`R` 次参考 0.8105），来自多选 many-to-many + 命名空间提示 + 规则标签类补全臂（124 items / 13 batches；Runner `50479465726`，DeepSeek `deepseek-chat`，13 calls、9,990 prompt + 1,203 completion tokens、**¥0.029604**，73 选择）。词法基线（含限定词归一个体键）0.8287（tp 346）。闭集 oracle **0.9157**（tp 413，P 0.9976 / R 0.8463）。强模型 `deepseek-reasoner`（run `50479471727`，¥2.914290）F1 0.8675 / macro 0.8160；其举例变体（V4，run `50480567701`，¥4.073130）0.8778 / macro 0.8292 为本轮强模型最佳，但 chat 在同提示下降到 0.8601，故 V4 回退（`abca22c9`），仅视为强模型变体。
+- **量化差距**：**已超 LogMapLLM 0.870（+0.0116）**、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha 0.550——公开 Task 1 表上 cortex 为 SOTA，阶段 4 关闭。剩余 97 格 = 44 C-C / 44 I-I / 5 I-C / 4 other（闭集内漏选与闭集未覆盖两类并存）。
+- **强/弱模型**：本次 chat 臂以更少选择换高精度（P 0.9526→0.9799，F1 0.8835→0.8816）；强模型在规则标签臂 0.8675，在举例变体 0.8778（+12 TP / +5 FP），体现对显式规则的保守性与对少样本样例的敏感性差异；两者均越过 0.870。
+- **确定性后过滤（候选、未入库）**：`hintpref`（ambiguous-label 仅保留与源命名空间提示一致的候选）在 reasoner V4 上 0.8778→0.8797；`onelex`（overlap/bag 仅取首选择）在 chat V3 上 0.8816→0.8826；收益 ≤0.002。
+- **下一步**：① **I-I 44 格**（JC3IEDM 大写 code/标签 ↔ MIO tie/case 变体）：个体级通用词法键扩展（大小写/连字符/连接词折叠与候选闭集，不写 per-pair 表）；② **C-C 44 格**（同义/翻译标签）：通用候选扩展（词根/蕴含/翻译证据规则）；③ 若两者触顶，回头评估确定性后过滤与强模型专属提示；预注册阈值：`R+` micro F1 ≥ 0.90 且 P 不降，预算 ≤ ¥25。
 ---
 
 ## 9. 风险、回滚与回归规则

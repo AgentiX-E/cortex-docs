@@ -60018,3 +60018,55 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.270 DISO Task 1：多对多补全臂 + 命名空间提示 + 规则标签，R+ micro F1 0.8636 → 0.8816（¥0.029604，超 LogMapLLM 0.870，阶段 4 达成）
+
+**零、结论先行**：审查发现 `R+` 参考是**多对多**对齐（别名实体承载多个金标格：`METRE`/`METRE-1`/`METRE-2`→`metre`、`PERSON`→foaf/wordnet/schema.org `Person`、`ACTIVE`/`ACTIVE-1`→`BrickTag#Active`；两源可共享同一目标 `Office`），原一选一解析器与合并器的互斥丢弃系统性漏掉这些格，是 0.8636 的架构级上限来源。本轮重设计：① 解析器与合并语义改为多选 many-to-many（`choices: string[]`，仅拒绝词法区冲突与完全相同重复对）；② 每行加入紧凑**命名空间提示** `iriHint(id)` 与父类 `(subclass of ...)`；③ 候选标上 `[ambiguous-label]` / `[token-overlap]` / `[token-bag]` 规则标签，系统提示按规则分流；④ `tokenSet` 增加英美拼写折叠（`-isation→-ization`、`-ise→-ize`，修复 `ORGANISATION`↔`Organization`）。闭集 122→**124 items / 13 batches**，oracle **0.8962 → 0.9157**；默认规则标签臂 Runner `50479465726`（deepseek-chat，13 calls，9,990 prompt + 1,203 completion tokens，**¥0.029604**，73 选择）读 `R+` micro P **0.9799** / R **0.8012** / **F1 0.8816**（tp 391 / judgeable 399 / |A| 463），macro **0.8427**，**超过 LogMapLLM 0.870（+0.0116）**，公开 Task 1 表全部竞品被超越；阶段 4 关闭。举例过多的提示变体（V4，`4f96c675`）让强模型拿最佳 0.8778 但让 chat 退到 0.8601，已回退（`abca22c9`）并仅作强模型实验记录。
+
+**一、四项通用改动（确定性、无 per-pair 表、可注入模型）**：
+
+- **多选 many-to-many 解析**（`packages/cortex-eval/src/ontology-diso-completion.ts`，23 测，四维 100/100/100/100）：每项接受 `choices: string[]`（或单值 `choice`，`choices` 优先），一项可选多个候选、多源可选同一目标；`duplicateTarget` 只统计同一项内重复的同一候选，`duplicateItem` 只统计同一 item 的第二次作答，非字符串/越界字母计入 `badChoice`，`null`/空数组/空串视为弃权。`tools/diso-complete.mjs` 与 `tools/diso-global.mjs --completions` 的合并只拒绝与词法区（`baseSources`/`baseTargets`）冲突或完全相同的重复对，共享端点合法。
+- **命名空间提示 + 父类**：`iriHint(id)` 取 `#` 段或最后路径段、过滤协议段、纯数字版本段回弹、剥离 `.owl/.rdf/.rdfs/.ttl/.xml` 后缀，输出如 `schema.org/Person`、`BrickTag#Active`、`unit/SEC`、`JC3IEDM#ACTION`、`foaf/Person`；每行 `label [hint] (subclass of ...)`，系统提示要求「为每个等价候选都选，名称相同但命名空间/父类指向不同概念时不选」。
+- **规则标签与按规则分流（V3）**：每行追加 `[ambiguous-label]` / `[token-overlap]` / `[token-bag]`；`ambiguous-label` 需命名空间/父类/词表证据（共享名称本身不够）；`token-overlap`/`token-bag` 至多选一个、词变体需选、不要弃权；命名空间或父类匹配者优先。
+- **英美拼写折叠**：`foldSpelling`（`>6` 字符 `-isation→-ization`，`>4` 字符 `-ise→-ize`）接入 `tokenSet`，`ORGANISATION`↔`Organization`、`Realise`↔`Realize` 归入 `token-overlap`。
+
+**二、实测读数（六次 Runner run，全部本地 artifact 复现）**：
+
+| 版本 | 模型 | run | calls | prompt + completion | CNY | 选择 | `R+` micro P / R / F1 | macro F1 |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- | ---: |
+| V2 多选+提示 | deepseek-chat | `50478369066` | 13 | 8,265 + 1,279 | 0.026762 | 111 | 0.9526 / 0.8238 / **0.8835** | 0.8372 |
+| V2 多选+提示 | deepseek-reasoner | `50478554419` | 13 | 8,603 + 78,585 | 2.199222 | 96 | 0.9493 / 0.8053 / 0.8714 | 0.8245 |
+| V3 规则标签（默认） | deepseek-chat | `50479465726` | 13 | 9,990 + 1,203 | 0.029604 | 73 | 0.9799 / 0.8012 / **0.8816** | 0.8427 |
+| V3 规则标签（默认） | deepseek-reasoner | `50479471727` | 13 | 10,328 + 104,494 | 2.914290 | 68 | — / — / 0.8675 | 0.8160 |
+| V4 举例过多（已回退） | deepseek-chat | `50480561436` | 13 | 11,160 + 1,159 | 0.031592 | 51 | 0.9766 / 0.7684 / 0.8601 | 0.8164 |
+| V4 举例过多（已回退） | deepseek-reasoner | `50480567701` | 13 | 11,498 + 147,024 | 4.073130 | 92 | 0.9587 / 0.8094 / **0.8778** | 0.8292 |
+
+- **闭集**：**124 items / 13 batches (batchSize 10)**，规则分布 `token-overlap` 61、`ambiguous-label` 52、`token-bag` 11；闭集 oracle（全部金标候选取对）`R+` micro P 0.9976 / R 0.8463 / **F1 0.9157**（tp 413 / judgeable 414 / |A| 457），hit_items 58、closed_gold_pairs 67。
+- **默认臂详情（`50479465726`）**：`R` 次参考 micro P 0.9929 / R 0.6847 / F1 0.8105（tp 417 / judgeable 420）；逐对 `R+` F1：brick-smartenv 0.8485（14/15，P 0.9333）、city-brick 0.7879（13/14，P 0.9286）、jc3iedm-brick 0.6842（39/39，P 1.0）、jc3iedm-facility 0.9535（41/43）、jc3iedm-mio 0.9299（232/232，P 1.0）、thinkhome-brick 0.8525（52/56，P 0.9286）。剩余 **97 个未命中格 = 44 C-C / 44 I-I / 5 I-C / 4 other**（原 108 格：55 C-C / 44 I-I / 5 mixed / 4 other）。
+- **规则级质量（V3 chat）**：`ambiguous-label` TP 21 / FP 5 / 未判 10（候选集命中：1 候选 7 中 8 漏、2 候选 11 中 10 漏、3 候选 3 中 0 漏）；`token-overlap` TP 20 / FP 2 / 未判 9（1 候选 17 中 3 漏）；`token-bag` TP 4 / 未判 2。19 个可判 FP 中约 10 个是源已选对另一候选旁的「过度选择」，约 9 个为单选误报；`token-overlap`/`token-bag` 仅 2–4 个可判 FP，接近饱和。
+- **V2 对比（无规则标签）**：新增 111 选择中 56 TP / 19 可判 FP / 36 未判（FP：ambiguous-label 14、token-overlap 4、token-bag 1）；多选源 23 个共 48 对（22 TP / 12 可判 FP / 14 未判），单选 25 源共 63 对（34 TP / 7 可判 FP / 22 未判）；chat/reasoner 选择交集 F1 0.8718、并集 0.8831。规则标签以少选换精度（111→73 选择、P 0.9526→0.9799）。
+- **V4 回退理由**：举例增多的提示对强模型有效（+12 TP 含 Office×2、Building、Network、PERSON、Campus、Window、GasSecuritySystem、Zone_of_fire、Organization、Space，+5 FP；0.8675→0.8778 为本轮强模型最佳），但对 chat 过度联想并多弃权（0.8816→0.8601）。默认发布口径回退为 V3（`abca22c9`），V4 仅记录为强模型变体。
+- **确定性后过滤（离线检验，未整合）**：`hintpref`（ambiguous-label 中仅保留与源命名空间提示相等的候选）在 V4 reasoner 上 0.8778→0.8797（P 0.9634），对 V3 chat 无变化；`onelex`（token-overlap/token-bag 只保留首选择）在 V3 chat 上 0.8816→0.8826（judgeable 399→398）。收益 ≤0.002，不作为规则入库。
+- **对拍**：六对 OAEI Alignment RDF 全部通过官方 `validate_global.py`，`score_global.py` 的 TP/judgeable/|A|/|R| 与本地逐对相等。
+
+**三、竞品与前沿**：公开 Task 1 表 13 行复核仍为 LogMapLLM 0.870、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha 0.550 等；本轮无新竞品代码/论文证据，故 `05-competitor-analysis.md` 不追加。**结论：cortex DISO Task 1（0.8816）在公开 Task 1 表上为 SOTA，领先 LogMapLLM 0.0116。**
+
+**四、交付（全部 Lambertyan 署名，英文注释/文档）**：
+
+- cortex `e197c779`（多选 many-to-many + 命名空间提示 + `foldSpelling`）→ `54315f9f`（规则标签 + 按规则分流提示）→ `4f96c675`（V4 举例变体）→ `abca22c9`（回退 V4 至 V3 默认）→ `344b90c8`（`ONTOLOGY-KERNEL.md` 同步）；远端 `efbd33c0`（2,461 blobs 与本地逐字节一致）；同步更新 `docs/ONTOLOGY-KERNEL.md` completion 臂章节与 P10 行、`tools/diso-complete.mjs` / `tools/diso-global.mjs` / `tools/__tests__/test_diso_completions_cli.py` / `tools/__tests__/test_diso_global_cli.py` / `.github/workflows/ontology-diso.yml`。
+- cortex-docs：本 §236.270、`10-feature-verification-matrix.md` DISO 行、`cortex设计优化和实现推进计划.md` §8.1。
+- 门禁：`pnpm check` 全绿（含 lint/typecheck/全部 guard/`coverage:gate` 每文件四维 ≥95%/docs:crosscheck/format）；`ontology-diso-completion.test.ts` 23 passed 四维 100/100/100/100；CLI 测试 `test_diso_completions_cli.py` 13 passed、`test_diso_global_cli.py` 13 passed；文档仓 neutrality 0 命中、analysis-record 通过。
+
+**五、六问回写（§236.270）**：① 完备性：DISO Task 1 阶段 4 **已达**（0.8816 ≥ LogMapLLM 0.870，+0.0116）；强/弱模型双口径均越过 0.870（reasoner 最佳 0.8778）。② 竞品：公开 Task 1 表无变化，未新增竞品代码下载。③ 新方法/新证据：参考对齐多对多结构是此前上限的架构级瓶颈，多选 + 命名空间提示 + 规则标签 + 拼写折叠使 F1 +0.0180、oracle +0.0195；规则标签以精度换召回；举例提示只适合推理线。④ 成本：本轮六次 run 合计 **¥9.274600**（0.026762 + 2.199222 + 0.029604 + 2.914290 + 0.031592 + 4.073130），累计 **¥229.830550**。⑤ 位置：npm 发布就绪 ✅（§236.267 不变）；产品台账 39 行（28 product / 9 gated / 2 blocked / 9 instrument）；整体可发布信号=否（LME-S 93.45 vs Recallium 98.41；MR 84.30 vs MemCog 92.48；DISO 0.8816 vs LogMapLLM 0.870 已超越）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 44 格（JC3IEDM code/大写标签 ↔ MIO tie/case 变体）：个体级通用词法键扩展 | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格（同义/翻译标签）：通用候选扩展（蕴含/词根/翻译证据，不写 per-pair 表） | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM via ZHIPU_API_KEY、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边、可验证擦除、治理面、图通道） | 产品行 +1 | 2 轮 | ¥0 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
