@@ -50,7 +50,7 @@
 | 本体内核 121 能力（SHACL 1.0/1.2、OWL 2 RL、DL、对齐、否定蕴含等） | 每能力 ≥1 测试；确定性见证；`ontology-kernel` 守卫核对 39 个保证导出与 bundle 基线 | 内置确定性夹具 + 官方语法用例 | SHACL/OWL 参考处理器 | 能力台账 **121/121**；SHACL 1.0 Core 98/98；OWL 2 RL 78/78、false-headed 17/17；新模块四维 100% | 已达标 |
 | LLMs4OL 2026 harness | `llms4ol-bench.mjs` + 官方 `graph_similarity.py` 对拍（30 测）；Runner dispatch | 官方 2026 test JSON（Task A 2,018 例 / Task B 1,799 例） | 2026 总览：GenuineKnowledgeKEOL Flagship **0.7762**、Reuse **0.9806**、Taxonomy 3/4（0.7129/0.5437/0.7442）；Volt-IQ Biora 0.6582；非分类关系近零（最好 0.0308/0.1818） | exact 指标与官方脚本逐例相等；同时报 exact/fuzzy/semantic（后两者未实现不得冒充）；任务行 F1 与图相似度分开；相对上一版提升需 p<0.05 | 已落地 harness；2026 最终榜已更新（见 §5） |
 | OAEI Conference（`ra1`） | `ontology-oaei.yml` + 转换/打分/逻辑准则单测（100% 覆盖） | OAEI 2025 Conference 21 对，`ra1`（官方分发） | 官方 `ra1` 表最好：M1 0.74 / M2 0.50 / M3 0.68 | 同参考同表对照；一致性违规 0；保守性逐例报告；`ra1` 读数不得冒充 `rar2-M3` | 已完成：cortex concept profile **0.7756 / 0.6027 / 0.7504**；`rar2-M3` 为 blind 参考，官方公开前不可达（§236.261） |
-| OAEI 2026 DISO 新赛道（候选增量） | 复用 `ontology-oaei` 打分器 + 官方 `score_global.py` 对拍；Task 2 需自建 NIL 排序 | 官方 HuggingFace `OAEI-ML/diso-oaei` v2026：Task 1 六对（参考公开 `R+≈`）、Task 2 290 查询（参考私有，NIL 弃权） | Task 1：LogMapLLM 0.870、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569；Task 2：Matcha MRR 0.725 | 自评自对 = P/R/F1 = 1；先复现 MOSAIC-cli 0.569，再以 ≥0.65 为目标；Task 1 全部六对逐对报告 | **待做**（¥0 本地可跑，参考公开） |
+| OAEI 2026 DISO 新赛道（候选增量） | 新写 `cortex-eval/src/ontology-diso.ts`（partiality-corrected P/R/F1，micro+macro，双参考 `R+≈`/`R≈`，100/100/100/100 覆盖）+ `tools/diso-prepare.py`（复用 Conference `extract_ontology`，仅 `=` 参考解析）+ `tools/diso-global.mjs`（lexical 类/属性区，产出每对 OAEI Alignment RDF）；`ontology-diso.yml` dispatch 时用官方 `validate_global.py` 与 `score_global.py` 逐对核对；Task 2 需自建 NIL 排序 | 官方数据（HuggingFace `OAEI-ML/diso-oaei` v2026 为数据镜像；GitHub `city-artificial-intelligence/diso-oaei` 含参考与 scorer）：Task 1 六对（参考公开 `R+≈` 与 `R≈`）、Task 2 290 查询（参考私有，NIL 弃权） | Task 1：LogMapLLM 0.870、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569；Task 2：Matcha MRR 0.725 | 自评自对 = P/R/F1 = 1（单测）；官方 `score_global.py` 的 TP/judgeable/\|A\|/\|R\| 逐对相等；以 ≥0.65 为目标；Task 1 全部六对逐对报告 | **基线已落地（§236.264）**：lexical `R+` micro P 1.0000 / R 0.2008 / F1 **0.3345**、macro F1 0.4835（`R` micro F1 0.3036）；6/6 对通过官方校验且与 `score_global.py` 计数一致；目标 ≥0.65 未达（差距在 recall；下一：模型补全臂，¥ 待估） |
 
 ---
 
@@ -113,7 +113,7 @@
   （<https://diso.oaei-ml.org/results>，官方）：Task 1 全局对齐 R⁺≈ 榜首 **LogMapLLM 0.870**
   （P .967 / R .791），LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha 0.550；
   Task 2 本地等价排序仅 Matcha 提交，**MRR 0.725**（Hits@1 .597 / @3 .834 / @5 .848 / @10 .871），
-  带 NIL 弃权；Task 1 参考公开（`OAEI-ML/diso-oaei` v2026，含 `score_global.py`），Task 2 参考私有。
+  带 NIL 弃权；Task 1 参考公开（数据镜像 `OAEI-ML/diso-oaei` v2026；GitHub `city-artificial-intelligence/diso-oaei` 含 `tasks/global/references/_for_use`（`R+`）与 `_unrepaired`（`R≈`）及 `scripts/score_global.py`、`validate_global.py`），Task 2 参考私有。
   → 这是继 Conference `ra1` 之后第一个**参考公开、可本地零成本复跑**的 OAEI 赛道。
 
 ---

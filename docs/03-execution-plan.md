@@ -12778,3 +12778,5 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（论文最好） | 4–8 h | ¥0 | 无 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 | 无 |
 | **合计** | | | **15–29 h** | **¥20–40** | 1 可先并行 |
+
+**§236.264 更新（OAEI 2026 DISO Task 1 适配器落地）**：新增 `cortex-eval/src/ontology-diso.ts`（partiality-corrected P/R/F1、micro+macro、双参考 `R+`/`R`，100/100/100/100 覆盖）、`tools/diso-prepare.py`、`tools/diso-global.mjs`、`.github/workflows/ontology-diso.yml`（dispatch-only，0 CNY）。lexical 基线 `R+` micro P 1.0000 / R 0.2008 / F1 0.3345、macro F1 0.4835（`R` micro F1 0.3036）；6/6 RDF 通过官方 `validate_global.py`，官方 `score_global.py` 逐对计数一致。cortex 远端 `7dfcfdbf`。剩余表 #3 拆为 3a（完成）与 3b 模型补全臂（先过 MOSAIC 0.569，目标 ≥0.65，≤¥40）。

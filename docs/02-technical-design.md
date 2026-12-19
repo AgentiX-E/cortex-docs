@@ -11646,7 +11646,7 @@ no-store run / 文档表漂移四类检查与 8 个变异自检证明这些约�
 
 | 来源 | 机制/事实 | 我们的处置 |
 | --- | --- | --- |
-| OAEI 2026 DISO（官方） | Task 1 参考公开（`R+≈`），官方 `score_global.py`；榜首 LogMapLLM 0.870 | 作为 `ontology-oaei` 的第二个适配器候选：先对拍自评分=1，再跑 cortex 对齐区间 |
+| OAEI 2026 DISO（官方） | Task 1 参考公开（`R+≈` 与 `R≈`），官方 `score_global.py`；榜首 LogMapLLM 0.870 | **已落地（§236.264，cortex `7dfcfdbf`）**：`ontology-diso.ts` + `diso-prepare.py` + `diso-global.mjs` + `ontology-diso.yml`；lexical 基线 micro F1 0.3345，官方 scorer 逐对计数一致；下一为模型补全臂（≥0.65） |
 | LLMs4OL 2026 总览 | 冠军 GenuineKnowledgeKEOL 0.7762/0.9806；约束词表>模型规模；非分类关系近零 | 更新对标基线；把「闭词表约束」保持为 Reuse 的硬前提并写进报告 |
 | MemoryAgentBench（ICLR 2026） | 四能力 AR/TTL/LRU/SF；SF 多跳最好 28% | 新增 L4 仪器（FactConsolidation 子集），补 KU 的第二个独立仪器 |
 | Mem0 2026 算法 | 单遍 ADD-only + 实体链接 + 语义/BM25/实体三信号融合 | 已复刻评分公式（附录 V）；下一候选：实体链接 boost 接入检索侧 |

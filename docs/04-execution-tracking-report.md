@@ -59725,3 +59725,46 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | OAEI 2026 DISO Task 1 适配器 + 本地跑 | 自评自对=1；复现 MOSAIC 0.569，目标 ≥0.65 | 4–8 h | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+
+## §236.264 OAEI 2026 DISO Task 1 适配器落地 + 官方 scorer 对拍（cortex `7dfcfdbf`）
+
+**一、交付（全部英文注释/文档，Lambertyan 署名）**：
+
+- `packages/cortex-eval/src/ontology-diso.ts`：官方 `score_global.py` 口径的纯算术——`scoreDisoPair`（partiality-corrected precision：`judgeable` = 预测对中至少一端为参考覆盖实体的子集；`tp = |A ∩ R|`、`recall = tp/|R|`、F1 调和）、`aggregateDiso`（micro 池化计数 + macro 逐对等权均值）、`scoreDisoDataset`（六对逐对双参考 `rplus`/`rapprox` 报告，缺预测按对名报错）。**覆盖率 100/100/100/100**（12 tests，`ontology-diso.test.ts`）。
+- `tools/diso-prepare.py`：用 Conference 的 `extract_ontology` 抽 7 个本体（同一 `rdflib` 边界）；参考解析仅保留等价 cell（`=`/`==`/`≡`/`equivalence`，缺 `<relation>` 默认 `=`），去重排序；六对 `thinkhome-brick`、`brick-smartenv`、`city-brick`、`jc3iedm-mio`、`jc3iedm-brick`、`jc3iedm-facility`；`rplus` 取自 `_for_use/<pair>.silver.rdf`、`rapprox` 取自 `_unrepaired/<pair>.silver.unrepaired.rdf`；缺文件报 `missing reference file`。
+- `tools/diso-global.mjs`：lexical 臂（`proposeAlignments` + `proposePropertyAlignments`），打印逐对与两参考 micro/macro，`--out report.json`，`--emit-rdf dir` 每对产出一份 OAEI Alignment RDF。
+- `.github/workflows/ontology-diso.yml`：仅 `workflow_dispatch`；Runner 拉 `raw.githubusercontent.com` 官方数据到 `$RUNNER_TEMP`，跑 prepare/score，并用官方 `validate_global.py` 与 `score_global.py` 逐对核对；0 模型调用、0 CNY。
+- `docs/ONTOLOGY-KERNEL.md`：新增「The OAEI DISO-OAEI 2026 Task 1 harness, dispatch-only」一节与变更表 `P7` 行。
+- 导出普查：新增组 `oaei-diso-instrument-api`（11 个导出：`DisoPair`/`DisoPairScore`/`DisoMacro`/`DisoAggregate`/`DisoCasePayload`/`DisoDataset`/`DisoPairReport`/`DisoReport`/`scoreDisoPair`/`aggregateDiso`/`scoreDisoDataset`），基线重建至 **1000 known orphans / 26 groups**，`census:check` 通过；无新增 guaranteed export（仍 69）。
+
+**二、数据与归属更正**：DISO 的 GitHub 仓库是 `city-artificial-intelligence/diso-oaei`（含 `tasks/global/references/`、`scripts/score_global.py`、`validate_global.py`）；`OAEI-ML/diso-oaei` 是 HuggingFace 数据镜像。此前文档把 GitHub 路径写成 `OAEI-ML/diso-oaei`，已在 `10-feature-verification-matrix.md` 更正。本地数据：`_DISO_OM_ontologies.zip` 2,736,689 B（解压 40 MB），`rplus` 共 **488** 对、`rapprox` 共 **609** 对（R≈ 116 / 47 / 61 / 267 / 75 / 43，与官方表一致）。
+
+**三、lexical 基线读数（2026-12-19 本地跑，官方 `score_global.py` 逐对计数完全一致，6/6 RDF 通过 `validate_global.py`）**：
+
+| pair | R+≈ tp/judgeable/|R| | R+≈ P | R+≈ R | R+≈ F1 | R≈ F1 | |A| |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| thinkhome-brick | 31/31/66 | 1.0000 | 0.4697 | 0.6392 | 0.4837 | 37 |
+| brick-smartenv | 7/7/18 | 1.0000 | 0.3889 | 0.5600 | 0.3214 | 10 |
+| city-brick | 8/8/19 | 1.0000 | 0.4211 | 0.5926 | 0.3056 | 11 |
+| jc3iedm-mio | 15/15/267 | 1.0000 | 0.0562 | 0.1064 | 0.1064 | 15 |
+| jc3iedm-brick | 9/9/75 | 1.0000 | 0.1200 | 0.2143 | 0.2143 | 11 |
+| jc3iedm-facility | 28/28/43 | 1.0000 | 0.6512 | 0.7887 | 0.7887 | 28 |
+| **micro** | **98/98/488** | **1.0000** | **0.2008** | **0.3345** | **0.3036** | **112** |
+| **macro** | — | **1.0000** | **0.3512** | **0.4835** | **0.3700** | — |
+
+`R≈` micro：tp 109、judgeable 109、|R| 609、P 1.0000、R 0.1790、F1 0.3036。官方榜 2026 Task 1：LogMapLLM 0.870、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha 0.550；**lexical 臂是 baseline，不是投稿**——差距全在 recall（precision 1.0），原因包括参考含个体等价且名称跨词形。下一臂为模型补全（Conference oracle 同形：未匹配实体清册 + 闭词表补全 + 严格验证 + 预算护栏），验收：先过 MOSAIC 0.569，目标 **≥0.65**，每次运行记 token/CNY 账单。
+
+**四、门禁与测试**：`ontology-diso.ts` 100/100/100/100；新 pytest 15 条（prepare 6 + CLI 9）；全量 `pytest tools/__tests__` **4,447 passed, 19 skipped, 320 subtests passed**（331.68 s）；`cortex-eval` 全包 `pnpm test` 通过；`census:check` 通过；`ci-gate-audit` 通过（verify.yml 8 gates）；`check-shell-interpolation.py` 77 fragments clean；`docs:crosscheck` 80/81 verified（1 skipped）；`guard:ontology-kernel` 69 exports / 55 built modules；`guard:ontology` 121/121、52 files；`guard:ls` 同前。提交：cortex 本地 `ef8f02a9` → 远端 **`7dfcfdbf`**（10 路径，署名 Lambertyan）。
+
+**五、六问回写（§236.264）**：① 完备性：DISO Task 1 已从"候选"变成"已接线可复跑"；仍缺模型臂、DISO Task 2 本地参考（私有）、Conference 2026（未发布）、`rar2-M3`（blind）。② 竞品：DISO Task 1 表已录 13 系统与 LogMapLLM 0.870；未下载竞品代码，本轮是对齐口径。③ 新方法：official `score_global.py` 对拍作为永久可信边界。④ 成本：¥0，累计 **214.351645 CNY**。⑤ 位置：机制完成度 **121/121**；DISO 基线 0.3345（未达 0.65）。⑥ 下一步：#3 拆成"模型补全臂"（预算上限 ≤¥40）与已完成的适配器。
+
+**六、剩余步骤更新**（原表 #3 已部分完成）：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 2 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 3a | OAEI 2026 DISO Task 1 适配器 + lexical 基线 | 已完成：官方计数逐对一致、6/6 校验通过 | 完成 | ¥0 |
+| 3b | DISO Task 1 模型补全臂 | 先过 MOSAIC 0.569，目标 micro F1 ≥0.65 | 2–4 h（Runner） | ≤40 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
