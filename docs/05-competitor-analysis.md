@@ -5752,7 +5752,7 @@ Runner 跑竞品，报告给净差与具名题目，不给百分数相减。本�
 | 系统 | 被取代的事实怎么处置 | 「哪个是当前值」由谁决定 |
 | --- | --- | --- |
 | **Mem0**（2026-04 起） | ADD-only：「nothing is overwritten」，新事实照加 | 检索期（multi-signal + time-aware） |
-| **Zep / Graphiti** | 旧事实打 `end date` 失效，不删除 | 双时态边 |
+| **Zep / Graphiti** | 旧事实打 `end date` 失效，不删除 | 双时态边（已落地 `edgeTimeline`，§236.272） |
 | **Hindsight** | 后台整合成 observations，「refined, not overwritten」 | 检索期 |
 | **Letta** | agent 自己重写记忆文件（git 跟踪） | 无专门机制（LoCoMo 74.0，纯文件 + grep） |
 | **MemoryAgentBench 最佳实践** | 候选抽取 + **Python 取最大序号** | 确定性代码 |
@@ -6123,7 +6123,7 @@ MemoryAgentBench 的三条读数值得单独展开，因为它们直接指向我
 | 系统 | 机制要点 | 可学 / 不学 | 理由 |
 | --- | --- | --- | --- |
 | **Mem0** | 三层作用域（user/session/agent）+ 向量/图/KV 混合；AWS Agent SDK 钦点；约 48K stars | 学**作用域模型**；不学**抽出即事实** | 它的删除路径公开失败（`history` 返回已删值 8/8，无按记录 purge） |
-| **Zep / Graphiti** | 时序知识图谱，每条边带 valid-from/valid-to，可做 point-in-time 查询；90.2% @4,408 tok、104ms p50 | 学**双时态边**；不学**必须 Neo4j** | 双时态正是我方 `Fact` 有两条时间轴、而 `AdmittedFact` 一条都没有的那处缺口 |
+| **Zep / Graphiti** | 时序知识图谱，每条边带 valid-from/valid-to，可做 point-in-time 查询；90.2% @4,408 tok、104ms p50 | 学**双时态边**；不学**必须 Neo4j** | 双时态边已闭合（§236.272：`KnowledgeEdge` 两轴 + `edgeHoldsAt` + `edgeTimeline`，台账第 40 行）；值双时态为第 19 行 `factTimeline`；仍不学的只有 Neo4j 必需 |
 | **Letta / MemGPT** | OS 式记忆分层（core/archival/recall）+ sleep-time compute | 学**空闲期重整**；不学**上下文驱逐** | 驱逐即丢证据，与我方「不丢、只披露」相反 |
 | **Cognee** | 本地优先 poly-store，隐私向 | 学**可替换后端**；不学**默认图** | 后端可替换我方已有（`Storage` 四实现） |
 | **Supermemory** | 81.6%（REM 榜），产品化强 | 参考**产品面** | 分数低于第一梯队，产品面可看 |

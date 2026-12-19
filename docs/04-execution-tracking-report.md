@@ -60101,3 +60101,43 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边、可验证擦除、治理面、图通道） | 产品行 +1 | 2 轮 | ¥0 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.272 产品具名空白 #1 闭合：知识边双时态（世界时间 + 系统时间）与 `edgeTimeline` 渲染通道（¥0）
+
+**零、结论先行**：四个产品具名空白中的第 ① 项“双时态边”（Zep/Graphiti `valid_from`/`valid_to`）落地。`KnowledgeEdge` 此前只有 `id/from/to/type/origin/marker/evidenceSpan`，一条时间轴都没有，而 `Fact` 有世界时间与系统时间两条。本轮给边加上同样的两条**半开**区间轴——`validFrom`/`validUntil`（世界时间：关系在世上何时成立）与 `recordedFrom`/`recordedUntil`（系统时间：本存储何时记下它）——缺省下界 = 无界下、缺省或 `Infinity` 上界 = 无界上，**旧边零迁移**即读作“一直成立、一直记录”。`deriveSupersedes` 不再猜测：世界轴从链自身瞬间盖（`validFrom = newer.at`，止于被更晚边取代的瞬间），系统轴从调用方 `recordedAt` 盖（`semantic-facts.ts` 填授权记录被学到的瞬间 `later.at`）；`checkEdge` 校验两区间（derived 与 extracted 一视同仁）；`edgeHoldsAt(edge, worldTime, systemTime = Infinity)` 是这对区间的唯一读法。产品侧新增 `edge-validity.ts`（`edgeValidityOf` / `renderEdgeValidity`）与第三枚开关 `edgeTimeline`（缺省关、无 `semanticCarry` 时惰性、缺省提示词字节不变有对照测试），渲染 `edge: supersedes [2023/03/12 -> now] (recorded 2023/03/12)`。能力台账 39 → **40 行**：**29 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**（原 28/2/9/9），boundary 68 → 67 exports。本轮 **¥0**，累计 **¥229.830550** 不变。
+
+**一、改动**：
+
+- `packages/cortex-core/src/knowledge/edge.ts`：`KnowledgeEdge` 增 4 个可选字段（`validFrom?`/`validUntil?`/`recordedFrom?`/`recordedUntil?`）；`EdgeProblem` 增 `invalid-valid-interval`、`invalid-recorded-interval`；私有 `wellFormedInterval`（空区间、非有限下界、`NaN` 拒绝，`Infinity` 上界合法）与 `withinInterval`（半开 `[from, until)`，开放上界显式接纳 `Infinity` 哨兵，同域层 `isFactCurrentAt`）；导出 `edgeHoldsAt`；`checkEdge` 在端点检查后、origin 分支前对两条区间各校验一次；`deriveSupersedes(facts, { recordedAt? } = {})` 先建 `chain: Array<{ edge, at }>`，再以 `replacedAt: Map<factId, number>` 给每条边写 `validFrom = newer.at`、`validUntil = replacedAt.get(edge.from)`（链尾最新事实的边保持开放）、`recordedFrom = options.recordedAt`。头注新增 “Two time axes on an edge, and what each one answers”。
+- 修掉一个由测试暴露的真 bug：`edgeHoldsAt` 初版用 `time < (until ?? Infinity)`，而默认 `systemTime = Infinity` 时 `Infinity < Infinity` 为 false，任何无界边对默认时钟都判 false；改为开放上界显式接纳 `Infinity`（两条 `edgeHoldsAt` 单测先红后绿）。
+- `packages/cortex-core/src/index.ts` 导出 `edgeHoldsAt`。
+- `packages/cortex-memory/src/semantic-facts.ts`：`deriveSupersedes(facts, { recordedAt: later.at })` —— 世界轴来自事实自己的 `at`，系统轴来自授权记录被学到的瞬间，一个时钟。
+- 新 `packages/cortex-memory/src/edge-validity.ts`：`edgeValidityOf(update)` 按 `edgeHoldsAt(edge, update.learnedAt, update.learnedAt)` 过滤并复制两轴（缺省不写键；内部类型 `EdgeSpan` 不导出，避免孤儿导出）；`renderEdgeValidity(spans, served)` 只渲染 `served` 中的主体事实（`servedIds` 而非存储，使“边渲染不能发布账本扣下的事实”成为调用图性质），下界缺省 `unknown`、上界缺省或 `Infinity` 为 `now`、有 `recordedFrom` 时追加 `(recorded YYYY/MM/DD)`，`stamp` 按 UTC 规则同 `timeline.ts`；头注引用台账行 19/40。
+- `packages/cortex-memory/src/types.ts`：`CortexMemoryOptions.edgeTimeline?: boolean`（缺省关；JSDoc 说明它是关系区间而非值区间、为何独立开关、无 `semanticCarry` 时惰性、只称可达不称精度）；`assemble.ts` `AssembleOptions.edgeTimeline` 转发；`memory.ts` `#updatesFor` 在 `factTimeline` 块后追加 `renderEdgeValidity(edgeValidityOf(stored.update), stored.block.servedIds)`；`cortex-memory/src/index.ts` 导出两函数。
+- 能力台账：`tools/product-capability-declarations.json` 新增第 40 行（`edgeValidityOf`、gate `this.#options.edgeTimeline === true`、理由记 Zep/Graphiti 缺口与可达未测量）；`boundary` 的 `census-and-probe-tooling` 组移除 `edgeId`（新测试经 `deriveSupersedes` 链使 `edgeId` 取得 product caller，原 instrument 登记 stale——`ledger:check` 自行报出并要求收缩，未手改断言）；重生成 `docs/PRODUCT-CAPABILITY-LEDGER.md`。`node tools/product-capability-ledger.mjs --check`：“the record and the code agree”。
+- `docs/USER-MANUAL.md`：两处 contract table 在 `factTimeline` 后各加 `edgeTimeline` 行；§6.15 “Four mechanisms” → “Five mechanisms”，示例加 `edgeTimeline: true`，要点说明它是边区间、五枚开关默认全关。`pnpm manual:check`：7 页、61 例、3 契约表、91/91 选项、14 specifier。
+- 登记随动（真实读数，非凑数）：`tools/export-census-baseline.json` 重建：exports **2469 → 2472**、withCaller **1424 → 1427**（+3 = `edgeHoldsAt`、`edgeValidityOf`、`renderEdgeValidity`），orphan 1045 不变（0 新增孤儿）；`node tools/bundle-guard.mjs`：core browser **60,457 → 60,758 B gzip（+301 B）**，1.08 规则内 PASS；`packages/cortex-memory/test/browser/manual-run.json` 由 `manual-probe.mjs` 重跑生成（6/6 checks，`manual.fenceLine` 1547 → 1549、sha256 随手册更新；提示词摘要 node = browser = restart 恒为 **1330085205**、2,546 字符，证明缺省路径字节不变；包体读数 180 inputs / 579,697 B 为自 `b12ec128` 以来的累计构建，非本轮单改）。
+
+**二、测试与覆盖率**：
+
+- `packages/cortex-core/src/knowledge/__tests__/edges.test.ts`：**54 passed**（44 → +10）：`deriveSupersedes` 方向与起点（`validFrom: 200`）、三事实链闭合中间边且最新开放（`['supersedes:k3>k1',150,200]` 与 `['supersedes:k2>k3',200,undefined]`）、`recordedAt` 有/无、`checkEdge` 合法/非法两组（空区间、反序、`NaN`、`validFrom: Infinity`、`validUntil: -Infinity`、recorded 空/`NaN`）、`edgeHoldsAt` 4 测（无界恒真含 `(derived, 1_000_000, 5)`；半开下闭上开；两轴独立 + 默认 `systemTime`；`NaN` 为 false）。
+- 新 `packages/cortex-memory/src/__tests__/edge-validity.test.ts`：**12 passed**：`edgeValidityOf` 4 测（读到 `deriveSupersedes` 盖章两轴、带上界/记录界、裸无边、不满足 `edgeHoldsAt` 的边被丢）、`renderEdgeValidity` 4 测（`edge: supersedes [2023/03/12 -> now] (recorded 2023/03/12)`；未 served 不渲染；缺下界 `unknown`；闭合上界）、产品路径 3 测（`edgeTimeline: true` + `semanticCarry` 提示含 edge 行且位于 `fact:` 与 `QUESTION:` 之间；缺省与无 carry 字节同一 `on.prompt.replace(/^edge: .*$\n?/gm, '') === off.prompt`；同 3 次模型调用）、`assembleMemory` 转发 1 测。
+- 覆盖率：`edge.ts` 与 `edge-validity.ts` 四维 **100/100/100/100**（先补测：`validUntil: -Infinity` 触发 `?? '-inf'` 分支、同 id 同瞬间两条触发比较器相等臂，补齐后由 98.76/96.62 到满格）。
+- 门禁：`pnpm check` 全绿（`EXIT=0`）；`guard:bundle` PASS；`census:check`、`ledger:check`、`manual:check`、`assemble-coverage`（43 字段 / 37 转发 / 6 说明 / 0 open）、`docs:crosscheck`（80/81 标记核验 + 1 跳过）、`publish-metadata`（5×13）、`guard:entry` 全过。
+
+**三、交付（全部 Lambertyan 署名，英文注释）**：cortex `9421922d`（远端 `a5ebf814`，2,463 blobs 逐字节核对一致）：`edge.ts`、`edges.test.ts`、`core/src/index.ts`、`semantic-facts.ts`、`edge-validity.ts`、`edge-validity.test.ts`、`types.ts`、`assemble.ts`、`memory.ts`、`memory/src/index.ts`、`manual-run.json`、`export-census-baseline.json`、`product-capability-declarations.json`、`PRODUCT-CAPABILITY-LEDGER.md`、`USER-MANUAL.md`；cortex-docs 本次提交（649 blobs 逐字节核对一致）：本 §236.272、矩阵 §2 双时态边行、推进计划 §8.2、白皮书第 7/能力表行、竞品分析 1.4×/行、SOTA 计划状态注记。门禁：文档仓 neutrality 57 文件 0 命中、analysis-record 44 文档全过。
+
+**四、六问回写（§236.272）**：① 完备性：四个具名空白 ① 闭合，台账 40 行 29 product（10 gated）；`edgeTimeline` 与 `factTimeline` 同为**可达未测量**，不宣称准确率。② 竞品：Zep/Graphiti 的 `valid_from`/`valid_to` 边与 point-in-time 查询在契约层对齐（两轴 + `edgeHoldsAt`）；不学其必须 Neo4j；无公开同口径数字可拿来对比。③ 新方法/新证据：双时态由 `deriveSupersedes` 的结构瞬间推导而非猜测；开放上界不接纳 `Infinity` 哨兵的真 bug 由先写测试发现并修复。④ 成本：**¥0**，累计 **¥229.830550**。⑤ 位置：npm 发布就绪 ✅（不发布）；产品台账 40 行；整体可发布信号=否（LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；DISO Task 1 `R+` micro F1 0.8841 vs LogMapLLM 0.870 为 SOTA）。⑥ 下一步见表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 42 格 | 需可判精度不降的通用消歧证据 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格 | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 余下具名空白（可验证擦除闭环、治理面版本+归属+权限、图通道 `KnowledgeFact` 生产者） | 产品行 +1 各 1 轮 | 3 轮 | ¥0 |
+| 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |

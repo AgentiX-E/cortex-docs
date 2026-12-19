@@ -318,6 +318,15 @@ judge 版本漂移；token 预算不一致（至少同时报 `tokens/query` 均�
 - **确定性后过滤（候选、未入库）**：`hintpref`（ambiguous-label 仅保留与源命名空间提示一致的候选）在 reasoner V4 上 0.8778→0.8797；`onelex`（overlap/bag 仅取首选择）在 chat V3 上 0.8816→0.8826；收益 ≤0.002。
 - **已否决的个体规则（§236.271，记录不入库）**：IRI 局部名恒作键（净 +1 TP 但挤掉 1 个补全 TP）；多对一/一对多键折叠（全预测精度降到约 0.62，不可判预测掩盖误报）；别名词元包含（过宽，2,259 条预测）。
 - **下一步**：① **I-I 44 格**（JC3IEDM 大写 code/标签 ↔ MIO tie/case 变体）：个体级通用词法键扩展（大小写/连字符/连接词折叠与候选闭集，不写 per-pair 表）；② **C-C 44 格**（同义/翻译标签）：通用候选扩展（词根/蕴含/翻译证据规则）；③ 若两者触顶，回头评估确定性后过滤与强模型专属提示；预注册阈值：`R+` micro F1 ≥ 0.90 且 P 不降，预算 ≤ ¥25。
+### 8.2 产品具名空白闭合线（2026-12-19 状态，§236.272）
+
+- **四个具名空白**（§236.263 起登记，来自竞品表与能力台账）：① 双时态**边**（Zep/Graphiti 的 `valid_from`/`valid_to`；`Fact` 有两条时间轴而 `KnowledgeEdge` 一条都没有）② 可验证擦除（行 10 已覆盖八面与字节擦除，缺可对外验证的擦除闭环）③ 治理面（版本 + 归属 + 权限；`DisclosureSession` 是 Memory Hub 的窄版本）④ 图通道（`KnowledgeFact` 零生产者）。
+- **本轮闭合第 ① 项（§236.272）**：`KnowledgeEdge` 加两条半开区间轴 `validFrom`/`validUntil`（世界时间）与 `recordedFrom`/`recordedUntil`（系统时间），缺省下界无界下、缺省或 `Infinity` 上界无界上，旧边零迁移读作“一直成立、一直记录”；`checkEdge` 校验两区间（derived/extracted 一视同仁）；`edgeHoldsAt(edge, worldTime, systemTime = Infinity)` 为唯一读法；`deriveSupersedes` 从链自身瞬间盖世界轴（`newer.at` 起、被更晚边取代的瞬间止），从调用方 `recordedAt` 盖系统轴（`semantic-facts.ts` 传 `later.at`）。产品侧新 `edge-validity.ts`：`edgeValidityOf` / `renderEdgeValidity`（只渲染 `servedIds` 中的主体事实；行 `edge: <type> [<from> -> <to>] (recorded <at>)`），第三枚开关 `edgeTimeline` 缺省关、无 `semanticCarry` 时惰性、缺省字节不变有测试。
+- **能力台账**：39 → **40 行**：**29 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**；boundary 68 → 67 exports（`edgeId` 因新测试获得 product caller，从 census 组移除）。`product-capability-ledger --check`：“the record and the code agree”。
+- **测试与覆盖率**：`edges.test.ts` 54 passed（+10）、新 `edge-validity.test.ts` 12 passed；`edge.ts`、`edge-validity.ts` 四维 100/100/100/100。`assemble-coverage` 0 open、`manual:check` 7 页 61 例 91/91 选项、`pnpm check` 全绿。成本 **¥0**（累计 ¥229.830550）。
+- **不宣称**：`edgeTimeline` 与 `factTimeline` 一样是**可达未测量**；本轮不宣称准确率增益，消融需先接臂并预注册（同 §8.1 的预注册门槛）。
+- **下一步**：① 余下三个具名空白（治理面版本+归属+权限；可验证擦除闭环；图通道 `KnowledgeFact` 生产者）各 1 轮；② 把 `edgeTimeline`/`factTimeline` 接进 `fact-timeline` 臂做一次配对消融（预算约 ¥3，78 题，判据 Δ>0 且 p<0.05，否则保持 gated）；③ 继续 §8.1 的 DISO I-I/C-C 剩余 95 格。
+
 ---
 
 ## 9. 风险、回滚与回归规则

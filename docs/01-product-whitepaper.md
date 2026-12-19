@@ -748,7 +748,7 @@ Cortex 在这一轮的取舍是把**可重复性做成字段**，而不是把分
 | 4b    | 主动弃权的**效用决策**版本        | P0     | ⚠️ 实现未接线                                                                                                                                                       |
 | 5     | 异步巩固通道（Hebbian + FSRS）    | P0     | ⚠️ 实现未接线                                                                                                                                                       |
 | 6     | 检索即巩固                        | P0     | ⚠️ 同上                                                                                                                                                             |
-| 7     | 双时态事实                        | P0     | ⚠️ **产品侧已落地、默认关**（第 141 轮：`factTimeline`，把授权过的两条记录变成两个区间渲染进提示，台账第 19 行 `instrument` → `product (gated)`）；仪器臂 +4.55%（22 题，欠功率）；**产品侧准确率未测**——臂的五环未接，A/B 见 04 §138.6 |
+| 7     | 双时态（事实 + 边）              | P0     | ⚠️ **产品侧已落地、默认关**（第 141 轮：`factTimeline`，把授权过的两条记录变成两个区间渲染进提示，台账第 19 行 `instrument` → `product (gated)`；§236.272：知识边同样有两条半开区间轴 `validFrom`/`validUntil` 与 `recordedFrom`/`recordedUntil`，由 `deriveSupersedes` 盖章、`edgeHoldsAt` 判定，`edgeTimeline` 为第二枚 gated 渲染通道，台账第 40 行）；仪器臂 +4.55%（22 题，欠功率）；**产品侧准确率未测**——两枚开关均可达未测量，A/B 见 04 §138.6 |
 | 8     | 冲突消解（贝叶斯融合）            | P0     | ⚠️ 实现未接线                                                                                                                                                       |
 | 9     | 多跳 / 关联图                     | P1     | ⚠️ 实现未接线；**图扩散激活接入 TR 已实测回滚**（77.95%→70.87%）                                                                                                    |
 | 10    | 抽取保真（IB）                    | P1     | ❌ 未实现                                                                                                                                                           |
@@ -2833,7 +2833,7 @@ system under test: 100 refusal(s), 0 empty result(s) of 100 question(s).
 | FSRS                   | 基于稳定性的遗忘曲线                                       | `retrievability` / `review`        |
 | 主动弃权               | 证据不足时返回 `null` 而不是猜                             | ABS 能力                           |
 | 价值驱动写入           | 用习得效用替代相似度决定"记不记"                           | `decideWrite`（未接线）            |
-| 双时态                 | 事实时间 + 系统时间，事实失效不删除                        | `currentFacts`（未接线）           |
+| 双时态                 | 事实与知识边各有世界时间 + 系统时间两条半开区间轴，失效不删除 | `currentFacts`（未接线）；边：`edgeHoldsAt`/`edgeValidityOf`/`renderEdgeValidity`（`edgeTimeline` 默认关） |
 | 冲突消解               | 来源可信度加权 + 时序优先的贝叶斯融合                      | `resolveContradiction`（未接线）   |
 | Sinkhorn / 最优传输    | 在保持分布的前提下搬运质量                                 | `sinkhorn`（未调用）               |
 | Information Bottleneck | 显式权衡"保真"与"紧凑"                                     | 未实现                             |
