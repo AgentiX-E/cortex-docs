@@ -59921,3 +59921,58 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；本轮已可发布，不发布 | 0 | ¥0 |
+
+
+## §236.268 DISO Task 1 类对应补全臂：闭集候选 + 预算守卫，R+ micro F1 0.8141 → 0.8453（¥0.017902，cortex `0ae12b1f` / 读数 `ee0c64e0`）
+
+**零、结论先行**：上一轮把剩余 153 个未命中格定位为 89 个类-类语义缺口后，本轮实现了**确定性闭集候选生成 + 受限 JSON 模型选择 + 预算护栏 + 官方 scorer 对拍**的完整补全臂。Runner 实测（`50467813085`，DeepSeek `deepseek-chat`）在 12 次调用、4,827 prompt + 1,031 completion token、**¥0.017902** 的账单下把 `R+` micro F1 从 **0.8141 推到 0.8453**（P 0.9683 / R 0.7500，tp 366 / judgeable 378 / |A| 440 / |R| 488，macro F1 0.7420；`R` 次参考 micro F1 0.7889）。距阶段的 LogMap 家族仍有差距：LogMapKG 0.856（−0.0107）、LogMap 0.858（−0.0127）、LogMapLLM 0.870（−0.0247），**阶段 4 未达**，但已把差距从 0.056 压到 0.011–0.025，且实现/测试/文档全部有可复跑证据。
+
+**一、候选生成与闭集（确定性、无模型）**：
+
+- 两条通用规则（不写死任何本体/国别表），按优先级取一条：① `ambiguous-label`——折叠标签（小写、仅字母数字）在源/目标任一方向不唯一，正是词法单射区主动弃权的格；② `token-overlap`——camelCase/分隔符切 token 后 Jaccard ≥ 0.6，按 Jaccard 降序 + IRI 码点升序取前 10。
+- 已由词法区命中的源类跳过，已作为目标的类不进候选；每个 item 带源标签、源父类、候选（id/label/parents），输出按源 IRI 码点排序，纯函数可复现（`packages/cortex-eval/src/ontology-diso-completion.ts`，17 测，四维 100/100/100/100）。
+- 六对官方数据上得到 **111 items / 543 candidates / 12 batches（batchSize 12）**；89 个未命中 C-C 格中 **52 格的金标目标落在闭集内**（brick-smartenv 4、city-brick 4、jc3iedm-brick 15、jc3iedm-facility 11、jc3iedm-mio 5、thinkhome-brick 13）。把这 52 格全部选对（oracle）即 `R+` micro F1 **0.8782**（P 1.0000 / R 0.7828，tp 382 / |A| 423）、macro 0.8323——**闭集本身足以越过 0.870**，模型选择损失（52 → 31）与未入闭集的 37 格是下一步的两个明确缺口。
+
+**二、受限验证、解析与计费（每条分支可测）**：
+
+- 提示为受限闭集：每个 item 只能从候选字母 `a..` 中选一个或 `null`，系统提示要求只回 JSON `{"matches":[{"item":1,"choice":"a"},...]}` 覆盖全部 item；用户消息逐 item 列出 `source: Label (subclass of P)` 与候选 `a) Cand (subclass of R)`。
+- 解析器严格分类：整段非 JSON / 切片失败 → `unparsed`，解析非对象 → `not-an-object`，缺 `matches` 数组 → `missing-matches`；逐条计 `malformed` / `outOfRange`（item 非 1..N 整数）/ `badChoice`（choice 非字符串或字母越界）/ `duplicateItem` / `duplicateTarget`（目标已被占）；空 `null`/`""`/缺省视为弃权；结果按源 IRI 排序。
+- 合并层 `tools/diso-global.mjs --completions`：校验 payload 结构（缺 completions map、非数组、项缺字符串 source/target 均报错），与词法已有 source/target 冲突的选择丢弃并计入 `completionDropped`；报告 meta 记 `arm: "lexical+completion"` 与 `completions: { added, dropped }`，无 `--completions` 时保持 `arm: "lexical"` 字节不变。
+- 计费与护栏：每批调用前用最坏情形单价（2 CNY/M prompt、8 CNY/M completion）估算 token 上界并 `canAffordCall`，超预算即停并置 `budgetStopped`/`complete=false`；`tools/diso-complete.mjs` 记录 calls/tokens/`spentCny`/`failedCalls`/`truncated`/`emptyContent`/各类拒绝计数与 `complete`。`--items-only` 无密钥可打印候选清单（111 items / 12 batches）。
+
+**三、真实读数（Runner `50467813085` success，本地 artifact 逐位复现）**：
+
+| pair | R+ tp/judgeable/\|A\|/\|R\| | R+ P | R+ R | R+ F1 | 基线 F1 | Δ | R 参考 F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| jc3iedm-facility | 38/39/39/43 | 0.9744 | 0.8837 | **0.9268** | 0.7887 | +0.1381 | 0.9268 |
+| jc3iedm-mio | 227/227/242/267 | 1.0000 | 0.8502 | **0.9190** | 0.9102 | +0.0088 | 0.9190 |
+| thinkhome-brick | 44/50/65/66 | 0.8800 | 0.6667 | 0.7586 | 0.7184 | +0.0402 | 0.6705 |
+| jc3iedm-brick | 40/40/55/75 | 1.0000 | 0.5333 | 0.6957 | 0.5981 | +0.0976 | 0.6957 |
+| city-brick | 9/11/21/19 | 0.8182 | 0.4737 | 0.6000 | 0.5926 | +0.0074 | 0.4557 |
+| brick-smartenv | 8/11/18/18 | 0.7273 | 0.4444 | 0.5517 | 0.5600 | −0.0083 | 0.5079 |
+| **micro** | **366/378/440/488** | **0.9683** | **0.7500** | **0.8453** | 0.8141 | **+0.0312** | **0.7889**（R ref=609） |
+| **macro** | — | 0.8999 | 0.6420 | **0.7420** | 0.6947 | +0.0473 | 0.6959 |
+
+- 账单：`calls=12`，`promptTokens=4827`，`completionTokens=1031`，`spentCny=0.017902`（预算上限 5 CNY，未触发 `budgetStopped`）；`failedCalls=0`、`truncated=0`、`emptyContent=0`、`unparsed/notAnObject/missingMatches=0`；`dropped.duplicateTarget=12`、其余 0；合并 `added=64`、`dropped=0`（另有 7 个选择与词法目标冲突在 complete 端 `conflictsDropped=7`）。
+- 质量结构：64 个新增选择中 **31 个 TP、12 个可判 FP、21 个未触参考覆盖实体（不计 P）**；模型在闭集 52 个金标格中找回 31 个（召回 59.6%）。brick-smartenv 是唯一下降对：8 个选择仅 1 个 TP，且多个 `ambiguous-label` 选择命中同名不同命名空间类（如 `Object`、`Collection`、`Region`），把 precision 从 1.0000 拉到 0.7273。
+- 对拍：六对产出的 OAEI Alignment RDF 全部通过官方 `validate_global.py`，官方 `score_global.py` 的 TP/judgeable/|A|/|R| 与本地逐对相等（`jc3iedm-brick`、`thinkhome-brick` 等本地复核与 Runner 一致）。
+
+**四、交付（cortex 本地 `641eff01` → 远端 `0ae12b1f`，9 路径，Lambertyan 署名；读数文档 `ee0c64e0`）**：
+
+- 新增 `packages/cortex-eval/src/ontology-diso-completion.ts`（纯函数：候选构建/分块/提示/解析/空计数；导出 16 个符号登记进 `tools/rebuild-export-census-baseline.py` 的 `oaei-diso-instrument-api` 分组，基线 1,029 → 1,045 orphans / 27 组，`node tools/export-census.mjs --check` 通过）与 `ontology-diso-completion.test.ts`（17 测，四维 100%）。
+- 新增 `tools/diso-complete.mjs`（参数校验、items-only、模型臂、预算、账单、合并、输出 JSON）与 `tools/__tests__/test_diso_completions_cli.py`（9 测：本地 HTTP stub 端到端、三类解析拒绝、预算 1e-7 提前停止、items-only 无密钥、全局合并与坏 payload 报错）。
+- 修改 `tools/diso-global.mjs`（`--completions` 合并与结构校验）、`.github/workflows/ontology-diso.yml`（`complete`/`budget_cny`/`batch_size`/`model` 输入与 completion step、artifact 含 completions）、`docs/ONTOLOGY-KERNEL.md`（completion 臂章节、实测读数、P10 行）。
+- 门禁：`pnpm check` 全绿（含 lint/typecheck/全部 guard/test/coverage:gate 每文件四维 ≥95%/census:check/docs:crosscheck/format；唯一红项为两个新 TS 文件的 Prettier，格式化后复跑 `pnpm format` 全绿、17 测复跑通过）。
+
+**五、六问回写（§236.268）**：① 完备性：DISO Task 1 模型补全臂从"无"到"实测 0.8453"，候选闭集/解析/计费/对拍齐全；阶段 4 追平 LogMap 家族（≥0.856/0.858/0.870）未达，剩余 122 格（58 C-C / 55 I-I / 3 P-P / 6 mixed）。② 竞品：官方表 13 系统读数不变，LogMapLLM 0.870 仍为榜首；本轮未下载竞品源码。③ 新方法/新证据：闭集 oracle 定理（52/89 金标在闭集 → 上限 0.8782）把"模型不够好"与"候选没覆盖"分开量化——模型召回 31/52、候选召回 52/89，两个可独立改进的因子。④ 成本：本轮 **¥0.017902**（12 calls，5,858 tokens），累计 **214.369547 CNY**；历史其他在途不计。⑤ 位置：npm 发布就绪 ✅（§236.267 不变）；机制完成度 121/121；DISO 阶段 4 未达（0.8453）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | DISO completion 臂第二阶段（候选扩到金标 52→≥75 或模型召回 31→≥41，含 I-I 55 格） | 89 个 C-C 缺口中补 ≥41 且 P 不降 → `R+` micro F1 ≥0.870（先过 LogMapKG 0.856 / LogMap 0.858）；预算 ≤¥40 | 3–5 h（Runner） | ≤40 |
+| 2 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
