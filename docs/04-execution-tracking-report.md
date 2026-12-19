@@ -59665,5 +59665,17 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `render-ceiling.py` 对 failed 题（`deliveredPromptChars=None`）的读法（先写测试） | 0.5–1 h | ¥0 |
 | `reader-rung.py` 区分 opaque 与 moved（先写测试） | 0.5–1 h | ¥0 |
 | 20 道 `MR` 失败题的判官审计（判官是否把正确但冗长的答案判错） | 1 轮（2–4 h） | 20–40 |
-| OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
-| **合计** | **3–6 h（不含待触发项）** | **¥20–40** |
+| OAEI：**仅 `ra1` 可同表对照（已完成）**；`rar2-M3` 主表在官方公开参考前不可达（OAEI 2025 Conference 页面 2026-12-19 复核：仅分发 `ra1`，`ra2 is not available`，`rar2-M3` 为 blind 参考；未联系组织方） | —（不再列为在途项） | ¥0 |
+| **合计** | **3–6 h** | **¥20–40** |
+
+## §236.261 更正：OAEI 仅 `ra1` 可同表对照；`rar2-M3` 主表在官方公开前不可达（不再列为等待项）
+
+**更正内容**：此前把 OAEI 剩余项写成「`rar2-M3` 分发后复核（待外部触发，无需用户操作）」是误导性表述——不存在任何会自动送达的参考文件，也没有联系过组织方。2026-12-19 11:46 (+0800) 逐页复核：
+
+- 数据页 `oaei.ontologymatching.org/2025/conference/index.html` 只链接 `data/conference.zip` 与 `data/reference-alignment.zip`（`ra1`，HTTP 200），原文写明 `ra2 is not available`；`rar2` 段只描述其构造，无下载链接；探测 `data/rar2-M3.zip` 返回 HTTP 404。
+- 结果页 `oaei.ontologymatching.org/2025/results/conference/index.html` 只链接 `conference-track-2025.zip`（7 个参赛系统的提交对齐），`rar2-M3` 为 main (blind) reference alignment 并写明将用于 synthesis paper，无文件分发。
+- 官方（OAEI 2025 Conference 赛道组织方，主联系人 Ondřej Zamazal，ondrej.zamazal@vse.cz）未被联系；对外发信需用户批准，本轮未发。
+
+**结论**：OAEI 能做的同表对照已经完成——官方结果页同时公布 `ra1` 三变体的官方表，cortex concept profile 的 `ra1-M1/M2/M3` = **0.7756 / 0.6027 / 0.7504**（run `49950390139` / `49951233826` / `49950387188`），高于官方 `ra1` 表最好提交系统（M1 0.74 Matcha、M2 0.50 ALIN、M3 0.68）。官方 `rar2-M3` 主表（SOTA ALIN 0.65 / LogMap 0.64）在官方公开参考前无法计算，**不再计入剩余步骤与时间表**。
+
+**待办（§236.261）**：`render-ceiling.py` 对 failed 题（`deliveredPromptChars=None`）的读法（先写测试，0.5–1 h，¥0）；`reader-rung.py` 区分 opaque 与 moved（先写测试，0.5–1 h，¥0）；20 道 `MR` 失败题的判官审计（1 轮 2–4 h，¥20–40）；竞品/文献/测评集挖掘与白皮书/技术方案/推进计划细化交叉校验。本轮 ¥0，累计 **214.351645 CNY**。
