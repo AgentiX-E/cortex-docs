@@ -1,0 +1,352 @@
+# cortex 设计优化和实现推进计划
+
+> 日期：2026-12-19 · 仓库基线：`AgentiX-E/cortex` @ `8da9e606`（本轮改动见 §6 实现状态）、`AgentiX-E/cortex-docs` @ `f343a18`
+> 论文：CoEvo-Mem（arXiv:2608.01739）、DCPM / Memory Beyond Recall（arXiv:2606.09483）、RecMem（arXiv:2611.17921）
+> 证据规则：本文所有结论、建议与数字都绑定到可复跑的 POC 键 `[E0]`–`[E4]`（`cortex-docs/poc/p08-coevo-dcpm-recmem/results/*.json`）、仓库代码位置，或明确标注为**外部参照 / 仓库记录（非本轮实验）**。没有第四类陈述。
+> 复跑：`cd cortex-docs/poc/p08-coevo-dcpm-recmem && node run-all.mjs`（需同级 `cortex` 已 `pnpm build`；`CORTEX_ROOT` 可覆盖路径）。无网络、无 LLM、无 judge，固定 seed `[11,23,42,101,777]`，注入 epoch 时钟。
+
+---
+
+## 0. 结论先行
+
+**决定：确认引入三项，但三者身份不同、门禁不同；默认发布路径零字节改动。**
+
+| 论文机制 | 决策 | 本轮实测依据（合成代理任务） |
+| --- | --- | --- |
+| CoEvo-Mem 闭环（残差路由器 + 记忆信用 + 交替冻结） | **条件引入（opt-in 学习臂）** | 残差路由器在先验系统性失配时 `router-only` 相对 `static` **+53.0pp**（p=3.37×10⁻⁸⁰）；交替冻结相对同时更新 **+4.0pp**（87.6% vs 83.6%，p=0.0308）；`memory-only` 相对 static −0.8pp（p=0.125，不显著）[E1] |
+| DCPM 双过程 + System2 异步归纳 | **分层引入（异步旁路引擎）** | 双向 supersedes 链 **+11.6pp**、schema/intention **+27.4pp**、跨域碰撞 **+12.5pp**（p 均 < 1×10⁻³⁴）；`full` 隐式推理 100% vs `lite` 23.0%，span 回忆均 100% [E2] |
+| RecMem 定长槽压缩 + 流一致性自检 | **限定引入（仅长历史归档层，不入主检索）** | 状态 **2,096 B 恒定**、decoder token **216（−82%）**；但 L=10,000 时 `recmem-216` hit@10 **61.35%**，显著低于等预算 `recent-216` **68.87%** 与 `retrieval-216` **69.33%**；对齐版 61.81% 仍不翻盘 [E3] |
+
+**量化价值（只写实测，不外推成榜单数字）**
+
+1. **质量侧（代理任务）**：E1 中闭环的主要收益来自“残差纠正错误先验 + 交替冻结”，而非记忆值演化本身（`memory-only` 不显著）；E2 中 System2 的收益集中在**隐式跨域归纳题**（+77.0pp），对 span 回忆 0pp；E3 中定长压缩在等 token 预算下**劣于**近因/检索基线。
+2. **成本侧**：归档层把解码上下文固定为 **216 token（较 1,200 −82%）**，状态 2,096 B 在 1,200/2,000/5,000/10,000 四档完全相等；E4 定长槽查询在 L=100,000 时 0.001ms、段更新 0.005ms，而全历史查询 0.135ms [E3][E4]。
+3. **可靠性侧**：E4 八项不变量全过（注入时钟重放字节一致、值域 [0,1]、边界 clamp、拒绝 NaN、删除不可召回、预算硬上限、`expandTyped` 不遍历 supersedes、`causes` 可遍历）；5 个既有 CI 仪器 5/5 通过；仓库全量门禁与两包逐文件四维覆盖率在实现后复跑通过（§6）。
+
+**三条不可妥协的边界（来自仓库既有决策）**
+
+- **默认路径字节一致**：新增组件全部 opt-in，不构造、不读取、不参与 `assemble`/`prompt`/`memory` 默认分支；`consolidate` 保持 `Declined`（`cortex/docs/DECISION-SEMANTIC-LAYER-ROUTE.md` §6.2），不被本计划复活。
+- **不引入第二个 retriever/renderer/provenance**：DCPM 上层节点只写独立 `InductionGraph`，绝不进入 `expandTyped` 的类型化边集（`supersedes` 不遍历不变量保持）。
+- **时钟必须注入**：所有新增引擎 `now` / `at` 由调用方传入；新增模块不调用 `Date.now()`，重放字节一致有测试与 E4 双重证据。
+
+---
+
+## 1. 基线与现状（真实代码，[E0]）
+
+### 1.1 可执行面盘点
+
+`cortex-intro-poc` 直接导入已构建的 `packages/*/dist`（不重写算法）：
+
+| 量 | 实测 |
+| --- | --- |
+| 导出数 | `cortex-core` **176**、`cortex-memory` **169**、`cortex-eval` **355** |
+| 非测试源码行 | core **37,394**（114 文件，112 测试文件）、memory **27,067**（48 文件，166 测试文件）、eval **59,150**（110 文件，190 测试文件） |
+| 关键调用点计数 | `eligibilityTrace` 5、`supersedes` 180、`MemoryLearningLoop` 7、`consolidate(` 1 |
+| 冒烟链路 | `createMemory → eligibilityTrace → feedbackDelta → assignCredit → applyCredit → MemoryGraph.strengthen → spreadingActivation → expandTyped（不遍历 supersedes）→ fillBudget`，6/6 断言通过 |
+| 具体读数 | 信用把 `m0` 0.5→0.95、`m1`→1.0（applied=2, clamped=0）；图为 2 节点 1 边；`expandTyped` 只到达 `e2`（causes），排除 supersedes；`fillBudget` 保留 `a,b`，8 token 硬上限；冒烟哈希 `171d88af…` |
+
+结论：三篇论文所需的底座（资格迹、TD 残差、信用写入、Hebbian 图、类型化边 `causes`/`supersedes`、预算填充）在 `cortex-core` 已是可执行、有测试、零 I/O 的库；缺的是**编排层与独立归纳/归档组件**。[E0]
+
+### 1.2 组件映射
+
+| 论文组件 | cortex 现状 |
+| --- | --- |
+| CoEvo 类型化关系图 + 信用链 | core `MemoryGraph`、`eligibilityTrace/assignCredit/applyCredit`、`MemoryLearningLoop`（opt-in via `options.learning`）已在；无残差路由器与交替调度 → 本轮补齐 |
+| DCPM System1 双向 supersedes 链 | 产品同步写路径已有（`supersede.ts`/`semantic-facts.ts`），链可回溯；E2 用真实 `expandTyped` 验证不遍历 supersedes、causes 仍遍历 [E2] |
+| DCPM System2 schema/intention/core schema | 缺失；本轮实现独立 `InductionGraph` + 确定性两阶段 DBSCAN + 双空间碰撞 union-find + `NightlyInduction` |
+| RecMem 定长槽 / 遗忘门 / 流一致性 | 缺失；本轮实现 `RecurrentArchive`、`softmaxDistribution`、`kullbackLeibler`、`streamConsistency`（opt-in 构件） |
+
+### 1.3 当前 SOTA 坐标（仓库记录，非本轮实验）
+
+`cortex/SOTA-BASELINE.md` §0 记录：LongMemEval-S 500 题、DeepSeek reader + Zhipu GLM embedding-3、4 次运行 **93.00–93.80%，均值 93.45%**（两次派发 93.40% 均值、7,346 prompt tokens/题）；分能力均值 `IE 95.00 · MR 88.43 · KU 93.06 · TR 94.88 · ABS 100.00`；最小可认证效应 6 题 / 1.2pp。该数字是**历史/仓库记录**，本轮未重跑；任何新机制在真实榜单上是否有效，须经 §7 的预注册 A/B 判定。
+
+---
+
+## 2. 三篇论文：借什么、不借什么
+
+### 2.1 CoEvo-Mem（arXiv:2608.01739）
+
+**机制**：冻结 LLM 的 route-specific 改写/先验；轻量残差路由器在线纠正先验（score-function + KL 投影 + 置信门控）；曝光集合上的轨迹条件信用更新记忆值与三类关系边；交替冻结 router 与 memory 缓解耦合非平稳。
+
+**借**：① 曝光收据 → 信用 → 路由器/记忆更新的闭环接口（复用真实 core 信用链）；② 按 `semantic/cooccurrence/temporal` 三关系的 max-product 衰减传播；③ 交替冻结调度；④ “只学小残差 + KL 约束”的路由器。
+
+**不借**：① 再加一个查询改写器（仓库拒绝第二个 retriever）；② 把论文 7 基准 +3.72pp 当本仓目标（六元组不同，不可比）；③ 无门控在线学习（E1 中 `memory-only` 不显著，且不同世界下残差路由器与先验失配强相关，必须由门控 + KL 约束）。
+
+### 2.2 DCPM / Memory Beyond Recall（arXiv:2606.09483）
+
+**机制**：能力层级（原始输入/事实 → 历时信念 → schema/intention → core schema）；System1 同步写双向 supersedes 链且不删前驱；System2 异步夜间引擎两阶段 DBSCAN（ε1=0.35、ε2=0.25、minSamples=3）归纳 schema/intention，双空间碰撞（行为相似 cos>0.72 且语义不相似 cos<0.40）union-find 产出 core schema。
+
+**借**：独立图 `𝒢` 的三类节点、确定性两阶段聚类、双空间碰撞扫描、注入时钟与幂等 run、只读消费 S1 的 superseded 事实集合。
+
+**不借**：① 挂到 `consolidate`（已 Declined）；② 把 schema 节点塞进 `expandTyped` 边集（破坏 supersedes 防旧值不变量）；③ 把论文 PersonaMem-v2 +5.20pp 直接折算成本仓 LME 目标（论文自身在 LME 上增益很小）。
+
+### 2.3 RecMem（arXiv:2611.17921）
+
+**机制**：16 定长槽 + 200 近因 = 216 decoder token；槽级遗忘门来自 mask-aware 段均值；流一致性训练对齐 sequential 与 packed 预测分布，推理期用 `M ← (1−γ)M_seq + γ M_pack` 对齐；收缩性/近似半群假设下的地平线无关上界。
+
+**借**：定长状态 + 门控写入 + 近因后缀；sequential-vs-packed KL 自检与 γ 对齐；质量–token 预算 Pareto 验收口径。
+
+**不借**：① 进入主检索路径（E3 等预算下显著更差）；② 把 MerRec R@200 97% 当 agent 验收阈值；③ 声称已证明 horizon-independent 上界（E3 只测到状态字节恒定与 KL 非单调上升，收缩/半群假设未建立）。
+
+---
+
+## 3. 真实编码实验：方法、结果、判定（[E0]–[E4]）
+
+### 3.1 方法
+
+- 5 个固定 seed `[11,23,42,101,777]`；确定性 PRNG（mulberry32），无 `Math.random()`/`Date.now()`、无网络/LLM/judge。
+- 二值结果用仓库真实 `mcnemarExact`（双侧精确）；区间用 paired bootstrap（B=1000，95% 百分位）与真实 `wilsonScoreInterval`；同一 world/查询流/rng 流，只改被研究组件。
+- E1–E3 是**合成代理任务**，证明“机制可行、方向、条件边际可测”，不是 LongMemEval/LoCoMo 准确率。
+
+### 3.2 E1 — CoEvo 闭环（5 seeds × 100 测试题 = 500）
+
+设定：120 记忆（24 热）、3 通道、200 训练/100 测试；先验对部分查询类型系统性错配；残差路由器按查询类型条件化（3×3 矩阵 + 每类型 EMA 基线）；`α=0.3, γ=0.35, ρ=(0.8,0.5,0.6), D=4, KL 上界 0.35, lr=0.8, EMA 0.9, phase=40`。
+
+| 臂 | 准确率 | 备注 |
+| --- | --- | --- |
+| static | 33.8%（169/500） | 对照 |
+| router-only | 86.8%（434/500） | 相对 static **+53.0pp**（265 discordant, 0 反向, p=3.37×10⁻⁸⁰）；CI [42.0, 63.4]pp |
+| memory-only | 33.0%（165/500） | 相对 static −0.8pp（static 独胜 4、memory 独胜 0，p=0.125，不显著） |
+| simultaneous | 83.6%（418/500） | 同时更新 |
+| alternating | 87.6%（438/500） | 相对 simultaneous **+4.0pp**（49 胜 / 29 负, p=0.0308）；bootstrap CI [−0.4, +9.8]pp（含 0） |
+| alternating-matched | 70.0%（350/500） | 相位长度改为 80 的对照，相对 alternating −17.6pp（p=8.68×10⁻¹⁵） |
+
+**判定**：① 残差路由器在**先验失配**时有巨大空间，但收益依赖失配程度，真实分布下必须预注册受控 A/B；② 交替冻结优于同时更新，但效应量小且 bootstrap CI 跨 0（McNemar p=0.031 边缘），只能作为默认 opt-in 设计而非强声明；③ 记忆值演化在本世界无显著收益（`memory-only`），不能拿它当卖点；④ 超参（相位长度）敏感，需配置化与离线回放冻结。[E1]
+
+### 3.3 E2 — DCPM 双过程（5 seeds × 200 题 = 1,000/臂）
+
+设定：3 域 × 2 键 × 3 修订、4 选 1 MCQ（选项 Fisher-Yates 洗牌防位置泄漏）；题目分 span（当前/历史值）与 implicit（schema/intention/core）；System2 为确定性聚类/意图/双空间碰撞，产出 schemas=6、intentions=3、coreSchemas=1（full）；链回溯 `['f-work-city-r2','f-work-city-r1','f-work-city-r0']`。
+
+| 臂 | 总体 | span | implicit |
+| --- | --- | --- | --- |
+| lite-no-supersedes | 48.5% | — | — |
+| lite | 60.1% | 100% | 23.0% |
+| full-no-schema-intention | 60.1% | — | — |
+| full-no-collision | 87.5% | — | — |
+| full | 100.0% | 100% | 100% |
+
+条件边际（McNemar 精确）：supersedes **+11.6pp**（p=2.41×10⁻³⁵）；schema/intention **+27.4pp**（`full-no-collision` vs `full-no-schema-intention`，p=6.59×10⁻⁸³）；跨域碰撞 **+12.5pp**（`full` vs `full-no-collision`，p=4.70×10⁻³⁸）；`full` vs `full-no-schema-intention` +39.9pp（p=1.55×10⁻¹²⁰）。护栏 6/6：supersedes 不被 `expandTyped` 遍历、causes 仍被遍历、链双向回溯、趋势匹配、碰撞命中、关闭时无碰撞。[E2]
+
+**判定**：分层异步旁路机制可行、CME 可量化、与仓库不变量兼容；但**效应量受合成构造放大**（论文消融排序与本实验相反），不能把 +27.4pp 当作真实榜单预估。
+
+### 3.4 E3 — RecMem 定长压缩（4 长度档 × 5 seeds × 5 臂；20 topic、16 槽×20 维、段长 64、近因 200、216 token、γ=0.1）
+
+hit@10（宽口径）：
+
+| L | full-1200 | recent-216 | retrieval-216 | recmem-216 | recmem-consistent-216 |
+| --- | --- | --- | --- | --- | --- |
+| 1,200 | 82.35% | 84.31% | 84.31% | **86.27%** | 84.31% |
+| 2,000 | 70.21% | 73.40% | 73.40% | 67.02% | 67.02% |
+| 5,000 | 71.18% | 73.36% | 76.42% | 63.32% | 65.50% |
+| 10,000 | 59.36% | 68.87% | 69.33% | 61.35% | 61.81% |
+
+- L=10,000：recmem 比 recent **−7.52pp**、比 retrieval **−7.98pp**；对齐版比未对齐 +0.46pp，仍低于 recent −7.06pp。hit@1 头部 7.4%–13.7%，recmem 在长档最低（L=10,000: 7.36% vs recent 11.04%）。
+- 状态字节四档恒定 **2,096 B**（16×20×4 + 200×4 + 16）；decoder token 216 vs 1,200（**−82%**）。
+- stream KL 均值随长度上升：L=1,200 最大 0.028；L=5,000 最大 0.212；L=10,000 最大 0.217（各 seed 值见 JSON），未见“地平线无关”证据。[E3]
+
+**判定**：**RecMem 不入主检索**；仅作为长历史归档层可选构件 + 流一致性自检，上线门禁为等预算对照 CI 下界 > 0 且质量不低于基线 −1pp。
+
+### 3.5 E4 — 集成护栏与延迟
+
+- 30 步信用链重放两次字节一致（SHA-256 `d9c27f3863f1ecc998f38edac799b4fa0339e5f2fd514669aa252160495fa8a3`）。
+- 8/8 护栏：值域 [0.45,1]、重放一致、clamp 边界、拒绝 NaN、删除不可召回、预算硬上限 10、supersedes 不遍历、causes 可遍历。
+- 延迟（ms；噪声存在，趋势清晰）：L=200/1,000/5,000/10,000/100,000 全历史查询 0.007/0.021/0.007/0.013/0.135，定长槽查询 0.023/0.012/0.001/0.001/0.001，段更新 0.051/0.032/0.005/0.005/0.005；状态 1,296 B 恒定（E4 配置不含近因缓冲，与 E3 的 2,096 B 不可混用）。
+- 既有仪器：`entry-guard`、`prereg-status`、`gold-band-census`、`bundle-guard`、`triage-parity` **5/5 pass**。[E4]
+
+---
+
+## 4. 引入决策与价值量化
+
+### 4.1 决策表
+
+| 组件 | 身份/入口 | 默认 | 上线门禁 |
+| --- | --- | --- | --- |
+| CoEvo 闭环（`CoEvoLoop`、`AlternatingSchedule`、`propagateRelationCredit`） | opt-in，`CortexMemoryOptions.coevolution` / `CortexMemory.coevolution()` | 关 | 预注册 A/B；Δ ≥ 0 且 95% CI 下界 > −1pp；默认路径字节一致 |
+| 残差路由器（`GatedResidualRouter`） | 二级开关，注入 `CoEvoLoop` | 关 | 置信门控 + KL 投影；LME-S 与 LoCoMo 各一次受控 A/B，CI 下界 > 0 才开 |
+| DCPM System2（`NightlyInduction`、`InductionGraph`、`clusterPoints/clusterTwoStage/dualSpaceCollisions`） | 异步旁路，`CortexMemoryOptions.induction` / `CortexMemory.induction()` | 关 | 注入时钟重放一致；隐式推理 CME 下界 > 0；span recall 不退化；不触碰 `consolidate`/`expandTyped` |
+| DCPM 链回溯能力 | 复用既有 `supersede.ts`/`semantic-facts.ts`，只补评测 | 不变 | 历史回溯/当前值题集通过 |
+| RecMem 归档层（`RecurrentArchive`、`streamConsistency`） | 长历史档 opt-in 构件（core 导出） | 关 | BEAM 10M/终身序列档；等预算 CI 下界 > 0 且 `tokens/query ≤ 8081`（7,346×1.1，基线来自仓库记录） |
+| RecMem 作为主检索/替换现有 ranking | **不引入** | — | E3 负面结果否决 |
+
+### 4.2 价值量化（区分实测、外部参照、外推）
+
+| 维度 | 本轮实测 | 外部参照（不可直接比较） | 目标/假设（待真实 A/B 确认） |
+| --- | --- | --- | --- |
+| CoEvo 质量 | 代理任务：router-only +53.0pp、alternating vs simultaneous +4.0pp、memory-only −0.8pp（n.s.）[E1] | 论文 7 基准平均 +3.72pp（外部参照） | LME-S 保守 +1.2–1.5pp 外推，需预注册 A/B；不得写成已取得 |
+| DCPM 质量 | 代理任务：supersedes +11.6 / schema-intention +27.4 / collision +12.5pp；隐式 23.0%→100% [E2] | PersonaMem-v2 最高 +5.20pp（论文自报） | PersonaMem-v2 + 自建隐式集复现 CME |
+| 归档层成本 | 216 token（−82%）、状态 2,096 B 恒定、L=10k 查询 0.001ms [E3][E4] | MerRec 保留 HSTU-1200 R@10 87.9%（论文自报） | BEAM 长度档退化斜率不劣于基线 |
+| 归档层质量代价 | 等预算 L=10k **−7.52pp** vs recent；对齐 +0.46pp 不翻盘 [E3] | — | 不达门禁则保持关闭 |
+| 可靠性 | 8/8 不变量、5/5 仪器、重放哈希一致 [E4] | — | 回归即 revert |
+
+**口径声明**：E1–E3 的指标是“金标进曝光集合 / 规则评分命中”，不是 QA accuracy；上表“目标/假设”只用于排优先级与算样本量，任何对外数字必须来自 §7 的统一 harness 逐题产物。
+
+---
+
+## 5. 目标架构：四层、零默认变更
+
+```
+L0  不可变默认发布路径（byte-for-byte 冻结）
+    assemble.ts / prompt.ts / memory.ts / retrieval/* —— 默认分支不读取新组件
+L1  opt-in 学习臂（cortex-memory/src/coevolution/）
+    ├─ schedule.ts  AlternatingSchedule（phaseLength=40，注入 at）
+    ├─ router.ts    GatedResidualRouter（KL 投影、EMA 基线、置信/advantage 门控）
+    ├─ credit.ts    propagateRelationCredit（max-product，per-kind 衰减，clamp）
+    └─ loop.ts      CoEvoLoop（复用 core eligibilityTrace→assignCredit→applyCredit）
+L2  异步归纳引擎（cortex-memory/src/induction/）
+    ├─ graph.ts     InductionGraph（独立图 𝒢，删节点级联删边，同载荷幂等）
+    ├─ clusters.ts  clusterPoints / clusterTwoStage / dualSpaceCollisions（确定性）
+    └─ engine.ts    NightlyInduction（now 必填、幂等、跳过 supersededFacts）
+L3  可选归档构件（cortex-core/src/archive/）
+    ├─ slots.ts       RecurrentArchive（定长槽 + 遗忘门 + 近因后缀 + 范数投影）
+    └─ consistency.ts softmaxDistribution / kullbackLeibler / streamConsistency
+```
+
+**接口契约（已落地）**
+
+- `CortexMemoryOptions.coevolution?: CoEvoLoop`、`CortexMemoryOptions.induction?: NightlyInduction`；`CortexMemory.coevolution()` / `.induction()` 原样返回注入实例；默认 `undefined`，答案路径不读取。
+- 新导出集中在两包 barrel；结构上 `CoEvoLoop.graph` 用最小 `strengthen` 接口而不导入 `MemoryGraph`（不扩大 semantic-kernel 的 reach 表，`semantic-reach.test.ts` 保持通过）。
+- 独立计数：`CoEvoLoop.census()`（queries/settled/pending/routerSteps/memorySteps/creditApplied/propagated/links/phase）、`NightlyInduction.census()`（schemas/intentions/coreSchemas/collisions/runs/lastRunAt）、`RecurrentArchive.stateBytes()/decoderTokens()`、`streamConsistency(...).kl`。
+- 所有时间由调用方注入；新增文件无 `Date.now()`。
+
+**与既有不变量的兼容**：`expandTyped` 仍不遍历 supersedes、`causes` 仍可遍历；`InductionGraph` 与 `MemoryGraph` 分离；默认 `CortexMemory` 行为与文档/提示词字节不变（manual:check、bundle/census 全部复跑）。
+
+---
+
+## 6. 实现推进计划与当前状态（M0–M6）
+
+> 纪律：先写失败测试再实现；每阶段结束 `pnpm check` 绿；新增文件逐文件四维覆盖率 ≥95%；提交署名 Lambertyan；英文代码注释/commit message。
+
+### M0 — 证据与仪器就位（已完成）
+
+- POC 套件与结果归档到 `cortex-docs/poc/p08-coevo-dcpm-recmem/`（`run-all.mjs` 五脚本全 pass，结果与 `results/*.json` 一致）；E4 仪器 5/5 pass。
+- 依赖目录清理：无 `node_modules` 入库；结果 JSON 提交；README 写明“能证明什么/不能证明什么”。
+- 验收：`node run-all.mjs` 5/5 pass；结果文件与本文 §3 一致。
+
+### M1 — CoEvoLoop 最小闭环（已完成）
+
+- 文件：`packages/cortex-memory/src/coevolution/{schedule.ts,router.ts,credit.ts,loop.ts,index.ts}`、`__tests__/coevolution.test.ts`（24 测试）、`__tests__/optin-reach.test.ts`（3 测试）。
+- 实现：交替调度、门控残差路由器、关系信用传播、闭环编排（曝光收据去重、同 query 不可重复 settle、router phase 只更新路由器、memory phase 走真实 core 信用链 + 图边传播、未知/超范围输入抛错）。
+- 验收：新增源码四维覆盖率 100%；`CortexMemory` 访问器 reach 测试；导出普查与覆盖率基线已登记（barrel 标为 `nothing-to-execute`，新导出进入 `optin-research-components-api` 债务组并写明理由）。
+
+### M2 — GatedResidualRouter（已完成）
+
+- 无门控/无 KL 约束的在线残差在 E1 的不同世界下不可靠，因此实现固定为：先验归一化 → 概率 `softmax(log prior + θ)` → KL(π‖prior) 投影到上界 → 置信门控（`confidenceFloor`）+ 优势门控（`advantageFloor`）→ EMA 基线更新 → 返回 `{updated, reason: 'updated'|'kl-projected'|'gate-closed', probabilities, kl}`。
+- 验收：门控三分支测试、KL 投影测试、按键隔离测试、全部数值校验测试通过；四维 100%。
+
+### M3 — NightlyInduction（已完成）
+
+- 文件：`packages/cortex-memory/src/induction/{graph.ts,clusters.ts,engine.ts,index.ts}`、`__tests__/induction.test.ts`（24 测试）。
+- 实现：独立图（幂等 addNode、同 id 不同载荷抛错、删节点级联删边、重加边）；确定性 DBSCAN 两阶段；双空间碰撞（跨域、行为 > 阈值、语义 < 阈值、union-find）；引擎 `run({facts, now, supersededFacts?})` 必填时钟、重放幂等（同证据保留首次 createdAt）、跳过 superseded 事实、schema/intention/core schema 三类节点与边、census。
+- 验收：四维 100%；修复了初版三个真实问题：createdAt 参与冲突判定导致跨夜重跑抛错、证据查找 `?? []` 不可达分支、比较器相等分支不可达。
+
+### M4 — RecurrentArchive + StreamConsistency（已完成）
+
+- 文件：`packages/cortex-core/src/archive/{slots.ts,consistency.ts,index.ts}`、`__tests__/archive.test.ts`（16 测试）；从 `cortex-core/src/index.ts` 导出。
+- 实现：16 槽×20 维×200 近因默认；槽级 sigmoid 遗忘门（可选自定义 `gateWeights`）、范数投影、近因后缀、`logits` 加权读出、`clone/reset/blendWith`、`stateBytes()`/`decoderTokens()`；`softmaxDistribution`/`kullbackLeibler`/`streamConsistency`（对齐返回副本）。
+- 证据：E3 负面结果保留在决策里，映射到实现门禁（默认关闭、不入主检索、仅归档层候选）。
+- 验收：四维 100%；错误分支全测；`bundle-guard`/`entry-guard` 预算已按新读数重推导并记录理由（core browser bundle 60,457 B gzip；memory index 源闭包 1,435,233 B，预算 1513 KiB）。
+
+### M5 — 统一 harness 与真实榜单 CME 消融（**未开始，下一优先**）
+
+- 目标：把 M1–M4 接入真实评测 harness 的单变量开关（需预注册）：`preRegistration` 冻结数据版本、backbone、judge、prompt 哈希、token 预算、样本量；每个开关一条 CME。
+- 必须做的实验：在 LongMemEval-S 500 题与 LoCoMo 1,540 题上，以固定 reader（当前 DeepSeek）+ 固定 judge 做 4 次交叠重复；对照臂必须是同 commit 同配置，报告逐题正确、prompt token、成本。
+- 验收：`acceptance:check`、`guard:arm-config`、`guard:paired-delta`、`guard:prereg`、`prereg-status`；所有 CME 报 95% CI；任一开关 CI 下界 ≤ 0 或 span/KU/ABS 退化即关闭并登记撤回。
+- 估算：需 API 预算与队列窗口；本轮未调用任何 LLM（费用 ¥0），不在无预算时伪造榜单数字。
+
+### M6 — 榜单提交与 SOTA 冲击（持续）
+
+- 提交对象：LongMemEval-S/LoCoMo/BEAM 等公开结果页与自建可复算报告；DolphinBench 官方榜（官方/自提交分栏）；MRCR 规则评分作为 CI 压力项。所有提交附六元组、逐题产物哈希与 seed。
+- 证据路径：`cortex-docs/evidence/` 登记 run id / 逐题产物路径；每次只改一个变量。
+
+---
+
+## 7. 权威测试方法与验收体系（联网调研落地）
+
+> 调研全文见同级 `权威测评集与验收方法调研.md`（截止 2026-12-19，含来源与证据等级）。以下为可直接写进验收单的条款。
+
+### 7.1 测评集定位
+
+| 测评集 | 口径 | 本计划用途 |
+| --- | --- | --- |
+| LongMemEval-S（cleaned，500 题，~115K token/题，5 能力，GPT-4o judge 口径） | QA accuracy；检索层另报 Recall@k/nDCG/MRR | **主战场**；QA 与检索同报，避免“Recall 高=答得对”的误判 |
+| LoCoMo（1,540 题，5 类，F1/LLM-judge；CC BY-NC 4.0） | 分类 accuracy/F1 | 跨集回归；商用声明慎用 |
+| BEAM（ICLR 2026，128K/500K/1M/10M 四档，10 能力） | accuracy | 归档层长度退化**斜率**验收；10M 档仅约 200 题，不用单点阈值 |
+| PersonaMem-v2（5,000 QA + 20k 训练/验证，128K） | MCQ + 开放题 judge | System2 隐式推理 CME；调优只在 train/val |
+| MemBench（ACL 2025 Findings，1K/10K/100K） | accuracy + RT | 机制选型回归（与同名编程任务集不同物） |
+| DolphinBench（600 任务） | 动作通过率 + USD 成本 + 中位延迟 | 成本/延迟并列门禁；`lift over built-in` 为净贡献量 |
+| MRCR 8-needle（规则评分，最长 ~1M） | 规则前缀/相似度 | CI 确定性回归，无 judge 漂移 |
+| HotpotQA / Mem-Gallery | EM/F1；多模态 9 子任务 | 组件门禁；多模态“全量直塞更差”支持显著性筛选 |
+
+### 7.2 六元组锁定
+
+任何验收条目必须写全：`数据集+版本+split | 变体/arm | scoring/judge 版本+prompt 哈希 | answer model（含 thinking 设置） | judge | harness commit`。六项任一不同禁止排序；厂商自报只作冲刺线定位，不作验收基线。
+
+### 7.3 统计与 judge 硬门槛
+
+- 二值正确率：**精确 McNemar**（discordant < 25 时不用卡方近似）；非二值/连续量（F1、Recall、token、延迟）：**paired bootstrap** B=1000 报 95% 百分位区间；比例附 `wilsonScoreInterval`；多臂（≥5）用 Bonferroni/FDR；每配置 ≥3（建议 5）个固定 seed/重复，报 mean±std。
+- Judge 冻结：`model + 版本日期 + 温度 0 + prompt 哈希`；每批 ≥10% 二次/交叉评判，报告一致率（κ<0.7 作废重评）；≥100 条人工复核；能用规则判分（日期、ID、随机串、选项位置）一律规则化；MCQ 做选项顺序置换并报 shuffled 结果。
+- 防泄漏：公开集重复使用次数必须声明；阈值/提示调优只在 train/validation；内部回归集与公开集物理隔离并固定 seed 列表。
+
+### 7.4 分层验收矩阵（对齐仓库既有门禁）
+
+| 层 | 门禁 | 当前状态 |
+| --- | --- | --- |
+| 单元/分支 | 新增文件逐文件四维 ≥95%（实测 100%），无 mock 真实测试 | 通过（两包 `coverage:gate` 绿） |
+| 契约/构建 | `pnpm build`、`typecheck`、`lint`、`format`、`manual:check`（89/89 选项）、`docs:crosscheck`、`guard:entry`、`guard:bundle`（基线重推导） | 通过 |
+| 普查/回归 | `census:check`、`ledger:check`、`readings:check`、`acceptance:check`、`semantic-reach` | 通过 |
+| 默认路径 | 未注入组件时答案/提示词字节一致；`expandTyped` 不遍历 supersedes；`consolidate` 未复活 | 由测试+E0/E2/E4 守护 |
+| 真实榜单（M5） | 预注册 A/B、六元组一致、McNemar/p<0.05 或 CI 下界>0、成本不超基线 1.15× | **未开始（需预算/派发）** |
+
+### 7.5 发布前核对（常见坑）
+
+judge 版本漂移；token 预算不一致（至少同时报 `tokens/query` 均值与 p95）；只报均值不报方差；测试集调参后未声明复用次数；小样本子集（10M 档 200 题）单点阈值；MCQ 未洗牌；把检索 Recall 当端到端 QA；把合成代理任务数字当榜单数字。
+
+---
+
+## 8. SOTA 冲击路径与量化差距
+
+- **仓库当前基线（记录，非本轮实验）**：LongMemEval-S 均值 **93.45%**（93.00–93.80），7,346 prompt tokens/题；最小可认证效应 1.2pp。
+- **公开高位（外部参照，口径不一）**：论文表内 GPT-4o Oracle/CoN 92.4%；厂商/聚合自报区间约 94.4–95.6%（如 Maximem Synap 95.6% @ ~7.4K tokens、Mem0 94.4% @ ~6.8K tokens、Zep 90.2% @ ~4.4K tokens）；PersonaMem-v2 论文/第三方最高约 53.8–59.3%（不同设置）；DolphinBench 公开最高 70.7% @ $96.21 / 37.7s（Mem0+GPT-5.6 Luna）；BEAM 10M 厂商自报约 49–85%。**均不可与 93.45% 直接排序**。
+- **量化差距**：以 93.45% 为基，要追上 95.6% 外部高位需 **+2.15pp（约 11 题）**，高于 1.2pp 最小可认证效应，但任何增益必须先通过 M5 的预注册 A/B；不能把 E1/E2 的合成效应直接折算为该差距的补齐量。
+- **路线**：M5 先在 LME-S 上对 CoEvo 闭环（先测 `memory-only` 与 `alternating`，再测 gated router 的 CME）与 DCPM System2（隐式/知识更新题）做单变量 A/B；LoCoMo 作跨集回归；BEAM 10M 只作归档层压力项。目标：至少一个开关在 CI 下界 > 0 且 span/KU/ABS 不退化，否则如实关闭并记录负面结果。
+
+---
+
+## 9. 风险、回滚与回归规则
+
+1. **默认字节回归**：任一测试/提示词哈希显示未注入路径变化，立即回滚该改动；新增组件永远不进入默认分支。
+2. **合成→真实外推失效**：E1–E3 的效应量可能不迁移；M5 任一开关 CI 下界 ≤ 0 立即关闭，写撤回记录，不保留“看起来更好”的默认开关。
+3. **超参过拟合**：路由器/相位长度/聚类阈值全部配置化，预注册冻结后不得在测试集上重调；离线回放须复现 E1 负结果（`memory-only` 不显著）。
+4. **不变量破坏**：`expandTyped` 遍历 supersedes、`InductionGraph` 混入 typed 边、`Date.now()` 进入新模块、删除不级联——任一出现即失败；E2/E4 与单测双重守护。
+5. **体积/预算回退**：新增导出使入口闭包/包体增长，已按 1.08 规则重推导并登记（`entry-guard` 1,513 KiB、core browser 60,457 B gzip）；继续增长须再次按读数推导并写原因，禁止“缩注释凑预算”。
+6. **实现与论文机制差异**：RecurrentArchive 默认使用固定正弦门投影（库不假设训练循环），可经 `gateWeights` 注入训练后投影；流一致性仅提供测量与对齐，不宣称已训练出地平线无关保证。
+
+---
+
+## 10. 证据索引与未取证缺口
+
+### 10.1 结论 ↔ 证据
+
+| 结论 | 证据文件/位置 |
+| --- | --- |
+| 代码面与冒烟链 [E0] | `poc/p08-coevo-dcpm-recmem/results/e0-surface.json` |
+| CoEvo 各臂与 McNemar/bootstrap [E1] | `results/e1-coevo.json` |
+| DCPM CME 与系统不变量 [E2] | `results/e2-dcpm.json` |
+| RecMem 长度档、状态字节、KL [E3] | `results/e3-recmem.json` |
+| 确定性与 8 护栏、延迟、5/5 仪器 [E4] | `results/e4-invariants.json` |
+| 生产实现与测试 | `cortex/packages/cortex-memory/src/{coevolution,induction}/`、`cortex/packages/cortex-core/src/archive/`、对应 `__tests__` |
+| 接口可达性 | `cortex-memory/src/{types.ts,memory.ts}`、`memory`/`core` barrel、`__tests__/optin-reach.test.ts` |
+
+### 10.2 明确未取证（不得写进对外声明）
+
+- 三项机制在 **LongMemEval-S / LoCoMo / BEAM / PersonaMem-v2 / DolphinBench** 上的真实准确率、token 与成本增量（M5 未跑，无 LLM 调用）。
+- 残差路由器在真实先验分布（非系统性失配）下的增益符号与幅度；E1 的 +53pp 仅说明失配世界里的可纠正空间。
+- DCPM System2 在真实隐式推理集上的 CME；E2 的 +27.4pp 受合成构造影响。
+- RecMem 的 `align`（γ）在真实长历史中的收益；E3 对齐仅 +0.46pp 且未翻盘。地平线无关上界未建立。
+- 跨 backbone（GPT/Qwen/Kimi 等）泛化；本轮所有实验为合成、无 LLM。
+
+### 10.3 主要来源
+
+- 论文：CoEvo-Mem arXiv:2608.01739；DCPM arXiv:2606.09483；RecMem arXiv:2611.17921。
+- 评测调研：`cortex-docs/docs/权威测评集与验收方法调研.md`（LongMemEval ICLR 2025、LoCoMo ACL 2024、BEAM ICLR 2026、PersonaMem-v2、MemBench、DolphinBench、MRCR、HotpotQA 等及证据等级）。
+- 仓库基线：`cortex/SOTA-BASELINE.md`；决策边界：`cortex/docs/DECISION-SEMANTIC-LAYER-ROUTE.md` §4/§6.2。

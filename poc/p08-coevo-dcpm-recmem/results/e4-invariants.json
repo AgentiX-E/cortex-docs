@@ -1,0 +1,63 @@
+{
+  "experiment": "E4-integration-guards",
+  "determinism": {
+    "hashA": "d9c27f3863f1ecc998f38edac799b4fa0339e5f2fd514669aa252160495fa8a3",
+    "hashB": "d9c27f3863f1ecc998f38edac799b4fa0339e5f2fd514669aa252160495fa8a3",
+    "equal": true
+  },
+  "guards": {
+    "valueRange": {
+      "min": 0.45,
+      "max": 1
+    },
+    "checks": {
+      "replayByteIdentical": true,
+      "appliedAndClampedWithinRange": true,
+      "clampedAtBounds": true,
+      "nonFiniteRefused": true,
+      "deletedNotRecallable": true,
+      "budgetHardCap": true,
+      "supersedesNotTraversed": true,
+      "causeTraversed": true
+    }
+  },
+  "latency": {
+    "200": {
+      "fullQueryMs": 0.007,
+      "slotQueryMs": 0.023,
+      "segmentUpdateMs": 0.051,
+      "stateBytes": 1296
+    },
+    "1000": {
+      "fullQueryMs": 0.021,
+      "slotQueryMs": 0.012,
+      "segmentUpdateMs": 0.032,
+      "stateBytes": 1296
+    },
+    "5000": {
+      "fullQueryMs": 0.007,
+      "slotQueryMs": 0.001,
+      "segmentUpdateMs": 0.005,
+      "stateBytes": 1296
+    },
+    "10000": {
+      "fullQueryMs": 0.013,
+      "slotQueryMs": 0.001,
+      "segmentUpdateMs": 0.005,
+      "stateBytes": 1296
+    },
+    "100000": {
+      "fullQueryMs": 0.135,
+      "slotQueryMs": 0.001,
+      "segmentUpdateMs": 0.005,
+      "stateBytes": 1296
+    }
+  },
+  "instruments": {
+    "entry-guard": "pass",
+    "prereg-status": "pass",
+    "gold-band-census": "pass",
+    "bundle-guard": "pass",
+    "triage-parity": "pass"
+  }
+}

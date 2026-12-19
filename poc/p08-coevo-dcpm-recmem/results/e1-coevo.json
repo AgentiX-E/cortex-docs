@@ -1,0 +1,181 @@
+{
+  "experiment": "E1-coevo-closed-loop",
+  "world": {
+    "memories": 120,
+    "hot": 24,
+    "channels": 3,
+    "seeds": [
+      11,
+      23,
+      42,
+      101,
+      777
+    ],
+    "trainPerSeed": 200,
+    "testPerSeed": 100
+  },
+  "params": {
+    "ALPHA_Q": 0.3,
+    "GAMMA": 0.35,
+    "RHO": [
+      0.8,
+      0.5,
+      0.6
+    ],
+    "PROP_DEPTH": 4,
+    "KL_BOUND": 0.35,
+    "ROUTER_LR": 0.8,
+    "EMA_MU": 0.9,
+    "TOP_K": 5,
+    "phaseLength": 40
+  },
+  "arms": {
+    "static": {
+      "correct": 169,
+      "total": 500,
+      "accuracy": 0.338,
+      "perSeed": [
+        0.4,
+        0.25,
+        0.36,
+        0.33,
+        0.35
+      ]
+    },
+    "router-only": {
+      "correct": 434,
+      "total": 500,
+      "accuracy": 0.868,
+      "perSeed": [
+        1,
+        0.66,
+        1,
+        0.68,
+        1
+      ]
+    },
+    "memory-only": {
+      "correct": 165,
+      "total": 500,
+      "accuracy": 0.33,
+      "perSeed": [
+        0.4,
+        0.25,
+        0.36,
+        0.33,
+        0.31
+      ]
+    },
+    "simultaneous": {
+      "correct": 418,
+      "total": 500,
+      "accuracy": 0.836,
+      "perSeed": [
+        0.82,
+        0.77,
+        0.91,
+        0.73,
+        0.95
+      ]
+    },
+    "alternating": {
+      "correct": 438,
+      "total": 500,
+      "accuracy": 0.876,
+      "perSeed": [
+        0.81,
+        0.82,
+        0.93,
+        0.88,
+        0.94
+      ]
+    },
+    "alternating-matched": {
+      "correct": 350,
+      "total": 500,
+      "accuracy": 0.7,
+      "perSeed": [
+        0.6,
+        0.91,
+        0.7,
+        0.49,
+        0.8
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "a": "alternating",
+      "b": "simultaneous",
+      "delta": 0.04,
+      "improved": 29,
+      "regressed": 49,
+      "p": 0.03079
+    },
+    {
+      "a": "alternating",
+      "b": "router-only",
+      "delta": 0.008,
+      "improved": 36,
+      "regressed": 40,
+      "p": 0.731
+    },
+    {
+      "a": "memory-only",
+      "b": "static",
+      "delta": -0.008,
+      "improved": 4,
+      "regressed": 0,
+      "p": 0.125
+    },
+    {
+      "a": "router-only",
+      "b": "static",
+      "delta": 0.53,
+      "improved": 0,
+      "regressed": 265,
+      "p": 3.374e-80
+    },
+    {
+      "a": "alternating",
+      "b": "static",
+      "delta": 0.538,
+      "improved": 11,
+      "regressed": 280,
+      "p": 1.371e-68
+    },
+    {
+      "a": "alternating-matched",
+      "b": "alternating",
+      "delta": -0.176,
+      "improved": 112,
+      "regressed": 24,
+      "p": 8.676e-15
+    }
+  ],
+  "bootstrap": {
+    "alternating-minus-simultaneous": {
+      "mean": 0.040000000000000015,
+      "lower": -0.003999999999999937,
+      "upper": 0.09800000000000002
+    },
+    "memory-only-minus-static": {
+      "mean": -0.007999999999999997,
+      "lower": -0.023999999999999987,
+      "upper": 0
+    },
+    "router-only-minus-static": {
+      "mean": 0.53,
+      "lower": 0.42000000000000004,
+      "upper": 0.634
+    }
+  },
+  "guards": {
+    "valuesWithinUnitInterval": true,
+    "noNaN": true,
+    "graphHasEdges": true,
+    "creditApplied": true,
+    "propagated": true,
+    "alternatingSwitchesPhases": true
+  }
+}

@@ -1,0 +1,265 @@
+{
+  "generatedBy": "cortex-intro-poc/run-all.mjs",
+  "node": "v22.13.1",
+  "scripts": {
+    "e0-surface.mjs": {
+      "status": "fail(1)",
+      "stderr": "node:fs:1584\n  const result = binding.readdir(\n                         ^\n\nError: ENOENT: no such file or directory, scandir '/workspace/cortex-docs/poc/cortex/packages/cortex-core/src'\n    at readdirSync (node:fs:1584:26)\n    at walk (file:///workspace/cortex-docs/poc/p08-coevo-dcpm-recmem/src/e0-surface.mjs:9:23)\n    at file:///workspace/cortex-docs/poc/p08-coevo-dcpm-recmem/src/e0-surface.mjs:20:17 {\n  errno: -2,\n  code: 'ENOENT',\n  syscall: 'scandir',\n  path: '/workspace/cortex-docs/poc/cort"
+    },
+    "e1-coevo.mjs": {
+      "status": "pass",
+      "stdoutChars": 3163
+    },
+    "e2-dcpm.mjs": {
+      "status": "pass",
+      "stdoutChars": 2536
+    },
+    "e3-recmem.mjs": {
+      "status": "pass",
+      "stdoutChars": 4068
+    },
+    "e4-invariants.mjs": {
+      "status": "pass",
+      "stdoutChars": 1483
+    }
+  },
+  "results": {
+    "e0": {
+      "coreExportsAtLeast": true,
+      "memoryExportsAtLeast": true,
+      "valueMovesUp": true,
+      "graphEdgesPresent": true,
+      "supersedesNeverTraversed": true,
+      "budgetRespected": true
+    },
+    "e1": {
+      "static": {
+        "correct": 169,
+        "total": 500,
+        "accuracy": 0.338,
+        "perSeed": [
+          0.4,
+          0.25,
+          0.36,
+          0.33,
+          0.35
+        ]
+      },
+      "router-only": {
+        "correct": 434,
+        "total": 500,
+        "accuracy": 0.868,
+        "perSeed": [
+          1,
+          0.66,
+          1,
+          0.68,
+          1
+        ]
+      },
+      "memory-only": {
+        "correct": 165,
+        "total": 500,
+        "accuracy": 0.33,
+        "perSeed": [
+          0.4,
+          0.25,
+          0.36,
+          0.33,
+          0.31
+        ]
+      },
+      "simultaneous": {
+        "correct": 418,
+        "total": 500,
+        "accuracy": 0.836,
+        "perSeed": [
+          0.82,
+          0.77,
+          0.91,
+          0.73,
+          0.95
+        ]
+      },
+      "alternating": {
+        "correct": 438,
+        "total": 500,
+        "accuracy": 0.876,
+        "perSeed": [
+          0.81,
+          0.82,
+          0.93,
+          0.88,
+          0.94
+        ]
+      },
+      "alternating-matched": {
+        "correct": 350,
+        "total": 500,
+        "accuracy": 0.7,
+        "perSeed": [
+          0.6,
+          0.91,
+          0.7,
+          0.49,
+          0.8
+        ]
+      }
+    },
+    "e2": {
+      "lite-no-supersedes": {
+        "correct": 485,
+        "total": 1000,
+        "accuracy": 0.485
+      },
+      "lite": {
+        "correct": 601,
+        "total": 1000,
+        "accuracy": 0.601
+      },
+      "full-no-schema-intention": {
+        "correct": 601,
+        "total": 1000,
+        "accuracy": 0.601
+      },
+      "full-no-collision": {
+        "correct": 875,
+        "total": 1000,
+        "accuracy": 0.875
+      },
+      "full": {
+        "correct": 1000,
+        "total": 1000,
+        "accuracy": 1
+      }
+    },
+    "e3": {
+      "1200": {
+        "full-window-1200": {
+          "hit1": 0.1373,
+          "hit10": 0.8235,
+          "decoderTokens": 1200
+        },
+        "recent-216": {
+          "hit1": 0.1373,
+          "hit10": 0.8431,
+          "decoderTokens": 216
+        },
+        "retrieval-216": {
+          "hit1": 0.1373,
+          "hit10": 0.8431,
+          "decoderTokens": 216
+        },
+        "recmem-216": {
+          "hit1": 0.1373,
+          "hit10": 0.8627,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 1.0476
+        },
+        "recmem-consistent-216": {
+          "hit1": 0.1373,
+          "hit10": 0.8431,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 1.0238
+        }
+      },
+      "2000": {
+        "full-window-1200": {
+          "hit1": 0.1064,
+          "hit10": 0.7021,
+          "decoderTokens": 1200
+        },
+        "recent-216": {
+          "hit1": 0.1064,
+          "hit10": 0.734,
+          "decoderTokens": 216
+        },
+        "retrieval-216": {
+          "hit1": 0.1064,
+          "hit10": 0.734,
+          "decoderTokens": 216
+        },
+        "recmem-216": {
+          "hit1": 0.0957,
+          "hit10": 0.6702,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 0.9546
+        },
+        "recmem-consistent-216": {
+          "hit1": 0.0957,
+          "hit10": 0.6702,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 0.9546
+        }
+      },
+      "5000": {
+        "full-window-1200": {
+          "hit1": 0.1135,
+          "hit10": 0.7118,
+          "decoderTokens": 1200
+        },
+        "recent-216": {
+          "hit1": 0.131,
+          "hit10": 0.7336,
+          "decoderTokens": 216
+        },
+        "retrieval-216": {
+          "hit1": 0.1266,
+          "hit10": 0.7642,
+          "decoderTokens": 216
+        },
+        "recmem-216": {
+          "hit1": 0.083,
+          "hit10": 0.6332,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 0.8896
+        },
+        "recmem-consistent-216": {
+          "hit1": 0.083,
+          "hit10": 0.655,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 0.9202
+        }
+      },
+      "10000": {
+        "full-window-1200": {
+          "hit1": 0.0951,
+          "hit10": 0.5936,
+          "decoderTokens": 1200
+        },
+        "recent-216": {
+          "hit1": 0.1104,
+          "hit10": 0.6887,
+          "decoderTokens": 216
+        },
+        "retrieval-216": {
+          "hit1": 0.1135,
+          "hit10": 0.6933,
+          "decoderTokens": 216
+        },
+        "recmem-216": {
+          "hit1": 0.0736,
+          "hit10": 0.6135,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 1.0335
+        },
+        "recmem-consistent-216": {
+          "hit1": 0.0782,
+          "hit10": 0.6181,
+          "decoderTokens": 216,
+          "wideRetentionVsFull": 1.0413
+        }
+      }
+    },
+    "e4": {
+      "replayByteIdentical": true,
+      "appliedAndClampedWithinRange": true,
+      "clampedAtBounds": true,
+      "nonFiniteRefused": true,
+      "deletedNotRecallable": true,
+      "budgetHardCap": true,
+      "supersedesNotTraversed": true,
+      "causeTraversed": true
+    }
+  }
+}

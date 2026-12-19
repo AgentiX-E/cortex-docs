@@ -1,0 +1,15 @@
+{
+  "name": "cortex-intro-poc",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Executable evidence suite for CoEvo-Mem / DCPM / RecMem adaptation decisions against the real cortex build",
+  "scripts": {
+    "all": "node run-all.mjs",
+    "e0": "node src/e0-surface.mjs",
+    "e1": "node src/e1-coevo.mjs",
+    "e2": "node src/e2-dcpm.mjs",
+    "e3": "node src/e3-recmem.mjs",
+    "e4": "node src/e4-invariants.mjs"
+  }
+}

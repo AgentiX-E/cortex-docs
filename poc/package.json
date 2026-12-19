@@ -12,7 +12,8 @@
     "p05": "node p05-read-side/run.mjs",
     "p06": "node p06-policy-scale/run.mjs",
     "regress": "node p04-triage-rules/regress.mjs",
-    "p07": "node p07-dual-store-real-corpus/run.mjs"
+    "p07": "node p07-dual-store-real-corpus/run.mjs",
+    "p08": "node p08-coevo-dcpm-recmem/run-all.mjs"
   },
   "devDependencies": {
     "playwright-core": "^1.56.0",

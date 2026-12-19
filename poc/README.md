@@ -14,6 +14,7 @@ npm run p04                    # disclosure rules on 60 labelled real utterances
 npm run p05                    # write/read boundary end to end, plus the A1/A4/A5 ablations
 npm run p06                    # the rule layer on 1,467 candidate facts (coverage at scale)
 npm run p07 -- <artifact.json>  # the split applied to the turns a real run admitted
+npm run p08                    # CoEvo-Mem / DCPM / RecMem evidence (needs sibling cortex built)
 npm run regress                # rows CI published in the past must stay private
 python3 p06-policy-scale/fetch.py p06-policy-scale/statements.json   # regenerate the corpus
 npm run p01                    # SQLite-WASM on OPFS in Chromium, across a browser restart
@@ -56,6 +57,7 @@ labelled rows are the input, the corpus is only how they were sampled.
 | POC | Question | Cannot answer |
 | --- | --- | --- |
 | `p01-browser-storage` | Does SQLite-WASM on OPFS work in a Worker, survive a browser restart, and what does the KV workload cost? | Safari. The VFS exercised is the access-handle pool, which is the one PGlite's docs say breaks in Safari on a 252-handle limit. |
+| `p08-coevo-dcpm-recmem` | What do the three 2026 papers' mechanisms do on a controlled synthetic proxy against the real cortex build, and what is each component's conditional marginal effect? | Real LongMemEval/LoCoMo/BEAM accuracy: E1–E3 are synthetic proxies with fixed seeds and no LLM. Those need the preregistered A/B in the plan §7/M5. |
 | `p02-vector-scan` | What does an exact cosine scan cost, and what does the storage dtype buy? | Wasm SIMD. It is plain JS, so the int8 result is a memory result only. |
 | `p03-federation` | Does a router over two stores hold the privacy boundary, and what must it refuse? | Speed, and real cross-store durability. Cross-store atomicity is refused by design. |
 | `p04-triage-rules` | Does a deterministic rule layer keep private facts out of the shared store, and how much of the traffic does it decide? | Anything about the LLM proposer, which needs a provider. The rule layer is measured alone, on purpose. |

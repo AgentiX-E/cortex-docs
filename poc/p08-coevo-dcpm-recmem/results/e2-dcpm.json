@@ -1,0 +1,134 @@
+{
+  "experiment": "E2-dcpm-dual-process",
+  "world": {
+    "domains": 3,
+    "keys": 2,
+    "revisions": 3,
+    "seeds": [
+      11,
+      23,
+      42,
+      101,
+      777
+    ],
+    "questionsPerSeed": 200
+  },
+  "system2": {
+    "base": {
+      "schemas": 0,
+      "intentions": 0,
+      "coreSchemas": 0,
+      "collisions": 0
+    },
+    "schemaIntentionOnly": {
+      "schemas": 6,
+      "intentions": 3,
+      "coreSchemas": 0,
+      "collisions": 0,
+      "domainTrendMatches": 6
+    },
+    "full": {
+      "schemas": 6,
+      "intentions": 3,
+      "coreSchemas": 1,
+      "collisions": 1,
+      "domainTrendMatches": 6
+    }
+  },
+  "chainCompatibility": {
+    "supersedesEdgeNotTraversed": true,
+    "causesEdgeTraversed": true,
+    "chainWalk": [
+      "f-work-city-r2",
+      "f-work-city-r1",
+      "f-work-city-r0"
+    ]
+  },
+  "arms": {
+    "lite-no-supersedes": {
+      "correct": 485,
+      "total": 1000,
+      "accuracy": 0.485
+    },
+    "lite": {
+      "correct": 601,
+      "total": 1000,
+      "accuracy": 0.601
+    },
+    "full-no-schema-intention": {
+      "correct": 601,
+      "total": 1000,
+      "accuracy": 0.601
+    },
+    "full-no-collision": {
+      "correct": 875,
+      "total": 1000,
+      "accuracy": 0.875
+    },
+    "full": {
+      "correct": 1000,
+      "total": 1000,
+      "accuracy": 1
+    }
+  },
+  "comparisons": [
+    {
+      "a": "lite",
+      "b": "lite-no-supersedes",
+      "delta": 0.116,
+      "improved": 0,
+      "regressed": 116,
+      "p": 2.407e-35
+    },
+    {
+      "a": "full-no-collision",
+      "b": "full-no-schema-intention",
+      "delta": 0.274,
+      "improved": 0,
+      "regressed": 274,
+      "p": 6.589e-83
+    },
+    {
+      "a": "full",
+      "b": "full-no-collision",
+      "delta": 0.125,
+      "improved": 0,
+      "regressed": 125,
+      "p": 4.702e-38
+    },
+    {
+      "a": "full",
+      "b": "full-no-schema-intention",
+      "delta": 0.399,
+      "improved": 0,
+      "regressed": 399,
+      "p": 1.549e-120
+    },
+    {
+      "a": "full-no-schema-intention",
+      "b": "lite",
+      "delta": 0,
+      "improved": 0,
+      "regressed": 0,
+      "p": 1
+    }
+  ],
+  "splitByQuestionKind": {
+    "lite": {
+      "span": 1,
+      "implicit": 0.2297
+    },
+    "full": {
+      "span": 1,
+      "implicit": 1
+    }
+  },
+  "guards": {
+    "supersedesNotTraversedByExpandTyped": true,
+    "causeEdgeStillTraversed": true,
+    "chainWalkRecoversHistory": true,
+    "schemaTrendsMatch": true,
+    "collisionFound": true,
+    "noCollisionWhenDisabled": true
+  }
+}

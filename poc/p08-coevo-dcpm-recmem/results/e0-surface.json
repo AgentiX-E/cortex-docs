@@ -1,0 +1,63 @@
+{
+  "exports": {
+    "core": 176,
+    "memory": 169,
+    "eval": 355
+  },
+  "pkgStats": {
+    "cortex-core": {
+      "files": 114,
+      "testFiles": 112,
+      "lines": 37394
+    },
+    "cortex-memory": {
+      "files": 48,
+      "testFiles": 166,
+      "lines": 27067
+    },
+    "cortex-eval": {
+      "files": 110,
+      "testFiles": 190,
+      "lines": 59150
+    }
+  },
+  "callSites": {
+    "eligibilityTrace": 5,
+    "supersedes": 180,
+    "MemoryLearningLoop": 7,
+    "consolidate": 1
+  },
+  "smoke": {
+    "valueAfterCredit": {
+      "m0": 0.95,
+      "m1": 1
+    },
+    "applied": {
+      "applied": 2,
+      "clamped": 0,
+      "skipped": 0
+    },
+    "graphNodes": 2,
+    "graphEdges": 1,
+    "activationSize": 2,
+    "expandTypedReached": [
+      "e2"
+    ],
+    "expandTypedExcludedSupersedes": true,
+    "fillBudgetIds": [
+      "a",
+      "b"
+    ],
+    "fillBudgetTokens": 8,
+    "fillBudgetRespected": true,
+    "hash": "171d88af5307bab386fe7b126ffff3e005bc753b5aa257398fc20c6620c74bea"
+  },
+  "checks": {
+    "coreExportsAtLeast": true,
+    "memoryExportsAtLeast": true,
+    "valueMovesUp": true,
+    "graphEdgesPresent": true,
+    "supersedesNeverTraversed": true,
+    "budgetRespected": true
+  }
+}
