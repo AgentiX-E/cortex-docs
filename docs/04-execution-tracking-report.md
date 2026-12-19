@@ -59976,3 +59976,45 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.269 DISO Task 1：限定词归一个体键 + token-bag 候选，R+ micro F1 0.8453 → 0.8636（¥0.019198，超 LogMapKG/LogMap，距 LogMapLLM 0.0064）
+
+**零、结论先行**：在 §236.268 的闭集补全臂（0.8453）之上，本轮加入两条**确定性、通用、零训练**的规则：① 个体标签的**尾部括号限定词剥离**（`Hour (unit of temporal duration)` ↔ `Hour`，两侧仍按唯一性把关）；② 类对的 **`token-bag` 候选**（去屈折后缀后的词元集合相等：`CoolCommand`↔`Cooling Command`、`Depot, chemicals`↔`Chemical Depot`、`Rail facilities`↔`Rail Facility`）。词法基线 0.8141 → **0.8287**（+11 tp）；闭集 111→122 items，oracle 上限 **0.8962**；Runner `50472163398`（deepseek-chat，12 calls，5,115 prompt + 1,121 completion tokens，**¥0.019198**）把 `R+` micro F1 推到 **0.8636**（P 0.9694 / R 0.7787，tp 380 / judgeable 392 / |A| 458，macro 0.8025；`R` 次参考 0.8055），**超过 LogMapKG 0.856 与 LogMap 0.858**，距 LogMapLLM 0.870 还差 **0.0064**（stage 4 仍未达）。强模型 `deepseek-reasoner` 已接线并实测，见第二节。
+
+**一、两项通用规则（确定性、无模型、无 per-pair 表）**：
+
+- **限定词归一的个体键**（`tools/diso-global.mjs` `individualKeys`）：标签尾部形如 ` (...)` 的限定词是消歧注记，不是名字的一部分。剥掉后作为**附加键**（原键保留），是否可用仍由两侧唯一性与互唯一度决定；若剥离后两侧/同侧出现撞名，自动回到歧义不匹配。六对官方数据上新增 11 个 tp（330→346 中的一部分），同步把 II 缺口 55→44；`R+` micro P 0.9971 / R 0.7090 / F1 **0.8287**（tp 346 / judgeable 347 / |A| 390），macro 0.7553，`R` 次参考 micro 0.7384。单项新增非金标仅 1 个可判格（`Year`↔`Year`）。
+- **`token-bag` 候选**（`packages/cortex-eval/src/ontology-diso-completion.ts`，19 测，四维 100/100/100/100）：在 `ambiguous-label`、`token-overlap` 之后第三条规则——把候选/源标签切成 token 后做屈折归一（`-ies→y`、`-ing`、`-es`、`-s`，保留 `-ss`），词元集合按码点排序相等即入闭集（`token-bag`）；同 bag 多目标按 IRI 升序、上限 10。只对词面不撞 Jaccard 0.6 阈值的格触发，不改变既有两条规则的行为。
+
+**二、实测读数**：
+
+- **闭集**：六对官方数据 **122 items / 12 batches (batchSize 12)**；规则分布 `token-overlap` 59、`ambiguous-label` 52、`token-bag` 11。闭集 oracle（全部金标候选取对，冲突丢弃 5）读 **`R+` micro P 0.9975 / R 0.8135 / F1 0.8962**（tp 397 / judgeable 398 / |A| 441），macro **0.8847**——闭集上限足以越过 LogMapLLM 0.870。
+- **模型（`deepseek-chat`）Runner `50472163398`**：12 calls，5,115 prompt + 1,121 completion tokens，**¥0.019198**（预算 5 CNY，未触发停止；0 failed、0 unparsed、9 duplicateTarget 丢弃、8 冲突丢弃）；68 个选择；**`R+` micro P 0.9694 / R 0.7787 / F1 0.8636**（tp 380 / judgeable 392 / |A| 458），macro 0.8025，`R` 次参考 micro 0.8055。对比上一版（run `50467813085`，0.8453）：+14 tp、+0.0183 F1；**越过 LogMapKG 0.856（+0.0076）与 LogMap 0.858（+0.0056）**，距 LogMapLLM 0.870 差 **0.0064**。逐对 `R+` F1：jc3iedm-facility **0.9524**、jc3iedm-mio 0.9190、thinkhome-brick 0.8264、brick-smartenv 0.7273、city-brick 0.7059、jc3iedm-brick 0.6842。剩余 108 个未命中格：**55 C-C / 44 I-I / 5 mixed / 4 other**。
+- **模型质量结构**：闭集 56 个金标格中模型找回 34（`token-bag` 4/4、`token-overlap` 18/21、`ambiguous-label` 12/31）；68 个选择中 11 个可判 FP（`ambiguous-label` 8、`token-overlap` 3）。两条独立改进因子仍在：闭集未覆盖的 C-C 33 格、模型在闭集内漏选 22 格（其中 19 格模型选择弃权）。
+- **强模型（`deepseek-reasoner`）**：`tools/diso-complete.mjs` 按模型线自适应——推理线用 9/27 CNY/M 单价、32,768 completion 上限与推理传输时限（`llms4olTransportOptions`），`deepseek-chat` 保持 600/默认传输；新增 CLI 测试覆盖单价、上限与 `max_tokens`。首次派发 `50472495654` 在 12,288 上限下 5/12 批 `finish_reason: length` 空内容（`unparsed` 5），34 选择、F1 0.8515、**¥2.651832**（96,407 completion tokens）；随后把推理线上限提到 32,768 重派 `50473402287`：12 calls、5,427 prompt + 128,390 completion tokens、**¥3.515373**、0 截断/0 unparsed、63 选择；`R+` micro P 0.9716 / R 0.7725 / F1 **0.8607**（tp 377 / judgeable 388 / |A| 453），macro **0.8201**，`R` 次参考 micro 0.7980；逐对 brick-smartenv 0.8125、city-brick 0.8000、jc3iedm-brick 0.6486、thinkhome-brick 0.7899、jc3iedm-mio 0.9172、jc3iedm-facility 0.9524。**本轮强/弱模型对照结论**：弱模型 `deepseek-chat` 在 micro F1 上更高（0.8636 vs 0.8607）且成本仅约 1/183（¥0.019198 vs ¥3.515373）；强模型 precision 更高（0.9716 vs 0.9694）、macro F1 更高（0.8201 vs 0.8025），并在最小两对上大幅领先（brick-smartenv +0.0852、city-brick +0.0941）。差异定位到规则：推理线对 `token-overlap` 更保守（24 选 13 中 vs 29 选 18 中），对 `ambiguous-label` 更准（14 中 / 33 选 vs 12 中）。下一步为推理线补一条「高度重叠规则必须作答」的分流指令以同时取两者之长；在此之前发布口径仍用 `deepseek-chat`。
+- **对拍**：六对 OAEI Alignment RDF 全部通过官方 `validate_global.py`，`score_global.py` 的 TP/judgeable/|A|/|R| 与本地逐对相等。
+
+**三、竞品与前沿更新（详见 `05-competitor-analysis.md` 附录 X）**：
+
+- OAEI 2026 DISO 结果页 13 行复核：LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550 …；页面自注 LogMap/Matcha 家族共识参与参考构造；Baselines 页 **TBox-only 消融** |R⁺| 488→190，说明 individual 匹配是分母主体；Task 2 参考基线 naive-lexical（char-3-gram）Hits@1 0.835 / MRR 0.899。
+- LongMemEval-S 2026-10 复核：Recallium 98.41（Opus 5.5）、ContextStream 96.82（Opus 5.5，CI [94.9,98.0]）、Exabase M-1 96.43、Synap 95.64（7.4K tok）、Hindsight 94.67、Mem0 94.48、CoreSpeed 94.20。
+- MemoryAgentBench 2026-06：MemOS+MemGate（GPT-4o-mini）Overall 36.8（SH 28.7 / MH 36.4 / LC 40.3 / Event 41.8）；FactConsolidation 确定性聚合研究（语义匹配由模型做、取最大序号由代码做）单跳 78.0/94.8（mini/4o）、多跳 30.2/51.5；零模型模板解析器恢复写后崩溃到 0–23.8%——与「语义匹配/策略执行分离」同向。
+
+**四、交付（全部 Lambertyan 署名，英文注释/文档）**：
+
+- cortex `76295829`（`ontology-diso-completion.ts` token-bag、`diso-global.mjs` 限定词键、测试 19+2）→ `d18d3433`（模型线自适应）→ `458582e8`（推理线上限 32768）；工作区干净。
+- cortex-docs：本 §236.269、`05-competitor-analysis.md` 附录 X、`10-feature-verification-matrix.md` DISO 行、`cortex设计优化和实现推进计划.md` §8.1。
+- 门禁：`pnpm check` 全绿（含 lint/typecheck/全部 guard/`coverage:gate` 每文件四维 ≥95%/docs:crosscheck/format）；新增 CLI 测试 10 passed，单测 19 passed 四维 100/100/100/100；文档仓 neutrality 0 命中、analysis-record 通过。
+
+**五、六问回写（§236.269）**：① 完备性：DISO 补全臂 stage 4 仍差 0.0064（0.8636 vs LogMapLLM 0.870），但已超 LogMapKG/LogMap；强模型对照完成。② 竞品：官方 13 行表复核 + LME-S/MAB 新读数入附录 X，未下载竞品源码。③ 新方法/新证据：`token-bag`（屈折归一）零成本带来 4/4 oracle 命中与 4 TP；限定词归一键 +11 tp；闭集 oracle 0.8962 证明剩余差距是「模型选择」而非「候选覆盖」为主。④ 成本：本轮 **¥¥6.186403**（deepseek-chat 0.019198 + reasoner 2.651832 + 重派 ¥3.515373），累计 **¥220.555950**。⑤ 位置：npm 发布就绪 ✅（§236.267 不变）；产品台账 39 行（28 product / 9 gated / 2 blocked / 9 instrument）；整体可发布信号=否（LME-S 93.45 vs Recallium 98.41；MR 84.30 vs MemCog 92.48；DISO 0.8636 vs LogMapLLM 0.870）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | DISO 补全第三版：模型闭集内漏选 22 格（19 弃权）与 11 个可判 FP；候选覆盖 C-C 33 格 | `R+` micro F1 ≥0.870 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM via ZHIPU_API_KEY、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |

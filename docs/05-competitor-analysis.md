@@ -7016,3 +7016,30 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
   <https://www.sota2.com/research/sota/reranking-on-beir-ndcg-at-10>、
   <https://huggingface.co/blog/jinaai/jina-reranker-v3-5-faster-listwise-reranking>。
   注意：13 集均分 ≠ 我们的六集子集，只用于候选排序。
+
+
+## 附录 X（2026-12-19）：竞品与前沿更新（§236.269）
+
+- **OAEI 2026 DISO 官方结果页复核**（<https://diso.oaei-ml.org/results>，2026-12-19 重扫）：Task 1
+  全表 13 行——LogMapLLM **0.870**（P 0.967 / R 0.791）、LogMap 0.858、LogMapKG 0.856、
+  MOSAIC-cli 0.569（P 0.831 / R 0.432）、Matcha 0.550、LogMapLt 0.549、Matcha_legacy 0.542、
+  CHARM-localLLM 0.528、OLaLaForOAEI 0.519、SECEA 0.406、LSMatch-sortedcp 0.241、ParisMatcher 0.194、
+  TIM-sortedcp 0.144。页面自注：LogMap 家族与 Matcha 家族的共识投票参与了参考对齐构造（读榜需记）；
+  Baselines 页公开 **TBox-only 消融**（去掉全部 individual 格后 |R⁺| 488→190，排名重排）——individual
+  匹配是这张榜的主要分母来源。Task 2 参考基线：naive-lexical（char-3-gram Jaccard）Hits@1 **0.835** /
+  MRR **0.899**，all-MiniLM-L6-v2 0.665 / 0.786（macro over uco-stix 与 stix-d3fend）。
+- **LongMemEval-S 公开榜 2026-10 重扫**（<https://corespeed.io/bench/memory>、
+  <https://contextstream.io/benchmarks>、<https://www.maximem.ai/blog/synap-number-one-longmemeval>）：
+  Recallium **98.41**（Claude Opus 5.5 读者，GPT-4o 官方判官）、ContextStream **96.82**（484/500，
+  Opus 5.5，CI [94.9,98.0]，留出半 96.0）、Exabase M-1 96.43（Gemini 3 Flash 读者/判官）、
+  Synap 95.64（Gemini 3.8 Flash 读者，7.4K tokens/题，GPT-4o 判官；同检索换 gpt-5.4 95.2、
+  Gemini 4 Argon 97.0）、Hindsight 94.67、Mem0 94.48（默认 GPT-4o）、CoreSpeed 94.20
+  （Gemini 3.5 Flash，~28K tokens/题）。均为厂商自报，读者不同，**不与 Cortex 93.45% 混排**。
+- **MemoryAgentBench 2026-06 重扫**（<https://www.sota2.com/research/sota/memory-augmented-agent-evaluation-on-memoryagentbench>）：
+  MemOS + MemGate（GPT-4o-mini）Overall 36.8（Single-Hop 28.7 / Multi-Hop 36.4 / Long-Context 40.3 /
+  Event 41.8），MemOS 35.8，Mem0+MemGate 33.9。**FactConsolidation 确定性聚合研究**
+  （<https://github.com/keparlak/memory-benchmark-baselines/>）："候选抽取（语义匹配，模型做）+
+  Python 取最大序号（策略执行，代码做）"在单跳 78.0%（GPT-4o-mini）/94.8%（GPT-4o）、多跳
+  30.2%/51.5%；零模型模板解析器单跳 89–94% 但改写后立刻崩到 0–23.8%（单纯模板知识）。
+  结论：**语义匹配与策略执行分离**是关键原语——与本仓 `temporal-engine` 的确定性日期算术、
+  `supersession` 的确定性判定同向；L4 仪器需同时报"原句/改写"两档。

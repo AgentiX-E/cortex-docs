@@ -310,11 +310,12 @@ judge 版本漂移；token 预算不一致（至少同时报 `tokens/query` 均�
 - **量化差距**：以 93.45% 为基，要追上 95.6% 外部高位需 **+2.15pp（约 11 题）**，高于 1.2pp 最小可认证效应，但任何增益必须先通过 M5 的预注册 A/B；不能把 E1/E2 的合成效应直接折算为该差距的补齐量。
 - **路线**：M5 先在 LME-S 上对 CoEvo 闭环（先测 `memory-only` 与 `alternating`，再测 gated router 的 CME）与 DCPM System2（隐式/知识更新题）做单变量 A/B；LoCoMo 作跨集回归；BEAM 10M 只作归档层压力项。目标：至少一个开关在 CI 下界 > 0 且 span/KU/ABS 不退化，否则如实关闭并记录负面结果。
 
-### 8.1 OAEI DISO Task 1 并行线（2026-12-19 状态）
+### 8.1 OAEI DISO Task 1 并行线（2026-12-19 状态，§236.269）
 
-- **当前读数**：`R+` micro F1 **0.8453**（P 0.9683 / R 0.7500，tp 366 / judgeable 378 / |A| 440 / |R| 488，macro 0.7420；`R` 次参考 0.7889），来自闭集类补全臂（111 items / 543 candidates / 12 batches；Runner `50467813085`，DeepSeek `deepseek-chat`，12 calls、4,827 prompt + 1,031 completion tokens、**¥0.017902**）。词法基线 0.8141（run `50447689855`）。
-- **量化差距**：LogMapKG 0.856（−0.0107）、LogMap 0.858（−0.0127）、LogMapLLM 0.870（−0.0247）；阶段 4 未达。闭集 oracle 上限 0.8782（52/89 金标在闭集内，模型找回 31/52）；候选未覆盖 37 格、模型漏选 21 格是两个独立改进因子；剩余 122 格 = 58 C-C / 55 I-I / 3 P-P / 6 mixed。
-- **下一步**：① 候选生成加入结构签名（父类链/域值域/注释）扩闭集召回；② 对 `ambiguous-label` 同名不同命名空间候选加判别证据或保守弃权（brick-smartenv 8 选 1 中导致 precision 0.7273）；③ I-I 55 格用同类闭集补全臂；预注册阈值：`R+` micro F1 ≥ 0.870 且 P 不降，预算 ≤ ¥40。
+- **当前读数**：`R+` micro F1 **0.8636**（P 0.9694 / R 0.7787，tp 380 / judgeable 392 / |A| 458 / |R| 488，macro 0.8025；`R` 次参考 0.8055），来自闭集类补全臂（122 items / 12 batches；Runner `50472163398`，DeepSeek `deepseek-chat`，12 calls、5,115 prompt + 1,121 completion tokens、**¥0.019198**）。词法基线（含限定词归一个体键）0.8287（tp 346，P 0.9971，macro 0.7553）。强模型 `deepseek-reasoner`（run `50473402287`，¥3.515373，128,390 completion tokens）F1 0.8607 / P 0.9716 / macro 0.8201。
+- **量化差距**：已超 LogMapKG 0.856、LogMap 0.858；距 LogMapLLM 0.870 **−0.0064**（阶段 4 未达，差距从 0.056 压到 0.0064）。闭集 oracle **0.8962**（tp 397，macro 0.8847）：56 个可命中格模型取 34；剩余 108 格 = 55 C-C / 44 I-I / 5 mixed / 4 other。两个独立改进因子：模型闭集内漏选 22 格（19 弃权）、可判 FP 11 个（ambiguous 8 / overlap 3）。
+- **强/弱模型**：弱模型 micro 更高且便宜 183×；强模型 precision、macro 与最小两对（brick-smartenv 0.8125、city-brick 0.8000）更高，但对 `token-overlap` 更保守（24 选 13 中 vs 29 选 18 中）。
+- **下一步**：① 推理线/chat 分流指令（`token-overlap` 高置信必选、`ambiguous-label` 要求结构证据）；② 剩余 C-C 33 格的通用候选扩展（包含度 + 稀有词/结构签名，不写 per-pair 表）；③ I-I 44 格（多数为重复同名个体，需结构消歧）；预注册阈值：`R+` micro F1 ≥ 0.870 且 P 不降，预算 ≤ ¥25。
 
 ---
 
