@@ -59756,6 +59756,8 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 
 **四、门禁与测试**：`ontology-diso.ts` 100/100/100/100；新 pytest 15 条（prepare 6 + CLI 9）；全量 `pytest tools/__tests__` **4,447 passed, 19 skipped, 320 subtests passed**（331.68 s）；`cortex-eval` 全包 `pnpm test` 通过；`census:check` 通过；`ci-gate-audit` 通过（verify.yml 8 gates）；`check-shell-interpolation.py` 77 fragments clean；`docs:crosscheck` 80/81 verified（1 skipped）；`guard:ontology-kernel` 69 exports / 55 built modules；`guard:ontology` 121/121、52 files；`guard:ls` 同前。提交：cortex 本地 `ef8f02a9` → 远端 **`7dfcfdbf`**（10 路径，署名 Lambertyan）。
 
+**四·补、Runner 复跑**：`ontology-diso.yml` 派发 run **`50444117362`**（cortex `7dfcfdbf`，success，0 CNY）：`diso fixture: 7 ontologies, 6 cases, 488 rplus pairs, 609 rapprox pairs`；`rplus: micro P=1.0000 R=0.2008 F1=0.3345`、`rapprox: micro P=1.0000 R=0.1790 F1=0.3036`；六对全部 `OK - N equivalence cell(s) found`（37/10/11/15/11/28），与本地逐位一致。
+
 **五、六问回写（§236.264）**：① 完备性：DISO Task 1 已从"候选"变成"已接线可复跑"；仍缺模型臂、DISO Task 2 本地参考（私有）、Conference 2026（未发布）、`rar2-M3`（blind）。② 竞品：DISO Task 1 表已录 13 系统与 LogMapLLM 0.870；未下载竞品代码，本轮是对齐口径。③ 新方法：official `score_global.py` 对拍作为永久可信边界。④ 成本：¥0，累计 **214.351645 CNY**。⑤ 位置：机制完成度 **121/121**；DISO 基线 0.3345（未达 0.65）。⑥ 下一步：#3 拆成"模型补全臂"（预算上限 ≤¥40）与已完成的适配器。
 
 **六、剩余步骤更新**（原表 #3 已部分完成）：
