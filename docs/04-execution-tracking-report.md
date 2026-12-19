@@ -59904,9 +59904,10 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `guard:publish-metadata` | 11×5=55 行 0 红（但没有 keywords/readme 规则） | **13×5=65 行 0 红** |
 | `manual:check` | 2 页 | **7 页、60 例编译、87/87 选项有示例、14 specifier** |
 | Runner release dry-run | `50449335120` success（1a550fb6） | **`50452327014` success（b35ac3d0）**：install-smoke ok；元数据 65 行 0 红；`pnpm -r publish --dry-run` 指向 `registry.npmjs.org`，public access，5 包 total files 345/102/42/333/147，日志末行 `Dry run only. Nothing was published; no credential was used.` |
-| 包名占用 | — | `registry.npmjs.org` 上五个 `@agentix-e/cortex-*` 均 **404**（未被占用，首次发布可占名；`@agentix-e` scope 归属需 npm 账号持有） |
+| 包名占用 | — | `registry.npmjs.org` 上五个 `@agentix-e/cortex-*` 均 **404**（未被占用）；`@agentix-e` npm org **已存在**（`/-/org/agentix-e/package` 列出 49 个包：timesfm-*、embed-code-*、sqlvec-db-* 等；在册包 maintainer 为 `lambertyan`），其中无 `cortex` 包 |
+| 最新 HEAD 复跑 | — | `213210e1`（仅补 RELEASE.md 的 org 事实）→ Runner dry-run **`50452651571` success** |
 
-**四、npm 发布就绪判定**：**是**。发布链路为 `pnpm build`（干净 `dist`）→ `guard:install`（打包/检查/安装/问答）→ `guard:publish-metadata`（13 规则）→ 版本一致检查 → `pnpm -r publish --dry-run`，在 Runner `50452327014` 全绿；版本 `0.1.0` 五包一致；真实发布唯一剩余是仓库外 `NPM_TOKEN`（不发布，按用户指示）。发布后 npm 页面将显示各包 README 与 MIT，tarball 内含 `LICENSE`/`README.md`/`dist`。未解决的问题：`--provenance` 真路径与 `NPM_TOKEN` 缺失拒绝分支仍未被真实触发（不能在未知 secret 存在时派发 `dry_run=false`）；组织级 secret scanning 仍 disabled（PAT 无 admin 权限，PATCH 403）；`pnpm publish` 真发布未执行。
+**四、npm 发布就绪判定**：**是**（org 存在且无同名占用；发布权限由 npm 上 `lambertyan`/org 提供方持有）。发布链路为 `pnpm build`（干净 `dist`）→ `guard:install`（打包/检查/安装/问答）→ `guard:publish-metadata`（13 规则）→ 版本一致检查 → `pnpm -r publish --dry-run`，在 Runner `50452327014` 全绿；版本 `0.1.0` 五包一致；真实发布唯一剩余是仓库外 `NPM_TOKEN`（不发布，按用户指示）。发布后 npm 页面将显示各包 README 与 MIT，tarball 内含 `LICENSE`/`README.md`/`dist`。未解决的问题：`--provenance` 真路径与 `NPM_TOKEN` 缺失拒绝分支仍未被真实触发（不能在未知 secret 存在时派发 `dry_run=false`）；组织级 secret scanning 仍 disabled（PAT 无 admin 权限，PATCH 403）；`pnpm publish` 真发布未执行。
 
 **五、六问回写（§236.267）**：① 完备性：npm 发布就绪从"未知"变为"Runner dry-run 全绿 + 三处缺口修复"；剩余 DISO 阶段 4、MR 判官审计、重排候选、MAB L4、产品行未动。② 竞品：发布/打包无直接竞品对标；registry 名称与 scope 事实已核实。③ 新方法/新证据：以"陌生人下载到的 tarball"为判据，发现并修复"头注声称的规则不存在""README 不在 tarball""typecheck 反写打包目录"三类只在发布层可见的缺陷，并以自检/夹具/check 顺序固定。④ 成本：本轮 **¥0**（0 模型调用），累计 **214.351645 CNY**。⑤ 位置：npm 发布就绪 ✅；整体可发布信号仍否（端到端 91.15% 对 ContextStream 96.8%、MR 84.30% 对 MemCog 92.48%）。⑥ 下一步见下表。
 
