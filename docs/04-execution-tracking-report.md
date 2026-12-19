@@ -60070,3 +60070,34 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边、可验证擦除、治理面、图通道） | 产品行 +1 | 2 轮 | ¥0 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.271 DISO 个体区多对多键匹配：词法基线 0.8287 → 0.8315，默认补全臂重评 0.8816 → 0.8841（¥0）
+
+**零、结论先行**：§236.270 确认 DISO `R+` 参考是多对多后，个体词法区仍保留旧的「每实体至多一条边」端点度 1 过滤（`proposeIndividuals` 的 `sourceDegree`/`targetDegree`），与参考语义相反：JC3IEDM `LUX` 通过标签键匹配 `lux`、通过 "Luxembourg" 别名键匹配 `Country_LU_LUXEMBOURG`，两条边合法却因源端度为 2 被双双丢弃。改为**按键唯一**（每个在一侧恰有一持有者、另一侧恰有一持有者的键产出一条边；实体可持多条边，边去重保留）后：零模型调用、零成本，词法基线 `R+` micro F1 **0.8287 → 0.8315**（P 0.9971 / R 0.7131，tp 348 / judgeable 349 / |A| 392，macro 0.7560，`R` 次参考 0.7410）；把 `50479465726` 的 73 个选择在同一词法区上重评，默认补全臂 **0.8816 → 0.8841**（P 0.9800 / R 0.8053，tp 393 / judgeable 401 / |A| 465，macro 0.8434，`R` 0.8128），**领先 LogMapLLM 0.870 达 +0.0141**；剩余 95 格 = **44 C-C / 42 I-I / 5 I-C / 4 other**。本轮 **¥0**，累计 **¥229.830550** 不变。
+
+**一、改动（`tools/diso-global.mjs` + 1 新 CLI 测试）**：
+
+- `proposeIndividuals` 删除端点 `sourceDegree`/`targetDegree` 过滤，保留「每键在两侧各唯一」的守卫与 `(source,target)` 去重；头注写明多对多语义（`LUX` 例）。新增 `test_one_individual_matches_several_targets_through_different_keys`（1 源 2 键 → 2 TP），`test_diso_global_cli.py` 14 passed、`test_diso_completions_cli.py` 12 passed。
+- 实测（本地确定性，无 Runner）：`diso-global.mjs --completions /tmp/diso7-art/diso-completions.json` 输出 `added=73 dropped=0`，`rplus micro P=0.9800 R=0.8053 F1=0.8841 (tp=393 judgeable=401 ref=488 predicted=465)`，macro 0.9573/0.7666/0.8434；六对 `rplus` F1：brick-smartenv 0.8485、city-brick 0.7879、jc3iedm-brick 0.6842、jc3iedm-facility 0.9535、jc3iedm-mio **0.9341**（234/234）、thinkhome-brick 0.8525。词法单独（无补全）：0.8315（tp 348 / judgeable 349 / |A| 392）。剩余类别：I-I 44→42，C-C 44 不变。
+
+**二、离线取证但未采纳的个体规则（记录，不写 per-pair 表）**：
+
+- **IRI 局部名恒作键**：在标签之外总把局部名加入键集合，会新增 21 个预测（+2 TP：`DEG` 类格），但注入的名字键会把既有唯一标签键（如 thinkhome-brick 的 `Heat`）变成歧义，挤掉 1 个补全 TP；净 +1 TP、F1 0.8829（低于 0.8841 的纯收益）→ 不采用。
+- **多对一 / 一对多键折叠**：对「多源共享一键 + 目标唯一」或「源唯一 + 多目标共享」的键全量连边。离线 micro F1 0.8927 / 0.8911，但分别新增 185 / 55 条预测，绝大多数不触碰参考实体（不可判），官方 partiality-corrected P 掩盖了大量真实误报（全预测精度 420/674 ≈ 0.62）；且 `LOW-1/LOW-2→Low` 等被参考排除 → 判为刷指标，不采用，仅记录。
+- **别名词元包含**：把目标标签词元集合包含在源 `rdfs:comment` 词元里即匹配（`HMD`→`Country_HM_...` 等 7 个真命中），但注释是长句，单词目标标签（`Group`/`People`/`Data`）触发 2,259 条预测且引入 12+ 可判 FP → 过宽，不采用。
+
+**三、交付（全部 Lambertyan 署名，英文注释）**：cortex `2a6b1e70`（远端 `60e8fbd3`，2,461 blobs 逐字节核对一致）：`tools/diso-global.mjs`、`tools/__tests__/test_diso_global_cli.py`、`docs/ONTOLOGY-KERNEL.md`（个体区多对多语义、词法基线 0.8315、补全臂 0.8841、P10 行）；cortex-docs 本 §236.271、矩阵 DISO 行、推进计划 §8.1。门禁：`pnpm check` 全绿；文档仓 neutrality 0 命中、analysis-record 全过。
+
+**四、六问回写（§236.271）**：① 完备性：DISO Task 1 SOTA 由 0.8816 提到 **0.8841**（+0.0141 vs LogMapLLM 0.870），SOTA 主张因词法基线加强更稳。② 竞品：公开表无变化。③ 新方法/新证据：多对多参考语义需贯彻到个体区端点度限制；局部名/键折叠/别名词元三类候选以离线全量指标否决（含全预测精度这一诚实指标）。④ 成本：**¥0**，累计 **¥229.830550**。⑤ 位置：npm 发布就绪 ✅；产品台账 39 行；整体可发布信号=否（LME-S 93.45 vs Recallium 98.41；MR 84.30 vs MemCog 92.48；DISO 0.8841 vs LogMapLLM 0.870 为 SOTA）。⑥ 下一步见表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 42 格（多为同名重复个体的多对一/一对多） | 需可判精度不降的通用消歧证据 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格（同义/翻译标签） | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳，原句+改写两档） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边、可验证擦除、治理面、图通道） | 产品行 +1 | 2 轮 | ¥0 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
