@@ -60180,3 +60180,40 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 余下具名空白（可验证擦除闭环；图通道 `KnowledgeFact` 生产者） | 产品行 +1 各 1 轮 | 2 轮 | ¥0 |
 | 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.274 产品具名空白 #2 闭合：可验证擦除闭环——`verifyErasure` / `erasureVerificationOf` / `residueOf`（¥0）
+
+**零、结论先行**：四个具名空白中的第 ② 项“可验证擦除”落地。此前 `forget()` 返回的 `ErasureRecord` 是执行方自报的收据（计数在擦除当时测得）；全表 dump 普查 `erasure-census.mjs` 与 `C7`/`C8` 只测夹具。本轮补上**外部可调用**的另一半：`DisclosureSession.verifyErasure(id, { text? })` 分别问**记录**（`not-recorded` / `incomplete` / `erased`）与**存储现状**（私/共两库 `facts` 表仍存该 id 的行数 0..2；给措辞时，四张声明表面的每一行按子串计数，加上所有已接擦除器 `vectors`/`turns`/`atoms` 的 `held([text])`），`clean` 仅在记录已关闭、事实行为 0、且给了措辞时拷贝数为 0 为真（未给措辞则只作结构核查，结果不带 `copies` 键而不是报 0）。刻意的不对称即设计：记录不存措辞也不存摘要（摘要是离线猜测神谕），措辞由知情者回传；行按子串匹配、擦除器按精确措辞寻址（应给存储时的完整措辞）；`erasures` 记录表不扫描（按构造只含 id/原因/token/计数）。能力台账 41 → **42 行**：**31 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**；本轮 **¥0**，累计 **¥229.830550**。
+
+
+**一、改动**：
+
+- `packages/cortex-core/src/index.ts`：导出 `erasureSurfaces` 与 `stringsIn`，使“删”和“查”共用同一份表面清单与字符串采集，不会出现扫描器自登记表而漏掉删除走过的表面。
+- 新 `packages/cortex-memory/src/disclosure/erasure-verification.ts`：`ErasureVerification`（`id` / `state` / `facts` / `copies?` / `clean`）、`residueOf(value, text)`（经 `stringsIn` 深度收集全部字符串后小写子串计数，空措辞抛 `TypeError`——空针是每行的子串，报 0 会把已坏探针读成干净存储）、`erasureVerificationOf({ id, record, facts, copies? })`（用 `isErased` 派生三态；未给措辞不写 `copies` 键）。`ErasureState` 为模块内非导出别名（导出即成无调用者的孤儿，普查工具当场报出）。
+- `packages/cortex-memory/src/disclosure/session.ts`：私有 `erasers`（构造时收集 `vectors`/`turns`/`atoms` 中非缺省者）；新增 `verifyErasure(id, { text? })`（读 `queue.erasure(id)`、数两库 `facts` 表、按 `erasureSurfaces(table)` 逐表 `residueOf`、对每个擦除器 `await held([text])`）。
+- `packages/cortex-memory/src/index.ts`：导出 `erasureVerificationOf`、`residueOf`、`ErasureVerification`。
+- 能力台账：`tools/product-capability-declarations.json` 新增第 42 行（`erasureVerificationOf`、site `packages/cortex-memory/src/disclosure/erasure-verification.ts`、无 gate）；重生成 `docs/PRODUCT-CAPABILITY-LEDGER.md`（42 行 = 31 product（10 gated）/ 2 blocked / 9 instrument / 0 gap；module census 163→**164 reached / 32 named by a row / 132 none**）；`ledger:check`：“the record and the code agree”。
+- `docs/USER-MANUAL.md` §6.5：新增 `verifyErasure` 段与编译示例（三态、`clean` 三条件、不给措辞无 `copies` 键、未交给边界的缓存读 `clean: false`）；示例 62→**63**；§6.8 围栏行 1574→1603。
+- 真实读数随动：导出普查 exports 2476→**2479**、withCaller 1431→**1434**（+3）、孤儿 1045 不变；手册浏览器探针重跑 **6/6**，提示词摘要 node = browser = restart 恒为 **1330085205**（2,546 字符，缺省路径字节不变）。
+
+**二、测试与覆盖率**：
+
+- 新 `packages/cortex-memory/src/__tests__/disclosure-erasure-verification.test.ts`：**12 passed**：`residueOf` 2 测（嵌套值/数组/非字符串域的大小写不敏感多次计数；空措辞 `TypeError`）；`erasureVerificationOf` 4 测（真值表：absent→`not-recorded`、open→`incomplete` 均非 clean；closed + facts 0 + copies 0 才 clean；无措辞时结果无 `copies` 键；facts 或 copies 非零不 clean）；会话真实 SQLite 双库 6 测（擦除前 3 拷贝 → 擦除后 `clean: true` 且重启新会话仍真；`release` 跨界后 facts 1 + 记录 2 拷贝 → 归零；`completedAt: null` 记录读 `incomplete`；探针能命中另一条未擦句，非空转；`EmbeddingMemo`+`ExtractionCache` 附加擦除器 5 → 0；未交给擦除边界的 `EmbeddingMemo` 被复测抓出 `copies: 1, clean: false`）。`erasure-verification.ts` 四维 **100/100/100/100**。
+- 门禁：`pnpm check` 全绿（`EXIT=0`；core 111 文件 / 2,678 测、memory 172 / 2,398、eval 190 / 4,391、storage 13 / 167、ai 28 / 485；test:tools 4,470 passed + 19 skipped）；`guard:bundle` PASS；`census:check`、`ledger:check`、`manual:check`（7 页 63 例 91/91 选项）、`assemble-coverage`（43/37/6/0）、`docs:crosscheck`、`publish-metadata`、`guard:entry` 全过。
+
+**三、交付（全部 Lambertyan 署名，英文注释）**：cortex `1e13cc22`（远端 `9ea9371d`，2,467 blobs 逐字节核对一致）：`core/src/index.ts`、新 `disclosure/erasure-verification.ts`、`session.ts`、`memory/src/index.ts`、新 `disclosure-erasure-verification.test.ts`、`USER-MANUAL.md`、`manual-run.json`、`export-census-baseline.json`、`product-capability-declarations.json`、`PRODUCT-CAPABILITY-LEDGER.md`；cortex-docs 本次提交（649 blobs 逐字节核对一致）：本 §236.274、矩阵 §2 可验证擦除行、推进计划 §8.2、白皮书第 11 行、竞品分析 §26.4/§26.5/§27.4、SOTA 计划状态注记。门禁：文档仓 neutrality 57 文件 0 命中、analysis-record 全过。
+
+**四、六问回写（§236.274）**：① 完备性：四个具名空白 ①②③ 闭合，台账 42 行 **31 product（10 gated）**；可验证擦除同为契约与可达性声明，无基准臂读数，不宣称准确率。② 竞品：AfterDeleteBench / MemCut 的残余恢复读数与“provenance-aware closure”机制在契约层对齐，并多出可调用的复测接口（竞品未见公开等价物）；无同 harness 基准臂可同表。③ 新方法/新证据：验证复用了擦除自己的 `erasureSurfaces` 与 `stringsIn` 而不是另写扫描器；把“未交给边界的缓存”做成可复现的反例测试；工具报出 `ErasureState` 孤儿导出后收回为模块内类型。④ 成本：**¥0**，累计 **¥229.830550**。⑤ 位置：npm 发布就绪 ✅（不发布）；产品台账 42 行；整体可发布信号=否（LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；DISO Task 1 `R+` micro F1 0.8841 vs LogMapLLM 0.870 为 SOTA）。⑥ 下一步见表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 42 格 | 需可判精度不降的通用消歧证据 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格 | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 余下具名空白（图通道 `KnowledgeFact` 生产者，需先给抽取步骤定价） | 产品行 +1 | 1 轮 | ¥0 |
+| 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
