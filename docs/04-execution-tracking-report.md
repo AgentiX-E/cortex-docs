@@ -59876,3 +59876,47 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+
+**§236.267 更新（npm 发布就绪审计：keywords、包 README、tarball 检查与非发射 typecheck）**：用户指示"按计划推进直到可以进行 npm 发布（先不发布）"。本轮从"一个陌生人 `npm install` 会拿到什么"出发，在真实打包（`pnpm pack` / `pnpm -r publish --dry-run`）与 GitHub Runner dry-run 上逐项核对，发现并修复三处可发布性缺口。
+
+**一、发现（全部有可复现证据）**：
+
+1. **keywords 从未落地**：`release.yml` 头注把"没有任何包带 keyword，npm 搜不到"列为四道拒绝之一，并称门禁会拒绝；实际五个 `package.json` 无 `keywords`，`publish-metadata.mjs` 的 11 条规则也没有读该字段的规则（`grep keyword` 只在注释里命中）。属"头注声称已拒绝、门禁其实没检"的失真。
+2. **包级 README 缺失**：五包目录内无 `README.md`。`pnpm pack` 只带入根 `LICENSE`，不带根 README；npm 页面读取的是包目录内的 README，因此首次发布后五个 registry 页面都会显示"无 readme"。`npm pack` 还不带根 LICENSE（`pnpm pack` 才带），说明该事实依赖打包器，必须在 tarball 层断言。
+3. **`typecheck` 把测试写回 `dist`**：在刚通过 `pnpm check` 的树上跑 `node tools/install-smoke.mjs`，`cortex-eval` 报 7 个 findings：3 个 `tests-shipped`（`dist/__tests__/ontology-diso.test.js` 等）、2 个 `declaration-map-without-source`、2 个 `map-not-self-contained`（`0 of 1 sources carried inline`），集中在新加的 `ontology-diso.ts` 与其测试上。根因：`cortex-eval` 的 `typecheck` 为 `tsc -p tsconfig.json && tsc -p tsconfig.bench.json`，第一条无 `--noEmit`；`tsconfig.json` 是 `outDir: dist`、`include: ["src"]`（含 `__tests__`）、继承 `declarationMap/sourceMap/incremental`，于是 `typecheck` 以非 build 设置重写 `dist`。`pnpm check` 的顺序是 `build`→…→`guard:install`→…→`lint`→`typecheck`，门禁读 `dist` 在污染之前，故 CI 全程绿色；`release.yml` 只 build 不 typecheck，也看不见；下一个打包的开发者才会看到。既有测试 `dataset.test.ts` 还断言 cortex-eval 的 typecheck **必须**发射（否则 bench 解析到旧 `dist` 报 TS2339），两约束必须同时满足。
+
+**二、修复（cortex 本地 `214244b6` → 远端 `b35ac3d0`，22 路径，Lambertyan 署名）**：
+
+- 五包 `package.json` 增 `keywords`（8–10 个、互异、小写）；`publish-metadata.mjs` 增 `keywords`（≥3 个、去重、trim、≤50 字符）与 `readme`（包目录有 `README.md`、以 `# <包名>` 开头且 ≥200 字符）两规则，11→13 条，自检 20→24 条 PASS 断言（含 `keywords` 三变异与删 README 变异）；`test_publish_metadata.py` 同步（规则集、PASS 计数、直接读五包断言 keywords/README）。
+- 新增五份包级英文 `README.md`（角色、安装、可编译示例、子路径表、文档链接、MIT）；`manual-examples.mjs` 默认页面集纳入包 README（7 页、60 例编译、14 个 specifier 全存在）；中立性扫描 0 命中。
+- `install-smoke.mjs` 新增 tarball 级 `license-not-shipped` / `readme-not-shipped`（clean 夹具含 `LICENSE`、`README.md`，各配一个单缺陷夹具），自检 21→25 条断言。
+- `cortex-eval` `typecheck` 改为 `pnpm build && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.bench.json`（build 先给 bench 新鲜声明，随后两遍 `--noEmit` 不写盘）；`dataset.test.ts` 两条断言改写为钉住"先 `pnpm build`、再 `--noEmit`"；根 `package.json` `check` 将 `lint`/`typecheck` 提到 `guard:install`/`guard:bundle` 之前（打包门禁看到 typecheck 之后的 `dist`）；新增 `tools/__tests__/test_typecheck_no_emit.py`（4 测：逐包解析 `typecheck` 命令并经 `extends` 链解析 `noEmit`，拒绝任何可发射 `tsc -p`/`tsc -b`；钉住 check 顺序；4 组合成夹具证明检测器可失败）。
+- `.github/workflows/release.yml`：元数据门禁与 dry-run 之前新增 `Install smoke on the packed tarballs`（`pnpm guard:install`）；头注说明 13 条规则含 keywords/readme 及"第 4 条拒绝曾被声称但未修"。
+- 文档：`docs/RELEASE.md`（四命令、13 规则、tarball 内容、typecheck 不写盘、registry 404 事实）、`docs/RELEASE-ARTIFACT.md` 新增 §8（回归根因、修复、读数、自检 21→25）、`docs/USER-MANUAL.md` §2（tarball 含 LICENSE/README）、`docs/README.md` 两行摘要同步。
+
+**三、真实读数（本地与 Runner 逐位一致）**：
+
+| 检查 | 修复前 HEAD | 修复后 `b35ac3d0` |
+| --- | --- | --- |
+| `pnpm check` | 全绿（但 check 末尾 typecheck 后 `dist` 被污染） | **全绿**（覆盖门 298 文件四维；cortex-eval 4,368 测） |
+| `guard:install`（clean build 后） | `cortex-eval` 7 findings（3 tests-shipped / 2 d.ts.map / 2 map 不自含） | **0 findings**：5 包 969 文件 4,668 KiB，tests=0（345/42/102/333/147） |
+| quickstart（安装自 tarball） | — | profile=reader turns=4 promptChars=2675 multi-session room=48460 |
+| `guard:publish-metadata` | 11×5=55 行 0 红（但没有 keywords/readme 规则） | **13×5=65 行 0 红** |
+| `manual:check` | 2 页 | **7 页、60 例编译、87/87 选项有示例、14 specifier** |
+| Runner release dry-run | `50449335120` success（1a550fb6） | **`50452327014` success（b35ac3d0）**：install-smoke ok；元数据 65 行 0 红；`pnpm -r publish --dry-run` 指向 `registry.npmjs.org`，public access，5 包 total files 345/102/42/333/147，日志末行 `Dry run only. Nothing was published; no credential was used.` |
+| 包名占用 | — | `registry.npmjs.org` 上五个 `@agentix-e/cortex-*` 均 **404**（未被占用，首次发布可占名；`@agentix-e` scope 归属需 npm 账号持有） |
+
+**四、npm 发布就绪判定**：**是**。发布链路为 `pnpm build`（干净 `dist`）→ `guard:install`（打包/检查/安装/问答）→ `guard:publish-metadata`（13 规则）→ 版本一致检查 → `pnpm -r publish --dry-run`，在 Runner `50452327014` 全绿；版本 `0.1.0` 五包一致；真实发布唯一剩余是仓库外 `NPM_TOKEN`（不发布，按用户指示）。发布后 npm 页面将显示各包 README 与 MIT，tarball 内含 `LICENSE`/`README.md`/`dist`。未解决的问题：`--provenance` 真路径与 `NPM_TOKEN` 缺失拒绝分支仍未被真实触发（不能在未知 secret 存在时派发 `dry_run=false`）；组织级 secret scanning 仍 disabled（PAT 无 admin 权限，PATCH 403）；`pnpm publish` 真发布未执行。
+
+**五、六问回写（§236.267）**：① 完备性：npm 发布就绪从"未知"变为"Runner dry-run 全绿 + 三处缺口修复"；剩余 DISO 阶段 4、MR 判官审计、重排候选、MAB L4、产品行未动。② 竞品：发布/打包无直接竞品对标；registry 名称与 scope 事实已核实。③ 新方法/新证据：以"陌生人下载到的 tarball"为判据，发现并修复"头注声称的规则不存在""README 不在 tarball""typecheck 反写打包目录"三类只在发布层可见的缺陷，并以自检/夹具/check 顺序固定。④ 成本：本轮 **¥0**（0 模型调用），累计 **214.351645 CNY**。⑤ 位置：npm 发布就绪 ✅；整体可发布信号仍否（端到端 91.15% 对 ContextStream 96.8%、MR 84.30% 对 MemCog 92.48%）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | DISO Task 1 类对应补全（候选检索 top-k + 受限 LLM 验证） | 89 个 C-C 缺口中补 ≥41 且 P 不降 → `R+` micro F1 ≥0.870（先过 LogMapKG 0.856 / LogMap 0.858） | 3–5 h（Runner） | ≤40 |
+| 2 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；本轮已可发布，不发布 | 0 | ¥0 |

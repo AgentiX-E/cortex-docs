@@ -11652,3 +11652,10 @@ no-store run / 文档表漂移四类检查与 8 个变异自检证明这些约�
 | Mem0 2026 算法 | 单遍 ADD-only + 实体链接 + 语义/BM25/实体三信号融合 | 已复刻评分公式（附录 V）；下一候选：实体链接 boost 接入检索侧 |
 | 重排公开榜 | Qwen3-Reranker-8B 65.11、jina-reranker-v3.5 63.20（0.6B listwise） | 同六集协议实测（查询分片防超时），先赢过融合再谈默认开 |
 | Penfield LoCoMo 审计 | 答案键 6.4% 错；判官接受 62.81% 错答；同系统换 reader 差 10 点 | 支撑「判官异构 + 判官审计先于新读者」的既有排序 |
+
+### 23.4 发布产物与元数据契约（§236.267）
+
+- **tarball 内容**：`dist`（`tsconfig.build.json` 发射：无 `__tests__`、无 `.d.ts.map`、`inlineSources` 自含 map）+ 包目录 `README.md`（npm 页面来源，须以 `# @agentix-e/<pkg>` 开头）+ 根 `LICENSE`（`pnpm pack` 带入；`npm pack` 不带，故发布路径固定为 pnpm）。三者由 `guard:install` 在 tarball 层断言（`tests-shipped`/`test-file-shipped`/`declaration-map-without-source`/`map-not-self-contained`/`license-not-shipped`/`readme-not-shipped`），并在临时工程以 `file:` 安装后跑 quickstart。
+- **清单契约（13 条规则 × 5 包）**：`scoped-name`、`semver`、`one-version`、`description`、`keywords`（≥3、互异、trim、≤50）、`license-file`、`readme`、`files-dist-only`、`public-access`、`engines-node`、`repository-directory`、`entry-inside-dist`、`workspace-targets-exist`；`pnpm publish` 展开 `workspace:*`，`npm publish` 不展开，故 release 路径用 pnpm。
+- **typecheck 不写打包目录**：所有 `tsc -p` 必须非发射（`--noEmit` 或配置 `noEmit: true`）；需要新鲜声明的 bench 项目由脚本先跑包的 `pnpm build`（`rm -rf dist` + `tsconfig.build.json`）再两遍 `--noEmit`；`pnpm check` 把 `lint`/`typecheck` 排在 `guard:install`/`guard:bundle` 之前；`test_typecheck_no_emit.py` 与 `cortex-eval/dataset.test.ts` 双向钉住。
+- **发布路径**：`release.yml` 默认 `dry_run=true`：install → build → `guard:install` → `guard:publish-metadata` → 版本一致 → `pnpm -r publish --dry-run --no-git-checks --access public`；`dry_run=false` 才读 `NPM_TOKEN` 并附 `--provenance`（OIDC `id-token: write`）。
