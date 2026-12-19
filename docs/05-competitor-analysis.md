@@ -6989,3 +6989,30 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 **复刻价值对照（注意项 7/8：机制形状而非公开数字）**：mem0 的 token 优势不是黑魔法——它把检索拆成"语义候选 + BM25 归一化 + 实体 boost"三路加性融合，用 sigmoid 把无界 BM25 压到 [0,1] 再与 semantic 同量纲相加，并用前置 semantic 阈值挡住"高词频噪声"。这与 cortex 已有 RRF 是两种融合哲学（排序 vs 归一化评分），可同台消融比较哪种在 LongMemEval/LoCoMo 上给出更好的准确率×成本前沿。mem0 自报 94.4 与第三方复现 49.0 的 45.4 分 spread（见 §附录主表）说明**口径比名次更重要**——这就是为什么我们先复刻机制、再在固定 DeepSeek 下做受控消融，而不是引用任何一方的公开分数。
 
 **下一步**：把 SF-AMS survival / HORMA reward / mem0 评分三机制接入 cortex-eval 子集 + 注册消融（固定 DeepSeek 配对，需 runner）；注意项 9 要求优先产品成熟度（浏览器轴），SOTA 冲击后置。R2 路径 A 继续冻结（智谱余额/资源包未明）。
+
+## 附录 W（2026-12-19）：竞品与前沿更新（§236.263）
+
+- **Mem0（2026-04 算法）**：LoCoMo **92.5**、LongMemEval **94.4**、BEAM-1M **64.1** / BEAM-10M **48.6**，
+  ~6.8–7.0K token/次；单遍 ADD-only、实体链接、语义+BM25+实体三信号。Zep LongMemEval 71.2（GPT-4o）、
+  ~1.6K token；Letta 无标准化 LongMemEval 分数；Supermemory 81.6（LongMemEval-S）。均为厂商自报、
+  六元组不齐，不与 Cortex 混排。来源：<https://mem0.ai/research>、<https://automem.ai/blog/agent-memory-in-2026-an-honest-comparison-of-mem0-zep-letta-and-the-rest>。
+- **LongMemEval 第三方榜 2026 新行**：AttriMem（Qwen3-4B）83.25、Hindsight Memory-PRM 79、CoM 76.4
+  （不同子集/判官协议）；EverMemOS 自报 LoCoMo 93.05 / LongMemEval 83.00。列作方向参考。
+- **MemoryAgentBench（ICLR 2026）**：AR/TTL/LRU/SF 四能力，无系统全能；FactConsolidation 多跳 ≤28%。
+  来源：<https://arxiv.org/html/2507.05257>。
+- **Penfield Labs LoCoMo 审计**：答案键 6.4% 错；判官接受 62.81% 故错答案；Mastra 换 reader
+  84.23→94.87（约 10 点）。来源：<https://agentos.sh/blog/memory-benchmark-transparency-audit/>。
+- **LLMs4OL 2026（ISWC 2026，第 3 届）最终**：13 队；**GenuineKnowledgeKEOL** 三任务第一——Flagship
+  **0.7762**、Reuse **0.9806**、Taxonomy 3/4（0.7129/0.5437/0.7442），Volt-IQ Biora 0.6582；非分类
+  关系最好 0.0308/0.1818；exact→semantic 差 0.13–0.19。总览：约束词表比模型规模更重要。此前
+  记录的 pro-team（0.7416/0.8692）已非榜首。
+- **OAEI 2026**：新增 **DISO 赛道**（官方 <https://diso.oaei-ml.org/results>）：Task 1 参考公开，
+  榜首 **LogMapLLM 0.870**（P .967/R .791），LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha
+  0.550；Task 2 仅 Matcha 提交 **MRR 0.725**。Conference 2026 页面未发布（404）；`rar2-M3` 仍
+  不可达。
+- **重排公开榜（BEIR 13 集均分，2026-06）**：Qwen3-Reranker-8B **65.11**、jina-reranker-v3.5 **63.20**
+  （0.6B listwise）、KaLM-Reranker-V1-L 62.87、mxbai-rerank-large-v2 62.45、Qwen3-Reranker-4B 62.28；
+  已测的 jina-reranker-v2 56.26、bge-reranker-v2-m3 55.15。来源：
+  <https://www.sota2.com/research/sota/reranking-on-beir-ndcg-at-10>、
+  <https://huggingface.co/blog/jinaai/jina-reranker-v3-5-faster-listwise-reranking>。
+  注意：13 集均分 ≠ 我们的六集子集，只用于候选排序。

@@ -11615,3 +11615,40 @@ no-store run / 文档表漂移四类检查与 8 个变异自检证明这些约�
 `{browser:true, worker:true, node:">=22.0.0", io:false}`，`sha256Hex("abc")` 向量由内核守卫核对。
 `tools/ontology-kernel.mjs --self-test` 证明缺符号、错 arity、缺运行时条件、`node:` 导入、裸包
 导入五类缺陷都会失败；新增 9 个导出同步进入 `REQUIRED` 与契约测试。
+
+---
+
+## 第 23 节 检验与验收接线（2026-12-19，§236.263）
+
+本节把三份主文档的「功能」接到可执行的检验面上；完整矩阵见 `docs/10-feature-verification-matrix.md`。
+
+### 23.1 分层与工具映射
+
+| 层 | 被测对象 | 检验工具 | 测试形态 | 判定 |
+| --- | --- | --- | --- | --- |
+| 检索 | `reciprocalRankFusion`、`SearchIndex`、`rerankHits` | `cortex-core` vitest；`beir-hybrid` 六集 CLI（含查询分片） | 单测 + 属性测 + Runner 六集 | 六集宏均值、池化配对 95% CI、留出集不退化 |
+| 记忆 | `cortex-memory` A/B 臂 | LongMemEval-S Runner；`reader-rung.py`；`repeat-identity.mjs`；`readout-arm-run.py` | 4 轮多数票 + 精确 McNemar + 身份/判官守卫 | 净 ≥+5 题且 p<0.05；判官异构/钉住；moved=0 |
+| 本体 | 121 能力 + 外部 harness | `ontology-kernel` 守卫、`ontology-oaei`/`ontology-llms4ol`、SHACL 见证 | 确定性见证 + Runner dispatch | 能力 121/121；SHACL 98/98；OWL 2 RL 78/78 + 17/17 |
+| 隐私 | 分诊四层 | `triage-publish-census.mjs`、POC-1..7 | 语料普查 + 故障注入 | false-share 上界 ≤5%；leak 0/189 |
+| 工具链 | 判读/账本工具 | `render-ceiling`、`reader-rung`、`judge-regrade`、`rss` | RED→GREEN + 真实产物复验 | 口径与 `repeat-identity` 一致；单文件四维 ≥95%（新 100%） |
+
+### 23.2 本轮两个口径修复的设计（§236.262）
+
+- `render-ceiling.py`：题记录同时缺 `deliveredPromptChars` 与 `promptChars` 且无 `turns` → 记为
+  unprompted，从字符均值和 `tokensPerQuestion` 分母中排除并**点名**（`unpromptedIds`）；只缺一个
+  仍是 unreadable，全 roster 无提示词则 unreadable。理由：把无提示词题当 0 字符会拖低均值、把
+  固定块摊到无提示词的题上，崩溃则把有效 run 标成 failure。
+- `reader-rung.py`：`promptIdentity` 改为 `{identical, shared, moved, opaque}` 四元组；`moved`
+  （两侧都有摘要且不同）在 `--require-identity` 下判 void，`opaque`（至少一侧无摘要）只点名并
+  给出可比题数。与 `repeat-identity --require-one` 的口径一致。
+
+### 23.3 竞品机制 → 设计/测评候选（2026-12-19 核实）
+
+| 来源 | 机制/事实 | 我们的处置 |
+| --- | --- | --- |
+| OAEI 2026 DISO（官方） | Task 1 参考公开（`R+≈`），官方 `score_global.py`；榜首 LogMapLLM 0.870 | 作为 `ontology-oaei` 的第二个适配器候选：先对拍自评分=1，再跑 cortex 对齐区间 |
+| LLMs4OL 2026 总览 | 冠军 GenuineKnowledgeKEOL 0.7762/0.9806；约束词表>模型规模；非分类关系近零 | 更新对标基线；把「闭词表约束」保持为 Reuse 的硬前提并写进报告 |
+| MemoryAgentBench（ICLR 2026） | 四能力 AR/TTL/LRU/SF；SF 多跳最好 28% | 新增 L4 仪器（FactConsolidation 子集），补 KU 的第二个独立仪器 |
+| Mem0 2026 算法 | 单遍 ADD-only + 实体链接 + 语义/BM25/实体三信号融合 | 已复刻评分公式（附录 V）；下一候选：实体链接 boost 接入检索侧 |
+| 重排公开榜 | Qwen3-Reranker-8B 65.11、jina-reranker-v3.5 63.20（0.6B listwise） | 同六集协议实测（查询分片防超时），先赢过融合再谈默认开 |
+| Penfield LoCoMo 审计 | 答案键 6.4% 错；判官接受 62.81% 错答；同系统换 reader 差 10 点 | 支撑「判官异构 + 判官审计先于新读者」的既有排序 |

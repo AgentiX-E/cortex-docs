@@ -12767,3 +12767,14 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 **§236.261 更正（OAEI 仅 `ra1` 可同表对照，`rar2-M3` 不可达）**：2026-12-19 复核官方数据页与结果页：只分发 `ra1`（`reference-alignment.zip` HTTP 200）、`ra2 is not available`、`rar2-M3` 为 blind 参考无下载（`data/rar2-M3.zip` 404）；未联系组织方（对外发信需用户批准）。OAEI 同表对照已在官方 `ra1` 三变体表完成（cortex concept profile 0.7756/0.6027/0.7504 vs 官方最好 0.74/0.50/0.68），`rar2-M3` 主表（SOTA ALIN 0.65）在官方公开前不可达，**从剩余步骤中移除**。剩余：两个工具口径修复（各 0.5–1 h，¥0）、20 道 `MR` 失败题判官审计（2–4 h，¥20–40）、竞品/文献/测评集挖掘与文档细化交叉校验。累计 ¥214.351645。
 
 **§236.262 更新（工具口径修复）**：`render-ceiling.py` 显式排除并命名无提示词题（R2c `46a3abf7`，121 题中 1 题），`reader-rung.py` 将身份分为 identical/moved/opaque、仅 moved 判 void；两工具覆盖率 100%/100%，`test:tools` 4,431 passed；在 R2c 产物复验：reader-rung 输出 `120/121 identical, 0 moved, 1 opaque` 退出 0，render-ceiling 正常读数 12,780.9 token/题。cortex 远端 `7d94d0dd`（补推手册六集读数提交 + 工具修复）。剩余：判官审计（2–4 h，¥20–40）；竞品/文献/测评集挖掘与三份文档细化交叉校验。
+
+**§236.263 深化（全功能验收矩阵 + 竞品/文献更新）**：新建 `docs/10-feature-verification-matrix.md`（检索/记忆/本体/隐私/工具链五组行，逐条给检验方法、测评集、对标竞品与数值验收标准）；01/02/05/08 同步追加。联网核实更新：① LLMs4OL 2026 最终冠军换为 GenuineKnowledgeKEOL（Flagship 0.7762、Reuse 0.9806、Taxonomy 3/4），非分类关系最好 0.0308/0.1818；② OAEI 2026 新增 DISO 赛道，Task 1 参考公开、LogMapLLM 0.870 居首，Task 2 Matcha MRR 0.725；Conference 2026 未发布、`rar2-M3` 仍 blind；③ 新重排候选 jina-reranker-v3.5（BEIR 均分 63.20）/Qwen3-Reranker-8B（65.11）；④ MemoryAgentBench（ICLR 2026）四能力，SF 多跳 ≤28%；⑤ Mem0 2026 算法 LoCoMo 92.5 / LongMemEval 94.4 / ~6.8–7K token；⑥ Penfield LoCoMo 审计 6.4% 答案错、判官接受 62.81% 错答。
+
+| # | 剩余项 | 判据 | 时间 | CNY | 依赖 |
+| --- | --- | --- | ---: | ---: | --- |
+| 1 | 20 道 `MR` 失败题判官审计（判官与读者异构） | ≥3 题判决改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 | 无 |
+| 2 | 六集重排新候选（jina-v3.5 / Qwen3-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 | 查询分片 run |
+| 3 | OAEI 2026 DISO Task 1 适配器 + 本地 run | 自评自对=1；复现 MOSAIC 0.569，目标 ≥0.65 | 4–8 h | ¥0 | 无 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（论文最好） | 4–8 h | ¥0 | 无 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 | 无 |
+| **合计** | | | **15–29 h** | **¥20–40** | 1 可先并行 |

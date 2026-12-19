@@ -1,0 +1,130 @@
+# 全功能检验方法、测评集、竞品对标与验收标准矩阵（§236.263，2026-12-19）
+
+本文件把白皮书 §4 的功能清单、§5 的创新主线、§7 的消融/增量机制与 `ONTOLOGY-KERNEL.md` 的
+121 条能力，收敛成一张**可执行验收表**：每条功能/增量都写明检验方法、测评集、对标竞品与
+数值验收标准。它不引入新数字，所有读数引用 `04-execution-tracking-report.md` 的对应章节；
+读法为「先写测试 → 派发前登记阈值 → 读数后对照后果表」。
+
+**统一门槛（所有行默认适用，行内不再重复）**：① 新增/修改模块四维覆盖率 100%，仓库
+`coverage:gate` 每文件每维度 ≥95% 且不得低于基线；② `pnpm check` 全绿，`test:tools` 全过；
+③ 导出普查不新增孤儿导出（基线 exports 2,396 / orphaned 989）；④ 涉及 Runner 派发必须先
+预注册阈值与预算上限；⑤ 产物必须带 run id、配置行与逐题记录，判读前 `readout-arm-run.py --audit`
+与 `repeat-identity` 必须通过；⑥ 无 mock 声称——胜出项必须能在同一判官、同一数据集上复跑。
+
+---
+
+## 1. 检索、融合与重排（评估侧增量）
+
+| 功能 / 增量 | 检验方法 | 测评集 | 对标竞品 / 基线 | 验收标准（数值） | 当前状态 |
+| --- | --- | --- | --- | --- | --- |
+| BM25 词法通道（`english` 分析器） | 单测 + 属性测（BM25 分数单调性、切词确定）；BEIR 六集 CLI | BEIR：SciFact / NFCorpus / FiQA / SciDocs / TREC-COVID / ArguAna | Pyserini/Lucene BM25 基线 | 与参考实现对拍（确定性、无网络、零凭据，¥0/run）；报告 nDCG@10 与逐题记录 | 已完成（§236.250–259） |
+| 稠密 `bge-small`（INT8 ONNX，384 维） | 单测 + 本地 ONNX 冒烟；分片（文档/查询）等值测 | 同上六集 | Contriever / bge-base 768 维 | 同模型同语料逐题可比；分片合并与整跑**逐字段相等**（仅 embedding 计数为分片之和） | 已完成 |
+| RRF 混合融合（等权 + 每列表权重） | `reciprocalRankFusion` 单测 + 权重（零权重整列跳过、非法 RangeError）+ BEIR 融合设计扫描 | 六集 3,727 查询 | 等权 RRF、dense-only、BM25-only | 权重/设计 `1:1.5`、`1:2`、`1:3` 至少一集显著优于等权；否则保持等权 | 已完成：六集 hybrid 宏均值 **0.502667**；ArguAna 上 1:3 融合 **0.6135**（该集最高） |
+| `SearchIndexOptions.candidates`（通道深度与搜索宽度解耦） | `cortex-core` 单测 + `beir-hybrid` 集成测 | BEIR 六集 | 固定 `k` 截断的竞品实现 | `candidates:100` 与 `k:30` 独立可配；默认值不改变既有报告字节 | 已完成（`c8219de3` → `192d6c4b`） |
+| 查询分片（`--query-shard/--shards`、`--from-query-shards`） | 等值性 2/3/6 分片、reverse/JSON 往返、~60 个合并拒绝变异用例；`test_beir_query_shard_wiring.py` 7 项 | ArguAna（1,406 查询 × 6 片） | 无（工程能力） | 跨分片签名一致、并集覆盖全部 scored 查询、逐字段等于整跑；空分片与非法参数拒绝 | 已完成；CI 合并产物与本地合并逐行相等 |
+| 交叉编码器重排（pool 30，`bge-reranker-v2-m3-int8`） | `rerankHits`/`OpenAICompatibleReranker` 单测 + 六集重排 run | 六集，candidates 100 / pool 30 / top-10 | 融合序（held-out 集合） | **先赢过留出集融合序再默认启用**；验收：六集宏均值提升且池化配对 95% CI 下界 > 0 | 已测：宏均值 **0.508365**（+0.57 点）但池化 **−0.0144** CI[−0.0235,−0.0053] → **默认关** |
+| 交叉编码器重排（`jina-reranker-v2-base-multilingual`） | 同上 | 六集 | 同上 | 同上 | 已测：宏均值 **0.521628**（+1.90 点）但池化 **−0.0046** CI[−0.0121,+0.0028]；ArguAna −6.35 → **默认关** |
+| 更强重排候选（下一轮增量） | 同一 `beir-hybrid.yml --rerank` 六集协议（查询分片可跑） | 六集 | `jina-reranker-v3.5`（BEIR 平均 63.20，0.6B listwise）、`Qwen3-Reranker-8B`（65.11）、`mxbai-rerank-large-v2`（62.45）、`Qwen3-Reranker-4B`（62.28） | ① 留出集宏均值 > 0.5216；② 池化配对 95% CI 下界 > 0；③ ArguAna 不出现 >3 点回退；④ 单次 ≤ 350 分钟（用查询分片） | **待做**（结论见 §5 竞品更新） |
+
+---
+
+## 2. 记忆与长上下文（主战场）
+
+| 功能 / 增量 | 检验方法 | 测评集 | 对标竞品 / 基线 | 验收标准（数值） | 当前状态 |
+| --- | --- | --- | --- | --- | --- |
+| 端到端记忆问答（主榜行） | Runner A/B，四轮多数票，判官钉住；`readout-arm-run --audit` 18/18 | LongMemEval-S 500 题（六类能力） | ContextStream 96.8%、Synap 95.6%、MemCog 95.8%、OMEGA 95.4%、Mastra 94.87%、Mem0 94.4% | 相对上一版：配对精确 McNemar p<0.05 且净 ≥ +5 题（两题分辨率 1.7 点）；否则回滚 | 当前构建 **91.15%**（S16） |
+| `MR` 能力（121 题） | `reader-rung.py --capability MR --require-identity --require-pinned-judge` | LongMemEval-S `MR` 121 题 | MemCog `MR` 92.48%、Synap `MR` 91.7% | 读者家族轴：`R2.1` ≥ +5 题、`R2.2` p<0.05、`R2.3` 身份不动、`R2.4` 弃权 ≤5 | 当前 **84.30%**；R2c：处理 80.17% vs 对照 90.08%，−12 题，p=0.0004883 → **读者家族轴按两个独立家族关闭**（`RETRACTIONS.md` §3.4.1） |
+| 失败题判官审计（下一轮增量） | 对 20 道 `MR` 失败题用独立判官重判；判官与读者异构；结果按原子判据 + 多数票读 | LongMemEval-S `MR` 失败题 20 道 | 判官偏差参照 Penfield Labs（LoCoMo 判官接受 62.81% 故意的错答） | ≥3 题判决被改写；改写后 `MR` ≥ +1.5 点；账单 ≤ ¥40；判官固定并记录来源 | **待做**（1 轮 2–4 h，¥20–40） |
+| 弃权（阈值式） | 四轮多数票 + 30 道弃权题分母 | LongMemEval-S `ABS` 30 题 | Mem0（无显式弃权）；Mem-π（黑盒） | 30/30 且不通过多弃权换取准确率（`abstentionReasons.llm` 不得上升） | 已达标（30.00/30，弃权 1 题；R2c 两臂弃权 3/3） |
+| 事实时间线 / 双时态（`factTimeline`） | 单测 + `turn-fill`/`fact-timeline` 预注册消融 | LongMemEval-S `KU`/`TR` | Zep/Graphiti 双时态图 | 消融 on/off 配对 Δ>0 且 p<0.05；否则保持 gated | 产品侧已落地、默认关（gated） |
+| 成本与 token 预算 | `spend-projection.mjs`、`render-ceiling.py`、`usageBySide` 分侧账本 | 同一 artifact | Mem0 ≈6.8–7K token/题；Zep ≈1.6K（LongMemEval） | 单轮 ≤ 预注册 CNY 上限；`C1` 目标 6,000 token/题；无提示词题须命名并排除（不崩溃） | 当前 7,448 token/题；`render-ceiling` 修复后对 R2c 产物读 12,780.9 token/题（1 题无提示词已命名排除） |
+| 选择题/偏好题判分与判官身份 | `judge-identity`、`repeat-identity --require-one --moved-cap 2` | 全量 500 题 | vs 判官自评偏好风险 | 两臂判官不同 → 直接拒绝；moved 题超阈值 → void；opaque 题仅命名不计 moved | 已落地；`reader-rung` 已区分 opaque/moved（§236.262） |
+| 选择性遗忘 / 长程理解（缺口） | 预注册构造 + 确定性判分（无生成） | MemoryAgentBench（ICLR 2026）四能力：AR / TTL / LRU / SF | 论文：SF 多跳最高 28%，无系统四项全能 | 先建 L4 仪器：FactConsolidation 单/多跳子集；目标 ≥ 论文最好 28%（多跳） | **未接**（计划 L4） |
+
+---
+
+## 3. 本体内核、本体学习与对齐
+
+| 功能 / 增量 | 检验方法 | 测评集 | 对标竞品 / 基线 | 验收标准（数值） | 当前状态 |
+| --- | --- | --- | --- | --- | --- |
+| 本体内核 121 能力（SHACL 1.0/1.2、OWL 2 RL、DL、对齐、否定蕴含等） | 每能力 ≥1 测试；确定性见证；`ontology-kernel` 守卫核对 39 个保证导出与 bundle 基线 | 内置确定性夹具 + 官方语法用例 | SHACL/OWL 参考处理器 | 能力台账 **121/121**；SHACL 1.0 Core 98/98；OWL 2 RL 78/78、false-headed 17/17；新模块四维 100% | 已达标 |
+| LLMs4OL 2026 harness | `llms4ol-bench.mjs` + 官方 `graph_similarity.py` 对拍（30 测）；Runner dispatch | 官方 2026 test JSON（Task A 2,018 例 / Task B 1,799 例） | 2026 总览：GenuineKnowledgeKEOL Flagship **0.7762**、Reuse **0.9806**、Taxonomy 3/4（0.7129/0.5437/0.7442）；Volt-IQ Biora 0.6582；非分类关系近零（最好 0.0308/0.1818） | exact 指标与官方脚本逐例相等；同时报 exact/fuzzy/semantic（后两者未实现不得冒充）；任务行 F1 与图相似度分开；相对上一版提升需 p<0.05 | 已落地 harness；2026 最终榜已更新（见 §5） |
+| OAEI Conference（`ra1`） | `ontology-oaei.yml` + 转换/打分/逻辑准则单测（100% 覆盖） | OAEI 2025 Conference 21 对，`ra1`（官方分发） | 官方 `ra1` 表最好：M1 0.74 / M2 0.50 / M3 0.68 | 同参考同表对照；一致性违规 0；保守性逐例报告；`ra1` 读数不得冒充 `rar2-M3` | 已完成：cortex concept profile **0.7756 / 0.6027 / 0.7504**；`rar2-M3` 为 blind 参考，官方公开前不可达（§236.261） |
+| OAEI 2026 DISO 新赛道（候选增量） | 复用 `ontology-oaei` 打分器 + 官方 `score_global.py` 对拍；Task 2 需自建 NIL 排序 | 官方 HuggingFace `OAEI-ML/diso-oaei` v2026：Task 1 六对（参考公开 `R+≈`）、Task 2 290 查询（参考私有，NIL 弃权） | Task 1：LogMapLLM 0.870、LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569；Task 2：Matcha MRR 0.725 | 自评自对 = P/R/F1 = 1；先复现 MOSAIC-cli 0.569，再以 ≥0.65 为目标；Task 1 全部六对逐对报告 | **待做**（¥0 本地可跑，参考公开） |
+
+---
+
+## 4. 隐私分诊、产品面与工具链
+
+| 功能 / 增量 | 检验方法 | 测评集 | 对标竞品 / 基线 | 验收标准（数值） | 当前状态 |
+| --- | --- | --- | --- | --- | --- |
+| 披露分诊（四层规则→NER→卡片→用户盖章） | POC-1..7；发布普查 `triage-publish-census.mjs` | 3,000 条真实语料 + 47,927 条发布语料 | CIMemories（ICLR 2026）violation/completeness；所有「前缀注入」产品 | false-share Wilson 上界 ≤5%；泄露 ≤1/3,000；coverage 随规则报告 | 已达标：0/189 上界 **1.99%**；leak 1、Wilson 上界 0.19%；coverage 87.5% |
+| 浏览器存储（OPFS / IDB） | 真浏览器测试：Chromium + Firefox 159 各 24/24、2,000 行重启摘要一致 | 浏览器回归集 | 无（产品能力） | 两引擎检查名逐字符串相同；重启摘要 **4000247205**；禁止静默回退 idb | 已达标 |
+| 存储联邦（`FederatedStorage` / `ReadSideAssembler` / `TriageWriter`） | 单测 + 集成测（读合并 / 写分诊） | 内部夹具 | 多库竞品（无等价公开实现） | 读写路径分离；分诊规则不通过则写入拒绝；四维 100% | 已落地 |
+| 知识卡片 + HITL | 单测（五规则 + `dismissed` 终态）+ 提议层四道闸 | 内部夹具 + 真模型提议读数 | Mem0 冲突更新；Zep 事实失效 | 只提议不决定 scope；`dismissed` 不可逆；无静默覆盖 | 已落地 |
+| 供应商抽象（LLM / Embedding / Reranker / 自定义注入） | 契约测试（provider-agnostic 接口、`custom:` 前缀注入、参数透传）+ 无静默回退测 | DeepSeek、Zhipu GLM、OpenAI-compatible、本地 ONNX | Mem0（多家 LLM/embedder）、Zep | 新增 provider 不改核心路径；缺凭据在启动前失败；请求/响应字段可审计 | 已落地；R2c 已实测 Zhipu 第二家族 |
+| 弱/强模型支持 | 同配置跨模型消融（thinking 开关、`v4-pro`） | LongMemEval-S | Mem0：换提取模型 LME 91.0→88.6；Mastra 换 reader 84.23→94.87 | 强模型 ≥ 弱模型且至少 +2 点；不达标则记录并归因 | 部分：M1 thinking +4.35；`v4-pro` non-thinking −5.55；报告→读者对齐优先 |
+| 覆盖率与导出门禁 | `pnpm coverage:gate` 每文件每维度 ≥95%；`export-census` 孤儿导出 0 增长 | 全仓库 | 无 | 四维 ≥95%、基线不倒退；新模块 100% | 已达标 |
+| 预注册/审计工具链 | `reader-rung` / `repeat-identity` / `render-ceiling` / `readout-arm-run` 单测 + 真实产物复验 | 归档 artifacts | 无 | 先写测试；工具读数与预注册条款逐条对齐；发现口径差立即修 | §236.262 修复两项（opaque/moved、无提示词题），覆盖率 100% |
+
+---
+
+## 5. 竞品、文献与测评集更新（2026-12-19 联网核实）
+
+> 所有外部数字均为**厂商/论文自报**，除非给出独立复现；六元组（数据集版本、切片、reader、judge、
+> 检索配置、预算）不齐者**不与 Cortex 数字混排**。
+
+### 5.1 记忆与长上下文
+
+- **Mem0（2026-04 新算法，官方 research 页）**：LoCoMo **92.5**、LongMemEval **94.4**、BEAM-1M **64.1** /
+  BEAM-10M **48.6**，平均约 **6.8–7.0K token/次检索**；单遍 ADD-only 抽取、实体链接、语义 + BM25 +
+  实体三信号融合。竞品页对照：Zep LongMemEval **71.2（GPT-4o）**、约 1.6K token；Letta 无标准化
+  LongMemEval 分数；Supermemory 81.6（LongMemEval-S）。来源：<https://mem0.ai/research>、
+  <https://mem0.ai/blog/state-of-ai-agent-memory-2026>、<https://automem.ai/blog/agent-memory-in-2026-an-honest-comparison-of-mem0-zep-letta-and-the-rest>。
+- **LongMemEval 第三方榜（Lacuna / EverMind 等）**：2026 新行包括 AttriMem（Qwen3-4B）
+  **83.25%**、Hindsight Memory-PRM（MemBuilder，400 题）**79%**、CoM（Qwen3-32B）**76.4%**；
+  EverMemOS 论文自报 LoCoMo 93.05 / LongMemEval 83.00（GPT-4.1-mini 作答）。这些多为子集/不同
+  判官协议，**不能与 500 题四轮判官钉住的读数同表**；列作方向参考。
+- **MemoryAgentBench（ICLR 2026，arXiv:2507.05257）**：四能力 AR / TTL / LRU / SF；无系统四项全能；
+  FactConsolidation 多跳最好 28%（GPT-5-mini），多数系统 SF 近零。→ 支撑 §2 最后一行把 L4 设为
+  KU 的第二独立仪器。
+- **Penfield Labs LoCoMo 审计（2026-04）**：1,540 条答案键中 **6.4%** 有错（诚实上限 93.6%）；
+  判官接受 **62.81%** 故意写错但主题相近的答案；同系统换 reader（Mastra `gpt-4o` 84.23 vs
+  `gpt-5-mini` 94.87）差约 10 点。→ 与「判官审计先于第五个读者」「判官与读者异构」直接同向。
+  来源：<https://agentos.sh/blog/memory-benchmark-transparency-audit/>。
+
+### 5.2 检索与重排
+
+- 公开 BEIR 13 数据集重排均分（2026-06 快照，<https://www.sota2.com/research/sota/reranking-on-beir-ndcg-at-10>）：
+  **Qwen3-Reranker-8B 65.11**、**jina-reranker-v3.5 63.20**（0.6B listwise，<https://huggingface.co/blog/jinaai/jina-reranker-v3-5-faster-listwise-reranking>）、
+  KaLM-Reranker-V1-L 62.87、mxbai-rerank-large-v2 62.45、Qwen3-Reranker-4B 62.28；我们已测的
+  `jina-reranker-v2` 56.26、`bge-reranker-v2-m3` 55.15。**注意**：这些是 13 集均分，与我们的
+  六集子集不可直接比较；只说明候选强度排序。下一轮按 §1 同一六集协议测 v3.5 / Qwen3-8B。
+
+### 5.3 本体学习与对齐
+
+- **LLMs4OL 2026（第 3 届，ISWC 2026）最终结果**（总览摘要与多源报道）：13 支队伍；
+  **GenuineKnowledgeKEOL** 三任务第一——Flagship 图相似度 **0.7762**、Reuse **0.9806**、Taxonomy
+  3/4（Archeon 0.7129 / Hylex 0.5437 / Phyra 0.7442），Volt-IQ 拿 Biora 0.6582；非分类关系最好
+  仅 **0.0308（Flagship）/ 0.1818（Reuse）**；exact→semantic 差距 0.13–0.19。总览结论：「约束
+  标签词表比模型规模更重要」。**此前文档记录的 pro-team（Flagship 0.7416 / Reuse 0.8692）不再是
+  榜首**，下一轮 harness 对标应改为 GenuineKnowledgeKEOL。
+- **OAEI 2026**：Conference 2026 页面仍未发布（HTTP 404）；新增 **DISO 赛道**
+  （<https://diso.oaei-ml.org/results>，官方）：Task 1 全局对齐 R⁺≈ 榜首 **LogMapLLM 0.870**
+  （P .967 / R .791），LogMap 0.858、LogMapKG 0.856、MOSAIC-cli 0.569、Matcha 0.550；
+  Task 2 本地等价排序仅 Matcha 提交，**MRR 0.725**（Hits@1 .597 / @3 .834 / @5 .848 / @10 .871），
+  带 NIL 弃权；Task 1 参考公开（`OAEI-ML/diso-oaei` v2026，含 `score_global.py`），Task 2 参考私有。
+  → 这是继 Conference `ra1` 之后第一个**参考公开、可本地零成本复跑**的 OAEI 赛道。
+
+---
+
+## 6. 验收流程（每轮 DoD）
+
+1. 新功能：先写失败测试（RED）→ 实现（GREEN）→ 反向突变至少 1 处确认测试能击穿；
+2. 覆盖率：新/改文件四维 100%，全仓 `coverage:gate` ≥95% 且不倒退；
+3. 外部增量：预注册文件写清阈值、后果表与预算上限后才 dispatch；读数后按后果表执行并回填
+   `04-execution-tracking-report.md`；
+4. 工具口径：凡与 `repeat-identity` / `readout-arm-run` 口径不一致，先修工具再判读；
+5. 文档：cortex 只放英文外部设计/手册，cortex-docs 放竞品、计划、审计与追踪；
+   提交署名 Lambertyan，推送后核对远端 tree 与本地逐字节一致；
+6. 每轮结尾回答六问并给出当前可发布信号与 SOTA 差距的竞品名。

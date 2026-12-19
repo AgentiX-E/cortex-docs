@@ -59697,3 +59697,31 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **三、提交与推送**：cortex `7d94d0dd`（上一个提交 `9e701c28` 的手册六集读数此前未被推上远端，本次一并补推；两提交树与本地逐字节一致）。本轮 Runner 支出 ¥0，累计 **214.351645 CNY**。
 
 **四、剩余**：20 道 `MR` 失败题的判官审计（1 轮 2–4 h，¥20–40）；竞品/文献/测评集挖掘与三份主文档（白皮书、技术设计方案、推进计划）细化与交叉校验。
+
+## §236.263 全功能检验矩阵落地 + 竞品/文献/测评集联网更新（2026-12-19）
+
+**一、交付**：新建 `docs/10-feature-verification-matrix.md`（检索/记忆/本体/隐私/工具链五组，逐行给检验方法、测评集、对标竞品、数值验收标准、当前状态、缺口）；白皮书、技术设计方案（第 23 节）、执行推进计划、竞品分析（附录 W）、基准完整性各追加对应更新；全部文档净度与结构检查通过（neutrality 54 文件 0 命中、analysis-record all passed）。
+
+**二、本轮联网核实（对外部数字均标注为厂商/论文自报，不与 Cortex 混排）**：
+
+| 领域 | 新事实 | 来源 |
+| --- | --- | --- |
+| 记忆厂商 | Mem0（2026-04 算法）LoCoMo 92.5 / LongMemEval 94.4 / BEAM 64.1·48.6，~6.8–7K token；Zep LongMemEval 71.2（GPT-4o）；Letta 无标准化 LME 分数；Supermemory 81.6 | mem0.ai/research、automem.ai |
+| 记忆榜 | 2026 新行 AttriMem 83.25、Hindsight Memory-PRM 79、CoM 76.4（协议不同）；EverMemOS 自报 LoCoMo 93.05 / LME 83.00 | lacuna、evermind |
+| 记忆基准 | MemoryAgentBench（ICLR 2026）四能力 AR/TTL/LRU/SF；FactConsolidation 多跳 ≤28% | arxiv 2507.05257 |
+| 判官 | Penfield LoCoMo 审计：答案键 6.4% 错、判官接受 62.81% 错答；Mastra 换 reader 84.23→94.87 | agentos.sh |
+| 本体学习 | LLMs4OL 2026 最终：GenuineKnowledgeKEOL Flagship 0.7762 / Reuse 0.9806 / Taxonomy 3/4；非分类关系最好 0.0308/0.1818；13 队 | LLMs4OL 2026 总览 |
+| 本体对齐 | OAEI 2026 DISO：Task 1 参考公开、LogMapLLM 0.870 居首；Task 2 Matcha MRR 0.725；Conference 2026 未发布、`rar2-M3` 仍 blind | diso.oaei-ml.org、oaei.ontologymatching.org |
+| 重排 | BEIR 13 集均分（2026-06）：Qwen3-Reranker-8B 65.11、jina-reranker-v3.5 63.20、mxbai-rerank-large-v2 62.45；已测 jina-v2 56.26、bge-v2-m3 55.15 | sota2、HuggingFace |
+
+**三、六问回写（§236.263）**：① 权威测评集完备性：新增 DISO/MemoryAgentBench/LLMs4OL 2026 终榜已录入；缺口显式列出（Conference 2026 未发布、DISO Task 2 参考私有、LLMs4OL fuzzy/semantic 未实现、L4 未接）。② 竞品穷举：新增 Mem0 2026 算法、Zep/Letta/Supermemory 对照、GenuineKnowledgeKEOL（取代 pro-team 成为 LLMs4OL 2026 榜首）、重排新 SOTA 三款；LLM/技术栈/指标/成本列见更新矩阵。③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png`、`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：本轮挖出 4 条可执行的借鉴方向（DISO Task 1 公开参考、MemoryAgentBench SF、重排 v3.5/Qwen3、判官原子判据+异构多数票），已写入技术方案 §23.3 与剩余步骤。⑤ SOTA 差距与最优路径：整体非 SOTA 不变（端到端 91.15% vs ContextStream 96.8%，MR 84.30% vs MemCog 92.48%，OAEI Conference `ra1` 已领先同表但 `rar2-M3` 不可达）；见下表。⑥ 机制自审：工具修复（§236.262）已复验；本轮未改产品代码；`candidates`/重排默认关的结论未变；评估侧最佳组合仍按留出集启用重排。
+
+**四、当前位置与剩余步骤**：机制完成度 **121/121 = 100%**；本体层可发布信号**是**、整体**否**。本轮 Runner 支出 ¥0，累计 **214.351645 CNY**。
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 2 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 3 | OAEI 2026 DISO Task 1 适配器 + 本地跑 | 自评自对=1；复现 MOSAIC 0.569，目标 ≥0.65 | 4–8 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |

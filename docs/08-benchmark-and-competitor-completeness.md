@@ -479,3 +479,5 @@ hybrid bge-base 0.7477 两行（13 行，asOf 2026-12-18），全板最高读数
 `rar2-M3`。本轮 ¥0，累计 ¥29.715166；榜单覆盖 1/3、整体 SOTA 结论不变（OAEI conference `rar2-M3` SOTA ALIN F1 0.65）。
 
 **§236.259 补充（BEIR 交叉编码器重排六集闭合）**：ArguAna 按查询分片 6 片补齐（`50412448671`/`50412459086`，各 1,406 查询、42,180 对），六集宏均值 hybrid 0.502667；`jina-reranker-v2` 0.521628（+1.90 点，池化 −0.0046 CI[−0.0121,+0.0028]）、`bge-reranker-v2-m3-int8` 0.508365（+0.57 点，池化 −0.0144 CI[−0.0235,−0.0053]）；ArguAna 上 1:3 融合 0.6135 高于两重排（0.5247 / 0.5266）。重排宏增益但池化不为正，默认关、按留出集启用；`fig-beir-ndcg10.png` 15 行不变。本轮 ¥0，累计 ¥123.376330；榜单覆盖 1/3、整体 SOTA 结论不变（OAEI `rar2-M3` SOTA ALIN 0.65）。
+
+**§236.263 更新（2026-12-19 权威测评集与竞品补齐核查）**：① 新增已核实项：OAEI 2026 **DISO** 赛道（官方，Task 1 参考公开 `R+≈`、LogMapLLM 0.870；Task 2 参考私有、Matcha MRR 0.725）；LLMs4OL 2026 最终结果（GenuineKnowledgeKEOL Flagship 0.7762 / Reuse 0.9806 / Taxonomy 3/4；非分类关系近零）；MemoryAgentBench（ICLR 2026）四能力（SF 多跳 ≤28%）；Penfield LoCoMo 审计（6.4% 答案错、判官接受 62.81% 错答）。② 仍不完备项：OAEI Conference 2026 未发布（404）、`rar2-M3` blind 不可达；DISO Task 2 无本地参考（仅能提交或自建 NIL 排序验证）；LLMs4OL 的 fuzzy/semantic 打分器未实现（仅 exact 已对拍，不冒充）；MemoryAgentBench 未接入（L4 计划）；BEIR 重排六集之外的 7 个数据集未跑（公开榜 13 集均分只作候选排序）。③ 详表：`docs/10-feature-verification-matrix.md`。
