@@ -347,7 +347,7 @@ FAIL  census-unit   480 outcomes, 484 question-answers (121 x 4)
 
 **判据执行**：按 §5 第二行与 §8 后果句，`R2.1` 不成立且 `R2.3` 成立 → **读者家族轴按两个独立家族关闭**（第三个否证），记入 `RETRACTIONS.md` §3.4 的 R2c 补记；下一步为 20 道失败题的**判官审计**，不追加第五个读者。方向读数比 §5 第二行写的「不显著」更强：处理臂显著**低于**对照臂（p = 0.00049），并且处理臂内部 `cortex-memory` 相对 `reference-pipeline` 的增益消失（feature avg 81.61% vs baseline 81.82%，−0.21 点，McNemar p = 0.541；对照臂内部为 89.88% vs 86.57%，+3.31 点）。
 
-**工具口径差**：`reader-rung.py --require-identity` 比较两臂每题 `promptDigest`，处理臂 `46a3abf7` 因 4 轮全 `failed` 而没有 digest，被计作 `1 differing` 并输出 `void`；`repeat-identity --require-one` 对同一产物输出 `120/121 + opaque 1（moved 0）` 并通过闸门。差异来源是 `reader-rung` 未区分「被读者改动（moved）」与「题未产出提示词（opaque）」。按 §8 的 opaque 条款，`R2.3` 成立；把 `reader-rung` 的这一区分补上（先写测试）列入下一步。
+**工具口径差**：`reader-rung.py --require-identity` 比较两臂每题 `promptDigest`，处理臂 `46a3abf7` 因 4 轮全 `failed` 而没有 digest，被计作 `1 differing` 并输出 `void`；`repeat-identity --require-one` 对同一产物输出 `120/121 + opaque 1（moved 0）` 并通过闸门。差异来源是 `reader-rung` 未区分「被读者改动（moved）」与「题未产出提示词（opaque）」。按 §8 的 opaque 条款，`R2.3` 成立；把 `reader-rung` 的这一区分补上（先写测试）列入下一步。**已修复（cortex `7d94d0dd`，§236.262）**：`reader-rung.py` 现按 `identical / moved / opaque` 三分报告身份（opaque = 至少一侧无 `promptDigest`），仅 `moved` 在 `--require-identity` 下令对 void；对本题两臂产物重跑输出 `120 of 121 byte-identical, 0 moved, 1 opaque`，退出码 0，判读数字不变。
 
 **R2c 运行形状（其他字段）**：
 

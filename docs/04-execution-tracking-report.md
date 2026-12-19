@@ -59679,3 +59679,21 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **结论**：OAEI 能做的同表对照已经完成——官方结果页同时公布 `ra1` 三变体的官方表，cortex concept profile 的 `ra1-M1/M2/M3` = **0.7756 / 0.6027 / 0.7504**（run `49950390139` / `49951233826` / `49950387188`），高于官方 `ra1` 表最好提交系统（M1 0.74 Matcha、M2 0.50 ALIN、M3 0.68）。官方 `rar2-M3` 主表（SOTA ALIN 0.65 / LogMap 0.64）在官方公开参考前无法计算，**不再计入剩余步骤与时间表**。
 
 **待办（§236.261）**：`render-ceiling.py` 对 failed 题（`deliveredPromptChars=None`）的读法（先写测试，0.5–1 h，¥0）；`reader-rung.py` 区分 opaque 与 moved（先写测试，0.5–1 h，¥0）；20 道 `MR` 失败题的判官审计（1 轮 2–4 h，¥20–40）；竞品/文献/测评集挖掘与白皮书/技术方案/推进计划细化交叉校验。本轮 ¥0，累计 **214.351645 CNY**。
+
+## §236.262 两个工具口径修复（TDD，cortex `7d94d0dd`）+ 在 R2c 产物上复验
+
+**一、`render-ceiling.py`：无提示词的题被显式命名并排除，而非计为零字符或崩溃**
+
+- R2c 处理臂 `50402292463` 的第 14 题 `46a3abf7` 四轮全被供应商内容过滤拒绝，记录里没有 `deliveredPromptChars` / `promptChars` / `turns`；旧工具在 `_mean` 处报 `deliveredPromptChars is None`（exit 2），把一个数据完整的 run 标成 failure。
+- 修复（先写 4 条测试再实现）：两字段皆缺/为 `None` 记为 unprompted；仅缺一个仍是 unreadable（拒绝而非静默排除）；全 roster 无提示词则 unreadable。字符均值与 `tokensPerQuestion` 的分母改为 prompted 题数，输出 `promptedQuestions` / `unprompted` / `unpromptedIds`，表格打印 `unprompted` 行与 id。
+- 复验真实产物：`121 questions x 4 runs`，`unprompted 1 (46a3abf7)`，`prompt tokens per question 12,780.9`、`prompt chars per question 48,329`，正常输出而非崩溃。覆盖率 `tools/render-ceiling.py` **160/54 语句/分支 100%**（77 tests）。
+
+**二、`reader-rung.py`：opaque 与 moved 分离**
+
+- 旧工具把任何 `promptDigest` 缺失/不等都算作 `differ`，`--require-identity` 对 opaque 题输出 `void`；`repeat-identity --require-one` 对同一产物输出 `opaque 1 / moved 0`。两者口径不一致。
+- 修复（先写 2 条新测试、改 3 条既有测试再实现）：身份分三类——`identical`（两侧都有摘要且相等）、`moved`（两侧都有摘要且不同）、`opaque`（至少一侧无摘要）；JSON `promptIdentity` 改为 `{identical, shared, moved, opaque}`；文本输出分别报数并点名 opaque 题；`--require-identity` 只对 `moved` 判 void（exit 3），opaque 仅命名并给出可比题数。
+- 复验真实产物：`120 of 121 byte-identical, 0 moved, 1 opaque`，`opaque prompts: ... (46a3abf7)`，退出码 **0**；判读表不变：MR 对照 90.08% vs 处理 80.17%，净 −12 题，McNemar p = 0.0004883。覆盖率 `tools/reader-rung.py` **156/62 语句/分支 100%**；`test:tools` **4,431 passed, 19 skipped, 318 subtests**。
+
+**三、提交与推送**：cortex `7d94d0dd`（上一个提交 `9e701c28` 的手册六集读数此前未被推上远端，本次一并补推；两提交树与本地逐字节一致）。本轮 Runner 支出 ¥0，累计 **214.351645 CNY**。
+
+**四、剩余**：20 道 `MR` 失败题的判官审计（1 轮 2–4 h，¥20–40）；竞品/文献/测评集挖掘与三份主文档（白皮书、技术设计方案、推进计划）细化与交叉校验。
