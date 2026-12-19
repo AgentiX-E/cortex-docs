@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 个体区补全臂（`I-I` 剩余格，共享键闭集候选）
 
-> 状态：**待派发**——本文件写定于任何模型答案被看到之前；此前只跑了确定性词法臂与候选清单（`--items-only`，零模型调用），并离线核对了候选闭集对剩余格的覆盖。
+> 状态：**decided（已读数，判据未全达）**——§5 记录 Runner run `50510873300` 的读数与 F1–F4 逐条判定：F1 **未达**（0.8989 < 0.90，但 +0.0148 vs 0.8841，仍为公开表 SOTA 读数）、F2 **不成立**（P 0.9800 → 0.9692）、F3 通过、F4 通过；成本 ¥0.060962（预算 25）。
 > 处理臂：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`（与 §236.270 的默认补全臂同一调用线）
 > 对照（已读数，§236.271）：`R+` micro P **0.9800** / R **0.8053** / F1 **0.8841**（tp 393 / judgeable 401 / |A| 465 / |R| 488；macro F1 0.8434），公开 Task 1 表 SOTA（超过 LogMapLLM 0.870）。
 
@@ -36,3 +36,31 @@
 1. 派发 `ontology-diso.yml`（`complete=on`，`model=deepseek-chat`，`budget_cny=25`）；下载工件 `diso-task1`（`diso-report.json`、`diso-completions.json`）。
 2. 用本地新构建的 `node tools/diso-global.mjs --input cases.json --completions diso-completions.json --emit-rdf ...` 重评，核对报告里的 `R+`/`R` 两参考 micro/macro、`added`、逐对计数与官方 `score_global.py` 口径（工件内已跑官方校验与对拍）。
 3. 逐项记录：`新增真阳 / 新增可判假阳 / 弃权独立成对`，并写清 F1–F4 每条的满足与否；机检与人工复核一致后才写入台账与对外数字。
+
+## 5. 结果（decided，run `50510873300`，headSha `036eb1f0`）
+
+**判定先行**：F1 **未达**（0.8989 < 0.90，差 0.0011）；F2 **不成立**（P 0.9800 → **0.9692**，−1.08pp）；F3 **通过**（tp 409 = 新词法 350 + 类通道新增 45 + 个体通道 14，≤ 393 + 29 + 0）；F4 **通过**（缺省词法臂 0.8343 逐字节未变）。按本文件规定：**记为「未达 0.90 阈值但刷新 SOTA 的读数」且不得以 F1 更高掩盖 P 下降**——本轮未达预登记判据，机制保持 opt-in 不改为默认。
+
+**一、派发与用量**：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`，28 calls（items 265 = 类 124 + 个体 141；batches 28 = 类 13 + 个体 15），**20,569 prompt + 2,478 completion tokens**，`spentCny` **¥0.060962**，`complete=true`；`truncated`/`emptyContent`/`failedCalls`/`budgetStopped`/`unparsed`/`notAnObject`/`missingMatches`/`conflictsDropped` 与逐原因 `dropped` 全 0；选择共 **109** 条（`added=109 dropped=0`）。
+
+**二、官方口径读数**（工件 `diso-report.json` 与本地新构建 `tools/diso-global.mjs --completions` 重评逐项一致；6/6 `validate_global.py` 与 `score_global.py` 相同）：
+
+| 指标 | 本轮（个体补全臂） | 对照（类补全臂，§236.271） | Δ |
+| --- | ---: | ---: | ---: |
+| `R+` micro P | **0.9692** | 0.9800 | **−0.0108（未达 F2）** |
+| `R+` micro R | **0.8381** | 0.8053 | +0.0328 |
+| `R+` micro F1 | **0.8989** | 0.8841 | **+0.0148（未达 F1 0.90）** |
+| tp / judgeable / \|A\| / \|R\| | 409 / 422 / 503 / 488 | 393 / 401 / 465 / 488 | tp +16，judgeable +21 |
+| `R+` macro P / R / F1 | 0.9629 / 0.7820 / 0.8546 | — / — / 0.8434 | F1 +0.0112 |
+| `R` micro P / R / F1 | 0.9820 / 0.7159 / 0.8281 | — / — / 0.8128 | F1 +0.0153 |
+
+逐对 `R+` F1：`brick-smartenv` **0.8750**（P 1.0，14/18，pred 23）、`city-brick` 0.7879（P 0.9286，13/19）、`jc3iedm-brick` 0.6957（P 1.0，40/75）、`jc3iedm-facility` 0.9535（41/43）、`jc3iedm-mio` **0.9518**（P 0.9802，247/267）、`thinkhome-brick` 0.8640（P 0.9153，54/66）。
+
+**三、选择构成（109 = 类 73 + 个体 36）**：
+
+- 类通道 73 = **45 TP / 28 FP**——与 §236.271 类通道计数相同（仅一处 `Person→Person` FP 替换，候选清单与模型行为未受个体通道影响）。
+- 个体通道 36 = **14 TP / 22 FP**；按候选列表长度分：长度 1 → **11 TP / 19 FP**，长度 2 → 3 TP / 3 FP。假阳集中在单候选列表（无歧义决策空间时模型倾向选唯一候选）：如 `NO-16..NO-26 → No`、`AGO/KWT/RWA → Country_*`、`N-1 → N`、`W-1 → W`、`MO → unitMonth`；真阳如 `E → E`、`METRE* → metre`、`MINUTE* → minute`、`SECOND* → second`、`NE → NE`、`S-1 → S`、`W → W`、`LIQUID → Liquid`、`Water`、`Hail`。词法臂（别名去限定词）另得 2 TP（`HRV → Country_HR_CROATIA`、`SVK → Country_SK_SLOVAKIA`）且 0 FP。
+
+**四、剩余 79 格（新预测对 `R+` 参考）**：**44 C-C / 26 I-I / 5 I-C / 1 I-P / 3 P-P**（类通道未动故 C-C 仍 44；I-I 由 42 经别名限定词 −2、个体补全 −14 到 26；闭集覆盖的 29 格中 14 格已命中、其余 15 格或被选错或弃权，另 11 格无共享键仍在闭集外）。
+
+**五、成本**：本轮 **¥0.060962**，累计应更新为 **¥229.891512**（台账下轮同步）。

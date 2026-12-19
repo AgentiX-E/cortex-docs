@@ -60252,3 +60252,59 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.276 DISO Task 1 个体区补全臂：`R+` micro F1 0.8841 → 0.8989（新 SOTA 读数；预登记 0.90 未达、精度降 1.08pp，保持 opt-in）
+
+**零、结论先行**：DISO Task 1 剩余 42 个 I-I（个体–个体）格的两项通用改动落地并派发实测。① **别名去尾部括号限定词**：`individualKeys` 对每条短 `rdfs:comment` 别名也套用既有的 `unqualified`（原只对主标签做），词法臂 `R+` micro F1 0.8315 → **0.8343**（tp 348 → 350，P 0.9971 → 0.9972，pred 392 → 394；两条新边恰为 `HRV → Country_HR_CROATIA`、`SVK → Country_SK_SLOVAKIA`，均真阳、零假阳）；并入类补全 0.8841 → 0.8866。② **个体区闭集补全臂**：`ontology-diso-completion.ts` 新增 `proposeIndividuals`（与词法个体区共用同一键函数）与 `buildDisoIndividualCompletionItems`（对未匹配源个体，若与未匹配目标共享任一歧义键（任一侧计数 >1），列出全部未匹配共享键目标为闭集候选，带 `type`/`alias` 文本与个体专用系统提示），复用同一批分块器/多选解析器；`tools/diso-complete.mjs` 一次派发先跑类通道再跑个体通道（265 项 = 类 124 + 个体 141，28 批 = 13 + 15）。Runner run **`50510873300`**（`deepseek-chat`，`complete=on`，`budget_cny=25`，`batch_size=12`）：28 calls、20,569 prompt + 2,478 completion tokens、**¥0.060962**、109 选择、全部失败/预算计数器为 0。读数 `R+` micro P **0.9692** / R **0.8381** / F1 **0.8989**（tp 409 / judgeable 422 / |A| 503 / |R| 488），macro F1 0.8546，`R` micro F1 0.8281——较 0.8841 **+0.0148**，仍为公开 Task 1 表 SOTA 读数（**+0.0289 vs LogMapLLM 0.870**）。但**预登记判据（`docs/PREREGISTRATION-DISO-INDIVIDUALS.md` §3）未全达**：F1 ≥0.90 **未达**（差 0.0011）；F2 精度 ≥0.9800 **不成立**（0.9692，−1.08pp）；F3 覆盖上限通过（409 ≤ 422）；F4 缺省词法臂逐字节一致。按预登记**如实记为未达阈值的新 SOTA 读数，不以 F1 掩盖 P 下降，个体补全臂保持 opt-in 不改默认**。新增假阳集中在单候选列表（个体通道 14 TP / 22 FP，其中 19 FP 来自长度 1 候选列表）。剩余 79 格 = **44 C-C / 26 I-I / 5 I-C / 1 I-P / 3 P-P**。本轮 ¥0.060962，累计 **¥229.891512**。
+
+**一、改动**：
+
+- `packages/cortex-eval/src/ontology-diso-completion.ts`（537 → 约 860 行）：头注增补个体区说明；新增类型 `DisoIndividualEntry`、`DisoIndividualCompletionCandidate`、`DisoIndividualCompletionItem`（`kind:'individual'`、`rule:'shared-key'`）、`DisoIndividualMatched`、`DisoIndividualCompletionOptions`、`DisoIndividualPair`；泛型化 `chunkDisoCompletionItems`/`parseDisoCompletion` 使类与个体共用同一分块与多选解析（`DisoCompletionItemShape`）；新增 `normalizeName`、`TRAILING_QUALIFIER`、`unqualified`、`individualLabel`、`individualKeys`（主名、去限定词主名、各别名、去限定词别名；非对象/无字符串 id/空键跳过）、`individualTypes`（`localName` 去重排序）、`individualAliases`；导出 `proposeIndividuals(source, target)`（两侧按键计数，仅 `left.count===1 && right.count===1` 产边，同对去重）；导出 `buildDisoIndividualCompletionItems(source, target, matched, options)`（`maxCandidates` 校验 1..26，越界抛 `RangeError`；跳过已匹配/无键；对唯一键跳过——词法臂已处理；候选按 id 去重排序并切片；输出按源 id 码点排序）；新增 `INDIVIDUAL_COMPLETION_SYSTEM_PROMPT`（共享名不足以判定、用 type/alias 区分、可弃权、不得选未列候选）与 `describeIndividual(label, types, aliases, id)`、导出 `buildDisoIndividualCompletionPrompt(pairId, items)`。
+- `tools/diso-global.mjs`：删除本地约 95 行重复实现（`normalizeName`/`localName`/…/`proposeIndividuals`），改为加载 `packages/cortex-eval/dist/ontology-diso-completion.js` 并调 `completion.proposeIndividuals`。
+- `tools/diso-complete.mjs`：构造阶段对每对同时算类候选与个体候选（先 `completion.proposeIndividuals` 得 matched 再 `buildDisoIndividualCompletionItems`）；`totalItems`/`totalBatches` 与 `--items-only` 输出含 `items`（类）与 `individualItems`（个体）两键；模型循环按两组 `{items, buildPrompt}` 分块调用；选择合并进 `selectionsByCase`，预算守卫/解析/冲突过滤逻辑不变。
+- 新 `packages/cortex-eval/src/__tests__/ontology-diso-individuals.test.ts`（16 测）；`tools/__tests__/test_diso_completions_cli.py` +2（→19）、`tools/__tests__/test_diso_global_cli.py` +1（→10）。
+- 真实读数随动：重建 `tools/export-census-baseline.json`（`tools/rebuild-export-census-baseline.py`）后 totals exports 2481 → **2490**、withCaller 1436 不变、orphaned 1045 → **1054**（9 个新导出进入基线记录）；`export-census --check` 通过；`docs:crosscheck` 80/81 + 1 跳过。
+
+**二、测试与覆盖率**：
+
+- 新 `ontology-diso-individuals.test.ts` **16 passed**：`proposeIndividuals` 6 测（两侧唯一匹配、共享歧义拒绝、限定词剥离标签与别名、同侧两限定词保持歧义、双键同对去重、malformed 入力与 `'(unit)'`/`'(note)'` 空基名、非数组侧）；`buildDisoIndividualCompletionItems` 5 测（歧义共享键候选列表、跳过已匹配/唯一键/无候选、多键去重排序+上限、`localName` 回退与非字符串字段、`maxCandidates` 校验与非数组侧）；`buildDisoIndividualCompletionPrompt` 2 测；个体项共用 chunker/parser 1 测；补测 `'(unit)'`/`'(note)'` 空基名与别名+标签双键同对（覆盖 `seen.has(id)` 分支）。`ontology-diso-completion.ts` 四维 **100/100/100/100**。
+- CLI 测试：`test_diso_completions_cli.py` **19 passed**（`individual_fixture`、`--items-only` 同时列出类/个体项、个体通道使用独立提示并合并 4 选择）、`test_diso_global_cli.py` **10 passed**（`Croatia (local name: Hrvatska)` 命中 `CROATIA`，两别名剥出同一 `slovakia` 保持歧义）；两文件合计 **29 passed**。
+- 本地确定性核对：新构建 `diso-global.mjs` 词法臂 `R+` micro P 0.9972 / R 0.7172 / F1 0.8343（tp 350 / judgeable 351 / pred 394），逐对 F1 `jc3iedm-mio` 0.9190、`jc3iedm-facility` 0.7887、`thinkhome-brick` 0.7664、`brick-smartenv` 0.7586、`city-brick` 0.7097、`jc3iedm-brick` 0.5981；`--completions` 重评工件与 run 报告逐项一致。
+- 门禁：`pnpm check` 全绿（`EXIT=0`；`test:tools` 4,473 passed + 19 skipped；core 111 文件 / 2,678 测、eval 191 / 4,407、memory 173 / 2,415、storage 13 / 167、ai 28 / 485；`coverage:gate`、`guard:bundle`、`census:check`、`ledger:check`、`manual:check`、`docs:crosscheck`、`prettier` 全过）。上一跑唯一红项（新测试文件 prettier 告警）经 `pnpm format` 修复后复跑确认全绿。
+
+**三、读数与选择构成（run `50510873300`，headSha `036eb1f0`）**：
+
+| 指标（`R+`，官方 `score_global.py` 口径） | §236.276 | §236.271 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9692** | 0.9800 | −0.0108（F2 不成立） |
+| micro R | **0.8381** | 0.8053 | +0.0328 |
+| micro F1 | **0.8989** | 0.8841 | +0.0148（F1 未达 0.90，差 0.0011） |
+| tp / judgeable / |A| / |R| | 409 / 422 / 503 / 488 | 393 / 401 / 465 / 488 | tp +16，judgeable +21 |
+| macro P / R / F1 | 0.9629 / 0.7820 / 0.8546 | — / — / 0.8434 | F1 +0.0112 |
+| `R` 次参考 micro P / R / F1 | 0.9820 / 0.7159 / 0.8281 | — / — / 0.8128 | F1 +0.0153 |
+
+逐对 `R+` F1：`brick-smartenv` **0.8750**（P 1.0，14/18）、`city-brick` 0.7879（P 0.9286，13/19）、`jc3iedm-brick` 0.6957（P 1.0，40/75）、`jc3iedm-facility` 0.9535（41/43）、`jc3iedm-mio` **0.9518**（P 0.9802，247/267）、`thinkhome-brick` 0.8640（P 0.9153，54/66）。
+
+选择构成：109 = 类通道 73（**45 TP / 28 FP**，与 §236.271 类通道计数相同，仅一处 `Person→Person` FP 替换）+ 个体通道 36（**14 TP / 22 FP**）；个体按候选列表长度：长度 1 → **11 TP / 19 FP**，长度 2 → 3 TP / 3 FP。假阳如 `NO-16..NO-26 → No`、`AGO`/`KWT`/`RWA → Country_*`、`N-1 → N`、`W-1 → W`、`MO → unitMonth`；真阳如 `E → E`、`METRE* → metre`、`MINUTE* → minute`、`SECOND* → second`、`NE → NE`、`S-1 → S`、`W → W`、`LIQUID → Liquid`、`Water`、`Hail`。闭集覆盖新词法基线后 40 个 I-I 剩余格中的 **29 格**（14 格已命中，其余 15 格被选错或弃权；另 11 格无共享键仍在闭集外）。逐对个体项：`brick-smartenv` 2、`city-brick` 1、`jc3iedm-brick` 105、`jc3iedm-facility` 0、`jc3iedm-mio` 29、`thinkhome-brick` 4；候选列表长度中位 1（122 项单候选、16 项双候选、3 项 3–5 候选，共 166 个候选）。
+
+**四、六问回写（§236.276）**：
+
+① 完备性：DISO Task 1 读数提升到 0.8989，但预登记 0.90 未达（−0.0011）且精度下降（F2 不成立），个体补全臂保持 opt-in；产品台账仍 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**，本轮为测量迭代未新增产品行。
+② 竞品：DISO Task 1 公开表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550，cortex 0.8989 仍居首（+0.0289）；未获取竞品源码在本数据上重跑（该赛道竞品未发布可复现 harness），数据口径沿用官方 `R+`/`R` 双参考与官方 scorer。
+③ 新方法/新证据：把词法个体区的共享键歧义经验（唯一键两侧各一）转成闭集候选准入，并把别名限定词剥离推广到每条短别名；负结果被完整记录——个体通道 36 选择中 22 假阳、19 假阳来自单候选列表，指向下一轮「单候选需 type/alias 证据」的收紧闭集预登记。
+④ 成本：本轮 **¥0.060962**，累计 **¥229.891512**（预算上限 ¥25 未触顶）。
+⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.8989**（SOTA，+0.0289 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。
+⑥ 下一步：见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO 个体区单候选精度收紧（单候选仅 type/alias 有证据时列项或更严弃权） | `R+` micro F1 ≥ 0.90 且 P ≥ 0.9800（新预登记） | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格（类通道候选扩展：同义词根/蕴含/翻译证据） | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 1c | 剩余 11 个无共享键 I-I 格（跨语言局部名，如 `SEC`↔`unitSecond`） | 类型/词法映射，非闭集补全；单独预登记 | — | — |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
