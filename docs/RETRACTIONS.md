@@ -230,6 +230,39 @@ prompt 命中前缀缓存），判据读数为零额外成本。
 **累计账单**：`29.715166 + 14.135672 (50319607146) + 79.525492 (50347059442) = 123.376330 CNY`
 （`R2c` 另计，预算上限 115 CNY）。
 
+### 3.4.1 `R2c` 补记（2026-12-19）：读者轴按两个独立家族关闭（第三个否证）
+
+`R2c` 在同一修订 `0ad32da1` 上重派同一对：对照 `50398284811`（`deepseek-chat`，21 分钟）与处理
+`50402292463`（`zhipu:glm-4.6`，280 分钟，在 340 分钟预算内），判官两臂钉住 `deepseek-chat`。两臂各
+121 题 × 4 轮；`readout-arm-run.py --audit` 两臂 18/18 PASS（含 `census-unit`）；`repeat-identity
+--require-one`：对照 121/121，处理 120/121 + 1 `opaque`（`46a3abf7` 4 轮均被 Zhipu 内容过滤拒绝，
+`failed: 4`，无 prompt 记录；`moved: 0`）。
+
+| 行 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` | ≥ +5 题 | **−12 题**（处理 97/121 = 80.17% vs 对照 109/121 = 90.08%；b/c = 12/0，neither 12） | 失败（方向为负） |
+| `R2.2` | p < 0.05 | **0.0004883**（精确 McNemar；显著，负向） | 显著（负向） |
+| `R2.3` | 121/121 | 120/121 `promptDigest` 相同 + 1 `opaque`（§8 允许） | 成立（按 §8 opaque 条款） |
+| `R2.4` | ≤ 5 | 多数票拒答 1 题（`37f165cf`，`llm: 3`） | 成立 |
+| 账单 | 合计 ≤ 115 CNY | 对照 6.306159 + 处理 84.669156 = **90.975315 CNY** | 成立 |
+
+**按 §5 第二行与 §8 后果句，读者家族轴按两个独立家族关闭**：处理臂显著低于对照臂
+（−9.92 点，p = 0.00049），而且处理臂内部 `cortex-memory` 相对 `reference-pipeline` 的增益消失
+（处理臂 avg 81.61% vs 81.82%，−0.21 点，McNemar p = 0.541；对照臂内部
+89.88% vs 86.57%（+3.31 点）。也就是说：`MR` 上 `cortex-memory` 的增益是读者相关的，
+它没有跨第二个独立读者家族迁移。下一个候选是 20 道失败题的判官审计，不是第五个读者；
+`R2` 的 `+1.65` 与 `R2c` 的 `−9.92` 都不得写进 SOTA/差距表。
+
+**工具口径差**：`reader-rung.py --require-identity` 把处理臂缺 digest 的 `46a3abf7` 计作 `1 differing`
+并输出 `void`（它不区分 moved 与 opaque）；`repeat-identity --require-one` 对同一产物输出 `opaque 1 /
+moved 0` 并通过闸门。按 §8 的 opaque 条款判 `R2.3` 成立；`reader-rung` 补上这一区分列入下一步。
+
+**处理臂作业状态为 `failure`，但其数据完整**：唯一失败步骤是 21 `render-ceiling.py`
+（`questions[13].deliveredPromptChars is None`，即 `46a3abf7` 的 failed 题无提示词字符数）——A/B 步骤、
+两产物上传、审计 18/18、读回全部 success。`render-ceiling.py` 对 failed 题的口径列入下一步。
+
+**累计账单**：`123.376330 + 6.306159 + 84.669156 = 214.351645 CNY`。
+
 ## §4 `verbatim-scope`：范围界被否证，而且否证它的是一个更强的发现
 
 <!-- retracted: verbatimscope -->

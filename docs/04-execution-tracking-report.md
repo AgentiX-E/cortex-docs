@@ -59630,3 +59630,40 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | R2c 处理臂 `50402292463` 完成与判读（350 分钟上限 04:22Z；到点未完成即记 cancelled） | 0–1 h（在途） | ≤ ¥100（预注册内） |
 | OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
 | **合计** | **0–1 h（不含待触发项）** | **≤ ¥100** |
+
+## §236.260 R2c 判读：读者家族轴按两个独立家族关闭（处理 −9.92 点，p=0.00049）+ 两臂账单 90.975315 CNY
+
+**一、R2c 两臂读数（`PREREGISTRATION-READER-FAMILY.md` §8 定义 → §9 读数）**
+
+- 对照 **`50398284811`**（`deepseek-chat`，head `0ad32da1`，22:06Z–22:27Z，21 分钟，success）：121 题 × 4 轮，判官钉 `deepseek-chat`；feature（cortex-memory）avg **89.88%**（108.75/121）、baseline avg 86.57%（104.75/121），臂内 +3.31 点；`abstentionReasons { empty:0, threshold:0, llm:3, answered:481, failed:0 }` = 484；calls 1,217、prompt 7,269,427（cacheHit 6,156,233 = 84.7%）、completion 949,508；账单 **6.306159 CNY**。
+- 处理 **`50402292463`**（`zhipu:glm-4.6`，同一 head，22:32Z–03:12Z，280 分钟，在 340 分钟预算内）：121 题 × 4 轮，判官钉 `deepseek-chat`；feature avg **81.61%**（98.75/121）、baseline avg 81.82%（99/121），臂内 **−0.21 点**（McNemar p = 0.541，不显著）；`abstentionReasons { empty:0, threshold:0, llm:3, answered:477, failed:4 }` = 484；calls 1,202、prompt 6,844,033（cacheHit 0）、completion 3,580,814；传输 1,222 calls / 1,222 requests / 0 retries / 429 12（阶梯拒绝重试）；`provider refusals 8 (MR 8)`；账单 **84.669156 CNY**（6,844,033 × 4/M + 3,580,814 × 16/M）。
+- 两臂 `readout-arm-run.py --audit` 18/18 PASS（含 `census-unit`：484 = 484）；`repeat-identity --require-one`：对照 121/121，处理 120/121 + `opaque` 1（`46a3abf7`，4 轮全被 Zhipu 内容过滤拒绝 → `failed: 4`，无 prompt 记录；`moved: 0`）。
+
+**二、判据执行（§4 判据 / §5 后果表）**
+
+| 行 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` | ≥ +5 题 | **−12 题**（处理 97/121 = 80.17% vs 对照 109/121 = 90.08%；b/c = 12/0，neither 12） | 失败（方向为负） |
+| `R2.2` | p < 0.05 | **0.0004883**（精确 McNemar；显著，负向） | 显著（负向） |
+| `R2.3` | identical = 121, differ = 0 | 120/121 `promptDigest` 相同 + 1 `opaque`（§8 允许的内容过滤拒绝题） | 成立（按 §8 opaque 条款） |
+| `R2.4` | ≤ 5 | 多数票拒答 1 题（`37f165cf`，`llm: 3`）；对照同题亦 1 题 | 成立 |
+| 账单 | 对照 ≤ 15、处理 ≤ 100、合计 ≤ 115 CNY | 6.306159 + 84.669156 = **90.975315 CNY** | 成立 |
+
+按 §5 第二行与 §8 后果句（`R2.1`/`R2.2` 不成立且 `R2.3` 成立）→ **读者家族轴按两个独立家族关闭（第三个否证）**，已记入 `RETRACTIONS.md` §3.4.1；下一步为 20 道失败题的**判官审计**，不追加第五个读者。方向读数强于阈值句：处理臂显著低于对照臂（−9.92 点，p = 0.00049），且 `cortex-memory` 相对 `reference-pipeline` 的增益在第二个家族上消失（处理臂 −0.21 点；对照臂 +3.31 点）。
+
+**三、两个工具口径问题（数据完整，工具列下一步）**
+
+1. `reader-rung.py --require-identity` 把处理臂缺 `promptDigest` 的 `46a3abf7` 计作 `1 differing` 并输出 `void`：它不区分 moved（提示词被读者改动）与 opaque（题未产出提示词，被内容过滤拒绝）。`repeat-identity --require-one` 对同一产物报 `opaque 1 / moved 0` 并通过闸门；按 §8 opaque 条款 `R2.3` 成立。
+2. 处理臂作业状态 `failure` 的唯一原因是步骤 21 `render-ceiling.py`：`questions[13].deliveredPromptChars is None`（即 `46a3abf7` 的 failed 题无提示词字符数）→ exit 2。A/B、两产物上传、审计 18/18、spend/transport 读回、对注册读回全部 success。
+
+**四、六问回写（§236.260）**：① 权威测评集完备性：BEIR 六集（hybrid/dense/融合+两重排器）与 OAEI `ra1`/`rar2-M3` 读数不变；LongMemEval-S `MR` 的读者家族轴本轮被 `R2c` 关闭（两个独立家族）。② 竞品穷举：不新增闭源竞品；主榜基线 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8% 不变。③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png`（BEIR 15 行）、`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：读者家族路线已穷尽（`deepseek-chat` 与 `zhipu:glm-4.6` 两家族，判官钉住），结论是读者不是 `MR` 的天花板；剩余候选是判官审计。⑤ SOTA 差距与最优路径：整体非 SOTA 结论不变（榜单覆盖 1/3、主榜差 −2.2 点、OAEI `rar2-M3` SOTA ALIN 0.65）；下一步见下表。⑥ 机制自审：`reader-rung`（majority-of-4、精确 McNemar）、报告聚合（avg 口径）、账单公式（两臂逐 token 复算：6.306159 / 84.669156 = 90.975315，≤115 上限）三路互核一致；两工具口径差与 `render-ceiling` 崩溃已如实记录；本轮无产品代码改动，评估侧最佳组合（重排按留出集启用、`candidates: 100`）兑现状态不变。
+
+**五、当前位置与剩余步骤**：机制完成度 **121/121 = 100%**；本体层可发布信号**是**、整体**否**。本轮 Runner 支出 **90.975315 CNY**（R2c 两臂），累计 **214.351645 CNY**。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| `render-ceiling.py` 对 failed 题（`deliveredPromptChars=None`）的读法（先写测试） | 0.5–1 h | ¥0 |
+| `reader-rung.py` 区分 opaque 与 moved（先写测试） | 0.5–1 h | ¥0 |
+| 20 道 `MR` 失败题的判官审计（判官是否把正确但冗长的答案判错） | 1 轮（2–4 h） | 20–40 |
+| OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
+| **合计** | **3–6 h（不含待触发项）** | **¥20–40** |

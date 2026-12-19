@@ -330,3 +330,33 @@ FAIL  census-unit   480 outcomes, 484 question-answers (121 x 4)
 **后果表**：与 §5 相同，除了两行成本数字以本节为准。若 `R2.1`/`R2.2` 不成立且 `R2.3` 成立 → 读者家族轴按两个独立家族关闭，记入 `RETRACTIONS.md` §3，下一步为 20 道失败题的判官审计；若 `R2.1`+`R2.2`+`R2.3` 成立、`R2.4` 成立 → 进入 §5 第一行的采纳动作；若 `R2.3` 再次不成立 → 继续作废并定位到具体开关差异（不得换读者）。
 
 **预算**：对照 ≤ 15 CNY（DeepSeek chat 有提示缓存折扣，`S16` 实测 17.86M prompt / 2.29M completion 全量账单约 12.4 CNY，`MR` 子集约为其 24%）；处理 ≤ 100 CNY（`R2` 实测 79.53 CNY，预留 25% 余量）；**两臂合计上限 115 CNY**，超出按 `partial` 记录。`CORTEX_JUDGE_MODEL=deepseek-chat`，价格表 `tools/prices/zhipu-glm-4-6.json`；处理派发 `--budget 100`、对照 `--budget 15`。两臂以 `--pair-with` 互相钉住同一 HEAD，且在同一批并发派发中完成；派发时间从 2026-12-19 06:20 +0800 起算。
+
+---
+
+## 9. 读数（`R2c` 已回：读者家族轴按两个独立家族关闭）
+
+原始证据：处理 `50402292463`（`zhipu:glm-4.6`，head `0ad32da1`，22:32Z–03:12Z，280 分钟，在 340 分钟预算内）与对照 `50398284811`（`deepseek-chat`，同一 head，22:06Z–22:27Z，21 分钟）。两臂各 121 题 × 4 轮，判官钉住 `deepseek-chat`。`readout-arm-run.py --audit` 两臂 18/18 PASS（含 `census-unit`）；`repeat-identity --require-one`：对照 121/121，处理 120/121 + 1 `opaque`（`46a3abf7` 4 轮全被 Zhipu 内容过滤拒绝，`failed: 4`，无 prompt 记录；`moved: 0`）。
+
+| 行 | 阈值 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| `R2.1` | ≥ +5 题 | **−12 题**（处理 97/121 = 80.17% vs 对照 109/121 = 90.08%；b/c = 12/0，neither 12） | 失败（方向为负） |
+| `R2.2` | p < 0.05 | **0.0004883**（精确 McNemar；显著，方向为负） | 显著（负向） |
+| `R2.3` | identical = 121, differ = 0 | 120/121 `promptDigest` 相同 + 1 opaque（内容过滤拒绝，§8 允许） | 成立（按 §8 opaque 条款；`reader-rung --require-identity` 把缺 digest 计作 moved 而输出 void，见下） |
+| `R2.4` | ≤ 5 | 多数票拒答 1 题（`37f165cf`，`llm: 3`）；对照同题亦拒答 1 题 | 成立 |
+| 账单 | 对照 ≤ 15、处理 ≤ 100、合计 ≤ 115 CNY | 对照 **6.306159**（6,156,233 hit × 0.2 + 1,113,194 miss × 2 + 949,508 out × 3）；处理 **84.669156**（6,844,033 × 4 + 3,580,814 × 16）；合计 **90.975315** | 成立 |
+
+**判据执行**：按 §5 第二行与 §8 后果句，`R2.1` 不成立且 `R2.3` 成立 → **读者家族轴按两个独立家族关闭**（第三个否证），记入 `RETRACTIONS.md` §3.4 的 R2c 补记；下一步为 20 道失败题的**判官审计**，不追加第五个读者。方向读数比 §5 第二行写的「不显著」更强：处理臂显著**低于**对照臂（p = 0.00049），并且处理臂内部 `cortex-memory` 相对 `reference-pipeline` 的增益消失（feature avg 81.61% vs baseline 81.82%，−0.21 点，McNemar p = 0.541；对照臂内部为 89.88% vs 86.57%，+3.31 点）。
+
+**工具口径差**：`reader-rung.py --require-identity` 比较两臂每题 `promptDigest`，处理臂 `46a3abf7` 因 4 轮全 `failed` 而没有 digest，被计作 `1 differing` 并输出 `void`；`repeat-identity --require-one` 对同一产物输出 `120/121 + opaque 1（moved 0）` 并通过闸门。差异来源是 `reader-rung` 未区分「被读者改动（moved）」与「题未产出提示词（opaque）」。按 §8 的 opaque 条款，`R2.3` 成立；把 `reader-rung` 的这一区分补上（先写测试）列入下一步。
+
+**R2c 运行形状（其他字段）**：
+
+| 事实 | 对照 `50398284811` | 处理 `50402292463` |
+| --- | --- | --- |
+| 臂内基线 / 处理（avg，4 轮） | 86.57% / 89.88% | 81.82% / 81.61% |
+| `abstentionReasons` | empty 0, threshold 0, llm 3, answered 481, failed 0（= 484） | empty 0, threshold 0, llm 3, answered 477, failed 4（= 484） |
+| calls / prompt / completion | 1,217 / 7,269,427（cacheHit 6,156,233）/ 949,508 | 1,202 / 6,844,033（cacheHit 0）/ 3,580,814 |
+| 传输 | attempts 1,257 / retried 0 | 1,222 calls / 1,222 requests / retried 0 / 429 12（阶梯拒绝重试） |
+| 作业状态 | success | failure（仅步骤 21 `render-ceiling.py`：`questions[13].deliveredPromptChars is None`；A/B、上传、审计、读回全部 success） |
+
+**累计账单**：`123.376330 + 6.306159 (R2c-control) + 84.669156 (R2c-treatment) = 214.351645 CNY`。
