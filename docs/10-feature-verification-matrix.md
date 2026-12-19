@@ -63,6 +63,7 @@
 | 浏览器存储（OPFS / IDB） | 真浏览器测试：Chromium + Firefox 159 各 24/24、2,000 行重启摘要一致 | 浏览器回归集 | 无（产品能力） | 两引擎检查名逐字符串相同；重启摘要 **4000247205**；禁止静默回退 idb | 已达标 |
 | 存储联邦（`FederatedStorage` / `ReadSideAssembler` / `TriageWriter`） | 单测 + 集成测（读合并 / 写分诊） | 内部夹具 | 多库竞品（无等价公开实现） | 读写路径分离；分诊规则不通过则写入拒绝；四维 100% | 已落地 |
 | 知识卡片 + HITL | 单测（五规则 + `dismissed` 终态）+ 提议层四道闸 | 内部夹具 + 真模型提议读数 | Mem0 冲突更新；Zep 事实失效 | 只提议不决定 scope；`dismissed` 不可逆；无静默覆盖 | 已落地 |
+| 记录治理（归属 + 版本 + 权限：`governanceOf`/`mayRead`，会话 `governance()`/`canRead()`） | 单测（`governanceOf`/`mayRead` 全分支 + `TriageWriter` owner/版本 11 测 + 会话真实 SQLite 双库 16 测）+ 导出普查 | 内部真实 SQLite 夹具（私有/共享双库）；无反作弊数值测评集 | TencentDB Agent Memory / MemOS 2.0 Memory Hub 治理（归属、版本、权限） | 归属由 `TriageWriterOptions.owner` 盖入且不可改写；版本自 1 起、每次存储变更 +1、拒绝编辑与重试不增；私有行仅 owner 私有任务可读、共享行任意共享任务及 owner 可读、无 owner 私有行拒绝（fail closed）；台账第 41 行 | 已落地（§236.273） |
 | 供应商抽象（LLM / Embedding / Reranker / 自定义注入） | 契约测试（provider-agnostic 接口、`custom:` 前缀注入、参数透传）+ 无静默回退测 | DeepSeek、Zhipu GLM、OpenAI-compatible、本地 ONNX | Mem0（多家 LLM/embedder）、Zep | 新增 provider 不改核心路径；缺凭据在启动前失败；请求/响应字段可审计 | 已落地；R2c 已实测 Zhipu 第二家族 |
 | 弱/强模型支持 | 同配置跨模型消融（thinking 开关、`v4-pro`） | LongMemEval-S | Mem0：换提取模型 LME 91.0→88.6；Mastra 换 reader 84.23→94.87 | 强模型 ≥ 弱模型且至少 +2 点；不达标则记录并归因 | 部分：M1 thinking +4.35；`v4-pro` non-thinking −5.55；报告→读者对齐优先 |
 | 覆盖率与导出门禁 | `pnpm coverage:gate` 每文件每维度 ≥95%；`export-census` 孤儿导出 0 增长 | 全仓库 | 无 | 四维 ≥95%、基线不倒退；新模块 100% | 已达标 |

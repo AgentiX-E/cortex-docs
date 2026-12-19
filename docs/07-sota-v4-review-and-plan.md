@@ -3867,4 +3867,4 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
 **发布状态：未发。完成度 18/27 = 66.7%**——本轮没有新能力进产品列；进的是**可归因性**，那是
 让已有的 18 项可信的那一半。
 
-> **状态注记（2026-12-19，§236.272）**：本文 §38–§42 的 `18/27` 计数为当时快照，不再回写。能力台账现为 **40 行 = 29 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**；四个具名空白中**双时态边已闭合**（§236.272：`KnowledgeEdge` 世界/系统两轴 + `edgeHoldsAt` + `edgeTimeline`，台账第 40 行），余下可验证擦除、治理面、图通道。DISO Task 1 `R+` micro F1 **0.8841**（SOTA，+0.0141 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%、MR 84.30% vs MemCog 92.48%；整体可发布信号=否，npm 发布就绪（不发布）。
+> **状态注记（2026-12-19，§236.273）**：本文 §38–§42 的 `18/27` 计数为当时快照，不再回写。能力台账现为 **41 行 = 30 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**；四个具名空白中**双时态边**（§236.272）与**治理面**（§236.273：`AdmittedFact.owner`/`version` + `governanceOf`/`mayRead` + 会话 `governance()`/`canRead()`，台账第 41 行）已闭合，余下可验证擦除闭环、图通道。DISO Task 1 `R+` micro F1 **0.8841**（SOTA，+0.0141 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%、MR 84.30% vs MemCog 92.48%；整体可发布信号=否，npm 发布就绪（不发布）。

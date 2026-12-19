@@ -60141,3 +60141,42 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 余下具名空白（可验证擦除闭环、治理面版本+归属+权限、图通道 `KnowledgeFact` 生产者） | 产品行 +1 各 1 轮 | 3 轮 | ¥0 |
 | 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.273 产品具名空白 #3 闭合：记录治理（归属 + 版本 + 权限）——`governanceOf`/`mayRead` 与会话 `governance()`/`canRead()`（¥0）
+
+**零、结论先行**：四个具名空白中的第 ③ 项“治理面”（竞品表对标 TencentDB Agent Memory / MemOS 2.0 Memory Hub 的治理：谁拥有、哪个版本、谁能读）落地。`AdmittedFact` 此前没有归属也没有版本，`DisclosureSession` 只回答边界（行存在哪、哪个任务读哪个库）。本轮：`TriageWriter` 在 `admit` 时盖入 `owner`（来自 `TriageWriterOptions.owner`，经 `DisclosureSessionOptions.owner` 转发；空白 owner 抛 `TypeError` 而非记成空名）与 `version: 1`，并在每次**存储变更**上加一（`revise`、`setStale`、`promote`/`release` 共用的 `cross`；拒绝的编辑与重试的晋升不写行也不增版本；无版本旧行读作 1，其首次变更写 2）；`owner` 一经盖入不可改写。产品侧新 `packages/cortex-memory/src/disclosure/governance.ts`：`governanceOf(rows)` 产出按 id 排序的 `{ id, owner, version, scope, state }`（不返回原文；非对象/无字符串 id 跳过；空白或非字符串 owner→`undefined`；非正整数 version→1；同 id 在双库出现取高版本、平版本取先者——读侧偏好的 owner 副本）；`mayRead(record, { principal, task })` 给出权限：**私有行仅 owner 在私有任务可读**，**共享行任意共享任务及 owner 两任务可读**，**无 owner 的私有行对任何读者拒绝**（fail closed：存储说不出这是谁的记忆，就不能证明授权）；共享行 owner 未记仍可由共享任务读（发布本身已是决定）。`DisclosureSession.governance()` 直读两库（治理是记录不是证据：stale 行仍须出现并标 `stale`），`canRead(id, reader)` 作答（未知与已擦除 id 均为 false）。能力台账 40 → **41 行**：**30 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**，boundary 67 exports；本轮 **¥0**，累计 **¥229.830550** 不变。
+
+**一、改动**：
+
+- `packages/cortex-core/src/triage/writer.ts`：`AdmittedFact` 增 `owner?: string` 与 `version?: number`（JSDoc 写明迁移与失败语义）；`TriageWriterOptions` 增 `owner?: string`；构造器拒绝空白 owner（`TypeError`）；`admit` 写 `version: 1` 与条件 `owner`；`revise` 仅存储成功时 `nextVersion`，拒绝分支保持原行原文原版本；`setStale` 与 `cross`（`promote`/`release` 共用）各 +1；私有 `nextVersion(row)` 对缺失/非整数/`<1` 版本一律读 1 再加一。
+- 新 `packages/cortex-memory/src/disclosure/governance.ts`：导出 `RecordGovernance`、`GovernanceReader`、`governanceOf`、`mayRead`；私有 `governanceRecord`。头注写明“三答皆读自已记录而非复制、字段形状错误时不发明值、双库同 id 取高版本/平版本取先者”。
+- `packages/cortex-memory/src/disclosure/session.ts`：`DisclosureSessionOptions.owner?: string`（JSDoc：一个边界写一个人；缺失即 `owner: undefined` 且私有读 fail closed；空白由 `TriageWriter` 拒绝）；构造器向 `TriageWriter` 转发 `owner`；新增 `governance()` 与 `canRead(id, reader)`。
+- `packages/cortex-memory/src/index.ts`：导出 `governanceOf`、`mayRead`、`GovernanceReader`、`RecordGovernance`（带 2 行头注）。
+- 能力台账：`tools/product-capability-declarations.json` 新增第 41 行（`governanceOf`、site `packages/cortex-memory/src/disclosure/governance.ts`、无 gate——与行 15 披露边界同为默认可达）；重生成 `docs/PRODUCT-CAPABILITY-LEDGER.md`；`ledger:check`：“the record and the code agree”；module census 162→**163 reached / 31 named by a row / 132 none**。
+- `docs/USER-MANUAL.md` §6.4：新增“第五属性：`governance()` 与 `canRead()`”段落与编译示例（`owner`、版本规则、权限三条、无 owner 拒绝）；示例总数 61→**62**，§6.8 围栏行号 1549→1574。
+- 真实读数随动：导出普查 exports 2472→**2476**、withCaller 1427→**1431**（+4 = 两函数两类型）、孤儿 1045 不变；`bundle-guard` core browser 60,758→**60,917 B gzip（+159 B）**，1.08 规则内 PASS；手册浏览器探针重跑 **6/6**，提示词摘要 node = browser = restart 恒为 **1330085205**（2,546 字符，缺省路径字节不变）。
+
+- 顺带根因修复：全量并跑时 `ontology-conformance.test.ts` 的 `runs every case the suite declares and agrees at both levels` 超 5s 默认超时（单跑 1.52s；同文件上一个重型用例早已显式 `{ timeout: 30_000 }`，唯独这个更重的运行全部 98 例的用例遗漏）；补 `{ timeout: 30_000 }`，不改变断言。
+
+**二、测试与覆盖率**：
+
+- `packages/cortex-core/src/triage/__tests__/writer.test.ts`：**30 passed**（25 → +5）：owner 盖入与缺失、空白 owner 抛 `TypeError`、版本 1 起且拒绝编辑/重试晋升不增、每次存储变更 +1 且 owner 随行保留、`release` 跨库 +1、无版本旧行与不可读版本（1.5 / 0）读作 1 后首次变更写 2。triage 全套 12 文件 **336 passed**；`writer.ts` 四维 **100/100/100/100**。
+- 新 `packages/cortex-memory/src/__tests__/disclosure-governance.test.ts`：**16 passed**：`governanceOf` 6 测（字段映射与排序、旧行缺省、错误形状不发明值、跳过非行、双库取高版本、平版本取先者）、`mayRead` 4 测（私有/共享/无 owner 私有/无 owner 共享）、会话真实 SQLite 双库 6 测（owner 盖入与 `canRead` 四向、`accept` 晋升 1→2 且共享扩权、共享句自 admission 即 shared、`forget` 后不再是记录、无 owner 会话 fail closed、空白 owner 抛 `TypeError`）。`governance.ts` 四维 **100/100/100/100**；`session.ts` 在三份披露套件下 100/97.72/100/100（余一分支 `turns` 转发由全量套件覆盖）。
+- 门禁：`pnpm check` 全绿（`EXIT=0`；core 111 文件 / 2,678 测、memory 171 文件 / 2,386 测、eval 190 / 4,391、storage 13 / 167、ai 28 / 485；test:tools 4,470 passed + 19 skipped）；`guard:bundle` PASS；`census:check`、`ledger:check`、`manual:check`（7 页 62 例 91/91 选项）、`assemble-coverage`（43/37/6/0）、`docs:crosscheck`、`publish-metadata`、`guard:entry` 全过。
+
+**三、交付（全部 Lambertyan 署名，英文注释）**：cortex `b287070f`（远端 `02f6f0ca`，2,465 blobs 逐字节核对一致）：`writer.ts`、`writer.test.ts`、`governance.ts`、`disclosure-governance.test.ts`、`session.ts`、`index.ts`、`ontology-conformance.test.ts`（超时根因修复）、`USER-MANUAL.md`、`manual-run.json`、`export-census-baseline.json`、`product-capability-declarations.json`、`PRODUCT-CAPABILITY-LEDGER.md`；cortex-docs 本次提交（649 blobs 逐字节核对一致）：本 §236.273、矩阵 §4 记录治理行、推进计划 §8.2、白皮书术语表、竞品表 MemOS 行、SOTA 计划状态注记。门禁：文档仓 neutrality 57 文件 0 命中、analysis-record 全过。
+
+**四、六问回写（§236.273）**：① 完备性：四个具名空白 ③ 闭合，台账 41 行 **30 product（10 gated）**；治理面同为契约与可达性声明，无基准臂读数，不宣称准确率。② 竞品：TencentDB Agent Memory / MemOS 2.0 的 Memory Hub 治理三问（归属、版本、权限）在契约层对齐；其无公开同口径测评数字可同表对照。③ 新方法/新证据：权限由 owner + scope 推导而非第二份策略表；私有无 owner 行 fail closed；把“拒绝编辑/重试晋升不增版本、双库同 id 取高版本”写成可测语义。④ 成本：**¥0**，累计 **¥229.830550**。⑤ 位置：npm 发布就绪 ✅（不发布）；产品台账 41 行；整体可发布信号=否（LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；DISO Task 1 `R+` micro F1 0.8841 vs LogMapLLM 0.870 为 SOTA）。⑥ 下一步见表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 42 格 | 需可判精度不降的通用消歧证据 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格 | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 余下具名空白（可验证擦除闭环；图通道 `KnowledgeFact` 生产者） | 产品行 +1 各 1 轮 | 2 轮 | ¥0 |
+| 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
