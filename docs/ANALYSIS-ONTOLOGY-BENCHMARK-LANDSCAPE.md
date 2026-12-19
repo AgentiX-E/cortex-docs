@@ -774,3 +774,5 @@ SciFact 0.7759 / TREC-COVID 0.8113 / FiQA 0.4443），`BAAI/bge-reranker-v2-m3-i
 MiniLM-L-6 与 bge-reranker-base 此前已否；ArguAna 两 run 触 350 分钟上限取消，读数为**五集**（2,321 查询）。产品
 `SearchIndexOptions.candidates` 让评估 `--candidates 100 --rerank-pool 30` 可被 `{ candidates: 100, rerank }` + `search(q, 30)`
 逐项复现，无评估→产品偏差；`fig-beir-ndcg10.png` 增至 15 行（两重排行 0.7759 / 0.7478，0 CNY）。
+
+**§236.259 补记（BEIR 重排六集终值，ArguAna 缺口关闭）**：ArguAna（1,406 查询）按 6 个查询分片分别跑完（`50412448671` jina、`50412459086` bge；每片全量语料 8,674 文档、pairs 1,406×30=42,180）。六集宏均值：hybrid 0.502667；`jinaai/jina-reranker-v2-base-multilingual` **0.521628**（+1.90 点）、池化配对 −0.004632 CI[−0.012074,+0.002816] W/T/L 1055/1603/1069；`BAAI/bge-reranker-v2-m3-int8` **0.508365**（+0.57 点）、池化 −0.014445 CI[−0.023482,−0.005343] 1083/1452/1192。ArguAna：lexical 0.4865、dense 0.5972、hybrid 0.5882、融合 1:3 **0.6135**（该集最高）、jina 0.5247（−6.35）、bge 0.5266（−6.15）——交叉编码器在长论证检索上反转，与 MiniLM 的 ArguAna −14.76 同向。结论改写自 §236.257 的“五集全正”：宏观增益成立但池化逐查询不为正，默认关、按留出集启用。

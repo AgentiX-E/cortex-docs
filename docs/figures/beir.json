@@ -1,5 +1,5 @@
 {
-  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Eleven rows were run in this repository (four BM25 rows at two analyses and two constant pairs, three dense rows (the remote embedding-3 arm, the self-hosted bge-small-en-v1.5 arm and the self-hosted bge-base-en-v1.5 arm), two hybrid rows fusing BM25 and the self-hosted dense channels by the product's RRF, and two cross-encoder rows reranking the first 30 of a 100-candidate bge-small fusion with the product's rerankHits) and four are published. The self-hosted bge-small dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130), and its hybrid row reads 0.7382; the 768-dimension bge-base dense row reads 0.7364 and its hybrid row 0.7477; the jina-reranker-v2 row reads 0.7759, the highest reading on this board, all at 0 CNY. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
+  "note": "The BEIR board, SciFact split. A row exists only with a number and a source. Eleven rows were run in this repository (four BM25 rows at two analyses and two constant pairs, three dense rows (the remote embedding-3 arm, the self-hosted bge-small-en-v1.5 arm and the self-hosted bge-base-en-v1.5 arm), two hybrid rows fusing BM25 and the self-hosted dense channels by the product's RRF, and two cross-encoder rows reranking the first 30 of a 100-candidate bge-small fusion with the product's rerankHits (six BEIR collections; ArguAna via six query-sharded jobs)) and four are published. The self-hosted bge-small dense row reads 0.7200, above the published bge-small-en-v1.5 row (0.7130), and its hybrid row reads 0.7382; the 768-dimension bge-base dense row reads 0.7364 and its hybrid row 0.7477; the jina-reranker-v2 row reads 0.7759, the highest reading on this board, all at 0 CNY. The remote embedding-3 row reads 0.6385 at an estimated 0.985 CNY for SciFact (1,969,913 tokens at 0.5 CNY/M).",
   "asOf": "2026-12-18",
   "dataset": "scifact",
   "metric": "nDCG@10",
@@ -101,14 +101,14 @@
       "score": 0.7478,
       "type": "cortex",
       "source": "this repository, beir-hybrid.yml run 50319105723 of 2026-12-18",
-      "note": "The cross-encoder reorders the first 30 of an RRF over the top 100 of each channel; the product equivalent is SearchIndexOptions.candidates: 100 searched at k = 30. Five-collection macro 0.4856 to 0.5047; NFCorpus and SciDocs gave back."
+      "note": "The cross-encoder reorders the first 30 of an RRF over the top 100 of each channel; the product equivalent is SearchIndexOptions.candidates: 100 searched at k = 30. Six-collection macro 0.5027 to 0.5084; pooled paired -0.0144 (95% CI -0.0235 to -0.0053); gave back on NFCorpus, SciDocs and ArguAna."
     },
     {
       "system": "cortex hybrid, BM25 + bge-small-en-v1.5 + jina-reranker-v2 (rerank 30 of 100)",
       "score": 0.7759,
       "type": "cortex",
       "source": "this repository, beir-hybrid.yml run 50319974063 of 2026-12-18",
-      "note": "The cross-encoder reorders the first 30 of an RRF over the top 100 of each channel; the product equivalent is SearchIndexOptions.candidates: 100 searched at k = 30. Five-collection macro 0.4856 to 0.5210, positive on every one; the ArguAna run hit the 350-minute ceiling."
+      "note": "The cross-encoder reorders the first 30 of an RRF over the top 100 of each channel; the product equivalent is SearchIndexOptions.candidates: 100 searched at k = 30. Six-collection macro 0.5027 to 0.5216; pooled paired -0.0046 (95% CI -0.0121 to +0.0028); beat the fused order on five of six collections and gave back 6.35 points on ArguAna."
     }
   ],
   "absent": {

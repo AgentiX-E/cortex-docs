@@ -59593,3 +59593,40 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | R2c 处理臂 `50402292463` 完成与判读（`reader-rung.py --require-identity --require-pinned-judge`） | 1–2 h | ≤ ¥100（预注册内） |
 | OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
 | **合计** | **2–4 h（不含待触发项）** | **≤ ¥100** |
+
+## §236.259 ArguAna 查询分片补齐：BEIR 交叉编码器重排六集终值（jina 宏均值 +1.90 点，ArguAna −6.35）+ 下载路径加固
+
+**一、两条查询分片 run 的执行记录**
+
+- 参数（两 run 相同）：`datasets=arguana`、`embedding_backend=local-bge-small`、`budget_cny=1`、`depth=10`、`max_chars=12000`、`candidates=100`、`analyzer=english`、`rerank_pool=30`、`shard_count=6`、`shard_unit=queries`（本地模型，¥0）。
+- run **`50412448671`**（`jina-reranker-v2`）23:42:55Z 派发：6 片并行，单片 55–94 分钟（分片 0 1h34m、1 1h39m 重跑、2 54m54s、3 1h6m34s、4 1h33m40s、5 56m47s）；分片 1 与合并作业先后因 `public.ukp.informatik.tu-darmstadt.de` 下载失败（分片 1：attempt 1 `curl: (28)` 超时、attempt 2 fetch exit 7；合并：attempt 3 `curl: (28)`），分别重跑后成功，run attempt 4 **success**（03:06Z 左右）。
+- run **`50412459086`**（`bge-reranker-v2-m3-int8`）23:43:00Z 派发：分片 3 首跑下载超时（exit 28）→ attempt 2 重跑成功；其余 5 片 43–98 分钟（分片 0 44m、1 43m、2 1h24m、4 1h24m、5 48m）；合并 success，run attempt 2 **success**（02:21Z）。
+- 合并等值核对：CI 合并产物 `beir-hybrid` 与本地对 6 片执行 `--from-query-shards` 的合并结果**逐行相等**（`rows` 完全相同）；并集 scored 235+235+234+234+234+234 = **1,406**，pairs **42,180** = 1,406 × 30，moved 1,406；embedding texts **53,450** = 6 × 8,674 + 1,406（每片都全量嵌入 8,674 篇文档——查询分片只把重排与逐查询工作减到 1/6，不省语料嵌入），requests 4,770，tokensEstimate 13,834,523 @ 0 CNY。
+- 一处并列点浮差（如实记录）：两 run 的 ArguAna hybrid 在第 5 位小数不同（**0.588131** vs **0.588180**），来自同一查询 `test-society-simhbrasnba-con01a`（lexical 0、dense 1；hybrid nDCG 0.4307 vs 0.5000，即融合列表里并列候选在不同 CPU 的 ONNX 浮点下换了一位；lexical 与 dense 两臂逐位相等）。六集宏均值与池化统计各用本 run 的合并读数计。
+
+**二、BEIR 交叉编码器重排六集终值（本地 bge-small 384 维通道，`candidates=100`，rerank pool 30，top-10）**
+
+| 后端（自托管 ONNX，0 CNY） | SciFact | NFCorpus | FiQA | SciDocs | TREC-COVID | ArguAna | 六集宏均值 | 池化配对 Δ（95% CI） | W/T/L |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| hybrid 基线（candidates 100） | 0.738229 | 0.363440 | 0.362795 | 0.195123 | 0.768231 | 0.588180 | 0.502667 | — | — |
+| `bge-reranker-v2-m3-int8`（jina 无关，bge run） | 0.747760 | 0.356529 | 0.429122 | 0.182223 | 0.807917 | 0.526638 | **0.508365（+0.57 点）** | **−0.014445 [−0.023482, −0.005343]** | 1,083/1,452/1,192 |
+| `jina-reranker-v2`（jina run） | **0.775854** | **0.377244** | **0.444255** | **0.196397** | **0.811346** | 0.524671 | **0.521628（+1.90 点）** | **−0.004632 [−0.012074, +0.002816]** | 1,055/1,603/1,069 |
+
+- 池化 3,727 查询（300+323+648+1,000+50+1,406），bootstrap 5,000 次，seed 20261219。五集→六集的翻转：jina 池化 +0.0310（CI 全正）→ 六集 **−0.46 点（CI 跨 0）**，宏均值 +1.90 点仍正；bge 池化 +0.0141（CI 全正）→ 六集 **−1.44 点（CI 全负）**，宏均值 +0.57 点。
+- ArguAna 单集：lexical 0.486543、dense 0.597179、hybrid 1:1 0.588131；预注册融合设计 1:1.5 0.601647、1:2 0.608289、**1:3 0.613470（该集最高，高于两交叉编码器）**、1:0 0.486543、0:1 0.597179。两重排器分别 −6.35 / −6.15 点（ArguAna 的 W/T/L：jina 342/502/562、bge 437/377/592），与早先 MiniLM 的 ArguAna −14.76 同向：抽样自短查询–段落对的交叉编码器在 ArguAna 这类长论证检索上不及稠密/融合通道。
+- 采纳与产品对应：`jina-reranker-v2` 仍是四个开箱重排器中六集宏均值最高（+1.90 点，五集为正、ArguAna 为负），但六集池化逐查询不进反退、CI 跨 0；bge 池化显著为负。手册 §6.9 已改写为六集读数，明确“宏均值增益真实但逐查询池化增益不为正，只在留出集上先赢过融合再启用”；ArguAna 上最优组合是产品已有的 `SearchIndexOptions.channelWeights` 1:3（0.6134）或稠密单通道 0.5972，其余五集的最佳组合仍是 `{ candidates: 100, rerank }` + `search(q, 30)`。
+
+**三、工作流下载路径加固**
+
+- `83f5f228` → 远端 `7691e671`（Verify `50414256514` **success**）：三工作流六处 BEIR 下载改为 `curl -fSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30`；`test_beir_query_shard_wiring.py` 增 `TestBeirDatasetFetchResilience`（3 工作流全部下载步骤必须带全错误重试、≥5 次、间隔 ≥10s、`--connect-timeout 30`）→ 9 passed / 40 subtests。
+- 同一轮后续补 `-4`（强制 IPv4，六处同改、测试断言 `curl -4 `）：两次 run 共 4 次 `curl: (28)` 连接超时（分片 1×2、分片 3、合并）集中在 `public.ukp.informatik.tu-darmstadt.de`，属 runner 到镜像的路由问题；IPv4 + 全错误重试成为下一次派发的默认。
+
+**四、六问回写（§236.259）**：① 权威测评集完备性：BEIR 交叉编码器重排在**六集**（3,727 查询）全部有读数，ArguAna 缺口关闭；hybrid/dense/融合设计六集不变（ArguAna 1:3 0.6135 刷新该集融合读数）；OAEI `ra1` 与官方 `rar2-M3` 九行不变（官方不分发，无需用户操作）；R2c 处理臂在途。② 竞品穷举台账：不新增竞品；四个自托管重排器（0 CNY）读数齐全——MiniLM-L-6 负、bge-reranker-base 负、bge-v2-m3-int8 六集宏 +0.57 但池化 −1.44、jina-reranker-v2 六集宏 +1.90 池化 −0.46；主榜基线 93.40% @7,346 `[product]` vs Synap 95.6% @7,400（差 2.2 点）、Exabase M-1 96.40%（vendor grade C）、独立复现 86.5%/85.8% 不变。③ 准确率×成本同图：`docs/figures/fig-beir-ndcg10.png` 15 行（SciFact 板；两重排行 0.7759 / 0.7478，0 CNY，注记已更新为六集与池化读数，重绘 `--check` 通过因注记不入图）；`fig-llms4ol-accuracy-vs-cost.png`、`fig-oaei-ra1-f1.png`、`fig-longmemeval-accuracy-vs-cost.png` 不变。④ 可借鉴价值：开箱交叉编码器路线读完——在六集上宏均值仍以 jina 最高（0.5216），但 ArguAna 暴露单集反转与池化转负，是“按留出集启用、默认关”的直接证据；同时验证产品 `channelWeights`（1:3）在 ArguAna 上超过重排，无需新增机制。⑤ SOTA 差距与路径：整体非 SOTA 结论不变；BEIR SciFact 板最高读数仍为 jina 0.7759（0 CNY）；六集宏均值 jina 0.5216 对融合 1:1 0.5027、bge-base 融合 1:3 0.5242；OAEI `rar2-M3` SOTA 仍 ALIN 0.65；主榜差 −2.2 点。剩余：R2c 处理臂判读（`50402292463` 运行中，350 分钟上限 04:22Z）、OAEI 待外部分发（无需用户操作）。⑥ 机制自审：查询分片的等值由 2/3/6 分片单测、CI 与本地合并逐行相等、合并逐字段校验（签名/时序/覆盖/件内均值）三重钉住；两 run 合并 hybrid 的第 5 位小数差已定位到 1 条查询的并列候选浮点次序（非算法错误，lexical/dense 逐位相等）；六集统计脚本以 `rerank.baseline`/`rerank.perQuery` 逐查询配对重算，与报告 `deltaVsHybrid`/W-T-L 一致（bge 6.15 点 = −0.061543 ✓，jina 6.35 点 = −0.063460 ✓）；产品代码本轮零改动；手册与图注数字与报告 JSON 逐一核对（0.5216/0.5084/0.5027/0.6134/−0.0046/−0.0144/3,727/1,406/42,180）。
+
+**五、当前位置与剩余步骤**：机制完成度 **121/121 = 100%**；本体层可发布信号**是**、整体**否**。本轮 Runner 支出 ¥0，累计 **123.376330 CNY**（`50402292463` 预注册上限 100 另计）。
+
+| 剩余项 | 预计时间 | 预计成本（CNY） |
+|---|---:|---:|
+| R2c 处理臂 `50402292463` 完成与判读（350 分钟上限 04:22Z；到点未完成即记 cancelled） | 0–1 h（在途） | ≤ ¥100（预注册内） |
+| OAEI 官方 `rar2-M3` 参考分发后复核（官方不分发，无需用户操作） | 待外部触发 | ¥0 |
+| **合计** | **0–1 h（不含待触发项）** | **≤ ¥100** |
