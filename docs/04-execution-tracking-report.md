@@ -60217,3 +60217,38 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 余下具名空白（图通道 `KnowledgeFact` 生产者，需先给抽取步骤定价） | 产品行 +1 | 1 轮 | ¥0 |
 | 6 | `edgeTimeline` / `factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated | 1 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+## §236.275 产品具名空白 #4 闭合：图通道生产者——`knowledgeGraphOf` / `DisclosureSession.knowledge()`（¥0）
+
+**结论先行**：四个具名空白中的最后一项“图通道（`KnowledgeFact` 零生产者）”的**生产者半边**落地。此前产品里唯一构造 `KnowledgeFact` 的路径是 `semantic-facts.ts`，且只针对 `supersede.ts` 已授权的替换对；任意一条存储句没有任何类型化读法，HippoRAG 2 式图通道（PPR / 联想扩展）连可走的图都不存在。本轮以**零模型调用**补上生产者：`knowledgeUnitOf` 把一条存储句读成严格 `KnowledgeUnit`——连接词取自 `relationMarkers` 表，左首连接词切分（行内切两侧；句首连接词按首个逗号切出被引入从句；两侧各须 ≥2 词，`used to`/`no longer` 这类短语线索因此不切分而整句为一个事实），方向按 token 覆盖表而非词类默认，类型/极性来自封闭词表，跨度由 `locate`/`extractedSpan` 重算而非报告，时态由 `inferTemporality`/`modalityOf`，假设由 `deriveAssumptions`，`buildKnowledgeUnit({policy:'strict'})` 拒绝即返回 `null`；`knowledgeGraphOf(values)` 读两库原始行（跳过非对象/无字符串 id 或 text、空句、重复 id 只留先读者、`admittedAt` 非有限数被忽略），`DisclosureSession.knowledge()` 直接暴露该图谱。**检索通道未启用**：按技术设计 §22.95.4，任何图通道必须先在 AR/CR 上给出配对差值，本轮不宣称准确率。
+
+**一、改动要点**
+
+- 新 `packages/cortex-memory/src/knowledge-graph.ts`：只导出 `knowledgeGraphOf` 与 `KnowledgeGraph`（`knowledgeUnitOf`、`KnowledgeStatement` 留模块内，避免孤儿导出）。`TOKEN_CONNECTORS` 覆盖表：`because`/`since`/`due to`/`thanks to` → `causes` 且被引入从句为 `from`（因）；`so that` → `enables`；`after` → `after` 且被引入从句为较早端（`to`）；`when`/`while`/`during` → `during`；`CLASS_CONNECTORS` 提供 `causal→causes/to`、`temporal→before/to`、`conditional→condition/from`、`contrast→contrast/to` 的缺省。`TYPE_CUES`：`decided/chose/chosen/picked/opted/settled on`→`decision`、`prefer/favorite/favourite/like/love/enjoy/hate/dislike`→`preference`、`must/have to/has to/should/need to/required/deadline`→`constraint`，无命中时 future→`goal`、past→`event`、其余 `state`；`attribute`/`evaluation`/`relation` 只有模型提议者能看见，词法读者不声称。极性按否定词与 `n't` 计数（与 `grounding.ts` 同口径：计数不是作用域分析）。事实 id `${statementId}:a`/`:b`，frame id `kg:${statementId}`，`admittedAt` 作 frame `at`（事实自身 `at` 留空 → `time-anchor` 假设而非给声明编日期）。
+- `packages/cortex-memory/src/disclosure/session.ts`：`knowledge()` 直读 `private/${table}` 与 `shared/${table}` 两库原始行，返回 `KnowledgeGraph`（已擦除 id 不在记录中；双库同 id 部分晋升副本只出现一次；stale 行仍是记录）。
+- `packages/cortex-memory/src/index.ts`：导出 `knowledgeGraphOf`、`KnowledgeGraph`。
+- 能力台账：`tools/product-capability-declarations.json` 新增第 43 行（符号 `knowledgeGraphOf`、site `knowledge-graph.ts`、无 gate）；因新路径实际调用，`extractedSpan`/`inferTemporality`/`modalityOf` 从 boundary 的 instrument-only 记录中收缩；重生成 `docs/PRODUCT-CAPABILITY-LEDGER.md`：**43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap**，boundary 67→**64** exports，module census 165 reached / 33 named / 132 none；`ledger:check`：“the record and the code agree”。
+- 语义可达门禁随动：`packages/cortex-memory/src/__tests__/semantic-reach.test.ts` 的 `WIRED` 由“符号 → 单文件”改为“符号 → 文件列表”（`knowledge-graph.ts` 新导入 `KnowledgeFrame`/`KnowledgeFact`/`FactType`/`EdgeType`/`buildKnowledgeUnit`/`deriveAssumptions`，与 `semantic-facts.ts` 共享其中四项），`calls every wired value` 对每个 owner 逐一要求调用点；`docs/AUDIT-SEMANTIC-REACH.md` §3 行 1（`locate` 重算跨度）与行 9（`buildKnowledgeUnit` 拼装门禁）由 `E`/`I` 移为 `P`（P 11→**13** of 19），行 2（九种 fact 类型闭集）保持 `I`（词法表只产出六种，`attribute`/`evaluation`/`relation` 仍只由提议者产出）。
+- `docs/USER-MANUAL.md` §6.4：新增第六属性 `knowledge()` 段与编译示例（连接词切分与方向、零模型调用、strict 拒绝即缺席）；示例 63→**64**；§6.8 围栏行 1603→1621。
+- 真实读数随动：导出普查 exports 2479→**2481**、withCaller 1434→**1436**（+2）、孤儿 1045 不变（基线已重建，`export-census-gate` 24 测复跑通过）；手册浏览器探针重跑 **6/6**，提示词摘要 node = browser = restart 恒为 **1330085205**（2,546 字符，缺省路径字节不变）。
+
+**二、测试与覆盖率**
+
+- 新 `packages/cortex-memory/src/__tests__/knowledge-graph.test.ts`：**17 passed**——单事实组 5（类型 preference、跨度按 `locate` 重算只含 ≥3 字符锚点、假设 `persistence`；`at` 进 frame 并开 `time-anchor` 而不给事实编 `at`；空句/空白句经 strict 门禁返回 `null`；future→goal/planned 与 past→event；decision/constraint 词表与 `not`/`n't` 否定计数）；连接词组 7（`because` 引入因为 `from`、`so` 引入果为 `to`、证据跨度包住两端与连接词；`so that`→enables 并读入 `could`→possible/hypothetical；`before`/`while`；句首 `after` 被引入从句为较早端、两从句均 past→event；条件句两种语序 `from` 均为条件；`used to`/句首 `because` 无逗号/逗号后单短语/`So,` 四种均不切分且整句一个事实；第二连接词 `but` 折叠进第二从句只发一条 `so` 边；逐从句极性与 `contrast`）；`knowledgeGraphOf` 组 2（null/数字/空对象/非字符串 id/非字符串 text/空白句/重复 id/NaN `admittedAt` 全部按契约处理）；会话组 2（真实 SQLite 双库 `say('…because…')` + 共享规则句 → 2 units、1 条 `causes:k1:b>k1:a`、`frame.at=START`、`accept` 跨库后同 id 仍只一次且边仍在；`forget` 后图谱为空）。
+- `knowledge-graph.ts` 四维 **100/100/100/100**；`semantic-reach.test.ts` **5 passed**（白名单、调用点、两个值门禁、FSRS 不读）；会话披露相关 5 文件 **86 passed**，`session.ts` 行/语句/函数 100%、分支 98.11%（缺口系既有 `options.atoms` 分支由全量套件覆盖）。
+- 门禁：`pnpm check` 全绿（`EXIT=0`；core 111 文件 / 2,678 测、memory 173 / 2,415、eval 190 / 4,391、storage 13 / 167、ai 28 / 485；test:tools 4,470 passed + 19 skipped）；`guard:bundle` PASS；`census:check`、`ledger:check`、`manual:check`（7 页 64 例 91/91 选项）、`assemble-coverage`（43/37/6/0）、`docs:crosscheck`（80/81 + 1 跳过）、`publish-metadata`（5×13）、`guard:entry` 全过。两处红项均按根因修复：`export-census-gate` 的 totals 断言（2479≠2481，+2 新导出未重建基线 → 重建 `tools/export-census-baseline.json`）；`semantic-reach.test.ts` 的核白名单（新文件导入六个核符号 → 把 `WIRED` 改成多 owner 列表并在同一提交把 `docs/AUDIT-SEMANTIC-REACH.md` §3 两行移为 `P`）。
+
+**三、交付（全部 Lambertyan 署名，英文注释）**：cortex `b913d74c`（远端 `c0c7ce75`，2,469 blobs 逐字节核对一致）：新 `knowledge-graph.ts`、`disclosure/session.ts`、`memory/src/index.ts`、新 `knowledge-graph.test.ts`、`semantic-reach.test.ts`、`docs/AUDIT-SEMANTIC-REACH.md`、`USER-MANUAL.md`、`PRODUCT-CAPABILITY-LEDGER.md`、`product-capability-declarations.json`、`export-census-baseline.json`、`manual-run.json`。cortex-docs：本 §236.275、矩阵新增“知识图谱通道”行、推进计划 §8.2 第四次闭合与下一步、白皮书术语表新增“知识图谱生产”行、竞品表 HippoRAG 2 行更新、SOTA 状态注记更新、技术设计 §22.95.4 状态更新；neutrality 57 文件 0 命中、analysis-record 全过。
+
+**四、六问回写（§236.275）**：① 完备性：四个具名空白**全部闭合**，台账 43 行 **32 product（10 gated）**；图通道为生产者可达、检索通道未启用，不宣称准确率。② 竞品：HippoRAG 2 的判据（先配对差值）保留，机制（离线 OpenIE 每段一次 LLM）未复刻，改为零模型词法生产者。③ 新证据：零 LLM 仍能产出通过 strict 门禁的 `KnowledgeUnit`（17 测），代价是词法读者看不见 `attribute`/`evaluation`/`relation` 且每条句只保留最左一个连接词——这些限制写在模块头注。④ 成本 **¥0**，累计 **¥229.830550**。⑤ 位置：npm 发布就绪（不发布）；整体可发布信号=**否**（LME-S 93.45% vs **Recallium 98.41%**；MR 84.30% vs **MemCog 92.48%**；DISO Task 1 `R+` micro F1 **0.8841** vs LogMapLLM 0.870 为 SOTA）。⑥ 下一步见表。
+
+**五、剩余步骤更新**
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO I-I 42 格 | 需可判精度不降的通用消歧证据 | 2–4 h | ≤25 |
+| 1b | DISO C-C 44 格 | `R+` micro F1 ≥ 0.90 且 P 不降 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |

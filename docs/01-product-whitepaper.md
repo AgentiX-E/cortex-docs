@@ -2839,6 +2839,7 @@ system under test: 100 refusal(s), 0 empty result(s) of 100 question(s).
 | Information Bottleneck | 显式权衡"保真"与"紧凑"                                     | 未实现                             |
 | TD(λ) 资格迹           | 沿 DAG 反向分配信用                                        | **不存在**                         |
 | 扩散激活               | 从种子沿图扩散相关性                                       | `MemoryGraph`（未接线，TR 已回滚） |
+| 知识图谱生产           | 存储句 → 类型化事实 + 连接词许可的边（零模型调用）         | `knowledgeGraphOf` / 会话 `knowledge()`（台账第 43 行） |
 | 上下文完整性           | 隐私的正确定义是"信息流动是否符合语境"，不是"数据是否敏感" | 披露层的政策语言                   |
 | 分诊                   | 决定一条事实是私有、共享还是待定                           | 四层结构                           |
 | 记录治理               | 每条存储事实的归属（谁说的）、版本（第几次存储变更）、权限（谁能读） | `governanceOf`/`mayRead`；会话 `governance()`/`canRead()`（台账第 41 行） |

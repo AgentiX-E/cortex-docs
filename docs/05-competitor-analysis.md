@@ -6133,7 +6133,7 @@ MemoryAgentBench 的三条读数值得单独展开，因为它们直接指向我
 | **Contextier** | 91.6% @2,807 tok；独立逐会话抽取 + 混合检索（RRF）+ 事后冲突消解 | 学**成本形状**；**RRF 与我方同选** | 2,807 是成本轴上最紧的一点；它的管线与我方 `SearchIndex` 的三个决定几乎一致（RRF、逐会话、事后消解），这是一个独立收敛的证据 |
 | **Hindsight** | 94.6% @约 43.6K tok | 不学**用 5.9× 上下文换准确率** | 它是「准确率不要钱」的反例 |
 | **TencentDB Agent Memory / MemOS 2.0** | 记忆数据库化 / 记忆 OS 化，Memory Hub 治理（归属、版本、权限） | 学**治理面**（谁拥有、哪个版本、谁能读） | 治理面已闭合（§236.273：`AdmittedFact.owner`/`version` + `governanceOf`/`mayRead` + 会话 `governance()`/`canRead()`，台账第 41 行）；剩余具名空白为可验证擦除闭环与图通道 |
-| **HippoRAG 2** | OpenIE 建图 + Personalized PageRank，联想记忆 +7% F1（59.8 vs 57.0，七基准均值） | 学**判据**；暂不学**机制** | 机制要离线 OpenIE（每段一次 LLM），我方 `KnowledgeFact` 零生产者，接线前先要定价 |
+| **HippoRAG 2** | OpenIE 建图 + Personalized PageRank，联想记忆 +7% F1（59.8 vs 57.0，七基准均值） | 学**判据**；暂不学**机制** | 机制要离线 OpenIE（每段一次 LLM）；我方**图通道生产者已闭合**（§236.275，台账第 43 行：零模型调用、规则表切分连接词 + `buildKnowledgeUnit` strict 校验），检索通道按 §22.95.4 需先给 AR/CR 配对差值，未启用 |
 
 ### 26.4 三个「行业普遍没做到」的格子，以及我方的位置
 
