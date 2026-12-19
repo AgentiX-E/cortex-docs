@@ -11646,7 +11646,7 @@ no-store run / 文档表漂移四类检查与 8 个变异自检证明这些约�
 
 | 来源 | 机制/事实 | 我们的处置 |
 | --- | --- | --- |
-| OAEI 2026 DISO（官方） | Task 1 参考公开（`R+≈` 与 `R≈`），官方 `score_global.py`；榜首 LogMapLLM 0.870 | **已落地（§236.264，cortex `7dfcfdbf`；§236.265 个体臂 cortex `80ba9534`）**：`ontology-diso.ts` + `diso-prepare.py` + `diso-global.mjs` + `ontology-diso.yml`；`diso-prepare.py` 现抽取 `owl:NamedIndividual` 与 `owl:oneOf` 成员（11,058 个），`diso-global.mjs` 增加单射 label/local-name 个体区与 `--skip-individuals` 消融；词法基线 micro F1 **0.4384**（类/属性-only 0.3345；上限 0.5605），官方 scorer 逐对计数一致；下一为候选检索 + 模型补全臂（阶段 2 ≥0.569） |
+| OAEI 2026 DISO（官方） | Task 1 参考公开（`R+≈` 与 `R≈`），官方 `score_global.py`；榜首 LogMapLLM 0.870 | **已落地（§236.264 cortex `7dfcfdbf`；§236.265 `80ba9534`；§236.266 `1a550fb6`）**：`ontology-diso.ts` + `diso-prepare.py` + `diso-global.mjs` + `ontology-diso.yml`；`diso-prepare.py` 抽取 `owl:NamedIndividual`/`owl:oneOf`（11,058 个）并把 ≤80 字符单行 `rdfs:comment` 记为 `aliases`；`diso-global.mjs` 以 label/local-name + aliases 建键、**双侧唯一 + 源/目标度皆为 1 的互唯一**单射区，`--skip-individuals` 消融；`R+` micro F1 0.3345（类/属性）→0.4384（个体无别名）→**0.8141**（别名，P 1.0000、macro 0.6947），官方 scorer 逐对一致；剩余 89 C-C / 55 I-I / 3 P-P / 6 混合，下一为类对应候选检索 + 受限模型验证（≥0.858 LogMap / ≥0.870 LogMapLLM） |
 | LLMs4OL 2026 总览 | 冠军 GenuineKnowledgeKEOL 0.7762/0.9806；约束词表>模型规模；非分类关系近零 | 更新对标基线；把「闭词表约束」保持为 Reuse 的硬前提并写进报告 |
 | MemoryAgentBench（ICLR 2026） | 四能力 AR/TTL/LRU/SF；SF 多跳最好 28% | 新增 L4 仪器（FactConsolidation 子集），补 KU 的第二个独立仪器 |
 | Mem0 2026 算法 | 单遍 ADD-only + 实体链接 + 语义/BM25/实体三信号融合 | 已复刻评分公式（附录 V）；下一候选：实体链接 boost 接入检索侧 |

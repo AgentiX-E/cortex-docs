@@ -487,3 +487,6 @@ hybrid bge-base 0.7477 两行（13 行，asOf 2026-12-18），全板最高读数
 
 
 **§236.265 更新（DISO 个体覆盖缺口已补）**：审计发现 `R+` 488 格中 292 格（59.8%）两端都是个体，旧转换器只读类/属性，漏掉个体导致可召回上限 190/488、F1 上限 0.5605——§236.264 的 ≥0.65 目标在旧实现下算术不可达。本轮 `diso-prepare.py` 抽取 `owl:NamedIndividual` 与 `owl:oneOf` 成员（七本体共 11,058 个个体），`diso-global.mjs` 加单射 label/local-name 个体区（歧义键拒绝）与 `--skip-individuals` 消融；`R+` micro F1 0.3345→**0.4384**（+39 TP / +53 预测，P 1.0000），Runner `50445580432` 复跑一致、6/6 RDF 通过官方校验并与 `score_global.py` 计数一致。仍不完备：DISO Task 1 模型补全臂未跑（阶段 2 目标 ≥0.569、阶段 3 ≥0.65）；JC3IEDM-MIO 230 格国家级个体对无词法重叠，需语义/候选检索；DISO Task 2 参考私有；Conference 2026 未发布（404）；`rar2-M3` blind。
+
+
+**§236.266 更新（DISO 达 0.8141，超过 MOSAIC/Matcha，距 LogMap 家族仍差 0.044–0.056）**：`diso-prepare.py` 将单个体的短单行 `rdfs:comment`（≤80 字符、异于 label）作为 `aliases`，`diso-global.mjs` 改为 label-or-local + aliases 建键并取"键双侧唯一 + 源/目标候选度均为 1"的互唯一边。真实译码：jc3iedm `#ABW` 的 `rdfs:comment "Aruba"` 对上 MIO `Country_..._ARUBA`，jc3iedm-mio F1 0.1712→0.9102；全局 `R+` micro F1 0.4384→**0.8141**（tp 335/488，P 1.0000，macro 0.6947），Runner `50447689855` 复现，6/6 官方校验且 `score_global.py` 计数一致，0 模型调用 / 0 CNY。剩余 153 格 = 89 C-C + 55 I-I + 3 P-P + 6 混合；下一臂为类对应候选检索 + 受限模型验证（目标 ≥0.858 LogMap、≥0.870 LogMapLLM）。仍不完备项：模型臂未跑、DISO Task 2 参考私有、Conference 2026 未发布、`rar2-M3` blind、MemoryAgentBench L4 未接入、BEIR 六集外 7 集未跑。

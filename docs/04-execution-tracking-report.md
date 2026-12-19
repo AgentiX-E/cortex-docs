@@ -59830,3 +59830,49 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3b | DISO Task 1 阶段 2：候选检索 + 受限模型补全 | 先过 MOSAIC-cli 0.569（阶段 3 ≥0.65） | 3–5 h（Runner） | ≤40 |
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表 FactCon-MH 最好 5% / HippoRAG 5%） | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+
+## §236.266 零模型调用把 DISO Task 1 推到 0.8141：短注释别名 + 互唯一单射区（cortex `1a550fb6`）
+
+**零、结论先行**：上一轮实测剩余未命中里最大一块是 jc3iedm-mio 的国家级个体对（230 格）。深审本体源码发现 JC3IEDM 的 `owl:oneOf` 个体带 `rdfs:comment`（`#ABW` → `Aruba`），MIO 的国家个体带 `rdfs:label`（`ARUBA`）。把**本体自身的短单行注释**（≤80 字符、异于 label）作为个体的 `aliases` 并改为**互唯一**单射（键在双侧各唯一，且源与目标候选度均为 1），不写任何国名表、不调任何模型，`R+` micro F1 从 **0.4384 → 0.8141**（P 1.0000，macro 0.6947；`R` micro 0.7246）。已越过 MOSAIC-cli 0.569 / Matcha 0.550 / 阶段 3 目标 0.65，距 LogMapKG 0.856 / LogMap 0.858 / LogMapLLM 0.870 仍差 0.042–0.056。
+
+**一、证据链（为什么这不是硬编码而是通用规则）**：
+
+- 规则只有两句、对任意本体成立：① 单个体的单行 `rdfs:comment` 若 `≤80` 字符且不等于 label，则记作 `aliases`（超长/多行注释视为说明文字丢弃）；② 个体键 = label（无 label 时取 IRI local name）∪ aliases，归一化为小写字母数字；只在键双侧唯一时生成候选边，再保留源度=1 且目标度=1 的互唯一边。
+- 证据：`jc3iedm.owl` 中 `#ABW` 的 `rdfs:label="ABW"`、`rdfs:comment="Aruba"`；`mio.owl` 中 `Country_AW_ARUBA` 的 `rdfs:label="ARUBA"`。匹配发生在归一化键 `aruba` 上，不含国家代码表。
+- 上一轮"单射"只做了一次源侧/目标侧去重且未用注释别名，因此只到 0.4384；本轮把别名加入键空间且显式要求互唯一，jc3iedm-mio 从 25 TP 升至 **223 TP**（`|A|=236`，F1 **0.9102**）。
+
+**二、交付（cortex 本地 `865c43b1` → 远端 `1a550fb6`，6 路径，Lambertyan 署名）**：
+
+- `tools/diso-prepare.py`：`SHORT_ALIAS_MAX = 80`；`extract_individuals()` 为每个体输出 `aliases`（去重排序、剔 label、剔多行与超长）；其余字段不变。
+- `tools/diso-global.mjs`：`individualKeys()`（label-or-local + aliases，键去重）；`proposeIndividuals()` 改为"双侧键唯一候选边 → 源/目标度为 1 过滤"；docstring 说明 `ABW`→`Aruba` 证据。
+- 测试：`test_diso_prepare.py` 增断言（短注释成 alias、73→改为 86 字符长注释被丢弃）；`test_diso_global_cli.py` 增 alias 命中、label/alias 冲突（`Gamma` 键源侧出现两次）不匹配、并更新计数断言；DISO 两测试文件 **19 passed**。`shell-interpolation guard` 77 fragments clean。
+- 文档：`cortex/docs/ONTOLOGY-KERNEL.md` 新读数 + `P9` 行 + 抽取器说明；`.github/workflows/ontology-diso.yml` 头注更新。
+
+**三、真实读数（本地与 Runner `50447689855` 逐位一致，success，0 CNY）**：
+
+| pair | R+ tp/judgeable/\|A\|/\|R\| | R+ P | R+ R | R+ F1 | R F1 | 上一轮 F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| jc3iedm-mio | 223/223/236/267 | 1.0000 | 0.8352 | **0.9102** | 0.9102 | 0.1712 |
+| jc3iedm-facility | 28/28/28/43 | 1.0000 | 0.6512 | 0.7887 | 0.7887 | 0.7887 |
+| thinkhome-brick | 37/37/44/66 | 1.0000 | 0.5606 | 0.7184 | 0.5409 | 0.7184 |
+| jc3iedm-brick | 32/32/47/75 | 1.0000 | 0.4267 | 0.5981 | 0.5981 | 0.5981 |
+| city-brick | 8/8/11/19 | 1.0000 | 0.4211 | 0.5926 | 0.3056 | 0.5926 |
+| brick-smartenv | 7/7/10/18 | 1.0000 | 0.3889 | 0.5600 | 0.3214 | 0.5600 |
+| **micro** | **335/335/376/488** | **1.0000** | **0.6865** | **0.8141** | **0.7246**（R ref=609） | 0.4384 |
+| **macro** | — | **1.0000** | **0.5473** | **0.6947** | 0.5775 | 0.5715 |
+
+**阶梯消融（同一数据，同一调用）**：`--skip-individuals` 0.3345（tp 98）→ 个体 label/local 唯一（§236.265）0.4384（tp 137）→ 别名 + 互唯一 0.8141（tp 335）。Runner 日志：`diso fixture: 7 ontologies, 6 cases, 488 rplus pairs, 609 rapprox pairs, 11058 individuals`；`rplus: micro P=1.0000 R=0.6865 F1=0.8141 (tp=335 judgeable=335 ref=488 predicted=376)`；六对官方 `validate_global.py` 全 `OK`，`score_global.py` 输出 TP/judgeable/|A|/|R| 与本地逐对相等。
+
+**四、剩余误差结构（`R+`，153 格未命中）**：89 类-类、55 个体-个体、3 属性-属性、6 混合（I-C 5 / I-P 1）。其中 jc3iedm-brick 43（22 C-C / 15 I-I / 6 混合）、jc3iedm-mio 44（22 C-C / 22 I-I）、thinkhome-brick 29（20 C-C / 8 I-I / 1 P-P）、city-brick 11（5 C-C / 5 I-I / 1 P-P）、brick-smartenv 11（5 C-C / 5 I-I / 1 P-P）、jc3iedm-facility 15（全 C-C）。**下一臂主战场是 89 个类-类对应**：这些是词形不同但语义等价的类（例如 `jc3iedm` 的类 ↔ `brick` 的类），必须用候选检索（标签 token / 父类 / 域-值域签名 top-k，k≤10）+ 受限 JSON 验证，并且只能在闭集内选，逐批记录 token/CNY；预算上限 ≤¥40，超限即停。若补齐 89 格中的 ≥41 格且保持 P=1（TP 376，2·376/(376+488)=0.8724），即可越过 0.870。
+
+**五、六问回写（§236.266）**：① 完备性：DISO Task 1 现 0.8141，超过 MOSAIC-cli 与 Matcha；仍缺模型臂、DISO Task 2 私有参考、Conference 2026（404）、`rar2-M3`（blind）。② 竞品：DISO 表 13 系统读数不变；本轮未下载竞品源码。③ 新方法/新证据：注释别名 + 互唯一是"从本体自身注释取别名"的通用规则，非数据集硬编码；且零模型先压干词法信号，把模型预算留给真正的语义缺口。④ 成本：本轮 **¥0**（0 模型调用），累计 **214.351645 CNY**。⑤ 位置：机制完成度 121/121；DISO 阶段 3 达标（0.8141）；阶段 4（≥0.858 LogMap / ≥0.870 LogMapLLM）未达。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | DISO Task 1 类对应补全（候选检索 top-k + 受限 LLM 验证） | 89 个 C-C 缺口中补 ≥41 且 P 不降 → `R+` micro F1 ≥0.870（先过 LogMapKG 0.856 / LogMap 0.858） | 3–5 h（Runner） | ≤40 |
+| 2 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表操作为 5%） | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
