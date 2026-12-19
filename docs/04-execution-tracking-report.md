@@ -59770,3 +59770,63 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3b | DISO Task 1 模型补全臂 | 先过 MOSAIC 0.569，目标 micro F1 ≥0.65 | 2–4 h（Runner） | ≤40 |
 | 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |
+
+## §236.265 自审发现 DISO 设计与实现缺口：个体未被读入 → 抽取 + 单射词法实例区 + 消融（cortex `80ba9534`）
+
+**零、结论先行**：§236.264 给出的"下一步：模型补全臂，目标 ≥0.65"在旧实现下是**算术不可达**的——`R+` 488 个等价格中 **292 格（59.8%）两端都是个体**，而 `diso-prepare.py` 只复用 `extract_ontology` 读类/属性，个体从未进入夹具；类/属性-only 的召回上限是 190/488 = 0.3893，即使 precision 恒为 1，micro F1 上限也只有 380/678 = **0.5605**。本轮按 TDD 补齐个体读取与实例匹配区，`R+` micro F1 **0.3345 → 0.4384**（+0.1039），Runner `50445580432` 逐位复现，官方 `validate_global.py` 6/6 与 `score_global.py` 逐对计数全部一致，**0 CNY**。
+
+**一、缺口证据表（2026-12-19 本地统计，`R+` 六对合计 488 格）**：
+
+| 端类型 | 格数 | 占比 | 旧词法臂能否命中 |
+| --- | ---: | ---: | --- |
+| 类-类（C-C） | 187 | 38.3% | 能 |
+| 属性-属性（P-P） | 3 | 0.6% | 能 |
+| 个体-类（I-C） | 5 | 1.0% | 否（类/属性区不产出跨类） |
+| 个体-属性（I-P） | 1 | 0.2% | 否 |
+| 个体-个体（I-I） | 292 | 59.8% | 否 |
+
+其中 jc3iedm-mio 有 230/267 格是 I-I（JC3IEDM `#ABW` 等 ISO-3 国家码个体 ↔ MIO `Country_AW_ARUBA` 等带 `rdfs:label`/ISO-2 数据属性的个体），是单对最大的召回池。**定理**：任何只输出类/属性对应的对齐器，在 `R+` 上 recall ≤ 190/488 = 0.3893，partiality-corrected precision ≤ 1，故 micro F1 ≤ 2·0.3893/(1+0.3893) = **0.5605 < 0.65**；旧目标必须修正为分阶段目标。
+
+**二、交付（cortex 本地 `e317373c` → 远端 `80ba9534`，6 路径，Lambertyan 署名）**：
+
+- `tools/diso-prepare.py`：新增 `extract_individuals()`——同一 `rdflib` 边界解析每个本体，个体 = 类型为 `owl:NamedIndividual` 的 `URIRef` ∪ `owl:oneOf` 枚举成员，减去所有类/属性/注释属性/本体；输出 `{id, label?, types?}`（标签排序取首个；类型剔除 `owl:NamedIndividual`/`owl:Thing`；按 IRI 排序）；`build()` 为每个本体写入 `individuals`。七本体共 **11,058** 个个体（brick 6,363 / jc3iedm 4,088 / mio 520 / thinkhome 54 / city 17 / smartenv 17 / facility 0）。CLI 打印行增 `11058 individuals`。
+- `tools/diso-global.mjs`：新增 `proposeIndividuals()`——键 = 标签（缺标签则 local name）的小写化并去除非字母数字；**仅在源侧与目标侧键各唯一时单射配对**，歧义键（如 jc3iedm-brick 的 `Shared` 类冲突）一律拒绝；与类/属性区合并后统一评分；新增 `--skip-individuals` 消融开关（写 `meta.individuals=false`）。
+- 测试：`test_diso_prepare.py` 新增 2 条（`owl:NamedIndividual` + `owl:oneOf` 解析与最小字段、`build` 携带 individuals）；`test_diso_global_cli.py` 新增/改写 5 条（个体区、歧义拒绝、`--skip-individuals` 消融、无 individuals 夹具、RDF 格数）；DISO 两测试文件 **19 passed**。
+- 文档：`cortex/docs/ONTOLOGY-KERNEL.md` 增补缺口论证、新基线、`P8` 行；`.github/workflows/ontology-diso.yml` 头注更新。
+
+**三、真实读数（2026-12-19，本地与 Runner `50445580432` 逐位一致）**：
+
+| pair | R+ tp/judgeable/\|A\|/\|R\| | R+ P | R+ R | R+ F1 | R F1 | 旧 F1（无个体） |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| thinkhome-brick | 37/37/44/66 | 1.0000 | 0.5606 | 0.7184 | 0.5409 | 0.6392 |
+| jc3iedm-facility | 28/28/28/43 | 1.0000 | 0.6512 | 0.7887 | 0.7887 | 0.7887 |
+| jc3iedm-brick | 32/32/47/75 | 1.0000 | 0.4267 | 0.5981 | 0.5981 | 0.2143 |
+| city-brick | 8/8/11/19 | 1.0000 | 0.4211 | 0.5926 | 0.3056 | 0.5926 |
+| brick-smartenv | 7/7/10/18 | 1.0000 | 0.3889 | 0.5600 | 0.3214 | 0.5600 |
+| jc3iedm-mio | 25/25/25/267 | 1.0000 | 0.0936 | 0.1712 | 0.1712 | 0.1064 |
+| **micro** | **137/137/165/488** | **1.0000** | **0.2807** | **0.4384** | **0.3910**（R ref=609） | 0.3345 |
+| **macro** | — | **1.0000** | **0.4237** | **0.5715** | 0.4543 | 0.4835 |
+
+**消融（同一夹具、同一调用，`--skip-individuals`）**：micro P 1.0000 / R 0.2008 / F1 0.3345（tp 98 / judgeable 98 / |A| 112）→ 个体区贡献 **+39 TP / +53 预测 / +0.1039 micro F1**，未增加任何错误可判预测（judgeable 全中），0 CNY。Runner：`diso fixture: 7 ontologies, 6 cases, 488 rplus pairs, 609 rapprox pairs, 11058 individuals`；`rplus: micro P=1.0000 R=0.2807 F1=0.4384 (tp=137 judgeable=137 ref=488 predicted=165)`；六对 `validate_global.py` 全部 `OK`，`score_global.py` 输出 TP/judgeable/|A|/|R| 与本地逐对相等。
+
+**四、位置与下一臂规格（写进 `10-feature-verification-matrix.md` 阶段目标）**：
+
+| 阶段 | 判据 | 状态 |
+| --- | --- | --- |
+| 阶段 1：词法类/属性 + 个体 | `R+` micro F1 ≥ 0.40，官方 scorer 逐对一致，0 CNY | **已过（0.4384，run `50445580432`）** |
+| 阶段 2：候选检索 + 模型补全/验证 | 先过官方表最低 MOSAIC-cli **0.569** | 待做；**必须**记录 token/CNY 账单 |
+| 阶段 3：追平/超越公开表 | micro F1 **≥ 0.65**，仍不足 0.870（LogMapLLM）则如实标注差距 | 待做 |
+
+**阶段 2 的设计约束（本轮已量化的硬约束，供下一轮实现）**：闭词表全量提示不可行——brick 2,303 类、jc3iedm 2,921 类、带上 11,058 个体更不可能；因此不能照搬 Conference oracle 的"整表两端塞进一个 prompt"，必须改为**候选生成 + 受限验证**：(a) 词法/结构预过滤（标签 token 重叠、父类/域值域签名、ISO 码/数据属性值）每源实体取 top-k（建议 k=5–10）；(b) 一个受限 JSON 提示只允许在候选闭集内选 0/1 个对应，按 `caller-supplied` 线索并入 `extendAlignmentZone` 同形边界并计数拒绝；(c) 按对与批记 `promptTokens/completionTokens/CNY`，单轮预算上限 ≤¥40、超限即停并记 `budgetStopped`；(d) 项（jc3iedm-mio 的 230 个 ISO 国家码对）可用确定性标准化先试（数据属性/代码字段），但须以"通用标记：源与目标均有代码字段且归一后相等"实现，不得写死国名表。
+
+**五、六问回写（§236.265）**：① 完备性：DISO Task 1 的个体盲区已关闭（转换器 + 实例区 + 消融）；仍缺模型补全臂、Task 2 私有参考、Conference 2026、`rar2-M3`。② 竞品：DISO Task 1 官方 13 系统表不变，榜首 LogMapLLM 0.870；本轮未下载竞品源码。③ 新方法/新证据：partiality-corrected F1 上限定理把"先补个体再谈模型"变成可证伪的判据。④ 成本：¥0，累计 **214.351645 CNY**。⑤ 位置：机制完成度 121/121；DISO 阶段 1 达标（0.4384），阶段 2 未达。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1 | 20 道 `MR` 失败题判官审计（独立判官、异构） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 2 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 3b | DISO Task 1 阶段 2：候选检索 + 受限模型补全 | 先过 MOSAIC-cli 0.569（阶段 3 ≥0.65） | 3–5 h（Runner） | ≤40 |
+| 4 | MemoryAgentBench L4（FactConsolidation） | 多跳 ≥28%（v4 表 FactCon-MH 最好 5% / HippoRAG 5%） | 4–8 h | ¥0 |
+| 5 | 产品侧具名空白（双时态边等） | 产品行 +1 | 2 轮 | ¥0 |

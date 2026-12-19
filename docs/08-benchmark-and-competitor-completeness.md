@@ -484,3 +484,6 @@ hybrid bge-base 0.7477 两行（13 行，asOf 2026-12-18），全板最高读数
 
 
 **§236.264 更新（DISO Task 1 适配器已接线）**：OAEI 2026 DISO Task 1 从"仅核实"变为"已接线可复跑"——`cortex-eval/src/ontology-diso.ts`（partiality-corrected 双参考 micro/macro，100/100/100/100）、`tools/diso-prepare.py`、`tools/diso-global.mjs`、`.github/workflows/ontology-diso.yml`；lexical 基线 `R+` micro F1 0.3345，6/6 对通过官方 `validate_global.py` 且官方 `score_global.py` 计数逐对相同。仍不完备项不变：DISO Task 2 参考私有、Conference 2026 未发布、`rar2-M3` blind；新增"DISO Task 1 模型补全臂未跑（目标 ≥0.65）"。
+
+
+**§236.265 更新（DISO 个体覆盖缺口已补）**：审计发现 `R+` 488 格中 292 格（59.8%）两端都是个体，旧转换器只读类/属性，漏掉个体导致可召回上限 190/488、F1 上限 0.5605——§236.264 的 ≥0.65 目标在旧实现下算术不可达。本轮 `diso-prepare.py` 抽取 `owl:NamedIndividual` 与 `owl:oneOf` 成员（七本体共 11,058 个个体），`diso-global.mjs` 加单射 label/local-name 个体区（歧义键拒绝）与 `--skip-individuals` 消融；`R+` micro F1 0.3345→**0.4384**（+39 TP / +53 预测，P 1.0000），Runner `50445580432` 复跑一致、6/6 RDF 通过官方校验并与 `score_global.py` 计数一致。仍不完备：DISO Task 1 模型补全臂未跑（阶段 2 目标 ≥0.569、阶段 3 ≥0.65）；JC3IEDM-MIO 230 格国家级个体对无词法重叠，需语义/候选检索；DISO Task 2 参考私有；Conference 2026 未发布（404）；`rar2-M3` blind。
