@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 类通道确定性准入 + 多候选结构解析（`R+` F1 ≥0.9150 且 P ≥0.9800）
 
-> 状态：**pending（已预登记，待派发 `ontology-diso.yml`）**
+> 状态：**decided（run `50643182142`，F3 未过 → 按预登记回退类通道改动，保留个体准入，基线 0.9109）**
 > 处理臂：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`（与 §236.288 同一调用线）
 > 当前对照（已读数，§236.288，run `50640272321`）：`R+` micro P **0.9834** / R **0.8484** / F1 **0.9109**（tp 414 / judgeable 421 / |A| 509 / |R| 488；macro P 0.9692 / R 0.8131 / F1 0.8785），`R` 次参考 micro P 0.9932 / R 0.7225 / F1 **0.8365**，成本 **¥0.060398**（28 calls）。公开表 SOTA 读数（+0.0409 vs LogMapLLM 0.870）。
 
@@ -63,3 +63,44 @@
 2. 下载工件 `diso-task1`（`diso-report.json`、`diso-completions.json`）；用本地新构建 `node tools/diso-global.mjs --input cases-en.json --completions <artifact> --emit-rdf ...` 重评，核对 `R+`/`R` micro/macro、逐对计数与官方 `score_global.py` 口径；工件内 6/6 校验一致。
 3. 逐项记录：`admitted`/`admittedIndividuals` 与选择构成、剩余缺失格（C-C / I-I / I-C / I-P / P-P）、`R+` 可判假阳清单、`spentCny`；判定 F1–F5 并与 §236.288 逐项对比。
 4. 同步更新 `04-execution-tracking-report.md`（§236.289）、功能矩阵 DISO 行、推进计划 §8.1、SOTA 状态注记、成本累计与能力台账（本轮为测量迭代，台账行数不变）。
+
+## 6. 结果（decided，run `50643182142`，headSha `a69d07a0`）
+
+**判定先行**：**F1 通过、F2 通过、F3 未过、F4 通过、F5 通过**——`R+` micro P **0.9769**（<0.9800，F3 失败）、R **0.8648**、F1 **0.9174**（≥0.9150），`R` 次参考 micro F1 **0.8529**（≥0.8365），成本 **¥0.060366**。按预登记判定行「任一失败 → 回退本轮类通道改动」，已回退类通道准入与结构解析（cortex `7a0e721e` / 远端 `ac0789af`），保留 §236.288 的个体准入，DISO Task 1 SOTA 读数维持 **0.9109**（+0.0409 vs LogMapLLM 0.870），累计成本 **¥271.416874**。
+
+**一、派发与用量**：run `50643182142`（headSha `a69d07a0`，15:23:18Z `success`）。工件 meta：`items=262`、`admitted=26`、`admittedIndividuals=21`、`batches=28`、`calls=28`、**20,527 prompt + 2,414 completion tokens**、`selections=124`、`conflictsDropped=2`、`spentCny` **¥0.060366**、`complete=true`；全部失败/截断/预算/解析计数为 0。提示 token 与 §236.288 相同（20,527），completion token 2,418→2,414。
+
+**二、官方口径读数**（工件与本地 `diso-global.mjs --completions` 重评 `rplus`/`rapprox`/逐对全部相等；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 一致）：
+
+| 指标（`R+` 为主） | §236.288 基线 | 本轮实测 | 离线投影（§3） | Δ vs 基线 |
+| --- | ---: | ---: | ---: | ---: |
+| micro P | 0.9834 | **0.9769** | 0.9815 | −0.0065（**F3 未过**） |
+| micro R | 0.8484 | **0.8648** | 0.8689 | +0.0164 |
+| micro F1 | 0.9109 | **0.9174** | 0.9217 | +0.0065（F2 过 ≥0.9150） |
+| tp / judgeable / predicted | 414 / 421 / 509 | **422 / 432 / 522** | 424 / 432 / 524 | tp +8、judgeable +11、pred +13 |
+| macro P / R / F1 | 0.9692 / 0.8131 / 0.8785 | 0.9553 / 0.8445 / **0.8925** | 0.9607 / 0.8458 / 0.8954 | F1 +0.0140 |
+| `R` 次参考 micro P / R / F1 | 0.9932 / 0.7225 / 0.8365 | 0.9934 / 0.7471 / **0.8529** | 0.9934 / 0.7471 / 0.8529 | F1 +0.0164 |
+
+逐对 `R+` F1：`brick-smartenv` 0.9444（17/18/29）、`city-brick` 0.8571（15/16/26）、`jc3iedm-brick` 0.8000（50/50/86）、`jc3iedm-facility` 0.9535（41/43/43）、`jc3iedm-mio` 0.9611（247/247/260）、`thinkhome-brick` 0.8387（52/58/78）。
+
+**三、归因（F3 失败来自同提示模型重放翻转，而非确定性准入）**：
+
+- 确定性类通道 26 项相对基线新增 **15 对**：**10 TP + 1 可判假阳（`brick-smartenv Region→DUL#Region`）+ 4 非可判**；其余 11 项与基线模型选择重合。
+- 本轮相对基线新增 18 对、移除 5 对（全部在 `jc3iedm-mio`）。移除的 5 对为模型在无结构信号项上的选择翻转：2 TP（`PERSON→contact#Person`、`PERSON→Person`）+ 3 非可判（`Power_plant__hydroelectric/nuclear/thermal→PowerPlant`）；新增的 3 对模型选择为 `jc3iedm-brick LIGHT-4→Brick#Light`（非可判）与 `thinkhome-brick Campus→rec#Campus`、`BuildingOntology#Door→rec#Door`（2 可判假阳）。
+- 净效应：`jc3iedm-mio` 少 2 TP/5 预测、`thinkhome-brick` 多 2 可判假阳/2 预测，judgeable 净 0（432）。若模型选择保持基线不变，仅叠加确定性类准入的读数应为 tp 424 / judgeable 432 / predicted 524、P 0.9815 / R 0.8689 / F1 0.9217（即离线投影），可通过 F1–F5；实际 F3 差 0.0031（约 1.35 个可判假阳）。
+- **重放非确定性证据**：两次 run 的 prompt tokens 完全相同（20,527）、批数相同（28）、`temperature=0`，completion tokens 仅差 4（2,418 vs 2,414），但 8 对选择发生翻转。单次运行的模型选择方差足以吞掉 ~0.0015 的精度余量，后续预登记必须把重放方差纳入设计（确定性准入与模型选择解耦、或在同一 run 内多次解码取稳定交集/多数，或先稳定解码配置）。
+
+**四、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | success、6/6 官方对拍一致、`complete=true`、失败与预算计数 0、本地重评逐字段相等、`items=262`、`batches=28`、`calls=28`、`admitted=26`、`admittedIndividuals=21`、提示与 §236.288 相同 | 全部满足（`admitted=26`、`admittedIndividuals=21`、`selections=124`、`conflictsDropped=2`、20,527+2,414 tokens、本地重评与工件相等、官方 6/6 一致） | **通过** |
+| F2 | `R+` micro F1 | ≥ 0.9150 | **0.9174** | **通过** |
+| F3 | `R+` micro P | ≥ 0.9800 | **0.9769**（422/432） | **未过** |
+| F4 | `R+` micro R 与 `R` 次参考 | R ≥ 0.8484（tp ≥ 414）；`R` micro F1 ≥ 0.8365 | R **0.8648**（tp 422）；`R` micro F1 **0.8529** | **通过** |
+| F5 | 成本 | ≤ ¥5 | **¥0.060366**（28 calls） | **通过** |
+| 判定 | F1∧F2∧F3∧F4 全过 → 保留；任一失败 → 回退 | — | F3 未过 | **回退（cortex `7a0e721e` / 远端 `ac0789af`），基线 0.9109** |
+
+**五、成本**：本轮 **¥0.060366**，累计 **¥271.416874**（¥271.356508 + ¥0.060366）。
+
+**六、剩余格与下一步**：回退后剩余 `R+` 缺失 **74 格**（41 C-C / 24 I-I / 5 I-C / 1 I-P / 3 P-P）。下一步：① 1b C-C 先解决重放稳定性（同提示多次解码或稳定解码配置，把模型选择方差压到 0），再仅准入「零新增可判假阳」子集；② 1c 剩余 24 I-I（16 金标在候选中、8 无候选）；③ #2 吸收率路径、#4 MAB L4 仪器。
