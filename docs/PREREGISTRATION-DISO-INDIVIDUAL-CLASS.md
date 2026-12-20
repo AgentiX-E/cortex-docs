@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 个体→类跨越类型（I-C）候选补全通道（`R+` F1 ≥0.9040 且 P ≥0.9800）
 
-> 状态：**pending**——派发前登记；Result 节在 Runner 读数后追加并给出 F1–F5 逐条判定。
+> 状态：**decided（未通过，已按预登记回退）**——§6 记录 Runner run `50563624333` 的读数与 F1–F5 逐条判定：F1 `R+` micro F1 **0.9002 < 0.9040 未过**、F2 P **0.9807 ≥ 0.9800 过**、F3 R **0.8320（tp 406）< 0.8381 未过**、F4 词法臂 0.8343 与 262/29/8 清单过、F5 complete/成本过；成本 ¥0.060974（预算 25）。I-C 通道及合并放宽已回退（cortex 回退提交 `2c76918c`）。
 > 处理臂：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`（在 §236.277 同一调用线上新增第三组 I-C 项）
 > 当前对照（已读数，§236.277，run `50559747743`，headSha `4788afd3`）：`R+` micro P **0.9808** / R **0.8381** / F1 **0.9039**（tp 409 / judgeable 417 / |A| 494 / |R| 488；macro F1 0.8577），公开表 SOTA 读数（+0.0339 vs LogMapLLM 0.870）。
 > 预登记基线代码：cortex 本轮 I-C 通道改动（`ontology-diso-completion.ts` 候选构建/提示、`tools/diso-complete.mjs` 第三组与合并、`tools/diso-global.mjs` 合并规则）。
@@ -60,3 +60,43 @@
 2. 下载工件 `diso-task1`（`diso-report.json`、`diso-completions.json`、`diso-completions.json.meta`）；用本地新构建 `node tools/diso-global.mjs --input cases.json --completions <artifact> --emit-rdf ...` 重评，核对 `R+`/`R` micro/macro、逐对计数与官方 `score_global.py` 口径；工件内 6/6 `validate_global.py` 一致。
 3. 逐项记录：I-C 8 项的选择（4 个有金项 5 候选应选、4 个非金项应拒）、`added`/`dropped`、I-C TP/FP 与可判假阳、跨 kind 源复用 accepted 数；判定 F1–F5 并与 §236.277 逐项对比。
 4. 同步更新 `04-execution-tracking-report.md`（§236.278）、功能矩阵 DISO 行、推进计划 §8.1、SOTA 状态注记、`cortex/docs/ONTOLOGY-KERNEL.md` 与成本累计。
+
+## 6. 结果（decided，run `50563624333`，headSha `7ae5cca1`；未通过，已回退）
+
+**判定先行**：**F1 与 F3 未过，已按预登记回退**——`R+` micro F1 **0.9002**（< 0.9040；较 §236.277 的 0.9039 **−0.0037**）、R **0.8320**（tp 406 < 409；< 0.8381）、P **0.9807**（≥ 0.9800 过）。I-C 通道本身命中 1 条真阳（`COIL→Coil`）并选 1 条非金非可判（`PAU→PAU`）；但同一批类/个体项在重放中丢掉 4 条真阳（`jc3iedm-mio` 的 `PERSON→Person`/`PERSON→wordnet Person`，`thinkhome-brick` 的 `Window→Window`/`Door→Door`）与 3 条非金选择（`Power_plant` 三父类兄弟），净 tp −3。预登记不允许只按机制局部收益判定，也不允许事后挑批；本轮代码改动（候选/提示、第三组、合并放宽、对应测试与导出普查基线）已全部回退（cortex 提交 `2c76918c`，回退后本地树与 §236.277 提交逐字节一致；受影响测试 58 + 37 全过；`census:check` 回到 exports 2,490 / orphaned 1,054）。
+
+**一、派发与用量**：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`，工件 meta：`items=262`、`batches=29`、**calls=29**、**20,763 prompt + 2,431 completion tokens**、select **95**、`spentCny` **¥0.060974**、`complete=true`；`truncated`/`emptyContent`/`failedCalls`/`budgetStopped`/`unparsed`/`notAnObject`/`missingMatches`/`conflictsDropped` 与逐原因 `dropped` 全 0。
+
+**二、官方口径读数**（工件 `diso-report.json`；本地 `diso-global.mjs --completions` 对照复核一致）：
+
+| 指标（`R+` 为主） | 本轮（含 I-C，run `50563624333`） | §236.277（run `50559747743`） | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9807** | 0.9808 | −0.0001 |
+| micro R | **0.8320** | 0.8381 | **−0.0061（tp 406 vs 409）** |
+| micro F1 | **0.9002** | 0.9039 | **−0.0037** |
+| tp / judgeable / predicted / \|R\| | 406 / 414 / 489 / 488 | 409 / 417 / 494 / 488 | tp −3，judgeable −3，predicted −5 |
+| macro P / R / F1 | 0.9657 / 0.7795 / **0.8558** | 0.9662 / 0.7836 / 0.8577 | F1 −0.0019 |
+| `R` 次参考 micro P / R / F1 | 0.9931 / 0.7110 / 0.8287 | 0.9932 / 0.7159 / 0.8321 | F1 −0.0034 |
+
+逐对 `R+` F1：`brick-smartenv` 0.8750（14/18，不变）、`city-brick` 0.7879（13/19，不变）、`jc3iedm-brick` **0.7179**（42/75，pred 66；41→42 唯一 +1 TP 来自 `COIL→Coil`）、`jc3iedm-facility` 0.9535（41/43，不变）、`jc3iedm-mio` **0.9550**（244/267，pred 257；−2 TP）、`thinkhome-brick` **0.8455**（52/66，pred 77；−2 TP）。
+
+**三、选择构成与归因（95 = 类通道 67 + 个体通道 26 + I-C 2；按同一候选清单归属）**：
+
+- I-C 两批（`jc3iedm-brick` 6 项、`jc3iedm-mio` 2 项）共选 **2 条**：`COIL→Coil`（**TP**，金标 5 条中的 1 条）、`PAU→PAU`（非金、非可判 FP，未影响 P）；`REGION`（2 金候选）、`SAFE`、`SLAB` 与 `WING`、`BLOCK`、`ROLE` 均返回空选。I-C 净效果 = **+1 TP、+1 非可判预测**。
+- 其余 93 条选择与 §236.277 的 100 条按题对比：`jc3iedm-mio` 少 5 条（2 TP `PERSON→Person`/`PERSON→wordnet Person` + 3 非金 `Power_plant__{hydroelectric,nuclear,thermal}→PowerPlant`），`thinkhome-brick` 少 2 条（均 TP：`Window→Window`、`Door→Door`）；这两题输入项、提示与批构成均未改动（I-C 批仅追加在其后），属 `deepseek-chat` 重放非确定性；回归 **−4 TP / −3 非金**，大于 I-C 的 +1 TP。
+- 因此本轮读数不能归为 I-C 机制失败（它只选中 5 金标中的 1 条，且未选中任何可判假阳），但按预登记阈值与回归即回退原则，代码与导出基线全量回退。
+
+**四、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | `R+` micro F1 | ≥ 0.9040 | **0.9002** | **未过** |
+| F2 | `R+` micro P | ≥ 0.9800 | **0.9807** | 通过 |
+| F3 | `R+` micro R | ≥ 0.8381（tp ≥ 409） | **0.8320**（tp 406；I-C TP k=1） | **未过** |
+| F4 | 缺省词法臂 / 候选清单 | 0.8343；262/29/8 | 0.8343；262/29/8 | 通过 |
+| F5 | 完整性与成本 | `complete=true`，`failedCalls=0`，`budgetStopped=0`，≤¥25 | complete=true，全 0，¥0.060974 | 通过 |
+| 判定 | 任一失败 → 回退并记负结果 | — | F1、F3 失败 | **回退（`2c76918c`）** |
+
+**五、成本**：本轮 **¥0.060974**，累计 **¥230.011078**（预算 ≤25 未触顶）。回退后 DISO Task 1 保持 §236.277 的 `R+` micro F1 **0.9039** / P 0.9808 / R 0.8381，仍为公开表 SOTA 读数（+0.0339 vs LogMapLLM 0.870）；候选清单回到 254 项 / 27 批。
+
+**六、教训与下一步**：① 任何新增批都会让同一 `deepseek-chat` 重放波动（本轮 −4 TP），小步机制的单次读数须与同 commit 的基线配对（或重复取均值）才可归因；② I-C 闭集覆盖（5/5）已证明，但模型对 `REGION`/`SAFE`/`SLAB` 选择保守（仅 1/5），单纯追加第三批不划算；后续若要重试须把 I-C 项并入既有个体批（不增加批数）并预登记重复/配对设计，先离线确认 prompt 与批次成本；③ 参见 §04 剩余表，不改变其他优先级。

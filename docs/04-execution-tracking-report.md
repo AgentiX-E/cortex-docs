@@ -60362,3 +60362,48 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.278 DISO Task 1 I-C 跨 kind 个体→类补全通道：负结果（`R+` F1 0.9002，按预登记回退；基线保持 0.9039）
+
+**零、结论先行**：§236.277 剩余 79 格中有 **5 个 I-C 格**（`jc3iedm-brick` 的 `COIL→Coil`、`REGION→Region×2`、`SAFE→Safe`、`SLAB→Slab`），源侧为无 `rdf:type` 的 JC3IEDM 大写个体、目标侧为同名 brick 类，且同一源个体已在个体通道匹配到目标个体（many-to-many 跨 kind）。按 `docs/PREREGISTRATION-DISO-INDIVIDUAL-CLASS.md` 预登记实现第三组闭集补全（源个体按折叠名匹配**未被类通道匹配**的目标类，携带父类上下文；合并时仅对 I-C 选择允许复用已匹配个体源）并离线核对 **5/5 金标全在闭集**（8 项中另 4 项 `PAU`/`WING`/`BLOCK`/`ROLE` 为非金）。Runner run **`50563624333`**（headSha `7ae5cca1`，`deepseek-chat`，29 calls、20,763 prompt + 2,431 completion tokens、**¥0.060974**，95 选择，全部失败/预算/冲突丢弃为 0）读数：`R+` micro P **0.9807** / R **0.8320** / F1 **0.9002**（tp 406 / judgeable 414 / |A| 489），**F1 < 0.9040 且 R < 0.8381，未通过预登记**。归因：I-C 两批只选了 5 金中的 1 条真阳（`COIL→Coil`）+ 1 条非金非可判（`PAU→PAU`），`REGION`/`SAFE`/`SLAB`/`WING`/`BLOCK`/`ROLE` 全空选；同 commit 重放的既有类项丢掉 7 条（4 TP：`jc3iedm-mio` 的 `PERSON→Person`/`PERSON→wordnet Person`，`thinkhome-brick` 的 `Window`/`Door`；3 非金：`Power_plant` 三父类兄弟），净 tp −3。按预登记**全量回退**（cortex 回退提交 `2c76918c`，本地树与 §236.277 提交逐字节一致；受影响 58 + 37 测试全过；`census:check` 回到 exports 2,490 / orphaned 1,054）。DISO Task 1 保持 **0.9039 SOTA 读数**，累计成本 **¥230.011078**。
+
+**一、改动与回退**：
+
+- `packages/cortex-eval/src/ontology-diso-completion.ts`：新增 `buildDisoIndividualClassCompletionItems`（跳过有 `rdf:type` 的源个体；候选为折叠名同名且未被类通道匹配的目标类；id 去重按码点排序、cap 默认 10、越界 `RangeError`）、`buildDisoIndividualClassCompletionPrompt` 与 4 个类型；`ontology-diso-individuals.test.ts` 追加 7 测（5 功能 + 1 排序 + 1 prompt/parse），模块四维覆盖率 **100/100/100/100**、三套件 65 passed。
+- `tools/diso-complete.mjs`：第三组 `individual-class`（`--items-only` 新增 `individualClassItems` 键，总项 254→262 / 批 27→29）；I-C 选择带 `crossKind` 标记，合并仅对其放宽源冲突。`tools/diso-global.mjs`：`--completions` 合并按同一语义对「源属于词法个体匹配集合」复用放行，已匹配目标与 exact repeat 仍拒绝。CLI 测试新增 3 项（共 18 passed；global+prepare 22 passed）。
+- 导出普查基线重建：exports 2,496 / withCaller 1,436 / orphaned 1,060（+6 = 4 类型 + 2 函数）→ 回退后回到 2,490 / 1,436 / 1,054。
+- `pnpm check` 在功能提交上全绿（build/lint/typecheck/tools/eval/core/memory/coverage gate/census/ledger/docs crosscheck/prettier）；回退提交通过受影响测试与 `census:check`。
+
+**二、读数与归因（run `50563624333`，headSha `7ae5cca1`，artifact `diso-task1`）**：
+
+| 指标（`R+` 官方 scorer 口径） | 本轮（含 I-C） | §236.277 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9807** | 0.9808 | −0.0001 |
+| micro R | **0.8320** | 0.8381 | **−0.0061（tp 406）** |
+| micro F1 | **0.9002** | 0.9039 | **−0.0037** |
+| tp / judgeable / predicted / \|R\| | 406 / 414 / 489 / 488 | 409 / 417 / 494 / 488 | tp −3，judgeable −3，predicted −5 |
+| macro P / R / F1 | 0.9657 / 0.7795 / **0.8558** | 0.9662 / 0.7836 / 0.8577 | F1 −0.0019 |
+| `R` micro P / R / F1 | 0.9931 / 0.7110 / 0.8287 | 0.9932 / 0.7159 / 0.8321 | F1 −0.0034 |
+
+逐对 `R+` F1：`brick-smartenv` 0.8750、`city-brick` 0.7879、`jc3iedm-brick` **0.7179**（42/75，pred 66；C-C? 不，I-C `COIL` +1 TP，P 1.0）、`jc3iedm-facility` 0.9535、`jc3iedm-mio` **0.9550**（244/267，pred 257；−2 TP）、`thinkhome-brick` **0.8455**（52/66，pred 77；−2 TP）。
+
+选择 95 = 类 67 + 个体 26 + I-C 2；I-C 选择 `COIL→Coil`（TP）+ `PAU→PAU`（非金、非可判 FP）；其余 7 条消失全在类项（`jc3iedm-mio` 5、`thinkhome-brick` 2，输入与提示未变，属 `deepseek-chat` 重放波动）。预登记判据：F1 0.9002 < 0.9040 **未过**、F2 0.9807 ≥ 0.9800 过、F3 0.8320 < 0.8381 **未过**、F4 0.8343 与 262/29/8 过、F5 complete true / ¥0.060974 过 → **回退**。
+
+**三、结论与经验**：① I-C 候选闭集覆盖（5/5）确定可行，但模型对 `REGION`/`SAFE`/`SLAB` 保守（仅 1/5）；追加独立第三批既不增加命中又让整轮暴露在 chat 重放波动下（本轮 −4 TP），单次小步实验需配对/重复设计或并入既有批才可归因；② 回归即回退原则执行，基线读数与代码回到 §236.277（`R+` F1 0.9039 / P 0.9808 / R 0.8381，公开表 SOTA +0.0339 vs LogMapLLM 0.870）；③ 成本新增 ¥0.060974，累计 **¥230.011078**。
+
+**四、六问回写（§236.278）**：
+
+① 完备性：DISO Task 1 读数未变（0.9039；still SOTA），I-C 通道经预登记实验后回退；能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（测量迭代）。② 竞品：公开 Task 1 表 LogMapLLM 0.870 仍为最近竞品，cortex 0.9039 领先 0.0339；无新增可复现竞品 harness。③ 新方法/新证据：I-C 闭集覆盖 5/5 与模型命中 1/5 的实测；`deepseek-chat` 重放方差在 29 批下可造成 −4 TP（提示与项不变）；验证了「跨 kind 源复用」合并语义的实现与单候选风险（`PAU` 非金被选）。④ 成本：本轮 ¥0.060974（预算 25 未触顶），累计 **¥230.011078**。⑤ 位置与差距：DISO Task 1 `R+` F1 0.9039（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：见下表（I-C 从「已试回退」转入「需并入既有批+配对设计」档，不占本轮优先）。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO C-C 43 格（类通道候选扩展）：21 `noitem` + 17 `ambiguous-label` + 4 `token-overlap` + 1 `notinlist` | `R+` micro F1 ≥ 0.91 且 P ≥ 0.9800（新预登记、先离线闭集/配对设计） | 2–4 h | ≤25 |
+| 1b | 剩余 27 I-I 格（含 11 无共享键跨语言局部名格，如 `SEC`↔`unitSecond`） | 类型/词法映射（非闭集补全），需先预登记离线覆盖 | 2–4 h | ≤25 |
+| 1c | I-C 重试（可选）：5 金标闭集已覆盖（5/5），须把 8 项并入既有类/个体批（不增加批数）并用重复/配对抵消 chat 方差 | 配对 ΔF1 > 0 且 P ≥ 0.9800；否则不再追加批 | 2–3 h | ≤5 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | `edgeTimeline`/`factTimeline` 接臂配对消融（`fact_timeline=1` 可直接派发，78 题 KU） | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
