@@ -60453,3 +60453,21 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | `edgeTimeline` 接臂配对消融（`edge_timeline` input/treatment） | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.280 MR 跨厂牌判官审计（GLM-4.6 三遍多数票）：零翻转，F3 未过；MR 失败确为回答错误而非判官误杀
+
+**零、结论先行**：对 run `50398284811` 的 MR 制品（121 题，`deepseek-chat` 判官，108/121 = **89.26%**，13 题错）按 `PREREGISTRATION-MR-JUDGE-AUDIT.md` 派发 `judge-audit.yml` `mode=regrade`、`model=zhipu:glm-4.6`（pinned、thinking disabled、temperature 0）、`passes=3`、`limit=121`、`population=all`、`scorer=full`，run **`50569387958`**（headSha `7232cd30`，`success`，02:16Z–03:06Z，工件 `judge-audit`：`judge-regrade.json` / `judge-regrade.txt` / `judge-verdicts.json` / `regrade-plan.txt`）。读数：`judged=120`（有因除外 `37f165cf` 的 `answer=null`）、`regradedCorrect=108`、**`agreesWithArtifact=120/120`**、`flips=0`、`artifactOnlyCorrect=0`、`regradeOnlyCorrect=0`、`ties=0`、`parse.calls=72 / unrecognised=0`、`channels`（360 verdicts）= exact 213 / numeric 75 / judge 72（20.0%）/ structural 0 / unjudged 0。**F3 净改判 = 0 < +3 → 未过**：跨厂牌多数票逐题确认记录判分，MR 读数不变（**84.30%** 参考管线 / **89.26%** 本制品，仍对 MemCog **92.48%** 差 −3.2/−5.9 点），不进入判官口径评审；差距为读者答案精度，13 道失败中 11 道计数/数值读错、1 道拒答（`a1cc6108`，金标 11）、1 道空回答（`37f165cf`，金标 856）。
+
+**一、逐题核对（`judge-verdicts.json` 120 行）**：记录 108 题对 → 3 遍全票 `true`（0 撤销）；记录 12 题错（有答案者）→ 3 遍全票 `false`（0 救回）：`6d550036`（1 vs 2）、`gpt4_a56e767c`（3 vs 四）、`46a3abf7`（2 vs 3）、`gpt4_2f8be40d`（4 vs 三）、`gpt4_15e38248`（3 vs 4）、`gpt4_7fce9456`（5 vs 四）、`d851d5ba`（$8,750 vs $3,750）、`gpt4_ab202e7f`（7 vs 五）、`gpt4_731e37d7`（$220 vs $720）、`bf659f65`（2 vs 3）、`f35224e0`（≈16 vs 27）、`a1cc6108`（拒答 vs 11）。逐题 verdict 与 `judge-regrade.txt` 计数逐项一致。
+
+**二、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性 | judged=121、无 unjudged、3 遍完成 | judged=120（1 题 `answer=null` 有因除外）、unjudged=0、3 遍完成；身份两行 + `matchesArtifact=false` 警告在案 | **通过（有因除外 1 题）** |
+| F2 | 成本 | ≤ ¥5 | 72 次短判官调用（工具未记 usage，量级 <¥1） | **通过** |
+| F3 | 净改判 | ≥ +3 题 | **0**（rescued 0 / revoked 0 / ties 0） | **未过** |
+| F4 | 交叉核对 | 记录 rescued/revoked 题号 | rescued ∅（0/12）、revoked ∅（0/108） | 通过 |
+| F5 | 判定 | F1∧F2∧F3 → 判官评审；否则维持读数 | F3 未过 → **维持记录读数** | 维持 |
+
+**三、结论与下一步**：① 判官校准：`deepseek-chat` 与 `zhipu:glm-4.6` 在 MR 人口上 100% 一致，80% verdict 走确定性通道（exact/numeric），判官既非宽松也非严格；MR 提升只能从读者答案精度入手，而非换判官或放宽判据。② 失败集中在 multi-session 的**跨会话计数与金额**——恰是 `sessionClock`/`factTimeline` 通道直接针对的推理；`fact_timeline` 高剂量配对消融（run `50568861276` / `50568878649`，`windows=8`，576 题/侧，待读数）将给出该通道是否命中这类题的证据。③ 三遍零翻转 → 自有判官在 MR 上稳定，后续无需再做同厂牌 flip 复核。④ 成本：72 次短调用量级 <¥1（不记入累计），累计保持 **¥230.071832**。⑤ 位置与差距不变：DISO Task 1 `R+` F1 **0.9039**（SOTA）；LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。
