@@ -61057,3 +61057,29 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 2 | supersede 暂不再派发，直到另立新预登记并把安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」 | 新预登记 F1–F5 | ≤5 |
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.294 DISO Task 1 剩余 60 格离线上限分析（¥0，0 模型调用；不派发新实验）
+
+**零、结论先行**：对 run `50648894840`（`R+` micro F1 0.9264）的剩余 60 格（31 C-C / 20 I-I / 5 I-C / 3 P-P / 1 I-P）逐一做离线覆盖与规则模拟，**没有找到任何在 `P ≥ 0.9800` 闸门下可接受的确定性准入或候选生成规则**；所有候选规则要么引入可判假阳（单条规则最多 15 个），要么候选量爆炸（559 对仅 3 个金标），最优的单候选折叠规则也因 1 个可判假阳使 P 投影 0.9795 低于 0.9800。因此本轮不派发新实验，保持 0.9264 读数与 `supersede` 回退后的现状；下一步应转向模型侧提示或更强模型，而不是继续在 DISO 残余格上加确定性规则。
+
+**一、剩余 60 格重算（exact 运行提交 vs `R+` 参考）**：预测 522 对、参考 488 对，缺失 **60** 格：C-C 31 / I-I 20 / I-C 5 / P-P 3 / I-P 1（与 §236.292 一致）。I-I 20 格中 **12 格 in_cand**（9 个条目：`AIR`×2、`LIQUID`、`VOLUME`×3、`MINUTE`、`SECOND`、`Gas`、`Heat`、`Water`、`Hail`）与 **8 格 no_item**（`unitYear`、`AFGHAN`、`BETA`、`DEG`、`GUARAN`、`SUPPRT`、`HMD`、`VANUAT`）。
+
+**二、I-I in_cand 的模型行为**：9 个条目中模型仅在 `LIQUID` 选了 1/2 个金标（`Brick#Liquid`，漏 `BrickTag#Liquid`），其余 8 个条目全部弃权（`AIR` 两候选均金标、`VOLUME` 4 候选中 3 金标、`MINUTE`/`SECOND` 单候选金标、`Gas`/`Heat`/`Water`/`Hail` 各 1 金 1 非金）。弃权原因可归为：源别名/类型与候选语义冲突（如 `AIR` 别名写「运输方式」、`VOLUME` 别名写「水雷区」、`Gas`/`Heat` 源类型 `FinalEnergy`/`UsefulEnergy` 对候选 `Substance`/`Tag`），提示词明确要求用别名与类型区分，模型因此保守拒绝。这是提示词与参考标注口径的冲突，不是解析或管线缺陷。
+
+**三、离线规则模拟（全部否决）**：
+
+| 规则 | 新增对 | 金标 TP | 可判假阳 | 非可判假阳 | 结论 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 单候选折叠标签匹配（放宽大小写，源带别名） | 9 | 2 | 1 | 6 | 否决：仅 `MINUTE`/`SECOND` 2 TP；`FOOT→Foot` 1 个可判假阳使 P 投影 0.9795 < 0.9800 |
+| 多候选全同名标签全选 | 32 | 10 | 9 | 13 | 否决：P 投影约 0.963 |
+| 同上且源局部名无 `-N` 编号 | 21 | 10 | 5 | 6 | 否决：P 投影约 0.971 |
+| 目标局部名 == 源标签（单候选） | 61 | 0 | 0 | 61 | 否决：0 金标 |
+| 源标签为候选标签前缀（单候选） | 90 | 3 | 3 | 84 | 否决：`AFGHAN`/`GUARAN`/`VANUAT` 3 TP 伴随 3 可判假阳与 84 噪声 |
+| 候选标签为源别名的词序列（单候选） | 559 | 3 | 5 | 551 | 否决：候选量爆炸 |
+| 未匹配源 → 已匹配同名目标（单候选） | 79 | 2 | 15 | 62 | 否决：多对一参考格仅 2/79 金标 |
+| 单候选 `token-overlap` 且源有父类准入 | 30 | 2 | 3 | 25 | 否决：`Control_zone`/`DeviceStatusProfile` 2 TP 伴随 3 可判假阳（`Rail_facility__repair`、`Transport_facility`、`LIGHT`） |
+| 无父类单候选 `ambiguous-label` 准入 | 4 | 1 | 3 | 0 | 否决：`ACTION` 1 TP 伴随 3 可判假阳（`Workspace`、`Campus`、`Door`） |
+
+**四、C-C 31 格行为**：13 个 in_cand 条目中，模型在 5 个「两候选均金标」条目只选 1 个（`Building`、`PERSON`、`POINT`、`ORGANISATION`、`Shop`，各漏 1 TP），在 6 个条目弃权（`city-brick Space`、`ACTION`、`Control_zone`、`NetworkSecurityPolicyCode`、`DeviceStatusProfile`、`thinkhome Point`），在 2 个条目选错非金标（`thinkhome Space→Brick#Space`、`Lobby→Brick#Lobby`，同时构成现有 8 个可判假阳中的 2 个）；1 个 cand_diff（`Transport_facility` 候选中无金标 `ont00000226`）。18 个其余 C-C 无候选（no_cand）。
+
+**五、结论与下一步**：DISO Task 1 当前 0.9264 的剩余格主要由「参考标注与源别名/类型冲突」「参考多对多/多对一口径」构成，确定性规则的可判假阳代价高于收益。继续提升需要模型侧改变（例如把 shared-key 的标签作为主键、别名/类型仅作辅助的提示变体，并接受多候选全选风险），必须另立预登记并在 `repeat=3` 下检验 `P ≥ 0.9800`；本轮不派发，预算 ¥0。累计成本保持 **¥273.243982**。
