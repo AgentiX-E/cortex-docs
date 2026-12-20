@@ -60691,3 +60691,52 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.286 DISO Task 1 标签语言优先修复（`@en` → 无语言 → 其他语言）：`R+` micro F1 0.9039 → 0.9073（P 0.9833，tp 411，预登记 F1–F5 全过，新 SOTA 读数）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-LABEL-LANGUAGE.md` 派发的 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`）run **`50634817096`**（headSha `69fa62c5daf70a9a5f119776487ba37450eaed6e`，14:02:56Z–14:04:37Z，`success`，工件 `diso-task1`）完成：`R+` micro P **0.9833** / R **0.8422** / F1 **0.9073**（tp 411 / judgeable 418 / |A| 489 / |R| 488），macro F1 **0.8731**，`R` 次参考 micro F1 **0.8332**；官方 `validate_global.py` / `score_global.py` 6/6 与本地重评逐字段相等；成本 **¥0.060398**（28 calls，20,527 prompt + 2,418 completion tokens，91 选择）。**F1–F5 全部通过**，修复保留为默认，**DISO Task 1 公开表 SOTA 读数 0.9073（+0.0373 vs LogMapLLM 0.870）**。根因是 `tools/oaei-prepare.py` 的 `extract_ontology` 把 `rdfs:label` 按字符串排序并忽略 `xml:lang`，使 `mio.owl` 带 `@es`/`@en` 双标签的类取到西班牙语标签（`Diafragma`/`Diaphragm`、`Carretera`/`Road`），词法区与候选清单因此看不到 3 个 `jc3iedm-mio` 金标格。
+
+**一、改动**：
+
+- `tools/oaei-prepare.py`：新增 `label_rank(literal)`（`@en`/`@en-*` 0、无语言 1、其他语言 2，同档按文本）与 `preferred_labels(literals)`；`extract_ontology` 的类与属性标签改用它。`literal_text` 保留原义。
+- `tools/diso-prepare.py`：`extract_individuals` 的标签排序改用 `converter.preferred_labels`（`aliases` 仍减去全部标签集合）。
+- 测试：`tools/__tests__/test_oaei_prepare.py` 新增多语言类标签测试（`@es`+`@en`、`@fr`+无语言、`@en-GB`+`@en` 文本序、`@es`+`@de` 文本序）；`tools/__tests__/test_diso_prepare.py` 新增个体多语言标签测试；两文件 19 passed；`tools/__tests__` 全量 **4,453 passed / 47 skipped / 320 subtests**。
+- 受影响范围（确定性普查）：`mio.owl` 624 类中 295 类多标签、**158 类**英文标签与字母序首选不同；`smartenv.owl` 161 类中 83 类多标签、**26 类**不同；其余 5 个 DISO 本体与 OAEI Conference 7 个 OntoFarm 本体（0 多标签、0 语言标签）**不受影响**，`ra1` 读数不变。
+- cortex 提交 `d51323f6`（推送为 `69fa62c5`）；`docs/ONTOLOGY-KERNEL.md` 新增 P15 行与段落。
+
+**二、读数与判据**：
+
+| 指标（`R+` 为主） | 本轮 | §236.277 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9833** | 0.9808 | +0.0025 |
+| micro R | **0.8422** | 0.8381 | +0.0041 |
+| micro F1 | **0.9073** | 0.9039 | **+0.0034** |
+| tp / judgeable / predicted / \|R\| | 411 / 418 / 489 / 488 | 409 / 417 / 494 / 488 | +2 / +1 / −5 |
+| macro F1 | **0.8731** | 0.8577 | +0.0154 |
+| `R` micro F1 | **0.8332** | 0.8321 | +0.0011 |
+| 词法臂 `R+` micro F1 | **0.8399**（tp 354） | 0.8343（tp 350） | +0.0056 |
+| 候选项 / 批数 | **262 / 28** | 254 / 27 | +8 / +1 |
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性 | success、6/6 官方对拍一致、`complete=true`、失败计数 0、本地重评相等 | 全部满足 | 通过 |
+| F2 | `R+` micro F1 | ≥ 0.9050 | **0.9073** | 通过 |
+| F3 | `R+` micro P | ≥ 0.9800 | **0.9833** | 通过 |
+| F4 | R 与 `R` 次参考 | R ≥ 0.8381（tp ≥ 409）；`R` micro F1 ≥ 0.8321 | 0.8422（tp 411）；0.8332 | 通过 |
+| F5 | 成本 | ≤ ¥5 | **¥0.060398** | 通过 |
+
+逐对 `R+` F1：`brick-smartenv` **0.9412**（16/18，pred 25）、`city-brick` **0.8235**（14/19，pred 24）、`jc3iedm-brick` 0.7069（41/75，pred 59）、`jc3iedm-facility` 0.9535（41/43，pred 43）、`jc3iedm-mio` **0.9611**（247/267，pred 263）、`thinkhome-brick` 0.8525（52/66，pred 75）。选择构成：91 = 类通道 74（46 TP / 6 可判假阳 / 22 非可判假阳）+ 个体通道 17（11 TP / 0 可判假阳 / 6 非可判假阳）；`thinkhome-brick` 较上轮 −2 TP 系 chat 重放波动（输入与标签未变），`brick-smartenv` +2、`city-brick` +1、`jc3iedm-mio` +1。剩余 77 格：**41 C-C**（23 金标在候选中未选、17 无候选、1 候选不同）+ 27 I-I + 5 I-C + 1 I-P + 3 P-P。
+
+**三、六问回写（§236.286）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（测量迭代）；DISO Task 1 读数提升到 **0.9073**。② 竞品：公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550；cortex 0.9073 **+0.0373 vs LogMapLLM**，仍居首；未获取该赛道可复现竞品 harness 源码（官方 scorer/双参考对照沿用）。③ 新方法/新证据：发现并修复「标签排序忽略语言」的数据管线缺陷——英文优先排序零模型成本、无 per-pair 表，词法臂 +4 TP（0 新可判假阳），也解释了 §236.279 `local-name` 试验想覆盖的 `Diaphragm`/`ROAD`/`Road` 三格；另证实个体标签语言变化会改变共享键候选构成（个体选择 27→17，可判假阳 1→0）。④ 成本：本轮 **¥0.060398**，累计 **¥271.235712**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9073**（SOTA，+0.0373 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**四、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 41 格（23 金标在候选中未选 + 17 无候选 + 1 候选不同） | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 27 I-I 格（跨语言/别名键不匹配，需类型或翻译证据） | 先预登记离线覆盖，再派发 | ≤25 |
+| 2 | 吸收率路径（完整 500 题：`no-change 225/288`、`asks-earlier 29/288`、`restates 9`、`replaced 22`） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
