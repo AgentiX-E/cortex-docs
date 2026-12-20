@@ -60921,3 +60921,52 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 2 | 吸收率路径（完整 500 题：`no-change 225/288`、`asks-earlier 29/288`、`restates 9`、`replaced 22`） | 另立预登记 | — |
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.291 DISO Task 1 类通道确定性准入 + 结构解析在 3 采样多数票下保留（F1/F3/F4/F5 过、F2 字面未过；`R+` micro F1 0.9217，新 SOTA 读数）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-CLASS-CONSENSUS.md` 派发两次 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`、`repeat=3`）——run **`50647161711`**（A）与 **`50647179834`**（B），headSha `8dd4b45c`，均 `success`，工件 `diso-task1`：两次 `R+` micro 均 **P 0.9815 / R 0.8689 / F1 0.9217**（tp 424 / judgeable 432 / |A| 524(A)、525(B) / |R| 488），macro P 0.9607 / R 0.8458 / F1 **0.8954**，`R` 次参考 micro 均 **P 0.9934 / R 0.7471 / F1 0.8529**（tp 455 / judgeable 458 / |R| 609）；官方 `validate_global.py`/`score_global.py` 6/6 与本地重评逐字段相等（`jc3iedm-brick` |A| 85/86）；A：`items=262`、`admitted=26`、`admittedIndividuals=21`、`batches=28`、`calls=84`、`minorityDropped=2`、`selections=126`、`conflictsDropped=1`、61,581+7,252 tokens、**¥0.181178**；B：`minorityDropped=1`、`selections=127`、`conflictsDropped=2`、61,581+7,248 tokens、**¥0.181146**。两次 completions 只差 1 个非可判对（`jc3iedm-brick LIGHT-4→Brick#Light`，仅 B 有），**F2 字面未过**，按预登记判定「**多数票未完全稳定**」但保留 R1/R2/R3；DISO Task 1 `R+` micro F1 由 0.9109 刷新为 **0.9217（+0.0517 vs LogMapLLM 0.870）**，剩余缺失格 **64**（31 C-C / 24 I-I / 5 I-C / 3 P-P / 1 I-P），累计成本 **¥271.779198**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测（A / B） | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | 两次 `success`；官方 6/6 一致；`complete=true`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=21` | 全过；官方 scorer 与本地逐字段相等；A/B 计数见上 | 通过 |
+| F2 | 可复现性 | 两次最终 completions 对集合逐对相同且计数相同 | 差 1 对（B 独有 `jc3iedm-brick LIGHT-4→Brick#Light`，非可判）；tp/judgeable/reference 相同，predicted 524 vs 525 | **字面未过** |
+| F3 | 目标指标（每次派发） | `R+` micro P ≥0.9800、F1 ≥0.9150、R ≥0.8600；`R` micro F1 ≥0.8332 | P **0.9815** / R **0.8689** / F1 **0.9217**；`R` micro F1 **0.8529** | 通过 |
+| F4 | 无重放损伤 | 每次 tp ≥424、judgeable ≤432；`PERSON→contact#Person`、`PERSON→wordnet#Person` 均选中；新增 10 TP + 1 可判假阳（`brick-smartenv Region→DUL#Region`）+ 4 非可判 | tp **424**、judgeable **432**；两对均选中；A 新增 15 对 = 10 TP + 1 可判假阳 + 4 非可判，B 新增 16 对（多 1 非可判） | 通过 |
+| F5 | 成本 | 每次 ≤¥1，合计 ≤¥2 | A **¥0.181178**、B **¥0.181146**，合计 **¥0.362324** | 通过 |
+| 判定 | F2 未过而 F3/F4 两次均过 → 记「多数票未完全稳定」但保留 | — | F2 字面未过、F3/F4/F5 全过 | **保留 R1/R2/R3，SOTA 读数 0.9217** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | §236.288 基线 | §236.289 单采样 | 本轮 A / B | Δ vs 基线 |
+| --- | ---: | ---: | ---: | ---: |
+| micro P | 0.9834 | 0.9769 | **0.9815 / 0.9815** | −0.0019 |
+| micro R | 0.8484 | 0.8648 | **0.8689 / 0.8689** | **+0.0205** |
+| micro F1 | 0.9109 | 0.9174 | **0.9217 / 0.9217** | **+0.0108** |
+| tp / judgeable / predicted | 414 / 421 / 509 | 422 / 432 / 522 | **424 / 432 / 524（A）、525（B）** | tp +10、judgeable +11、predicted +15/+16 |
+| macro P / R / F1 | 0.9692 / 0.8131 / 0.8785 | 0.9553 / 0.8445 / 0.8925 | **0.9607 / 0.8458 / 0.8954** | F1 +0.0169 |
+| `R` micro P / R / F1 | 0.9932 / 0.7225 / 0.8365 | 0.9934 / 0.7471 / 0.8529 | **0.9934 / 0.7471 / 0.8529** | F1 +0.0164 |
+
+逐对 `R+` F1：`brick-smartenv` 0.9444（17/18/18，pred 29）、`city-brick` 0.8571（15/16/19，pred 26）、`jc3iedm-brick` 0.8000（50/50/75，pred 85/86）、`jc3iedm-facility` 0.9535（41/43/43，pred 43）、`jc3iedm-mio` 0.9651（249/249/267，pred 265）、`thinkhome-brick` 0.8525（52/56/66，pred 76）。
+
+**三、归因**：
+
+- 多数票把 §236.289 中翻转的 8 对选择全部稳定：`jc3iedm-mio` 的 2 TP（`PERSON→contact#Person`、`PERSON→wordnet#Person`）两次均选中，3 个非可判 `Power_plant__*→PowerPlant` 两次均未选；`thinkhome-brick` 的 2 个可判假阳（`Campus→rec#Campus`、`Door→rec#Door`）两次均被否决。
+- 确定性类通道 26 项（19 单候选准入 + 7 结构解析）相对基线新增 15 对（A）= **10 TP + 1 可判假阳（`brick-smartenv Region→DUL#Region`）+ 4 非可判**；B 多 1 个非可判对（`jc3iedm-brick LIGHT-4→Brick#Light`），不影响 tp/judgeable。
+- 精度 0.9834→0.9815（−0.0019）来自唯一的可判假阳 `Region→DUL#Region`；召回 +0.0205、F1 +0.0108；相对 §236.289 单采样，tp +2、judgeable 持平（432）、predicted +2/+3，F1 +0.0043。
+- 剩余 64 格：**31 C-C**（13 in_cand / 17 no_cand / 1 cand_diff）、**24 I-I**（16 in_cand / 8 no_item）、5 I-C、3 P-P、1 I-P。13 个 C-C in_cand：`city-brick Space`；`jc3iedm-brick ACTION`、`Building`、`Control_zone→AccessControlZone`、`NetworkSecurityPolicyCode→NetworkSecurityPolicy`、`PERSON→schema.org/Person`、`POINT→Point`；`jc3iedm-mio ORGANISATION→wordnet Organization`、`Shop`；`thinkhome-brick Point`、`Space`、`Lobby`、`DeviceStatusProfile→DeviceStatus`；cand_diff：`jc3iedm-facility Transport_facility→ont00000226`。
+
+**四、交付与成本**：cortex 提交 `fd9f7828`（远端 `8dd4b45c`）：恢复 `admitDisoCompletionItems`/`resolveDisoCompletionItems`、`tools/diso-complete.mjs --repeat N` 多数票（`votes` Map 按 `(source,target)` 计票、阈值 `floor(N/2)+1`、`meta.repeat`/`meta.minorityDropped`）与 `ontology-diso.yml` 的 `repeat` 输入；`census` 基线随 `cb39a1ed`（远端 `1270d1bf`）记录两个恢复导出；`ontology-diso-completion.ts` 四维 100/100/100/100，`test_diso_completions_cli.py` 18 测。cortex-docs 本文件 + `PREREGISTRATION-DISO-CLASS-CONSENSUS.md` §6 + 矩阵/推进计划/SOTA 注记/ONTOLOGY-KERNEL P19。本轮 **¥0.362324**（¥0.181178 + ¥0.181146），累计 **¥271.779198**。
+
+**五、六问回写（§236.291）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变（测量迭代，产品行为无新增接口）；DISO Task 1 读数 **0.9109 → 0.9217**。② 竞品：公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550 不变；cortex 0.9217 **+0.0517 vs LogMapLLM**，仍居首。③ 新证据：`repeat=3` 多数票把同提示重放的 8 对翻转全部稳定，两次派发 tp/judgeable 完全相同（424/432），仅差 1 个非可判对（`LIGHT-4`）；确定性准入 + 结构解析净增 10 TP + 1 可判假阳 + 4/5 非可判，证明「确定性准入 + 多数票解码」可同时越过 0.9150 F1 与 0.9800 P 闸门。④ 成本：本轮 **¥0.362324**，累计 **¥271.779198**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9217**（SOTA，+0.0517 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 31 格（13 in_cand：`city-brick Space`；`jc3iedm-brick ACTION/Building/Control_zone/NetworkSecurityPolicyCode/PERSON/POINT`；`jc3iedm-mio ORGANISATION/Shop`；`thinkhome-brick Point/Space/Lobby/DeviceStatusProfile`；17 no_cand；1 cand_diff `jc3iedm-facility Transport_facility→ont00000226`）；先离线评估父类/命名空间/词法证据，另立预登记 | `R+` F1 ≥0.9217 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 24 I-I（16 in_cand：AIR×2、LIQUID、VOLUME×3、ANGOLA、KUWAIT、MINUTE、N、RWANDA、SECOND、Gas、Heat、Water、Hail；8 no_item：unitYear、AFGHAN、BETA、DEG、GUARAN、SUPPRT、HMD、VANUAT）；先离线分析别名/跨语言证据 | 新预登记离线覆盖后再派发 | ≤25 |
+| 2 | supersede leading-line 修复（run `50646522477`，KU 72 题 × 4 重复配对）待读数 | 按 `PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` F1–F5 | ≤5 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
