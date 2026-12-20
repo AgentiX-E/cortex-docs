@@ -49,3 +49,7 @@
 2. 检查 `merged.parts[].bitstringsFrom` 不含单重复重建；若 merge 拒绝则不读任何数、先修 merge。
 3. 记录两派发的 run id、headSha、tokens 与 `spentCny`；逐项算 Δ_axis / Δ_drift / Δ_net、b/c（改善/回退）、McNemar p、reach、`deliveredChars` 分位。
 4. 同步更新 `04-execution-tracking-report.md`、功能矩阵、推进计划 §8.1/§8.2、`07-sota-v4-review-and-plan.md` 注记与成本累计；若通过再更新 `docs/PRODUCT-CAPABILITY-LEDGER.md` 第 19 行（gated 10→9）与台账记录。
+
+## 6. 派发记录（追加）
+
+- 2026-12-19：首次派发 `fact_timeline=0`（run `50568310813`）与 `fact_timeline=1`（run `50568333476`，headSha `ed92c3dd`）均在全部 16 个 shard 的 `Check the dispatch against the spend gate` 步骤失败，日志 `REFUSED: this baseline bills layered, raw and the projection names none`。原因：`semantic-carry.yml` 的闸门调用未向 `tools/spend-projection.mjs` 传 `--rendering`（scoped capability 计价必须命名渲染档：`carry` 配对 → `raw`）。两次运行**未计费、未产生读数**，不改变预登记判据；修复工作流并补测试后按同一配置重新派发，读数以重新派发的 merged 产物为准。

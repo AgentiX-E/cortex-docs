@@ -60407,3 +60407,49 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | `edgeTimeline`/`factTimeline` 接臂配对消融（`fact_timeline=1` 可直接派发，78 题 KU） | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.279 DISO Task 1 类候选 `local-name` 规则：负结果（`R+` F1 0.8990，按预登记回退；基线保持 0.9039）＋ `semantic-carry.yml` 预算闸门补 `--rendering`
+
+**零、结论先行**：本轮两件独立事项。① **`local-name` 试填**：针对 §236.277 剩余 79 格中的 C-C 无候选格，类通道追加第 4 条**回退型**候选规则——目标类 IRI 局部名折叠后等于源类折叠标签（`Substance→Sostanza#Substance`、`Diaphragm→Diafragma#Diaphragm`、`ROAD/Road→Carretera#Road`），仅在前三条规则均无候选时启用。离线 4 项全金标单候选、0 假候选，项数 254→258、批 27→28，离线投影 0.9087；Runner run **`50568286104`**（headSha `ed92c3dd`，`deepseek-chat`，28 calls、20,793 prompt + 2,396 completion tokens、**¥0.060754**、96 选择、全部失败/预算/丢弃计数 0）读数：`R+` micro P **0.9806** / R **0.8299** / F1 **0.8990**（tp 405 / judgeable 413 / predicted 490），**F1 < 0.9050 且 R < 0.8381，未通过预登记**。`local-name` 4 项仅选 1（`Substance→Sostanza#Substance`，TP，k=1）；同 commit 重放丢 5 TP（`jc3iedm-brick` 4、`thinkhome-brick` `GasSecuritySystem`）＋丢 2 非金（`Depot__missile_ammunition` 可判假阳、`AirTemperature`）＋新增 2 非金（`Agent→foaf Agent` 可判假阳、`Person→schema Person`），净 tp −4。已按预登记**全量回退**（cortex 提交 `cf6a9c3e`，本地回退提交 `5f201f66`；revert 后 `ontology-diso-completion.test.ts` 23 passed，`census:check` 回到 exports 2,490 / orphaned 1,054）。② **`semantic-carry.yml` 预算闸门缺陷修复**：`Check the dispatch against the spend gate` 调用 `spend-projection.mjs` 未传 `--rendering`，导致 scoped capability 派发均被投影拒绝（`REFUSED: this baseline bills layered, raw and the projection names none`）——`fact_timeline` 高剂量复测的两次派发（run `50568310813`、`50568333476`）全部 16 shard 在闸门失败、**未计费、未产生读数**。已按 `pairing` 派生 `RENDERING`（与 `CORTEX_MEMORY_RESOLUTION` 同表达式并单测锁死），补 4 测（闸门测试 19 passed），修复提交 `cf6a9c3e`；重新派发高剂量 `fact_timeline=0`（run **`50568861276`**）与 `fact_timeline=1`（run **`50568878649`**）均通过闸门并已入队执行（`windows=8`、576 题/侧、投影各 ¥8.22）。DISO Task 1 基线保持 **0.9039 SOTA 读数**，累计成本 **¥230.071832**（+¥0.060754）。
+
+**一、`local-name` 改动与回退**：
+
+- `packages/cortex-eval/src/ontology-diso-completion.ts`：`DisoCompletionRule` 增 `'local-name'`；`buildDisoCompletionItems` 对每个未匹配目标类建 `byLocal` 键（`foldLabel(localName(id))`），仅当前三规则（`ambiguous-label`/`token-overlap`/`token-bag`）均未命中且源标签折叠名等于键时生成候选（排除自身、`seenLocal` 去重、id 码点排序、`maxCandidates` 截断）；`COMPLETION_SYSTEM_PROMPT` 增一行说明（局部名同名但显示标签可能是翻译/同义词，用命名空间与父类确认）。测试新增 3 测并更新提示断言（26 passed；模块四维 100/100/100/100）。
+- 回退后受影响测试 23 passed、格式 `prettier --check '**/*.ts'` 通过、导出普查回到 2,490 / 1,054。
+- 预登记文档 `docs/PREREGISTRATION-DISO-LOCAL-NAME.md` §6 记录完整读数与归因。
+
+**二、读数与归因（run `50568286104`，headSha `ed92c3dd`，artifact `diso-task1`）**：
+
+| 指标（`R+` 官方 scorer 口径） | 本轮（含 local-name） | §236.277 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9806** | 0.9808 | −0.0001 |
+| micro R | **0.8299** | 0.8381 | **−0.0082（tp 405 vs 409）** |
+| micro F1 | **0.8990** | 0.9039 | **−0.0049** |
+| tp / judgeable / predicted / \|R\| | 405 / 413 / 490 / 488 | 409 / 417 / 494 / 488 | tp −4，judgeable −4，predicted −4 |
+| macro P / R / F1 | 0.9593 / 0.7815 / **0.8516** | 0.9662 / 0.7836 / 0.8577 | F1 −0.0061 |
+| `R` micro P / R / F1 | 0.9954 / 0.7126 / 0.8306 | 0.9932 / 0.7159 / 0.8321 | F1 −0.0015 |
+
+逐对 `R+` F1：`brick-smartenv` **0.8824**（15/18，pred 26；+1 TP）、`city-brick` 0.7879、`jc3iedm-brick` **0.6607**（37/75，pred 60；−4 TP）、`jc3iedm-facility` 0.9647（41/43，pred 42；非金 −1）、`jc3iedm-mio` **0.9591**（246/267，pred 262；不变）、`thinkhome-brick` **0.8548**（53/66，pred 77；−1 TP、−1 非金）。选择 96 = 类 + 个体。预登记判据：F1 0.8990 < 0.9050 **未过**、F2 0.9806 ≥ 0.9800 过、F3 R 0.8299 < 0.8381 **未过**（k=1 过）、F4 0.8343 与 258/28/4 项过、F5 complete/¥0.060754 过 → **回退**。
+
+**三、`semantic-carry.yml` 闸门修复与 `fact_timeline` 高剂量复测派发**：
+
+- 缺陷：闸门步骤（`semantic-carry.yml`）对 `spend-projection.mjs` 的两次调用（`all`/capability 分支）都缺少 `--rendering`；scoped capability（`KU` 等）在 `spend-baseline.json` 上必须命名渲染档，否则拒绝（`spend-baseline.json` 同时计 `layered`/`raw`，同题差 20.6%）。
+- 修复：闸门 env 增 `RENDERING: ${{ (inputs.pairing == 'resolution' || inputs.pairing == 'ask') && 'layered' || 'raw' }}`（与 `CORTEX_MEMORY_RESOLUTION` 表达式逐字符相同，由单测锁死），两分支均传 `--rendering "${RENDERING}"`；`tools/__tests__/test_semantic_carry_spend.py` 新增 `TestTheWorkflowGatePricesTheRendering` 4 测（表达式同源、每次调用都带 `--rendering`、scoped KU×8 窗口端到端 8.22 CNY、缺 rendering 仍被拒）。相关 52 passed / 90 subtests。
+- 复测派发：`fact_timeline=0` → run **`50568861276`**；`fact_timeline=1` → run **`50568878649`**（均 head `cf6a9c3e`、`pairing=carry`、`review_pass=supersede`、`windows=8`、`ablation_runs=2`、`shards=16`、`workers=8`、`capability=KU`、投影各 **¥8.22**、预算 15/次）；均通过闸门进入执行。读数后按 `docs/PREREGISTRATION-FACT-TIMELINE-DOSE.md` F1–F6 判定并回写；两次失败派发不计费。
+
+**四、六问回写（§236.279）**：
+
+① 完备性：DISO Task 1 读数未变（**0.9039**；still SOTA），`local-name` 规则经预登记实验后回退；能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（测量迭代 + CI 修复）。② 竞品：公开 Task 1 表 LogMapLLM 0.870 仍为最近竞品，cortex 0.9039 领先 0.0339；无新增可复现竞品 harness。③ 新方法/新证据：I-C 闭集 5/5、`local-name` 4/4 零假候选但模型仅选 1/4，且 28 批下 chat 重放波动 −4 TP——「小收益候选不宜追加独立批，须并入既有批 + 重复/配对设计」再获实证；预登记机制捕获闸门缺陷并阻断两次空转预算。④ 成本：本轮 ¥0.060754（预算 25 未触顶），累计 **¥230.071832**；`fact_timeline` 两派发预计各 ¥8.22（待读数后计入）。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：见下表（P1–P3 并行：fact_timeline 读数、C-C/I-I 余格、MR 判官审计、六集重排、MAB L4）。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | `fact_timeline` 高剂量复测读数（run `50568861276` / `50568878649`，`windows=8`） | F1–F6 全过 → 行 19 `product (gated)`→`product`（默认仍 `off`） | 0.5–1 h | ≈16.44 |
+| 1b | DISO C-C 43 格余项（17 弃权格 + 17 无局部名 noitem 格；含 `local-name` 教训：并批 + 配对） | `R+` micro F1 ≥0.91 且 P ≥0.9800（新预登记、先离线闭集） | 2–4 h | ≤25 |
+| 1c | 剩余 27 I-I 格（11 无共享键跨语言局部名格） | 类型/词法映射（非闭集补全），先预登记离线覆盖 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | `edgeTimeline` 接臂配对消融（`edge_timeline` input/treatment） | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
