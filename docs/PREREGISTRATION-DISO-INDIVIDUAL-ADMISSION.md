@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 个体单候选无别名准入（`R+` F1 ≥0.9100 且 P ≥0.9800）
 
-> 状态：**pending（已预登记，待派发 `ontology-diso.yml`）**
+> 状态：**decided（F1–F5 全部通过：`R+` micro F1 0.9073 → 0.9109，P 0.9834，R 0.8484；准入保留）**
 > 处理臂：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`（与 §236.286 同一调用线）
 > 当前对照（已读数，§236.286，run `50634817096`）：`R+` micro P **0.9833** / R **0.8422** / F1 **0.9073**（tp 411 / judgeable 418 / |A| 489 / |R| 488；macro P 0.9692 / R 0.8065 / F1 0.8731），`R` 次参考 micro P 0.9932 / R 0.7176 / F1 **0.8332**，成本 **¥0.060398**（28 calls）。公开表 SOTA 读数（+0.0373 vs LogMapLLM 0.870）。
 
@@ -55,3 +55,43 @@
 2. 下载工件 `diso-task1`（`diso-report.json`、`diso-completions.json`）；用本地新构建 `node tools/diso-global.mjs --input cases-en.json --completions <artifact> --emit-rdf ...` 重评，核对 `R+`/`R` micro/macro、逐对计数与官方 `score_global.py` 口径；工件内 6/6 校验一致。
 3. 逐项记录：`admittedIndividuals` 与选择构成、剩余缺失格（C-C / I-I / I-C / I-P / P-P）、`R+` 可判假阳清单、`spentCny`；判定 F1–F5 并与 §236.286 逐项对比。
 4. 同步更新 `04-execution-tracking-report.md`（§236.288）、功能矩阵 DISO 行、推进计划 §8.1、SOTA 状态注记、成本累计与能力台账（本轮为测量迭代，台账行数不变）。
+
+## 6. 结果（decided，run `50640272321`，headSha `a1f94eed`）
+
+**判定先行**：**F1–F5 全部通过**——`R+` micro F1 **0.9109**（≥0.9100）、P **0.9834**（≥0.9800）、R **0.8484**（≥0.8422，tp 414）、`R` 次参考 micro F1 **0.8365**（≥0.8332）、官方 scorer 6/6 一致、成本 **¥0.060398**（≤¥5）。准入保留为个体通道默认行为，DISO Task 1 公开表 SOTA 读数更新为 **0.9109**（**+0.0409 vs LogMapLLM 0.870**），累计成本 **¥271.356508**。
+
+**一、派发与用量**：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`；run `50640272321`（14:54:41Z–14:56:26Z，`success`，headSha `a1f94eedd24ee2988b706ceb8695fa2b3ab5eaa4`）。工件 meta：`items=262`、**`admittedIndividuals=21`**、`batches=28`、`calls=28`、**20,527 prompt + 2,418 completion tokens**、`selections=111`、`conflictsDropped=1`、`spentCny` **¥0.060398**、`complete=true`；`truncated`/`emptyContent`/`failedCalls`/`budgetStopped`/`unparsed`/`notAnObject`/`missingMatches` 与逐原因 `dropped` 全 0。提示、批次、token 数与 §236.286 完全相同（28 calls / 20,527 + 2,418）。
+
+**二、官方口径读数**（工件 `diso-report.json` 与本地新构建 `diso-global.mjs --completions` 重评 `rplus`/`rapprox`/逐对全部相等；本地官方 `score_global.py` 6/6 一致）：
+
+| 指标（`R+` 为主） | 本轮（准入叠加） | §236.286 | 离线投影（§3） | Δ vs §236.286 |
+| --- | ---: | ---: | ---: | ---: |
+| micro P | **0.9834** | 0.9833 | 0.9834 | +0.0001 |
+| micro R | **0.8484** | 0.8422 | 0.8484 | **+0.0062（F4 过，tp 414）** |
+| micro F1 | **0.9109** | 0.9073 | 0.9109 | **+0.0036（F2 过 ≥0.9100）** |
+| tp / judgeable / predicted / \|R\| | **414 / 421 / 509 / 488** | 411 / 418 / 489 / 488 | 414 / 421 / 509 / 488 | tp +3、judgeable +3、predicted +20 |
+| macro P / R / F1 | 0.9692 / 0.8131 / **0.8785** | 0.9692 / 0.8065 / 0.8731 | 0.9692 / 0.8131 / 0.8785 | F1 +0.0054 |
+| `R` 次参考 micro P / R / F1 | 0.9932 / 0.7225 / **0.8365** | 0.9932 / 0.7176 / 0.8332 | 0.9932 / 0.7225 / 0.8365 | F1 +0.0033 |
+
+逐对 `R+` F1：`brick-smartenv` **0.9412**（P 1.0，16/18，judgeable 16，pred 25）、`city-brick` **0.8235**（P 0.9333，14/19，pred 24）、`jc3iedm-brick` **0.7395**（P 1.0，44/75，pred 79）、`jc3iedm-facility` 0.9535（P 0.9535，41/43，pred 43）、`jc3iedm-mio` **0.9611**（P 1.0，247/267，pred 263）、`thinkhome-brick` 0.8525（P 0.9286，52/66，pred 75）。除 `jc3iedm-brick` 外与 §236.286 逐项相同。
+
+**三、归因（单变量干净）**：
+
+- 21 项准入全部保留：`jc3iedm-brick` 20 项（`ACTIVE`、`ACTIVE-1`、`LOW` 为 3 TP；`LIGHT-0`、`LIGHT-5`、`MEDIUM-1`、`MIXED-5`、`NO-*` 14 项为非可判）与 `jc3iedm-mio` 1 项（`FOOT-1→Foot`，TP）。其中 `FOOT-1→Foot` 与模型选择重合，按 `conflictsDropped=1` 去重；模型净选择 90 + 准入 21 = 111，新增 20 对 = **3 TP + 17 非可判 + 0 可判假阳**。
+- 模型重放与 §236.286 逐对完全一致（5 对选择集合完全相同；`jc3iedm-mio` 仅少掉与准入重合的 `FOOT-1→Foot`），提示/批次/28 calls/20,527+2,418 tokens 不变，因此本轮全部增量可归因于确定性准入本身。
+- 本轮 `R+` 可判假阳仍为 7 个（与 §236.286 相同）；剩余缺失格 **74**（41 C-C / 24 I-I / 5 I-C / 1 I-P / 3 P-P）。
+
+**四、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | success、6/6 官方对拍一致、`complete=true`、失败与预算计数 0、本地重评逐字段相等、`items=262`、`batches=28`、`calls=28`、`admittedIndividuals=21`、提示与 §236.286 相同 | 全部满足（`items=262`、`admittedIndividuals=21`、`batches=28`、`calls=28`、20,527+2,418 tokens、本地重评与工件相等、官方 6/6 一致） | **通过** |
+| F2 | `R+` micro F1 | ≥ 0.9100 | **0.9109** | **通过** |
+| F3 | `R+` micro P | ≥ 0.9800 | **0.9834** | **通过** |
+| F4 | `R+` micro R 与 `R` 次参考 | R ≥ 0.8422（tp ≥ 411）；`R` micro F1 ≥ 0.8332 | R **0.8484**（tp 414）；`R` micro F1 **0.8365** | **通过** |
+| F5 | 成本 | ≤ ¥5 | **¥0.060398**（28 calls） | **通过** |
+| 判定 | F1∧F2∧F3∧F4 全过 → 保留；任一失败 → 回退 | — | 全过 | **保留（cortex `33656fff` / 远端 `a1f94eed`），SOTA 读数 0.9109** |
+
+**五、成本**：本轮 **¥0.060398**，累计 **¥271.356508**（¥271.296110 + ¥0.060398）。
+
+**六、剩余格与下一步**：剩余 `R+` 缺失 **74 格**（41 C-C / 24 I-I / 5 I-C / 1 I-P / 3 P-P）。下一步并行推进：① 1b C-C 剩余 41 格（23 金标在候选中未选 + 17 无候选 + 1 候选不同）——先稳定多候选决策（候选定义/注释上下文或收敛）或仅准入零新增可判假阳子集；② 1c 剩余 24 I-I（16 金标在候选中、8 无候选；本规则已吸收无别名同标签单候选，剩余多为带别名同名簇/跨语言/无候选）；③ #2 吸收率路径、#4 MAB L4 仪器。

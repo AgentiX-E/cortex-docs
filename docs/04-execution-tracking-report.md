@@ -60790,3 +60790,53 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.288 DISO Task 1 个体单候选无别名准入（`admittedIndividuals=21`）：F1–F5 全过（F1 0.9073 → 0.9109，P 0.9834，R 0.8422 → 0.8484），新 SOTA 读数，准入保留
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-INDIVIDUAL-ADMISSION.md` 派发的 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`）run **`50640272321`**（headSha `a1f94eedd24ee2988b706ceb8695fa2b3ab5eaa4`，14:54:41Z–14:56:26Z，`success`，工件 `diso-task1`）完成：`R+` micro P **0.9834** / R **0.8484** / F1 **0.9109**（tp 414 / judgeable 421 / |A| 509 / |R| 488），macro P 0.9692 / R 0.8131 / F1 **0.8785**，`R` 次参考 micro P 0.9932 / R 0.7225 / F1 **0.8365**；官方 `validate_global.py`/`score_global.py` 6/6 与本地重评逐字段相等；成本 **¥0.060398**（28 calls，20,527 prompt + 2,418 completion tokens，`admittedIndividuals=21`，`selections=111`，`conflictsDropped=1`）。**F1–F5 全部通过**，准入保留为个体通道默认行为，DISO Task 1 公开表 SOTA 读数更新为 **0.9109（+0.0409 vs LogMapLLM 0.870）**，剩余缺失格 **74**（41 C-C / 24 I-I / 5 I-C / 1 I-P / 3 P-P），累计成本 **¥271.356508**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | success、6/6 官方对拍一致、`complete=true`、失败与预算计数 0、本地重评逐字段相等、`items=262`、`batches=28`、`calls=28`、`admittedIndividuals=21`、提示与 §236.286 相同 | 全过；工件与本地重评 `rplus`/`rapprox`/逐对相等；官方 scorer 6/6 一致；`items=262`、`admittedIndividuals=21`、`batches=28`、`calls=28`、20,527+2,418 tokens | 通过 |
+| F2 | `R+` micro F1（主判据） | ≥ 0.9100 | **0.9109** | 通过 |
+| F3 | `R+` micro P | ≥ 0.9800 | **0.9834**（414/421） | 通过 |
+| F4 | `R+` micro R 与 `R` 次参考 | R ≥ 0.8422（tp ≥ 411）；`R` micro F1 ≥ 0.8332 | R **0.8484**（tp 414）；`R` micro F1 **0.8365** | 通过 |
+| F5 | 成本 | ≤ ¥5 | **¥0.060398**（28 calls） | 通过 |
+| 判定 | F1∧F2∧F3∧F4 全过 → 保留；任一失败 → 回退 | — | 全过 | **保留（cortex `33656fff` / 远端 `a1f94eed`），SOTA 读数 0.9109** |
+
+**二、读数与离线投影对比**：
+
+| 指标（`R+` 为主） | §236.286 | 本轮（准入叠加） | 离线投影（预登记 §3） | Δ vs §236.286 |
+| --- | ---: | ---: | ---: | ---: |
+| micro P | 0.9833 | **0.9834** | 0.9834 | +0.0001 |
+| micro R | 0.8422 | **0.8484** | 0.8484 | **+0.0062** |
+| micro F1 | 0.9073 | **0.9109** | 0.9109 | **+0.0036** |
+| tp / judgeable / predicted | 411 / 418 / 489 | **414 / 421 / 509** | 414 / 421 / 509 | tp +3、judgeable +3、predicted +20 |
+| macro P / R / F1 | 0.9692 / 0.8065 / 0.8731 | **0.9692 / 0.8131 / 0.8785** | 0.9692 / 0.8131 / 0.8785 | F1 +0.0054 |
+| `R` micro P / R / F1 | 0.9932 / 0.7176 / 0.8332 | **0.9932 / 0.7225 / 0.8365** | 0.9932 / 0.7225 / 0.8365 | F1 +0.0033 |
+
+逐对 `R+` F1：`brick-smartenv` **0.9412**（P 1.0，16/18，judgeable 16，pred 25）、`city-brick` **0.8235**（P 0.9333，14/19，pred 24）、`jc3iedm-brick` **0.7395**（P 1.0，44/75，pred 79）、`jc3iedm-facility` 0.9535（P 0.9535，41/43，pred 43）、`jc3iedm-mio` **0.9611**（P 1.0，247/267，pred 263）、`thinkhome-brick` 0.8525（P 0.9286，52/66，pred 75）。除 `jc3iedm-brick` 外与 §236.286 逐项相同。
+
+**三、归因（单变量干净）**：
+
+- `admitDisoIndividualCompletionItems` 在真实工件上确定性选出 **21 项**（`jc3iedm-brick` 20、`jc3iedm-mio` 1）：`ACTIVE`、`ACTIVE-1`、`LOW` 为 3 TP；`LIGHT-0`、`LIGHT-5`、`MEDIUM-1`、`MIXED-5`、`NO-*` 14 项为非可判；`FOOT-1→Foot`（TP）与基线模型选择重合，按 `conflictsDropped=1` 去重。模型净选择 90 + 准入 21 = 111，新增 20 对 = **3 TP + 17 非可判 + 0 可判假阳**。
+- 模型重放与 §236.286 逐对完全一致（5 对选择集合完全相同；`jc3iedm-mio` 仅少掉与准入重合的 `FOOT-1→Foot`），提示/批次/28 calls/20,527+2,418 tokens 不变；本轮全部增量可归因于确定性准入，且未出现 §236.287 的多候选翻转。
+- 本轮 `R+` 可判假阳仍为 7 个（与 §236.286 相同）；`jc3iedm-brick` tp 41→44、pred 59→79（+20），其余五对逐项不变。
+
+**四、交付与成本**：cortex 准入提交 `33656fff`（推送 `a1f94eed`），含 `admitDisoIndividualCompletionItems`、`tools/diso-complete.mjs` 的 `admittedIndividuals` 接入与 4 个 TS 单测 + 1 个 CLI 准入/去重测试；`cortex-eval` 全量测试覆盖率 `ontology-diso-completion.ts` **100/100/100/100**，`tools/__tests__` **4454 passed / 47 skipped**。cortex-docs 本文件 + `PREREGISTRATION-DISO-INDIVIDUAL-ADMISSION.md` §6 + 矩阵/推进计划/SOTA 注记/ONTOLOGY-KERNEL P17。累计成本 **¥271.356508**（¥271.296110 + ¥0.060398）。
+
+**五、六问回写（§236.288）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（测量迭代，产品行为无新增接口）；DISO Task 1 读数提升到 **0.9109**。② 竞品：公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550 不变；cortex 0.9109 **+0.0409 vs LogMapLLM**，仍居首。③ 新证据：验证「单候选 + 无别名文本 + 折叠标签相等」准入在真实 Runner 上零新增可判假阳（+3 TP / +17 非可判 / 0 可判假阳），且同提示重放稳定（模型选择与 §236.286 一致）；证明确定性准入可在不改提示、不加成本的前提下稳定提升召回。④ 成本：本轮 **¥0.060398**，累计 **¥271.356508**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9109**（SOTA，+0.0409 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 41 格（23 金标在候选中未选 + 17 无候选 + 1 候选不同）；先稳定多候选决策或仅准入零新增可判假阳子集 | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 24 I-I（16 金标在候选中、8 无候选；无别名同标签单候选已吸收，剩余多为带别名同名簇/跨语言/无候选） | 新预登记离线覆盖后再派发 | ≤25 |
+| 2 | 吸收率路径（完整 500 题：`no-change 225/288`、`asks-earlier 29/288`、`restates 9`、`replaced 22`） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
