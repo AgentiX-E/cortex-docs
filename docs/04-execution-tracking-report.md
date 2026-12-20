@@ -60645,3 +60645,49 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.285 完整 LongMemEval-S 500 题上 `reviewPass='supersede'` 配对净效应（`pairing=review`，4 重复）：主判据未过（Δ_net +2.0 题、p=0.8388）；KU 子群 +4.75 题（p=0.03125），`supersede` 保持 gated/off
+
+**零、结论先行**：按 `docs/PREREGISTRATION-SUPERSEDE-FULL.md` 派发的 `pairing=review` 实验 run **`50624272704`**（headSha `c4491acbb6f37dec31f3a9ffdc51ad0d14bc5d60`，`review_pass=supersede`、`capability=all`、`windows=1`、`limit=0`、`ablation_runs=4`、`shards=16`、`workers=8`、`thinking=multi-session+temporal`、`model=deepseek-chat`、`budget_cny=25`；同 job 控制侧 `reviewPass='bare'`、处理侧 `'supersede'`，两侧 `resolution='layered'`）成功完成（18/18 job success、merge 未拒绝、`questionCount=500`、`runs=4`，耗时 12:19:51Z–13:37:47Z ≈ 1h18m），成本 **¥20.131716**（≤¥25）。**F1/F2/F4/F5 通过，F3 主判据未过**：整 population `Δ_net = +2.0 题`（470.25 − 468.25 / 500，+0.40pp），`b=13 c=11`，精确 McNemar **p=0.8388**（阈值 Δ≥+5 且 p<0.05）。分能力：**KU +4.75 题**（feature 69.75/72 = 96.88% vs baseline 65.00/72 = 90.28%，6 增 0 减，p=0.03125），非 KU **−2.75 题**（IE −1.00、MR −0.75、TR −1.00、ABS 0；纯采样噪声，处理只在 `knowledge-update` 路由触发，288 次咨询 = 72 KU × 4 重复）。按预登记：**完整 500 题上未证实总体净收益，`supersede` 保持 `gated/off`**；台账第 16/19/40 行不变。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与配置 | success、merge 未拒绝、失败分片 0、500 题/侧、`runs=4`、配置相等 | 18/18 success；`featureConfig.reviewPair=true`、其余 `*Pair` false；`reviewPass='supersede'`、`resolution='layered'`、`semanticCarry=false`、`factTimeline=false`、`edgeTimeline=false` | 通过 |
+| F2 | 单变量与读数一致 | `read-merged-population.py --pairing review --windows 1` 接受；处理到达；refusals 含 `restates`/`not-a-value` | `n=500 delta=+2.0000 b=13 c=11 p=0.8388`；`supersession.attempted=288`、`replaced=22`、refusals `no-change 225`、`asks-earlier 29`、`restates 9`、`agrees 2`、`not-a-value 1` | 通过 |
+| F3 | 净效应（主判据） | Δ_net ≥ +5 且 p < 0.05 | **Δ_net +2.0 题、p=0.8388** | **未过** |
+| F4 | 损伤守卫与子群 | KU ≥ baseline；非 KU 净差 ≥ −3；无 `→10 people`；`restates` ≤ 40 | KU **+4.75**；非 KU **−2.75**（余量 0.25）；`ba61f0b9` 4/4 正确、替换 0（唯一含 `10 people` 的答案为正确句 “6 women out of 10 people”）；`restates 9` | 通过（非 KU 余量 0.25） |
+| F5 | 成本 | ≤ ¥25 | calls 5,664；prompt 31,048,791（hit 28,237,095 / miss 2,811,696）；completion 2,953,635；**¥20.131716**（比投影 ¥17.16 高 ¥2.97，来自 288 次 supersede 二次咨询） | 通过 |
+
+**二、准确率与翻转**：
+
+| 指标 | baseline（`bare`） | feature（`supersede`） | 差值 |
+| --- | ---: | ---: | ---: |
+| 逐重复正确数 / 500 | 465 / 469 / 470 / 469 | 471 / 472 / 469 / 469 | +6 / +3 / −1 / 0 |
+| 4 重复均值 / 500 | **468.25（93.65%）** | **470.25（94.05%）** | **+2.00 题（+0.40pp）** |
+| ABS (30) | 30.00 | 30.00 | 0.00 |
+| IE (150) | 143.50 | 142.50 | −1.00 |
+| **KU (72)** | **65.00** | **69.75** | **+4.75** |
+| MR (121) | 109.50 | 108.75 | −0.75 |
+| TR (127) | 120.25 | 119.25 | −1.00 |
+
+- 翻转：feature 优 11 题、baseline 优 13 题；KU 子群 **6 增 0 减**（`89941a93`、`6071bd76`、`ce6d2d27`、`a2f3aa27`、`89941a94`、`07741c45`），22 次替换分布在 6 题（`2698e78f` 4、`89941a93` 4、`6071bd76` 2、`ce6d2d27` 4、`a2f3aa27` 4、`07741c45` 4），其中 18 次落在 4 个翻正题、2 次在 `6071bd76`、4 次在 `2698e78f`（两侧均 1.0，无损伤）。
+- 归因：处理只在 `knowledge-update` 路由触发；非 KU 的 −2.75 是两臂独立采样噪声。总体 +2.0 = KU +4.75 + 非 KU −2.75，效应被 428 道未处理题稀释，主判据未过。KU 结果与 §236.284（141/144，97.92%）同向，且本轮是独立人群上的首个完整 500 题读数。
+
+**三、交付与成本**：cortex 新增 `review` pairing（`arm-pairing.ts`、`run-ablation.ts`、`semantic-carry.yml`、`dispatch-semantic-carry.py`、`read-merged-population.py` 及全部单测；提交 `c4491acb`）；cortex-docs 本文件 + `PREREGISTRATION-SUPERSEDE-FULL.md` §5 + 矩阵/技术设计/推进计划/SOTA 注记。累计成本 **¥271.175314**（¥251.043598 + ¥20.131716）。另：首次派发 run `50624234306` 在排队阶段因预算输入改为 25 而取消，未运行分片、未计费。
+
+**四、六问回写（§236.285）**：① 完备性：台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（第 16/19/40 行仍 `product (gated)`、默认 `off`）。② 竞品：Zep/Graphiti 双时态、Mem0 更新语义对照不变；公开榜复核：Recallium 98.4%（Claude Opus 5.5 读者）/ 90.2%（GPT-4o 读者）、MemCog 95.8 总分与 MR 92.48、MemoryBear 95.0（自报）、Mem0 94.4（GPT-5）——不同读者/判分口径不可直接相减，cortex 93.45% 仍非总体 SOTA。③ 新证据：首次在完整 500 题上配对测量 `supersede`：总体 +2.0（p=0.84）未过预登记，但 KU 子群 +4.75（6 增 0 减，p=0.031）与 §236.284 复现；同时证明非 KU 噪声是总体判据的主要方差来源（−2.75 完全来自未处理路由），且 288 次咨询中 `no-change 225`、`asks-earlier 29` 仍是吸收瓶颈。④ 成本：本轮 **¥20.131716**，累计 **¥271.175314**。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| ~~8~~ | ~~完整 500 题 `reviewPass='supersede'` 配对净效应~~ **完成（§236.285，主判据未过；KU +4.75 p=0.031，保持 gated/off）** | — | ¥20.131716（已计） |
+| 1b | DISO C-C 剩余 43 格（17 折叠键歧义弃权 + 26 键不匹配） | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 27 I-I 格（14 无候选项 + 13 弃权项） | 先预登记离线覆盖，再派发 | ≤25 |
+| 2 | 吸收率路径（完整 500 题：`no-change 225/288`、`asks-earlier 29/288`、`restates 9`、`replaced 22`） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

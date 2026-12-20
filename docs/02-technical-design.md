@@ -10025,7 +10025,9 @@ substitutedValue(span, firstAnswer):
 全部由真实字符串驱动，无 mock。新守卫的失败面在既有夹具 `record number 0` 上被检出并收窄为「只看跨度首个数字」，
 该夹具由 `semantic-memory-type.test.ts` 保持。
 
-**实测（§236.283，`PREREGISTRATION-SUPERSEDE-CONTRACT.md`，run `50605161641`，KU 144 窗/侧 × 2 重复，¥1.748082）**：契约修复后 feature **132.5→139.0/144（92.01%→96.53%）**、baseline **133.5→140.5/144（92.71%→97.57%）**；8 增窗（4 题 × 2 窗，预登记诊断集合 6/8）1 损窗（run0 McNemar p=0.0391）；`restates` **33→7**、`not-a-value` 1、`agrees` 1、`semanticCarry.matched/absorbed` 6/2→15/5。F2/F3/F5 过、F4 实质过（`ba61f0b9` 2/2 正确、替换 0）；**F1 字面 141/144**（`#w1` 72/72 相等，3 条 `#w2` 差异均由 `#w1` 新吸收进入下一窗造成）。R1/R2/R3 保留，仍 `product (gated)`、默认 `off`。**确认复测（§236.284，run `50612431409`，¥1.708235）**：`#w1` digest 72/72 相等，feature **141/144（97.92%）**、baseline **139.5/144（96.88%）**、诊断 8 窗 8/8；F2/F4 字面未过均因处理随机性（`6a1eabeb#w2`）与良性替换（`ba61f0b9` `5→6 women`），非旧损伤。
+**实测（§236.283，`PREREGISTRATION-SUPERSEDE-CONTRACT.md`，run `50605161641`，KU 144 窗/侧 × 2 重复，¥1.748082）**：契约修复后 feature **132.5→139.0/144（92.01%→96.53%）**、baseline **133.5→140.5/144（92.71%→97.57%）**；8 增窗（4 题 × 2 窗，预登记诊断集合 6/8）1 损窗（run0 McNemar p=0.0391）；`restates` **33→7**、`not-a-value` 1、`agrees` 
+
+**实测（§236.285，`PREREGISTRATION-SUPERSEDE-FULL.md`，`pairing=review`，run `50624272704`，完整 LongMemEval-S 500 题 × 4 重复，¥20.131716）**：同 job 控制侧 `bare` 对处理侧 `supersede`，两侧 `resolution='layered'`。整 population feature **470.25/500（94.05%）** vs baseline **468.25/500（93.65%）**，Δ_net **+2.0 题**（`b=13 c=11`，McNemar p=0.8388），**主判据未过**；KU 子群 **+4.75 题**（69.75/72 vs 65.00/72，6 增 0 减，p=0.03125），非 KU −2.75（处理不触及该路由，纯噪声）。`supersession.attempted 288 / replaced 22 / refused 266`（`no-change 225`、`asks-earlier 29`、`restates 9`、`agrees 2`、`not-a-value 1`）。结论：`supersede` 保持 gated/off；效应定位于 KU 子群，总体判据的方差主要来自未处理路由。1、`semanticCarry.matched/absorbed` 6/2→15/5。F2/F3/F5 过、F4 实质过（`ba61f0b9` 2/2 正确、替换 0）；**F1 字面 141/144**（`#w1` 72/72 相等，3 条 `#w2` 差异均由 `#w1` 新吸收进入下一窗造成）。R1/R2/R3 保留，仍 `product (gated)`、默认 `off`。**确认复测（§236.284，run `50612431409`，¥1.708235）**：`#w1` digest 72/72 相等，feature **141/144（97.92%）**、baseline **139.5/144（96.88%）**、诊断 8 窗 8/8；F2/F4 字面未过均因处理随机性（`6a1eabeb#w2`）与良性替换（`ba61f0b9` `5→6 women`），非旧损伤。
 
 #### 22.96 授权的第三条：方向
 
