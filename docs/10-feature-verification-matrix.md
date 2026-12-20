@@ -43,7 +43,7 @@
 | 知识图谱通道（`knowledgeGraphOf` / 会话 `knowledge()`） | 单测（`knowledge-graph.test.ts` 17 测：类型/极性/时态/否定线索、连接词方向双向、句首连接词逗号切分、短语线索不切分、第二连接词折叠、非行值/空句/重复 id、真实 SQLite 双库 `say`→`accept`→`forget`）+ `knowledge-graph.ts` 四维 100% | HippoRAG 2（arXiv:2502.14802，PPR 联想记忆）的图通道前提；MemoryAgentBench CR（冲突解决） | 竞品需离线 OpenIE（每段一次 LLM）；我方零模型调用 | `buildKnowledgeUnit` strict 全过（或缺席 null）；零模型调用；缺省提示字节不变（摘要 1330085205）；检索通道按 §22.95.4 需先配对 AR/CR 差值，未启用，不宣称准确率 | 产品侧生产者已落地，台账第 43 行（§236.275） |
 | 成本与 token 预算 | `spend-projection.mjs`、`render-ceiling.py`、`usageBySide` 分侧账本 | 同一 artifact | Mem0 ≈6.8–7K token/题；Zep ≈1.6K（LongMemEval） | 单轮 ≤ 预注册 CNY 上限；`C1` 目标 6,000 token/题；无提示词题须命名并排除（不崩溃） | 当前 7,448 token/题；`render-ceiling` 修复后对 R2c 产物读 12,780.9 token/题（1 题无提示词已命名排除） |
 | 选择题/偏好题判分与判官身份 | `judge-identity`、`repeat-identity --require-one --moved-cap 2` | 全量 500 题 | vs 判官自评偏好风险 | 两臂判官不同 → 直接拒绝；moved 题超阈值 → void；opaque 题仅命名不计 moved | 已落地；`reader-rung` 已区分 opaque/moved（§236.262） |
-| 选择性遗忘 / 长程理解（缺口） | 预注册构造 + 确定性判分（无生成） | MemoryAgentBench（ICLR 2026）四能力：AR / TTL / LRU / SF | 论文：SF 多跳最高 28%，无系统四项全能 | 先建 L4 仪器：FactConsolidation 单/多跳子集；目标 ≥ 论文最好 28%（多跳） | **未接**（计划 L4） |
+| 选择性遗忘 / 长程理解（L4 已接） | 预注册构造 + 确定性判分（无生成）；`memory-agent-bench.ts` 单测四维 100% + CLI 测试 | MemoryAgentBench（ICLR 2026）FactConsolidation：8 行 × 100 题（SH/MH × 6k/32k/64k/262k） | 论文：最佳记忆系统单跳 54%、多跳 ≤28%；确定性聚合单跳 78.0/94.8、多跳 30.2/51.5 | 多跳 ≥28%（论文最好）、单跳 ≥54%；newest−oldest 差值证明冲突解决 | **已接（§236.290）**：newest SH **84.50%** / MH **50.75%**（F1 0.8450 / 0.5095），oldest 对照 26.25% / 0.00%，事实解析 51,354/51,354（100%），0 模型调用 ¥0；台账第 44 行 `instrument` |
 
 ---
 

@@ -60890,3 +60890,34 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.290 MemoryAgentBench FactConsolidation L4 仪器接入（确定性聚合：SH 84.50% / MH 50.75%，oldest 对照 26.25% / 0%，¥0）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-MEMORY-AGENT-BENCH-L4.md` 接入 L4 第二仪器（`packages/cortex-eval/src/memory-agent-bench.ts` + `tools/memory-agent-bench.mjs` + `tools/mab-prepare.py`），在 `ai-hyz/MemoryAgentBench` `Conflict_Resolution` 8 行 × 100 题上本地确定性运行（0 模型调用、¥0）：**newest 合并** `R` exact **SH 84.50%**（338/400，F1 0.8450）/ **MH 50.75%**（203/400，F1 0.5095）/ 合计 **67.63%**（541/800）；**oldest 对照** SH 26.25% / MH 0.00% / 合计 13.13%。事实解析 **51,354/51,354（100%）**，两次运行报告逐字节相同。**F1–F5 全过**，L4 仪器接入，能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**，剩余项 #4 关闭；累计成本 **¥271.416874**（本轮 ¥0）。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与零成本 | 8/8 行、800/800 题、事实解析 ≥99%、`modelCalls=0`、`costCny=0`、重复运行逐字节一致 | 8 行 / 800 题；51,354/51,354（100%）；两次输出相同；0 调用 | 通过 |
+| F2 | 单跳 SH exact | ≥54%（公开最佳记忆系统）；目标 ≥78%（确定性聚合 mini） | **84.50%**（338/400） | 通过 |
+| F3 | 多跳 MH exact | ≥28%（论文最佳）；目标 ≥30.2%（确定性聚合 mini） | **50.75%**（203/400） | 通过 |
+| F4 | 冲突解决对照 | newest − oldest：SH ≥20 pp 且 MH ≥10 pp | SH +58.25 pp、MH +50.75 pp | 通过 |
+| F5 | 工程质量 | 新文件四维 100/100/100/100；CLI 测试通过；台账第 44 行；`census:check`/`ledger:check` 通过；不改变产品行为 | 21 测四维 100%；5 个 CLI 测试通过；台账 44 行；gate 通过 | 通过 |
+| 判定 | F1–F5 全过 → 接入 | — | 全过 | **接入** |
+
+**二、逐行读数（newest exact / F1 / 解析事实 / misses no-entity,no-cue,no-path）**：`mh_6k` 65/0.6500/455/0,3,2；`mh_32k` 49/0.4950/2310/1,2,4；`mh_64k` 59/0.5929/4580/0,2,1；`mh_262k` 30/0.3000/18332/1,4,6；`sh_6k` 84/0.8400/455/0,14,2；`sh_32k` 90/0.9000/2310/0,7,1；`sh_64k` 80/0.8000/4580/0,11,7；`sh_262k` 84/0.8400/18332/1,13,1。oldest 对照 SH 105/400（26.25%）、MH 0/400（0%）、合计 105/800（13.13%）。
+
+**三、交付**：`memory-agent-bench.ts`（37 条事实模板、newest/oldest 合并、线索与实体非重叠匹配、不重复关系长度 ≤3 链打分、官方归一化/EM/substring/token-F1）+ 21 个单测（四维 100/100/100/100）；`tools/memory-agent-bench.mjs` + `tools/mab-prepare.py` + 5 个 CLI/导出测试；能力台账第 44 行 `instrument`（`scoreMabDataset`、`registeredArmReach: never`）+ `PRODUCT-CAPABILITY-LEDGER.md` 重生成；`export-census-baseline.json` 新增 `memory-agent-bench-instrument-api` 组（21 导出）并把 `admitDisoIndividualCompletionItems` 归入 DISO 组；`rebuild-export-census-baseline.py` 增对应类别。
+
+**四、六问回写（§236.290）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**（新增 L4 仪器，产品行为不变）；DISO Task 1 读数维持 **0.9109**。② 竞品：MemoryAgentBench 公开读数复核——最佳记忆系统单跳 54%、多跳 ≤28%；确定性聚合单跳 78.0%（mini）/94.8%（4o）、多跳 30.2%/51.5%；本仪器 SH 84.50% 高于公开记忆系统与确定性聚合 mini，MH 50.75% 高于 28% 与 30.2%、略低于 51.5%（仪器为确定性模板解析，不与 LLM 端到端系统直接横比）。③ 新证据：冲突解决机制在 800 题上产生 +58.25 pp（SH）/+50.75 pp（MH）的 newest−oldest 差，证明 L4 仪器读的是序号合并而非表面匹配；失败集中在 no-cue（SH 45、MH 11）与 no-path（SH 11、MH 13）。④ 成本：本轮 **¥0**，累计 **¥271.416874**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9109**（SOTA，+0.0409 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器已接入（SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%）；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 41 格（23 金标在候选中未选 + 17 无候选 + 1 候选不同）；先消除同提示重放方差，再仅准入零新增可判假阳子集 | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 24 I-I（16 金标在候选中、8 无候选；无别名同标签单候选已吸收，剩余多为带别名同名簇/跨语言/无候选） | 新预登记离线覆盖后再派发 | ≤25 |
+| 2 | 吸收率路径（完整 500 题：`no-change 225/288`、`asks-earlier 29/288`、`restates 9`、`replaced 22`） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
