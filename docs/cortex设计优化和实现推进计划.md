@@ -379,3 +379,5 @@ judge 版本漂移；token 预算不一致（至少同时报 `tokens/query` 均�
 - 论文：CoEvo-Mem arXiv:2608.01739；DCPM arXiv:2606.09483；RecMem arXiv:2611.17921。
 - 评测调研：`cortex-docs/docs/权威测评集与验收方法调研.md`（LongMemEval ICLR 2025、LoCoMo ACL 2024、BEAM ICLR 2026、PersonaMem-v2、MemBench、DolphinBench、MRCR、HotpotQA 等及证据等级）。
 - 仓库基线：`cortex/SOTA-BASELINE.md`；决策边界：`cortex/docs/DECISION-SEMANTIC-LAYER-ROUTE.md` §4/§6.2。
+
+- **§236.283 supersede 契约对齐验证（保留 R1/R2/R3；F1 字面 141/144，显著正向待复现）**：run `50605161641`（headSha `ae3be0bd7593`，cortex `c900de9a`；`review_pass=supersede`、`windows=2`、KU 144 窗/侧、2 重复、¥1.748082）——**F2/F3/F5 通过、F4 实质通过（`ba61f0b9` correct 2/2、替换 0）、F1 字面 141/144**（`#w1` 72/72 相等，3 条 `#w2` 差异均为 `#w1` 新吸收进入下一窗的下游结果）；feature **132.5→139.0（92.01%→96.53%，+4.51pp）**、baseline **133.5→140.5（92.71%→97.57%，+4.86pp）**，4 个诊断题 × 2 窗 8 增 1 损（feature/baseline run0 McNemar p=0.0391），`restates` 33→7、`not-a-value` 1、`agrees` 1，`semanticCarry.matched/absorbed` 6/2→15/5。R1/R2/R3 保留；台账第 16/19/40 行仍 `product (gated)`、默认 `off`。剩余：第 7 项修正判据确认预登记（≤¥2）、第 8 项 `reviewPass='supersede'` 完整 LME-S 净效应（≤¥10）；吸收瓶颈转为 `no-change 239` / `asks-earlier 28`；累计 **¥249.335363**。

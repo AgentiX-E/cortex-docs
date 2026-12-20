@@ -60552,3 +60552,50 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | ~~5~~ | ~~`edgeTimeline` 接臂筛查~~ **完成（§236.282，F1–F4 全过，保持 gated）** | — | ¥3.408618（已计） |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.283 supersede 契约对齐验证（`review_pass=supersede`、`windows=2`，144 窗/侧）：F2/F3/F5 过、F4 实质过、F1 字面 141/144；特征 +6.5 题 / 基线 +7.0 题，保留 R1/R2/R3
+
+**零、结论先行**：按 `docs/PREREGISTRATION-SUPERSEDE-CONTRACT.md` 派发的 run **`50605161641`**（headSha `ae3be0bd7593`，cortex 修复提交 `c900de9a`；`pairing=carry`、`review_pass=supersede`、`edge_timeline=0`、`fact_timeline=0`、`capability=KU`、`windows=2`、`ablation_runs=2`、`shards=4`、`workers=8`、`model=deepseek-chat`、`budget_cny=5`）成功完成，**144 题/侧、runs=2、5/5 job success、merge 未拒绝**，实际成本 **¥1.748082**（预算 ≤¥5）。判据：**F2/F3/F5 通过、F4 实质通过（字面子句 1/2）、F1 字面 141/144 未达「逐题相等」**——3 条差异全部是同一题 `#w1` 新吸收导致的 `#w2` 下游提示词变化（`#w1` 72/72 相等），单变量在可检验层面成立但按预登记严格措辞不记为机制确证。**描述性结果方向大正：feature 132.5→139.0 题（92.01%→96.53%，+6.5 题，+4.51pp）、baseline 133.5→140.5 题（92.71%→97.57%，+7.0 题，+4.86pp）；四个诊断题 × 2 窗 8 增 1 损（feature run0 p=0.0391、baseline run0 p=0.0391），`restates` 33→7、`not-a-value` 首次可见（1）、`agrees` 首次出现（1）；`semanticCarry.matched/absorbed` 6/2→15/5**。R1/R2/R3 **保留不回退**（台账第 16/19/40 行仍 `product (gated)`、默认 `off`）；另附测试抗抖动加固（`disclosure-session.test.ts` 真实 SQLite 用例 30s 超时，cortex `2c8e10ad` → 远端 `048e70cb`）。
+
+**一、派发与判据**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性 + 单变量 | 运行 success、失败分片 0、144 题/侧、`runs=2`、配置相等；144 题 `promptDigest` 与旧产物 `50596352737` 逐题相等 | 完整性/配置全过；digest **141/144**（`#w1` 72/72、`#w2` 69/72）；差异 3 条均为 `#w1` 新吸收之后：`ce6d2d27#w2` +87、`89941a93#w2` +87、`07741c45#w2` +94；`ba61f0b9` 新 `#w1` 替换 0 次故 `#w2` digest 不变 | **字面未过（141/144）**；差异逐条归因为处理下游 |
+| F2 | 普查拆分 | `refusals` 含 `not-a-value`；`restates` ≤16 | `attempted 288 / replaced 11 / refused 277`；`no-change 239`、**`restates 7`**、**`not-a-value 1`**、`asks-earlier 28`、`agrees 1`、`not-later 1`（旧 `no-change 234 / restates 33 / asks-earlier 12 / agrees 0 / replaced 9`） | 通过 |
+| F3 | 目标修复 | 旧 0/8 的 8 诊断窗新正确 ≥1 | **6/8**：`ce6d2d27#w1/w2` 真（`Fridays`/`Friday`）、`ba61f0b9#w1/w2` 真（`6 women`）、`89941a93#w1/w2` 真（`four bikes`）；`852ce960#w1/w2` 仍假（模型维持 `$350,000` 解释） | 通过 |
+| F4 | 已知损伤消失 | `ba61f0b9#w1/#w2` `correct=true` 且不含 `10 people` | `correct=true` 2/2；替换 **0**（旧 4/4 次 `6 women→10 people`）；`restates 3 + agrees 1`；`#w2` 答案 `6 women`；`#w1` 答案含总数出处 `...team of 10 people...` | **实质通过**；字面子句 1/2 |
+| F5 | 成本 | ≤¥5 | **¥1.748082**（calls 1,246；prompt 5,981,058；hit 5,711,990；completion 22,516；0 重试/截断） | 通过 |
+
+**二、准确率与翻转（描述性）**：
+
+| 指标 | 旧 run `50596352737` | 新 run `50605161641` | Δ |
+| --- | ---: | ---: | ---: |
+| feature 正确 / 144（2 重复均值） | 132.5（92.014%） | **139.0（96.528%）** | **+6.5（+4.514pp）** |
+| baseline 正确 / 144（2 重复均值） | 133.5（92.708%） | **140.5（97.569%）** | **+7.0（+4.861pp）** |
+| Δ_net（feature − baseline） | −1.0 | −1.5 | −0.5 |
+| `semanticCarry.matched / absorbed` | 6 / 2 | 15 / 5 | +9 / +3 |
+| `supersession.replaced / attempted` | 9 / 288 | 11 / 288 | +2 |
+| `restates / not-a-value / asks-earlier / no-change / agrees` | 33 / 0 / 12 / 234 / 0 | 7 / 1 / 28 / 239 / 1 | −26 / +1 / +16 / +5 / +1 |
+| 实际成本（hit ¥0.2/M、miss ¥2/M、out ¥3/M） | ¥1.702091 | **¥1.748082** | +¥0.045991 |
+
+- 翻转：feature 8 增 1 损（增 = 四个诊断题 × 2 窗；损 = `f685340e#w1` 提示与拒绝构成未变的重放波动），McNemar feature run0 8/1 **p=0.0391**、run1 7/1 p=0.0703；baseline 8/1 p=0.0391、7/0 p=0.0156。
+- 机制对应：`ba61f0b9` = R1 重述守卫阻断旁侧总数；`ce6d2d27` / `89941a93` / `07741c45` = R3 值形状提示后即可被接受；`not-a-value` 1 条 = R2 拆分后可数；`agrees` 1 条 = 同值 `CHANGED: no` 行为首次出现。
+
+**三、交付**：cortex `c900de9a`（修复提交，远端 `ae3be0bd`）与 `2c8e10ad`（测试抗抖动加固，远端 `048e70cb`）；cortex-docs 本节 + `PREREGISTRATION-SUPERSEDE-CONTRACT.md` §6。误派发 run `50605078257` 在 checkout 阶段取消（09:02:47，0 消融、¥0）。
+
+**四、六问回写（§236.283）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（第 16/19/40 行保持 `product (gated)`、默认 `off`）。② 竞品：Zep/Graphiti 双时态、Mem0 更新语义的对照不变；无新增可复现竞品数字。③ 新证据：首次在真实产物上证实 supersede 契约修复的因果链——`#w1` 72/72 digest 相等、4 个诊断题 × 2 窗 8 增、两臂同向 +4.5/+4.9pp、`restates 33→7`、`not-a-value` 与 `agrees` 首次可数；同时暴露 `#w2` 提示会携带 `#w1` 吸收结果，原 F1 措辞需修正。④ 成本：本轮 **¥1.748082**，累计 **¥249.335363**。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| ~~6~~ | ~~supersede 契约修复验证~~ **完成（§236.283，保留 R1/R2/R3，F1 字面 141/144）** | — | ¥1.748082（已计） |
+| 7 | supersede 契约修复**修正判据的确认预登记**（处理 = 契约修复；主判据 `#w1` digest 72/72 + `#w2` 差异与 `#w1` 替换逐题对应 + 配对 Δ_net ≥+5 题且 p<0.05） | 新预登记；再决定是否升 `semanticUpdateCarrying` | ≤2 |
+| 8 | `reviewPass='supersede'`（修复后）在完整 LongMemEval-S 500 题主榜臂的净效应（先预登记阈值与预算） | 新预登记；配对 p<0.05 且净 ≥+5 题 | ≤10 |
+| 1b | DISO C-C 剩余 43 格（17 折叠键歧义弃权 + 26 键不匹配；离线复核：歧义键全交叉 10 TP/10 FP 精度 50% 不可行，需受限候选+模型选择） | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 27 I-I 格（14 无候选项 + 13 弃权项） | 先预登记离线覆盖，再派发 | ≤25 |
+| 2 | `fact_timeline`/`edgeTimeline` 吸收率路径（`replaced 7–24 / attempted 288–1152`；本轮 supersede 修复后 `restates` 33→7，瓶颈转为 `no-change 239` 与 `asks-earlier 28`） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
