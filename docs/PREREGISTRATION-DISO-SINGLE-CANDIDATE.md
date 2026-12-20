@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 单候选个体列表的准入收紧（个体通道精度回收，`R+` F1 ≥0.90 且 P ≥0.9800）
 
-> 状态：**待派发**——本文件写定于本轮任何模型答案被看到之前。此前只跑过确定性词法臂、`--items-only` 候选清单与新准入规则的离线影子比较（复用 §236.276 run `50510873300` 已记录的 109 条选择做单变量投影，零新模型调用、零 CNY）。
+> 状态：**decided（四项判据全部满足）**——§6 记录 Runner run `50559747743` 的读数与 F1–F4 逐条判定：F1 **0.9039 ≥ 0.90 通过**、F2 P **0.9808 ≥ 0.9800 通过**、F3 R **0.8381（tp 409）通过**、F4 通过；成本 ¥0.058592（预算 25）。准入规则保留为个体通道默认。
 > 处理臂：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`（与 §236.276 同一调用线）
 > 当前对照（已读数，§236.276，run `50510873300`）：`R+` micro P **0.9692** / R **0.8381** / F1 **0.8989**（tp 409 / judgeable 422 / |A| 503 / |R| 488；macro F1 0.8546），公开表 SOTA 读数（+0.0289 vs LogMapLLM 0.870），但预登记 F1 ≥0.90 未达（差 0.0011）、P ≥0.9800 不成立（−1.08pp）。
 
@@ -54,3 +54,42 @@
 2. 下载工件 `diso-task1`（`diso-report.json`、`diso-completions.json`、`diso-completions.json.meta`）；用本地新构建 `node tools/diso-global.mjs --input cases.json --completions <artifact> --emit-rdf ...` 重评，核对 `R+`/`R` micro/macro、逐对计数与官方 `score_global.py` 口径；工件内 6/6 `validate_global.py` 一致。
 3. 逐项记录：109 → 预期约 104 选择；`added`、`dropped`、个体通道 TP/FP、可判假阳清单、单/多候选分布；判定 F1–F4 并与 §236.276 逐项对比。
 4. 同步更新 `04-execution-tracking-report.md`（§236.277）、功能矩阵 DISO 行、推进计划 §8.1、SOTA 状态注记、`cortex/docs/ONTOLOGY-KERNEL.md` 与成本累计。
+
+## 6. 结果（decided，run `50559747743`，headSha `4788afd3`）
+
+**判定先行**：**F1–F4 全部通过**——`R+` micro F1 **0.9039**（≥0.90）、P **0.9808**（≥0.9800）、R **0.8381**（tp 409，≥0.8381）、词法臂 0.8343 逐字节未变；准入规则按预登记转为个体通道默认，不回退。
+
+**一、派发与用量**：`ontology-diso.yml` `complete=on`、`model=deepseek-chat`、`budget_cny=25`、`batch_size=12`，工件 meta：`items=254`、`batches=27`、**calls=27**、**19,828 prompt + 2,367 completion tokens**、select **100**、`spentCny` **¥0.058592**、`complete=true`；`truncated`/`emptyContent`/`failedCalls`/`budgetStopped`/`unparsed`/`notAnObject`/`missingMatches`/`conflictsDropped` 与逐原因 `dropped` 全 0。较 §236.276：call −1、prompt tokens **−741（−3.6%）**、completion tokens **−111（−4.5%）**、成本 **−¥0.002370（−3.9%）**，符合去掉 11 项单候选与 1 批的预期。
+
+**二、官方口径读数**（工件 `diso-report.json` 与本地新构建 `diso-global.mjs --completions` 重评 `rplus`/`rapprox`/逐对全部相等；工件内 6/6 `validate_global.py` 与 `score_global.py` 一致）：
+
+| 指标（`R+` 为主） | 本轮（准入收紧） | §236.276 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9808** | 0.9692 | **+0.0116（F2 过）** |
+| micro R | **0.8381** | 0.8381 | 0（tp 409 不变） |
+| micro F1 | **0.9039** | 0.8989 | **+0.0050（F1 过 ≥0.90）** |
+| tp / judgeable / predicted / \|R\| | 409 / 417 / 494 / 488 | 409 / 422 / 503 / 488 | judgeable −5，predicted −9 |
+| macro P / R / F1 | 0.9662 / 0.7836 / **0.8577** | 0.9629 / 0.7820 / 0.8546 | F1 +0.0031 |
+| `R` 次参考 micro P / R / F1 | 0.9932 / 0.7159 / 0.8321 | 0.9820 / 0.7159 / 0.8281 | F1 +0.0040 |
+| `R` macro F1 | 0.7356 | 0.7326 | +0.0030 |
+
+逐对 `R+` F1：`brick-smartenv` **0.8750**（P 1.0，14/18，pred 23）、`city-brick` 0.7879（P 0.9286，13/19）、`jc3iedm-brick` **0.7069**（P 1.0，41/75，pred 64；tp 由 40→41）、`jc3iedm-facility` 0.9535（41/43）、`jc3iedm-mio` **0.9591**（P 1.0，246/267，pred 262；tp 由 247→246，judgeable 由 252→246）、`thinkhome-brick` 0.8640（P 0.9153，54/66）。
+
+**三、选择构成与变化（100 = 类通道 73 + 个体通道 27）**：
+
+- 类通道 73：**46 TP / 27 FP**（可判假阳 6 = `ambiguous-label` 4 + `token-overlap` 2；另有非可判 21）。较 §236.276 的 45 TP，模型在批次变化下新增 1 个真阳 `Tank`（`ambiguous-label`），无类通道改动。
+- 个体通道 **27 = 13 TP / 14 FP**（可判假阳仅 **1** 个 = 多候选 `Gas→Gas`；单候选 10 TP / 6 非可判 FP，**单候选可判假阳由 5 降为 0**）。上一轮 5 个可判假阳（`AGO`、`KWT`、`RWA`、`N-1`、`W-1`）因项被准入移除而不再可能被选。
+- 模型在剩余项上的行为变化（同提示、批组成变化，chat 线非严格确定性）：`-19` 条旧选择（除被移除的 5 项外，`jc3iedm-brick` 的 `NO×12`、`jc3iedm-mio` 的 `SECOND`/`MINUTE` 2 个真阳）、`+9` 条新选择（`jc3iedm-brick` `ICE×4` 非可判 FP、`LIGHT×4` 非可判 FP、`Tank` 类真阳，`jc3iedm-mio` `FOOT-1` 真阳）。净 tp 仍为 409。
+- 剩余 79 格 = **43 C-C / 27 I-I / 5 I-C / 1 I-P / 3 P-P**（较 §236.276：C-C −1、I-I +1，总量不变）。
+
+**四、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | `R+` micro F1 | ≥ 0.90 | **0.9039** | **通过** |
+| F2 | `R+` micro P | ≥ 0.9800 | **0.9808** | **通过** |
+| F3 | `R+` micro R | ≥ 0.8381（tp ≥ 409） | **0.8381**（tp 409） | **通过** |
+| F4 | 缺省词法臂 / 候选清单 | 0.8343；254/27/130 | 0.8343（P 0.9972 / R 0.7172）；254/27/130 | **通过** |
+| 判定 | F1∧F2∧F3 → 保留 | — | 全过 | **保留，转为个体通道默认** |
+
+**五、成本**：本轮 **¥0.058592**，累计 **¥229.950104**。

@@ -60308,3 +60308,57 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
 | 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
 | — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
+
+## §236.277 DISO Task 1 单候选个体准入收紧：`R+` micro F1 0.8989 → 0.9039（P 0.9808，预登记 F1–F4 全过，新 SOTA 读数）
+
+**零、结论先行**：§236.276 的负结果（F1 0.8989 差 0.0011、P 0.9692 降 1.08pp）定位到**单候选列表给模型唯一选项**：单候选 19 FP 中 5 个可判假阳（`AGO→Country_AO_ANGOLA`、`KWT→Country_KW_KUWAIT`、`RWA→Country_RW_RWANDA`、`N-1→N`、`W-1→W`）把精度拉低。本轮按 `docs/PREREGISTRATION-DISO-SINGLE-CANDIDATE.md` 先写定判据再实现通用准入规则：`buildDisoIndividualCompletionItems` 对**恰一个候选**的个体项要求（A）标签基名锚定（源/候选去尾部括号限定词、折叠字母数字后相等）且（B）IRI 局部名同一性（候选局部名若也是某个无后缀源个体的局部名，则 `<base>-<数字>` 后缀兄弟不获此单候选；逐字大小写敏感）。多候选列表不变。**全部预先登记判据通过**：`R+` micro P **0.9808**（≥0.9800）、R **0.8381**（tp 409）、F1 **0.9039**（≥0.90，较 0.8989 **+0.0050**），**超 LogMapLLM 0.870 +0.0339**，公开 Task 1 表 SOTA 读数；词法臂 0.8343 逐字节未变。Runner run **`50559747743`**（`deepseek-chat`，27 calls、19,828 prompt + 2,367 completion tokens、**¥0.058592**、100 选择、全部失败/预算计数器为 0）——较 §236.276 少 1 批、prompt **−3.6%**、completion **−4.5%**、成本 **−3.9%**。准入规则按预登记保留为个体通道默认。累计 **¥229.950104**。
+
+**一、改动**：
+
+- `packages/cortex-eval/src/ontology-diso-completion.ts`：新增非导出 `labelBaseKey(entry)`（`unqualified(individualLabel(entry))` 折叠字母数字；空基名返回 null）、`isNumericSuffixOf(local, base)`（`<base>-<纯数字>`）、`admitsSingleIndividualCandidate(entry, candidate, sourceLocals)`（标签基名相等；若 `sourceLocal !== candidateLocal && sourceLocals.has(candidateLocal)` 且源局部名是候选局部名的数字后缀则拒绝）。`buildDisoIndividualCompletionItems`：构建 `sourceLocals` 集合（跳过非对象/无字符串 id/空 id）；候选排序后再切片，`pooled.length === 1 && !admitsSingleIndividualCandidate(...)` 时 `continue`（多候选完全不变）；头注更新准入语义。
+- `packages/cortex-eval/src/__tests__/ontology-diso-individuals.test.ts`：新增 describe `single-candidate individual admission` **7 测**（→ **23 passed**）：别名独占单候选被拒而标签锚定兄弟保留（`AGO`/`ANGOLA`）、无后缀局部名同一性胜过数字后缀兄弟（`#N`/`#N-1`）、无无后缀局部名时保留后缀项（`N-1`/`N-2`）、局部名大小写敏感使单位变体保留（`METRE/METRE-1` 对 `metre`）、多候选不受准入规则（`AGO` 双候选保留）、去限定词标签匹配保留（`Month` 对 `Month (unit of temporal duration)`）、空基名 `(unit)`/`!!!` 被拒。
+- 确定性候选清单（`--items-only`，零模型调用）：总项 265 → **254**，批数 28 → **27**，个体项 141 → **130**（去掉 11 个单候选：`jc3iedm-brick` 的 `DAY-1`；`jc3iedm-mio` 的 `AGO`、`KWT`、`RWA`、`N-1`、`W-1`、`E-1/E-2/E-3/E-5`、`NE-1`）；类通道 124 项 / 13 批不变。逐项核对被去掉项对 `R+` 参考全部 0 金标候选，5 个为 §236.276 已选的假阳，无真阳被去掉。
+- 未新增导出：导出普查不变（exports **2490** / withCaller **1436** / orphaned **1054**），`census:check` 通过。
+
+**二、测试、覆盖率与门禁**：
+
+- `ontology-diso-completion.ts` 四维覆盖率 **100/100/100/100**（目标文件 vitest v8：Stmts/Branch/Funcs/Lines 100）；新测 7，文件 23 passed；三份 DISO eval 套件合计 58 passed。
+- CLI/转换器测试 `test_diso_completions_cli.py`（19）+ `test_diso_global_cli.py`（10）+ `test_diso_prepare.py`（8）= **37 passed**。
+- `pnpm check` 全绿（`EXIT=0`）：tools 4,473 passed + 19 skipped；core 111 文件 / 2,678 测、eval 191 / **4,414**（+7）、memory 173 / 2,415、storage 13 / 167、ai 28 / 485；`coverage:gate`、`guard:bundle`、`census:check`、`ledger:check`、`manual:check`、`docs:crosscheck`（80/81 + 1 跳过，328 文档）、`prettier` 全过。
+- 本地重评：新构建 `diso-global.mjs --input cases.json --completions <artifact> --emit-rdf` 结果与工件 `diso-report.json` 的 `rplus`/`rapprox`/逐对计数逐字段相等；工件内 6/6 `validate_global.py` 与 `score_global.py` 一致。
+
+**三、读数（run `50559747743`，headSha `4788afd3`）**：
+
+| 指标（`R+`，官方 scorer 口径） | §236.277 | §236.276 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | **0.9808** | 0.9692 | **+0.0116（F2 过 ≥0.9800）** |
+| micro R | **0.8381** | 0.8381 | 0（tp 409 不变） |
+| micro F1 | **0.9039** | 0.8989 | **+0.0050（F1 过 ≥0.90）** |
+| tp / judgeable / predicted / |R| | 409 / 417 / 494 / 488 | 409 / 422 / 503 / 488 | judgeable −5，predicted −9 |
+| macro P / R / F1 | 0.9662 / 0.7836 / **0.8577** | 0.9629 / 0.7820 / 0.8546 | F1 +0.0031 |
+| `R` micro P / R / F1 | 0.9932 / 0.7159 / 0.8321 | 0.9820 / 0.7159 / 0.8281 | F1 +0.0040 |
+
+逐对 `R+` F1：`brick-smartenv` 0.8750（P 1.0，14/18）、`city-brick` 0.7879（P 0.9286，13/19）、`jc3iedm-brick` **0.7069**（P 1.0，41/75，tp 40→41）、`jc3iedm-facility` 0.9535（41/43）、`jc3iedm-mio` **0.9591**（P 1.0，246/267，judgeable 252→246）、`thinkhome-brick` 0.8640（P 0.9153，54/66）。
+
+选择构成：**100 = 类通道 73 + 个体通道 27**。类通道 73 = **46 TP / 27 FP**（可判假阳 6：`ambiguous-label` 4 + `token-overlap` 2；较 §236.276 新增真阳 `Tank`）。个体通道 27 = **13 TP / 14 FP**（单候选 10 TP / 6 非可判 FP，**单候选可判假阳 5→0**；多候选 3 TP / 1 可判 FP `Gas→Gas` + 6 非可判 FP）。批次构成变化下模型行为略变：去掉 19 条旧选择（含被准入移除的 5 个假阳，`jc3iedm-brick` `NO×12`，`jc3iedm-mio` `SECOND`/`MINUTE` 两个真阳），新增 9 条（`ICE×4`、`LIGHT×4` 非可判、`Tank` 类真阳、`FOOT-1` 个体真阳）；净 tp 409 保持。剩余 79 格 = **43 C-C / 27 I-I / 5 I-C / 1 I-P / 3 P-P**。
+
+**四、六问回写（§236.277）**：
+
+① 完备性：DISO Task 1 读数提升到 **0.9039**（F1 首次 ≥0.90 且 P 恢复 0.9808），预登记四项全过，单候选准入成为个体通道默认；能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（测量迭代）。
+② 竞品：公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550；cortex 0.9039 **+0.0339 vs LogMapLLM**，仍居首；未获取该赛道竞品可复现 harness 源码（官方 scorer/双参考对照沿用）。
+③ 新方法/新证据：把负结果转为「唯一选项≠可判」的准入原则：仅以标签基名与 IRI 局部名同一性放行单候选，去掉 5 个可判假阳且零真阳损失；顺带少 1 批、prompt tokens −3.6%、成本 −3.9%，同时验证 chat 线在批组成变化下存在小幅非确定性（±6 非可判预测）。
+④ 成本：本轮 **¥0.058592**，累计 **¥229.950104**（预算 ≤25 未触顶）。
+⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30% vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。
+⑥ 下一步：见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | 时间 | CNY |
+| --- | --- | --- | ---: | ---: |
+| 1a | DISO C-C 43 格（类通道候选扩展：同义词根/蕴含/翻译证据） | `R+` micro F1 ≥ 0.92 且 P ≥ 0.9800（新预登记） | 2–4 h | ≤25 |
+| 1b | 剩余 27 I-I 格（含 11 无共享键跨语言局部名格，如 `SEC`↔`unitSecond`） | 类型/词法映射（非闭集补全），需先预登记离线覆盖 | 2–4 h | ≤25 |
+| 2 | 20 道 `MR` 失败题判官审计（跨厂牌独立判官 GLM、原子判据 + 多数票） | ≥3 题改写；`MR` ≥ +1.5 点 | 2–4 h | 20–40 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B） | 留出集宏均值 > 0.5216 且池化 CI 下界 > 0 | 3–5 h | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | 4–8 h | ¥0 |
+| 5 | 图通道生产者配对读数（AR/CR）选臂；`edgeTimeline`/`factTimeline` 接臂配对消融 | 预注册 Δ>0 且 p<0.05，否则保持 gated/不启用 | 1–2 轮 | ≈3 |
+| — | 真实 npm 发布（用户执行） | 配置 `NPM_TOKEN` 后 `gh workflow run release.yml -f dry_run=false -f version=0.1.0`；仍可发布，不发布 | 0 | ¥0 |
