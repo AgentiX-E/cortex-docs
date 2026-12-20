@@ -60512,3 +60512,43 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
 | 5 | `edgeTimeline` 接臂配对消融（`edge_timeline` input/treatment + 基线重录） | 预注册 Δ>0 且 p<0.05，否则保持 gated | ≈3 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.282 双时态边接臂筛查（`edge_timeline=0/1`、`windows=2`，144 题/侧）：F1–F4 全过、边行已进交付提示；第 40 行保持 gated
+
+**零、结论先行**：按 `docs/PREREGISTRATION-EDGE-TIMELINE.md` 派发的两次配对（run **`50596352737`** `edge_timeline=0` 与 run **`50596369494`** `edge_timeline=1`，headSha `20edebfe15ff`，cortex 提交 `1ae2035c`，`pairing=carry` → `semanticCarry=1`、`review_pass=supersede`、`fact_timeline=0`、`capability=KU`、`windows=2`、`ablation_runs=2`、`shards=4`、`workers=8`、`model=deepseek-chat`、`budget_cny=5`）均 `complete`、merge 未拒绝、4/4 分片成功、**144 题/侧**。判据 **F1 ∧ F2 ∧ F3 ∧ F4 全过** → 记为「**臂接线与渲染已在真实运行中证实**」：五环接线（选项→解析→配置投影→`run-ablation` 散布/预检→workflow 输入/env）把 `memoryArmConfig.edgeTimeline` 与 `featureConfig.edgeTimeline` 分别送到 **False/True**；`semanticCarry.matched` **6 / 10**（均 ≥4，`served=withheld=matched`，`absorbed` 2 / 4）；`a2f3aa27#w2` 的 `deliveredPromptChars` **+59** 且 `promptDigest` 改变，**59 = 单条 `edge: supersedes [YYYY/MM/DD -> now] (recorded YYYY/MM/DD)` 行 58 字符 + 换行**，是边区间真实进入交付提示的直接证据；实际成本 **¥1.702091 + ¥1.706526 = ¥3.408618**（≤¥5/次、≤¥10 合计）。F5 描述性读数：Δ_axis **+4.0 题**、Δ_drift **+1.5 题**、Δ_net **+2.5 题**、题级 McNemar **p=0.0703**（7 优 1 退 136 平）。**按预登记不改台账第 40 行：保持 `product (gated)`、默认 `off`（gated 10 不变）**；不据此追加同形低剂量派发（瓶颈同 `fact_timeline`：`replaced 7–9 / 288` 的吸收率，而非开关可达性）。
+
+**一、判据与实测**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性 | 两次 complete、merge 未拒绝、0 失败分片、144 题/侧；arm/feature 配置 `edgeTimeline` false/true | 两次 `success`、merge `success`、4/4 分片、`questionCount=144`（runs=2）；`memoryArmConfig.edgeTimeline` **False/True**、`featureConfig.edgeTimeline` **False/True**、`semanticCarry=True`、`factTimeline=False` | 通过 |
+| F2 | 可达性 | 两次 `semanticCarry.matched` ≥ 4 | edge0 **6**（served 6 / withheld 6 / absorbed 2）、edge1 **10**（served 10 / withheld 10 / absorbed 4） | 通过 |
+| F3 | 渲染证据 | 至少 1 题同 `questionId` 的 `deliveredPromptChars` +≥40 且 `promptDigest` 不同 | 2 题：`a2f3aa27#w2` **+59**（digest `edec27c187affee0`→`9a1cd17678464bd9`；两侧 `replaced=1` 且改写/证据相同，+59 恰为一条 `edge:` 行）；`89941a93#w2` **+153**（digest 变化；`replaced` 0→1，含改写行非纯边行）；另 1 题 `6a1eabeb#w2` −82（`promptVariants` 1→2 的重复间变体差） | 通过 |
+| F4 | 成本 | 每次 ≤¥5、合计 ≤¥10 | ¥1.702091 + ¥1.706526 = **¥3.408618**（calls 1251/1259，prompt 5,930,519/5,931,764，hit 5,684,066/5,682,912，completion 24,124/24,080；0 重试/限流/截断） | 通过 |
+| F5 | 准确率（描述性） | 记录 Δ_axis / Δ_drift / Δ_net、b/c、McNemar p；不设阈值 | feature 132.5/144（92.014%）→ 136.5/144（94.792%），Δ_axis **+4.0 题（+2.78pp）**；baseline 133.5/144（92.708%）→ 135.0/144（93.750%），Δ_drift **+1.5 题（+1.04pp）**；**Δ_net +2.5 题（+1.74pp）**；多数票 7 优 1 退 136 平，**p=0.0703**（首重复 3 优 1 退，p=0.6250）；同派发 carry 效应 edge0 −1.0（1 优 3 退，p=0.6250）、edge1 +1.5（4 优 2 退，p=0.6875）；回退 1 ≤6，不触发 `RETRACTIONS.md` | 描述性 |
+
+| 指标 | edge=0（run `50596352737`） | edge=1（run `50596369494`） | Δ |
+| --- | ---: | ---: | ---: |
+| feature 正确题数 / 144（2 重复均值） | 132.5（92.014%） | 136.5（94.792%） | +4.0 |
+| baseline 正确题数 / 144（2 重复均值） | 133.5（92.708%） | 135.0（93.750%） | +1.5 |
+| `semanticCarry.matched` / `absorbed` | 6 / 2 | 10 / 4 | +4 / +2 |
+| `supersession.replaced / attempted` | 9 / 288 | 7 / 288 | −2 |
+| `deliveredPromptChars` 中位数 [min,max] | 22,996 [14,423, 23,983] | 22,996 [14,423, 23,983] | 中位数不变（仅 3 题非零） |
+| `llmUsage`（calls / prompt / hit / completion） | 1,251 / 5,930,519 / 5,684,066 / 24,124 | 1,259 / 5,931,764 / 5,682,912 / 24,080 | — |
+| 实际成本（hit ¥0.2/M、miss ¥2/M、output ¥3/M） | ¥1.702091 | ¥1.706526 | 合计 **¥3.408618** |
+
+**二、解读**：① 开关到达产品与配置层已由实测证实（False/True 双侧记录齐全），不再只是单测里的接线；② F3 的 +59 字符与单条 `edge:` 行长度逐字符吻合，说明渲染函数确实把双时态边写进交付提示，且仅在 served 事实的边出现（edge0 同题无该行）；③ Δ_net +2.5 题方向为正但 p=0.07 不显著，144 题/侧、reach ≤10 的功效不足以判定机制，按预登记**不升级不降级**；④ `replaced 7–9 / 288` 再次表明剂量瓶颈在吸收率（`no-change` 234–238、`restates` 30–33、`asks-earlier` 12），不在边渲染；⑤ 成本 ¥3.408618（投影 ¥2.05/次，实际约 ¥1.70/次，cache hit 95.8%）。
+
+**三、六问回写（§236.282）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（第 40 行经接臂筛查后仍 `product (gated)`、默认 `off`；第 19 行不变）。② 竞品：Zep/Graphiti `valid_from`/`valid_to` 的边区间对照不变；无新增可复现竞品数字。③ 新证据：首次取得 `edgeTimeline` 在真实运行中的可达（6/10）、渲染（+59=一条 `edge:` 行）与成本三重证据；描述性 Δ_net +2.5 题 / p=0.07。④ 成本：本轮 ¥3.408618，累计 **¥247.587281**（¥244.178663 + ¥3.4086176）。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：见下表（P1–P3 并行）。
+
+**四、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 43 格（17 折叠键歧义弃权 + 26 键不匹配；离线复核：歧义键全交叉 10 TP/10 FP 精度 50% 不可行，需受限候选+模型选择） | 新预登记 `R+` F1 ≥0.91 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 27 I-I 格（14 无候选项 + 13 弃权项） | 先预登记离线覆盖，再派发 | ≤25 |
+| 2 | `fact_timeline`/`edgeTimeline` 吸收率路径（`replaced 7–24 / attempted 288–1152`；需改吸收机制而非窗口/开关） | 另立预登记 | — |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 4 | MemoryAgentBench L4（FactConsolidation 单/多跳） | 多跳 ≥28% | ¥0 |
+| ~~5~~ | ~~`edgeTimeline` 接臂筛查~~ **完成（§236.282，F1–F4 全过，保持 gated）** | — | ¥3.408618（已计） |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
