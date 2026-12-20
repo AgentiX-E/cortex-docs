@@ -60970,3 +60970,47 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 2 | supersede leading-line 修复（run `50646522477`，KU 72 题 × 4 重复配对）待读数 | 按 `PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` F1–F5 | ≤5 |
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.292 DISO Task 1 个体单候选「精确标签」准入（F1–F5 全过，规则保留，`R+` micro F1 0.9264，新 SOTA 读数）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-INDIVIDUAL-EXACT-LABEL.md` 派发 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`、`repeat=3`）run **`50648894840`**（headSha `15ecc3f4`，`success`，工件 `diso-task1`）：`R+` micro **P 0.9817 / R 0.8770 / F1 0.9264**（tp 428 / judgeable 436 / |A| 528 / |R| 488），macro P 0.9607 / R 0.8483 / F1 **0.8968**，`R` 次参考 micro P 0.9935 / R 0.7537 / F1 **0.8571**（tp 459 / judgeable 462 / |R| 609）；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 × 双参考与本地重评逐字段相等；`items=262`、`admitted=26`、`admittedIndividuals=28`、`batches=28`、`calls=84`、`repeat=3`、`conflictsDropped=4`、`minorityDropped=1`、`selections=130`、61,581+7,250 tokens、**¥0.181162**。**F1–F5 全部通过**，规则保留；DISO Task 1 `R+` micro F1 由 0.9217 刷新为 **0.9264（+0.0564 vs LogMapLLM 0.870）**，剩余缺失格 **60**（31 C-C / 20 I-I / 5 I-C / 3 P-P / 1 I-P），累计成本 **¥271.960360**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | 派发 `success`；官方 6/6 一致；`complete=true`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28` | 全过；官方 scorer 6/6 × 双参考与本地逐字段相等 | 通过 |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、F1 ≥0.9250、R ≥0.8700 | **P 0.9817 / F1 0.9264 / R 0.8770** | 通过 |
+| F3 | 次参考与宏平均 | `R` micro F1 ≥0.8529；`R+` macro F1 ≥0.8954 | **0.8571**；**0.8968** | 通过 |
+| F4 | 无重放损伤 | tp ≥428、judgeable ≤436；4 个新对均选中；可判假阳 ≤8；`PERSON` 两对保持 | tp **428**、judgeable **436**；`ANGOLA→Country_AO_ANGOLA`、`KUWAIT→Country_KW_KUWAIT`、`N→N`、`RWANDA→Country_RW_RWANDA` 均选中；可判假阳 **8**（不新增）；`PERSON→contact#Person`、`PERSON→wordnet#Person` 保持 | 通过 |
+| F5 | 成本 | ≤¥1 | **¥0.181162** | 通过 |
+| 判定 | F1∧F2∧F3∧F4∧F5 全过 → 保留 | — | 全过 | **保留，SOTA 读数 0.9264** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | §236.291 基线（A/B） | 本轮 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | 0.9815 | **0.9817** | +0.0002 |
+| micro R | 0.8689 | **0.8770** | **+0.0082** |
+| micro F1 | 0.9217 | **0.9264** | **+0.0047** |
+| tp / judgeable / predicted | 424 / 432 / 524(A)、525(B) | **428 / 436 / 528** | tp +4、judgeable +4、predicted +4/+3 |
+| macro P / R / F1 | 0.9607 / 0.8458 / 0.8954 | **0.9607 / 0.8483 / 0.8968** | F1 +0.0013 |
+| `R` micro P / R / F1 | 0.9934 / 0.7471 / 0.8529 | **0.9935 / 0.7537 / 0.8571** | F1 +0.0043 |
+
+逐对 `R+` F1：`brick-smartenv` 0.9444（17/18/18，pred 29）、`city-brick` 0.8571（15/16/19，pred 26）、`jc3iedm-brick` 0.8000（50/50/75，pred 85）、`jc3iedm-facility` 0.9535（41/43/43，pred 43）、`jc3iedm-mio` **0.9731**（253/253/267，pred 269；此前 0.9651）、`thinkhome-brick` 0.8525（52/56/66，pred 76）。全部增量来自 `jc3iedm-mio` 的 4 个新 TP，其余五对逐项不变。
+
+**三、归因**：`admitDisoIndividualCompletionItems` 原路径（源/候选均无别名 + 折叠标签相等）保留；新增路径在候选无别名、源/候选标签空白折叠后逐字相等（区分大小写）、源局部名不带 `-N` 编号时准入（源描述性别名不再否决）。实测新增 4 对全部为参考对（`ANGOLA`、`KUWAIT`、`N`、`RWANDA`），0 可判假阳；`E`、`NE`、`W` 与模型选择重合按冲突丢弃（`conflictsDropped=4`，含既有 `FOOT-1→Foot`）；`admittedIndividuals=28`（21+7）。可判假阳仍为 8 个（`Region`、`unitYear→YR`、`Depot__missile_ammunition`、`Military_base.facility`、`Thermostat`、`Window`、`Space`、`Lobby`）。剩余缺失格 64 → **60**（31 C-C / 20 I-I / 5 I-C / 3 P-P / 1 I-P）。
+
+**四、交付与成本**：cortex 提交 `0c40e109`（远端 `15ecc3f4`）：`admitDisoIndividualCompletionItems` 精确标签路径 + `ontology-diso-individuals.test.ts` 2 个新测试（29 测）；`ontology-diso-completion.ts` 四维 100/100/100/100；`cortex-eval` 193 files / 4,467 tests 全过；`test_diso_completions_cli.py` 18 passed；`export-census.mjs --check` 无新增孤儿。cortex-docs 本文件 + `PREREGISTRATION-DISO-INDIVIDUAL-EXACT-LABEL.md` §6 + 矩阵/推进计划/SOTA 注记/ONTOLOGY-KERNEL P20。本轮 **¥0.181162**，累计 **¥271.960360**。
+
+**五、六问回写（§236.292）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变（测量迭代，产品行为无新增接口）；DISO Task 1 读数 **0.9217 → 0.9264**。② 竞品：公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550 不变；cortex 0.9264 **+0.0564 vs LogMapLLM**，仍居首。③ 新证据：单候选个体项中「标签逐字相同（区分大小写）+ 局部名无 `-N` 编号」是比「无别名文本」更准的准入证据——放宽别名否决后 4 个 TP 全部来自 `jc3iedm-mio` 国家码/代码（`ANGOLA`/`KUWAIT`/`N`/`RWANDA`），0 新增可判假阳；而大小写不同（`MINUTE→minute`、`FOOT→Foot`）与编号局部名（`S-2`、`LOW-1`）仍保持拒绝，避免 3 个可判假阳。④ 成本：本轮 **¥0.181162**，累计 **¥271.960360**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9264**（SOTA，+0.0564 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1b | DISO C-C 剩余 31 格（13 in_cand：`city-brick Space`；`jc3iedm-brick ACTION/Building/Control_zone/NetworkSecurityPolicyCode/PERSON/POINT`；`jc3iedm-mio ORGANISATION/Shop`；`thinkhome-brick Point/Space/Lobby/DeviceStatusProfile`；17 no_cand；1 cand_diff `jc3iedm-facility Transport_facility→ont00000226`） | `R+` F1 ≥0.9264 且 P ≥0.9800 | ≤25 |
+| 1c | DISO 剩余 20 I-I（12 in_cand：`AIR`×2、`LIQUID`、`VOLUME`×3、`MINUTE`、`SECOND`、`Gas`、`Heat`、`Water`、`Hail`；8 no_item：`unitYear`、`AFGHAN`、`BETA`、`DEG`、`GUARAN`、`SUPPRT`、`HMD`、`VANUAT`） | 新预登记离线覆盖后再派发 | ≤25 |
+| 2 | supersede leading-line 修复（run `50646522477`，KU 72 题 × 4 重复配对）待读数 | 按 `PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` F1–F5 | ≤5 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

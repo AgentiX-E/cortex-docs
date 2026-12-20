@@ -1,6 +1,6 @@
 # 预登记：DISO 个体单候选「精确标签」准入（`repeat=3`）
 
-> 状态：**pending**
+> 状态：**decided（run `50648894840`；F1–F5 全过，规则保留，DISO Task 1 `R+` micro F1 **0.9264**，新 SOTA 读数）**
 > 处理臂：`ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`、`repeat=3`）
 > 对照：基线 run `50647161711`（A）/ `50647179834`（B）（`R+` micro P **0.9815** / R **0.8689** / F1 **0.9217**，tp 424 / judgeable 432 / |A| 524(A)、525(B) / |R| 488；`R` micro F1 0.8529）
 > 代码：`cortex` 修改 `packages/cortex-eval/src/ontology-diso-completion.ts` 的 `admitDisoIndividualCompletionItems`
@@ -44,3 +44,31 @@ DISO-OAEI 2026 Task 1 六对，262 个类/个体候选项、28 批；`repeat=3` 
 | **判定** | F1 ∧ F2 ∧ F3 ∧ F4 ∧ F5 全过 → 保留，DISO Task 1 `R+` micro F1 更新并记 SOTA 读数；F2 或 F4 未过 → 回退本次改动（cortex revert 提交），基线保持 **0.9217** | — | 只按预登记判定，不事后改阈值 |
 
 ## 6. 结果（待派发）
+
+**判定先行**：**F1–F5 全部通过**——run `50648894840`（head `15ecc3f4`，`complete=on`、`deepseek-chat`、`repeat=3`、`budget_cny=5`）`success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 × 双参考与本地重评逐字段相等；`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`conflictsDropped=4`、`minorityDropped=1`、`selections=130`、61,581+7,250 tokens、**¥0.181162**；`R+` micro **P 0.9817 / R 0.8770 / F1 0.9264**（tp 428 / judgeable 436 / |A| 528 / |R| 488），macro P 0.9607 / R 0.8483 / F1 **0.8968**，`R` 次参考 micro P 0.9935 / R 0.7537 / F1 **0.8571**（tp 459 / judgeable 462 / |R| 609）。规则保留，DISO Task 1 `R+` micro F1 由 0.9217 刷新为 **0.9264（+0.0564 vs LogMapLLM 0.870）**。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | 派发 `success`；官方 6/6 一致；`complete=true`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28` | 全过；官方 scorer 6/6 × 双参考与本地逐字段相等 | 通过 |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、F1 ≥0.9250、R ≥0.8700 | **P 0.9817 / F1 0.9264 / R 0.8770** | 通过 |
+| F3 | 次参考与宏平均 | `R` micro F1 ≥0.8529；`R+` macro F1 ≥0.8954 | **0.8571**；**0.8968** | 通过 |
+| F4 | 无重放损伤 | tp ≥428、judgeable ≤436；4 个新对均选中；可判假阳 ≤8；`PERSON` 两对保持 | tp **428**、judgeable **436**；`ANGOLA→Country_AO_ANGOLA`、`KUWAIT→Country_KW_KUWAIT`、`N→N`、`RWANDA→Country_RW_RWANDA` 均选中；可判假阳 **8**（不新增）；`jc3iedm-mio` `PERSON→contact#Person`、`PERSON→wordnet#Person` 保持 | 通过 |
+| F5 | 成本 | ≤¥1 | **¥0.181162** | 通过 |
+| 判定 | F1∧F2∧F3∧F4∧F5 全过 → 保留 | — | 全过 | **保留，SOTA 读数 0.9264** |
+
+**一、读数与基线对比**：
+
+| 指标（`R+` 为主） | §236.291 基线（A/B） | 本轮 | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | 0.9815 | **0.9817** | +0.0002 |
+| micro R | 0.8689 | **0.8770** | **+0.0082** |
+| micro F1 | 0.9217 | **0.9264** | **+0.0047** |
+| tp / judgeable / predicted | 424 / 432 / 524(A)、525(B) | **428 / 436 / 528** | tp +4、judgeable +4、predicted +4/+3 |
+| macro P / R / F1 | 0.9607 / 0.8458 / 0.8954 | **0.9607 / 0.8483 / 0.8968** | F1 +0.0013 |
+| `R` micro P / R / F1 | 0.9934 / 0.7471 / 0.8529 | **0.9935 / 0.7537 / 0.8571** | F1 +0.0043 |
+
+逐对 `R+` F1：`brick-smartenv` 0.9444（17/18/18，pred 29）、`city-brick` 0.8571（15/16/19，pred 26）、`jc3iedm-brick` 0.8000（50/50/75，pred 85）、`jc3iedm-facility` 0.9535（41/43/43，pred 43）、`jc3iedm-mio` **0.9731**（253/253/267，pred 269；此前 0.9651）、`thinkhome-brick` 0.8525（52/56/66，pred 76）。全部增量来自 `jc3iedm-mio` 的 4 个新 TP，其余五对逐项不变。
+
+**二、归因**：新增 4 对全部为参考对（`ANGOLA`、`KUWAIT`、`N`、`RWANDA`），0 可判假阳；`E`、`NE`、`W` 的精确标签准入与模型选择重合，按 `conflictsDropped=4`（含既有 `FOOT-1→Foot`）去重；`admittedIndividuals=28`（21+7）。可判假阳仍为 8 个（`Region`、`unitYear→YR`、`Depot__missile_ammunition`、`Military_base.facility`、`Thermostat`、`Window`、`Space`、`Lobby`）。剩余缺失格由 64 降至 **60**（31 C-C / 20 I-I / 5 I-C / 3 P-P / 1 I-P）。
+
+**三、交付与成本**：cortex 提交 `0c40e109`（远端 `15ecc3f4`）：`admitDisoIndividualCompletionItems` 精确标签路径（空白折叠后逐字相等 + 候选无别名 + 源局部名无 `-N` 编号）与 2 个新测试（29 测）；`ontology-diso-completion.ts` 四维 100/100/100/100；`cortex-eval` 193 files / 4,467 tests 全过；`test_diso_completions_cli.py` 18 passed。本轮 **¥0.181162**，累计 **¥271.960360**。
