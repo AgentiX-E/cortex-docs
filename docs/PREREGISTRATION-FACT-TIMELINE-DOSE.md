@@ -1,6 +1,6 @@
 # 预登记：双时态时间轴的高剂量复测（`fact_timeline=0/1`，`windows=8`，`S18-R`）
 
-> 状态：**pending**——派发前登记；Result 节在两次派发读数后追加并给出 F1–F6 逐条判定。
+> 状态：**decided**——两次派发完成（run `50568861276` / `50568878649`，headSha `cf6a9c3e`）；F1（Δ_net +2.5 < +3）与 F2（p=0.79）未过，按预登记保持 `product (gated)`、默认 `off`。
 > 处理：`semantic-carry.yml`（`pairing=carry`、`fact_timeline=1`、`capability=KU`、`windows=8`、`ablation_runs=2`、`shards=16`、`workers=8`、`model=deepseek-chat`、`budget_cny=15`）
 > 对照：同 commit 同配置但 `fact_timeline=0`（配对两次派发）
 > 前测：`docs/PREREGISTRATION-FACT-TIMELINE.md`（run `44680588835` vs `44680735798`，`windows=2`，144 题/派发）：`Δ_net = −0.5 题`、p=1.00，但 `reach` 仅 8–9 个窗口（**剂量 6.25%**），§8.3 已登记“先把剂量做上去，否则同样的 4.10 CNY 只会再得到一次 p=1.0”。
@@ -53,3 +53,45 @@
 ## 6. 派发记录（追加）
 
 - 2026-12-19：首次派发 `fact_timeline=0`（run `50568310813`）与 `fact_timeline=1`（run `50568333476`，headSha `ed92c3dd`）均在全部 16 个 shard 的 `Check the dispatch against the spend gate` 步骤失败，日志 `REFUSED: this baseline bills layered, raw and the projection names none`。原因：`semantic-carry.yml` 的闸门调用未向 `tools/spend-projection.mjs` 传 `--rendering`（scoped capability 计价必须命名渲染档：`carry` 配对 → `raw`）。两次运行**未计费、未产生读数**，不改变预登记判据；修复工作流并补测试后按同一配置重新派发，读数以重新派发的 merged 产物为准。
+
+## 7. 结果（decided，run `50568861276` / `50568878649`，headSha `cf6a9c3e`；F1/F2 未过，机制保持 gated）
+
+**判定先行**：两次派发均完成（`success`，merged 16 shard 无拒绝）。读数：**Δ_net = +2.5 题**（Δ_axis = +2.0，Δ_drift = −0.5）——方向为正但 **< +3 阈值**，配对 McNemar p = **0.7905**（≥ 0.05）；**F1、F2 未过**。按预登记处置：台账第 19 行保持 `product (gated)`、默认 `off`，gated 10→10 不变，在台账与 `RETRACTIONS.md` 记读数。
+
+**一、派发与完整性（F6）**：`semantic-carry.yml`（`pairing=carry`、`review_pass=supersede`、`capability=KU`、`windows=8`、`ablation_runs=2`、`shards=16`、`workers=8`、`model=deepseek-chat`、`budget_cny=15`）。
+- `fact_timeline=0`：run **`50568861276`**，576 题 / 2 重复，`llmUsage`：calls 4,745、prompt 23,672,926（cache hit 22,355,339）＋completion 93,869，`truncatedCalls=0`、`unpricedCalls=0` → 实际成本 **¥7.387848**。
+- `fact_timeline=1`：run **`50568878649`**，calls 4,770、prompt 23,683,755（cache hit 22,739,665）＋completion 94,290，`truncatedCalls=0`、`unpricedCalls=0` → 实际成本 **¥6.718983**。
+- 两次合计 **¥14.106831**（每次 ≤¥15，总 ≤¥30）；merge 全绿、缺失/未判计数 0。
+
+**二、读数（merged 产物，题级配对；每题为 2 次重复的均值）**：
+
+| 指标 | `fact_timeline=0` | `fact_timeline=1` | Δ |
+| --- | ---: | ---: | ---: |
+| feature 侧正确题数（576 题） | 537.0（93.229%） | 539.0（93.576%） | **+2.0** |
+| baseline 侧正确题数（对照臂，无日期渲染） | 533.5（92.622%） | 533.0（92.535%） | **−0.5** |
+| carry 效应（feature−baseline，同派发） | +3.5 题（9 优 4 退，p=0.2668） | +6.0 题（10 优 3 退，p=0.0923） | +2.5 |
+| reach（`semanticCarry.matched`） | 41 / 576（7.12%） | 41 / 576（7.12%） | 0 |
+| deliveredPromptChars 中位数 [Q1, Q3] | 23,000 [22,440, 23,498] | 23,002 [22,440, 23,498] | +2 |
+| 成本 | ¥7.387848 | ¥6.718983 | 合计 ¥14.106831 |
+
+```text
+Δ_axis  = 539.0 − 537.0        = +2.0 题
+Δ_drift = 533.0 − 533.5        = −0.5 题   （对照臂不含日期，只可能是漂移）
+Δ_net   = Δ_axis − Δ_drift     = +2.5 题   （F1 阈值 ≥ +3 → 未过）
+```
+
+配对 McNemar（feature 侧 tl1 对 tl0，题级均值）：改善 8 题、回退 6 题、平 562 题，**p = 0.7905**；仅取首重复位串：b=5、c=1，p=0.2188。同派发内 tl1 的 carry 效应 10 优 3 退 p=0.0923。三种口径均不显著。
+
+**三、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | Δ_net | ≥ +3 题 | **+2.5 题** | **未过** |
+| F2 | 配对 McNemar p | < 0.05 | **0.7905**（首重复 0.2188） | **未过** |
+| F3 | 回退题数 | ≤ 6 | **6**（8 优 6 退 562 平） | 通过（边界） |
+| F4 | \|Δ_drift\| | ≤ 12 | **0.5** | 通过 |
+| F5 | reach | ≥ 24 | **41**（两次同） | 通过 |
+| F6 | 完整性与成本 | 两次 complete、≤¥15/次、总≤¥30 | complete、0 失败、¥7.39 + ¥6.72 = ¥14.11 | 通过 |
+| 判定 | 全过 → `product (gated)`→`product`；任一不过 → 保持 gated、默认 off 并记读数 | — | F1、F2 未过 | **保持 `product (gated)`、默认 `off`** |
+
+**四、解读**：① `windows` 由 2 提到 8 使 reach 由 8–9 升到 **41**（5×），但 reach 占人群比例仍约 **7.1%**（41/576）——窗口倍数放大的是同一份额，剂量门 F5 虽过（≥24），净效应仍只有 +2.5 题：方向与机制一致（tl1 的 carry 效应 +6.0 高于 tl0 的 +3.5；改善 8 对回退 6），但在 41 个可达窗口上无法与噪声分离。② 交付字符中位数几乎不动（+2），说明 24,000 上限下时间轴行只落在 41 个可达窗口内，未显著改变其余窗口的提示体积。③ 结论：机制已达标（可达、测试完备、无模型调用成本），但**准确率增量未被证实**；`factTimeline` 保持 `product (gated)`、默认 `off`，不再追加高剂量派发（再加窗口只按同比例放大 reach 与噪声）；后续若再攻，应改变**吸收命中率**（让更多窗口产生被 supersede 的事实），而非再加 `windows`。④ 成本：两次实际 **¥14.106831**，累计 **¥244.178664**。
