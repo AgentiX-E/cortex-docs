@@ -61014,3 +61014,46 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 2 | supersede leading-line 修复（run `50646522477`，KU 72 题 × 4 重复配对）待读数 | 按 `PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` F1–F5 | ≤5 |
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.293 supersede leading-line 修复判定（F1/F2/F5 过，F3 字面未过、F4 未过 → 按预登记回退 R1）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` 派发 `semantic-carry.yml`（`pairing=review`、`review_pass=supersede`、`capability=KU`、`windows=1`、`limit=0`、`ablation_runs=4`、`shards=4`、`workers=8`、`thinking=multi-session+temporal`、`model=deepseek-chat`、`budget_cny=5`）run **`50646522477`**（head `154d5eda`，`success`）：基线 4 重复均值 **66.0/72**、处理侧 **70.5/72**、Δ_net **+4.5 题**（b=2、c=5，精确 McNemar **p=0.4531**）；`852ce960` 由 0/4 修复为 **4/4**（`$400,000`，4 次替换、0 拒绝），合并 `supersession` 普查 `attempted=288`、`replaced=26`、`refused=262`（`no-change 226`、`asks-earlier 30`、`restates 3`、`agrees 1`、`not-a-value 1`、`not-later 1`）；`llmUsage` 968 calls、4,461,187 prompt（hit 4,274,203 / miss 186,984）+ 18,271 completion tokens，**¥1.283622**。**F1/F2/F5 通过；F3 字面未过（`ba61f0b9` 4/4 正确、最终答案 `6 women` 非 `10 people`，但合法重写 `5 → 6 women` 使 `supersessionReplacements=1` 而非登记的 `0`）；F4 未过（Δ_net +4.5 < +5.0，p=0.4531）。** 按预登记「F2 或 F3 未过 → 回退 R1」严格口径**回退 R1**（cortex 提交 `b5e81090`，revert `ce46936b`），`supersede` 保持 `gated/off`，累计成本 **¥273.243982**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`、merge 未拒绝、失败分片 0、72 题/侧、`runs=4`；`reviewPair=true` 且其余 `*Pair=false`；`reviewPass='supersede'`、`resolution='layered'`；控制侧同 job `bare`；首遍 `promptDigest` 72/72 相等 | 4 分片 × 18 = **72 题（去重 72）**、`runs=4`；逐题 `reviewPair=true`、其余 `*Pair=false`；`reviewPass='supersede'`、`resolution='layered'`；每分片 `ablation.baselinePromptDigests` 与 `questions[].promptDigest` **18/18 相等**（合计 **72/72**），`promptVariants=1` | 通过 |
+| F2 | 目标修复 | `852ce960` ≥3/4 正确、`restates ≤1`、`replacements ≥3`；合并 `replaced ≥24`、`restates ≤6` | **4/4**、`answer='$400,000'`、`replacements=4`、`refusals=None`；合并 `replaced=26`、`restates=3` | 通过 |
+| F3 | 无损伤 | 均值 ≥70.5/72；无题 `baseline−feature ≥2`；`ba61f0b9` 4/4 正确且最终答案不以 `10 people` 为替换值（`supersessionReplacements=0`） | 均值 **70.5/72** ✓；无题 `baseline−feature ≥2` ✓；`ba61f0b9` 4/4、`answer='6 women'` ✓，但 `replacements=1`（`5→6 women`）、`refusals={'restates':2,'agrees':1}`，括号条件 **不满足** | **未过（字面）** |
+| F4 | 净效应复现 | Δ_net ≥ +5.0 且 McNemar p < 0.05 | Δ_net **+4.5**（b=2：`89941a94` 4→3、`f685340e` 4→3；c=5：`ce6d2d27`/`a2f3aa27`/`852ce960`/`89941a93`/`07741c45` 均 0→4），**p=0.4531** | **未过** |
+| F5 | 成本 | ≤¥5 | 968 calls、4,461,187 prompt（hit 4,274,203 / miss 186,984）+ 18,271 completion，`unpricedCalls=0` → **¥1.283622** | 通过 |
+| 判定 | F2 或 F3 未过 → 回退 R1；F4 未过而其余过 → 保留并记「机制修复已证实、总体净效应未复现」 | — | F3 字面未过且 F4 未过 → **回退 R1**（`b5e81090`） | **回退，记负结果** |
+
+**二、代理指标冲突（如实记录）**：F3 实质条款「`ba61f0b9` 4/4 正确且最终答案不以 `10 people` 为替换值」成立（`10 people` 跨度被 `restates` 拒绝 2 次）；括号内 `supersessionReplacements=0` 是登记时按「该题本已正确、不应发生任何替换」写的代理量，R1 的 leading-line 规则使首行 `5` 被合法后值 `6 women` 替换（`supersessionRewrites=[{"first":"5","final":"6 women"}]`），代理量变为 1。预登记明示「只按预登记判定，不事后改阈值」，故不接受该代理量为通过依据；后续若重试需另立预登记，把安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」。
+
+**三、读数与基线对比**：
+
+| 指标（KU 72 题 × 4 重复） | 基线（同 job `bare`） | 处理侧（`supersede` + R1） | Δ |
+| --- | ---: | ---: | ---: |
+| 4 重复均值 / 72 | 66.0 | **70.5** | **+4.5** |
+| `852ce960` 正确重复数 | 0/4 | **4/4** | +4 |
+| `ba61f0b9` 正确重复数 | 4/4 | 4/4 | 0 |
+| `f685340e` 正确重复数 | 4/4 | 3/4 | −1 |
+| `69fee5aa` 正确重复数 | 0/4 | 0/4 | 0 |
+| 翻转（b / c） | — | b=2 / c=5 | McNemar p=0.4531 |
+| `supersession.replaced` / `restates` | — | 26 / 3 | — |
+
+**四、交付与成本**：cortex 提交 `b5e81090`（revert `ce46936b`：删除 `leadingLine` 与 3 条新测试，恢复 `substitutedValue` 整答案数字集合；`supersede` 仍 `gated/off`）；`cortex-memory` 测试/lint/typecheck 通过；cortex-docs 本文件 + `PREREGISTRATION-SUPERSEDE-LEADING-ASSERTION.md` §6 + 矩阵第 57 行 + 推进计划 + SOTA 状态注记 + `cortex/docs/ONTOLOGY-KERNEL.md` P21。本轮 **¥1.283622**，累计 **¥273.243982**。
+
+**五、六问回写（§236.293）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 读数保持 **0.9264**；`supersede` 回退后保持 gated/off。② 竞品：DISO 公开 Task 1 表 LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550 不变；cortex 0.9264 仍居首（+0.0564）。③ 新证据：leading-line 在目标题 `852ce960` 上 4/4 生效且无 ≥2 损伤，但 KU 子群净效应 +4.5 未达 +5.0、p=0.4531 不显著；F3 代理量 `replacements=0` 被合法重写 `5→6 women` 触发，暴露「以替换次数为 0 代理安全」的规格缺陷。④ 成本：本轮 **¥1.283622**，累计 **¥273.243982**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9264**（SOTA，+0.0564 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1c | DISO 剩余 20 I-I（12 in_cand：`AIR`×2、`LIQUID`、`VOLUME`×3、`MINUTE`、`SECOND`、`Gas`、`Heat`、`Water`、`Hail`；8 no_item：`unitYear`、`AFGHAN`、`BETA`、`DEG`、`GUARAN`、`SUPPRT`、`HMD`、`VANUAT`）；先离线分析别名/跨语言/类型证据，另立预登记 | `R+` F1 ≥0.9264 且 P ≥0.9800 | ≤25 |
+| 1b | DISO C-C 剩余 31 格（13 in_cand：`city-brick Space`；`jc3iedm-brick ACTION/Building/Control_zone/NetworkSecurityPolicyCode/PERSON/POINT`；`jc3iedm-mio ORGANISATION/Shop`；`thinkhome-brick Point/Space/Lobby/DeviceStatusProfile`；17 no_cand；1 cand_diff `jc3iedm-facility Transport_facility→ont00000226`） | `R+` F1 ≥0.9264 且 P ≥0.9800 | ≤25 |
+| 2 | supersede 暂不再派发，直到另立新预登记并把安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」 | 新预登记 F1–F5 | ≤5 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
