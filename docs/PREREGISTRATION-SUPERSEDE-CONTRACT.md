@@ -71,7 +71,7 @@ R2 在 `ce6d2d27` 的子句拒绝上由 `restates` 改为 `not-a-value`；R3 不
 
 ## 6. 结果（decided，run `50605161641`，headSha `ae3be0bd7593`；保留 R1/R2/R3，F1 字面未全过）
 
-**判定先行**：运行完整、单次派发成功、`windows=2` × `ability=KU` 共 144 窗/侧、`ablation_runs=2`。**F2、F3、F5 通过；F4 实质通过（字面「不含 `10 people`」子句 1/2）；F1 字面 141/144 未达「逐题相等」**。按预登记的严格措辞，F1 未全过意味着本轮**不列举为机制确证**；但三条 digest 差异逐条归因于本轮处理本身（`#w1` 新产生的替换进入 `#w2` 上下文），`#w1` 72/72 完全相等，且两臂唯一代码差异就是本提交的 supersede 契约修复，单变量前提在可检验层面成立。R1/R2/R3 修复的是离线复核已证实的裁决器/提示词缺陷（R1 阻断 `ba61f0b9` 4/4 损伤；R3 使 4 个诊断题全部翻正；R2 使 `restates` 33→7、`not-a-value` 可见），**予以保留不回退**，并把「以修正后的吸收结果为处理、`#w2` 提示为下游」的复现确认（见 §6 末尾）列为下一步。
+**判定先行**：运行完整、单次派发成功、`windows=2` × `ability=KU` 共 144 窗/侧、`ablation_runs=2`。**F2、F3、F5 通过；F4 实质通过（字面「不含 `10 people`」子句 1/2）；F1 字面 141/144 未达「逐题相等」**。按预登记的严格措辞，F1 未全过意味着本轮**不列举为机制确证**；但三条 digest 差异逐条归因于本轮处理本身（`#w1` 新产生的替换进入 `#w2` 上下文），`#w1` 72/72 完全相等，且两臂唯一代码差异就是本提交的 supersede 契约修复，单变量前提在可检验层面成立。R1/R2/R3 修复的是离线复核已证实的裁决器/提示词缺陷（R1 阻断 `ba61f0b9` 4/4 损伤；R3 使 `ce6d2d27`/`89941a93` 与额外题 `07741c45` 翻正；R2 使 `restates` 33→7、`not-a-value` 可见），**予以保留不回退**，并把「以修正后的吸收结果为处理、`#w2` 提示为下游」的复现确认（见 §6 末尾）列为下一步。
 
 **一、派发与用量**：`semantic-carry.yml`（`pairing=carry`、`review_pass=supersede`、`edge_timeline=0`、`fact_timeline=0`、`capability=KU`、`windows=2`、`ablation_runs=2`、`shards=4`、`workers=8`、`model=deepseek-chat`、`budget_cny=5`），run **`50605161641`**，headSha `ae3be0bd759306f849aa4f48433e5808a1946563`；5/5 job success、merge success、0 失败分片；`questionCount=144`、`runs=2`；配置行 `memoryArmConfig.reviewPass='supersede'`、`semanticCarry=true`、`factTimeline=false`、`edgeTimeline=false`（与旧产物 `50596352737` 相同）。`llmUsage`：calls **1,246**（旧 1,251）、prompt **5,981,058**（旧 5,930,519）、缓存命中 **5,711,990**、completion **22,516**（旧 24,124）、0 truncation / 0 unpriced。实际成本按 hit ¥0.2/M、miss ¥2/M、output ¥3/M = 1.142398 + 0.538136 + 0.067548 = **¥1.748082**（旧 ¥1.702091）。此前误派发的 run `50605078257` 在 checkout 阶段即被取消（09:02:47，0 消融执行、无产物），成本 ¥0。
 
@@ -79,7 +79,7 @@ R2 在 `ce6d2d27` 的子句拒绝上由 `restates` 改为 `not-a-value`；R3 不
 
 | # | 判据 | 阈值 | 实测 | 判定 |
 | --- | --- | --- | --- | --- |
-| F1 | 完整性 + 单变量 | success、0 失败分片、144 题/侧、`runs=2`、配置相等；144 个 `promptDigest` 与旧产物逐题相等 | 完整性全过；配置相等；digest **141/144 相等**（`#w1` **72/72**，`#w2` **69/72**）；3 条差异均在同一题 `#w1` 新获得 1 次替换之后：`ce6d2d27#w2`（21,972→22,059，+87）、`89941a93#w2`（23,437→23,524，+87）、`07741c45#w2`（23,643→23,737，+94）；第 4 个诊断题 `ba61f0b9` 因新产物 `#w1` 替换 0 次，`#w2` digest 不变 | **字面未过（141/144）**；差异已逐条归因为处理的下游结果，非第二变量 |
+| F1 | 完整性 + 单变量 | success、0 失败分片、144 题/侧、`runs=2`、配置相等；144 个 `promptDigest` 与旧产物逐题相等 | 完整性全过；配置相等；digest **141/144 相等**（`#w1` **72/72**，`#w2` **69/72**）；3 条差异均在同一题 `#w1` 新获得 1 次替换之后：`ce6d2d27#w2`（21,972→22,059，+87）、`89941a93#w2`（23,437→23,524，+87）、`07741c45#w2`（23,643→23,737，+94）；另一个预登记诊断题 `ba61f0b9` 因新产物 `#w1` 替换 0 次，`#w2` digest 不变 | **字面未过（141/144）**；差异已逐条归因为处理的下游结果，非第二变量 |
 | F2 | 普查拆分与拒绝构成 | `refusals` 含 `not-a-value` 键（零也写）；`restates` ≤ 16 | `attempted 288 / replaced 11 / refused 277`；`no-change 239`、**`restates 7`**、**`not-a-value 1`**、`asks-earlier 28`、`agrees 1`、`not-later 1`、`unreadable/no-quote/not-in-evidence/date-not-on-line 0`（旧：`no-change 234`、`restates 33`、`asks-earlier 12`、`agrees 0`、`replaced 9`） | 通过（`restates` 7 ≤ 16，`not-a-value` 键在） |
 | F3 | 目标修复 | 旧 0/8 正确的 8 个诊断窗中新正确数 ≥ 1 | **6/8 正确**：`ce6d2d27#w1` `Thursday→Fridays` 真、`#w2` `Friday` 真；`ba61f0b9#w1/#w2` 均真（`6 women` 口径）；`89941a93#w1/#w2` `Three→four bikes` 真；仅 `852ce960#w1/#w2` 仍假（模型仍拒信 2023/11/30 的 `$400,000`，维持 `$350,000` 解释） | 通过（6 ≥ 1） |
 | F4 | 已知损伤消失 | `ba61f0b9#w1/#w2` 最终答案 `correct=true`（旧 0/2 均为 `10 people`），且不含 `10 people` | `correct=true` 2/2；替换次数 **0**（旧 4/4 次均为 `6 women → 10 people`）；`refusals` `restates 3 + agrees 1`；`#w2` 答案 `6 women` 不含 `10 people`；`#w1` 答案 `...there are 6 women on Rachel's team of 10 people...` 含 `10 people` 子串（作为总数出处，不是被提出的答案） | **实质通过**；字面子句 1/2（`#w1` 解释句含总数） |
@@ -98,11 +98,11 @@ R2 在 `ce6d2d27` 的子句拒绝上由 `restates` 改为 `not-a-value`；R3 不
 | `asks-earlier` / `no-change` / `agrees` | 12 / 234 / 0 | 28 / 239 / 1 | +16 / +5 / +1 |
 
 - 题级翻转（merged 144 窗）：feature **8 增 1 损**（增：`ce6d2d27#w1/w2`、`ba61f0b9#w1/w2`、`89941a93#w1/w2`、`07741c45#w1/w2`；损：`f685340e#w1`，提示与拒绝构成未变的重放波动）；精确 McNemar：feature run0 8/1 **p=0.0391**、run1 7/1 p=0.0703；baseline run0 8/1 **p=0.0391**、run1 7/0 **p=0.0156**。
-- 增的 8 窗恰为四个诊断题 × 2 窗，机制一一对应：`ce6d2d27`（R3 值形状后 `Thursday→Fridays/Friday`）、`ba61f0b9`（R1 阻断损伤保持 `6 women`）、`89941a93`（R3 后 `Three→four bikes`）、`07741c45`（R3 后 `Under my bed→shoe rack`）；`not-a-value` 首次以 1 条如实计数，`agrees` 首次出现 1（同值 `CHANGED: no`）。
+- 增的 8 窗 = 三个预登记诊断题（`ce6d2d27`、`ba61f0b9`、`89941a93`）各 2 窗 + 未列入诊断集合的 `07741c45` 2 窗（预登记诊断集合 8 窗中正确 6/8，`852ce960` 2 窗仍假）；机制一一对应：`ce6d2d27`（R3 值形状后 `Thursday→Fridays/Friday`）、`ba61f0b9`（R1 阻断损伤保持 `6 women`）、`89941a93`（R3 后 `Three→four bikes`）、`07741c45`（R3 后 `Under my bed→shoe rack`）；`not-a-value` 首次以 1 条如实计数，`agrees` 首次出现 1（同值 `CHANGED: no`）。
 - 未修复项：`852ce960`（$350k/$400k）2/2 仍假——拒绝理由为「后一条消息来自用户且助手当时声明无先前对话访问」，属读者判断而非契约形态；`no-change` 仍 239、`asks-earlier` 升至 28，是剩余吸收瓶颈的新分布（见 §6 末）。
 
 **四、成本与累计**：本轮 **¥1.748082**；累计 **¥249.335363**（¥247.587281 + ¥1.748082）。预算闸门 ≤¥5 未触顶。
 
-**五、判定与保留决定**：F1 字面未全过（141/144），不触发「全过 → 机制确证」条款；但也不存在 F1 字面失败的回退分支，且 F4 的 `correct=true`/零替换、F3 的 6/8 修复、F2 的普查拆分与 F5 成本均指向同一因果链（4 个诊断题 × 2 窗、两臂同向）。R1/R2/R3 **保留**（回退会使 `ba61f0b9` 的 4/4 损伤与 `ce6d2d27`/`89941a93`/`07741c45` 的误拒复活）；台账第 16/19/40 行保持 `product (gated)`、默认 `off`。
+**五、判定与保留决定**：F1 字面未全过（141/144），不触发「全过 → 机制确证」条款；但也不存在 F1 字面失败的回退分支，且 F4 的 `correct=true`/零替换、F3 的 6/8 修复、F2 的普查拆分与 F5 成本均指向同一因果链（8 增窗 = `ce6d2d27`/`ba61f0b9`/`89941a93`/`07741c45` 各 2 窗、两臂同向）。R1/R2/R3 **保留**（回退会使 `ba61f0b9` 的 4/4 损伤与 `ce6d2d27`/`89941a93`/`07741c45` 的误拒复活）；台账第 16/19/40 行保持 `product (gated)`、默认 `off`。
 
 **六、下一步**：① 对「契约修复 → 吸收质量 → 下游窗口」做一次**修正判据的确认预登记**：处理变量为 `supersede` 契约修复，主判据改为「`#w1`（处理前输入）digest 72/72 相等 + `#w2` 差异须与 `#w1` 替换逐题对应 + 配对 Δ_net ≥ +5 题且 p<0.05」，避免把处理的预期下游状态误判成第二个变量；② 评估 `reviewPass='supersede'`（修复后）进入完整 LongMemEval-S 500 题主榜臂的净效应（先预登记阈值与预算，预计 ≤¥10/次）；③ 剩余吸收瓶颈从 `restates` 转为 `no-change`（239/288）与 `asks-earlier`（28/288），另立机制预登记；④ `852ce960` 类「后句来自用户/助手记忆声明」的拒绝语义单列样本审查。

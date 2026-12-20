@@ -60555,7 +60555,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 
 ## §236.283 supersede 契约对齐验证（`review_pass=supersede`、`windows=2`，144 窗/侧）：F2/F3/F5 过、F4 实质过、F1 字面 141/144；特征 +6.5 题 / 基线 +7.0 题，保留 R1/R2/R3
 
-**零、结论先行**：按 `docs/PREREGISTRATION-SUPERSEDE-CONTRACT.md` 派发的 run **`50605161641`**（headSha `ae3be0bd7593`，cortex 修复提交 `c900de9a`；`pairing=carry`、`review_pass=supersede`、`edge_timeline=0`、`fact_timeline=0`、`capability=KU`、`windows=2`、`ablation_runs=2`、`shards=4`、`workers=8`、`model=deepseek-chat`、`budget_cny=5`）成功完成，**144 题/侧、runs=2、5/5 job success、merge 未拒绝**，实际成本 **¥1.748082**（预算 ≤¥5）。判据：**F2/F3/F5 通过、F4 实质通过（字面子句 1/2）、F1 字面 141/144 未达「逐题相等」**——3 条差异全部是同一题 `#w1` 新吸收导致的 `#w2` 下游提示词变化（`#w1` 72/72 相等），单变量在可检验层面成立但按预登记严格措辞不记为机制确证。**描述性结果方向大正：feature 132.5→139.0 题（92.01%→96.53%，+6.5 题，+4.51pp）、baseline 133.5→140.5 题（92.71%→97.57%，+7.0 题，+4.86pp）；四个诊断题 × 2 窗 8 增 1 损（feature run0 p=0.0391、baseline run0 p=0.0391），`restates` 33→7、`not-a-value` 首次可见（1）、`agrees` 首次出现（1）；`semanticCarry.matched/absorbed` 6/2→15/5**。R1/R2/R3 **保留不回退**（台账第 16/19/40 行仍 `product (gated)`、默认 `off`）；另附测试抗抖动加固（`disclosure-session.test.ts` 真实 SQLite 用例 30s 超时，cortex `2c8e10ad` → 远端 `048e70cb`）。
+**零、结论先行**：按 `docs/PREREGISTRATION-SUPERSEDE-CONTRACT.md` 派发的 run **`50605161641`**（headSha `ae3be0bd7593`，cortex 修复提交 `c900de9a`；`pairing=carry`、`review_pass=supersede`、`edge_timeline=0`、`fact_timeline=0`、`capability=KU`、`windows=2`、`ablation_runs=2`、`shards=4`、`workers=8`、`model=deepseek-chat`、`budget_cny=5`）成功完成，**144 题/侧、runs=2、5/5 job success、merge 未拒绝**，实际成本 **¥1.748082**（预算 ≤¥5）。判据：**F2/F3/F5 通过、F4 实质通过（字面子句 1/2）、F1 字面 141/144 未达「逐题相等」**——3 条差异全部是同一题 `#w1` 新吸收导致的 `#w2` 下游提示词变化（`#w1` 72/72 相等），单变量在可检验层面成立但按预登记严格措辞不记为机制确证。**描述性结果方向大正：feature 132.5→139.0 题（92.01%→96.53%，+6.5 题，+4.51pp）、baseline 133.5→140.5 题（92.71%→97.57%，+7.0 题，+4.86pp）；8 增窗（`ce6d2d27`/`ba61f0b9`/`89941a93`/`07741c45` 各 2 窗）1 损窗（feature run0 p=0.0391、baseline run0 p=0.0391），`restates` 33→7、`not-a-value` 首次可见（1）、`agrees` 首次出现（1）；`semanticCarry.matched/absorbed` 6/2→15/5**。R1/R2/R3 **保留不回退**（台账第 16/19/40 行仍 `product (gated)`、默认 `off`）；另附测试抗抖动加固（`disclosure-session.test.ts` 真实 SQLite 用例 30s 超时，cortex `2c8e10ad` → 远端 `048e70cb`）。
 
 **一、派发与判据**：
 
@@ -60579,12 +60579,12 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `restates / not-a-value / asks-earlier / no-change / agrees` | 33 / 0 / 12 / 234 / 0 | 7 / 1 / 28 / 239 / 1 | −26 / +1 / +16 / +5 / +1 |
 | 实际成本（hit ¥0.2/M、miss ¥2/M、out ¥3/M） | ¥1.702091 | **¥1.748082** | +¥0.045991 |
 
-- 翻转：feature 8 增 1 损（增 = 四个诊断题 × 2 窗；损 = `f685340e#w1` 提示与拒绝构成未变的重放波动），McNemar feature run0 8/1 **p=0.0391**、run1 7/1 p=0.0703；baseline 8/1 p=0.0391、7/0 p=0.0156。
+- 翻转：feature 8 增 1 损（增 = `ce6d2d27`/`ba61f0b9`/`89941a93`/`07741c45` 各 2 窗，其中前三个为预登记诊断集合、`07741c45` 为额外修复，预登记诊断集合正确 6/8；损 = `f685340e#w1` 提示与拒绝构成未变的重放波动），McNemar feature run0 8/1 **p=0.0391**、run1 7/1 p=0.0703；baseline 8/1 p=0.0391、7/0 p=0.0156。
 - 机制对应：`ba61f0b9` = R1 重述守卫阻断旁侧总数；`ce6d2d27` / `89941a93` / `07741c45` = R3 值形状提示后即可被接受；`not-a-value` 1 条 = R2 拆分后可数；`agrees` 1 条 = 同值 `CHANGED: no` 行为首次出现。
 
 **三、交付**：cortex `c900de9a`（修复提交，远端 `ae3be0bd`）与 `2c8e10ad`（测试抗抖动加固，远端 `048e70cb`）；cortex-docs 本节 + `PREREGISTRATION-SUPERSEDE-CONTRACT.md` §6。误派发 run `50605078257` 在 checkout 阶段取消（09:02:47，0 消融、¥0）。
 
-**四、六问回写（§236.283）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（第 16/19/40 行保持 `product (gated)`、默认 `off`）。② 竞品：Zep/Graphiti 双时态、Mem0 更新语义的对照不变；无新增可复现竞品数字。③ 新证据：首次在真实产物上证实 supersede 契约修复的因果链——`#w1` 72/72 digest 相等、4 个诊断题 × 2 窗 8 增、两臂同向 +4.5/+4.9pp、`restates 33→7`、`not-a-value` 与 `agrees` 首次可数；同时暴露 `#w2` 提示会携带 `#w1` 吸收结果，原 F1 措辞需修正。④ 成本：本轮 **¥1.748082**，累计 **¥249.335363**。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+**四、六问回写（§236.283）**：① 完备性：能力台账 **43 行 = 32 product（10 gated）/ 2 blocked / 9 instrument / 0 gap** 不变（第 16/19/40 行保持 `product (gated)`、默认 `off`）。② 竞品：Zep/Graphiti 双时态、Mem0 更新语义的对照不变；无新增可复现竞品数字。③ 新证据：首次在真实产物上证实 supersede 契约修复的因果链——`#w1` 72/72 digest 相等、8 增窗（4 题 × 2 窗，预登记诊断集合 6/8）、两臂同向 +4.5/+4.9pp、`restates 33→7`、`not-a-value` 与 `agrees` 首次可数；同时暴露 `#w2` 提示会携带 `#w1` 吸收结果，原 F1 措辞需修正。④ 成本：本轮 **¥1.748082**，累计 **¥249.335363**。⑤ 位置与差距：DISO Task 1 `R+` F1 **0.9039**（SOTA，+0.0339 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
 
 **五、剩余步骤更新**：
 
