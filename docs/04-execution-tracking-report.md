@@ -61341,3 +61341,52 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | `supersede` 修复（暂缓）：另立预登记，安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」后再派发 | 新预登记 F1–F5 | ≤5 |
 | 5 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.300 DISO Task 1 同一目标 `token-overlap` 来源竞争收敛负结果（F1/F5 过，F2/F3/F4 未过；回退 `resolveDisoTokenOverlapTargets`，发布读数保持 **0.9297**）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-TOKEN-TARGET-CONFLICT.md` 派发 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`），run **`50736644184`**（head `b8d126c7`、`success`，2026-12-21 05:37:29→05:40:32 UTC，墙钟约 3 分钟）读得 `R+` micro **P 0.9862 / R 0.8791 / F1 0.9296**（tp 429 / judgeable 435 / |A| 534 / |R| 488），macro P 0.9693 / R 0.8638 / F1 **0.9090**，`R` 次参考 micro P 0.9979 / R 0.7652 / F1 **0.8662**（tp 466 / judgeable 467 / |R| 609）。机制按设计生效（`meta.tokenOverlapDropped=1`，`jc3iedm-facility` 的 `Depot__ammunition` TP 保留、`Depot__missile_ammunition` JFP 去除，P 1.0、F1 0.9647→0.9762），但 `repeat=3` 抽样漂移另丢 1 个 TP（`thinkhome-brick Window→Window`）与 1 个非可判对（`jc3iedm-brick LIGHT-4→Light`），F2/F3/F4 未过；按预登记判定为**负结果**并回退机制（cortex 回退提交 `6c10ea3e`，恢复 `08852fa2` 代码面），DISO Task 1 发布读数保持 **0.9297**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`propertyExtensions=9`、`meta.tokenOverlapDropped` 有定义 | 官方 `validate_global.py` 6/6 `OK`（35/27/85/41/269/77 cells）、`score_global.py` 6/6 与本地重评一致；`meta` 全部字段符合；`dropped` 仅 `extraChoice=3`（余五项 0）、`tokenOverlapDropped=1`、`conflictsDropped=4`、`minorityDropped=6`、`selections=127` | **通过** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9860、R ≥0.8811、F1 ≥0.9305 | **P 0.9862 / R 0.8791 / F1 0.9296**（tp 429 / judgeable 435 / \|A\| 534） | **未过**（R、F1 未过） |
+| F3 | 次参考与宏平均不回落 | `R` micro F1 ≥0.8670；`R+` macro F1 ≥0.9100 | `R` micro **0.8662**（tp 466 / judgeable 467）；macro **0.9090**（P 0.9693 / R 0.8638） | **未过** |
+| F4 | 无回归与机制可验证 | tp ≥430；judgeable − tp ≤6；`tokenOverlapDropped ≥1` 且 `Depot__missile_ammunition→ont00000220` 不在预测、`Depot__ammunition→ont00000220` 仍在；9 个属性扩展对仍在；`PERSON` 两对保持；准入计数 26/28 不变；六对 F1 跌幅 ≤0.02 | tp **429**；judgeable − tp **6**；机制目标去除、TP 保留；9 扩展对与 `PERSON` 两对保持；准入不变；最大跌幅 `thinkhome-brick` −0.0095 | **未过**（仅 tp 429 < 430） |
+| F5 | 成本 | `spentCny ≤ ¥5` | **¥0.18113**（84 calls，61,581 prompt + 7,246 completion tokens） | **通过** |
+| 判定 | F1/F5 过但 F2/F3 未过 → 记负结果，按预登记回退该函数调用 | — | 负结果 | **回退，读数保持 0.9297** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50711306822` | 本轮 `50736644184` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | 0.9862 / 0.8791 / 0.9296 | +0.0022 / −0.0020 / **−0.0001** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 429 / 435 / 534 | −1 / −2 / −3 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9693 / 0.8638 / 0.9090 | +0.0037 / −0.0025 / +0.0003 |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9979 / 0.7652 / **0.8662** | +0.0022 / −0.0016 / −0.0002 |
+| 成本 CNY | ¥0.18113 | ¥0.18113 | 0 |
+
+逐对 `R+` F1（tp / judgeable / predicted / |R|）：`brick-smartenv` 0.9730（18/19/35）持平；`city-brick` 0.8889（16/17/27）持平；`jc3iedm-brick` 0.8000（50/50/85）持平（predicted 86→85，差为移除 `LIGHT-4` 非可判对）；`jc3iedm-facility` 0.9647→**0.9762**（41/41/41，P 1.0，+0.0115）；`jc3iedm-mio` 0.9731（253/253/269）持平；`thinkhome-brick` 0.8525→0.8430（51/55/77，−0.0095）。
+
+**三、根因与归因**：
+
+- **机制设计**：`packages/cortex-eval/src/ontology-diso-completion.ts` 新增 `tokenJaccard` 与导出 `resolveDisoTokenOverlapTargets`：仅收集 `rule === 'token-overlap'` 的 item，按 `target` 分组已接受选择；组内每条选择须来自 token-overlap item 且 target 在其候选清单内，唯一严格最高 Jaccard 者保留、其余丢弃；平手、混合规则组、单条选择、空 token 集一律原样返回。`tools/diso-complete.mjs` 在逐例合并后调用并记录 `meta.tokenOverlapDropped`，`meta.selections` 按收敛后计数。
+- **机制在真实 run 精确生效**：`meta.tokenOverlapDropped=1`；与基线 RDF 逐对差分仅 3 处移除、0 处新增——`jc3iedm-facility Depot__missile_ammunition→ont00000220`（机制，J 0.667 可判假阳）去除，`Depot__ammunition→ont00000220`（J 1.000 TP）保留；`thinkhome-brick Window→Window`（TP）与 `jc3iedm-brick LIGHT-4→Light`（非可判）为 `repeat=3` 抽样漂移（`minorityDropped` 1→6）。9 个属性扩展对、`PERSON` 两对、准入 26/28 项不变；可判假阳 7→6。
+- **判定与回退**：净效应投影为 P 0.9862 / F1 0.9307，但抽样漂移丢 1 TP 使 tp 429、R 0.8791、F1 0.9296，F2/F3 与 F4 的 tp 门槛未过；按预登记回退 `resolveDisoTokenOverlapTargets` 及 `tokenJaccard`、CLI 调用与 5 个单测（cortex `6c10ea3e`，代码面恢复 `08852fa2`），`cortex-eval` 单测 40 passed、CLI 21 passed、typecheck/eslint 通过。
+
+**四、交付与成本**：cortex 机制提交 `b8d126c7`（`ontology-diso-completion.ts`、`ontology-diso-completion.test.ts` +5 例、`tools/diso-complete.mjs`、`tools/__tests__/test_diso_completions_cli.py`）→ 回退提交 `6c10ea3e` → 文档提交 `cf178896`（`docs/ONTOLOGY-KERNEL.md` 读数 bullet、收敛段、P27 行）。cortex-docs 本文件 + `PREREGISTRATION-DISO-TOKEN-TARGET-CONFLICT.md`（§6）+ 矩阵第 57 行 + 推进计划 + SOTA 注记。本轮成本 **¥0.18113**，累计 **¥304.365849**（84 calls，61,581 + 7,246 tokens）。
+
+**五、六问回写（§236.300）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数保持 **0.9297**（机制已回退）。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9297 仍居首（+0.0597）**。③ 新证据：同目标多来源 `token-overlap` 竞争按 Jaccard 收敛在真实 run 精确消解自身冲突（`tokenOverlapDropped=1`，可判假阳 7→6，facility 对 P 1.0 / F1 0.9762），但 `repeat=3` 抽样漂移（丢 `Window→Window` TP 与非可判 `LIGHT-4→Light`）使综合读数 F1 −0.0001、tp 429，未达 F2/F3/F4，已按预登记回退；该规则不进入默认。④ 成本：本轮 **¥0.18113**，累计 **¥304.365849**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9297**（SOTA，+0.0597 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：DISO 剩余 58 格（31 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）与剩余 **6** 个可判假阳（`thinkhome-brick` 4 个同名多候选、`brick-smartenv Region→DUL#Region` 单候选准入、`city-brick unitYear→YR` 词法基线）；下一步须候选生成/契约层新机制并另立预登记（P ≥0.9800 且不得丢 TP）；强模型差距、`supersede` 修复、六集重排候选、7 个 open 历史预登记、真实 npm 发布（用户执行）待办。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 58 格（31 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）；确定性规则、类定义提示、同目标竞争收敛均已证不可行/负结果，下一步需候选生成/契约层新机制（同名多选约束、`BrickTag#Tag` 与 `Substance` 区分等） | 新预登记 F1–F5；P ≥0.9800 且不得丢 TP | ≤25 |
+| 2 | 强模型差距（0.9297 vs 旧 choices 0.9164 / verdicts 0.9107）：答案格式、定义提示、竞争收敛路线均关闭；后续如需再试须换候选生成/契约层机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9297 | ≤25 |
+| 3 | 剩余 6 个可判假阳（`thinkhome-brick` `Space`/`Lobby`/`Thermostat`/`Window` 4 个同名多候选、`brick-smartenv Region→DUL#Region` 单候选准入、词法基线 `city-brick unitYear→YR`）精度候选：另立预登记，不得丢 TP | 新预登记 F1–F5；P 上升且 F1 不降 | ≤5 |
+| 4 | `supersede` 修复（暂缓）：另立预登记，安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」后再派发 | 新预登记 F1–F5 | ≤5 |
+| 5 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
