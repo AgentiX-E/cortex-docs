@@ -62021,3 +62021,36 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 强模型差距（0.9535 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9535 | ≤25 |
 | 5 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.314 DISO 个体→属性同名补齐（新 SOTA 0.9546）；per-question width 分配器 ¥0 关闭；两项预登记闭环（27/27 closed）
+
+**零、结论先行**：本轮完成四件事。**其一**，DISO Task 1 新增确定性「未匹配源个体 → 未占用目标属性显式同名」通道（`extendDisoIndividualPropertyPairs`，cortex 本地 `bc1e7b7c` / 远端 `1783752f`），run **`50871096786`**（head `1783752f`、`success`、`complete=on`、`deepseek-chat`、`repeat=3`、`extension=off`、84 calls、61,581+7,244 tokens、**¥0.181114**）读得 `R+` micro **P 0.9847 / R 0.9262 / F1 0.9546**（tp 452 / judgeable 459 / |A| 654 / |R| 488），macro P 0.9663 / R 0.9146 / F1 **0.9384**，`R` 次参考 micro P 0.9940 / R 0.8112 / F1 **0.8933**（tp 494 / judgeable 497），macro F1 **0.8389**；F1–F5 全过，`meta.individualPropertyExtensions=2` 精确对应 2 个新增对（1 个 `R+` 金标 TP `jc3iedm-brick VOLUME→Brick#volume` + 1 个非可判 `brick-smartenv BrickTag#Month→time#month`，0 个可判假阳），官方 `validate_global.py` 6/6 OK（105/58/34/290/122/45 = 654 cells）与 `score_global.py` 6/6 与本地逐字段一致；新抽样少选 1 个非 TP 补全对（`selections` 129→128），`predicted` 654 而非投影 655，净 TP +1；发布读数 **0.9535 → 0.9546**（**+0.0011**，较 LogMapLLM 0.870 **+0.0846**）。**其二**，`TURN-WIDTH` §5.1 点名的 per-question width 分配器以 ¥0 离线封顶并关闭：`tools/turn-width.mjs --allocator` 在 `50853748071` 归档上显示常数 600 逐题严格支配 400（`MR` 87 题、`TR` 90 题改善，0 题变差，未封顶路由不动），而读金标的 oracle 相对 600 仅多 26 个 `MR` 金标轮（16 题；all-whole 87→99，+12 题），按本轮实测转换率约 0.1 题、按旧 14.6 点差也仅 1.75 题，低于 +4 门槛，宽度家族关闭，不另立预登记。**其三**，`SELF-INDEX-REGISTERED` 以 runs `48752804671` / `48764692445` 闭环（三条 bar 全过：配对净 +3.25 ≥ −15、`textsPerTurn` 0.6912 ≤ 1.00、`rerankCalls/rerankDegraded` 0/0），`ASSUMPTION-LEDGER` 以受控集 17 例读数闭环（`gated` 17/17、`flat` 6/17；E1–E4、R1–R3 全过，A8 LongMemEval-S 仍未登记）；`prereg-status.mjs` 扩展为接受本地工具命令作为 `decided` 定位，台账 **27 closed / 0 open**。**其四**，预登记台账、能力台账与验收矩阵同步：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**，验收矩阵 46 条（`P1` unrun），两仓 open issues=0、open PR=0，可发布信号仍为**否**。
+
+**一、DISO 预登记门逐项**：
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** 完整性与单变量 | `success`；官方 6/6 与本地逐字段一致；`items=262`、`batches=28`、`calls=84`、`admitted=26`、`admittedIndividuals=28`、`individualPropertyExtensions=2`、其余扩展计数不变、`dropped` 六项齐全 | 官方 6/6 OK（654 cells）且评分一致；`meta` 全部符合；`dropped` 仅 `extraChoice=3`；`selections=128`、`conflictsDropped=4`、`minorityDropped=6` | **通过** |
+| **F2** 目标指标 | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 ≥ 0.9540 | **P 0.9847 / R 0.9262 / F1 0.9546**（tp 452 / judgeable 459 / \|A\| 654） | **通过** |
+| **F3** 次参考与宏平均 | `R` micro F1 ≥ 0.8923；`R+` macro F1 ≥ 0.9371 | `R` micro **0.8933**；macro **0.9384** | **通过** |
+| **F4** 无回归与机制可验证 | tp ≥ 451；judgeable − tp ≤ 7；`individualPropertyExtensions=2`；`VOLUME→Brick#volume` 计 TP；六对 F1 不低 0.02 以上；准入不变 | tp **452**；judgeable − tp **7**；`jc3iedm-brick` tp 63→**64**（F1 0.9130→0.9209）；其余五对 Δ0；准入不变 | **通过** |
+| **F5** 成本 | ≤ ¥5 | **¥0.181114**（84 calls、61,581+7,244 tokens） | **通过** |
+
+**二、宽度分配器离线封顶（¥0）**：`node tools/turn-width.mjs <report.json> --allocator --base 400` 输出（`50853748071` 归档）：`MR` base 400 whole 1,555 / cap 600 1,767 / oracle 1,793 / no-eviction 1,793（oracle over cap 16 题 / 26 轮；600 vs 400 为 0 差 / 87 改善 / 34 持平）；`TR` 1,107 / 1,314 / 1,340 / 1,339（20 题 / 26 轮；0/90/37）；`IE`/`KU`/`ABS` 全列不动。oracle 把 `MR` all-whole 由 87 提到 99（+12 题）、`TR` 25→31；按实测 59 题转换→+0.5 均值约 0.1 题，按旧 14.6 点差 1.75 题，均低于 +4。`docs/MEASURE-TURN-WIDTH.md` 新增 §5 并记录「allocator 家族关闭、不另立预登记」；`PREREGISTRATION-TURN-WIDTH.md` §8 末段同步。`tools/turn-width.mjs` 自测 27 断言。
+
+**三、两项预登记闭环**：`PREREGISTRATION-SELF-INDEX-REGISTERED.md` 写入 §8 Outcome 并置 `decided`（runs `48752804671`/`48764692445`，`caadeae2`；对照 92.20% / 处理 92.85%，配对 +3.25，McNemar p=1.0，discordant 16/16；跨时漂移 +1.45 pt 均值 / +2.00 pt 首遍）；`PREREG-ASSUMPTION-LEDGER.md` 写入 §8 Outcome 并置 `decided`（`node tools/assumption-ablation.mjs`：17 例，`no-memory` 6/17、`flat` 6/17、`annotated` 6/17、`gated` 17/17；E1–E4 与 R1–R3 全过；消融 `persistence` −41.2pp、`uniqueness` −11.8pp、`time-anchor` 0、`cascade` −5.9pp、`temporality` −11.8pp、`lapse` 0、`fulfil` −5.9pp、`immutability` −5.9pp；A8 未登记）。`tools/prereg-status.mjs` 的 `RUN_ID` 增加「反引号脚本路径」分支（`node tools/assumption-ablation.mjs`），自测 30 断言；`--check` 输出 `27 registration(s): 27 closed, 0 open`、`GATE PASS`。
+
+**四、交付与成本**：cortex 提交本地 `bc1e7b7c` → 远端 `1783752f`（`ontology-diso.ts` 新增 `extendDisoIndividualPropertyPairs`、`diso-global.mjs` 接线与 `meta.individualPropertyExtensions`、3 个单测、`export-census-baseline.json` 1101 known orphans、`turn-width.mjs` allocator 模式、两份文档），本地 `57c95789` → 远端 `01cae341`（两项预登记 Outcome、`prereg-status.mjs`、`ONTOLOGY-KERNEL.md` P37 行）；cortex-eval 全量测试通过，覆盖率门 313 files gated / 23 exempt / 0 ratcheted，`cortex-eval` 99.73/98.98/99.90/99.87；`docs:crosscheck` 81/82 verified、1 skipped。DISO run `50871096786` 实际成本 **¥0.181114**，累计已确认 **¥323.116878**（另三次失败 `TURN-WIDTH` 派发投影 ¥51.48 待确认）。
+
+**五、六问回写（§236.314）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收矩阵 46 条（`P1` unrun）；预登记台账 **27 closed / 0 open**；DISO 发布读数 **0.9546**。② 竞品：DISO Task 1 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550），cortex **0.9546 仍居首（+0.0846）**；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：DISO 个体→属性同名通道在两份归档上稳定 +1 TP / 0 新增可判假阳（两侧唯一性拒绝 `PLAN`/`PLAN-4` 歧义）；常数 600 逐题支配 400 却在准确率上为空，oracle 分配器上界仅 +12 个 all-whole 题（≈0.1–1.75 题），宽度家族关闭；`S9` 三条 bar 全过，假设台账受控集 17/17 且 `annotated`=`flat`。④ 成本：本轮运行 **¥0.181114**，累计已确认 **¥323.116878**（另三次失败投影 ¥51.48 待确认）。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9546**（SOTA）；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：DISO 剩余 36 格与 7 个可判假阳（先 ¥0 两归档离线模拟再另立预登记）；强模型差距（0.9546 vs 推理线 0.9107 / 旧 choices 0.9164）需换机制并另立预登记；LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability；`supersede` 修复；六集重排候选；真实 npm 发布（用户执行）。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 36 格与 7 个可判假阳（同名多候选消歧/精度规则，`thinkhome-brick` 4 个、`brick-smartenv Region→Region`、`city-brick unitYear→YR` 等） | 两归档并列离线验证后另立预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤25 |
+| 2 | 强模型差距（0.9546 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9546 | ≤25 |
+| 3 | LME-S 7 个 aim 行（`S7` reranking 0.50、`S8` aggregation contract −3.75、`S11` no-ranking 39.6%、`S14` no-vector 85.8%、`S17` query expansion 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

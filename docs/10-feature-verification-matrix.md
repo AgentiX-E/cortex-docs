@@ -145,3 +145,13 @@
 - **DISO**：发布读数保持 **0.9535**（`R+` micro F1，SOTA，+0.0835 vs LogMapLLM 0.870）；剩余 37 漏格与 7 可判假阳的离线规则模拟未在两份归档并列达标，不派发；个体补全归档核实为非缺陷，`VOLUME→Brick#volume` 登记为个体→属性跨类型候选缺口。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；可发布信号=**否**（npm 发布就绪，不发布）。
 - **§236.313 `TURN-WIDTH` 判定**：run `50853748071` 完成 500×4 配对（400 vs 600）；`MR` 均值 109.0→109.5（首遍 110→109），未达 ≥+4；F2/F3/F4/F5 通过，population 门在 `layered` 下不可读；按 §5.1 关闭常数宽度轴，cap 保持 400。本次成本 ¥16.714613，累计已确认 **¥322.935764**；DISO 读数保持 **0.9535**；可发布信号=**否**。
+
+
+---
+
+## 8. 本轮更新（§236.314）
+
+- **DISO**：新增确定性个体→属性同名补齐（`extendDisoIndividualPropertyPairs`，cortex `bc1e7b7c` → 远端 `1783752f`）；run `50871096786` 读得 `R+` micro **P 0.9847 / R 0.9262 / F1 0.9546**（tp 452 / judgeable 459 / |A| 654），macro F1 0.9384，`R` micro F1 0.8933；F1–F5 全过，新 SOTA 读数 **0.9546**（+0.0846 vs LogMapLLM 0.870）；剩余 36 格、可判假阳 7；成本 ¥0.181114，累计 ¥323.116878。
+- **宽度轴**：per-question width 分配器 ¥0 离线封顶（`MR` oracle 相对 600 仅 +26 金标轮 / +12 all-whole 题，≈0.1–1.75 题 < +4），宽度家族关闭，不另立预登记；`MEASURE-TURN-WIDTH.md` §5 记录。
+- **预登记**：`SELF-INDEX-REGISTERED` 与 `ASSUMPTION-LEDGER` 闭环；`prereg-status.mjs` 接受本地工具命令定位；台账 27 closed / 0 open，`GATE PASS`。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
