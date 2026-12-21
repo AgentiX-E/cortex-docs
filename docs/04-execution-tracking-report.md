@@ -61695,3 +61695,54 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.307 DISO Task 1 词法变体补齐（前缀扩展 / 单字符编辑 / 多 token 单屈折，F1–F5 全过，新 SOTA 读数 **0.9490**）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-LEXICAL-VARIANTS.md` 派发 `ontology-diso.yml` 默认管线（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`），run **`50782994210`**（head `80df3b78`、`success`，2026-12-21 10:43:22→10:45:33 UTC，约 2.2 分钟）读得 `R+` micro **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / |A| 644 / |R| 488），macro P 0.9661 / R 0.9048 / F1 **0.9326**，`R` 次参考 micro P 0.9938 / R 0.7947 / F1 **0.8832**（tp 484 / judgeable 487 / |R| 609），macro P 0.9840 / R 0.7333 / F1 **0.8233**。F1–F5 **全部通过**：`meta.lexicalVariantExtensions=15` 与离线重放及归档补全重放逐字段相等，新增 15 对 = 6 个 `R+` 金标 TP + **0 个可判假阳** + 9 个非可判；发布读数由 **0.9423 → 0.9490**（**+0.0067**，较 LogMapLLM 0.870 **+0.0790**），本轮成本 **¥0.181386**，累计 **¥305.677841**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`、`headNounExtensions=68`、`calls=84`；`meta.dropped` 六项齐全；归档补全重放 `diso-global.mjs` 的 `meta.lexicalVariantExtensions` 与运行产物逐字段相等（期望 15） | 官方 6/6 `OK`（102/55/33/289/120/45 = 644 cells）、`score_global.py` 6/6 与本地报告一致；`meta` 全部符合（`lexicalVariantExtensions=15`、`extension='off'`、`extensionItems=0`、`selections=130`、`conflictsDropped=5`、`minorityDropped=11`、`extraChoice=3`、`dropped` 六项齐全）；归档补全重放 `meta`/`report` 与运行产物逐字段相等；第一轮 130 个补全选择与基线 `50780040809` 逐字段相同 | **通过** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、R ≥0.9037、F1 ≥0.9423 | **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / \|A\| 644） | **通过** |
+| F3 | 次参考与宏平均不回落 | `R` micro F1 ≥0.8771；`R+` macro F1 ≥0.9255；`R` macro F1 ≥0.8171 | `R` micro **0.8832**（tp 484 / judgeable 487 / \|A\| 644）；`R+` macro P 0.9661 / R 0.9048 / F1 **0.9326**；`R` macro P 0.9840 / R 0.7333 / F1 **0.8233** | **通过** |
+| F4 | 无回归与机制可验证 | tp ≥441；judgeable−tp ≤7；`meta.lexicalVariantExtensions` ∈ [12, 18]；6 个命名金标对全部出现且计 TP；新增对中可判假阳 = 0；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **447**；judgeable−tp **7**；`lexicalVariantExtensions=15`；6 个金标对（`GUARAN→CCY_PYG`、`Transport_facility→ont00000226`、`Lightning→Lighting`(mio)、`VANUAT→Country_VU_VANUATU`、`OccupancyState→Occupancy_Status`、`OpenCloseState→Open_Close_Status`）均出现且为 TP；新增 15 对 = 6 TP + 0 可判假阳 + 9 非可判；逐对 F1：`jc3iedm-brick` +0.0082、`jc3iedm-facility` +0.0118、`jc3iedm-mio` +0.0039、`thinkhome-brick` +0.0185，其余两对 0；准入 26/28 不变 | **通过** |
+| F5 | 成本 | `spentCny ≤ ¥5` | **¥0.181386**（84 calls，61,581 prompt + 7,278 completion tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳词法变体补齐进默认管线并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9490**（+0.0790 vs LogMapLLM 0.870） | **采纳** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50780040809` | 本轮 `50782994210` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9844 / 0.9037 / 0.9423** | **0.9846 / 0.9160 / 0.9490** | +0.0002 / +0.0123 / **+0.0067** |
+| tp / judgeable / predicted | 441 / 448 / 629 | 447 / 454 / 644 | +6 / +6 / +15 |
+| macro P / R / F1 | 0.9656 / 0.8924 / **0.9255** | 0.9661 / 0.9048 / **0.9326** | +0.0005 / +0.0124 / **+0.0071** |
+| `R` micro P / R / F1 | 0.9938 / 0.7849 / **0.8771** | 0.9938 / 0.7947 / **0.8832** | 0.0000 / +0.0098 / +0.0061 |
+| `R` macro F1 | 0.8171 | 0.8233 | +0.0062 |
+| prompt / completion tokens | 61,581 / 7,258 | 61,581 / 7,278 | 0 / +20 |
+| 成本 CNY | ¥0.181226 | ¥0.181386 | +¥0.000160（1.0009×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：`brick-smartenv` 18/19/55/18，0.9730 持平；`city-brick` 16/17/33/19，0.8889 持平；`jc3iedm-brick` 60/60/114/75 0.8889 → **61/61/120/75，0.8971（+0.0082）**；`jc3iedm-facility` 42/43/44/43 0.9767 → **43/44/45/43，0.9885（+0.0118）**；`jc3iedm-mio` 253/253/284/267 0.9731 → **255/255/289/267，0.9770（+0.0039）**；`thinkhome-brick` 52/56/99/66 0.8525 → **54/58/102/66，0.8710（+0.0185）**。
+
+**三、根因与归因**：
+
+- **机制**：`packages/cortex-eval/src/ontology-diso.ts` 新增 `extendDisoLexicalVariantPairs(source, target, matched)`：两端必须都有显式 `rdfs:label`（local name 回退跳过）、同 kind、未被占用；三条窄规则共享「源唯一 + 目标唯一」过滤（同源多目标或同目标多源整键拒绝）：① 单 token 前缀扩展（较短 ≥5、较长者严格前缀且长度差 1，`GUARAN→Guarani`、`VANUAT→VANUATU`）；② 单 token 单字符编辑（两端 ≥7、首字符相同、Levenshtein 距离 1，`Lightning→Lighting`、`organise→organize`）；③ 2–6 token 名称仅一个位置不同且该位置两 token 均 ≥5、公共前缀 ≥4 且 ≥较长 token 的 60%（`OccupancyState→Occupancy Status`、`Transport facility→Transportation Facility`）。`tools/diso-global.mjs` 在 `extendDisoHeadNounPairs` 之后调用并记录 `meta.lexicalVariantExtensions`；无工作流输入变更、无额外模型调用。
+- **差分（本轮预测 − 基线预测）**：**+15 / −0**——第一轮 130 个补全选择与基线逐字段相同，差分全部来自 `extendDisoLexicalVariantPairs`：6 个 `R+` 金标 TP（`jc3iedm-brick GUARAN→CCY_PYG`、`jc3iedm-facility Transport_facility→ont00000226`、`jc3iedm-mio Lightning→Lighting`、`jc3iedm-mio VANUAT→Country_VU_VANUATU`、`thinkhome-brick OccupancyState→Occupancy_Status`、`thinkhome-brick OpenCloseState→Open_Close_Status`）+ 0 个可判假阳 + 9 个非可判（`CONTAC→Contact`、`GILBER→Gilbert`、`Lightning→Lighting`(brick)、`PHONEY→Phone`、`SERVIC→Service`、`ROUTE→Router`、`Revolution→Resolution`、`NETWORK-CAPACITY→Networked capacity`、`OnOffState→On Off Status`）；`minorityDropped` 2→11 与 `completionTokens` +20 为 `repeat=3` 票数统计微差，未改变合并结果。
+- **残差**：`R+` 剩 **41 格 = 22 C-C / 18 I-I / 1 P-P**（补齐 4 C-C + 2 I-I）；剩余可判假阳保持 7 个；剩余 41 格中同名多候选歧义约 20 格、被更紧重叠源/已占用端点阻断的中心词对约 8 格、纯语义对与反向/属性包含约 13 格。
+
+**四、交付与成本**：cortex 提交 remote `80df3b78`（本地 `baf5139d`，msg `feat(eval): pair DISO lexical variants with unique unclaimed targets`，6 文件）：`ontology-diso.ts` + 10 条单测（`ontology-diso.ts` v8 覆盖 100/100/100/100，cortex-eval 193 文件 / 4,536 tests 通过）、`tools/diso-global.mjs`、`tools/__tests__/test_diso_global_cli.py`（22 passed；DISO CLI 48 passed）、导出台账（1097 known orphans，`--check` 无新增）；cortex-docs 本文件 + `PREREGISTRATION-DISO-LEXICAL-VARIANTS.md`（§6）+ 矩阵第 57 行 + 推进计划 + SOTA 注记；cortex `docs/ONTOLOGY-KERNEL.md`（`extendDisoLexicalVariantPairs` 段、读数 bullet）。本轮成本 **¥0.181386**（84 calls，61,581+7,278 tokens），累计 **¥305.677841**。
+
+**五、六问回写（§236.307）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数 **0.9490**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9490 仍居首（+0.0790）**。③ 新证据：三条窄通道在显式标签 + 未占用 + 双端唯一约束下精确兑现 6 个金标、零可判假阳，第一轮补全与基线逐字段相同，|A| 仅 +2.4%。④ 成本：本轮 **¥0.181386**（1.0009×），累计 **¥305.677841**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9490**（SOTA，+0.0790 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：DISO 剩余 41 格（22 C-C / 18 I-I / 1 P-P）以同名多候选歧义与 7 个可判假阳为主——精度通道（7 个可判假阳全部来自模型补全的同名歧义选择）与同名多候选消歧须先 ¥0 离线模拟再另立预登记；强模型差距（0.9490 vs 推理线 0.9107 / 旧 choices 0.9164）、`supersede` 修复、六集重排候选、7 个 open 历史预登记、真实 npm 发布（用户执行）待办。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 41 格（22 C-C / 18 I-I / 1 P-P）与 7 个可判假阳：先做 ¥0 离线模拟（同名多候选消歧、精度复核、反向/属性包含），保持「零可判假阳、逐对不回落」，再另立预登记 | 新预登记 F1–F5；P 上升且 F1 不降 | ≤25 |
+| 2 | 强模型差距（0.9490 vs 推理线 0.9107 / 旧 choices 0.9164）：答案格式（两条线）、定义提示、竞争收敛均关闭；后续如需再试须换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9490 | ≤25 |
+| 3 | 剩余 7 个可判假阳（`brick-smartenv Region→DUL#Region`、`city-brick unitYear→YR`、`jc3iedm-facility Depot__missile_ammunition→ont00000220`、`thinkhome-brick Space/Lobby/Thermostat/Window`）精度候选：另立预登记，不得丢 TP | 新预登记 F1–F5；P 上升且 F1 不降 | ≤5 |
+| 4 | `supersede` 修复（暂缓）：另立预登记，安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」后再派发 | 新预登记 F1–F5 | ≤5 |
+| 5 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

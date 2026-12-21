@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 词法变体补齐（前缀扩展 / 单编辑距离 / 多 token 屈折，确定性后处理）
 
-> 状态：**open**。
+> 状态：**decided（采纳：F1–F5 全过；发布读数 **0.9490**，`R+` micro P 0.9846 / R 0.9160 / F1 0.9490；见 §6）**。
 > 处理臂：`ontology-diso.yml` 默认管线（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`）；cortex 提交 `feat(eval): pair DISO lexical variants with unique unclaimed targets`（`packages/cortex-eval/src/ontology-diso.ts` 新增 `extendDisoLexicalVariantPairs`、`tools/diso-global.mjs` 接线并记录 `meta.lexicalVariantExtensions`、单测与 CLI 测试、导出台账）；无工作流输入变更、无额外模型调用。
 > 对照（当前发布读数）：run `50780040809`（`deepseek-chat`、`choices`、`repeat=3`、`extension=off`；`R+` micro P **0.9844** / R **0.9037** / F1 **0.9423**，tp 441 / judgeable 448 / |A| 629 / |R| 488；macro P 0.9656 / R 0.8924 / F1 **0.9255**；`R` 次参考 micro P 0.9938 / R 0.7849 / F1 **0.8771**，tp 478 / judgeable 481 / |R| 609，macro F1 0.8171；84 calls、61,581 + 7,258 tokens、¥0.181226；`headNounExtensions=68`、`caseVariantExtensions=4`、`crossKindExtensions=19`、`classAliasExtensions=1`、`propertyExtensions=9`、`conflictsDropped=5`、`minorityDropped=2`、`extraChoice=3`、`selections=130`）。
 > 关联：§236.306（0.9423 读数）；当前 `R+` 剩余 47 格 = 26 C-C / 20 I-I / 1 P-P，其中 23 个从未进入第一轮候选清单（NOITEM）；剩余 7 个可判假阳不变。
@@ -65,3 +65,42 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f class_context=none -f answer_format=auto -f extension=off
 ```
+
+## 6. 结果（run `50782994210`，`success`，2026-12-21 10:43:22→10:45:33 UTC，约 2.2 分钟）
+
+**判定：采纳。** F1–F5 全部通过：`meta.lexicalVariantExtensions=15`（与离线重放逐字段相同），`R+` micro **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / |A| 644 / |R| 488），macro P 0.9661 / R 0.9048 / F1 **0.9326**；`R` 次参考 micro P 0.9938 / R 0.7947 / F1 **0.8832**（tp 484 / judgeable 487），macro P 0.9840 / R 0.7333 / F1 **0.8233**。新增 15 对 = 6 个 `R+` 金标 TP + 0 个可判假阳 + 9 个非可判。发布读数由 **0.9423 → 0.9490**（**+0.0067**，较 LogMapLLM 0.870 **+0.0790**），本轮成本 **¥0.181386**，累计 **¥305.677841**；`R+` 残差 47 → **41 格 = 22 C-C / 18 I-I / 1 P-P**，剩余可判假阳保持 7 个。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **F1** | 完整性与单变量 | `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`、`headNounExtensions=68`、`calls=84`；`meta.dropped` 六项齐全；归档补全重放 `diso-global.mjs` 的 `meta.lexicalVariantExtensions` 与运行产物逐字段相等（期望 15） | 官方 6/6 `OK`（102/55/33/289/120/45 = 644 cells），`score_global.py` 6/6 与本地报告一致；`meta` 全部符合（`lexicalVariantExtensions=15`、`extension='off'`、`extensionItems=0`、`selections=130`、`conflictsDropped=5`、`minorityDropped=11`、`extraChoice=3`）；归档补全重放 `meta`/`report` 与运行产物逐字段相等；第一轮 130 个补全选择与基线 `50780040809` 逐字段相同 | **通过** |
+| **F2** | 目标指标（主判据） | `R+` micro P ≥0.9800、R ≥0.9037、F1 ≥0.9423 | **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / \|A\| 644） | **通过** |
+| **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥0.8771；`R+` macro F1 ≥0.9255；`R` macro F1 ≥0.8171 | `R` micro **0.8832**（tp 484 / judgeable 487）；`R+` macro P 0.9661 / R 0.9048 / F1 **0.9326**；`R` macro P 0.9840 / R 0.7333 / F1 **0.8233** | **通过** |
+| **F4** | 无回归与机制可验证 | tp ≥441；judgeable−tp ≤7；`meta.lexicalVariantExtensions` ∈ [12, 18]；6 个命名金标对全部出现且计 TP；新增对中可判假阳 = 0；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **447**；judgeable−tp **7**；`lexicalVariantExtensions=15`；6 个金标对（`GUARAN→Guarani`、`Transport_facility→ont00000226`、`Lightning→Lighting`(mio)、`VANUAT→VANUATU`、`OccupancyState→Occupancy_Status`、`OpenCloseState→Open_Close_Status`）均出现且为 TP；新增 15 对 = 6 TP + 0 可判假阳 + 9 非可判；逐对 F1：`jc3iedm-brick` +0.0082、`jc3iedm-facility` +0.0118、`jc3iedm-mio` +0.0039、`thinkhome-brick` +0.0185，其余两对 0；准入 26/28 不变 | **通过** |
+| **F5** | 成本 | `spentCny ≤ ¥5` | **¥0.181386**（84 calls，61,581 prompt + 7,278 completion tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳词法变体补齐进默认管线并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9490**（+0.0790 vs LogMapLLM 0.870） | **采纳** |
+
+### 6.1 读数与基线对比
+
+| 指标（`R+` 为主） | 基线 `50780040809` | 本轮 `50782994210` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9844 / 0.9037 / 0.9423** | **0.9846 / 0.9160 / 0.9490** | +0.0002 / +0.0123 / **+0.0067** |
+| tp / judgeable / predicted | 441 / 448 / 629 | 447 / 454 / 644 | +6 / +6 / +15 |
+| macro P / R / F1 | 0.9656 / 0.8924 / **0.9255** | 0.9661 / 0.9048 / **0.9326** | +0.0005 / +0.0124 / **+0.0071** |
+| `R` micro P / R / F1 | 0.9938 / 0.7849 / **0.8771** | 0.9938 / 0.7947 / **0.8832** | 0.0000 / +0.0098 / +0.0061 |
+| `R` macro F1 | 0.8171 | 0.8233 | +0.0062 |
+| prompt / completion tokens | 61,581 / 7,258 | 61,581 / 7,278 | 0 / +20 |
+| 成本 CNY | ¥0.181226 | ¥0.181386 | +¥0.000160（1.0009×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：`brick-smartenv` 18/19/55/18，0.9730 持平；`city-brick` 16/17/33/19，0.8889 持平；`jc3iedm-brick` 60/60/114/75 0.8889 → **61/61/120/75，0.8971（+0.0082）**；`jc3iedm-facility` 42/43/44/43 0.9767 → **43/44/45/43，0.9885（+0.0118）**；`jc3iedm-mio` 253/253/284/267 0.9731 → **255/255/289/267，0.9770（+0.0039）**；`thinkhome-brick` 52/56/99/66 0.8525 → **54/58/102/66，0.8710（+0.0185）**。
+
+### 6.2 差分归因（本轮预测 − 基线预测）
+
+- **ADDED 15 处 / REMOVED 0 处**；第一轮 130 个补全选择与基线逐字段相同，差分全部来自 `extendDisoLexicalVariantPairs`（`meta.lexicalVariantExtensions=15`）：
+  - 6 个 `R+` 金标 TP：`jc3iedm-brick GUARAN→CCY_PYG`、`jc3iedm-facility Transport_facility→ont00000226`、`jc3iedm-mio Lightning→Lighting`、`jc3iedm-mio VANUAT→Country_VU_VANUATU`、`thinkhome-brick OccupancyState→Occupancy_Status`、`thinkhome-brick OpenCloseState→Open_Close_Status`；
+  - 0 个可判假阳；9 个非可判：`CONTAC→Contact`、`GILBER→Gilbert`、`Lightning→Lighting`(brick)、`PHONEY→Phone`、`SERVIC→Service`、`ROUTE→Router`、`Revolution→Resolution`、`NETWORK-CAPACITY→Networked capacity`、`OnOffState→On Off Status`。
+- `minorityDropped` 2→11 与 `completionTokens` 7,258→7,278 为 `repeat=3` 票数统计的微差，未改变合并后的选择。
+- 残差：`R+` 剩 **41 格 = 22 C-C / 18 I-I / 1 P-P**（补齐 4 C-C + 2 I-I）；剩余可判假阳保持 7 个。
+
+### 6.3 结论与复盘
+
+三条窄通道（单 token 前缀扩展、单字符编辑、多 token 单屈折）在「两端显式标签 + 同 kind + 未占用 + 源/目标唯一」约束下精确兑现 6 个金标、零可判假阳，|A| 仅增 15 对（+2.4%）；代价为 84 次调用同基线、成本 +¥0.000160。至此词法/形态层面的确定性通道（整名折叠、token 袋、别名/跨类型/大小写变体、中心词包含、词形变体）基本闭合，剩余 41 格集中在：同名多候选歧义（模型选错或拒绝，约 20 格）、被更紧重叠源/已占用端点阻断的中心词对（约 8 格）、纯语义对（`Human→Person`、`Association→Organization`、`CONVOY→Caravan` 等）、反向包含（`Reference→SetpointReference`、`Enthalpy→Enthalpy_Setpoint`）与属性包含（`hasValue→value`）。下一候选优先审查 7 个可判假阳（全部来自模型补全的同名歧义选择）的精度通道，以及同名多候选的确定性/模型消歧，须先 ¥0 离线模拟再另立预登记。
