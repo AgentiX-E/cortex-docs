@@ -61902,3 +61902,46 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.311 预登记台账与验收矩阵完整性（守卫漏检 `Outcome` 章节、新增 `withdrawn` 状态；4 个预登记闭环；矩阵补 `K0` 与 4 个状态列；TURN-WIDTH 仪器缺口登记）
+
+**零、结论先行**：本轮以「台账与文档必须能被工具读回」为目标，发现并修复两处真实漂移。**其一**，`tools/prereg-status.mjs` 的结果章节正则只认 `## … Result`，而 `PREREGISTRATION-TEMPORAL-BUDGET.md`（run `45323303194`，`TR` 121/127 未采纳，`temporal` 保持 24,000）与 `PREREGISTRATION-PREFERENCE-ROUTE.md`（两次派发 `45297492685`/`45314580164`，`S19` 7 ≥ 5）都把读数写在 `## 8. Outcome` 下——守卫因此把两个**已经闭环**的预登记报成 `pending`，并在台账里留下「20 closed / 7 open」。修复后守卫新增 `withdrawn` 状态（关闭且未派发，要求在状态行之外说明理由）与 `Outcome` 结果识别，四个预登记状态行/横幅修正：`PREFERENCE-ROUTE` → `decided`、`TEMPORAL-BUDGET` → `decided`、`DATE-FRAME` → `withdrawn`、`LEARNING-LOOP-EFFECT` → `withdrawn`；台账从 **20 closed / 7 open** 变为 **24 closed / 3 open**（余 `SELF-INDEX-REGISTERED`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`），`GATE PASS`。**其二**，`docs/ACCEPTANCE-MATRIX.md` 表头自称是 `acceptance-check.mjs` 的输出，实际缺 `K0` 一行（45/46），且 `S7`/`S11`/`C3` 状态列仍写 `fail`（工具为 `aim`，它们是 aim 不是 gate）、`S19` 写 `gate`（工具为 `pass`）。已在 `--json` 输出补 `label` 字段、补齐矩阵 46 行并修正 4 个状态列，新增 pytest 回归测试把文档表格的 id 集合与状态列逐行钉到工具输出。**其三**，核查 `PREREGISTRATION-TURN-WIDTH.md` 时确认其「both sides in one job」声明当前没有仪器：`arm-pairing.ts` 的十种配对（`reference/carry/clock/resolution/ask/units/reader/superseded/extraction/review`）中没有 width 配对，`reference` 配对的对照侧是参考管线而非 cap=400 的同一认知系统——与 `units` 配对落地前 `PREREG-TURN-FILL.md` 的缺陷同类；本轮不派发，登记为下一项工程前提（新增 `width` 配对：对照侧 cap 400、处理侧取派发宽度，同步 dispatcher 与读回标记）。本轮 **¥0**（无模型/嵌入/runner 调用），累计仍 **¥306.221151**。
+
+**一、发现与修复逐条**：
+
+| # | 发现 | 证据 | 修复 |
+| --- | --- | --- | --- |
+| 1 | 守卫只识别 `Result` 章节，两个已完成预登记仍为 `pending` | `PREREGISTRATION-TEMPORAL-BUDGET.md` §8 `Outcome`（run `45323303194`）；`PREREGISTRATION-PREFERENCE-ROUTE.md` §8/§9 `Outcome`（runs `45297492685`/`45314580164`） | `RESULT_SECTION` 改为 `^#{2,}\s.*\b(?:Results?|Outcomes?)\b`（`mi`）；自测新增 `Outcome` 用例 |
+| 2 | 未派发但已撤回/关闭的预登记没有可表达状态 | `PREREG-DATE-FRAME.md`（前提证伪，从未派发）；`PREREG-LEARNING-LOOP-EFFECT.md`（reach gate §1 CLOSED，effect 在当前 harness 结构性不可达） | 新增 `withdrawn` 状态：要求在状态行之外出现 `withdraw` 理由，否则 `withdrawn-without-reason`；引用规则把 `withdrawn` 与 `decided` 同视为 closed，`ACKNOWLEDGES` 增加 `withdraw\w*` |
+| 3 | 四个预登记状态行与横幅过期 | 上两项 + `PREFERENCE-ROUTE` 横幅仍写「confirmation draw blocked by the embedding balance」（draw 2 已在余额恢复后完成并通过审计） | 状态行改为 `decided`/`withdrawn` 并写明 run id 或理由；更新两处横幅与 `LEARNING-LOOP-EFFECT` §1 的状态说明 |
+| 4 | 验收矩阵副本缺 `K0` 行、4 个状态列与工具不一致 | `docs/ACCEPTANCE-MATRIX.md` 45 行 vs 工具 46 条；`S7`/`S11`/`C3`=`fail`（工具 `aim`）、`S19`=`gate`（工具 `pass`） | `acceptance-check.mjs --json` 新增 `label`（`pass`/`aim`/`FAIL`/`accept`/`unrun`/`STALE`/`void`）；矩阵补 `K0`（100.0%，`= 100.0%`，controlled contradiction set 17 cases `gated`）并改 4 个状态；新增 `TestTheDocumentTableCarriesTheCheckersStatus` 两测（id 集合恰一次 + 状态列逐行等于 `label`） |
+| 5 | `TURN-WIDTH` 的配对仪器不存在 | `arm-pairing.ts` 十种配对无 width；`run-ablation.ts` `buildPairBaseline` 无 width 分支；`PREREGISTRATION-TURN-WIDTH.md` §1 声称「both sides in one job」 | 本轮仅登记缺口（不派发、不改预登记文本）；下一步新增 `width` 配对（`PairingTreatment`/`pairingViolation`/`buildPairBaseline` 对照 `maxTurnChars=400`、`widthPair` 标记、`read-merged-population.py` `PAIR_FLAGS`、两个 dispatcher 词表与测试）后再按预登记派发 |
+
+**二、台账前后对比**：
+
+| 指标 | 本轮前 | 本轮后 |
+| --- | ---: | ---: |
+| 预登记 closed / open | 20 / 7 | **24 / 3** |
+| `prereg-status --self-test` 断言 | 21 | **28** |
+| 守卫 `--check` | GATE PASS（漏检 Outcome） | **GATE PASS（含 Outcome 与 withdrawn 规则）** |
+| `docs/ACCEPTANCE-MATRIX.md` 行数 | 45 / 46（缺 K0） | **46 / 46** |
+| 文档状态列与工具不一致 | 4（S7/S11/C3/S19） | **0** |
+| `docs-crosscheck` | 80/81 verified, 1 skipped | **81/82 verified, 1 skipped**（+K0 marker） |
+
+**三、验证与测试**：`node tools/prereg-status.mjs --self-test` 28 断言通过；`--check` 报 `27 registration(s): 24 closed, 3 open` 与 `GATE PASS`（引用规则在全仓文档上无新发现）；`node tools/acceptance-check.mjs` 退出 0；`node tools/docs-crosscheck.mjs` 报 81/82 verified、1 skipped（本 checkout 缺证据文件）；`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest tools/__tests__/test_prereg_knobs.py tools/__tests__/test_prereg_thresholds.py tools/__tests__/test_preregistration_config.py tools/__tests__/test_reading_render.py -q` 34 passed + 41 subtests passed。无产品代码变更、无覆盖率口径变化、无模型调用。
+
+**四、交付与成本**：cortex 提交（本轮）`tools/prereg-status.mjs`（`Outcome` 识别、`withdrawn` 状态与 7 条新自测）、`tools/acceptance-check.mjs`（`--json` 新增 `label`）、`tools/__tests__/test_reading_render.py`（2 个新测试）、`docs/PREREGISTRATION-TEMPORAL-BUDGET.md`、`docs/PREREGISTRATION-PREFERENCE-ROUTE.md`、`docs/PREREG-DATE-FRAME.md`、`docs/PREREG-LEARNING-LOOP-EFFECT.md`、`docs/ACCEPTANCE-MATRIX.md`（补 `K0`、修 4 状态）；cortex-docs 本文件 + `07-sota-v4-review-and-plan.md` + `cortex设计优化和实现推进计划.md` + `10-feature-verification-matrix.md`。本轮成本 **¥0**，累计 **¥306.221151**。两仓 open issues=0、open PR=0；cortex Dependabot alerts=0、code-scanning 无分析（cortex-docs Dependabot 未启用）。
+
+**五、六问回写（§236.311）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 **46 条** 判据（8 aim 未达、P1 unrun、R1 accept）；DISO Task 1 发布读数 **0.9535**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9535 仍居首（+0.0835）**。③ 新证据：台账守卫的「结果章节」是 prose 正则而非结构化字段，`Outcome` 与 `Result` 同为读数章节；`withdrawn` 是未派发关闭的独立状态，不应与 `pending` 混用；验收矩阵的状态列此前没有读者，现由 pytest 钉住。④ 成本：本轮 **¥0**，累计 **¥306.221151**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9535**（SOTA，+0.0835 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：`width` 配对实现（使 `TURN-WIDTH` 可派发，cap 400→600，预测 MR +5.9、成功线 ≥+4、TR ≥−3、成本 ≤1.02×）；`SELF-INDEX-REGISTERED` 与 `ASSUMPTION-LEDGER` 两项待决；DISO 剩余 37 漏格与 6 个可判假阳；强模型差距；`supersede` 修复；六集重排候选；真实 npm 发布（用户执行）。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `width` 配对实现（`arm-pairing.ts` + `run-ablation.ts` + `read-merged-population.py` + 两 dispatcher + 测试），使 `PREREGISTRATION-TURN-WIDTH.md` 可派发 | `pairingViolation('width', …)` 拒绝未设宽/等于 400；单测与读回测试全绿；之后按预登记派发 | ¥0（实现） |
+| 2 | `TURN-WIDTH` 派发（cap 400→600，500 题 × 4 遍，两侧同 job） | MR ≥ +4（102→≥106）；TR ≥ 117；未封顶路由 `promptChars` 逐题一致；成本 ≤1.02× | ≤25 |
+| 3 | `SELF-INDEX-REGISTERED`（两派发 500×4）与 `ASSUMPTION-LEDGER`（从未运行）逐项决定派发或关闭 | 预登记 §3/§5 判据 | 视项 |
+| 4 | DISO 剩余 37 漏格与 6 个可判假阳（`brick-smartenv Region→DUL#Region`、`city-brick unitYear→YR`、`thinkhome-brick Space/Lobby/Window`）：先 ¥0 离线模拟，保持「零可判假阳、逐对不回落」再另立预登记 | 新预登记 F1–F5；P 上升且 F1 不降 | ≤25 |
+| 5 | 强模型差距（0.9535 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9535 | ≤25 |
+| 6 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
