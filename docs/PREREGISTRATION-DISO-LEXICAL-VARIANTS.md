@@ -17,9 +17,9 @@
 
 离线枚举（以基线 `50780040809` 的预测 RDF 为已匹配状态，规则为确定性后处理）：
 
-- 新增 **13 对**：6 个 `R+` 金标 TP（`GUARAN→Guarani`、`Transport facility→Transportation Facility`、`Lightning→Lighting`、`VANUAT→VANUATU`、`OccupancyState→Occupancy Status`、`OpenCloseState→Open Close Status`）、**0 个可判假阳**、7 个非可判（均为语义上合理的词形变体：`CONTAC→Contact`、`GILBER→Gilbert`、`Lightning→Lighting`(brick)、`PHONEY→Phone`、`SERVIC→Service`、`ROUTE→Router`、`OnOffState→On Off Status`）。
-- `R+`：tp 441→**447**、judgeable 448→**454**、|A| 629→**642**；P **0.9846**、R **0.9160**、F1 **0.9490**；macro P 0.9661 / R 0.9048 / F1 **0.9326**。
-- `R≈`：tp 478→**484**、judgeable 481→**487**、|A| 629→**642**；P **0.9938**、R **0.7947**、F1 **0.8832**；macro P 0.9840 / R 0.7333 / F1 **0.8233**。
+- 新增 **15 对**：6 个 `R+` 金标 TP（`GUARAN→Guarani`、`Transport facility→Transportation Facility`、`Lightning→Lighting`、`VANUAT→VANUATU`、`OccupancyState→Occupancy Status`、`OpenCloseState→Open Close Status`）、**0 个可判假阳**、9 个非可判（`CONTAC→Contact`、`GILBER→Gilbert`、`Lightning→Lighting`(brick)、`PHONEY→Phone`、`SERVIC→Service`、`ROUTE→Router`、`Revolution→Resolution`、`NETWORK-CAPACITY→Networked capacity`、`OnOffState→On Off Status`）。注：初稿离线枚举基于从 OWL 文件抽取的标签，其中 2 个目标实体（`Resolution`、`Networked capacity`）抽到了西班牙语标签；以 `cases-alias.json` 的英文标签（与管线实际输入一致）用 `diso-global.mjs` 重放后为 15 对（+2 非可判），`R+`/`R≈` 的 P/R/F1 与初稿完全一致。
+- `R+`：tp 441→**447**、judgeable 448→**454**、|A| 629→**644**；P **0.9846**、R **0.9160**、F1 **0.9490**；macro P 0.9661 / R 0.9048 / F1 **0.9326**。
+- `R≈`：tp 478→**484**、judgeable 481→**487**、|A| 629→**644**；P **0.9938**、R **0.7947**、F1 **0.8832**；macro P 0.9840 / R 0.7333 / F1 **0.8233**。
 - 逐对 `R+` F1 变化：`jc3iedm-brick` 0.8889→**0.8971（+0.0082）**、`jc3iedm-facility` 0.9767→**0.9885（+0.0118）**、`jc3iedm-mio` 0.9731→**0.9770（+0.0039）**、`thinkhome-brick` 0.8525→**0.8710（+0.0185）**；`brick-smartenv`、`city-brick` 不变。
 
 竞品对照：DISO 公开 Task 1 表的 LogMap 家族以字符串相似度（编辑距离、前缀/包含）加逻辑推理为主；cortex 已有整名折叠、token 袋、大小写变体与中心词包含通道，本臂补齐词形变体通道并保持零可判假阳与零额外调用。
@@ -41,18 +41,18 @@
 
 以基线 `50780040809` 的预测 RDF 重放（新增对 = 规则输出 − 基线预测）：
 
-- 新增 **13 对**（brick-smartenv 0 / city-brick 0 / jc3iedm-brick 6 / jc3iedm-facility 1 / jc3iedm-mio 3 / thinkhome-brick 3）= 6 TP + 0 可判假阳 + 7 非可判（`diso-global.mjs` 重放 `meta.lexicalVariantExtensions=13`）。
-- `R+` micro **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / |A| 642）；macro P 0.9661 / R 0.9048 / F1 **0.9326**；`R` micro **P 0.9938 / R 0.7947 / F1 0.8832**（tp 484 / judgeable 487），macro P 0.9840 / R 0.7333 / F1 **0.8233**。
-- **风险边界**：第一轮 84 次 `deepseek-chat` 调用与基线相同，但 `repeat=3` 抽样在历史重复 run 上曾漂移 ±1–2 个选择；若漂移改变源/目标占用状态，`meta.lexicalVariantExtensions` 会偏离 13（F1 用归档补全重放校验单变量），若漂移新增可判假阳，P 可能跌破 0.9800。新增 7 个非可判对使 |A| 629→642（+2.1%），在 partial-reference 协议下不进入 P，F4 要求它们不产生任何可判假阳。
+- 新增 **15 对**（brick-smartenv 0 / city-brick 0 / jc3iedm-brick 6 / jc3iedm-facility 1 / jc3iedm-mio 5 / thinkhome-brick 3）= 6 TP + 0 可判假阳 + 9 非可判（`diso-global.mjs` 重放 `meta.lexicalVariantExtensions=15`）。
+- `R+` micro **P 0.9846 / R 0.9160 / F1 0.9490**（tp 447 / judgeable 454 / |A| 644）；macro P 0.9661 / R 0.9048 / F1 **0.9326**；`R` micro **P 0.9938 / R 0.7947 / F1 0.8832**（tp 484 / judgeable 487），macro P 0.9840 / R 0.7333 / F1 **0.8233**。
+- **风险边界**：第一轮 84 次 `deepseek-chat` 调用与基线相同，但 `repeat=3` 抽样在历史重复 run 上曾漂移 ±1–2 个选择；若漂移改变源/目标占用状态，`meta.lexicalVariantExtensions` 会偏离 15（F1 用归档补全重放校验单变量），若漂移新增可判假阳，P 可能跌破 0.9800。新增 9 个非可判对使 |A| 629→644（+2.4%），在 partial-reference 协议下不进入 P，F4 要求它们不产生任何可判假阳。
 
 ## 4. 判据（全部预先登记）
 
 | # | 判据 | 阈值 | 不成立时写什么 |
 | --- | --- | --- | --- |
-| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.answerFormat='choices'`、`meta.classContext='none'`、`items=262`、`batches=28`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`、`headNounExtensions=68`、`calls=84`；`meta.dropped` 六项齐全；用归档 `diso-completions.json` 重放 `diso-global.mjs` 得到的 `meta.lexicalVariantExtensions` 与运行产物逐字段相等（期望 13） | 写失败原因与 `meta`；未完成不宣称判定 |
+| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.answerFormat='choices'`、`meta.classContext='none'`、`items=262`、`batches=28`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`、`headNounExtensions=68`、`calls=84`；`meta.dropped` 六项齐全；用归档 `diso-completions.json` 重放 `diso-global.mjs` 得到的 `meta.lexicalVariantExtensions` 与运行产物逐字段相等（期望 15） | 写失败原因与 `meta`；未完成不宣称判定 |
 | **F2** | 目标指标（主判据） | `R+` micro **P ≥ 0.9800**、**R ≥ 0.9037**、**F1 ≥ 0.9423**（严格高于基线 0.9423 才采纳） | 写逐对 P/R/F1、tp/judgeable/\|A\|/\|R\| 与官方 scorer 对照 |
 | **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥ **0.8771**；`R+` macro F1 ≥ **0.9255**；`R` macro F1 ≥ **0.8171** | 写实测读数与逐对变化 |
-| **F4** | 无回归与机制可验证 | tp ≥ **441**；`R+` judgeable − tp ≤ **7**；`meta.lexicalVariantExtensions` ∈ [10, 16]；下列 6 个金标对全部出现在预测 RDF 且计为 TP：`jc3iedm-brick GUARAN→http://qudt.org/vocab/unit/CCY_PYG`、`jc3iedm-facility Transport_facility→https://www.commoncoreontologies.org/ont00000226`、`jc3iedm-mio Lightning→http://www.cenitmio.es/ontologies/context_Environment.owl#Lighting`、`jc3iedm-mio VANUAT→http://www.cenitmio.es/ontologies/Country.owl#Country_VU_VANUATU`、`thinkhome-brick OccupancyState→https://brickschema.org/schema/Brick#Occupancy_Status`、`thinkhome-brick OpenCloseState→https://brickschema.org/schema/Brick#Open_Close_Status`；新增对中可判假阳 = **0**；六对 `R+` F1 均不得比基线低 **0.02** 以上；准入计数不变（`admitted=26`、`admittedIndividuals=28`） | 写逐对差异与归因（机制 vs 抽样漂移） |
+| **F4** | 无回归与机制可验证 | tp ≥ **441**；`R+` judgeable − tp ≤ **7**；`meta.lexicalVariantExtensions` ∈ [12, 18]；下列 6 个金标对全部出现在预测 RDF 且计为 TP：`jc3iedm-brick GUARAN→http://qudt.org/vocab/unit/CCY_PYG`、`jc3iedm-facility Transport_facility→https://www.commoncoreontologies.org/ont00000226`、`jc3iedm-mio Lightning→http://www.cenitmio.es/ontologies/context_Environment.owl#Lighting`、`jc3iedm-mio VANUAT→http://www.cenitmio.es/ontologies/Country.owl#Country_VU_VANUATU`、`thinkhome-brick OccupancyState→https://brickschema.org/schema/Brick#Occupancy_Status`、`thinkhome-brick OpenCloseState→https://brickschema.org/schema/Brick#Open_Close_Status`；新增对中可判假阳 = **0**；六对 `R+` F1 均不得比基线低 **0.02** 以上；准入计数不变（`admitted=26`、`admittedIndividuals=28`） | 写逐对差异与归因（机制 vs 抽样漂移） |
 | **F5** | 成本 | `spentCny ≤ ¥5`（84 次调用同基线，预计 ≈ ¥0.18） | 写实测 token 与成本；超支记 partial |
 | **判定** | F1–F5 全过 → 采纳词法变体补齐进默认管线并登记新 SOTA 读数（预计 **0.9490**，+0.0790 vs LogMapLLM 0.870）；F1/F5 过但 F2/F3/F4 任一未过 → 记负结果、不改默认发布读数（0.9423），另立复测预登记；F1 或 F5 未过 → 记 partial，不改默认 | — | 只按预登记判定，不事后改阈值 |
 
