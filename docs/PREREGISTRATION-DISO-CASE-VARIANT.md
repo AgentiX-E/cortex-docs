@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 跨类型同名大小写变体补齐（唯一源实体 → 唯一未占用同 kind 目标）
 
-> 状态：**pending（派发前写死 F1–F5；待 `ontology-diso.yml` 实测）**。
+> 状态：**decided（F1–F5 全过；新 SOTA 读数 0.9389，大小写变体补齐纳入默认词法区；见 §6）**。
 > 处理臂：`ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`）；cortex 提交 `a7aa8f09`（`packages/cortex-eval/src/ontology-diso.ts` `extendDisoCaseVariantPairs` / `DisoNamedEntity` / `DisoEntityOntology`、`tools/diso-global.mjs` 接线、`tools/__tests__/test_diso_global_cli.py`、`packages/cortex-eval/src/__tests__/ontology-diso.test.ts`、导出台账）。
 > 对照（当前发布读数）：run `50763054371`（`deepseek-chat`、`choices`、`repeat=3`；`R+` micro P **0.9842** / R **0.8934** / F1 **0.9366**，tp 436 / judgeable 443 / |A| 556 / |R| 488；macro P 0.9656 / R 0.8813 / F1 **0.9184**；`R` 次参考 micro P 0.9937 / R 0.7767 / F1 **0.8719**，tp 473 / judgeable 476 / |R| 609；84 calls、61,581 + 7,258 tokens、¥0.181226；`crossKindExtensions=19`、`classAliasExtensions=1`、`propertyExtensions=9`、`conflictsDropped=4`、`minorityDropped=12`、`extraChoice=3`、`selections=129`）。
 > 关联：§236.303（跨类型同名补齐，0.9366 读数）；当前 `R+` 剩余 52 格 = 30 C-C / 20 I-I / 0 I-C / 1 P-P / 1 I-P；剩余 7 个可判假阳不变。
@@ -63,3 +63,51 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f class_context=none -f answer_format=auto
 ```
+
+
+## 6. 结果（run `50767700117`，`success`，2026-12-21 09:34:16→09:36:28 UTC，约 2.2 分钟）
+
+**判定：F1–F5 全过，采纳。** `extendDisoCaseVariantPairs` 与 `diso-global.mjs` 接线进入默认 DISO 词法区；`meta.caseVariantExtensions=4` 精确对应 4 个新增对（2 个 `R+` 金标 TP + 2 个非可判），0 个 `R+` 可判假阳。`R+` micro **P 0.9843 / R 0.8975 / F1 0.9389**（tp 438 / judgeable 445 / |A| 561 / |R| 488），macro P 0.9656 / R 0.8857 / F1 **0.9213**，`R` 次参考 micro P 0.9937 / R 0.7800 / F1 **0.8740**（tp 475 / judgeable 478）；剩余 50 格（29 C-C / 19 I-I / 0 I-C / 1 P-P / 1 I-P），可判假阳仍 7 个；本轮成本 **¥0.181146**，累计 **¥305.118775**。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.answerFormat='choices'`、`meta.classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`；`meta.dropped` 六项齐全 | `success`；官方 `validate_global.py` 6/6 `OK`（42/27/98/43/273/78 cells，共 561 cells）、`score_global.py` 6/6 与本地逐字段一致；`meta` 全部符合（`answerFormat='choices'`、`classContext='none'`、`classAliasExtensions=1`、`crossKindExtensions=19`、`caseVariantExtensions=4`、`propertyExtensions=9`、`complete=true`）；`dropped` 六项齐全（仅 `extraChoice=3`，其余五项 0）；`conflictsDropped=5`、`minorityDropped=0`、`selections=130` | **通过** |
+| **F2** | 目标指标（主判据） | `R+` micro P ≥ 0.9800、R ≥ 0.8900、F1 ≥ 0.9380 | **P 0.9843 / R 0.8975 / F1 0.9389**（tp 438 / judgeable 445 / \|A\| 561） | **通过** |
+| **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥ 0.8719；`R+` macro F1 ≥ 0.9184 | `R` micro **0.8740**（tp 475 / judgeable 478 / \|A\| 561）；macro **0.9213**（P 0.9656 / R 0.8857） | **通过** |
+| **F4** | 无回归与机制可验证 | tp ≥ 436；judgeable − tp ≤ 7；预测 RDF 中 `(PERSON, schema.org/Person)` 与 `(LIQUID, BrickTag#Liquid)` 均存在且计为 TP；`jc3iedm-brick` tp ≥ 55；`caseVariantExtensions=4` 且 `crossKindExtensions=19`、`classAliasExtensions=1`、`propertyExtensions=9`；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **438**；judgeable − tp **7**；`PERSON→schema.org/Person` 与 `LIQUID→BrickTag#Liquid` 均在 `jc3iedm-brick.rdf` 且为 TP；`jc3iedm-brick` tp **57**（P/R/F1 0.8636，predicted 98 / judgeable 57 / reference 75）；`caseVariantExtensions=4`、`crossKindExtensions=19`、`classAliasExtensions=1`、`propertyExtensions=9`；六对 F1 最低变化 0（`jc3iedm-brick` +0.0174，其余持平）；`admitted=26`、`admittedIndividuals=28` 不变 | **通过** |
+| **F5** | 成本 | `spentCny ≤ ¥5` | **¥0.181146**（84 calls，61,581 prompt + 7,248 completion tokens） | **通过** |
+| **判定** | F1–F5 全过 → 采纳大小写变体补齐进默认词法区并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9389**（+0.0689 vs LogMapLLM 0.870） | **采纳** |
+
+### 6.1 读数与基线对比
+
+| 指标（`R+` 为主） | 基线 `50763054371` | 本轮 `50767700117` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9842 / 0.8934 / 0.9366** | **0.9843 / 0.8975 / 0.9389** | +0.0001 / +0.0041 / **+0.0023** |
+| tp / judgeable / predicted | 436 / 443 / 556 | 438 / 445 / 561 | +2 / +2 / +5 |
+| macro P / R / F1 | 0.9656 / 0.8813 / 0.9184 | 0.9656 / 0.8857 / **0.9213** | 0.0000 / +0.0044 / +0.0029 |
+| `R` micro P / R / F1 | 0.9937 / 0.7767 / 0.8719 | 0.9937 / 0.7800 / **0.8740** | 0.0000 / +0.0033 / +0.0021 |
+| prompt / completion tokens | 61,581 / 7,258 | 61,581 / 7,248 | 0 / −10 |
+| 成本 CNY | ¥0.181226 | ¥0.181146 | −¥0.000080（0.9996×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：
+
+| pair | 基线 | 本轮 | ΔF1 |
+| --- | --- | --- | ---: |
+| `brick-smartenv` | 18 / 19 / 42 / 18，0.9730 | 18 / 19 / 42 / 18，0.9730 | 0 |
+| `city-brick` | 16 / 17 / 27 / 19，0.8889 | 16 / 17 / 27 / 19，0.8889 | 0 |
+| `jc3iedm-brick` | 55 / 55 / 93 / 75，0.8462 | **57 / 57 / 98 / 75，0.8636** | **+0.0174** |
+| `jc3iedm-facility` | 42 / 43 / 43 / 43，0.9767 | 42 / 43 / 43 / 43，0.9767 | 0 |
+| `jc3iedm-mio` | 253 / 253 / 273 / 267，0.9731 | 253 / 253 / 273 / 267，0.9731 | 0 |
+| `thinkhome-brick` | 52 / 56 / 78 / 66，0.8525 | 52 / 56 / 78 / 66，0.8525 | 0 |
+
+### 6.2 逐条差分归因（本轮预测 − 基线预测）
+
+- **ADDED 5 处 / REMOVED 0 处**：
+  - 机制 4 对（`meta.caseVariantExtensions=4`）：2 TP = `PERSON→schema.org/Person`、`LIQUID→BrickTag#Liquid`；2 非可判 = `BARREL→qudt/unit/BBL`、`TON→qudt/unit/TON`。
+  - 抽样漂移 1 对（非可判）：`LIGHT-4→Brick#Light`（`selections` 129→130、`conflictsDropped` 4→5、`minorityDropped` 12→0，completion tokens −10）。
+- 净 TP +2、judgeable +2、predicted +5、`R+` 可判假阳 7→7；`jc3iedm-brick` 由 55/55/93/75 升至 57/57/98/75，其余五对 F1 不变。
+- **残差**：`R+` 剩 **50 格 = 29 C-C / 19 I-I / 0 I-C / 1 P-P / 1 I-P**（本轮补齐 1 个 C-C `PERSON→schema.org/Person` 与 1 个 I-I `LIQUID→BrickTag#Liquid`）；剩余 7 个可判假阳不变。
+
+### 6.3 结论
+
+机制单变量执行干净：4 个大小写变体对由「源实体折叠名唯一 + 目标侧未占用实体中折叠名唯一 + 同 kind + 原始主名逐字不同」唯一产生（`meta.caseVariantExtensions=4`），其中 2 个 `R+` 金标对精确补齐，零新增 `R+` 可判假阳，模型条目/批次/提示不变（262/28/84）。`R+` micro F1 **0.9389**、`R` micro F1 **0.8740**、macro F1 **0.9213** 全部通过 F1–F5，大小写变体补齐留在默认 DISO 词法区。本轮成本 **¥0.181146**，累计 **¥305.118775**。
