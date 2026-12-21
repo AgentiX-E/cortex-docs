@@ -61083,3 +61083,56 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **四、C-C 31 格行为**：13 个 in_cand 条目中，模型在 5 个「两候选均金标」条目只选 1 个（`Building`、`PERSON`、`POINT`、`ORGANISATION`、`Shop`，各漏 1 TP），在 6 个条目弃权（`city-brick Space`、`ACTION`、`Control_zone`、`NetworkSecurityPolicyCode`、`DeviceStatusProfile`、`thinkhome Point`），在 2 个条目选错非金标（`thinkhome Space→Brick#Space`、`Lobby→Brick#Lobby`，同时构成现有 8 个可判假阳中的 2 个）；1 个 cand_diff（`Transport_facility` 候选中无金标 `ont00000226`）。18 个其余 C-C 无候选（no_cand）。
 
 **五、结论与下一步**：DISO Task 1 当前 0.9264 的剩余格主要由「参考标注与源别名/类型冲突」「参考多对多/多对一口径」构成，确定性规则的可判假阳代价高于收益。继续提升需要模型侧改变（例如把 shared-key 的标签作为主键、别名/类型仅作辅助的提示变体，并接受多候选全选风险），必须另立预登记并在 `repeat=3` 下检验 `P ≥ 0.9800`；本轮不派发，预算 ¥0。累计成本保持 **¥273.243982**。
+
+## §236.295 DISO Task 1 强模型（`deepseek-reasoner`）注册管线对照：负结果（`R+` F1 0.9164 < 0.9264）＋两项基础设施修复（工作流超时、推理线完成上限）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-STRONG-MODEL.md` 在注册管线（`complete=on`、`batch_size=12`、`repeat=3`、`budget_cny=25`，仅把 `model` 从 `deepseek-chat` 换成 `deepseek-reasoner`）派发 `ontology-diso.yml`：首次 run `50695888076` 在旧 20 分钟作业上限被 `cancelled`（step 9 进行中、无 artifact，**发现并修复工作流超时缺陷** `20 → 60`）；重派 run **`50698033901`**（head `18058704`，`success`，墙钟 **56 分钟**）读得 `R+` micro **P 0.9746 / R 0.8648 / F1 0.9164**（tp 422 / judgeable 433 / |A| 524 / |R| 488），macro P 0.9477 / R 0.8221 / F1 **0.8772**，`R` 次参考 micro P 0.9935 / R 0.7504 / F1 **0.8550**（tp 457 / judgeable 460 / |R| 609）；`minorityDropped=30`、`truncated=1`（32,768 完成上限截断 1/84 调用 → `emptyContent=1`、`unparsed=1`）、`selections=126`、63,765 + 605,989 tokens、**¥16.935588**。**F1 字面未过（截断 1 次）、F2 未过（F1<0.9300、P<0.9800、R<0.8800）、F3 未过（`R` 0.8550<0.8571、macro 0.8772<0.8968）、F4 未过（tp 422<428，`brick-smartenv` 0.8571、`thinkhome-brick` 0.8293 低于地板）；F5 通过。** 强模型**不采用**，发布口径保持 `deepseek-chat` **0.9264**；并按实测把推理线完成上限 `32,768 → 65,536`、工作流作业超时 `60 → 120`。累计成本 **¥290.179570**（另取消 run `50695888076` 无账单可读，按时间比例约 ¥4–7，未计入）。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-reasoner'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`；`truncated=0`、`emptyContent=0`、`budgetStopped=0` | run `50698033901` `success`、官方 `validate_global.py`/`score_global.py` 步骤通过；262/28/84/3、26/28、`budgetStopped=0`、`complete=true`；**`truncated=1`、`emptyContent=1`、`unparsed=1`** | **未过（字面）** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、F1 ≥0.9300、R ≥0.8800 | **P 0.9746 / R 0.8648 / F1 0.9164**（tp 422 / judgeable 433 / \|A\| 524） | **未过** |
+| F3 | 次参考与宏平均 | `R` micro F1 ≥0.8571；`R+` macro F1 ≥0.8968 | **0.8550**；**0.8772** | **未过** |
+| F4 | 无重放损伤 | tp ≥428；`PERSON` 两对保持；六对 F1 不低于基线 −0.02；可判假阳不越过 P 闸门 | tp **422**（−6）；`PERSON` 两对保持；`brick-smartenv` 0.8571（−0.0873）、`thinkhome-brick` 0.8293（−0.0232）低于地板；新增可判假阳 5 个（`brick-smartenv Organization`、`jc3iedm-mio LIGHT→Lighting`、`thinkhome-brick Point/Campus/Door`） | **未过** |
+| F5 | 成本 | `spentCny ≤ ¥25` | **¥16.935588** | 通过 |
+| 判定 | 全过 → 改发布口径为强模型；F2 未过其余过 → 记「强模型仍不优于弱模型」；F1/F5 未过 → 记 partial | — | F1/F2/F3/F4 未过、F5 过 | **强模型不采用，口径不变** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50648894840`（`deepseek-chat`） | 本轮 `50698033901`（`deepseek-reasoner`） | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | 0.9817 | 0.9746 | −0.0071 |
+| micro R | 0.8770 | 0.8648 | −0.0122 |
+| micro F1 | **0.9264** | **0.9164** | −0.0100 |
+| tp / judgeable / predicted | 428 / 436 / 528 | **422 / 433 / 524** | −6 / −3 / −4 |
+| macro P / R / F1 | 0.9607 / 0.8483 / 0.8968 | 0.9477 / 0.8221 / 0.8772 | F1 −0.0196 |
+| `R` micro P / R / F1 | 0.9935 / 0.7537 / 0.8571 | 0.9935 / 0.7504 / 0.8550 | F1 −0.0021 |
+| selections / minorityDropped / conflictsDropped | 130 / 1 / 4 | 126 / **30** / 5 | 多数票丢弃 30 对 |
+| prompt + completion tokens | 61,581 + 7,250 | 63,765 + 605,989 | completion ×83.6 |
+| 成本 CNY | ¥0.181162 | **¥16.935588** | ×93.5 |
+| 墙钟 | ~3 分钟 | **56 分钟**（00:00:54→00:57:06） | — |
+
+逐对 `R+` F1（强模型 vs 基线）：`brick-smartenv` 0.8571（15/17/18，pred 27）vs 0.9444（17/18/18，pred 29）；`city-brick` 0.8571（15/16/19，pred 27）vs 0.8571（pred 26）；`jc3iedm-brick` 0.8000（50/50/75，pred 85）持平；`jc3iedm-facility` 0.9524（40/41/43，pred 41）vs 0.9535（41/43/43，pred 43）；`jc3iedm-mio` 0.9672（251/252/267，pred 265）vs 0.9731（253/253/267，pred 269）；`thinkhome-brick` 0.8293（51/57/66，pred 79）vs 0.8525（52/56/66，pred 76）。
+
+**三、归因与两项修复**：
+
+- **采样漂移压掉多数票**：同提示同批 `repeat=3` 下 `minorityDropped=30`（弱模型为 1），30 对没有拿到 2/3 多数；有效选择 130→126，丢失 6 个可判 TP（`brick-smartenv Sensor/Organization`、`jc3iedm-facility Military_base.facility`、`jc3iedm-mio METRE-2/PERSON`、`thinkhome-brick GasSecuritySystem`）并新增 5 个可判假阳，P 跌破 0.98。
+- **工作流超时缺陷**：首次派发 `50695888076` 在 20 分钟的作业上限被 `cancelled`（完成步骤进行中，`diso-complete.mjs` 未写输出，上传步骤无文件）；cortex `52472e3d`（远端 `18058704`）把 `timeout-minutes` 提到 60 并添加测试；随后实测 56 分钟完成，再提到 **120** 留余量。
+- **推理线完成上限缺陷**：32,768 上限仍截断 1/84 调用（`finish_reason: length` 后 `content` 空，`truncated=1`、`emptyContent=1`、`unparsed=1`）；V3.2 reasoner 输出上限 64K，已把 `tools/diso-complete.mjs` 推理线完成上限提高到 **65,536**，同步更新测试与预算守卫定价口径（每调最坏成本 ¥1.77）。
+- **第 12 条证据**：这是强模型在 DISO Task 1 的第二次实证否定（§236.270：V3 0.8675 vs 0.8816、V4 0.8778 仍低于 chat）。下一步按预登记方向：为推理线做**提示自适应**（LogMapLLM 2026 论文：few-shot 集体锚点演示恢复保守 oracle 的敏感度、互相 subsumption 提升特异度）并另立预登记再测。
+
+**四、交付与成本**：cortex `52472e3d`（远端 `18058704`，超时 20→60 + 测试 19 passed）及后续提交（`diso-complete.mjs` 上限 32,768→65,536、`ontology-diso.yml` 60→120、测试同步）；`tools/__tests__/test_diso_completions_cli.py` 19 passed。cortex-docs 本文件 + `PREREGISTRATION-DISO-STRONG-MODEL.md` §6 + 矩阵第 57 行 + 推进计划 + SOTA 状态注记 + `cortex/docs/ONTOLOGY-KERNEL.md` P22。本轮已读账单 **¥16.935588**，累计 **¥290.179570**；取消 run `50695888076` 无 artifact，估算 ¥4–7，未计入累计。
+
+**五、六问回写（§236.295）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数保持 **0.9264**（chat）；强模型读数 0.9164 不采用。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex 0.9264 仍居首（+0.0564 vs LogMapLLM 0.870）。③ 新证据：强模型在该闭集选择 + 多数票任务上不稳定（30/126 多数票丢弃）、过度选择（5 个可判假阳）、成本 ×93.5、墙钟 ×18，且完成上限与作业超时两处基础设施对推理线不够——均已修复。④ 成本：本轮 **¥16.935588**，累计 **¥290.179570**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9264**（SOTA，+0.0564 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 2 | 推理线提示自适应（few-shot 集体锚点演示 / 互相 subsumption，按 LogMapLLM 2026）另立预登记；先离线/小批验证再派发 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9264 | ≤25 |
+| 1b | DISO C-C 剩余 31 格（13 in_cand：`city-brick Space`；`jc3iedm-brick ACTION/Building/Control_zone/NetworkSecurityPolicyCode/PERSON/POINT`；`jc3iedm-mio ORGANISATION/Shop`；`thinkhome-brick Point/Space/Lobby/DeviceStatusProfile`；17 no_cand；1 cand_diff） | 新预登记（确定性规则已证不可行，需模型侧/候选生成侧新机制） | ≤25 |
+| 1c | DISO 剩余 20 I-I（12 in_cand：`AIR`×2、`LIQUID`、`VOLUME`×3、`MINUTE`、`SECOND`、`Gas`、`Heat`、`Water`、`Hail`；8 no_item：`unitYear`、`AFGHAN`、`BETA`、`DEG`、`GUARAN`、`SUPPRT`、`HMD`、`VANUAT`） | 新预登记离线覆盖后再派发 | ≤25 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
