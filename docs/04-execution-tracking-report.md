@@ -61989,3 +61989,35 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 强模型差距（0.9535 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9535 | ≤25 |
 | 5 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.313 TURN-WIDTH 读数与判定（负结果：MR +0.5 题未达 +4，按 §5.1 关闭宽度轴；cap 保持 400；第 4 次派发成功并回读）
+
+**零、结论先行**：第 4 次 `TURN-WIDTH` 派发 run `50853748071`（head `aefcb80f`，`success`，500 题 × 4 遍，`featureConfig.widthPair=true`，对照侧 cap 400 / 处理侧 cap 600，`resolution=layered`，`turnCutMarker=none`）在内存修复后完整写出报告与 artifact，可读回。**主判据 F1 未过**：`MR` 四遍均值 109.0 → 109.5（**+0.5 题**）、首遍 110 → 109（**−1 题**），远低于预登记的 **≥ +4 题**；按 `PREREGISTRATION-TURN-WIDTH.md` §5.1「`MR` ≤ +1 则宽度轴关闭」，**不采纳 600，cap 保持 400**，不改产品默认值、不重钉 `arm-config-baseline.json`、不改矩阵与 `SOTA-BASELINE.md`。其余门：F2 `TR` 守卫通过（均值 120.25 → 120.75，首遍 121 → 120，≥117）；F3 内部对照通过（`IE` 150/150、`KU` 72/72、`ABS` 30/30、`assistant` 56/56 的提示长度与摘要逐题一致）；F4 成本通过（两侧账单 8.0513 vs 8.1007 CNY，比率 **1.0061×** ≤1.02×；中位整提示 23,811.5 → 23,813.0，+0.006%）；F5 能力守卫通过（无能力 ≤−3）；总体首遍 470 → 471（0.940 → 0.942），ablation delta +0.003、McNemar p=0.4583、discordant 7/8，四遍均值 0.937 → 0.940。population 门按登记无法读取：`resolution=layered` 下 `gold-band-census.mjs` 拒绝宽度列（n/a），且 sweep 拟合于旧的 102-`MR` 臂而本次对照为 109/110；artifact 上 `MR` 交付金标 1,797/1,832 = **98.09%**，交付且长度 ≤600 者 1,767/1,832 = **96.45%**。因 F1 独立失败，判定不依赖该门。本轮运行实际账单 **¥16.714613**（5,361 calls、29,396,566 prompt tokens / 28,335,120 cache hit、2,974,899 completion tokens），累计已确认 **¥322.935764**（三次失败派发投影 ¥51.48 仍待确认）；预登记台账 **25 closed / 2 open**；可发布信号仍为**否**。
+
+**一、预登记门逐项**：
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** `MR` 增益 | `MR` ≥ +4 题（102 → ≥106） | 四遍均值 **109.0 → 109.5（+0.5）**；首遍 **110 → 109（−1）** | **未过** |
+| **F2** `TR` 守卫 | 最多丢 3 题（120 → ≥117） | 四遍均值 **120.25 → 120.75（+0.5）**；首遍 **121 → 120（−1）** | 通过 |
+| **F3** 内部对照 | `IE`/`KU`/`ABS`/`assistant` 逐题 `promptChars` 一致 | 长度与摘要 **150/150、72/72、30/30、56/56** 一致 | 通过 |
+| **F4** 成本 | 账单 ≤1.02×；中位 `promptChars` ±2% | 账单 **1.0061×**（8.0513 vs 8.1007 CNY）；中位 **23,811.5 → 23,813.0（+0.006%）** | 通过 |
+| **F5** 能力守卫 | 任一能力 ≤−3 即拒绝 | 四遍均值差 `IE +0.25 / ABS 0 / MR +0.5 / TR +0.5 / KU +0.25`；首遍 `IE +2 / MR −1 / TR −1 / KU +1 / ABS 0` | 通过 |
+| population | 处理侧 `MR` 金标带覆盖 94.16% ±0.5 pt | `layered` 下宽度列 n/a；artifact 交付 `MR` 金标 **98.09%**、交付且 ≤600 **96.45%** | 按登记不可读（记录差异） |
+
+**二、判定与后续**：按 §5.1 关闭常数宽度轴（`MR` ≤ +1）；`PREREGISTRATION-TURN-WIDTH.md` 已写入 §8 Outcome 并把状态改为 `decided`（不采纳）。下一步候选是 §5.1 点名的分配器（per-question widths），不是另一个常数；预登记台账从 24 closed / 3 open 变为 **25 closed / 2 open**（余 `SELF-INDEX-REGISTERED`、`ASSUMPTION-LEDGER`），`prereg-status.mjs --check` 输出 `GATE PASS`。DISO 发布读数保持 **0.9535**（+0.0835 vs LogMapLLM 0.870），能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap，验收矩阵 46 条（`P1` unrun）。
+
+**三、成本**：run `50853748071` 实际 **¥16.714613**（`llmUsage`：5,361 calls、29,396,566 prompt tokens、28,335,120 cache hit、2,974,899 completion；按 deepseek-chat 0.2/2/3 CNY per M 计）；两侧账单 baseline 8.051341 / feature 8.100732 CNY，比率 1.006135。三次失败派发（`50800518041`、`50815989679`、`50833114456`）投影合计 ¥51.48 仍待确认。累计已确认 **¥322.935764**。
+
+**四、六问回写（§236.313）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收矩阵 46 条（`P1` unrun）；DISO 发布读数 **0.9535**。② 竞品：DISO Task 1 公开表不变，cortex **0.9535 居首（+0.0835 vs LogMapLLM 0.870）**。③ 新证据：`width` 配对在真实全量 500×4 上干净执行（F3/F4/F5 全过、F2 过），但 `MR` 仅 +0.5 题（首遍 −1），截断带是难题标记而非错误原因；`resolution=layered` 下金标带宽度列不可读，sweep 的 94.16% 以旧 102-`MR` 臂拟合。④ 成本：本次 **¥16.714613**，累计已确认 **¥322.935764**（另三次失败投影 ¥51.48 待确认）。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9535**（SOTA）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**。⑥ 下一步：per-question width 分配器先 ¥0 离线评估；`SELF-INDEX-REGISTERED` 与 `ASSUMPTION-LEDGER` 逐项决定；DISO 更窄精度规则与个体→属性通道（先 ¥0 离线）；强模型差距；`supersede` 修复；六集重排候选；真实 npm 发布（用户执行）。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | per-question width 分配器（§5.1 点名的下一候选）：先 ¥0 离线模拟，再另立预登记 | 新预登记 F1–F5；`MR` ≥ +4 且 `TR` 不丢 ≥3、账单 ≤1.02× | ≤25 |
+| 2 | `SELF-INDEX-REGISTERED`（两派发 500×4）与 `ASSUMPTION-LEDGER`（从未运行）逐项决定派发或关闭 | 预登记 §3/§5 判据 | 视项 |
+| 3 | DISO 更窄精度规则（R1 共享目标 token 严格占优 + 并列组结构锚点；处理 `rec#Organization` 的 schema.org stub 漂移）与个体→属性跨类型通道（`VOLUME→Brick#volume`；离线模拟 +1 TP / 0 新增可判假阳） | 两归档并列离线验证后另立预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤25 |
+| 4 | 强模型差距（0.9535 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9535 | ≤25 |
+| 5 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

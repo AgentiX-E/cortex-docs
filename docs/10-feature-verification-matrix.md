@@ -144,3 +144,4 @@
 - **基础设施**：报告写出后的 `persistEmbeddingCache` 由一次性序列化改为 1 MiB 分块流式写出（`962a7bf9`），解决三次 `TURN-WIDTH` 在八趟完成后被 OOM 终止的问题；`retrieval.ts` 覆盖 99.59/98.32/100/99.55，cortex-eval 4554 tests、全量 tools pytest 4489 passed。
 - **DISO**：发布读数保持 **0.9535**（`R+` micro F1，SOTA，+0.0835 vs LogMapLLM 0.870）；剩余 37 漏格与 7 可判假阳的离线规则模拟未在两份归档并列达标，不派发；个体补全归档核实为非缺陷，`VOLUME→Brick#volume` 登记为个体→属性跨类型候选缺口。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；可发布信号=**否**（npm 发布就绪，不发布）。
+- **§236.313 `TURN-WIDTH` 判定**：run `50853748071` 完成 500×4 配对（400 vs 600）；`MR` 均值 109.0→109.5（首遍 110→109），未达 ≥+4；F2/F3/F4/F5 通过，population 门在 `layered` 下不可读；按 §5.1 关闭常数宽度轴，cap 保持 400。本次成本 ¥16.714613，累计已确认 **¥322.935764**；DISO 读数保持 **0.9535**；可发布信号=**否**。
