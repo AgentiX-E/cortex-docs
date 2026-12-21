@@ -62054,3 +62054,48 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | LME-S 7 个 aim 行（`S7` reranking 0.50、`S8` aggregation contract −3.75、`S11` no-ranking 39.6%、`S14` no-vector 85.8%、`S17` query expansion 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.315 发布烟测的 pnpm 世代缺陷修复（临时项目钉住 `packageManager`）；本地 `pnpm check` 全链首次完整通过；DISO 7 个可判假阳来源精确分类与阈值族封顶（¥0）
+
+**零、结论先行**：本轮修复一处发布门真实缺陷并完成 DISO 残差取证，**¥0**、零派发。**其一**，上一轮 `119c468a`（远端 `312daaae`）的两处 CI 修复在 GitHub Actions run **`50924521613`**（Verify）全绿确认（browser/Firefox/PostgreSQL 与 library 全 success）。**其二**，在本机运行 `pnpm check` 时 `guard:install` 失败于 `ERR_PNPM_FETCH_404`：`tools/install-smoke.mjs` 生成的临时项目把替身依赖与 `overrides` 写在 `package.json` 的 `pnpm` 字段里（pnpm 9 的读法），而 10 及以后的大版本不再读该字段（本机全局 pnpm 12.16.1 直接忽略并去 registry 解析尚未发布的 `@agentix-e/cortex-ai@0.1.0`，404）；CI Runner 自带的是 `packageManager` 钉住的 pnpm 9.15.0 所以一直绿——同一道门在不同世代 pnpm 下答案不同。修复：抽出纯函数 `installManifest({ dependencies, overrides, packageManager })`，临时项目转发仓库根 `package.json` 的 `packageManager` 钉（新 pnpm 会据此委托给 9.15.0，`pnpm.overrides` 恢复语义），自测 25 → **30** 断言（钉存在且被转发、依赖与 override 的 `file:` 均在、无钉时不得写出该键）；修复后本机 `pnpm check` **REAL_EXIT=0**（含 `guard:install`、`acceptance:check`、`docs:crosscheck` 81/82 verified + 1 skipped、`format`）。提交本地 `fbbb1adf` → 远端 `ea2cc396`，Verify run `50928519442` 已排队。**其三**，DISO 7 个可判假阳的来源按通道精确分类（确定性准入 2、模型同名单候选 1、模型同名单多候选 3、模型超集同目标 1、词法基线 1——见第三节表），并用 `Door`/`Window` 金标的锚点翻转证明不存在一致的结构性规则（`EnergyResource#Door` 与 `BuildingOntology#Window` 是金标 TP，而 `EnergyResource#Window` 与 `BuildingOntology#Door` 不是），阈值/锚点族在本信号下已封顶（全清 7 个 FP 的 F1 上限 0.9617，+0.0071），不再另立预登记，改记为「需要新信号」。**其四**，能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变，验收矩阵 46 条（`P1` unrun），预登记台账 **27 closed / 0 open**，两仓 open issues=0、open PR=0、0 open dependabot alert；累计已确认成本保持 **¥323.116878**；DISO 发布读数保持 **0.9546**；可发布信号仍为**否**（npm 发布就绪，不发布）。
+
+**一、提交与验证**：
+
+| 提交（本地 / 远端） | 内容 | 验证 |
+| --- | --- | --- |
+| `fbbb1adf` / `ea2cc396` | `tools/install-smoke.mjs`：新增导出 `installManifest`（临时项目清单构造：`file:` 依赖 + `file:` overrides + 根 `packageManager` 钉），`install()` 改为读取根 `package.json` 转发 `packageManager`；自测新增 5 断言（共 **30**）；文件头 §3 说明补一句 | 自测 **30 assertions** 全过；完整 `guard:install` 通过（5 tarball / 1023 files / 4863 KiB，quickstart `reader` / 4 turns / promptChars 2675 / multi-session room 48460）；`pnpm check` 全链 **REAL_EXIT=0** |
+| `119c468a` / `312daaae`（上一轮） | `ontology-diso.test.ts` 单标签 fixture 元组类型、`test_prereg_knobs.py` 空 population 断言 | Actions run **`50924521613`** Verify 全 success（library / browser / Firefox browser / PostgreSQL 四作业） |
+
+**二、缺陷根因与修复边界**：
+
+- 生成物（修复前）：`{"name":"cortex-install-smoke","private":true,"type":"module","dependencies":{...file:...},"pnpm":{"overrides":{...}}}`；本机 pnpm 12 警告 `The "pnpm" field in package.json is no longer read by pnpm ... ignored: "pnpm.overrides"`，随后因 tarball 内 `@agentix-e/cortex-ai → @agentix-e/cortex-core: 0.1.0` 等兄弟范围去 registry 解析而 404（`ERR_PNPM_FETCH_404`，`mirrors.tencent.com` 与 `registry.npmjs.org` 皆 404，因包未发布）。
+- 修复：临时项目同时携带 `packageManager: "pnpm@9.15.0"`（从仓库根读取，不写死）。验证了三种替代方案：仅顶层 npm 风格 `overrides` 在 pnpm 12 下不生效；仅 `pnpm-workspace.yaml` 的 `overrides` 在 pnpm 12 下生效但 pnpm 9 语义未知；`packageManager` 钉在 pnpm 12 下直接委托 9.15.0（实测 `pnpm --version` 在该目录输出 9.15.0 且安装 5 包成功），且对 CI 的 pnpm 9 无副作用。
+- 边界：这是**守卫自身**的可移植性缺陷，不是产品缺陷；tarball 内容、依赖清单与 quickstart 读数均未变。
+
+**三、DISO 7 个可判假阳来源（`R+`，tp 452 / judgeable 459 / |A| 654）**：
+
+| case | 假阳对 | 来源通道 | 同组镜像 / 金标 | 可否用结构性规则消去 |
+| --- | --- | --- | --- | --- |
+| `brick-smartenv` | `Brick#Region → DUL#Region` | 确定性准入（`admitDisoCompletionItems`，单候选同名且源有命名父类） | 同目标 `rec#Region → DUL#Region` 是金标 `TP`；模型也同时选了两条 | 否：两源都带命名父类（`Space` / `Location`），无结构判据区分 |
+| `jc3iedm-facility` | `Depot__missile_ammunition → ont00000220` | 模型（`token-overlap`，单候选） | 同目标 `Depot__ammunition → ont00000220` 是金标 `TP`；候选标签 `Ammunition Depot` 的 token 集与前者精确相等、与后者为真超集 | 原则上有「精确 token 集优先」，但两归档并列模拟（§236.312 的 R1）无法同时满足 P≥0.9870 且 F1/R 不降，且本赛季只此一例 |
+| `thinkhome-brick` | `EnergyResource#Window → rec#Window` | 确定性准入（源有父类 `WallOpening`）；模型也选了同一对 | 金标同目标源是 `BuildingOntology#Window`（无父类，模型弃权） | 否：`Door` 的金标是带父类的 `EnergyResource#Door`，而 `BuildingOntology#Door` 不是——锚点优先级在同一对本体里自相矛盾 |
+| `thinkhome-brick` | `BuildingOntology#Space → Brick#Space` | 模型（`ambiguous-label` 双候选） | 金标 `BuildingOntology#Space → rec#Space`；候选父类 `Location` / `Resource` 与源父类 `PhysicalBuildingElement` 均不共享 token | 否：无结构证据；换先验（全选 `rec#`）会同时打掉 `Thermostat`（金标 `Brick#Thermostat`） |
+| `thinkhome-brick` | `EnergyResource#Lobby → Brick#Lobby` | 模型（双候选） | 金标 `rec#Lobby`；源无父类，候选父类 `Common_Space` / `Room` 无共享 | 否：同上，无判据 |
+| `thinkhome-brick` | `EnergyResource#Thermostat → rec#ThermostatEquipment` | 模型（双候选） | 金标 `Brick#Thermostat`；候选 `rec#ThermostatEquipment` 标签 `Thermostat` 仅命名空间不同 | 否：选择与 `Space`/`Lobby` 相反的命名空间先验，无法统一 |
+| `city-brick` | `unitYear → YR` | 词法基线（`proposeAlignments` 的 lexical zone，不进入补全清单） | 金标 `unitYear → BrickTag#Unit`（`SRC_OCC` 类：金标源已被占用） | 否：属基线层的源侧同名歧义，改基线会动全部 6 对，风险大于 +1 精度 |
+
+离线结论：7 个 FP 的通道分布为 **确定性准入 2 / 模型同名 3 / 模型超集 1 / 词法基线 1**；全清上限 `P=452/452`、`R=452/488`、F1 **0.9617**（当前 0.9546，差 +0.0071）。在现有信号（标签、父类、命名空间、token 集）下没有一致规则；须引入新信号（跨本体定义文本嵌入、外部本体注册表或习题级上下文）才值得另立预登记。本轮不改代码、不改发布读数。
+
+**四、台账与竞品**：`node tools/product-capability-ledger.mjs` → `44 rows -- 32 product (10 gated), 2 blocked, 10 instrument, 0 gap`；`acceptance:check` 46 条（`P1` unrun）；预登记 `27 closed / 0 open`、`prereg-status.mjs --check` GATE PASS；DISO Task 1 `R+` micro F1 **0.9546**（SOTA，+0.0846 vs LogMapLLM 0.870）；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。两仓 open issues=0、open PR=0、open dependabot alerts=0（code scanning 无分析，secret scanning 未启用=404 只读查询）。
+
+**五、六问回写（§236.315）**：① 完备性：能力台账 44 行（32/10/2/0）；验收矩阵 46 条（`P1` unrun）；预登记 27 closed / 0 open；DISO 发布读数 0.9546。② 竞品：DISO Task 1 公开表不变，cortex **0.9546 居首（+0.0846 vs LogMapLLM 0.870）**。③ 新证据：install-smoke 的临时项目清单在 pnpm 10+ 下丢 overrides（跨世代守卫缺陷，CI 绿/本机红），以转发根 `packageManager` 修复并加 5 断言；DISO 7 个 FP 来源为 确定性 2 / 模型同名 3 / 模型超集 1 / 基线 1，`Door`/`Window` 锚点金标自相矛盾，锚点族与 token 族规则封顶。④ 成本：本轮 **¥0**；累计已确认 **¥323.116878**（另三次失败 `TURN-WIDTH` 派发投影 ¥51.48 待确认）。⑤ 位置与差距：产品完成度 100%（台账 0 gap、验收 46/46 且仅 aim/unrun 未达，无 gate 失败）、npm 发布就绪（不发布）；DISO Task 1 `R+` micro F1 0.9546 SOTA；整体 SOTA 判定=**否**（LME-S 93.45% / MR 84.30% / L4 均低于点名竞品）。⑥ 下一步：见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 强模型差距（DISO 0.9546 vs 推理线 0.9107 / 旧 choices 0.9164）：换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9546 | ≤25 |
+| 2 | LME-S 7 个 aim 行（`S7` reranking 0.50、`S8` aggregation contract −3.75、`S11` no-ranking 39.6%、`S14` no-vector 85.8%、`S17` query expansion 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 3 | DISO 新信号（跨本体定义文本嵌入 / 外部注册表 / 习题级上下文）替代阈值族；7 FP 全清上限 F1 0.9617 | 新预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤25 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
