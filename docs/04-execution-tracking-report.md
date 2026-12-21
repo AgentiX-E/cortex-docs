@@ -61136,3 +61136,52 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 1c | DISO 剩余 20 I-I（12 in_cand：`AIR`×2、`LIQUID`、`VOLUME`×3、`MINUTE`、`SECOND`、`Gas`、`Heat`、`Water`、`Hail`；8 no_item：`unitYear`、`AFGHAN`、`BETA`、`DEG`、`GUARAN`、`SUPPRT`、`HMD`、`VANUAT`） | 新预登记离线覆盖后再派发 | ≤25 |
 | 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.296 DISO Task 1 属性区标签归一化扩展（F1–F5 全过，属性扩展保留，`R+` micro F1 刷新为 **0.9287**）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-PROPERTY-EXTENSION.md` 派发 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`、`repeat=3`），run **`50706655450`**（head `2c71090d`、`success`，2026-12-21 01:19:06→01:25:37 UTC）读得 `R+` micro **P 0.9817 / R 0.8811 / F1 0.9287**（tp 430 / judgeable 438 / |A| 537 / |R| 488），macro P 0.9618 / R 0.8663 / F1 **0.9068**，`R` 次参考 micro P 0.9936 / R 0.7668 / F1 **0.8656**（tp 467 / judgeable 470 / |R| 609）；`propertyExtensions=9`、`selections=130`、`minorityDropped=2`、`conflictsDropped=4`、84 calls、61,581 + 7,254 tokens、**¥0.181194**。**F1–F5 全过**（官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 × 双参考与本地重评逐字段相等；相对基线 +2 TP = `brick-smartenv locatedIn→locatedAt`、`city-brick member→hasMember`，0 新增可判假阳），DISO Task 1 新 SOTA 读数 **0.9287（+0.0587 vs LogMapLLM 0.870）**；剩余 60 → **58 格**（31 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）；累计成本 **¥290.360764**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`budgetStopped=0`、`propertyExtensions=9` | run `50706655450` `success`；官方 `validate_global.py` 六个 `OK`、`score_global.py` 六对 P/R/F1/TP/judgeable/\|A\|/\|R\| 与本地完全一致；262/28/84/3、26/28、`truncated=0`、`emptyContent=0`、`budgetStopped=0`、`propertyExtensions=9`、`selections=130`、`minorityDropped=2`、`conflictsDropped=4` | **通过** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、F1 ≥0.9270、R ≥0.8790 | **P 0.9817 / R 0.8811 / F1 0.9287**（tp 430 / judgeable 438 / \|A\| 537） | **通过** |
+| F3 | 次参考与宏平均 | `R` micro F1 ≥0.8600；macro F1 ≥0.9000 | **0.8656**；**0.9068** | **通过** |
+| F4 | 无回归与机制可验证 | tp ≥430；judgeable−tp ≤8；两金标属性对均采用；9 个扩展对与离线投影一致；六对 F1 不低于基线 −0.02；`PERSON` 两对保持；不新增可判假阳 | tp **430**；judgeable−tp **8**；重放逐对确认 9 个扩展对与离线投影一致；逐对 F1 0.9730/0.8889/0.8000/0.9535/0.9731/0.8525（全部持平或上升）；`PERSON` 保持；新增可判假阳 0 | **通过** |
+| F5 | 成本 | `spentCny ≤ ¥5` | **¥0.181194** | **通过** |
+| 判定 | 全过 → 保留并登记新 SOTA 读数 | — | 全过 | **保留，读数 0.9287** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50648894840` | 本轮 `50706655450` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P | 0.9817 | 0.9817 | +0.0001 |
+| micro R | 0.8770 | **0.8811** | +0.0041 |
+| micro F1 | 0.9264 | **0.9287** | **+0.0023** |
+| tp / judgeable / predicted | 428 / 436 / 528 | **430 / 438 / 537** | +2 / +2 / +9 |
+| macro P / R / F1 | 0.9607 / 0.8483 / 0.8968 | 0.9618 / 0.8663 / **0.9068** | +0.0100 F1 |
+| `R` micro P / R / F1 | 0.9935 / 0.7537 / 0.8571 | 0.9936 / 0.7668 / **0.8656** | +0.0085 F1 |
+| 成本 CNY | ¥0.181162 | ¥0.181194 | +¥0.000032 |
+
+逐对 `R+` F1（tp/judgeable/\|R\|，pred）：`brick-smartenv` 0.9444→**0.9730**（18/19/18，pred 35）；`city-brick` 0.8571→**0.8889**（16/17/19，pred 27）；`jc3iedm-brick` 0.8000（50/50/75，pred 85）；`jc3iedm-facility` 0.9535（41/43/43，pred 43）；`jc3iedm-mio` 0.9731（253/253/267，pred 269）；`thinkhome-brick` 0.8525（52/56/66，pred 78）。
+
+**三、根因与机制**：
+
+- **根因——属性区可达性缺口**：`tools/oaei-prepare.py` 复用的 `extract_ontology` 把缺 `rdfs:domain` 或 `rdfs:range` 的已声明属性保留在参考字母表、但排除出 `OntologyDocument.properties`（避免猜测轴公理）；**Brick 的 208 个属性全部没有 domain/range**，因此 `proposePropertyAlignments` 从未见过 Brick 属性，`R+` 的 3 个 P-P 格（`brick-smartenv locatedIn→locatedAt`、`city-brick member→hasMember`、`thinkhome-brick hasValue→value`）不可召回——这是工具链缺口而非模型能力问题。
+- **修复 1（`tools/oaei-prepare.py`）**：`extract_ontology` 每个已声明属性（含文档外属性）在 fixture 顶层 `propertyMeta` 记录 `kind` 与首选 `label`（无标签回退 IRI local name）；`document` 形状不变，Conference 赛道同样受益且无行为变化。
+- **修复 2（`cortex-eval/src/ontology-diso.ts` + `tools/diso-global.mjs`）**：新增纯函数 `extendDisoPropertyPairs`，读 `propertyMeta`，仅在**未匹配**源/目标两侧各恰好 1 个属性、两侧 `kind` 相等时配对：Tier 1 去 `has/is` 前缀后 token 序列逐位相等；Tier 2 去 `at/in/of/on` 后 token 多重集相等；Tier 1 已用端点 Tier 2 不复用。在 `diso-global.mjs` 的补全合并之前并入 `basePairs`（不占补全端点、不改提示/解析/确定性准入/多数票）。扩展出 9 对：`brick-smartenv` 6、`city-brick` 1、`thinkhome-brick` 2；其中 2 对为金标 TP、7 对非可判、0 可判假阳。`thinkhome-brick hasValue→value`（3 个同名源 × 2 个 `value` 目标）不满足互唯一，保守不猜。
+- **泛化约束**：两条归一化是通用英语属性名写法（辅助前缀、连接虚词），不含任何 IRI/数据集名/金标表；离线投影与实测逐字段一致（`tp 430 / judgeable 438 / F1 0.9287`），说明收益完全来自规则而非抽样漂移。
+
+**四、交付与成本**：cortex `a6de2df9`（远端 `2c71090d`）——`oaei-prepare.py`、`cortex-eval/src/ontology-diso.ts`、`diso-global.mjs`、`tools/__tests__/test_diso_global_cli.py`、`tools/__tests__/test_oaei_prepare.py`、新增 8 例 vitest（`ontology-diso.ts` 覆盖率 100%/100%/100%/100%）；验证：`tools/__tests__` 4464 passed / 47 skipped、cortex-eval 全量测试通过、prettier/eslint/typecheck 通过。cortex-docs 本文件 + `PREREGISTRATION-DISO-PROPERTY-EXTENSION.md` §6 + 矩阵第 57 行 + 推进计划 + SOTA 注记 + `cortex/docs/ONTOLOGY-KERNEL.md`（属性抽取段、DISO 属性扩展段、读数 bullet、P23）。本轮已读账单 **¥0.181194**，累计 **¥290.360764**。
+
+**五、六问回写（§236.296）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数 0.9264 → **0.9287**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9287 仍居首（+0.0587）**。③ 新证据：**属性区可达性缺口**（Brick 208 属性因缺 domain/range 被文档排除，3 个 `R+` 属性对不可达）由 `propertyMeta` + 通用标签归一化闭合 2 个、零可判假阳；剩余 58 格 = 31 C-C / 20 I-I / 5 I-C / 1 P-P（`hasValue→value`，非互唯一）/ 1 I-P。④ 成本：本轮 **¥0.181194**，累计 **¥290.360764**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9287**（SOTA，+0.0587 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 58 格（31 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）；1b/1c 需模型侧或候选生成侧新机制（确定性规则已证不可行）；唯一 P-P `hasValue→value` 非互唯一，仅当新属性候选机制另行预登记才动 | 新预登记 F1–F5（`P ≥ 0.9800`） | ≤25 |
+| 2 | 推理线提示自适应（few-shot 集体锚点演示 / 互相 subsumption，按 LogMapLLM 2026）另立预登记，先离线/小批验证 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9287 | ≤25 |
+| 3 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
