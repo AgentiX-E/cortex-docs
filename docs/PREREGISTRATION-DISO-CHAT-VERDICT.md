@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 chat 线逐候选独立裁决（`answer_format=verdicts`）
 
-> 状态：**pending**（判据在派发之前写死；读数未出）。
+> 状态：**decided（负结果：F1/F5 通过，F2/F3/F4 未过 → chat 线保持 `choices` 默认，`answer_format=verdicts` 仅留显式研究开关；见 §6）**。
 > 处理臂：`ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=verdicts`）；cortex 提交 `fb02e2e6`（`answer_format` 工作流输入接到 `tools/diso-complete.mjs --answer-format`）。
 > 对照：run `50711306822`（`deepseek-chat`、`choices`、`repeat=3`；`R+` micro P **0.9840** / R **0.8811** / F1 **0.9297**，tp 430 / judgeable 437 / |A| 537 / |R| 488；macro P 0.9656 / R 0.8663 / F1 **0.9087**；`R` 次参考 micro P 0.9957 / R 0.7668 / F1 **0.8664**，tp 467 / judgeable 469 / |R| 609；84 calls、61,581 + 7,246 tokens、¥0.18113；`extraChoice=3`、`conflictsDropped=5`、`minorityDropped=1`、`selections=130`）。
 > 关联：`packages/cortex-eval/src/ontology-diso-completion.ts` 的 `verdicts` 分支（`parseDisoCompletion`、`COMPLETION_VERDICT_SYSTEM_PROMPT` / `INDIVIDUAL_COMPLETION_VERDICT_SYSTEM_PROMPT`，提交 `25267530`）、`tools/diso-complete.mjs --answer-format verdicts`、`.github/workflows/ontology-diso.yml` 的 `answer_format` 输入（提交 `fb02e2e6`）。
@@ -56,3 +56,61 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f answer_format=verdicts
 ```
+
+## 6. 结果（run `50742756641`，`success`，2026-12-21 06:25:16→06:28:02 UTC）
+
+**判定：负结果。** F1 与 F5 通过；F2、F3、F4 未过 → 按预登记判定：chat 线 `auto` 保持解析为 `choices`（默认逐字节不变），`answer_format=verdicts` 仅留显式研究开关；DISO Task 1 发布读数保持 `50711306822` 的 **0.9297**。机制按设计干净执行（`meta.answerFormat='verdicts'`、`unparsed=0`、`badChoice=0`、`truncated=0`），但 chat 线上的逐候选独立布尔并未补齐 §1 的 7 处双金标：**0 处**第二金标被选入，反而 5 处先前选对的金标被整体丢弃（`Building`、`PERSON`、`POINT`、`LIQUID`、`ORGANISATION`），并净失 12 个 TP（得 3 失 15），仅以 1 个新可判假阳（`thinkhome-brick Gas→Brick#Gas`，在 `R` 下为 TP）替换掉被去除的 `Depot__missile_ammunition→ont00000220`。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.answerFormat='verdicts'`、`meta.classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`propertyExtensions=9`；`meta.dropped` 六项齐全 | `success`；官方 `validate_global.py` 6/6 `OK`（32/27/78/41/263/77 cells）、`score_global.py` 6/6 与本地重评一致；`meta` 字段全部符合（`propertyExtensions=9`，`complete=true`）；`dropped` 六项齐全（仅 `extraChoice=8`，其余五项 0）；`conflictsDropped=3`、`minorityDropped=7`、`selections=111` | **通过** |
+| **F2** | 目标指标（主判据） | `R+` micro P ≥ 0.9800、R ≥ 0.8811、F1 ≥ 0.9300 | **P 0.9835 / R 0.8566 / F1 0.9157**（tp 418 / judgeable 425 / \|A\| 518） | **未过**（P 过；R 与 F1 未过） |
+| **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥ 0.8664；`R+` macro F1 ≥ 0.9087 | `R` micro **0.8534**（tp 454 / judgeable 455 / \|A\| 518）；macro **0.8903**（P 0.9661 / R 0.8371） | **未过** |
+| **F4** | 无回归与机制可验证 | tp ≥ 430；judgeable − tp ≤ 8；`meta.answerFormat='verdicts'` 且 `unparsed=0`、`failedCalls=0`；9 个属性扩展对仍在；`PERSON` 两对保持；准入计数不变（`admitted=26`、`admittedIndividuals=28`）；六对 `R+` F1 均不得比基线低 0.02 以上 | tp **418**；judgeable − tp **7**；`answerFormat='verdicts'` / `unparsed=0` / `failedCalls=0` 成立；9 个属性扩展对仍在、准入计数不变；`PERSON` 两对丢失（`jc3iedm-brick` 与 `jc3iedm-mio` 共 4 条全无）；`jc3iedm-brick` −0.0712、`brick-smartenv` −0.0286 跌破 −0.02 | **未过** |
+| **F5** | 成本 | `spentCny ≤ ¥5` | **¥0.209376**（84 calls，66,840 prompt + 9,462 completion tokens） | **通过** |
+| **判定** | F1/F5 过但 F2/F3/F4 任一未过 → 记负结果，保持 `choices` 默认，`verdicts` 仅留显式研究开关 | — | 负结果，默认不变 | **保持 `choices`，读数保持 0.9297** |
+
+### 6.1 读数与基线对比
+
+| 指标（`R+` 为主） | 基线 `50711306822`（`choices`） | 本轮 `50742756641`（`verdicts`） | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | 0.9835 / 0.8566 / 0.9157 | −0.0005 / −0.0245 / **−0.0140** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 418 / 425 / 518 | −12 / −12 / −19 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9661 / 0.8371 / 0.8903 | +0.0005 / −0.0292 / −0.0184 |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9978 / 0.7455 / **0.8534** | +0.0021 / −0.0213 / −0.0130 |
+| prompt / completion tokens | 61,581 / 7,246 | 66,840 / 9,462 | +8.5% / +30.6% |
+| 成本 CNY | ¥0.18113 | ¥0.209376 | +¥0.028246（1.156×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：
+
+| pair | 基线 | 本轮 | ΔF1 |
+| --- | --- | --- | ---: |
+| `brick-smartenv` | 18 / 19 / 35 / 18，0.9730 | 17 / 18 / 32 / 18，0.9444 | −0.0286 |
+| `city-brick` | 16 / 17 / 27 / 19，0.8889 | 16 / 17 / 27 / 19，0.8889 | 0 |
+| `jc3iedm-brick` | 50 / 50 / 86 / 75，0.8000 | 43 / 43 / 78 / 75，0.7288 | −0.0712 |
+| `jc3iedm-facility` | 41 / 42 / 42 / 43，0.9647 | 41 / 41 / 41 / 43，0.9762 | +0.0115 |
+| `jc3iedm-mio` | 253 / 253 / 269 / 267，0.9731 | 250 / 250 / 263 / 267，0.9671 | −0.0060 |
+| `thinkhome-brick` | 52 / 56 / 78 / 66，0.8525 | 51 / 56 / 77 / 66，0.8361 | −0.0164 |
+
+### 6.2 逐条差分归因（本轮预测 − 基线预测）
+
+与基线 RDF 逐对差分：**5 处新增、24 处移除**（net −19 predicted，与 537→518 一致）。
+
+- **新增 5 处** = 3 TP（`jc3iedm-mio MINUTE→units.owl#minute`、`thinkhome-brick Water→Brick#Water`、`thinkhome-brick Hail→Brick#Hail`）+ 1 可判假阳（`thinkhome-brick Gas→Brick#Gas`，在 `R` 下为 TP）+ 1 非可判（`thinkhome-brick unitMonth→MO`）。
+- **移除 24 处** = 15 TP：
+  `brick-smartenv Organization→Organization`；
+  `jc3iedm-brick Building→Brick#Building`、`LIQUID→Brick#Liquid`、`LOCATION→Brick#Location`、`ORGANISATION→rec#Organization`、`PERSON→rec#Person`、`POINT→rec#Point`、`Zone_of_fire→Brick#Fire_Zone`；
+  `jc3iedm-mio ORGANISATION→foaf#Organization`、`PERSON→contact#Person`、`PERSON→foaf#Person`、`PERSON→wordnet#Person`；
+  `thinkhome-brick BuildingOntology#Window→rec#Window`、`Campus→rec#Campus`、`GasSecuritySystem→Brick#Gas_System`；
+  1 可判假阳（`jc3iedm-facility Depot__missile_ammunition→ont00000220`）；
+  8 非可判：
+  `brick-smartenv DateTime→DateTimeDescription`、`Agent→DUL#Agent`；
+  `jc3iedm-brick LIGHT-4→Brick#Light`；
+  `jc3iedm-mio Power_plant__hydroelectric/nuclear/thermal→e_response_buildings#PowerPlant`（3）；
+  `thinkhome-brick AirTemperature→Brick#Air_Temperature_Sensor`、`Zone→Brick#Zone`。
+- **7 处双金标逐项**：全部未补齐——`AIR` 仍无预测；`Shop` 仍只选原一条；`Space`/`Lobby` 仍选非金标 `Brick#…`；`Building`/`PERSON`/`POINT`/`LIQUID`/`ORGANISATION` 连原有那一条金标也丢失。
+- **行为侧**：`selections` 130→111（−19）、`minorityDropped` 1→7、`conflictsDropped` 5→3、`extraChoice` 3→8；`verdicts` 在单候选/单选规则条目上确实出现更多“多布尔为真”（`extraChoice` 3→8，被解析器单选契约裁掉），但在 `ambiguous-label`/`shared-key` 多候选条目上模型把同标签候选判成互斥并额外压低通过率，未产生第二金标。可判假阳 7 → **7**（去 `Depot__missile_ammunition`、增 `Gas`）。
+
+### 6.3 结论
+
+`verdicts` 的解析与提示在 chat 线上单变量执行干净（`unparsed=0`、`badChoice=0`、`truncated=0`、`answerFormat='verdicts'`、`propertyExtensions=9`），但逐候选独立布尔让 chat 线更保守（selections 111 对 130、净 TP −12、`R` micro 与 macro 同跌、两对跌破 −0.02、`PERSON` 全失），7 处双金标一处未补，F2/F3/F4 全数未过。按预登记判定记负结果，chat 线保持 `choices` 默认、`answer_format=verdicts` 保留为显式研究开关（默认行为本就已是 `choices`，无需代码回退）；发布读数保持 **0.9297**，本轮成本 **¥0.209376**，累计 **¥304.575225**。答案格式路线在 chat 与推理两条模型线上均已关闭；后续 DISO 剩余工作须转向候选生成/契约层或同义词上下文（如 `skos:altLabel`）并另立预登记。
