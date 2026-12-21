@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 类级 `skos:altLabel` 同义词对扩展
 
-> 状态：**pending**（判据在派发之前写死；读数未出）。
+> 状态：**decided（F1–F5 全过；新 SOTA 读数 0.9309，类级 `skos:altLabel` 扩展纳入默认词法区；见 §6）**。
 > 处理臂：`ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`）；cortex 提交 `11a77a72`（`tools/oaei-prepare.py` `extract_ontology(include_aliases=True)`、`tools/diso-prepare.py` 携带 `classAliases`、`packages/cortex-eval/src/ontology-diso.ts` `extendDisoClassAliasPairs`、`tools/diso-global.mjs` / `tools/diso-complete.mjs` 接线）。
 > 对照：run `50711306822`（`deepseek-chat`、`choices`、`repeat=3`；`R+` micro P **0.9840** / R **0.8811** / F1 **0.9297**，tp 430 / judgeable 437 / |A| 537 / |R| 488；macro P 0.9656 / R 0.8663 / F1 **0.9087**；`R` 次参考 micro P 0.9957 / R 0.7668 / F1 **0.8664**，tp 467 / judgeable 469 / |R| 609；84 calls、61,581 + 7,246 tokens、¥0.18113；`extraChoice=3`、`conflictsDropped=5`、`minorityDropped=1`、`selections=130`）。
 > 关联：§236.300（同目标收敛回退 `6c10ea3e`）、§236.301（chat 线 `verdicts` 负结果，答案格式路线关闭）；离线清点见 §236.301 与推进计划（facility 类级 `skos:altLabel` 5 类 7 条，仅 `Town_hall → ont00000545` 可达）。
@@ -64,3 +64,49 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f class_context=none -f answer_format=auto
 ```
+
+
+## 6. 结果（run `50749165582`，`success`，2026-12-21 07:12:02→07:14:30 UTC，约 2.5 分钟）
+
+**判定：F1–F5 全过，采纳。** `extendDisoClassAliasPairs` 与转换器 `classAliases` 扩展进入默认 DISO 词法区；`meta.classAliasExtensions=1` 精确对应唯一新增对 `jc3iedm-facility` 的 `(Town_hall, ont00000545)`，该对在 `R+` 与 `R` 均为金标 TP。`R+` micro **P 0.9840 / R 0.8832 / F1 0.9309**（tp 431 / judgeable 438 / |A| 537 / |R| 488），macro P 0.9656 / R 0.8702 / F1 **0.9107**，`R` 次参考 micro P 0.9957 / R 0.7685 / F1 **0.8675**（tp 468 / judgeable 470）；剩余 57 格（30 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P），可判假阳仍 7 个；本轮成本 **¥0.181178**，累计 **¥304.756403**。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.answerFormat='choices'`、`meta.classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`propertyExtensions=9`、`classAliasExtensions=1`；`meta.dropped` 六项齐全 | `success`；官方 `validate_global.py` 6/6 `OK`（35/27/85/43/269/78 cells）、`score_global.py` 6/6 与本地逐字段一致；`meta` 全部符合（`answerFormat='choices'`、`classContext='none'`、`propertyExtensions=9`、`classAliasExtensions=1`、`complete=true`）；`dropped` 六项齐全（仅 `extraChoice=3`，其余五项 0）；`conflictsDropped=4`、`minorityDropped=3`、`selections=129` | **通过** |
+| **F2** | 目标指标（主判据） | `R+` micro P ≥ 0.9800、R ≥ 0.8811、F1 ≥ 0.9300 | **P 0.9840 / R 0.8832 / F1 0.9309**（tp 431 / judgeable 438 / \|A\| 537） | **通过** |
+| **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥ 0.8664；`R+` macro F1 ≥ 0.9087 | `R` micro **0.8675**（tp 468 / judgeable 470 / \|A\| 537）；macro **0.9107**（P 0.9656 / R 0.8702） | **通过** |
+| **F4** | 无回归与机制可验证 | tp ≥ 431；judgeable − tp ≤ 8；预测 RDF 中 `(Town_hall, ont00000545)` 存在且计为 TP；`jc3iedm-facility` tp ≥ 42；`classAliasExtensions=1` 且 `propertyExtensions=9`；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **431**；judgeable − tp **7**；`Town_hall → ont00000545` 在 `jc3iedm-facility.rdf` 中且为 TP；`jc3iedm-facility` tp **42**（P/R/F1 0.9767，predicted 43 / judgeable 43 / reference 43）；`classAliasExtensions=1`、`propertyExtensions=9`；六对 F1 最低变化 0（facility +0.0120，其余持平）；`admitted=26`、`admittedIndividuals=28` 不变 | **通过** |
+| **F5** | 成本 | `spentCny ≤ ¥5` | **¥0.181178**（84 calls，61,581 prompt + 7,252 completion tokens） | **通过** |
+| **判定** | F1–F5 全过 → 采纳类级 `skos:altLabel` 扩展进默认词法区并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9309**（+0.0609 vs LogMapLLM 0.870） | **采纳** |
+
+### 6.1 读数与基线对比
+
+| 指标（`R+` 为主） | 基线 `50711306822` | 本轮 `50749165582` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | **0.9840 / 0.8832 / 0.9309** | 0.0000 / +0.0021 / **+0.0012** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 431 / 438 / 537 | +1 / +1 / 0 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9656 / 0.8702 / **0.9107** | 0.0000 / +0.0039 / +0.0020 |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9957 / 0.7685 / **0.8675** | 0.0000 / +0.0017 / +0.0011 |
+| prompt / completion tokens | 61,581 / 7,246 | 61,581 / 7,252 | 0 / +6 |
+| 成本 CNY | ¥0.181130 | ¥0.181178 | +¥0.000048（1.0003×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：
+
+| pair | 基线 | 本轮 | ΔF1 |
+| --- | --- | --- | ---: |
+| `brick-smartenv` | 18 / 19 / 35 / 18，0.9730 | 18 / 19 / 35 / 18，0.9730 | 0 |
+| `city-brick` | 16 / 17 / 27 / 19，0.8889 | 16 / 17 / 27 / 19，0.8889 | 0 |
+| `jc3iedm-brick` | 50 / 50 / 86 / 75，0.8000 | 50 / 50 / 85 / 75，0.8000 | 0（仅少 1 非可判预测） |
+| `jc3iedm-facility` | 41 / 42 / 42 / 43，0.9647 | **42 / 43 / 43 / 43，0.9767** | **+0.0120** |
+| `jc3iedm-mio` | 253 / 253 / 269 / 267，0.9731 | 253 / 253 / 269 / 267，0.9731 | 0 |
+| `thinkhome-brick` | 52 / 56 / 78 / 66，0.8525 | 52 / 56 / 78 / 66，0.8525 | 0 |
+
+### 6.2 逐条差分归因（本轮预测 − 基线预测）
+
+- **ADDED 1 处**：`jc3iedm-facility Town_hall → ont00000545`（`classAliasExtensions=1` 的确定性对；`R+` 与 `R` 金标 TP，`diso-global` 的 `predicted` 537 与基线相同，因同时 `REMOVED` 1 处非可判）。
+- **REMOVED 1 处**：`jc3iedm-brick LIGHT-4 → Brick#Light`（非可判；`repeat=3` 模型抽样差异，completions `selections` 129 对基线 130、`conflictsDropped` 4 对 5、`minorityDropped` 3 对 1，`extraChoice` 3 持平）。
+- 净 TP +1、judgeable +1、predicted 0、可判假阳 7→7；`jc3iedm-facility` 由 41/42/42/43 升至 42/43/43/43，其余五对 F1 不变。
+
+### 6.3 结论
+
+机制单变量执行干净：`Town_hall → ont00000545` 由类级 `skos:altLabel` 证据唯一产生（`meta.classAliasExtensions=1`），9 个属性扩展对仍在，条目/批次/提示与基线一致（262/28/84），零新增可判假阳；`R+` micro F1 **0.9309**、`R` micro F1 **0.8675**、macro F1 **0.9107** 全部通过 F1–F5，类级 `skos:altLabel` 扩展留在默认 DISO 词法区。剩余 57 格（30 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P），剩余 7 个可判假阳。本轮成本 **¥0.181178**，累计 **¥304.756403**。

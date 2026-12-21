@@ -61443,3 +61443,53 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 5 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
 | 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.302 DISO Task 1 类级 `skos:altLabel` 同义词对扩展（F1–F5 全过，新 SOTA 读数 **0.9309**）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-CLASS-ALT-LABEL.md` 派发 `ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`），run **`50749165582`**（head `11a77a72`、`success`，2026-12-21 07:12:02→07:14:30 UTC，约 2.5 分钟，artifact `17415397274`）读得 `R+` micro **P 0.9840 / R 0.8832 / F1 0.9309**（tp 431 / judgeable 438 / |A| 537 / |R| 488），macro P 0.9656 / R 0.8702 / F1 **0.9107**，`R` 次参考 micro P 0.9957 / R 0.7685 / F1 **0.8675**（tp 468 / judgeable 470 / |R| 609）。F1–F5 **全部通过**：机制单变量干净（`meta.classAliasExtensions=1`、`propertyExtensions=9`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`admitted=26`、`admittedIndividuals=28`、`unparsed=0`、`truncated=0`、`dropped` 六项齐全），唯一词法新增对 `Town_hall → ont00000545`（`jc3iedm-facility`）在 `R+` 与 `R` 均为 TP，零新增可判假阳（可判假阳 7→7）；类级 `skos:altLabel` 扩展纳入默认 DISO 词法区，发布读数由 **0.9297 → 0.9309**（**+0.0012**，较 LogMapLLM 0.870 **+0.0609**），本轮成本 **¥0.181178**，累计 **¥304.756403**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`propertyExtensions=9`、`classAliasExtensions=1`、`meta.dropped` 六项齐全 | 官方 6/6 `OK`（35/27/85/43/269/78 cells，共 537 cells）、`score_global.py` 6/6 与本地 `diso-report.json`/重放一致；`meta` 字段全部符合；`dropped` 六项仅 `extraChoice=3`；`conflictsDropped=4`、`minorityDropped=3`、`selections=129`、`report.meta.completions={added:129,dropped:0}` | **通过** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥0.9800、R ≥0.8811、F1 ≥0.9300 | **P 0.9840 / R 0.8832 / F1 0.9309**（tp 431 / judgeable 438 / \|A\| 537） | **通过** |
+| F3 | 次参考与宏平均不回落 | `R` micro F1 ≥0.8664；`R+` macro F1 ≥0.9087 | `R` micro **0.8675**（tp 468 / judgeable 470 / \|A\| 537）；macro **0.9107**（P 0.9656 / R 0.8702） | **通过** |
+| F4 | 无回归与机制可验证 | tp ≥431；judgeable−tp ≤8；预测 RDF 中 `(Town_hall, ont00000545)` 存在且计 TP；`jc3iedm-facility` tp ≥42；`classAliasExtensions=1` 且 `propertyExtensions=9`；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **431**；judgeable−tp **7**；`Town_hall → ont00000545` 在 `jc3iedm-facility.rdf` 且为 TP；`jc3iedm-facility` tp **42**（P/R/F1 0.9767，predicted 43 / judgeable 43 / reference 43）；`classAliasExtensions=1`、`propertyExtensions=9`；六对 F1 最低变化 0（facility +0.0120，其余持平）；准入 26/28 不变 | **通过** |
+| F5 | 成本 | `spentCny ≤ ¥5` | **¥0.181178**（84 calls，61,581 prompt + 7,252 completion tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳类级 `skos:altLabel` 扩展进默认词法区并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9309**（+0.0609 vs LogMapLLM 0.870） | **采纳** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50711306822` | 本轮 `50749165582` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | **0.9840 / 0.8832 / 0.9309** | 0.0000 / +0.0021 / **+0.0012** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 431 / 438 / 537 | +1 / +1 / 0 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9656 / 0.8702 / **0.9107** | 0.0000 / +0.0039 / +0.0020 |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9957 / 0.7685 / **0.8675** | 0.0000 / +0.0017 / +0.0011 |
+| prompt / completion tokens | 61,581 / 7,246 | 61,581 / 7,252 | 0 / +6 |
+| 成本 CNY | ¥0.181130 | ¥0.181178 | +¥0.000048（1.0003×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：`brick-smartenv` 0.9730 持平（18/19/35/18）；`city-brick` 0.8889 持平（16/17/27/19）；`jc3iedm-brick` 0.8000 持平（50/50/85/75，predicted 86→85 仅少 1 非可判）；`jc3iedm-facility` 0.9647→**0.9767**（41/42/42/43→42/43/43/43，+0.0120）；`jc3iedm-mio` 0.9731 持平（253/253/269/267）；`thinkhome-brick` 0.8525 持平（52/56/78/66）。
+
+**三、根因与归因**：
+
+- **机制**：`tools/oaei-prepare.py extract_ontology(..., include_aliases=True)` 为每个 `owl:Class` 读取 `skos:altLabel`（去空白/去重/跳空与等于首选 label）写顶层 `classAliases`；`tools/diso-prepare.py` 传 `include_aliases=True`，`facility` 5 类 7 别名、其余 6 本体无键；`packages/cortex-eval/src/ontology-diso.ts` 新增 `extendDisoClassAliasPairs(source, target, matched)`，按折叠键层→词元键层匹配未用类，要求共享名至少一侧为 alias、每侧唯一类、同层内互唯一（同一类触及两对象则整层拒绝）、跳自对应，输出规范排序；`tools/diso-global.mjs` 在类/属性/个体词法区后、属性扩展前调用并记录 `meta.classAliasExtensions`；`tools/diso-complete.mjs` 把 alias 对并入 `classMatched`，使条目构造与冲突过滤不把已由词法确定的类再交给模型。真实数据条目/批次/提示与基线逐字节一致（262/28）。
+- **差分（本轮预测 − 基线预测）**：**+1 / −1**——新增 `jc3iedm-facility Town_hall → ont00000545`（确定性 TP）；移除 `jc3iedm-brick LIGHT-4 → Brick#Light`（非可判，`repeat=3` 抽样差：`selections` 129 对 130、`conflictsDropped` 4 对 5、`minorityDropped` 3 对 1，`extraChoice` 3 持平）。净 TP +1、judgeable +1、predicted 0、可判假阳 7→7。
+- **残差**：`R+` 剩 **57 格 = 30 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P**（`Town_hall` 归属 C-C）；剩余 7 个可判假阳不变。
+
+**四、交付与成本**：cortex 提交 remote `11a77a72`（本地 `96f5846b`，msg `feat(eval): pair DISO classes through skos:altLabel synonyms`，10 文件 +554/−13）：`packages/cortex-eval/src/ontology-diso.ts` + 30 条单测（`ontology-diso.ts` v8 覆盖 100/100/100/100，cortex-eval 全套 193 文件 / 4,494 tests 通过、110 文件覆盖门 ok）、`tools/oaei-prepare.py`、`tools/diso-prepare.py`、`tools/diso-global.mjs`、`tools/diso-complete.mjs`、Python 新增 4 文件 7 条测试（affected 62 passed；全 tools 4,473 passed / 47 skipped / 320 subtests）；cortex-docs 本文件 + `PREREGISTRATION-DISO-CLASS-ALT-LABEL.md`（§6）+ 矩阵第 57 行 + 推进计划 + SOTA 注记；cortex `docs/ONTOLOGY-KERNEL.md`（`classAliases`/`extendDisoClassAliasPairs` 段、读数 bullet、P29）。本轮成本 **¥0.181178**（84 calls，61,581+7,252 tokens），累计 **¥304.756403**。
+
+**五、六问回写（§236.302）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数 **0.9309**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9309 仍居首（+0.0609）**；LogMapLLM 使用 `skos:altLabel` 同义词作 Oracle 提示的公开证据被确定性词法层吸收，0 额外模型调用。③ 新证据：类级 `skos:altLabel` 唯一可达格 `Town_hall → ont00000545` 精确兑现（`classAliasExtensions=1`），F1 +0.0012、P 保持 0.9840、零新可判假阳、条目/批次不变。④ 成本：本轮 **¥0.181178**（1.0003×），累计 **¥304.756403**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9309**（SOTA，+0.0609 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：DISO 剩余 57 格（类级 altLabel 已耗尽，其他本体 0 条）需下一候选生成/契约层机制（同名多选约束、`BrickTag#Tag` 与 `Substance` 属性类型区分等）并另立预登记；强模型差距（0.9309 vs 推理线 0.9107）需换机制并另立预登记；剩余 7 个可判假阳、`supersede` 修复、六集重排候选、7 个 open 历史预登记、真实 npm 发布（用户执行）待办。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 57 格（30 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）；类级 `skos:altLabel` 已接入；下一步须候选生成/契约层新机制（同名多选约束、`BrickTag#Tag` 与 `Substance` 区分等，先离线模拟再另立预登记） | 新预登记 F1–F5；P ≥0.9800 且不得丢 TP | ≤25 |
+| 2 | 强模型差距（0.9309 vs 推理线 0.9107 / 旧 choices 0.9164）：答案格式（两条线）、定义提示、竞争收敛均关闭；后续如需再试须换机制并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9309 | ≤25 |
+| 3 | 剩余 7 个可判假阳（`brick-smartenv Region→DUL#Region`、`city-brick unitYear→YR`、`thinkhome-brick Space/Lobby/Thermostat/Window/Gas`）精度候选：另立预登记，不得丢 TP | 新预登记 F1–F5；P 上升且 F1 不降 | ≤5 |
+| 4 | `supersede` 修复（暂缓）：另立预登记，安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」后再派发 | 新预登记 F1–F5 | ≤5 |
+| 5 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| 6 | cortex/docs 7 个 open 历史预登记（`PREFERENCE-ROUTE` 确认抽样受 embedding 余额阻塞、`SELF-INDEX-REGISTERED`、`TEMPORAL-BUDGET`、`TURN-WIDTH`、`ASSUMPTION-LEDGER`、`DATE-FRAME` withdrawn、`LEARNING-LOOP-EFFECT` reach gate CLOSED） | 逐项决定/派发或正式关闭 | 视项 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
