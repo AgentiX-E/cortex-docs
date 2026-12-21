@@ -134,3 +134,13 @@
 5. 文档：cortex 只放英文外部设计/手册，cortex-docs 放竞品、计划、审计与追踪；
    提交署名 Lambertyan，推送后核对远端 tree 与本地逐字节一致；
 6. 每轮结尾回答六问并给出当前可发布信号与 SOTA 差距的竞品名。
+
+
+---
+
+## 7. 本轮更新（§236.312）
+
+- **仪器**：`width` 配对（cap 400 对照 vs 派发宽度）已落地并接入 dispatcher/读回（cortex `49fb8d25`）；`TURN-WIDTH` 第 4 次派发 run `50853748071`（cap 400→600，500 题 × 4 遍，投影 ¥17.16）等待读数，判据不变（`MR` ≥ +4、`TR` ≥ 117、未封顶路由 `promptChars` 逐题一致、成本 ≤1.02×）。
+- **基础设施**：报告写出后的 `persistEmbeddingCache` 由一次性序列化改为 1 MiB 分块流式写出（`962a7bf9`），解决三次 `TURN-WIDTH` 在八趟完成后被 OOM 终止的问题；`retrieval.ts` 覆盖 99.59/98.32/100/99.55，cortex-eval 4554 tests、全量 tools pytest 4489 passed。
+- **DISO**：发布读数保持 **0.9535**（`R+` micro F1，SOTA，+0.0835 vs LogMapLLM 0.870）；剩余 37 漏格与 7 可判假阳的离线规则模拟未在两份归档并列达标，不派发；个体补全归档核实为非缺陷，`VOLUME→Brick#volume` 登记为个体→属性跨类型候选缺口。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；可发布信号=**否**（npm 发布就绪，不发布）。
