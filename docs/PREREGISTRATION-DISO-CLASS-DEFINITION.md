@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 类定义上下文（`--class-context definition`）在注册臂上的读数
 
-> 状态：**pending（判据在派发之前写死）**。
+> 状态：**decided（负结果：F1/F5 通过，F2/F3/F4 未过 → 默认保持 `--class-context none`，`definition` 仅留显式研究开关；release 读数保持 0.9297）**。读数来自 run `50730565575`（`R+` micro P **0.9683** / R **0.8770** / F1 **0.9204**，tp 428 / judgeable 442 / |A| 551；macro F1 **0.8919**；`R` micro F1 **0.8781**；84 calls、74,142+7,394 tokens、¥0.207436）。
 > 处理臂：`ontology-diso.yml`（`complete=on`、`model=deepseek-chat`、`budget_cny=5`、`batch_size=12`、`repeat=3`、`class_context=definition`）；cortex 提交 `f5fcd64d`（远端 `deda1589788f63d4c0456b47e5e41b655ffb6663`）。
 > 对照：run `50711306822`（`deepseek-chat`、`choices`、`repeat=3`、`class_context` 缺席 = `none`；`R+` micro P **0.9840** / R **0.8811** / F1 **0.9297**，tp 430 / judgeable 437 / |A| 537 / |R| 488；macro F1 **0.9087**；`R` micro F1 **0.8664**；84 calls、61,581 + 7,246 tokens、¥0.18113）。
 > 关联：`packages/cortex-eval/src/ontology-diso-completion.ts`（`describeClass`、`buildDisoCompletionPrompt(..., classContext)`、`normalizeNote`/`boundNote`）、`packages/cortex-core/src/ontology/projection.ts`（`OntologyClass.note`）、`tools/oaei-prepare.py`（`extract_ontology(..., include_notes=...)`）、`tools/diso-prepare.py`、`tools/diso-complete.mjs`（`--class-context`）、`.github/workflows/ontology-diso.yml`（`class_context`）。
@@ -55,6 +55,55 @@ gh workflow run ontology-diso.yml --ref deda1589788f63d4c0456b47e5e41b655ffb6663
   -f budget_cny=5 -f class_context=definition
 ```
 
-## 6. 结果
+## 6. 结果（run `50730565575`，`success`，2026-12-21 04:47:42→04:49:51 UTC）
 
-（待派发与读数后回填；判据、预测与阈值一字不改。）
+**判定：负结果。** F1 与 F5 通过；F2、F3、F4 未过 → 默认保持 `--class-context none`，`definition` 仅留显式研究开关（提交 `f5fcd64d` 本即 opt-in，无需回退）；DISO Task 1 发布读数保持 `50711306822` 的 **0.9297**。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **F1** | 完整性与单变量 | 派发 `success`；官方 `validate_global.py` 6/6 OK、`score_global.py` 6/6 与本地重评逐字段相等；`complete=true`、`model='deepseek-chat'`、`meta.classContext='definition'`、`meta.answerFormat='choices'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、`propertyExtensions=9`；`meta.dropped` 六项齐全 | `success`；官方 `validate_global.py` 6/6 `OK`（40/30/85/269/85/42 cells）、`score_global.py` 6/6 与本地重评逐字段相等；`meta` 字段全部符合；`dropped` 六项齐全（`extraChoice=6`，其余 0）、`conflictsDropped=5`、`minorityDropped=0`、`selections=144` | **通过** |
+| **F2** | 目标指标（主判据） | `R+` micro P ≥ 0.9800、R ≥ 0.8811、F1 ≥ 0.9300 | **P 0.9683 / R 0.8770 / F1 0.9204**（tp 428 / judgeable 442 / \|A\| 551） | **未过** |
+| **F3** | 次参考与宏平均不回落 | `R` micro F1 ≥ 0.8664；`R+` macro F1 ≥ 0.9087 | `R` micro **0.8781**（tp 479 / judgeable 482）；macro **0.8919**（P 0.9336 / R 0.8653） | **未过**（macro 跌破） |
+| **F4** | 无回归与机制可验证 | tp ≥ 430；judgeable − tp ≤ 7；9 个属性扩展对仍在；`PERSON` 两对保持；准入计数不变（`admitted=26`、`admittedIndividuals=28`）；六对 F1 不低于基线 −0.02 | tp **428**；judgeable − tp **14**；9 个属性扩展对仍在、准入计数不变；`PERSON` 两对丢失（只剩 `foaf#Person`）；`brick-smartenv` −0.0499、`city-brick` −0.0240 跌破 −0.02 | **未过** |
+| **F5** | 成本 | `spentCny ≤ ¥5` | **¥0.207436**（84 calls，74,142 prompt + 7,394 completion tokens） | **通过** |
+| **判定** | 全过 → `definition` 升为类提示默认；F1/F5 过但 F2/F3 任一未过 → 记负结果，默认保持 `none`，写逐条翻转归因 | — | 负结果 | **默认保持 `none`，读数保持 0.9297** |
+
+### 6.1 读数与基线对比
+
+| 指标（`R+` 为主） | 基线 `50711306822`（`none`） | 本轮 `50730565575`（`definition`） | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | 0.9683 / 0.8770 / 0.9204 | −0.0157 / −0.0041 / **−0.0093** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 428 / 442 / 551 | −2 / +5 / +14 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9336 / 0.8653 / 0.8919 | −0.0319 / −0.0010 / **−0.0168** |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9938 / 0.7865 / **0.8781** | −0.0019 / +0.0197 / +0.0117 |
+| prompt / completion tokens | 61,581 / 7,246 | 74,142 / 7,394 | +20.4% / +2.0% |
+| 成本 CNY | ¥0.18113 | ¥0.207436 | +¥0.026306（1.145×） |
+
+逐对 `R+`（tp / judgeable / predicted / |R|，F1）：
+
+| pair | 基线 | `definition` | ΔF1 |
+| --- | --- | --- | ---: |
+| `brick-smartenv` | 18 / 19 / 35 / 18，0.9730 | 18 / 21 / 40 / 18，0.9231 | −0.0499 |
+| `city-brick` | 16 / 17 / 27 / 19，0.8889 | 16 / 18 / 30 / 19，0.8649 | −0.0240 |
+| `jc3iedm-brick` | 50 / 50 / 86 / 75，0.8000 | 49 / 49 / 85 / 75，0.7903 | −0.0097 |
+| `jc3iedm-facility` | 41 / 42 / 42 / 43，0.9647 | 41 / 42 / 42 / 43，0.9647 | 0 |
+| `jc3iedm-mio` | 253 / 253 / 269 / 267，0.9731 | 251 / 252 / 269 / 267，0.9672 | −0.0058 |
+| `thinkhome-brick` | 52 / 56 / 78 / 66，0.8525 | 53 / 60 / 85 / 66，0.8413 | −0.0112 |
+
+### 6.2 逐条翻转归因（`definition` 预测 − 基线预测）
+
+预测差集：**新增 20 对 = +2 TP / +7 可判假阳 / +11 非可判；移除 6 对 = −4 TP / −2 非可判**。净：TP 430→428（−2）、可判假阳 7→14（+7）、非可判 +9、predicted 537→551（+14）。
+
+- **+2 TP**（`thinkhome-brick` 同名多候选各新增一个第二选择）：`Space→rec#Space`、`Lobby→rec#Lobby`。
+- **−4 TP**（4 个条目全部弃掉原正确单选择或收缩多选）：`jc3iedm-brick Zone_of_fire→Brick#Fire_Zone`、`jc3iedm-mio PERSON→contact#Person`、`jc3iedm-mio PERSON→wordnet#Person`、`thinkhome-brick GasSecuritySystem→Brick#Gas_System`。
+- **+7 可判假阳**：`brick-smartenv Sensor→sosa#Sensor`、`Organization→dul#Organization`；`city-brick Space→Brick#Space`；`jc3iedm-mio LIGHT→Lighting`；`thinkhome-brick Point→rec#Point`、`Campus→rec#Campus`、`Door→rec#Door`。
+- **+11 非可判**：`brick-smartenv Object→smartenv#Object`、`Agent→DUL#Agent`、`Agent→foaf#Agent`；`city-brick Day_of_week→Brick#DaysOfWeek` 与另一 `Space→Brick#Space`；`jc3iedm-mio Providing_security_services→SecurityServices`；`thinkhome-brick` 两个 `Building` 源各 `→rec#Building`、`WindSpeed→Brick#Wind_Speed_Sensor`、`Zone→rec#Zone`、`Room→rec#Room`。
+- **−2 非可判**：`thinkhome-brick AirTemperature→Brick#Air_Temperature_Sensor`、`SpeedUpCommand→Brick#Speed_Command`。
+- **选择侧**：`selections` 130→144（+14）、`extraChoice` 3→6、`minorityDropped` 1→0。变化涉及 24 个类条目，其中 22 个带定义、2 个不带（`AirTemperature`、`Door`）；105 个带定义条目翻转率 21.0%（22/105），21 个不带定义条目 9.5%（2/21）。方向确与定义文本相关，但方向是**对同名候选多选**：`Space`/`Lobby`/`Point`/`Campus`/`Door` 在保留原 `Brick#…` 的同时新增 `rec#…` 选择，`PERSON` 从三选一收缩为只保留 `foaf#Person`，`Zone_of_fire`/`GasSecuritySystem` 变为弃权。三个单候选 `token-overlap` 弃权目标（`Control_zone→AccessControlZone`、`NetworkSecurityPolicyCode→NetworkSecurityPolicy`、`DeviceStatusProfile→DeviceStatus`）一个都没有被解开。
+
+### 6.3 三个预测的事后核对
+
+- **P1（收益集中在带定义条目）——证伪**：翻转确实 22/24 落在带定义条目（带定义翻转率 21.0% vs 不带定义 9.5%），但带定义条目净 TP **−2**（+2/−4），7 个新增可判假阳全部来自带定义条目，方向是净损失而非收益。
+- **P2（单候选 `token-overlap` 弃权的净增 + 同名多候选双向）——证伪**：三个单候选目标无一被解开；同名多候选双向确实发生，但净 −2 TP / +7 可判假阳（`brick-smartenv` +2、`city-brick` +1、`jc3iedm-mio` +1、`thinkhome-brick` +3）。
+- **P3（成本涨幅 <2 倍）——成立**：1.145×（+¥0.026306），prompt tokens +20.4%、completion +2.0%，略低于预估区间下限 ¥0.25。
+
