@@ -61238,3 +61238,52 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
 
 **七、CI 复核与修复记录**：文档同步推送后 run `50712534519` 的 `Verify library` 失败 1/4451：`test_ontology_table.py::test_the_committed_document_holds_the_rendered_table` 报 `run node tools/ontology-independence.mjs --write`——上一轮对 `docs/ONTOLOGY-KERNEL.md` 运行 `prettier --write` 把生成器渲染的紧凑能力表重排为填充列宽，`Verify` 的契约要求文档逐字等于生成器输出。修复：执行 `node tools/ontology-independence.mjs --write` 恢复生成表（不手工编辑表体），提交 `14991354`（远端 `e2bd4284`）；本地 `test_ontology_table.py` 6/6、`node tools/ontology-independence.mjs` 检查通过、`guard:ontology-kernel`/`docs-crosscheck`/`export-census --check` 通过。复跑 CI：cortex `Verify` run `50713526355` **success**（含 `Verify library`、PostgreSQL、Firefox、browser suites）；cortex-docs `check-analysis-record` run `50712566087` **success**；两仓库开放 issue 0 / PR 0；cortex dependabot 开放告警 0（其余告警面未启用）。本轮代码/文档提交：cortex `98d5d9e9`→`d74ec547`（单选解析器）+ `14991354`→`e2bd4284`（能力表恢复）；cortex-docs `7c3287e`→`f1c7fb20`（预登记）+ `8fa3f4c`→`71b20a42`（结果与追踪同步）。
+
+## §236.298 DISO Task 1 推理线逐候选独立裁决答案格式（`verdicts`）负结果（F1/F5 过，F2/F3/F4 未过；回退 `auto`→`choices`，发布读数保持 **0.9297**）
+
+**零、结论先行**：按 `docs/PREREGISTRATION-DISO-REASONING-VERDICT.md` 派发 `ontology-diso.yml`（`complete=on`、`model=deepseek-reasoner`、`budget_cny=25`、`batch_size=12`、`repeat=3`），run **`50718731981`**（head `25267530`、`success`，2026-12-21 03:05:56→03:48:44 UTC，墙钟约 43 分钟）读得 `R+` micro **P 0.9721 / R 0.8566 / F1 0.9107**（tp 418 / judgeable 430 / |A| 522 / |R| 488），macro P 0.9461 / R 0.8278 / F1 **0.8782**，`R` 次参考 micro P 0.9935 / R 0.7504 / F1 **0.8550**（tp 457 / judgeable 460 / |R| 609）。机制按设计执行（`answerFormat='verdicts'`、`badChoice=0`、`unparsed=0`、`truncated=0`、`complete=true`），但 F2/F3/F4 全部未过；按预登记判定为**负结果**，`auto` 回退为 `choices`，`--answer-format verdicts` 仅留显式研究开关，DISO Task 1 发布读数保持 **0.9297**。
+
+**一、判据逐条**：
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-reasoner'`、`answerFormat='verdicts'`、`maxCompletionTokens=65536`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`unparsed=0`、`budgetStopped=0`、`propertyExtensions=9`、`meta.dropped` 含 `extraChoice` | 官方 `validate_global.py` 6/6 `OK`、`score_global.py` 6/6 与本地逐字段一致；`meta` 全部字段符合；`dropped` 六项全 0；`selections=115`、`conflictsDropped=3`、`minorityDropped=27` | **通过** |
+| F2 | 目标指标（主判据，兑现第 12 条） | `R+` micro P ≥0.9800、R ≥0.8800、F1 ≥0.9300 | **P 0.9721 / R 0.8566 / F1 0.9107**（tp 418 / judgeable 430 / \|A\| 522） | **未过** |
+| F3 | 次参考与宏平均不回落 | `R` micro F1 ≥0.8664；`R+` macro F1 ≥0.9087 | `R` micro **0.8550**（tp 457 / judgeable 460）；macro **0.8782** | **未过** |
+| F4 | 无回归与机制可验证 | tp ≥430；judgeable−tp ≤8；机制字段成立；9 个属性扩展对仍在；`PERSON` 两对保持；六对 F1 不低于基线 −0.02 | tp **418**；judgeable−tp **12**；机制字段成立；`propertyExtensions=9` 仍在；两对 `PERSON` 丢失；三对跌破 −0.02（`brick-smartenv` −0.0841、`jc3iedm-brick` −0.0295、`thinkhome-brick` −0.0492） | **未过** |
+| F5 | 成本 | `spentCny ≤ ¥25` | **¥13.435389**（84 calls，69,024 prompt + 474,599 completion tokens） | **通过** |
+| 判定 | 全过 → 保留 `verdicts` 为推理线默认；F1/F5 过但 F2/F3 未过 → 回退 `auto`→`choices` | — | 负结果 | **回退，读数保持 0.9297** |
+
+**二、读数与基线对比**：
+
+| 指标（`R+` 为主） | 基线 `50711306822`（chat, choices） | 本轮 `50718731981`（reasoner, verdicts） | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9840 / 0.8811 / 0.9297** | 0.9721 / 0.8566 / 0.9107 | −0.0119 / −0.0245 / **−0.0190** |
+| tp / judgeable / predicted | 430 / 437 / 537 | 418 / 430 / 522 | −12 / −7 / −15 |
+| macro P / R / F1 | 0.9656 / 0.8663 / 0.9087 | 0.9461 / 0.8278 / 0.8782 | −0.0194 / −0.0385 / **−0.0305** |
+| `R` micro P / R / F1 | 0.9957 / 0.7668 / 0.8664 | 0.9935 / 0.7504 / **0.8550** | −0.0022 / −0.0164 / **−0.0114** |
+| 成本 CNY | ¥0.18113 | ¥13.435389 | +¥13.254259 |
+
+逐对 `R+` F1（tp/judgeable/\|R\|，pred）：`brick-smartenv` 0.9730→0.8889（16/18/18，pred 32，−0.0841）；`city-brick` 0.8889（16/17/19，pred 27，持平）；`jc3iedm-brick` 0.8000→0.7705（47/47/75，pred 82，−0.0295）；`jc3iedm-facility` 0.9647→0.9524（40/41/43，pred 41，−0.0123）；`jc3iedm-mio` 0.9731→0.9653（250/251/267，pred 264，−0.0078）；`thinkhome-brick` 0.8525→0.8033（49/56/66，pred 76，−0.0492）。
+
+**三、根因与归因**：
+
+- **机制设计**：`packages/cortex-eval/src/ontology-diso-completion.ts` 新增非导出 `DisoCompletionAnswerFormat = 'choices' | 'verdicts'`、`COMPLETION_VERDICT_SYSTEM_PROMPT` / `INDIVIDUAL_COMPLETION_VERDICT_SYSTEM_PROMPT`，两个 build 函数增加默认 `choices` 的 format 参数（user 文本与候选顺序不变），`parseDisoCompletion` 新增 `verdicts` 分支（每候选一个布尔、长度/类型校验、`null` 弃权、`choices` 优先、单选契约同样执行）；`tools/diso-complete.mjs` 新增 `--answer-format auto|choices|verdicts` 与 `meta.answerFormat`。
+- **机制在真实 run 生效**：`meta.answerFormat='verdicts'`、`dropped.badChoice=0`、`unparsed=0`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`complete=true`——84 次调用全部通过布尔数组校验，没有格式失败或截断，失败不是解析或格式层问题。
+- **行为侧变保守且更不稳定**：最终选择 130→115、predicted 537→522、tp 430→418、judgeable 437→430（可判假阳 7→12，+5：`brick-smartenv` +1、`jc3iedm-mio` +1、`thinkhome-brick` +3）；`minorityDropped` 1→27、`conflictsDropped` 5→3。与弱模型补全选择逐项比较：失 13 个真阳、仅得 1 个真阳（`jc3iedm-brick Building→rec#Building`），净 −12；丢失项含两对 `PERSON`（`jc3iedm-mio PERSON→contact#Person`、`PERSON→wordnet#Person`）、`jc3iedm-brick LIQUID→Brick#Liquid`、`jc3iedm-facility Military_base.facility→ont00000483`、`jc3iedm-mio METRE-2→metre` 等。逐候选独立裁决让推理线在多数同名候选上给出更多 `false`，并未如假设那样修复多选漏检；`choices` 只写最优字母并非强模型落后的主因。
+- **回退与保留**：按预登记把 `auto` 在两条模型线均解析为 `choices`（cortex `bbdf8535` / 远端 `36789c9e`）；`verdicts` 提示词、解析分支、测试与 `--answer-format verdicts` 作为显式研究开关保留（覆盖率 100%/100%/100%/100%）。
+
+**四、交付与成本**：cortex `a7925555`（远端 `25267530`）机制 + `bbdf8535`（远端 `36789c9e`）回退——`packages/cortex-eval/src/ontology-diso-completion.ts`、`packages/cortex-eval/src/__tests__/ontology-diso-completion.test.ts`（新增 3 例）、`packages/cortex-eval/src/__tests__/ontology-diso-individuals.test.ts`（新增 1 例）、`tools/diso-complete.mjs`、`tools/__tests__/test_diso_completions_cli.py`、`.github/workflows/ontology-diso.yml`（注释）。cortex-docs 本文件 + `PREREGISTRATION-DISO-REASONING-VERDICT.md`（§6 Result）+ 矩阵第 57 行 + `cortex/docs/ONTOLOGY-KERNEL.md`（解析契约段、读数 bullet、P25）+ 推进计划 + SOTA 注记。本轮成本 **¥13.435389**，累计 **¥303.977283**（84 calls，69,024 + 474,599 tokens）。
+
+**五、六问回写（§236.298）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO Task 1 发布读数保持 **0.9297**（推理线默认回退 `choices`）。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9297 仍居首（+0.0597）**。③ 新证据：推理线逐候选布尔裁决在真实 run 无收益且伤召回（旧 `choices` 强模型 0.9164 → 本轮 0.9107，均低于弱模型 0.9297；失 13 TP / 得 1 TP；可判假阳 7→12；`PERSON` 两对丢失），答案形状路线关闭。④ 成本：本轮 **¥13.435389**，累计 **¥303.977283**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9297**（SOTA，+0.0597 vs LogMapLLM 0.870）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：强模型差距不再从答案格式入手；剩余 58 格、7 个可判假阳按原路径（模型侧提示内容或候选生成侧新机制，先预登记）；`supersede` 修复、六集重排候选、真实 npm 发布（用户执行）待办。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 58 格（31 C-C / 20 I-I / 5 I-C / 1 P-P / 1 I-P）；确定性规则已证不可行，需模型侧提示内容或候选生成侧新机制 | 新预登记 F1–F5；P ≥0.9800 且不得丢 TP | ≤25 |
+| 2 | 强模型差距（0.9297 vs 旧 choices 0.9164 / verdicts 0.9107）：答案格式路线已关闭；后续如需再试须换机制（候选生成或提示内容）并另立预登记 | 新预登记 F1–F5；目标强模型 > 弱模型 0.9297 | ≤25 |
+| 3 | 剩余 7 个可判假阳（6 completion + 1 词法基线 `unitYear→YR`）精度候选：另立预登记，不得丢 TP | 新预登记 F1–F5；P 上升且 F1 不降 | ≤5 |
+| 4 | `supersede` 修复（暂缓）：另立预登记，安全条款写成「最终答案不得等于被拒绝跨度值且逐题正确数不下降」后再派发 | 新预登记 F1–F5 | ≤5 |
+| 5 | 六集重排新候选（jina-v3.5 / Qwen3-Reranker-8B；需新 backend/托管 key） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
