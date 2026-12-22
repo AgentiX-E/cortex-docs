@@ -7068,3 +7068,47 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
   因代码开源，列为**竞品 harness pilot 候选**——须先核协议可比性并立预登记，不在本轮派发。
 - **在册项不重复入账**：MemCog（arXiv 2605.28046，MR 92.48 / LME 95.8）、Agent Zero Memory 95.60、
   Recallium 98.41、ContextStream 96.82 等已在附录 V/W/X 与白皮书记录；本轮三篇均无六元组齐全的同台读数。
+
+
+## 附录 Z（2026-12-22）：三个一手协议页入库（Recallium / Renor / CoreSpeed）与 98.41 的口径更正（§236.325）
+
+- **为什么补这一轮**：`cortex/tools/competitor-ledger.json` 的开头写着它收"每一个可以引用的公开数字"。此前
+  Recallium 在台账里**没有行**（文档里引的 98.41/96.82/95.64 是 `corespeed.io` 汇总表的两位小数转录），
+  Renor 完全没有出现，CoreSpeed 只在本仓早期条目里提过"93.8 无标签"而没有行。本轮读到三家的一手页面后
+  补入 **7 行**（台账 73→80），并用一手数值覆盖转录值：**Recallium 98.4（492/500）**、
+  **Renor 98.4（492/500）**、**CoreSpeed 94.2（93.8 无标签）**。
+- **Recallium**（<https://recallium.ai/benchmarks>，30 Sep 2026 构建，17 Oct 2026 核验）：LongMemEval-S
+  cleaned 全 500 题含 30 abstention。**Claude Opus 5.5（agentic）98.4%（492/500）**；
+  **官方 GPT-4o reader 90.2%（451/500）**，两读者看**同一批页面**（+8.2 是读者轴）。判官
+  `gpt-4o-2024-08-06` + 官方 per-type grading prompts 原文、temperature 0；盲读（question/memory id
+  换成中性标签）；每题一次检索、页面最多 10 条、平均 **3.8 条**；单遍每臂、无 best-of-N、无投票；
+  另有两位判官在 497–500/500 标签上一致。分类型（GPT-4o / Opus 5.5）：SSU 97.1/98.6、SSA 98.2/100、
+  SSP 80.0/100、KU 94.9/100、MS 85.0/98.5、TR 88.0/96.2、abstention 76.7/93.3。Opus 5.5 的 8 个错：
+  无证据 1、部分证据 2、读者 3、应答未答 2。页面报当前构建读者读 **12.6k token/题**（旧构建 30.7k），
+  但**未说明是否含指令**，故只写进 note、不入 cost 行。
+- **Renor**（<https://renor.cloud/research>，27 Oct 2026）：**98.4%（492/500）**，Claude Opus 5.5
+  （xhigh effort）+ deep search（默认：top-K 50、4,000-token 预算；mean page 5,537；mean reader prompt
+  **8,722 token**，历史 ~115,000 token）；判官 `gpt-4o-2024-08-06` + 官方 prompt；Wilson 95% CI
+  96.9–99.2。**页面自述 not held out**——默认参数在这 500 题上选定、deep 也是读它们选的；开发集外
+  400 题 deep 394/400。一次运行（付费）。同一读者 lean 模式（top 20、1,300-token 预算）**94.4%（472/500）**；
+  页面记录 60.4% 是 19 Oct 2026 的官方 nightly（gpt-4o-mini 读者，判官未在该行重述，台账记 `unknown`）。
+  同页同 lean 页面换读者：Haiku 5.5 83.9% vs Opus 5.5 94.4%（**+10.5**）。分类型：69/70、54/56、30/30、
+  78/78、131/133、130/133；463/470 可答题的答案轮都在页面上。评测脚本开源
+  `github.com/renorai/renor-engine/tree/main/scripts/eval`。机制自述：事实保留历史（新值替换旧值但旧值
+  带日期留存）+ 事实与笔记的**一次联合排序**。
+- **CoreSpeed / Lore**（<https://corespeed.io/bench/memory>，2026-08 测）：**94.2%**（按 question-type
+  标签每题一条 instruction）/ **93.8%**（无标签）；读者 **Gemini 3.5 Flash**，判官 **Gemini 3.5 Flash**
+  （官方 prompt、commit `d6dc8b5`、temperature 0）——**判官不是 GPT-4o，这是它与其他头部的根本口径差**。
+  Top 10 sessions ≈ **28k token/题**；全文 + 向量（gemini-embedding-2，1,536 维）rank 融合；
+  recall@5 0.96 / @10 0.99；0/500 泄漏；分类型 97.1 / 100 / 93.3 / 91.7 / 94.9 / 92.5。同引擎证据阶梯：
+  extracted facts 2.8k→87.8、best chunks 13k→84.6、top 5 sessions 14k→90.2、top 10 sessions 28k→94.2。
+  引擎与测试代码开源 `github.com/corespeed-io/lore`，是头部里**最可复跑**的一行。
+- **MemPalace**：96.6/98.6 是**检索召回 R@5**（raw verbatim 向量 / hybrid v4），不是 QA 准确率，且未核到
+  一手仓库页；按台账既有惯例（`Recalld (retrieval recall)` 用 variant 标明检索口径）**本轮不入台账**，
+  只在文档记口径，避免与 QA 行同表。
+- **对 SOTA 判断的影响**：不变。头条仍是 98.4%（Opus 5.5 读者），同读者档仍是 Recallium GPT-4o **90.2**
+  与我方注册臂 90.40（判官不同，只到"没有落后"）；Multi-session 上 Recallium GPT-4o 85.0 低于我方注册值 89.5，Opus 5.5 98.5 / Renor 98.5 /
+  CoreSpeed 91.7 高于它——**同读者档不落后、强读者档被拉开，这些仍是 Reader/Judge 口径不同的自报数，不混排**。
+  新添的两条可执行判据写进 `cortex/docs/SOTA-LANDSCAPE.md` §20：引用头条必须带读者名；同读者对比只认
+  90.2 那行。台账齐全度断言（三家各几行、判官前缀、nightly judge=unknown、CoreSpeed 两 harness）
+  已写进 `cortex/tools/__tests__/test_competitor_ledger.py`（38 测全过）。

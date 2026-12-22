@@ -62411,3 +62411,48 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B）与 `supersede` 修复（暂缓） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 / 预登记 F1–F5 | ¥0 / ¥5 |
 | 5 | DISO Task 1 保持 **0.9656**（A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则枯竭） | 不回落；新语义机制另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.325 竞品台账补齐三家一手协议（Recallium / Renor / CoreSpeed）：73→80 行、`98.41` 口径更正、SOTA-LANDSCAPE §20（¥0、无新 run、无新预登记）
+
+**零、结论先行**：本轮是一次**数据/口径缺陷修复**，不是新排名。缺陷有三处：① `cortex/tools/competitor-ledger.json` 开头自述收"每一个可以引用的公开数字"，却**没有 Recallium 的行**（文档里引的 98.41/96.82/95.64 是 `corespeed.io` 汇总表的两位小数转录，一手页面是 **98.4 / 96.8 / 95.6**）；② **Renor**（98.4，Opus 5.5，自述 not held out）完全没有出现；③ **CoreSpeed** 虽在早期条目里被提到 93.8%，台账里也没有行。本轮从三家**一手页面**读到完整协议，补入 **7 行**（73→80）并加两条数据完整性测试（38 测全过）：**Recallium 98.4（492/500，Opus 5.5）/ 90.2（451/500，官方 GPT-4o reader）**、**Renor 98.4（deep）/ 94.4（lean）/ 60.4（nightly，gpt-4o-mini）**、**CoreSpeed 94.2（有标签）/ 93.8（无标签）**。判官口径逐行如实记：Recallium 与 Renor 是 `gpt-4o-2024-08-06` 官方 prompt，**CoreSpeed 是 Gemini 3.5 Flash 自己判**（页面明示，不是 GPT-4o）；Renor nightly 行判官页面未重述，记 `unknown` 而不借用上一行。`cortex/docs/SOTA-LANDSCAPE.md` 新增 §20（全表 + 分类型 + 三条变化 + 一条不变）；`cortex-docs/docs/05-competitor-analysis.md` 新增附录 Z；`08-benchmark-and-competitor-completeness.md` 的竞品行改为一手来源并补 Renor 两行。**无付费派发、无新预登记；本轮 ¥0，累计 ¥329.851692 不变；所有既有读数（LME-S 93.45%、DISO 0.9656、验收 46 条、能力台账 44 行）不变。**
+
+**一、改动清单**：
+
+| # | 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/competitor-ledger.json` | 73→**80** 行：Recallium（`recallium-published/opus-5.5` 98.4，`recallium-published/gpt-4o` 90.2）、Renor（`renor-published/deep-search` 98.4、`renor-published/lean` 94.4、`renor-published/nightly` 60.4）、CoreSpeed / Lore（`corespeed-published/labelled` 94.2、`corespeed-published/unlabelled` 93.8）；每行带 `source`（页面 + 日期 + 样本数）与 `note`（协议、限制、分类型），**不加 `cost` 行** |
+| 2 | `cortex/tools/__tests__/test_competitor_ledger.py` | +2 测（36→**38**）：`test_the_primary_protocols_of_the_top_board_are_recorded` 钉三家行数/分数/判官前缀（含 Renor nightly `judge=unknown`、CoreSpeed 判官以 `Gemini 3.5 Flash` 开头）；`test_a_vendor_that_states_its_own_limit_keeps_it` 钉 Renor 的 `not held out` 出现在 `source` 且 `note` 保留 `held-out`、CoreSpeed 两 harness 与"without question-type labels"来源 |
+| 3 | `cortex/docs/SOTA-LANDSCAPE.md` | 新增 **§20**：20.1 全表（含 reader/judge/page/held-out/date；cortex 行 93.45% 四轮均值、7,346 prompt token/题）、20.2 分类型对照（cortex 列取验收 S2/S3/S4/S5：KU 90.6 / MS 89.5 / TR 94.5 / ABS 100.0）、20.3 三条变化（天花板 98.4 在强读者上；"读者效应随基线变强而变小"不是规律，三家同页对照 +8.2 / +10.5 / 固定读者 +4.0；CoreSpeed 证据阶梯同引擎同读者）+ 一条不变（不重开 `supersede` 门）；并写明 98.41/96.82/95.64 是转录、一手为 98.4/96.8/95.6 |
+| 4 | `cortex-docs/docs/05-competitor-analysis.md` | 新增 **附录 Z**：三家一手页面协议逐项记录、MemPalace 96.6 是检索 recall 非 QA 且未核到一手仓库故不入台账、对 SOTA 判断不变、新判据（引头条必须带读者；同读者只认 90.2 行） |
+| 5 | `cortex-docs/docs/08-benchmark-and-competitor-completeness.md` | Recallium 行改为**一手来源 98.4%（492/500）**并注 90.2 同行；新增 **Renor 主行（not held out）与 lean 行**；CoreSpeed 行标"判官不是 GPT-4o"；"为何单列"段更正 98.41 为转录口径 |
+| 6 | `cortex-docs/docs/04-execution-tracking-report.md` | 本节 §236.325 |
+
+**二、为什么这是缺陷修复而不是信息追加**：台账的契约是"引用的每个数字都必须能被复核"（`test_every_entry_carries_a_source` 钉 provenance）。此前文档敢引 98.41，但台账里**查不到这行**——`node tools/competitor-ledger.mjs --check` 通过是因为它只检查已有行，不检查"文档引了但台账没有"；这正是"台账说了它收什么、却没收全"的缺口。本轮的处理遵守两条既有规范：(a) **一手优先**——98.4（492/500）而非汇总表 98.41；(b) **条件随数字同行**——Renor 的 not held out、CoreSpeed 的自判官、nightly 的未知判官都写进同一条记录，不放进需要读者另翻的段落。另：`cost` 一行未加，因为 Recallium 的 12.6k token/题页面**未说明是否含指令**（basis 不明），按 `token-basis.py` 的规则宁可只写 note 也不发明 basis；故 `token-basis --check` 行数不变（6 行）。
+
+**三、验证读数（全部离线，¥0）**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `node tools/competitor-ledger.mjs --check` | **80 entries, every group agrees with itself** |
+| `node tools/competitor-ledger.mjs --spread` | 新增：Renor 38.0（60.4..98.4）、Recallium 8.2（90.2..98.4）、CoreSpeed / Lore 0.4（93.8..94.2）；既有 Mem0 45.4、Zep 19.0(LME)/30.9(LoCoMo) 等不变 |
+| `python3 -m pytest -p no:pylama tools/__tests__/test_competitor_ledger.py tools/__tests__/test_token_basis.py -q` | **76 passed**（台账 38、token-basis 38） |
+| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | **4,499 passed, 47 skipped, 321 subtests passed**（385.39 s） |
+| `python3 tools/token-basis.py --check` | **6 rows re-derived, 282 documents agree**（未加 cost 行，行数不变） |
+| `node tools/docs-crosscheck.mjs` | 81/82 verified（1 skipped），367 文档扫描 |
+| `node tools/prereg-status.mjs --check` | 27 registration(s): 27 closed, 0 open — **GATE PASS** |
+| `node tools/acceptance-check.mjs` / `product-capability-ledger.mjs --check` / `export-census.mjs --check` | 全过（能力台账 44 行、boundary 66 exports 不变；验收 46 条不变） |
+| 两仓 CI | 推送后运行，见状态回执 |
+
+**四、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；预登记 27 closed / 0 open 不变；DISO 发布读数 **0.9656** 不变。② 竞品：台账 **73→80** 行（Recallium 98.4/90.2、Renor 98.4/94.4/60.4、CoreSpeed 94.2/93.8）；DISO 公开表不变（LogMapLLM 0.870 等 5 行），cortex **0.9656 仍居首（+0.0956）**；非 SOTA 指标竞品名：LME-S 93.45% vs **Recallium 98.4%**（Opus 5.5，一手口径；旧文 98.41 更正），MR 84.30%（制品 89.26%）vs **MemCog 92.48%**，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：三家一手页三种诚实度（Recallium 盲读/单遍/8 错逐条；Renor 自述 not held out；CoreSpeed 自判官非 GPT-4o）；三组同页面读者差 +8.2 / +10.5 与固定读者页深差 +4.0，说明"读者效应在强基线下变小"（§19.2）**不能当规律**；同读者档最强仍为 Recallium GPT-4o 90.2 对我方注册臂 90.40（判官不同）。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO 0.9656 SOTA；其余同上；整体可发布信号=**否**（npm 发布就绪，按指示不发布）。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 第二段（被门禁挡住）：把抽取器改成「项级」并对 94 枚举题建项名金标；覆盖 ≥90% 后才决定派发裁决提示 | 新预登记 F1–F5；裁决与读者自算计数相同率 <80%；MR 枚举子群 ≥+5 题 | ~17（仅门过后） |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发；`P1` 已无余额阻塞 | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源；先核可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B）与 `supersede` 修复（暂缓） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 / 预登记 F1–F5 | ¥0 / ¥5 |
+| 5 | DISO Task 1 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
