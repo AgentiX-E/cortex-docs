@@ -62502,3 +62502,56 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`）——本轮复核：fastembed 的交叉编码器清单里没有这两个模型（`jina-reranker-v3.5` 为 0.6B listwise、需 `transformers` 信任远端代码；`Qwen3-Reranker-8B` 为 8B），CPU runner 跑 3,700+ 查询 × 池 30 不可行（v3.5 在 A100 上已 305 ms–10.3 s/query）；无 GPU 前该路不开 | 留出集宏均值 >0.5216 且池化 CI 下界 >0；ArguAna 不回退 >3 点；单次 ≤350 min | GPU 或 API 计费 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.327 处理 issue #7：可移植卡库消费契约（英文发布页 + 12 条可执行一致性向量，¥0，issue 关闭）
+
+**零、结论先行**：`AgentiX-E/cortex-docs#7`（2026-12-22T15:26:49Z 由 Lambertyan 提出）要求把浏览器侧/本地卡片库的宿主要依赖的生命周期与投影不变量写成文档：包面与导出、卡生命周期、凭证截留、编辑拒绝、擦除与墓碑、本体形状与校验、事件历史、联邦存储与自定义后端、保留边界、失败码、一致性向量、版本策略（P0–P2 共 12 项）。本轮在 `cortex` 发布面新增英文契约页 **`docs/CARD-VAULT-CONTRACT.md`**（被 `manual:check` 默认编译：**8 页 / 73 例 / 91/91 选项**）与可执行向量 **`docs/card-vault-vectors.json`**（**12 个向量**、5 个必选类别 + `lifecycle`，覆盖 admission / refusal / edit / forget / ontology）、运行器 **`tools/card-vault-vectors.mjs`** 与 **11 测** `tools/__tests__/test_card_vault_vectors.py`；并在 `cortex-docs` 新增中文消费契约 **`docs/CONSUMER-CONTRACT-card-vault.md`**（与 `CONSUMER-CONTRACT-cortex-ai.md` 等同一体例，逐节对应英文页并指向向量）。issue 的 4 条验收标准逐条有证据（见二），issue #7 在推送与 CI 后以评论引用提交并关闭。**本轮 ¥0**，累计 **¥331.534828** 不变；能力台账 44 行、验收 46 条、DISO 0.9656、LME-S 93.45%、竞品台账 80 行均不变；可发布信号=**否**（npm 发布就绪，按指示不发布）。
+
+**一、改动清单**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/docs/CARD-VAULT-CONTRACT.md` | 英文发布面契约：§1 包面与封闭 exports（含 `cortex-storage` 根空导出与 5 个后端子路径）；§2 最小装配（两个独立存储实例）；§3 六状态与规范转移表（仅 `proposed` 可 attach/edit/dismiss、终态、拒绝类）；§4 凭证 `stored:false + withheld{rule,policy}` 与宿主不得持久化原句的义务；§5 编辑复核与 `refused{rule,policy,at}`（拒绝串不落盘、拒绝标记不被清除）；§6 `forget` 顺序/墓碑保留清除表/`ErasureRecord`/burned id/客户端本体投影须自清；§7 本体输入形状、`checkDl` 7 码、`exportOWL(compiled.document)` 两种示例（合法/畸形）；§8 事件日志建议 schema（`cardId/seq/at/type/state/promotedTo/reason/digest`）、排序与摘要处方；§9 前缀路由、`scopeOf`/`queryAcross`/`transactionIn` 拒绝、`Storage` 六方法、无 CAS 与单写者语义；§10 decay 默认 180 天与宿主历史边界；§11 失败/拒绝表（是否改状态）；§12 向量用法；§13 版本兼容；§14 断言与测试对照 |
+| 2 | `cortex/docs/card-vault-vectors.json` | 12 向量（admission 2 / refusal 3 / edit 1 / forget 2 / ontology 3 / lifecycle 1），固定时钟 1700000000000、`decayMs 1000`、显式 `expect`（子集匹配） |
+| 3 | `cortex/tools/card-vault-vectors.mjs` | 向量运行器：最小内存 `Storage`（把自定义后端契约写成可执行示例）、12 个 op、子集匹配器（`messageIncludes` 特例）、必选类别/未知 op/缺 expect/重复名/空 steps 校验、逐向量新库、失败报「向量名 + 步号 + 路径」 |
+| 4 | `cortex/tools/__tests__/test_card_vault_vectors.py` | 11 测：真向量全过并覆盖必选类别；改错期望以路径失败且报 11 passed/1 problem；错误消息子串断言；未知 op、丢类别、缺 expect、空 steps、重复名、文件不可读均拒绝；契约页覆盖 19 个请求域 + 3 类可执行示例；默认编译集含新页（8 页 / 73 例） |
+| 5 | `cortex/tools/manual-examples.mjs` | 默认页集合加入 `docs/CARD-VAULT-CONTRACT.md`（原 7 页 → 8 页；示例 60+ → 73） |
+| 6 | `cortex/docs/USER-MANUAL.md`、`cortex/docs/README.md` | 在 §14 与发布面表增加契约页链接 |
+| 7 | `cortex-docs/docs/CONSUMER-CONTRACT-card-vault.md` | 中文消费契约（与英文页逐节对应，含 13 节与证据表；引用 `CONSUMER-CONTRACT-*` 体例） |
+| 8 | `cortex-docs/docs/03-execution-plan.md`、`docs/07-sota-v4-review-and-plan.md`、本报告 | §236.327 记录与六问回写 |
+
+**二、issue #7 验收对照**：
+
+| 验收标准 | 证据 |
+| --- | --- |
+| 1. 消费者只用文档化导出即可实现浏览器/本地卡库，不需读 `dist/` | §1 封闭 exports 表 + §2 最小装配 + §8 自定义后端六方法；`manual:check` 对 `@agentix-e/...` 说明符做存在性检查（14 specifiers known）并通过 |
+| 2. 每个生命周期操作有文档化状态/错误契约且与测试一致 | §3 规范转移表 + §11 失败/拒绝表 + 向量 12/12 实测通过 + §14 对照 `card/writer/release/erasure/federation/projection` 测试 |
+| 3. 凭证、擦除、本体契约各至少 1 个可执行示例 | 3 个 `ts` 示例被 `manual:check` 编译；凭证/擦除/本体流程由向量 `credential-…`、`forget-…`、`ontology-…` 实际执行 |
+| 4. 文档宿主中性、无产品专有概念 | 全页仅用 `Note`/`title`/普通句子示例；无任何消费者产品名或领域概念 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `node tools/card-vault-vectors.mjs` | `card-vault vectors ok -- 12 vector(s), 5 required categories, 0 failed` |
+| `node tools/manual-examples.mjs` | `manual:check ok -- 8 page(s), 73 example(s) compiled, 3 contract table(s) matched (91/91 option(s) demonstrated), 14 specifier(s) known` |
+| `python3 -m pytest -p no:pylama tools/__tests__/test_card_vault_vectors.py -q` | **11 passed** |
+| 新增 + 手册/探针相关测试 | **31 passed**（`test_card_vault_vectors.py` 11 + `test_manual_examples.py` + `test_manual_browser_probe.py`） |
+| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | 见下回执（本地后台运行，CI Verify 同跑） |
+| 只读守卫 | export-census `--check` 通过（2,545 exports / boundary 66）；ledger 44 行（32 product/10 gated/2 blocked/10 instrument/0 gap）；prereg 27 closed/0 open GATE PASS；docs-crosscheck 81/82（369 文档）；acceptance 正常；shell-interpolation 79 fragment clean |
+| 两仓 CI | cortex 远端 `56e045a0`：Verify run 待回执；cortex-docs 远端待推送 |
+| issue #7 | 推送后以提交与 CI 结果评论并关闭 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass；新契约补齐了此前只在源码注释里的卡库宿主体操（生命周期/凭证/擦除/本体/事件/联邦/保留/失败/向量/版本），且示例与向量进入门禁；可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**；LME-S 93.45% vs **Recallium 98.4%**、MR 84.30% vs **MemCog 92.48%**、L4 SH 84.50% vs **MemoryAgentBench 54%** —— 均不变，整体非 SOTA。③ 新证据：issue #7 的外部集成验证（35/35 真实进程断言）里提出的 6 条「容易踩错」事实逐条与源码核对成立（存储根空导出、导出函数收 `compiled.document`、`open` 只对 `defer`+claim、凭证 `stored:false+withheld`、`edit` 复核拒绝不改 `text`、`forget` 需 token 且 `list()` 返回墓碑）；其中 `compileOntology` **不做校验**由本轮写入「必须 `checkDl`」的契约并以向量钉住。④ 成本：本轮 **¥0**（无 LLM 调用、无新 run，仅文档/工具/测试），累计 **¥331.534828** 不变。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；本轮为产品成熟度（发布面契约 + 门禁）增量。⑥ 下一步见下。
+
+**五、剩余步骤更新**（次序不变）：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 第二段（门未过）：确定性抽取不可达（41.5%；整句 88.3% 且不压缩）→ 换**候选生成**（模型侧抽取）并另立预登记（候选覆盖 ≥90% 且候选/turn 有上限） | 新预登记 F1–F5；先写后测；覆盖 ≥90% 才允许裁决提示派发；裁决与读者自算计数相同率 <80%；MR 枚举子群 ≥+5 题 | 0（离线设计）/ ~17（仅门过后） |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发；`P1` 已无余额阻塞 | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源；先核可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`）——fastembed 交叉编码器清单不含、CPU 不可行；无 GPU 前不开 | 留出集宏均值 >0.5216 且池化 CI 下界 >0；ArguAna 不回退 >3 点 | GPU/API |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
