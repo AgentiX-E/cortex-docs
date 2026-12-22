@@ -99,3 +99,24 @@ type LlmQuotaLatchReading = {
    OpenAI 兼容网关用它，行为是对的。
 3. **失败记录里的 `llm:` 行**已带上 `sustainedMs` 与本次故障的请求数：一个状态码加一个序号说不出闸门
    是等过还是当场闭上的，而这两种诊断相反。
+
+## 九、补记（§236.323，2026-12-22）：§八.1 的阶梯内 `1113` 分类已修复
+
+运营方更正了前提：**智谱 API 返回 `429` 是 API 限流，不是没有余额**。这与 `pacing.ts` 记录的 run
+`44354315890` 一致——账户有余额，却被答了 431 次 `429 1113`（资源包/并发速率预算）。因此 §八.1
+留作未做项的那一步现在已做，且不改变本文件的闸门逻辑：
+
+1. `packages/cortex-ai/src/retry.ts` 的 `isQuotaExhausted` 只保留 `402` 与显式计费标记
+   （`insufficient_quota`、`quota_exhausted`、`exceeded your current quota`、`billing_hard_limit`），
+   移除了 `余额不足`、`无可用资源包` 和 `code 1113` 正则。智谱 `429`（含 1113、1302）走通用限流阶梯：
+   指数退避、遵循 `Retry-After`、每次回答调用 `pacer.observe(status)`，让 `AdaptiveRequestGate` 在 429 时
+   放宽请求间隔，直到 attempts 或 retryBudgetMs 耗尽。
+2. 本文件的闸门（`llm-latch.ts`）与嵌入阀门（`embedding-quota-valve.ts`）保持不变：仍对 `402` /
+   显式配额标记的**持续**拒绝做 120 s 证据判决。智谱 1113 不再进入它们的类型化路径，因此不会再把
+   一次限流风暴闩死；真穷的账户会在阶梯里耗尽预算后以可读错误结束，而 DeepSeek 的 402 仍走首拒即判。
+3. `.github/workflows/probe-quota.yml` 的智谱 `429` 分支统一为 throttle（并打印 `Retry-After`），
+   不再把 1113 标为 balance；`docs/USER-MANUAL.md` §12/§12.1 同步。
+4. 契约：`retry.test.ts` 覆盖 1113 重试成功、`Retry-After`、阶梯耗尽 `attempts-exhausted`、
+   `pacer.observe` 收到 `[429,200]`、`isQuotaExhausted(429, 1113) === false`；`llm.test.ts` /
+   `llm-quota.test.ts` 区分显式计费标记（键入）与智谱 1113（重试）；`test_quota_probe.py` 钉住
+   429 行必须说 throttle。cortex-ai 491 测、四维覆盖 100%；cortex-eval 4,575 测。

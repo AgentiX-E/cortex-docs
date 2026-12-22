@@ -62338,3 +62338,46 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
 | 5 | DISO Task 1 保持在 **0.9656**：A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则已枯竭；不再立候选上下文预登记 | 不回落；若将来有语义层新机制须另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.323 智谱 429（含 code 1113）改判为 API 限流并走退避重试：`isQuotaExhausted` 误判修复（代码改动、¥0、无新 run）
+
+**零、结论先行**：本轮按运营方更正——**智谱 API 返回 `429` 是 API 限流，不是没有余额**——修复了一个持续把限流当破产处理的缺陷。根因在 `packages/cortex-ai/src/retry.ts` 的 `isQuotaExhausted`：它把智谱 `429` 的 `{"code":"1113","message":"余额不足或无可用资源包,请充值。"}`（以及「余额不足」「无可用资源包」两个中文标记和 `"code":1113` 正则）判定为终态配额耗尽，于是重试阶梯在第一次尝试就短路（`attempts=1`、`reason='quota-exhausted'`），把限流直接抛给上层闸门/阀门；`probe-quota.yml` 也把 1113 写成「balance, not a throttle」。证据早已在仓库里：`pacing.ts` 记录 run `44354315890` 在**账户有余额**时收到 431 次 `429 1113`（资源包速率/并发预算），`DESIGN-CHAT-QUOTA-GATE.md` §八.1 也把「阶梯内部的 1113 分类」列为未做项。本轮把它做了，且先写测试再改实现。**cortex-ai 28 文件 491 测全过、四维覆盖 100/100/100/100；cortex-eval 193 文件 4,575 测全过；build/lint/typecheck/format 全过；无新 run，本轮 ¥0，累计 ¥329.851692 不变。**
+
+**一、缺陷与改法**：
+
+| # | 位置 | 旧行为 | 新行为 |
+| --- | --- | --- | --- |
+| 1 | `packages/cortex-ai/src/retry.ts` `QUOTA_MARKERS` / `isQuotaExhausted` | `429` + `余额不足`/`无可用资源包`/`code 1113` → `quota-exhausted`，零重试；`402` 也终态 | 移除三个智谱标记与 1113 正则；`402` 与显式计费标记（`insufficient_quota`、`quota_exhausted`、`exceeded your current quota`、`billing_hard_limit`）仍终态；智谱 `429`（含 1113/1302）走通用限流阶梯 |
+| 2 | `packages/cortex-ai/src/retry.ts` 阶梯 | 不会对 1113 退避 | 指数退避、遵循 `Retry-After`、每次回答调用 `pacer.observe(status)` 让 `AdaptiveRequestGate` 在 429 时放宽间隔，直到 `attempts` / `retryBudgetMs` 耗尽 |
+| 3 | `.github/workflows/probe-quota.yml` | `429`+`1113` 报 `balance, not a throttle` | 所有智谱 `429` 统一报 `throttled by the rate limit` 并打印 `retry-after`（新增响应头捕获）；保留 402 的 balance 诊断 |
+| 4 | 注释/文档 | 手册、预检、闸门/阀注释把 1113 当空余额 | `docs/USER-MANUAL.md` §12/§12.1/限流段更正为：`429` 含智谱 1113/1302 是限流、重试并遵循 `Retry-After`；`402` 与显式计费标记才是余额问题；`embedding-preflight.ts`、`rerank-preflight.ts`、`llm-latch.ts`、`embedding-quota-valve.ts` 注释同步；`acceptance.ts` 的 `P1` unrun 理由更正为「2026-12-12 那次停在限流（429/1113 资源包），不再是余额阻塞，只等派发」 |
+
+**二、TDD 契约（先红灯后绿灯）**：
+- `packages/cortex-ai/src/__tests__/retry.test.ts`：新增/改写——智谱 1113 首次 429 后成功（`attempts=2`）；带 `Retry-After: 0.05` 时等待 ≥30 ms 且 `retryAfterHonoured=1`；持续 1113 走满阶梯后 `attempts=3/retried=2/refusal.reason='attempts-exhausted'`（不是 `quota-exhausted`）；`pacer.observe` 收到 `[429, 200]`；`isQuotaExhausted(429, 智谱 1113 正文) === false`，而 `402` 与显式计费标记仍 `true`；原「配额正文一问即停」用 `insufficient_quota` 保留。
+- `packages/cortex-ai/src/__tests__/llm.test.ts`：`OpenAIEmbedding` 对显式 `insufficient_quota` 仍抛 `EmbeddingQuotaExhaustedError` 且只请求一次；智谱 1113 不再抛该类型且按 `maxRetries` 重试（`seen=2`）。
+- `packages/cortex-ai/src/__tests__/llm-quota.test.ts`：`OpenAICompatibleLLM` 同上（显式配额键入 vs 智谱 1113 走阶梯、`seen=2`）。
+- `tools/__tests__/test_quota_probe.py`：新增 `test_zhipu_429_code_1113_is_reported_as_a_rate_limit_not_a_balance`，要求每个 `HTTP 429 from Zhipu` 行出现 throttle/rate limit 且不得出现 `balance, not a throttle`。
+- 运行层 `latchLlmQuota` / `guardEmbeddingQuota` 不变：它们仍对 `402`/显式配额按键的持续拒绝做 120 s 证据判决；智谱 1113 已不再进入该类型路径（避免把限流风暴当破产闩死）。未改任何硬编码模型/供应商白名单，仅收紧「余额」的通用语义。
+
+**三、验证读数（全部离线，¥0）**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `pnpm --filter @agentix-e/cortex-ai test` | 28 files / **491 tests passed**；coverage stmts/branch/funcs/lines **100/100/100/100**（`retry.ts` 100/100/100/100） |
+| `pnpm --filter @agentix-e/cortex-eval test` | 193 files / **4,575 tests passed**（含覆盖率阈值） |
+| `python3 -m pytest -p no:pylama tools/__tests__/test_quota_probe.py tools/__tests__/test_rerank_probe.py -q` | **26 passed** |
+| `pnpm -r build && pnpm lint && pnpm typecheck && pnpm format` | 全部通过；`check-shell-interpolation.py` 77 fragment(s) clean（263 workflow run blocks） |
+| `node tools/acceptance-check.mjs` / `prereg-status.mjs --check` / `export-census.mjs --check` / `product-capability-ledger.mjs --check` / `docs-crosscheck.mjs` | 全过；预登记 **27 closed / 0 open GATE PASS**；docs-crosscheck 81/82 verified（1 skipped, 367 docs） |
+
+**四、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（`P1` unrun）不变；预登记 27/0 不变；DISO 发布读数 **0.9656** 不变。② 竞品：DISO 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550），cortex **0.9656 仍居首（+0.0956）**；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：智谱 429/1113 被错误归为终态配额耗尽导致阶梯零重试；修复后 1113 经指数退避/`Retry-After`/自适应 pacer 重试，显式配额标记与 402 仍即刻终态；`probe-quota` 与手册/注释同步；`P1` 阻塞理由更新为「待派发」而非「余额」。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO 0.9656 SOTA；整体可发布信号=**否**（npm 发布就绪，不发布）。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 候选集裁决与双时态（R2/R3 两段；成熟度侧唯一未动的大项） | 新预登记 F1–F5；判据先写后派发 | ~75 |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；`P1` 已无「余额」阻塞，需立项预算与派发（500 题 × 双供应商） | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源，协议不同；先核可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
+| 5 | DISO Task 1 保持 **0.9656**（A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则枯竭） | 不回落；新语义机制另立预登记 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
