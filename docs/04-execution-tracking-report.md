@@ -62099,3 +62099,45 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | DISO 新信号（跨本体定义文本嵌入 / 外部注册表 / 习题级上下文）替代阈值族；7 FP 全清上限 F1 0.9617 | 新预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤25 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.316 DISO 推理线单样本臂 0.9388（负结果）；两份推理线归档在当前管线回放 0.9474 / 0.9374；候选清单上限 0.9730；DeepSeek 思考模式忽略 temperature（¥6.01）
+
+**零、结论先行**：本轮只派发一次，**¥6.010038**，**负结果**。**其一（¥0 回放）**：把两份推理线归档（`choices` run `50698033901`、`verdicts` run `50718731981`）送进**当前**管线（`node tools/diso-global.mjs --input … --completions …`，含全部确定性扩展、个体→属性通道与准入）回放，得 `R+` micro **0.9474**（P 0.9740 / R 0.9221，tp 450 / judgeable 462 / |A| 650）与 **0.9374**（P 0.9714 / R 0.9057，tp 442 / judgeable 455 / |A| 637），**均低于弱模型发布读数 0.9546**。**其二（机制取证）**：DeepSeek 官方「思考模式」文档写明思考模式不支持 `temperature`、`presence_penalty`、`frequency_penalty`（设置不报错、不生效），所以 `tools/diso-complete.mjs` 的 `temperature: 0` 在推理线上被忽略，`repeat=3` 是**三次随机采样**而非三次确定性重读（`minorityDropped` 30 / 27，chat 仅 1–6）——多数票在推理线上丢弃 30 个只有 1/3 支持的选择。**其三（预登记并派发）**：据此立 `PREREGISTRATION-DISO-REASONING-SINGLE.md`，把 `repeat` 退回管线默认 `1`（单样本无被丢弃的少数票）并派发 run **`50933210902`**（`deepseek-reasoner`、`repeat=1`、`budget_cny=15`、28 calls、21,255 prompt + 215,509 completion、无截断、**¥6.010038**）：`R+` micro **P 0.9674 / R 0.9119 / F1 0.9388**（tp 445 / judgeable 460 / |A| 649），**F2/F3/F4 未过，F1/F5 过 → 按预登记记负结果，不改发布口径**。**其四（上限）**：同一候选清单上「只选金标候选」的 oracle 上界 `R+` F1 **0.9730**（tp 469 / judgeable 476 / |A| 623）；「全选所有候选」只有 0.9387（tp 467 / judgeable 507 / |A| 823）。
+
+**一、四条臂同管线对照（`R+` micro，`|R|`=488）**：
+
+| 臂 | model / repeat | P | R | F1 | tp / judgeable / \|A\| | macro F1 | R 次参考 F1 |
+| --- | --- | ---: | ---: | ---: | --- | ---: | ---: |
+| 发布（`50871096786`） | `deepseek-chat` / 3 | **0.9847** | **0.9262** | **0.9546** | 452 / 459 / 654 | 0.9384 | 0.8933 |
+| 推理线 `choices` 回放（`50698033901` 归档） | `deepseek-reasoner` / 3 | 0.9740 | 0.9221 | 0.9474 | 450 / 462 / 650 | 0.9230 | 0.8899 |
+| 推理线 `verdicts` 回放（`50718731981` 归档） | `deepseek-reasoner` / 3 | 0.9714 | 0.9057 | 0.9374 | 442 / 455 / 637 | 0.9109 | 0.8816 |
+| **本臂（`50933210902`）** | `deepseek-reasoner` / 1 | 0.9674 | 0.9119 | **0.9388** | 445 / 460 / 649 | 0.9126 | 0.8861 |
+
+按规则类（只看模型选择，不含确定性准入与扩展）：chat 73 TP / 6 可判假阳（`ambiguous-label` 31/5、`token-overlap` 20/1、`token-bag` 4/0、`individual` 18/0），推理线 `choices` 68 TP / 10 可判假阳（29/8、18/1、4/1、17/0），`verdicts` 62 TP / 11 可判假阳（25/9、17/1、4/1、16/0）——**四类全部更低**，不是某一类规则拉低。
+
+**二、预登记门（`PREREGISTRATION-DISO-REASONING-SINGLE.md` §4）**：
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`model='deepseek-reasoner'`、`repeat=1`、`answerFormat='choices'`、`items=262`、`batches=28`、`calls=28`、`admitted=26`、`admittedIndividuals=28`；`truncated=0`、`emptyContent=0`、`failedCalls=0`、`unparsed=0`、`budgetStopped=0`、`minorityDropped=0` | 官方 `validate_global.py` 6/6 OK（107+55+35+286+122+44=649 cells），`score_global.py` 6/6 逐对与本地相等；`meta` 全部符合；`conflictsDropped=6`、`selections=126`、`dropped` 六项全 0 | **通过** |
+| **F2** 目标指标 | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 > 0.9546 | **0.9674 / 0.9119 / 0.9388** | **未过** |
+| **F3** 次参考与宏平均 | `R` micro F1 ≥ 0.8933；macro F1 ≥ 0.9384 | **0.8861**（P 0.9859 / R 0.8046，tp 490 / judgeable 497）；**0.9126** | **未过** |
+| **F4** 无回归与机制可验证 | tp ≥ 452；judgeable − tp ≤ 7；六对 F1 不低 0.02 以上；PERSON 保持；`minorityDropped=0` | tp **445**；judgeable − tp **15**；`brick-smartenv` 0.8947（−0.0783）、`thinkhome-brick` 0.8372（−0.0428）等；PERSON 三对在预测中；`minorityDropped=0` | **未过** |
+| **F5** 成本 | ≤ ¥15 | **¥6.010038** | **通过** |
+| 判定 | F1/F5 过、F2 未过 → 记负结果，口径不变 | 按预登记执行 | **负结果** |
+
+**三、归因**：单样本没有可丢弃的少数票（`minorityDropped=0`），但 15 个可判假阳（发布 7）：`brick-smartenv` 3（`Region`、`Sensor`、`Organization`）、`city-brick` 1（`unitYear→YR`）、`jc3iedm-facility` 1（`Military_base.facility→ont00001052`）、`jc3iedm-mio` 1（`LIGHT→Lighting`）、`thinkhome-brick` 9（`Point`、`Campus`、`Door`、`Space`、`Gas`、`Heat`、`Lobby`、`OccupancySensor`、`Window`）。这与两次 `repeat=3` 负结果的失败形态一致：**推理线在同名多候选列表上过度选择**（多个同名候选一起选上），多数票只压掉其中最不稳的一部分（`repeat=3` 回放 12 个可判假阳、单样本 15 个），仍多于弱模型 7 个；`token-overlap` / `individual` 也各少 1–2 个 TP。结论：**推理线不是弱在采样**（单样本无丢票仍低 0.0158），**而是弱在这个任务上的精度—召回取舍**。`temperature` 被忽略解释了 `repeat=3` 的 `minorityDropped=30`，但不构成翻盘杠杆。
+
+**四、文档与注释**：`tools/diso-complete.mjs` 的 `--repeat` 注释补一句供应商事实（思考模式忽略 `temperature`，所以推理线的重放是随机采样；`repeat=3` 回放 0.9474 / `verdicts` 0.9374 / 单样本 0.9388 都低于 chat 0.9546），英文；`docs/ONTOLOGY-KERNEL.md` 的 measured runs 段追加回放读数、候选清单上限与单样本臂一行。
+
+**五、六问回写**：① 完备性：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；DISO 发布读数 **0.9546**；`PREREGISTRATION-DISO-REASONING-SINGLE.md` 已 decided。② 竞品：DISO Task 1 公开表不变，cortex **0.9546 居首（+0.0846 vs LogMapLLM 0.870）**；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：推理线三条读法（choices 回放 0.9474、verdicts 回放 0.9374、单样本 0.9388）全部低于弱模型 0.9546；DeepSeek 思考模式忽略 `temperature`（官方文档）；候选清单 oracle 上界 0.9730、全选 0.9387。④ 成本：本轮运行 ¥6.010038，累计 **¥329.126916**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 0.9546（SOTA）；整体可发布信号=否，npm 发布就绪（不发布）。⑥ 下一步见下。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | LME-S 7 个 aim 行（`S7` reranking 0.50、`S8` aggregation contract −3.75、`S11` no-ranking 39.6%、`S14` no-vector 85.8%、`S17` query expansion 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 2 | DISO 推理线最后两条路：`--class-context definition` 在推理线上的首测（chat 线 0.9204 为负）；候选生成的结构信号（同一同名多候选列表） | 新预登记 F1–F5；判据对 0.9546 | ≤25 |
+| 3 | DISO 候选清单内 17 个 TP 的离线归因（规则类 / 候选生成 / 同名多候选） | ¥0；决定是否需要新的候选通道 | ¥0 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
