@@ -1,6 +1,6 @@
 # 预登记：I8 第一段锚点修复——94 枚举题的项名金标与项级候选覆盖（§236.326）
 
-**Status:** pending
+**Status:** decided — dispatched as run `51094769414` (head `f95ea5285`, workflow `i8-item-gold.yml`, `deepseek-chat`, temperature 0, budget ¥5, spent ¥1.683136); annotations produced, quality gates F1–F4 passed, coverage gate below 90% so I8 stage two was not registered or dispatched
 
 > 本文件在**任何标注调用与任何覆盖率重测之前**写下对象、方法、抽取器定义、判据与后果。
 > 它登记的是 I8 第一段门禁的**测量**：先由独立标注器产出「项名金标」，再用本文件第 5 节
@@ -110,4 +110,39 @@ F1–F4 全过 → `tools/i8-item-gold.json` 作为金标接受，进入第 5 �
 
 ## 8. Result
 
-（本轮结束时回填：run id、`meta`、F1–F4 读数、覆盖率读数、判断。）
+**Run `51094769414`**（cortex 远端 `f95ea5285`，工作流 `.github/workflows/i8-item-gold.yml`，`deepseek-chat`，temperature 0，
+`maxTokens 1200`，预算 ¥5）：94 调用、831,320 prompt + 2,562 completion token、**¥1.683136**、`failedCalls 0`、
+`budgetStopped 0`、`complete true`。标注文件 `cortex/tools/i8-item-gold.json`（94 题、283 item；relation：
+`count` 39 / `sum` 39 / `argmax` 2 / `other` 14）。
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **F1** parse/schema | 94/94 = **100.0%** | ≥ 95% | 过 |
+| **F2** `count` 整数答案一致 | 25/27 = **92.6%** | ≥ 75% | 过 |
+| **F3** item 逐字落地 | 269/283 = **95.1%**（题级全落地 86/94） | ≥ 80% | 过 |
+| **F4** 完成与预算 | 94/94、failed 0、stopped 0、¥1.683136 ≤ ¥5 | 全部成立 | 过 |
+
+F1–F4 全过 → 金标成立。补记一处仪器修复：F3 的落地判定改为**逐轮**（`goldTurns` 每轮各自的词元序列）
+而不是整个会话拼接后的词元流（拼接会把上一轮尾词与下一轮首词接起来，把没有消息说过的短语判成落地）；
+在已产出的 283 条 item 上逐条重算，**0/283 翻转**，F3 读数不变；新增回归测钉住跨轮短语不得落地。
+
+**门（第 5 节）**：`node tools/item-coverage.mjs --dataset … --gold tools/i8-item-gold.json --out
+tools/item-coverage-reading.json`：
+
+| 量 | 读数 |
+| --- | --- |
+| 题级覆盖 | **39/94 = 41.5%**（门槛 ≥90%） |
+| item 级覆盖 | 152/269 = 56.5% |
+| 候选中位 | **1,077** 对金标会话中位 **24** turns（44.88 倍/轮） |
+| 未过题 | 55（`count` 22 / `sum` 26 / `other` 7；`argmax` 2/2 过） |
+| 门 | **fail → I8 第二段不派发** |
+
+**诊断（事后分析，不是新的门尝试，也不是调参重测）**：
+
+1. 117 条漏项中 **100 条含闭类词**（被 `CLOSED_WORDS` 切段，如 `pair of boots`、`projects I led`）、
+   3 条超过 8 词、14 条既未切段也未超长——主因是名词短语内部的切段，不是改写。
+2. 若事后把闭类词切段去掉、以整小句（≤200 词）为候选：题级覆盖 **83/94 = 88.3%**（item 93.7%），
+   候选升到每轮 **26.1** 个（837/题）——**仍低于 90%**，且「候选数/turn」从 44.9 退回 26.1。
+   即使最宽的小句候选集也差 1.7 点，且不再压缩：确定性抽取在「覆盖 ≥90% 且可压缩」这个门上不可达。
+3. 按第 7 节：门保持关闭，**I8 第二段（裁决提示，≈¥17）不派发**；下一个候选必须换候选生成方式（模型侧
+   抽取）并另立预登记，不能用本轮金标反推抽取器规则。

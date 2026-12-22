@@ -62456,3 +62456,49 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B）与 `supersede` 修复（暂缓） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 / 预登记 F1–F5 | ¥0 / ¥5 |
 | 5 | DISO Task 1 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+
+## §236.326 I8 第一段锚点修复：项名金标（94 题）+ 预登记项级抽取器复测覆盖仍 41.5%（¥1.683136、run `51094769414`、门仍未过、裁决提示不派发）
+
+**零、结论先行**：上一轮的 90% 门（`tools/candidate-coverage.mjs`）读数 43/94 = 45.7% **测错了对象**：它的锚点取自金标答案串（`valuesIn(String(entry.answer))`），而 80/94 的答案是推导出来的计数或求和（`3`、`$185`、`8 days`），所以那项检查问的是「这个数是否字面出现在证据里」，不是「抽取器是否盘点到该数的每一项」。本轮按预登记 `PREREGISTRATION-I8-ITEM-GOLD.md`（先写后测）做两件事：① 用**独立标注器**（`deepseek-chat`，temperature 0，只给问题、金标答案与 `answer_session_ids` 金标会话；不泄露任何候选或覆盖读数）为 94 道枚举题产出**项名金标** `cortex/tools/i8-item-gold.json`（94/94 题、283 个 item；relation：`count` 39 / `sum` 39 / `argmax` 2 / `other` 14；run **`51094769414`**，94 调用、831,320 prompt + 2,562 completion token、**¥1.683136**、`failedCalls 0`、`budgetStopped 0`）；② 用预登记第 5 节**预先固定**的确定性项级抽取器（`tools/item-coverage.mjs`：小句内按闭类词切段、剥限定词、1–8 词 span、产品 `candidateValueKey`/`groupCandidateValues` 去重、金标 item 的规范化词元序列作为候选的**连续子序列**判定包含）重测。**标注质量 F1–F4 全过**（parse 94/94 = 100% ≥95%、`count` 整数一致 25/27 = 92.6% ≥75%、item 逐字落地 269/283 = 95.1% ≥80%、完成 94/94 且 ¥1.683136 ≤ ¥5）；**覆盖率门仍未过**：题级覆盖 **39/94 = 41.5%**（item 级 152/269 = 56.5%），候选中位 **1,077** 对金标会话中位 24 turns（44.88 倍/轮）→ 按「可否证」条款 **I8 第二段（裁决提示，≈¥17）不派发、不立新预登记**。事后诊断（不是新的门尝试）：117 条漏项中 **100 条含闭类词**（被切段主因，如 `pair of boots`、`projects I led`）、3 条超 8 词、14 条二者都不是；即使事后放开切段、以整小句（≤200 词）为候选，也只到 **83/94 = 88.3%**（item 93.7%）而候选升到 **26.1 个/turn**（837/题）——仍 <90% 且压缩消失。**结论：确定性抽取无法在「覆盖 ≥90% 且可压缩」这个门上通过；下一个候选必须换候选生成方式（模型侧抽取）并另立预登记**，不能拿本轮金标反推抽取器规则。DISO 0.9656、LME-S 93.45%、能力台账 44 行、验收 46 条均不变；累计成本 **¥331.534828**；可发布信号=**否**（npm 发布就绪，按指示不发布）。
+
+**一、改动清单**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex-docs/docs/PREREGISTRATION-I8-ITEM-GOLD.md` | 新预登记：人群（94 枚举题）、标注方法（模型/温度/提示/预算 ¥5）、F1–F4 标注质量判据、**预先固定**的项级抽取器定义（切段规则、闭表、`am/pm` 例外、包含判定）、门（≥90%）与可否证条款；Result 回填 run `51094769414` 与全部读数，状态 decided |
+| 2 | `cortex/tools/i8-item-gold.mjs` | 标注器：人群选择（产品 `classifyQuestionShape`）、提示构建（问题 + 金标答案 + 仅金标会话）、严格 JSON 解析与 schema 校验、逐轮（现）落地检查、`countConsistent` 检查、DeepSeek 费率预算守卫（`canAffordCall` + `observeUsage` 账本重算）、`--dry-run`；**F3 落地改为逐轮**（原先对整个金标文本拼词元流，会把上一轮尾词与下一轮首词接起来误判落地）；`--dry-run` 输出不含 calls |
+| 3 | `cortex/tools/item-coverage.mjs` | 项级覆盖测量：预登记第 5 节抽取器（`itemCandidates`）、包含判定、题级/item 级覆盖与候选中位/压缩一起报、`gate = coverage >= 0.9`、只统计`grounded` item |
+| 4 | `cortex/tools/i8-item-gold.json` | 94 题标注产物（283 item；含 `runId: 51094769414` 与 `meta`/`summary`），由工作流派发产出后提交 |
+| 5 | `cortex/tools/item-coverage-reading.json` | 项级覆盖读数（94/39/0.4149、152/269、median 1,077 / 24 turns、gate false、55 条 misses） |
+| 6 | `cortex/tools/__tests__/test_i8_item_gold.py` | 8 测：人群只取枚举题、提示只带金标会话与答案/规则、JSON 解析与拒绝坏形状、逐轮落地（跨轮短语不落地，回归）、`countConsistent` 只对整数 `count` 定义、HTTP 桩端到端（记录每题 + 账本计价）、预算不足在调用前停、拒调用与不可解析回复都可见 |
+| 7 | `cortex/tools/__tests__/test_item_coverage.py` | 7 测：落地 item 被候选包含即题覆盖、切段使 `pair of boots` 判不覆盖、未落地 item 不作要求、零落地 item 的题不算覆盖、门在 0.9 精确判定、`2 AM` 时间项保留、中位候选/轮次/压缩一起报 |
+| 8 | `cortex/.github/workflows/i8-item-gold.yml` | dispatch-only 标注工作流：checkout/install/build、下载 LongMemEval-S（可带 `expected_sha` 校验，`HF_TOKEN` 仅在设置时加头）、跑 `i8-item-gold.mjs`、写 step summary、上传 `i8-item-gold` 产物 |
+
+**二、为什么这是「修锚点」而不是又试一次**：上一轮门失败的诊断写明「金标多为推导值，下一锚点须是项级抽取 + 项名金标」；本轮先写下对象与抽取器（第 5 节固定），再花 ¥1.68 拿金标，最后只做一次测量——抽取器没有在看到金标后改过（事后放开切段的那组数只作诊断，不是门）。同一份金标下 269 个落地 item 被 39 道题的候选集完全包含、55 道题至少漏一项；漏因是名词短语内部的闭类词切段（100/117），不是词形改写。仪器侧修了一处真缺陷：F3 落地判定原先对整段金标文本 `phraseTokens` 拼接，跨轮短语会被误判为「逐字落地」，现在逐轮判定并在已产出的 283 条上重算 **0/283 翻转**、读数不变（新增回归测钉住跨轮短语不得落地）。
+
+**三、读数与验证（¥0 离线复验 + 1 次标注派发）**：
+
+| 检查 | 结果 |
+| --- | --- |
+| 标注 run `51094769414` | **success**（job 全步骤绿）：94/94、parse 100.0%、grounded 269/283 = 95.1%、count 25/27 = 92.6%、`calls 94`、831,320 prompt + 2,562 completion token、**¥1.683136**、`complete true` |
+| `node tools/item-coverage.mjs --dataset … --gold tools/i8-item-gold.json --out tools/item-coverage-reading.json` | 94 题、覆盖 **39 = 41.5%**、item **152/269 = 56.5%**、median 1,077 / 24 turns（44.88）、**gate = false**、55 misses（count 22 / sum 26 / other 7；argmax 2/2 过） |
+| 事后诊断（不进门） | 117 漏项：100 含闭类词、3 超 8 词、14 其他；整小句候选（≤200 词）→ 83/94 = 88.3%、item 93.7%、26.1 候选/turn（837/题） |
+| `python3 -m pytest -p no:pylama tools/__tests__/test_i8_item_gold.py tools/__tests__/test_item_coverage.py -q` | **15 passed** |
+| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | **4,514 passed, 47 skipped, 323 subtests passed**（465.30s，EXIT=0） |
+| `node tools/prereg-status.mjs --check` | 27 registration(s): 27 closed, 0 open — GATE PASS（cortex 侧 27 份不变；新预登记位于 `cortex-docs/docs/` 且已 decided，带 run id） |
+| `python3 tools/check-shell-interpolation.py .` | 78 fragment(s) clean（新工作流的 run block 在内） |
+| 两仓 CI | cortex 远端 `2b9349ab`：Verify run `51098313090` = **success**（4 job 全绿）；cortex-docs 远端见下回执 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass 不变；预登记 cortex 侧 27 closed / 0 open；`I8` 第二段仍 blocked（门未过），可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**（+0.0956 vs LogMapLLM 0.870）；LME-S 93.45% vs **Recallium 98.4%（Opus 5.5 读者）**、同读者档 Recallium GPT-4o 90.2 对我方注册臂 90.40（判官不同，只到「不落后」）；MR 84.30%（制品 89.26%）vs **MemCog 92.48%**；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28% —— 均不变。③ 新证据：换了正确对象（项名）之后，确定性抽取的覆盖从「值型 45.7%」到「项级 41.5%」，且把切段放宽到整句也只到 88.3% 并失去压缩——`I8` 的瓶颈在**候选生成**（需要模型侧抽取），不在裁决提示。④ 成本：本轮 **¥1.683136**（94 调用、831,320 + 2,562 token），累计 **¥331.534828**（329.851692 + 1.683136）；除此之外 ¥0。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；所有既有读数不变。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 第二段（门未过）：确定性抽取已证不可达（项级 41.5%、整句 88.3% 且不压缩）；下一个候选只能换**候选生成**（模型侧抽取）——需另立预登记（并入门的判据：候选覆盖 ≥90% 且候选/turn 有上限） | 新预登记 F1–F5；先写后测；覆盖 ≥90% 才允许裁决提示派发；裁决与读者自算计数相同率 <80%；MR 枚举子群 ≥+5 题 | 0（离线设计）/ ~17（仅门过后） |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发；`P1` 已无余额阻塞，500 题双供应商双臂约 ¥?（按 GLM-4.6 无缓存价） | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源；先核协议可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`）——本轮复核：fastembed 的交叉编码器清单里没有这两个模型（`jina-reranker-v3.5` 为 0.6B listwise、需 `transformers` 信任远端代码；`Qwen3-Reranker-8B` 为 8B），CPU runner 跑 3,700+ 查询 × 池 30 不可行（v3.5 在 A100 上已 305 ms–10.3 s/query）；无 GPU 前该路不开 | 留出集宏均值 >0.5216 且池化 CI 下界 >0；ArguAna 不回退 >3 点；单次 ≤350 min | GPU 或 API 计费 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
