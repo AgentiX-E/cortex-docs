@@ -1,6 +1,6 @@
 # 预登记：I8 第一段第二轮——模型侧候选生成的项级覆盖门（§236.328）
 
-**Status:** pending
+**Status:** decided — dispatched as run `51201337385` (head `49ce82b2`, workflow `i8-model-candidates.yml`, `deepseek-chat`, temperature 0, budget ¥5, spent ¥1.68566); M1/M2/M4/M5 passed, M3 coverage 79.8% < 90% so the gate stays closed and I8 stage two was not registered or dispatched
 
 > 本文件在**任何抽取调用之前**写下人群、候选生成器提示、上限、判据与后果。它只测「候选生成」这一环：
 > 输入是金标会话（与上一轮同口径），因此不测检索、不测读者、不派发任何 QA 臂。若五条判据全过，门打开，
@@ -89,4 +89,37 @@ M1–M5 全过 → 门打开，进入第 7 节的后果条款（**只**意味着
 
 ## 8. Result
 
-（待派发后回填。）
+**Run `51201337385`**（cortex 远端 `49ce82b2`，工作流 `.github/workflows/i8-model-candidates.yml`，`deepseek-chat`，temperature 0，
+`maxTokens 1024`，预算 ¥5）：94 调用、826,798 prompt + 4,008 completion token、**¥1.68566**、`failedCalls 0`、`budgetStopped 0`、
+`parseFailures 0`、`overCap 0`、`complete true`。产物 `cortex/tools/i8-model-candidates.json`（`runId 51201337385`，94 题、440 条候选）；
+读数 `cortex/tools/model-candidate-coverage-reading.json`。
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **M1** parse/记录 | 94/94 = **100.0%** | ≥ 95% 且 94 记录 | 过 |
+| **M2** 上限遵守 | 0/94 = **0.0%** overCap | ≤ 5% | 过 |
+| **M3** 题级覆盖 | **75/94 = 79.8%**（item 级 225/269 = 83.6%） | ≥ 90% | **未过** |
+| **M4** 候选块预算 | 候选中位 **4**（字符中位 **122.5**） | ≤ 32 且 ≤ 1,000 | 过 |
+| **M5** 完成与预算 | 94/94、failed 0、stopped 0、¥1.68566 ≤ ¥5 | 全部成立 | 过 |
+
+压缩：候选中位 4 对金标会话中位 24 turns（**0.17×/轮**）。**门（M1–M5 合取）：fail → 门保持关闭，I8 第二段（裁决提示，≈¥17）不派发、不立新预登记。**
+
+**派发前修掉的一处工作流 BUG**：第一次派发 run `51200872958` 在「下载语料」步骤失败、**¥0**（未进入抽取）。原因：`sha256sum --check`
+在仓库根目录读相对路径 `longmemeval_s_cleaned.json`，而文件下载在 `data/` 目录下；run `51094769414` 的 `expected_sha` 输入为空，这一检查分支
+从未被执行，所以缺陷一直在两个 I8 工作流里。修复：校验放进 `(cd "${{ github.workspace }}/data" && …)`（`i8-item-gold.yml` 与
+`i8-model-candidates.yml` 同修，commit `830ea242`→远端 `49ce82b2`），并由 `test_both_i8_workflows_check_the_expected_sha_where_the_file_was_written`
+钉住。
+
+**事后诊断（不是新的门尝试，不改变判决）**：19 道未覆盖题、44 条漏项（`count` 6 / `sum` 8 / `other` 5；10/19 题只漏 1 条）。
+按漏项形状分：6 条是「候选是金标短语的更短核心」（如候选 `5-piece Pearl Export` 对金标 `5-piece Pearl Export drum set`）、
+1 条词元 Jaccard ≥ 0.5（候选 `new silver necklace with a small pendant` 对金标 `silver necklace with pendant`）、**37 条无词面关系**。
+两类主因：
+
+1. **标注粒度**：`67e0d0f2` 一题 20 条金标 item 是逐门课程名，抽取器答 `8 edX courses` / `12 courses on Coursera`（该题 1 题漏 19 条）——
+   金标把「被计数的每一个」写成个体名，候选写成「N 门课」。
+2. **表述面**：金标 item 常带上下文修饰或数量（`drove for five hours`、`paid $20 to attend`、`$250 through sponsors`），抽取器给出的
+   是事件名或更短短语（`five hours to get there`、workshop 名称）。
+
+**按第 7 节**：M3 未过 → 门保持关闭；**不**用本轮数据事后改提示词、改上限（32→更大）或改模型重测。候选生成的失败点已从「词法」
+（41.5%）移到「表述/粒度与金标逐字包含的失配」（79.8%），但 90% 的硬门未过，I8 第二段继续不派发。下一个候选必须是不同的机制，
+且其动机须与本读数无关。

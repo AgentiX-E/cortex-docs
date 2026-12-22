@@ -62555,3 +62555,65 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`）——fastembed 交叉编码器清单不含、CPU 不可行；无 GPU 前不开 | 留出集宏均值 >0.5216 且池化 CI 下界 >0；ArguAna 不回退 >3 点 | GPU/API |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 **0.9656** | 不回落；新语义机制另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.328 I8 第一段第二轮：模型侧候选生成的项级覆盖门 79.8%（¥1.68566、run `51201337385`、门仍未过）
+
+**零、结论先行**：`I8` 第一段的两个确定性候选生成器都未过 90% 门（值型 45.7%、项级 41.5%、整小句 88.3% 且压缩消失）。本轮按新预登记
+`PREREGISTRATION-I8-MODEL-CANDIDATES.md`（先写后测）把候选生成换成**模型侧抽取**：`deepseek-chat`（temperature 0，`maxTokens 1024`，一次调用/题，
+**不**给金标答案、**不**读金标文件）读问题与金标会话，输出**每道题最多 32 条**逐字候选（规则明写，解析器硬截断并计 `overCap`），再与项名金标
+（`tools/i8-item-gold.json`，run `51094769414`，本轮不重标）比较。run **`51201337385`**（head `49ce82b2`）：94 调用、826,798 prompt + 4,008 completion token、
+**¥1.68566**、`failedCalls 0`、`budgetStopped 0`、`parseFailures 0`、`overCap 0`、`complete true`；读数：题级覆盖 **75/94 = 79.8%**（item 级 225/269 = 83.6%）、
+候选中位 **4**、候选块字符中位 **122.5**、对 24 turns **0.17×/轮**。**M1/M2/M4/M5 过，M3 未过（<90%）→ 门保持关闭，I8 第二段（裁决提示，≈¥17）不派发、
+不立新预登记**。本轮新测试 **16**（`test_i8_model_candidates.py` 8 + `test_model_candidate_coverage.py` 8），并把两处 I8 工作流里的
+`expected_sha` 校验路径 BUG 修掉（第一次派发 run `51200872958` 在下载步骤失败、**¥0**）。**本轮 ¥1.68566**，累计 **¥333.220488**；
+能力台账 44 行、验收 46 条、DISO 0.9656、LME-S 93.45% 均不变；可发布信号=**否**（npm 发布就绪，按指示不发布）。
+
+**一、改动清单**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/i8-model-candidates.mjs` | 模型侧候选抽取器：94 枚举题 × 1 调用；提示只含问题 + 金标会话 + 规则块（无金标答案）；`CANDIDATE_CAP=32`；`parseCandidates` 严格 JSON、超限截断并置 `overCap`；每调用前 `canAffordCall` 预算守卫；`--run-id` 随产物落盘 |
+| 2 | `cortex/tools/model-candidate-coverage.mjs` | 五判据门读数（M1 parse ≥95% 且 94 记录 / M2 overCap ≤5% / M3 coverage ≥90% / M4 候选中位 ≤32 且字符中位 ≤1,000 / M5 完成与预算）；复用 `scoreCoverage` 同一份包含判定与中位数算术 |
+| 3 | `cortex/tools/item-coverage.mjs` | 重构：抽出 `scoreCoverage` / `goldTurnsOf` / 导出 `median`，两条候选生成路径共用；确定性路径重算读数与上轮逐位一致（39/94、1,077、44.875） |
+| 4 | `cortex/tools/i8-model-candidates.json`、`cortex/tools/model-candidate-coverage-reading.json` | 提交的抽取产物（`runId 51201337385`，94 题、440 条候选）与门读数（79.8%，gate false） |
+| 5 | `cortex/.github/workflows/i8-model-candidates.yml`（新）、`i8-item-gold.yml`（修） | dispatch-only 抽取工作流；两处 `sha256sum --check` 改为在 `data/` 目录内校验下载文件（修复相对路径 BUG） |
+| 6 | `cortex/tools/__tests__/test_i8_model_candidates.py`、`test_model_candidate_coverage.py` | 16 测：人群、提示不含金标答案、fenced JSON/超限截断/坏形状、记录与汇总、账本与 429/400 可见性、预算停止、五判据逐条失败、部分记录不得过 M1、工作流校验路径 |
+| 7 | `cortex-docs/docs/PREREGISTRATION-I8-MODEL-CANDIDATES.md` | 预登记（pending→decided）与 §8 Result |
+| 8 | `cortex-docs/docs/03-execution-plan.md`、`docs/07-sota-v4-review-and-plan.md`、本报告 | §236.328 记录与六问回写 |
+
+**二、判据对照（M1–M5）**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **M1** parse/记录 | 94/94 = **100.0%** | ≥ 95% 且 94 记录 | 过 |
+| **M2** 上限遵守 | 0/94 = **0.0%** overCap | ≤ 5% | 过 |
+| **M3** 题级覆盖 | **75/94 = 79.8%**（item 225/269 = 83.6%） | ≥ 90% | **未过** |
+| **M4** 候选块预算 | 候选中位 **4**、字符中位 **122.5** | ≤ 32 且 ≤ 1,000 | 过 |
+| **M5** 完成与预算 | 94/94、failed 0、stopped 0、¥1.68566 ≤ ¥5 | 全部成立 | 过 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `node tools/i8-model-candidates.mjs --dry-run` | 94 prompts built, 0 calls |
+| run `51201337385`（`i8-model-candidates.yml`，`expected_sha d6f21ea9…`） | success；94 调用、826,798 + 4,008 token、**¥1.68566**、overCap 0、parseFailures 0 |
+| `node tools/model-candidate-coverage.mjs …` | `covered 75 (79.8%)`、`items 225/269 (83.6%)`、`median 4 (chars 122.5) over 24 turns (0.17)`、`M1=pass M2=pass M3=fail M4=pass M5=pass`、`gate fail` |
+| 确定性路径回归 | `item-coverage.mjs` 重构后重算仍为 39/94、中位 1,077、44.875、gate false（逐位一致） |
+| 新增测试 | **16 passed**（`test_i8_model_candidates.py` 8 + `test_model_candidate_coverage.py` 8）；相关四文件 **30 passed** |
+| 只读守卫 | readings-census `--check` 通过（29 committed readings）；export-census 无新孤儿；ledger 一致（44 行）；shell-interpolation 80 fragment clean |
+| 修复的 BUG | 首次派发 run `51200872958` 下载步骤失败（`sha256sum --check` 相对路径在仓库根跑，文件在 `data/`），**¥0**；两工作流同修 + 1 测 |
+| 评估→产品绑定自审（新要求） | `arm-config-guard`：5 个工作流与注册一致、6 处声明豁免；`registration-attest`：注册指纹 `sha256:f823a493…`；`registered-arm.test.ts` **15 pass**（裸调用 `assembleMemory` 提示词 == 注册臂提示词）；`acceptance-check` 46 条 EXIT=0；`arm-adoptions.json` 的 `resolution` 采纳带派发证据（`45543010618`） |
+| 两仓 CI | 见下回执（推送后回填） |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass；本轮为 I8 仪器侧候选生成读数，不改产品默认。可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**；LME-S 93.45% vs **Recallium 98.4%**、MR 84.30% vs **MemCog 92.48%**、MemoryAgentBench L4 84.50% vs **MemoryAgentBench 论文 54%** —— 均不变，整体非 SOTA。③ 新证据：模型侧候选把覆盖率从 41.5% 提到 **79.8%**（item 83.6%）而压缩 0.17×/轮，但 44 条漏项里 37 条与候选无词面关系，主因是**标注粒度**（一题 20 条课程名对 `8 edX courses`）与**表述面**（金标带上下文修饰如 `paid $20 to attend`、候选给事件名）；门仍关闭。另一个真 BUG：两个 I8 工作流的 `expected_sha` 校验路径错误（输入为空时从未触发）。④ 成本：本轮 **¥1.68566**（94 调用），另一次失败派发 ¥0；累计 **¥333.220488**（331.534828 + 1.68566）。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；`I8` 第一段候选生成三种方式全部未过 90% 门，第二段继续 blocked。⑥ 下一步见下。
+
+**五、剩余步骤更新**（次序不变）：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 第一段候选生成（三种生成器均未过门：45.7% / 41.5% / 模型侧 79.8%）→ 下一步须写一份**与本次读数无关动机**的新预登记，正视「逐字包含」与金标「标注粒度/表述面」的失配；或改测「裁决提示直接在窗口上枚举」 | 新预登记；覆盖 ≥90% 且压缩有界才允许派发裁决提示；裁决与读者自算计数相同率 <80%；MR 枚举子群 ≥+5 题 | 0 离线 / ~17 仅门过后 |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各行按预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 3 | 竞品 harness pilot（MRAgent 开源） | 固定 DeepSeek/GLM + 我方 500 题口径 | 待估 |
+| 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`） | 无 GPU 前不开 | GPU/API |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布 | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
