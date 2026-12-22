@@ -188,3 +188,11 @@
 - **离线复核（¥0）**：全部 27 个残差与 8 个 JFP 的通道归因；多数 JFP 来自模型选择与初始词法区，否决 `__` 限定词头尾名（1 TP/9 JFP）、token 连续包含（5 TP/13 JFP）、jaccard 0.5（+557 候选）、单候选无父类 ambiguous-label（1 TP/3 JFP）、单 token 别名前缀（262 不可判）、句中别名包含（1 TP/2 JFP）、英式/美式拼写折叠（0 候选）、`hasValue→value`（非唯一）。
 - **预登记**：`PREREGISTRATION-DISO-INDIVIDUAL-ALIAS.md` 已 decided；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
+
+---
+
+## 13. 本轮更新（§236.321）
+
+- **DISO 残差解剖（¥0 离线，无代码改动、无派发）**：对 run `51009129955`（`R+` micro F1 **0.9656**）在头 `7958080e` 的本地重放做全量归因，26 漏格 = 模型弃权 8 / 目标被同案占用 2 / 同名选错 1 / 被同案已有对挤出 3 / 候选生成空白 12；8 可判假阳 = 模型选择 6 + 初始词法规范 2；`thinkhome-brick` 是短板（11 漏格 + 4 JFP，F1 0.8800）。六条确定性规则离线模拟全部否决（最好 2 TP / 5 JFP）；`hasValue→rec#value` 源桶 3、目标桶 2 非单例且 fixture 无域/值域，结构性不可达。详见 `docs/ANALYSIS-DISO-RESIDUAL.md`；下一步只从 `thinkhome-brick` A/C 桶的候选上下文提示切入，新预登记先写判据再派发。
+- **预登记**：本轮不新增；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。

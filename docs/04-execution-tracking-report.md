@@ -62273,3 +62273,25 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | DISO 推理线两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9656 | ≤25 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.321 DISO Task 1 残差解剖（¥0 离线）：26 漏格 / 8 可判假阳的根因与六条被否决规则
+
+**零、结论先行**：对 run `51009129955`（`R+` micro F1 **0.9656**，tp 462 / judgeable 470 / pred 683）在提交头 `7958080e` 的本地重放做全量离线复算，**¥0、零派发**。26 格漏格按根因分为五桶：**A 模型弃权 8**（候选已含金标目标、`repeat=3` 后无选中；其中 6 格两同名候选、2 格单候选）／**B 目标被同案其他对占用 2**（`ACTION→Action` 被 `Action→Action` 占、`BuildingOntology#Window→rec#Window` 被 `EnergyResourceOntology#Window` 占）／**C 同名选错 1**（`ORGANISATION` 选 `foaf` 而非金标 `wordnet`）／**D 被同案已有对挤出 3**（`unitYear` 被 `unitYear→YR` JFP 占用、`Human→foaf#Person` 目标被 `PERSON` 占用、`OnOffSwitch` 目标被 `EnergyResourceOntology#Switch` 占用）／**E 候选生成空白 12**（含同义语义鸿沟 `Association→Organization`、`CONVOY→Caravan`、`Navigation→NavigationSystem` 与 P-P `hasValue→rec#value`）。8 个可判假阳中 6 个由模型选择产生、2 个来自初始词法/规范通道；`thinkhome-brick` 独占 11 漏格 + 4 JFP（F1 0.8800）。**六条新增确定性规则离线模拟全部否决**（单候选折叠标签准入 0 新对；父类锚定结构单例 13 候选 0 TP；token 包含+Jaccard 0.5 单候选 7 候选 2 TP/5 JFP；类定义词袋 0 TP/1 JFP；同名已匹配源目标复制 716 提案 1 TP；token 包含普查 849 源噪音海量）。属性 P-P 残差 `WeatherOntology#hasValue→rec#value` 源桶 3 个 `hasValue`、目标桶 2 个 `value`（`Brick#value`/`rec#value`），双侧都非单例，且 fixture `propertyMeta` 只有 `kind`/`label`、无域/值域，当前层结构性不可达。**本轮不改代码、不派发、不新增预登记**；分析全文见 `docs/ANALYSIS-DISO-RESIDUAL.md`。
+
+**一、总账**：逐对 `R+` F1：`brick-smartenv` 0.9730（漏 0 / JFP 1）、`city-brick` 0.8889（3 / 1）、`jc3iedm-brick` 0.9726（4 / 0）、`jc3iedm-facility` 0.9885（0 / 1）、`jc3iedm-mio` 0.9829（8 / 1）、`thinkhome-brick` 0.8800（11 / 4）；合计 26 漏格、8 可判假阳；重放与运行产物逐字段相等（`R+` micro P 0.982979 / R 0.946721 / F1 0.964509，macro F1 0.947649；`R` micro F1 0.902417、macro 0.848149）。
+
+**二、否决规则的判据意义**：以上否决结论来自同一把尺子——在既有 683 对预测量与 470 可判格上叠加规则提案，逐提案对照 `R+` 参考；只要新增可判假阳 > 0 且 TP 不足以把 F1 推过 0.9656，即判否决。单候选准入之所以危险，是因为「未匹配源 + 未占用目标」的单候选条目共 25 条，只有 2 条与金标相关，其余是 `…Object→Object`、`…State→state`、`Site→Site` 一类泛化头词。由此确定下一轮只能从提示/候选层（A/C 桶 9 格）切入，而非继续加名称规则。
+
+**三、文档与交付**：新增 `cortex-docs/docs/ANALYSIS-DISO-RESIDUAL.md`（含逐格清单、复现命令、六条否决规则表与「结构性不可达」证明）；本追踪追加本节；矩阵、SOTA 注记、推进计划同步；无 cortex 代码改动、无新 run、无新预登记（27 closed / 0 open 不变）。
+
+**四、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（`P1` unrun）不变；DISO 发布读数 **0.9656** 不变。② 竞品：DISO Task 1 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9656 仍居首（+0.0956）**。③ 新证据：残差归因（A 8 / B 2 / C 1 / D 3 / E 12）；确定性名称规则在 34 格上的上限为 2 TP/5 JFP，收益枯竭；`thinkhome-brick` 是短板（0.8800）；`hasValue` 属性格因双侧桶非单例 + fixture 无域/值域而不可达。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9656**（SOTA）；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 只对 `thinkhome-brick` 的 A/C 桶做**候选上下文**提示（候选附定义/父类，先离线枚举可区分性），再立 `PREREGISTRATION-DISO-CANDIDATE-CONTEXT.md`；重点两同名候选 `Space`/`Point` 与单候选弃权 `Control_zone`/`DeviceStatusProfile`，目标格 8+1 | 新预登记 F1–F5；新读数 >0.9656、零新增可判假阳、逐对不回落；先证明 `thinkhome-brick` 不增 JFP | ≤5 |
+| 2 | LME-S 7 个 aim 行（`S7` 0.50、`S8` −3.75、`S11` 39.6%、`S14` 85.8%、`S17` 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 3 | DISO 推理线两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9656 | ≤25 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
