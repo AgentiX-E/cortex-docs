@@ -62141,3 +62141,36 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | DISO 候选清单内 17 个 TP 的离线归因（规则类 / 候选生成 / 同名多候选） | ¥0；决定是否需要新的候选通道 | ¥0 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.317 DISO Task 1 个体同名桶规范源补齐 0.9568（F1–F5 全过；¥0.181146）
+
+**零、结论先行**：按预登记 `PREREGISTRATION-DISO-CANONICAL-INDIVIDUAL.md` 派发 `ontology-diso.yml` 默认管线（`complete=on`、`deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`），run **`50946481135`**（head `f4961b2e`、`success`，2026-12-22 01:38:27Z→01:40:30Z，约 2 分钟）读得 `R+` micro **P 0.984816 / R 0.930328 / F1 0.956797**（tp 454 / judgeable 461 / |A| 665 / |R| 488），macro P 0.966337 / R 0.919040 / F1 **0.940918**，`R` 次参考 micro P 0.993988 / R 0.814450 / F1 **0.895307**（tp 496 / judgeable 499 / |R| 609），macro F1 **0.841418**。**F1–F5 全过**：`meta.canonicalSameNameExtensions=11` 与本次归档补全重放逐字段相等；新增 11 对 = 2 个 `R+` 金标 TP（`jc3iedm-brick AIR→Brick#Air`、`AIR→BrickTag#Air`）+ 9 非可判 + **0 个可判假阳**；发布读数 **0.9546 → 0.9568**（+0.0022，较 LogMapLLM 0.870 **+0.0868**），本轮成本 **¥0.181146**，累计 **¥329.308062**。
+
+**一、判据（`PREREGISTRATION-DISO-CANONICAL-INDIVIDUAL.md` §4）**：
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、既有扩展计数 1/19/4/68/15/10/2/9、`canonicalSameNameExtensions=11`；`dropped` 六项齐全；归档补全重放逐字段相等 | 官方 `validate_global.py` 6/6 OK（105+58+34+290+133+45 = 665 cells）、`score_global.py` 6/6 逐对与本地相等；`meta` 全部符合（`selections=128`、`conflictsDropped=4`、`minorityDropped=6`、`extraChoice=3`、`dropped` 六项齐全）；重放 `meta`/`report` 与运行产物逐字段相等 | **通过** |
+| **F2** 目标指标 | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 > 0.9546 | **0.984816 / 0.930328 / 0.956797** | **通过** |
+| **F3** 次参考与宏平均 | `R` micro F1 ≥ 0.8933；`R+` macro F1 ≥ 0.9384；`R` macro F1 ≥ 0.8389 | `R` micro **0.895307**；`R+` macro **0.940918**；`R` macro **0.841418** | **通过** |
+| **F4** 无回归与机制可验证 | tp ≥ 452；judgeable − tp ≤ 7；`canonicalSameNameExtensions=11`；两 `AIR` 金标为 TP；新增可判假阳 0；六对 F1 不低 0.02 以上；准入计数不变 | tp **454**；judgeable − tp **7**；`canonicalSameNameExtensions=11`；两 `AIR` 对 TP；新增 11 = 2 TP + 9 非可判 + 0 可判假阳；`jc3iedm-brick` 0.9209→**0.9362**（+0.0153），其余五对不变；26/28 不变 | **通过** |
+| **F5** 成本 | ≤ ¥5 | **¥0.181146**（84 calls，61,581 + 7,248 tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳、登记新 SOTA 读数 | — | **采纳** |
+
+**二、读数对比**：micro P/R/F1：0.9847 / 0.9262 / 0.9546 → **0.9848 / 0.9303 / 0.9568**（+0.0001 / +0.0041 / **+0.0022**）；tp/judgeable/predicted：452/459/654 → **454/461/665**；macro F1 0.9384 → **0.9409**；`R` micro F1 0.8933 → **0.8953**；`R` macro F1 0.8389 → **0.8414**。逐对 `R+`：`brick-smartenv` 0.9730、`city-brick` 0.8889、`jc3iedm-brick` **0.9362**（64/64/122 → 66/66/133）、`jc3iedm-facility` 0.9885、`jc3iedm-mio` 0.9790、`thinkhome-brick` 0.8800。
+
+**三、归因**：本轮 `repeat=3` 抽样与基线归档**零漂移**（128 selections、`conflictsDropped=4`、`minorityDropped=6`、`extraChoice=3` 完全一致），差分精确等于新机制：歧义源个体同名桶（`AIR` / `AIR-1` / `AIR-2`）中 IRI local name 等于显式 label 的唯一规范源 `AIR`，与两个未占用同名目标 `Brick#Air`、`BrickTag#Air` 配对（2 TP）；另 9 个非可判（`HIGH→BrickTag#High`、`CO→Brick#CO`/`BrickTag#CO`、`FORCE→qudt#Force`、`DAY→qudt#DAY`、`ICE→Brick#Ice`/`BrickTag#Ice`、`GAMMA→qudt#Gamma`/`qudt#GAMMA`）；7 个可判假阳不变。剩余 `R+` 漏格 **34**（18 C-C / 15 I-I / 1 P-P）。
+
+**四、文档与交付**：cortex 提交 `f4961b2e`（本地 `ecb3cfc9`，5 文件：`ontology-diso.ts` + 6 单测、`diso-global.mjs` + `meta.canonicalSameNameExtensions`、`test_diso_global_cli.py` + 1 端到端测试、导出基线 1102 known orphans）；`ontology-diso.ts` 定向覆盖 99.83/99.7/100/100（新函数 100/100/100/100），cortex-eval `ontology-diso.test.ts` 80 passed、CLI pytest 24 passed、`export-census --check` 无新增孤儿；cortex-docs 预登记闭环 + 本追踪 + 矩阵 §9 + 推进计划 + SOTA 注记；cortex `docs/ONTOLOGY-KERNEL.md` 扩展段、measured runs bullet 与 P40 行。
+
+**五、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO 发布读数 **0.9568**。② 竞品：DISO Task 1 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9568 仍居首（+0.0868）**。③ 新证据：歧义个体同名桶的「IRI local name 等于显式 label」唯一规范源可作为确定性身份信号，一对多补回 `AIR` 两金标且零可判假阳；更宽的候选放宽与反向包含仍被离线否决。④ 成本：本轮 **¥0.181146**，累计 **¥329.308062**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9568**（SOTA）；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 34 格（18 C-C / 15 I-I / 1 P-P）与 7 个可判假阳的离线归因：`ORGANISATION→foaf` 误选、歧义标签文本/父类信号；先 ¥0 离线枚举再立预登记 | 新预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤5 |
+| 2 | LME-S 7 个 aim 行（`S7` reranking 0.50、`S8` aggregation contract −3.75、`S11` no-ranking 39.6%、`S14` no-vector 85.8%、`S17` query expansion 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 3 | DISO 推理线最后两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9568 | ≤25 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ≤5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
