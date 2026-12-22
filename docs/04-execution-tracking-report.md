@@ -62538,10 +62538,10 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `node tools/manual-examples.mjs` | `manual:check ok -- 8 page(s), 73 example(s) compiled, 3 contract table(s) matched (91/91 option(s) demonstrated), 14 specifier(s) known` |
 | `python3 -m pytest -p no:pylama tools/__tests__/test_card_vault_vectors.py -q` | **11 passed** |
 | 新增 + 手册/探针相关测试 | **31 passed**（`test_card_vault_vectors.py` 11 + `test_manual_examples.py` + `test_manual_browser_probe.py`） |
-| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | 见下回执（本地后台运行，CI Verify 同跑） |
+| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | **4,525 passed, 47 skipped, 323 subtests passed**（468.71s，EXIT=0） |
 | 只读守卫 | export-census `--check` 通过（2,545 exports / boundary 66）；ledger 44 行（32 product/10 gated/2 blocked/10 instrument/0 gap）；prereg 27 closed/0 open GATE PASS；docs-crosscheck 81/82（369 文档）；acceptance 正常；shell-interpolation 79 fragment clean |
-| 两仓 CI | cortex 远端 `56e045a0`：Verify run 待回执；cortex-docs 远端待推送 |
-| issue #7 | 推送后以提交与 CI 结果评论并关闭 |
+| 两仓 CI | cortex 远端 `56e045a0`：Verify run `51107922965` = **success**（4 job 全绿）；cortex-docs 远端 `c657518e`：check-analysis-record run `51108581168` = **success** |
+| issue #7 | 已以评论引用提交（`59ede3f4`→远端 `56e045a0`）、向量与两仓 CI 结果并关闭（`state: closed`） |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass；新契约补齐了此前只在源码注释里的卡库宿主体操（生命周期/凭证/擦除/本体/事件/联邦/保留/失败/向量/版本），且示例与向量进入门禁；可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**；LME-S 93.45% vs **Recallium 98.4%**、MR 84.30% vs **MemCog 92.48%**、L4 SH 84.50% vs **MemoryAgentBench 54%** —— 均不变，整体非 SOTA。③ 新证据：issue #7 的外部集成验证（35/35 真实进程断言）里提出的 6 条「容易踩错」事实逐条与源码核对成立（存储根空导出、导出函数收 `compiled.document`、`open` 只对 `defer`+claim、凭证 `stored:false+withheld`、`edit` 复核拒绝不改 `text`、`forget` 需 token 且 `list()` 返回墓碑）；其中 `compileOntology` **不做校验**由本轮写入「必须 `checkDl`」的契约并以向量钉住。④ 成本：本轮 **¥0**（无 LLM 调用、无新 run，仅文档/工具/测试），累计 **¥331.534828** 不变。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；本轮为产品成熟度（发布面契约 + 门禁）增量。⑥ 下一步见下。
 
