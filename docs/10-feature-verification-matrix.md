@@ -196,3 +196,12 @@
 - **DISO 残差解剖（¥0 离线，无代码改动、无派发）**：对 run `51009129955`（`R+` micro F1 **0.9656**）在头 `7958080e` 的本地重放做全量归因，26 漏格 = 模型弃权 8 / 目标被同案占用 2 / 同名选错 1 / 被同案已有对挤出 3 / 候选生成空白 12；8 可判假阳 = 模型选择 6 + 初始词法规范 2；`thinkhome-brick` 是短板（11 漏格 + 4 JFP，F1 0.8800）。六条确定性规则离线模拟全部否决（最好 2 TP / 5 JFP）；`hasValue→rec#value` 源桶 3、目标桶 2 非单例且 fixture 无域/值域，结构性不可达。详见 `docs/ANALYSIS-DISO-RESIDUAL.md`；下一步只从 `thinkhome-brick` A/C 桶的候选上下文提示切入，新预登记先写判据再派发。
 - **预登记**：本轮不新增；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
+
+---
+
+## 14. 本轮更新（§236.322）
+
+- **DISO 残差补记（¥0 离线，无代码改动、无派发）**：更正 §236.321 的桶 C 归类——`jc3iedm-mio ORGANISATION` 的两个候选 `foaf#Organization`、`wordnet#Organization` 都是 `R+` 金标，运行选 `foaf` 计 TP，属同源双金标只取一（14 个多金标源里唯一部分命中）；归档 `definition` 运行（run `50730565575`）在 9 个 A/C 格上 0 修复、新增 2 个可判假阳 + 1 个不可判预测；默认提示已带父类/types/aliases，全量候选父类名重叠 8/126、类型名重叠 0/136，9 格全 0。A/C 桶提示层两条路证否，`PREREGISTRATION-DISO-CANDIDATE-CONTEXT.md` 不再立；DISO 发布读数保持 **0.9656**。
+- **文献更新**：新入册 TSHMem（EMNLP 2026，LME S* 66.3）、APEX-MEM（ACL 2026，LME 86.2）、MRAgent（ICML 2026，LME J 72.95 / MRAgent* 86.76），均口径不同、不与 93.45% 混排；MRAgent 开源，列竞品 harness pilot 候选（需先立预登记）。
+- **预登记**：本轮不新增；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；浏览器轴 B1–B4 pass，`I8` 仍未派发（≈¥75）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。

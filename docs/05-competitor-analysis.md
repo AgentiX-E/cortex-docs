@@ -7044,3 +7044,27 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
   30.2%/51.5%；零模型模板解析器单跳 89–94% 但改写后立刻崩到 0–23.8%（单纯模板知识）。
   结论：**语义匹配与策略执行分离**是关键原语——与本仓 `temporal-engine` 的确定性日期算术、
   `supersession` 的确定性判定同向；L4 仪器需同时报"原句/改写"两档。
+
+## 附录 Y（2026-12-22）：竞品与前沿更新（§236.322）
+
+- **TSHMem**（EMNLP 2026 main，Feiyang Xu / Wenhao Yu / Li Xiang / Quanyu Dai / Irwin King；
+  <https://aclanthology.org/2026.emnlp-main.1034>）：Temporal-Semantic Hierarchical Memory Graph；对
+  **LongMemEval S***（300 QA、5 条拼接超长历史，平均 1,288 轮 / 343.6k token，gpt-4o-mini 主干、
+  gpt-4o 判官）报 **66.3**（TR **69.3** / KU **88.9** / MS **46.7**），LoCoMo 68.4。机制：把对话轮、
+  自足陈述、层级摘要、实体建成异质图，解析时间意图并把时间相关性注入图转移概率 + 跨层重排。
+  口径：S* 与我们的 LongMemEval-S 500 题不是同一集合，**不与 93.45% 混排**；方向与我们的
+  `temporal-engine` / 房间路由一致，无可直接搬运的新机制。
+- **APEX-MEM**（ACL 2026 long，`aclanthology.org/2026.acl-long.749` / arXiv `2604.14362`，Amazon AGI）：
+  领域无关本体支撑的**属性图**（会话/轮次/事件/事实/实体分层）+ **append-only** 存储 + 多工具检索代理
+  （实体链接、GraphQL/GraphSQL 遍历、混合搜索；工具调用上限 40；抽取用 Claude Sonnet 4.5 + Haiku 4.5）。
+  报 **LoCoMo 88.88**（GPT-5）、**LongMemEval 86.2**（Claude 4.5 Sonnet）、SealQA-Hard 40.15；
+  读者/判官与题集口径与我方不同，**不可与我们 93.45% 相减**；append-only + 检索时消解冲突与我们的
+  `supersession` 同向。
+- **MRAgent**（ICML 2026 poster 60697，arXiv `2606.06036`，代码 <https://github.com/Ji-shuo/MRAgent>）：
+  Cue–Tag–Content 关联图 + 主动重构（把推理嵌入多步检索、按证据剪枝）。LongMemEval 综合分 **J 72.95**
+  （Gemini 建库/记忆），**MRAgent* 86.76**（Gemini 建库 + Claude 检索）；LoCoMo 84.21 → 88.32；
+  LongMemEval 每题 **118k token**（含建库，A-Mem 632k / Mem0 245k）。口径为 LLM-Judge J 且单题 token
+  含建库，**不可与我们的 per-question prompt tokens 直接比**；主动多步检索属 MemCog 族（已评估并门控）。
+  因代码开源，列为**竞品 harness pilot 候选**——须先核协议可比性并立预登记，不在本轮派发。
+- **在册项不重复入账**：MemCog（arXiv 2605.28046，MR 92.48 / LME 95.8）、Agent Zero Memory 95.60、
+  Recallium 98.41、ContextStream 96.82 等已在附录 V/W/X 与白皮书记录；本轮三篇均无六元组齐全的同台读数。

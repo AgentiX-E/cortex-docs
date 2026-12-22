@@ -62276,7 +62276,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 
 ## §236.321 DISO Task 1 残差解剖（¥0 离线）：26 漏格 / 8 可判假阳的根因与六条被否决规则
 
-**零、结论先行**：对 run `51009129955`（`R+` micro F1 **0.9656**，tp 462 / judgeable 470 / pred 683）在提交头 `7958080e` 的本地重放做全量离线复算，**¥0、零派发**。26 格漏格按根因分为五桶：**A 模型弃权 8**（候选已含金标目标、`repeat=3` 后无选中；其中 6 格两同名候选、2 格单候选）／**B 目标被同案其他对占用 2**（`ACTION→Action` 被 `Action→Action` 占、`BuildingOntology#Window→rec#Window` 被 `EnergyResourceOntology#Window` 占）／**C 同名选错 1**（`ORGANISATION` 选 `foaf` 而非金标 `wordnet`）／**D 被同案已有对挤出 3**（`unitYear` 被 `unitYear→YR` JFP 占用、`Human→foaf#Person` 目标被 `PERSON` 占用、`OnOffSwitch` 目标被 `EnergyResourceOntology#Switch` 占用）／**E 候选生成空白 12**（含同义语义鸿沟 `Association→Organization`、`CONVOY→Caravan`、`Navigation→NavigationSystem` 与 P-P `hasValue→rec#value`）。8 个可判假阳中 6 个由模型选择产生、2 个来自初始词法/规范通道；`thinkhome-brick` 独占 11 漏格 + 4 JFP（F1 0.8800）。**六条新增确定性规则离线模拟全部否决**（单候选折叠标签准入 0 新对；父类锚定结构单例 13 候选 0 TP；token 包含+Jaccard 0.5 单候选 7 候选 2 TP/5 JFP；类定义词袋 0 TP/1 JFP；同名已匹配源目标复制 716 提案 1 TP；token 包含普查 849 源噪音海量）。属性 P-P 残差 `WeatherOntology#hasValue→rec#value` 源桶 3 个 `hasValue`、目标桶 2 个 `value`（`Brick#value`/`rec#value`），双侧都非单例，且 fixture `propertyMeta` 只有 `kind`/`label`、无域/值域，当前层结构性不可达。**本轮不改代码、不派发、不新增预登记**；分析全文见 `docs/ANALYSIS-DISO-RESIDUAL.md`。
+**零、结论先行**：对 run `51009129955`（`R+` micro F1 **0.9656**，tp 462 / judgeable 470 / pred 683）在提交头 `7958080e` 的本地重放做全量离线复算，**¥0、零派发**。26 格漏格按根因分为五桶：**A 模型弃权 8**（候选已含金标目标、`repeat=3` 后无选中；其中 6 格两同名候选、2 格单候选）／**B 目标被同案其他对占用 2**（`ACTION→Action` 被 `Action→Action` 占、`BuildingOntology#Window→rec#Window` 被 `EnergyResourceOntology#Window` 占）／**C 同源双金标只取一 1**（`ORGANISATION` 选 `foaf` 计 TP；`foaf` 与 `wordnet` 都在 `R+` 金标里，该格缺的是第二个金标；§236.322 更正原「同名选错」表述）／**D 被同案已有对挤出 3**（`unitYear` 被 `unitYear→YR` JFP 占用、`Human→foaf#Person` 目标被 `PERSON` 占用、`OnOffSwitch` 目标被 `EnergyResourceOntology#Switch` 占用）／**E 候选生成空白 12**（含同义语义鸿沟 `Association→Organization`、`CONVOY→Caravan`、`Navigation→NavigationSystem` 与 P-P `hasValue→rec#value`）。8 个可判假阳中 6 个由模型选择产生、2 个来自初始词法/规范通道；`thinkhome-brick` 独占 11 漏格 + 4 JFP（F1 0.8800）。**六条新增确定性规则离线模拟全部否决**（单候选折叠标签准入 0 新对；父类锚定结构单例 13 候选 0 TP；token 包含+Jaccard 0.5 单候选 7 候选 2 TP/5 JFP；类定义词袋 0 TP/1 JFP；同名已匹配源目标复制 716 提案 1 TP；token 包含普查 849 源噪音海量）。属性 P-P 残差 `WeatherOntology#hasValue→rec#value` 源桶 3 个 `hasValue`、目标桶 2 个 `value`（`Brick#value`/`rec#value`），双侧都非单例，且 fixture `propertyMeta` 只有 `kind`/`label`、无域/值域，当前层结构性不可达。**本轮不改代码、不派发、不新增预登记**；分析全文见 `docs/ANALYSIS-DISO-RESIDUAL.md`。
 
 **一、总账**：逐对 `R+` F1：`brick-smartenv` 0.9730（漏 0 / JFP 1）、`city-brick` 0.8889（3 / 1）、`jc3iedm-brick` 0.9726（4 / 0）、`jc3iedm-facility` 0.9885（0 / 1）、`jc3iedm-mio` 0.9829（8 / 1）、`thinkhome-brick` 0.8800（11 / 4）；合计 26 漏格、8 可判假阳；重放与运行产物逐字段相等（`R+` micro P 0.982979 / R 0.946721 / F1 0.964509，macro F1 0.947649；`R` micro F1 0.902417、macro 0.848149）。
 
@@ -62294,4 +62294,47 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 2 | LME-S 7 个 aim 行（`S7` 0.50、`S8` −3.75、`S11` 39.6%、`S14` 85.8%、`S17` 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
 | 3 | DISO 推理线两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9656 | ≤25 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.322 DISO 残差补记（¥0 离线）：桶 C 事实更正、9 个 A/C 格的定义上下文取证、结构信号普查与文献更新（SOTA 读数保持 **0.9656**）
+
+**零、结论先行**：本轮仍是 **¥0 离线复核，无代码改动、无新 run、无新预登记**。两件实质发现：**其一（事实更正）**，`jc3iedm-mio` 的 `ORGANISATION` 在 `R+` 参考里有 **两个**金标（`foaf#Organization` 与 `wordnet#Organization`），发布运行选的 `foaf` 被官方脚本计为 **TP**，所以 §236.321 的「C 同名选错（选 `foaf` 而非金标 `wordnet`）」表述有误；该格是**同源双金标只取其一**（召回漏），六个本体对里 14 个多金标源中只有这 1 个部分命中。**其二（机制取证）**，归档的 `--class-context definition` 运行（run `50730565575`）在这 9 个 A/C 格上 **0 修复、新增 2 个可判假阳**（`city-brick Workspace/3.0/workspace#Space → Brick#Space`、`thinkhome-brick wgs84_pos#Point → rec#Point`）+ 1 个不可判预测、6 格不变；默认提示本就带父类与 types/aliases，全量候选里父类名重叠仅 **8/126**、类型名重叠 **0/136**，这 9 格全部 0 重叠。据此，§236.321 留下的 `PREREGISTRATION-DISO-CANDIDATE-CONTEXT.md` **不再立**：A/C 桶的提示层两条路（定义文本、父类/类型结构）均已被证否。DISO Task 1 发布读数保持 **0.9656**，成本 ¥0、累计 **¥329.851692** 不变。分析全文见 `docs/ANALYSIS-DISO-RESIDUAL.md`（§1–§8 + §9 补记）。
+
+**一、桶 C 的更正（有据）**：`jc3iedm-mio.silver.rdf` 中 `=` 单元 274 个、去重后 267 对，含 `ORGANISATION → foaf#Organization` 与 `ORGANISATION → wordnet#Organization` 两条；本轮重放 `/tmp/rdf-510/jc3iedm-mio.rdf` 含 `foaf` 对，`score_global.py` 计 TP（tp 259 / 可判 260 / 参考 267，F1 0.9829 与此一致）。全量统计：`jc3iedm-brick` 9 个多金标源、`jc3iedm-mio` 5 个，除 `ORGANISATION` 外全部完整命中（partial=0）。已在 §236.321 段内就地标注更正，`ANALYSIS-DISO-RESIDUAL.md` 的桶表与逐格表同步改词。
+
+**二、9 个 A/C 格在归档 `definition` 运行里的表现**（`diso-completions.json` 逐源对照，本轮重放与归档产物同口径；定义运行在个体别名等六个扩展之前，整表数字不与 0.9656 直接相减）：
+
+| # | 格 | 桶 | R+ 金标 | `none` 选 | `definition` 选 | 判定 |
+| ---: | --- | --- | --- | --- | --- | --- |
+| 1 | `city-brick` `Workspace/3.0/workspace#Space` | A | `rec#Space` | 无 | `Brick#Space` | 新增可判假阳 |
+| 2 | `jc3iedm-brick` `Control_zone` | A（单候选） | `rec#AccessControlZone` | 无 | 无 | 不变 |
+| 3 | `jc3iedm-mio` `ORGANISATION` | C | `foaf` + `wordnet` | `foaf`（TP） | `foaf`（TP） | 不变（仍漏 `wordnet`） |
+| 4 | `thinkhome-brick` `wgs84_pos#Point` | A | `Brick#Point` | 无 | `rec#Point` | 新增可判假阳 |
+| 5 | `thinkhome-brick` `Gas` | A（个体） | `BrickTag#Gas` | 无 | 无 | 不变（个体提示不受 `classContext` 影响） |
+| 6 | `thinkhome-brick` `Heat` | A（个体） | `BrickTag#Heat` | 无 | 无 | 不变 |
+| 7 | `thinkhome-brick` `Water` | A（个体） | `Brick#Water` | 无 | 无 | 不变 |
+| 8 | `thinkhome-brick` `Hail` | A（个体） | `Brick#Hail` | 无 | 无 | 不变 |
+| 9 | `thinkhome-brick` `DeviceStatusProfile` | A（单候选） | `2020#DeviceStatus` | 无 | 无 | 不变 |
+
+另多出 1 条不可判预测 `CityOWL/CWA/3.0/workspace#Space → Brick#Space`。两个新 JFP 的源都在 `R+` 源实体集合内，按官方规则可判。定义运行的整表读数（`R+` micro P 0.9683 / R 0.8770 / F1 0.9204，tp 428 / 可判 442 / 预测 551 / 参考 488，84 calls，74,142 + 7,394 tokens，¥0.207436）已在 §236.299 记负结果，本轮不再重复派发。
+
+**三、结构信号普查**：默认 `classContext: none` 提示已把父类（类）与 types/aliases（个体）写入候选行；`/tmp/items.json` 全量：类候选 **126** 条中只 **8** 条与某候选共享父类名，个体候选 **136** 条中 **0** 条共享类型名；9 格全部 0 重叠。因此「父类/类型确定性消歧」在本层无可用的普遍信号，不能立规则。
+
+**四、竞品与文献更新（写入 `05-competitor-analysis.md` 附录 Y）**：复核三篇此前未入册的工作——**TSHMem**（EMNLP 2026 main，`aclanthology.org/2026.emnlp-main.1034`：LongMemEval S* 300 QA、gpt-4o-mini 主干 66.3，TR 69.3 / KU 88.9 / MS 46.7，LoCoMo 68.4；S* 是 300 题拼接超长集，与我们的 500 题 LongMemEval-S 口径不同）、**APEX-MEM**（ACL 2026 long，`aclanthology.org/2026.acl-long.749` / arXiv 2604.14362，Amazon：LoCoMo 88.88、LongMemEval 86.2（Claude 4.5 Sonnet）、SealQA-Hard 40.15；属性图 + append-only + 多工具检索代理，工具调用上限 40，读者/判官协议与我们不同）、**MRAgent**（ICML 2026 poster 60697，arXiv 2606.06036，代码 `github.com/Ji-shuo/MRAgent`：Cue–Tag–Content 图 + 主动重构；LongMemEval J 72.95（Gemini 记忆）与 MRAgent* 86.76（Gemini 建库 + Claude 检索），每题 118k token 含建库）。另 MemCog（arXiv 2605.28046）与 Agent Zero Memory（95.60）已在册，不重复入账。三篇均不构成可立即搬进 cortex 的新机制：TSHMem 的时间意图注入与我们的 `temporal-engine`/房间路由同向，APEX-MEM 的 append-only + 检索时消解与 `supersession` 同向，MRAgent 的主动多步检索属 MemCog 族（已评估并门控）；其中 MRAgent 开源，是未来竞品 harness pilot 的候选，但必须先立预登记与预算，不在本轮派发。
+
+**五、产品/成熟度与 LME-S 状态复核（¥0，无变化）**：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（`P1` unrun）不变；浏览器轴 `B1–B4` 仍全 pass，`I6`（净 0 关闭）、`I7`（两格已由 `S11` 39.55% 与 `S15` 89.40% 量过）、`#25`（已移出产品包）均已结清，**`I8`（候选集裁决与双时态，R2/R3 两段、5 次派发 ≈¥75）仍未派发**，是本轮之后成熟度侧唯一未动的大项；LME-S 七个 aim 行（`S7` 0.50、`S8` −3.75、`S11` 39.6%、`S14` 85.8%、`S17` 1.75、`C1` 7,326、`C3` 147.4%）读数不变，`P1` provider portability 仍受智谱余额历史阻塞；两仓 open issues=0、open PR=0，cortex Dependabot 0 open（enabled），cortex-docs Dependabot alerts disabled（HTTP 403）。
+
+**六、文档与交付**：`docs/ANALYSIS-DISO-RESIDUAL.md`（§9 补记 + 桶 C 与 §4/§7 更正）；本追踪（§236.321 就地更正 + 本节）；`docs/10-feature-verification-matrix.md` §14；`docs/07-sota-v4-review-and-plan.md`；`docs/cortex设计优化和实现推进计划.md`；`docs/05-competitor-analysis.md` 附录 Y。无 cortex 仓库改动（无代码、无新读数、`ONTOLOGY-KERNEL.md` 无需新增行）。
+
+**七、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（`P1` unrun）不变；预登记 27 closed / 0 open 不变；DISO 发布读数 **0.9656** 不变。② 竞品：DISO Task 1 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9656 仍居首（+0.0956）**。③ 新证据：桶 C 更正（同源双金标只取一，预测 `foaf` 计 TP）；定义上下文在 9 个 A/C 格 0 修复、新增 2 个可判假阳；父类/类型结构重叠 8/126 与 0/136，9 格全 0；三篇新文献口径不可比、无直接可搬机制。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9656**（SOTA）；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下。
+
+**八、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 候选集裁决与双时态（R2/R3 两段；成熟度侧唯一未动的大项） | 新预登记 F1–F5；判据先写后派发 | ~75 |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发；`P1` 需智谱余额 | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源，协议不同；先核可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
+| 5 | DISO Task 1 保持在 **0.9656**：A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则已枯竭；不再立候选上下文预登记 | 不回落；若将来有语义层新机制须另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
