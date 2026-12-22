@@ -1,7 +1,7 @@
 # 预登记：DISO Task 1 未匹配规范个体向已匹配同名局部名目标扩展（`canonicalMatchedNameExtensions`）
 
-> 状态：**pending（待派发）**。
-> 处理臂：`ontology-diso.yml` 默认管线（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`）；cortex 提交为新增 `extendDisoIndividualCanonicalMatchedNamePairs`、`tools/diso-global.mjs` 接线记录 `meta.canonicalMatchedNameExtensions`、4 条单测 + 1 条 CLI 端到端测试、导出基线重建为 1104 known orphans；无工作流输入变更、无额外模型调用。
+> 状态：**decided（F1–F5 全过；新 SOTA 读数 0.9634，未匹配规范个体的已匹配同名局部名目标扩展纳入默认词法区；见 §6）**。
+> 处理臂：`ontology-diso.yml` 默认管线（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`）；cortex 提交 `f4073cfd`（新增 `extendDisoIndividualCanonicalMatchedNamePairs`、`tools/diso-global.mjs` 接线记录 `meta.canonicalMatchedNameExtensions`、4 条单测 + 1 条 CLI 端到端测试、导出基线重建为 1104 known orphans）；无工作流输入变更、无额外模型调用。
 > 对照（当前发布读数）：run `50954735681`（`deepseek-chat`、`choices`、`repeat=3`、`extension=off`；`R+` micro P **0.984914** / R **0.936475** / F1 **0.960084**，tp 457 / judgeable 464 / |A| 669 / |R| 488；macro P 0.966337 / R 0.925707 / F1 **0.944611**；`R` 次参考 micro P 0.994024 / R 0.819376 / F1 **0.898290**，tp 499 / judgeable 502 / |R| 609，macro P 0.984594 / R 0.765794 / F1 **0.845112**；84 calls、61,581 + 7,270 tokens、¥0.181322；既有扩展计数 1/19/4/68/15/10/2/11/3/9、`completions.added=129`、`dropped=0`）。
 > 关联：§236.318（0.9601 读数）；剩余 `R+` 31 格（18 C-C / 12 I-I / 1 P-P）、7 个可判假阳。
 
@@ -19,7 +19,7 @@
 - 新增 **8 对** = **3 个 `R+` 金标 TP**（`jc3iedm-brick DEG→qudt#DEG`、`jc3iedm-mio MINUTE→sweet#minute`、`SECOND→sweet#second`）+ **1 个可判假阳**（`jc3iedm-mio FOOT→Foot`）+ **4 个不可判**；
 - `R+` micro **P 0.9829 / R 0.9426 / F1 0.9623**（tp 460 / judgeable 468 / |A| 677 / |R| 488；较基线 **+0.0023**）；macro P 0.9657 / R 0.9292 / F1 **0.9461**；`R` micro P 0.9921 / R 0.8243 / F1 **0.9004**、macro F1 **0.8466**。
 
-离线同时确认：把规则收紧为「只收显式 label 缺失或 label 与 local 折叠相等的目标」会排除 `FOOT`（0 新增可判假阳）但同时排除 `DEG`，只得 2 TP（F1 0.9623 的近似相等版本 0.96226）；把规则放宽为「源非规范（编号重复体也匹配）」会多出 `AIR-1`/`AIR-2`→`Air` 等 4 个可判假阳，F1 明显回落。因此按预登记只采纳**源规范 + 目标已占用 + 目标 local name 折叠同名**版本。
+离线同时确认：把规则收紧为「只收显式 label 缺失或 label 与 local 折叠相等的目标」会排除 `FOOT`（0 新增可判假阳）但同时排除 `DEG`，只得 2 TP（2TP+0FP 版本 F1 0.962264）；把规则放宽为「源非规范（编号重复体也匹配）」会多出 `AIR-1`/`AIR-2`→`Air` 等 4 个可判假阳，F1 明显回落。因此按预登记只采纳**源规范 + 目标已占用 + 目标 local name 折叠同名**版本。
 
 **泛化约束**：只使用标准 `rdfs:label`（显式 label，空白即空）、IRI local name（标准 `#`/`/` 后缀切分）、空白+大小写折叠键、已对齐端点占用状态；不写入任何本体/类名/命名空间/参考对白名单，不读取数据集名或参考；任意 DISO 对与任意 OWL 本体对成立。
 
@@ -63,3 +63,36 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f class_context=none -f answer_format=auto -f extension=off
 ```
+
+## 6. Outcome（已判定：F1–F5 全过 → 采纳，新 SOTA 读数 0.9634）
+
+**判定先行**：run **`50959662877`**（head `f4073cfd`，`success`，`deepseek-chat`、`repeat=3`、`choices`、`class_context=none`、`extension=off`、84 calls）读得 `R+` micro **P 0.982942 / R 0.944672 / F1 0.963427**（tp 461 / judgeable 469 / |A| 678 / |R| 488），macro P 0.965882 / R 0.931703 / F1 **0.947627**，`R` 次参考 micro P 0.992110 / R 0.825944 / F1 **0.901434**（tp 503 / judgeable 507 / |R| 609），macro P 0.983950 / R 0.770701 / F1 **0.847700**。**F1–F5 全部通过**：`meta.canonicalMatchedNameExtensions=8` 与本次运行自身归档补全的重放逐字段相等；新增 8 对 = 3 个 `R+` 金标 TP（`DEG→qudt#DEG`、`MINUTE→sweet#minute`、`SECOND→sweet#second`）+ 1 个可判假阳（`FOOT→geo-measurement#Foot`）+ 4 个不可判；另 1 个 `repeat=3` 抽样的 `thinkhome-brick` 全一致选择补回 `BuildingOntology#Window→rec#Window`（TP）；发布读数由 **0.9601 → 0.9634**（**+0.0033**，较 LogMapLLM 0.870 **+0.0934**），本轮成本 **¥0.181178**，累计 **¥329.670562**。
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| F1 | 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、既有扩展计数 1/19/4/68/15/10/2/11/3/9、`canonicalMatchedNameExtensions=8`；`meta.dropped` 六项齐全；本次归档补全重放逐字段相等 | 官方 `validate_global.py` 6/6 OK（58+34+142+45+293+106 = 678 cells）、`score_global.py` 6/6 与本地逐字段相等；`meta` 全部符合（`selections=130`、`conflictsDropped=5`、`minorityDropped=0`、`extraChoice=3`、`dropped` 六项齐全、`complete=true`）；用本次归档 `diso-completions.json` 重放 `diso-global.mjs` 得到的 `meta`/`report` 与运行产物逐字段相等 | **通过** |
+| F2 | 目标指标（主判据） | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 > 0.960084 | **P 0.982942 / R 0.944672 / F1 0.963427**（tp 461 / judgeable 469 / \|A\| 678 / \|R\| 488） | **通过** |
+| F3 | 次参考与宏平均不回落 | `R` micro F1 ≥ 0.8983；`R+` macro F1 ≥ 0.9446；`R` macro F1 ≥ 0.8451 | `R` micro **0.901434**（P 0.992110 / R 0.825944，tp 503 / judgeable 507）；`R+` macro P 0.965882 / R 0.931703 / F1 **0.947627**；`R` macro P 0.983950 / R 0.770701 / F1 **0.847700** | **通过** |
+| F4 | 无回归与机制可验证 | tp ≥ 457；judgeable − tp ≤ 8；`meta.canonicalMatchedNameExtensions=8`；`DEG→qudt#DEG`、`MINUTE→sweet#minute`、`SECOND→sweet#second` 均为 TP；新增对中可判假阳 ≤ 1；六对 `R+` F1 均不得比基线低 0.02 以上；准入计数不变 | tp **461**；judgeable − tp **8**；`canonicalMatchedNameExtensions=8`；三个金标对均为 TP；机制新增 8 对 = 3 TP + 1 可判假阳（`FOOT→Foot`）+ 4 不可判；另有抽样漂移 +1 TP（`BuildingOntology#Window→rec#Window`）；`jc3iedm-brick` 0.9583→**0.9655**、`jc3iedm-mio` 0.9790→**0.9810**、`thinkhome-brick` 0.8800→**0.8889**，其余三对不变；准入 26/28 不变 | **通过** |
+| F5 | 成本 | `spentCny ≤ ¥5` | **¥0.181178**（84 calls，61,581 prompt + 7,252 completion tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳进默认管线并登记新 SOTA 读数 | — | 新 SOTA 读数 **0.9634**（+0.0934 vs LogMapLLM 0.870） | **采纳** |
+
+**一、读数与基线对比（`R+` 为主）**：
+
+| 指标 | 基线 `50954735681` | 本轮 `50959662877` | Δ |
+| --- | ---: | ---: | ---: |
+| micro P / R / F1 | **0.9849 / 0.9365 / 0.9601** | **0.9829 / 0.9447 / 0.9634** | −0.0020 / +0.0082 / **+0.0033** |
+| tp / judgeable / predicted | 457 / 464 / 669 | 461 / 469 / 678 | +4 / +5 / +9 |
+| macro P / R / F1 | 0.9663 / 0.9257 / **0.9446** | 0.9659 / 0.9317 / **0.9476** | −0.0005 / +0.0060 / **+0.0030** |
+| `R` micro P / R / F1 | 0.9940 / 0.8194 / **0.8983** | 0.9921 / 0.8259 / **0.9014** | −0.0019 / +0.0066 / **+0.0031** |
+| `R` macro F1 | 0.8451 | 0.8477 | +0.0026 |
+| prompt / completion tokens | 61,581 / 7,270 | 61,581 / 7,252 | 0 / −18 |
+| 成本 CNY | ¥0.181322 | ¥0.181178 | 同规模 |
+
+**二、归因**：与离线投影的差分是 1 个 `repeat=3` 抽样漂移——`thinkhome-brick` 的 `BuildingOntology#Window → rec#Window` 在三次采样中全一致（`minorityDropped=0`、`selections 129→130`），此前该源在三票中未被选中；该对为 `R+` 金标 TP，使 `tp`/`judgeable` 各 +1。机制新增 8 对与投影逐对相等：3 TP（`jc3iedm-brick DEG→qudt#DEG`、`jc3iedm-mio MINUTE→sweet#minute`、`SECOND→sweet#second`）+ 1 可判假阳（`jc3iedm-mio FOOT→geo-measurement#Foot`）+ 4 不可判（`FT→qudt#FT`、`IN→qudt#IN`、`MIXED→BrickTag#Mixed`、`NO→BrickTag#No`）。逐对 `R+`：`jc3iedm-brick` 69/69/137 0.9583 → **70/70/142 0.9655**；`jc3iedm-mio` 256/256/290 0.9790 → **258/259/293 0.9810**；`thinkhome-brick` 55/59/105 0.8800 → **56/60/106 0.8889**；其余三对不变。
+
+**三、残差**：`R+` 漏格 488−461 = **27 格**（17 C-C / 9 I-I / 1 P-P），可判假阳 7→**8**（新增 `jc3iedm-mio FOOT→Foot`）。
+
+**四、文档与交付**：cortex 提交 `f4073cfd`（5 文件：`ontology-diso.ts` + 4 单测、`diso-global.mjs`、`test_diso_global_cli.py` + 1 端到端测试、导出基线 1104 known orphans）；`ontology-diso.ts` 定向覆盖 99.85/99.73/100/100；`ontology-diso.test.ts` 89 passed、CLI pytest 26 passed、`export-census --check` 无新增孤儿。本轮成本 **¥0.181178**，累计 **¥329.670562**。
+
+**五、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；DISO 发布读数 **0.9634**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9634 仍居首（+0.0934）**。③ 新证据：未匹配规范源在目标已被同桶重复体或不同 label 词法源占用时仍须通过 IRI local name 补齐（目标仅 local name 携带身份，显式 label 可异或缺失）；该规则 3 TP + 1 可判假阳（`FOOT` 个例），净 F1 +0.0033；收紧到显式 label 缺失/一致只得 2 TP，放宽到非规范源会多 4 个可判假阳。④ 成本：本轮 **¥0.181178**，累计 **¥329.670562**。⑤ 位置与差距：DISO 0.9634 SOTA；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步：剩余 27 格与 8 个可判假阳的离线归因、LME-S 7 个 aim 行与 `P1`、六集重排新候选、`supersede`。

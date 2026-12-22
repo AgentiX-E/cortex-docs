@@ -171,3 +171,11 @@
 - **DISO**：新增已匹配规范个体的规范同名目标扩展（`extendDisoIndividualCanonicalTargetPairs`，cortex `6dcf5655` → 远端 `e4ee376e`）；run `50954735681` 读得 `R+` micro **P 0.984914 / R 0.936475 / F1 0.960084**（tp 457 / judgeable 464 / |A| 669 / |R| 488），macro F1 0.944611，`R` micro F1 0.898290；F1–F5 全过，新 SOTA 读数 **0.9601**（+0.0901 vs LogMapLLM 0.870）；`CartesianVolume` 被规范化目标条件拒绝；剩余 31 格（18 C-C / 12 I-I / 1 P-P）、可判假阳 7；成本 ¥0.181322，累计 ¥329.489384。
 - **预登记**：`PREREGISTRATION-DISO-CANONICAL-TARGET.md` 已 decided；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
+
+---
+
+## 11. 本轮更新（§236.319）
+
+- **DISO**：新增未匹配规范个体向已匹配同名局部名目标扩展（`extendDisoIndividualCanonicalMatchedNamePairs`，cortex `a5f1ba73` → 远端 `f4073cfd`）；run `50959662877` 读得 `R+` micro **P 0.982942 / R 0.944672 / F1 0.963427**（tp 461 / judgeable 469 / |A| 678 / |R| 488），macro F1 0.947627，`R` micro F1 0.901434；F1–F5 全过，新 SOTA 读数 **0.9634**（+0.0934 vs LogMapLLM 0.870）；机制新增 8 对 = 3 TP + 1 可判假阳（`FOOT→Foot`）+ 4 不可判，抽样漂移另补 1 TP（`BuildingOntology#Window→rec#Window`）；剩余 27 格（17 C-C / 9 I-I / 1 P-P）、可判假阳 8；成本 ¥0.181178，累计 ¥329.670562。
+- **预登记**：`PREREGISTRATION-DISO-CANONICAL-LOCAL.md` 已 decided；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
