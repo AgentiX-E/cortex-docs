@@ -214,3 +214,11 @@
 - **契约与覆盖**：新增/改写 8 个测试（`retry.test.ts` 5、`llm.test.ts` 1、`llm-quota.test.ts` 1、`test_quota_probe.py` 1）；cortex-ai **28 files / 491 tests**，四维覆盖 **100/100/100/100**；cortex-eval **193 files / 4,575 tests**；tools 全量 **4,494 passed / 47 skipped / 321 subtests**；build/lint/typecheck/format、acceptance-check、prereg、census、ledger、docs-crosscheck 全过。
 - **预登记**：本轮不新增；27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；浏览器轴 B1–B4 pass，`I8` 仍未派发（≈¥75）；DISO 0.9656 不变；累计成本 **¥329.851692** 不变；可发布信号=**否**（npm 发布就绪，不发布）。
+
+---
+
+## 16. 本轮更新（§236.324）
+
+- **I8 第一段（¥0、无派发）**：`AssembledPrompt.rankingIds` 身份序列（`prompt.ts`，`ranking-identity.test.ts` 5 测，去掉 id 变异 3/5 红）；`candidate-values.ts` 值保留去重（`candidateValueKey`/`groupCandidateValues`，9 测、覆盖 100/100/100/100，boundary 组 64→66）；`tools/candidate-coverage.mjs` 在 94 枚举题上读数 **覆盖 43/94 = 45.7%**（锚点 79/127 = 62.2%）、候选中位 295.5 对 24 turns（12.31×）→ **gate fail（<90%）**，按计划不进基准、不派发裁决提示。
+- **测试与守卫**：cortex-memory **175 files / 2,433 tests**；cortex-eval **193 files / 4,575 tests**；`test_candidate_coverage.py` 3 测；`coverage:gate` 314 files、ledger 44 行（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）、boundary 66、export-census 无新增孤儿；`prereg-status --check` 27 closed / 0 open、GATE PASS。
+- **产品完成度**：能力台账 44 行不变；验收矩阵 46 条（`P1` unrun）；浏览器轴 B1–B4 pass；`I8` 第一段 2/3 落地、覆盖门未过，第二段未派发；两仓 open issues=0、open PR=0；DISO 0.9656 不变；累计成本 **¥329.851692** 不变；可发布信号=**否**（npm 发布就绪，不发布）。

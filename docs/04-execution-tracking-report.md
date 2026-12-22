@@ -62382,3 +62382,32 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
 | 5 | DISO Task 1 保持 **0.9656**（A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则枯竭） | 不回落；新语义机制另立预登记 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.324 I8 第一段（¥0 离线）：稳定 tiebreak 的排名身份序列、值保留去重、以及 94 枚举题的抽取器覆盖门（**未过 90%，按可否证不进基准**）
+
+**零、结论先行**：按计划 I8 第一段推进，本轮 **¥0、零派发、零新预登记**，交付三件可复验的东西，并得到一条硬门禁的否定读数。**其一（稳定 tiebreak，验收①）**：`AssembledPrompt` 新增 `rankingIds`——与 `ranking` 逐位对齐的 turn id 序列（`selectByRelevance` 与 `selectByTurnFill` 两条选择器都产出，`off`/无排序路径下与 `ranking` 同时缺席）；`__tests__/ranking-identity.test.ts` 5 测钉住「同语料两次身份摘要相等」「两处同文本、id 互换的两份语料在去掉 id 后摘要相同（碰撞）、带 id 时不同」，反向变异（把 id 置空）使 **3/5 红**。**其二（值保留去重）**：`packages/cortex-memory/src/candidate-values.ts` 新增 `candidateValueKey` / `groupCandidateValues`——规范化只做空白折叠、成对首尾引号剥离、句末标点剥离、大小写；保留首次拼写与全部出现 id（id 分区可审计），按首次到达排序、不调用 `sort`；9 测、四维覆盖 100/100/100/100；仅被离线仪器调用，按台账规则登记为 boundary 组（66 exports）。**其三（抽取器离线覆盖门，验收②）**：`tools/candidate-coverage.mjs` 在 LongMemEval-S 的 **94 枚举题**（`multi-session` 非 `_abs` 121 题，经产品 `classifyQuestionShape` 切出 94 enumeration / 27 derivation，与 §13 口径一致）上用确定性值抽取器（数字/货币/时长、引号、首字母大写名段）抽取金标会话中的候选值并用产品 `groupCandidateValues` 去重，覆盖 **43/94 = 45.7%**（锚点 79/127 = 62.2%），候选中位 **295.5** 对gold会话中位 **24** turns（**12.31×**）：**gate = fail（< 90%）** → 按计划可否证条款「抽取器覆盖率 < 90% → 先修锚点，不进基准」，**不派发裁决提示**。诊断：多数金标是推导出来的计数/求和（字面值出现在金标会话中的上限本身只有 57/94 = 60.6%），任何值型抽取器都到不了 90%；下一锚点必须是「项」抽取 + 项名金标，而不是值型候选。**DISO 0.9656 不变，LME-S 93.40% 不变，整体可发布信号仍为否，累计成本 ¥329.851692 不变。**
+
+**一、三件交付与验收读数**：
+
+| # | 交付 | 位置 | 读数 / 判据 |
+| ---: | --- | --- | --- |
+| 1 | 排名身份序列 | `cortex/packages/cortex-memory/src/prompt.ts`（`AssembledPrompt.rankingIds`、`selectByRelevance`、`selectByTurnFill`） | 对齐、同语料两次摘要相等；去掉 id 的反向变异 **3/5 测试转红**（`ranking-identity.test.ts` 5 测全过） |
+| 2 | 值保留去重 | `cortex/packages/cortex-memory/src/candidate-values.ts`（`candidateValueKey`、`groupCandidateValues`）、`index.ts` 导出 | 9 测；四维覆盖 100/100/100/100；id 分区（每个 id 恰好一次、不发明）；不合并不同值（`3.5` vs `35`、`kits` vs `kit`、`three` vs `3`） |
+| 3 | 94 枚举题覆盖仪器 | `cortex/tools/candidate-coverage.mjs`、`cortex/tools/candidate-coverage-reading.json` | 94 题 / 覆盖 43（45.7%）/ 锚点 79/127（62.2%）/ 中位候选 295.5 对 24 turns（12.31×）/ **gate fail** |
+
+**二、为什么覆盖门失败是有效读数而不是失败**：§236.130 已量过同一轴的两难——关键词候选压缩 40× 但漏掉真事件，加入「含数字」召回补上、压缩归零。本轮用的是「值」当候选：数字、货币、时长、引号内容、大写名段，再按值保留去重。它覆盖不了 60.6% 以上，因为枚举题的多数金标（计数、求和、差值）**在证据里并不以该值字面出现**——它们是从若干项推导出来的。换言之：**90% 这道门挡住的是「拿值型抽取器替代项抽取」这条路**，正确做法是下一轮把抽取器改成「项」级（问题类别命中的项候选）并为 94 题补一个人工/规则可核的项名金标；在它达标前，不花 ¥17 的裁决派发。本轮同时按仓库纪律报了召回与压缩两个数（避免再犯只报一个自欺的错）。
+
+**三、守卫与测试**：`cortex-memory` **175 files / 2,433 tests** 全过（新增 `ranking-identity.test.ts` 5、`candidate-values.test.ts` 9；`candidate-values.ts` 覆盖 100/100/100/100；`prompt.ts` 保持 100/100/100/100）；`cortex-eval` **193 files / 4,575 tests** 全过；`tools/__tests__/test_candidate_coverage.py` 3 测（覆盖人口分母排除 `_abs` 与 derivation、miss 报告、compression 分母）；`export-census --check` 无新增孤儿；`product-capability-ledger --check` 44 行不变、boundary **66** exports（新增 boundary 组记录 `candidateValueKey`/`groupCandidateValues` 由离线仪器调用）；`docs-crosscheck` 81/82（1 skipped）；`prereg-status --check` **27 closed / 0 open GATE PASS**；`coverage:gate` **314 files** 全过；lint / typecheck / prettier 全过。
+
+**四、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变（boundary 64→66）；验收矩阵 46 条（`P1` unrun）不变；预登记 27/0 不变；DISO 发布读数 **0.9656** 不变。② 竞品：DISO 公开表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550），cortex **0.9656 仍居首（+0.0956）**；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：`rankingIds` 把排名序列从「文本可碰撞」变成「身份可区分」；值型抽取器在 94 枚举题覆盖 45.7%（锚点 62.2%）、压缩 12.31×，**低于 90% 硬门**，按可否证不进基准；字面值上限 60.6% 证明金标多为推导值。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO 0.9656 SOTA；整体可发布信号=**否**（npm 发布就绪，不发布）；`I8` 第一段完成 2/3（tiebreak、值保留去重落地；覆盖门未过），第二段裁决提示**未派发**（被门禁挡住）。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `I8` 第二段（被门禁挡住）：把抽取器改成「项级」并对 94 枚举题建项名金标；或改口径重测覆盖后再决定是否派发裁决提示 | 新预登记 F1–F5；覆盖 ≥90% 后才允许派发；裁决与读者自算计数相同率 <80%；MR 枚举子群 ≥+5 题 | ~17（仅在门过后） |
+| 2 | LME-S 7 个 aim 行（`S7`/`S8`/`S11`/`S14`/`S17`/`C1`/`C3`）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发；`P1` 已无余额阻塞 | 视项 |
+| 3 | 竞品 harness pilot 候选（MRAgent 开源；先核可比性再立预登记） | 固定 DeepSeek/GLM + 我方 500 题口径；新预登记 | 待估 |
+| 4 | 六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B）与 `supersede` 修复（暂缓） | 留出集宏均值 >0.5216 且池化 CI 下界 >0 / 预登记 F1–F5 | ¥0 / ¥5 |
+| 5 | DISO Task 1 保持 **0.9656**（A/C 桶提示层两条路已证否、E 桶需语义层、确定性规则枯竭） | 不回落；新语义机制另立预登记 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
