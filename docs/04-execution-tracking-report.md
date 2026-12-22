@@ -62366,6 +62366,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `pnpm --filter @agentix-e/cortex-ai test` | 28 files / **491 tests passed**；coverage stmts/branch/funcs/lines **100/100/100/100**（`retry.ts` 100/100/100/100） |
 | `pnpm --filter @agentix-e/cortex-eval test` | 193 files / **4,575 tests passed**（含覆盖率阈值） |
 | `python3 -m pytest -p no:pylama tools/__tests__/test_quota_probe.py tools/__tests__/test_rerank_probe.py -q` | **26 passed** |
+| `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | **4,494 passed, 47 skipped, 321 subtests passed**（373.11 s） |
 | `pnpm -r build && pnpm lint && pnpm typecheck && pnpm format` | 全部通过；`check-shell-interpolation.py` 77 fragment(s) clean（263 workflow run blocks） |
 | `node tools/acceptance-check.mjs` / `prereg-status.mjs --check` / `export-census.mjs --check` / `product-capability-ledger.mjs --check` / `docs-crosscheck.mjs` | 全过；预登记 **27 closed / 0 open GATE PASS**；docs-crosscheck 81/82 verified（1 skipped, 367 docs） |
 

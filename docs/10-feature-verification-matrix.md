@@ -211,6 +211,6 @@
 ## 15. 本轮更新（§236.323）
 
 - **修复：智谱 429（含 code 1113）被误判为终态余额耗尽**。`packages/cortex-ai/src/retry.ts` 的 `isQuotaExhausted` 移除 `余额不足`、`无可用资源包` 与 `code 1113` 正则，只保留 `402` 与显式计费标记（`insufficient_quota`、`quota_exhausted`、`exceeded your current quota`、`billing_hard_limit`）；智谱 429/1113 走指数退避、遵循 `Retry-After`、`pacer.observe(429)` 让自适应调度放宽。`probe-quota.yml` 统一把智谱 429 报为 throttle 并输出 `Retry-After`；`USER-MANUAL` 与预检/闸门注释同步；`P1` unrun 理由更正为「待派发」而非「余额」。
-- **契约与覆盖**：新增/改写 8 个测试（`retry.test.ts` 5、`llm.test.ts` 1、`llm-quota.test.ts` 1、`test_quota_probe.py` 1）；cortex-ai **28 files / 491 tests**，四维覆盖 **100/100/100/100**；cortex-eval **193 files / 4,575 tests**；build/lint/typecheck/format、acceptance-check、prereg、census、ledger、docs-crosscheck 全过。
+- **契约与覆盖**：新增/改写 8 个测试（`retry.test.ts` 5、`llm.test.ts` 1、`llm-quota.test.ts` 1、`test_quota_probe.py` 1）；cortex-ai **28 files / 491 tests**，四维覆盖 **100/100/100/100**；cortex-eval **193 files / 4,575 tests**；tools 全量 **4,494 passed / 47 skipped / 321 subtests**；build/lint/typecheck/format、acceptance-check、prereg、census、ledger、docs-crosscheck 全过。
 - **预登记**：本轮不新增；27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；浏览器轴 B1–B4 pass，`I8` 仍未派发（≈¥75）；DISO 0.9656 不变；累计成本 **¥329.851692** 不变；可发布信号=**否**（npm 发布就绪，不发布）。
