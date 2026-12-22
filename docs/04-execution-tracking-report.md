@@ -62442,7 +62442,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `node tools/docs-crosscheck.mjs` | 81/82 verified（1 skipped），367 文档扫描 |
 | `node tools/prereg-status.mjs --check` | 27 registration(s): 27 closed, 0 open — **GATE PASS** |
 | `node tools/acceptance-check.mjs` / `product-capability-ledger.mjs --check` / `export-census.mjs --check` | 全过（能力台账 44 行、boundary 66 exports 不变；验收 46 条不变） |
-| 两仓 CI | 推送后运行，见状态回执 |
+| 两仓 CI | cortex 远端 `9643c338`：Verify run `51078320874` = **success**（browser suites / Firefox / PostgreSQL / library 四 job 全绿）；cortex-docs 远端 `8b4849c9`：check-analysis-record run `51078503897` = **success** |
 
 **四、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；预登记 27 closed / 0 open 不变；DISO 发布读数 **0.9656** 不变。② 竞品：台账 **73→80** 行（Recallium 98.4/90.2、Renor 98.4/94.4/60.4、CoreSpeed 94.2/93.8）；DISO 公开表不变（LogMapLLM 0.870 等 5 行），cortex **0.9656 仍居首（+0.0956）**；非 SOTA 指标竞品名：LME-S 93.45% vs **Recallium 98.4%**（Opus 5.5，一手口径；旧文 98.41 更正），MR 84.30%（制品 89.26%）vs **MemCog 92.48%**，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%。③ 新证据：三家一手页三种诚实度（Recallium 盲读/单遍/8 错逐条；Renor 自述 not held out；CoreSpeed 自判官非 GPT-4o）；三组同页面读者差 +8.2 / +10.5 与固定读者页深差 +4.0，说明"读者效应在强基线下变小"（§19.2）**不能当规律**；同读者档最强仍为 Recallium GPT-4o 90.2 对我方注册臂 90.40（判官不同）。④ 成本：本轮 **¥0**，累计 **¥329.851692**（不变）。⑤ 位置与差距：DISO 0.9656 SOTA；其余同上；整体可发布信号=**否**（npm 发布就绪，按指示不发布）。⑥ 下一步见下。
 
