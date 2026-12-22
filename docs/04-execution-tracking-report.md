@@ -62488,7 +62488,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | `python3 -m pytest -p no:pylama tools/__tests__ -q`（全量） | **4,514 passed, 47 skipped, 323 subtests passed**（465.30s，EXIT=0） |
 | `node tools/prereg-status.mjs --check` | 27 registration(s): 27 closed, 0 open — GATE PASS（cortex 侧 27 份不变；新预登记位于 `cortex-docs/docs/` 且已 decided，带 run id） |
 | `python3 tools/check-shell-interpolation.py .` | 78 fragment(s) clean（新工作流的 run block 在内） |
-| 两仓 CI | cortex 远端 `2b9349ab`：Verify run `51098313090` = **success**（4 job 全绿）；cortex-docs 远端见下回执 |
+| 两仓 CI | cortex 远端 `2b9349ab`：Verify run `51098313090` = **success**（4 job 全绿）；cortex-docs 远端 `15d7d0f6`：check-analysis-record run `51102387209` = **success** |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass 不变；预登记 cortex 侧 27 closed / 0 open；`I8` 第二段仍 blocked（门未过），可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**（+0.0956 vs LogMapLLM 0.870）；LME-S 93.45% vs **Recallium 98.4%（Opus 5.5 读者）**、同读者档 Recallium GPT-4o 90.2 对我方注册臂 90.40（判官不同，只到「不落后」）；MR 84.30%（制品 89.26%）vs **MemCog 92.48%**；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28% —— 均不变。③ 新证据：换了正确对象（项名）之后，确定性抽取的覆盖从「值型 45.7%」到「项级 41.5%」，且把切段放宽到整句也只到 88.3% 并失去压缩——`I8` 的瓶颈在**候选生成**（需要模型侧抽取），不在裁决提示。④ 成本：本轮 **¥1.683136**（94 调用、831,320 + 2,562 token），累计 **¥331.534828**（329.851692 + 1.683136）；除此之外 ¥0。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；所有既有读数不变。⑥ 下一步见下。
 
