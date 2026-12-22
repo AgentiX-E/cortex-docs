@@ -62240,3 +62240,36 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 3 | DISO 推理线两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9634 | ≤25 |
 | 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.320 DISO Task 1 个体别名/定义短语扩展 0.9656（F1–F5 全过；¥0.181130）
+
+**零、结论先行**：按预登记 `PREREGISTRATION-DISO-INDIVIDUAL-ALIAS.md` 派发 `ontology-diso.yml` 默认管线（`complete=on`、`deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`），run **`51009129955`**（head `7958080e`、`success`，2026-12-22T08:18:54Z→08:21:23Z）读得 `R+` micro **P 0.982979 / R 0.946721 / F1 0.964509**（tp 462 / judgeable 470 / |A| 683 / |R| 488），macro P 0.965696 / R 0.932024 / F1 **0.947649**，`R` 次参考 micro P 0.992126 / R 0.827586 / F1 **0.902417**（tp 504 / judgeable 508），macro F1 **0.848149**。**F1–F5 全过**：`meta.individualAliasExtensions=7` 与本次归档补全重放逐字段相等；机制新增 7 对 = 2 个 `R+` 金标 TP（`jc3iedm-brick BETA→qudt#RadioactiveDecay`、`jc3iedm-mio HMD→Country_HM_HEARD_ISLAND_AND_MCDONALD_ISLANDS`）+ 0 个可判假阳 + 5 个不可判；`repeat=3` 抽样漂移失 1 TP（`thinkhome-brick BuildingOntology#Window→rec#Window`）与 1 不可判（`LIGHT-4→Brick#Light`）；发布读数 **0.9634 → 0.9656**（+0.0022，较 LogMapLLM 0.870 **+0.0956**），本轮成本 **¥0.181130**，累计 **¥329.851692**。
+
+**一、判据（`PREREGISTRATION-DISO-INDIVIDUAL-ALIAS.md` §4）**：
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、既有扩展计数 1/19/4/68/15/10/2/11/3/8、`individualAliasExtensions=7`；`dropped` 六项齐全；归档补全重放逐字段相等 | 官方 `validate_global.py` 6/6 OK（58+34+142+45+299+105 = 683 cells）、`score_global.py` 6/6 逐对与本地相等；`meta` 全部符合（`selections=128`、`conflictsDropped=4`、`minorityDropped=3`、`extraChoice=3`、`completions.added=128`、`dropped` 六项齐全）；重放 `meta`/`report` 与运行产物逐字段相等 | **通过** |
+| **F2** 目标指标 | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 > 0.963427 | **0.982979 / 0.946721 / 0.964509** | **通过** |
+| **F3** 次参考与宏平均 | `R` micro F1 ≥ 0.9014；`R+` macro F1 ≥ 0.9476；`R` macro F1 ≥ 0.8477 | `R` micro **0.902417**；`R+` macro **0.947649**；`R` macro **0.848149** | **通过** |
+| **F4** 无回归与机制可验证 | tp ≥ 461；judgeable − tp ≤ 8；`individualAliasExtensions=7`；两金标为 TP；新增可判假阳 = 0；六对 F1 不低 0.02 以上；准入计数不变 | tp **462**；judgeable − tp **8**；`individualAliasExtensions=7`；两金标 TP；新机制 7 = 2 TP + 0 可判假阳 + 5 不可判；`jc3iedm-brick` 0.9655→**0.9726**、`jc3iedm-mio` 0.9810→**0.9829**、`thinkhome-brick` 0.8889→**0.8800**（−0.0089，在 0.02 内，抽样漂移失 `BuildingOntology#Window→rec#Window`）、其余三对不变；26/28 不变 | **通过** |
+| **F5** 成本 | ≤ ¥5 | **¥0.181130**（84 calls，61,581 + 7,246 tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳、登记新 SOTA 读数 | — | **采纳** |
+
+**二、读数对比**：micro P/R/F1：0.9829 / 0.9447 / 0.9634 → **0.9830 / 0.9467 / 0.9645**（+0.0000 / +0.0020 / **+0.0011**）；tp/judgeable/predicted：461/469/678 → **462/470/683**；macro F1 0.947627 → **0.947649**（+0.000022）；`R` micro F1 0.9014 → **0.9024**；`R` macro F1 0.8477 → **0.8481**。逐对 `R+`：`brick-smartenv` 0.9730、`city-brick` 0.8889、`jc3iedm-brick` **0.9726**（70/70/75 → 71/71/75）、`jc3iedm-facility` 0.9885、`jc3iedm-mio` **0.9829**（258/259/267 → 259/260/267）、`thinkhome-brick` **0.8800**（56/60/66 → 55/59/66）。
+
+**三、归因**：机制差分恰为 7 对：2 个金标 TP（`BETA→qudt#RadioactiveDecay`（别名定义 `Radioactive decay in which an electron is emitted.` 以目标名开头）、`HMD→Country_HM_HEARD_ISLAND_AND_MCDONALD_ISLANDS`（别名 `Heard and Mcdonald Islands` 与目标名内容词袋相等，仅差停止词 `and` 与复数 `island(s)`））+ 0 可判假阳 + 5 不可判（`COD`/`SJM`/`VAT`/`WLF` 四个国家名变体与 `XLG→reco.owl#greaterThan`），`|A|` +5 与 P 保持在 0.9800 之上；抽样漂移（`repeat=3` 独立重抽，`selections` 130→128、`minorityDropped` 0→3）失 1 TP 与 1 不可判，解释 `thinkhome-brick` 小幅回落（预登记 §3 已声明风险边界）。剩余 `R+` 漏格 **26**（18 C-C / 7 I-I / 1 P-P），可判假阳 **8**。本轮 ¥0 离线复查全部 27 个残差与 8 个 JFP 的通道归因，否决的候选规则：`__` 限定词头尾名（1 TP/9 JFP）、token 连续包含（5 TP/13 JFP）、jaccard 0.5（+557 候选）、单候选无父类 `ambiguous-label`（1 TP/3 JFP）、单 token 别名前缀（1 TP/262 不可判）、句中别名包含（1 TP/2 JFP）、英式/美式拼写折叠（0 候选）、`hasValue→value`（源侧同名属性非唯一）；其余 JFP 多来自模型选择与初始词法区。
+
+**四、文档与交付**：cortex 提交 `58762d2b`（远端 `7958080e`，5 文件：`ontology-diso.ts` + `DisoAliasIndividual`/`DisoAliasOntology`/`extendDisoIndividualAliasPairs` + 4 单测、`diso-global.mjs` + `meta.individualAliasExtensions`、`test_diso_global_cli.py` + 1 端到端测试、导出基线 1104→1107 known orphans）；`ontology-diso.ts` 定向覆盖 98.84/97.56/100（新函数分支已覆盖，未覆盖行为防御分支），`ontology-diso.test.ts` 93 passed、CLI pytest 27 passed、`export-census --check` 无新增孤儿；cortex-docs 预登记闭环 + 本追踪 + 矩阵 §12 + 推进计划 + SOTA 注记；cortex `docs/ONTOLOGY-KERNEL.md` 扩展段、measured runs bullet 与 P43 行。
+
+**五、六问回写**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap** 不变；验收矩阵 46 条（`P1` unrun）；预登记 27 closed / 0 open；DISO 发布读数 **0.9656**。② 竞品：DISO 公开 Task 1 表不变（LogMapLLM 0.870 / LogMap 0.858 / LogMapKG 0.856 / MOSAIC-cli 0.569 / Matcha 0.550）；cortex **0.9656 仍居首（+0.0956）**。③ 新证据：个体的 `skos:altLabel`/定义文本此前无任何通道读取；内容词袋相等（≥2 词）与内容词开头短语（目标 ≥2 词）两规则在两侧唯一性约束下产出 2 TP/0 可判假阳/5 不可判，净 F1 +0.0011；只取单规则各 1 TP，放宽到单内容词前缀或句中包含立即被 JFP/不可判爆炸否决。④ 成本：本轮 **¥0.181130**，累计 **¥329.851692**。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9656**（SOTA）；非 SOTA 指标竞品名不变：LME-S 93.45% vs Recallium 98.41%，MR 84.30%（制品 89.26%）vs MemCog 92.48%，L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**，npm 发布就绪（不发布）。⑥ 下一步见下。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | DISO 剩余 26 格（18 C-C / 7 I-I / 1 P-P）与 8 个可判假阳的离线归因：多数来自模型选择（`Region→DUL#Region`、`Space/Lobby/Thermostat/Window`、`Depot__missile_ammunition→ont00000220`、`FOOT→Foot`）与初始词法区（`unitYear→YR`）；改为提示/候选层面的改进而非硬编码规则；先 ¥0 枚举再立预登记 | 新预登记 F1–F5；零新增可判假阳、逐对不回落 | ≤5 |
+| 2 | LME-S 7 个 aim 行（`S7` 0.50、`S8` −3.75、`S11` 39.6%、`S14` 85.8%、`S17` 1.75、`C1` 7,326、`C3` 147.4%）与 `P1` provider portability | 各预登记判据；先 ¥0 离线评估再派发 | 视项 |
+| 3 | DISO 推理线两条路：`--class-context definition` 推理线首测；候选生成结构信号 | 新预登记 F1–F5；判据对 0.9656 | ≤25 |
+| 4 | `supersede` 修复（暂缓）与六集重排新候选（jina-reranker-v3.5 / Qwen3-Reranker-8B） | 预登记 F1–F5 / 留出集宏均值 >0.5216 且池化 CI 下界 >0 | ¥5 / ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

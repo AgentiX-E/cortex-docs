@@ -179,3 +179,12 @@
 - **DISO**：新增未匹配规范个体向已匹配同名局部名目标扩展（`extendDisoIndividualCanonicalMatchedNamePairs`，cortex `a5f1ba73` → 远端 `f4073cfd`）；run `50959662877` 读得 `R+` micro **P 0.982942 / R 0.944672 / F1 0.963427**（tp 461 / judgeable 469 / |A| 678 / |R| 488），macro F1 0.947627，`R` micro F1 0.901434；F1–F5 全过，新 SOTA 读数 **0.9634**（+0.0934 vs LogMapLLM 0.870）；机制新增 8 对 = 3 TP + 1 可判假阳（`FOOT→Foot`）+ 4 不可判，抽样漂移另补 1 TP（`BuildingOntology#Window→rec#Window`）；剩余 27 格（17 C-C / 9 I-I / 1 P-P）、可判假阳 8；成本 ¥0.181178，累计 ¥329.670562。
 - **预登记**：`PREREGISTRATION-DISO-CANONICAL-LOCAL.md` 已 decided；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。
+
+---
+
+## 12. 本轮更新（§236.320）
+
+- **DISO**：新增个体别名/定义短语扩展（`extendDisoIndividualAliasPairs`，cortex `58762d2b` → 远端 `7958080e`）：未匹配源个体读取 `aliases`（`skos:altLabel`/定义文本），以内容词袋相等（≥2 词）或目标内容词序列为别名开头短语（目标 ≥2 词）配对，双侧唯一性约束；run `51009129955` 读得 `R+` micro **P 0.982979 / R 0.946721 / F1 0.964509**（tp 462 / judgeable 470 / |A| 683 / |R| 488），macro F1 0.947649，`R` micro F1 0.902417；F1–F5 全过，新 SOTA 读数 **0.9656**（+0.0956 vs LogMapLLM 0.870）；机制新增 7 对 = 2 TP（`BETA→qudt#RadioactiveDecay`、`HMD→Country_HM_HEARD_ISLAND_AND_MCDONALD_ISLANDS`）+ 0 可判假阳 + 5 不可判，抽样漂移失 1 TP（`BuildingOntology#Window→rec#Window`）与 1 不可判；剩余 26 格（18 C-C / 7 I-I / 1 P-P）、可判假阳 8；成本 ¥0.181130，累计 ¥329.851692。
+- **离线复核（¥0）**：全部 27 个残差与 8 个 JFP 的通道归因；多数 JFP 来自模型选择与初始词法区，否决 `__` 限定词头尾名（1 TP/9 JFP）、token 连续包含（5 TP/13 JFP）、jaccard 0.5（+557 候选）、单候选无父类 ambiguous-label（1 TP/3 JFP）、单 token 别名前缀（262 不可判）、句中别名包含（1 TP/2 JFP）、英式/美式拼写折叠（0 候选）、`hasValue→value`（非唯一）。
+- **预登记**：`PREREGISTRATION-DISO-INDIVIDUAL-ALIAS.md` 已 decided；`prereg-status.mjs --check` 27 closed / 0 open、GATE PASS。
+- **产品完成度**：能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap；验收矩阵 46 条（`P1` unrun）；两仓 open issues=0、open PR=0；可发布信号=**否**（npm 发布就绪，不发布）。

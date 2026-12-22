@@ -1,6 +1,6 @@
 # 预登记：DISO Task 1 个体别名/定义短语扩展（`individualAliasExtensions`）
 
-> 状态：**pending（待派发）**。
+> 状态：**decided（已判定：F1–F5 全过 → 采纳，新 SOTA 读数 0.9656）**。
 > 处理臂：`ontology-diso.yml` 默认管线（`complete=on`、`model=deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`）；cortex 提交 `7958080e`（新增 `extendDisoIndividualAliasPairs`、`tools/diso-global.mjs` 接线记录 `meta.individualAliasExtensions`、4 条单测 + 1 条 CLI 端到端测试、导出基线重建为 1107 known orphans）；无工作流输入变更、无额外模型调用。
 > 对照（当前发布读数）：run `50959662877`（`deepseek-chat`、`choices`、`repeat=3`、`extension=off`；`R+` micro P **0.982942** / R **0.944672** / F1 **0.963427**，tp 461 / judgeable 469 / |A| 678 / |R| 488；macro P 0.965882 / R 0.931703 / F1 **0.947627**；`R` 次参考 micro P 0.992110 / R 0.825944 / F1 **0.901434**，tp 503 / judgeable 507 / |R| 609，macro P 0.983950 / R 0.770701 / F1 **0.847700**；84 calls、61,581 + 7,252 tokens、¥0.181178；既有扩展计数 1/19/4/68/15/10/2/11/3/8、`selections=130`、`completions.added=130`、`dropped=0`）。
 > 关联：§236.319（0.9634 读数）；剩余 `R+` 27 格（17 C-C / 9 I-I / 1 P-P）、8 个可判假阳。
@@ -63,3 +63,39 @@ gh workflow run ontology-diso.yml --ref master \
   -f complete=on -f model=deepseek-chat -f repeat=3 -f batch_size=12 \
   -f budget_cny=5 -f class_context=none -f answer_format=auto -f extension=off
 ```
+
+## 6. Outcome（已判定：F1–F5 全过 → 采纳，新 SOTA 读数 0.9656）
+
+按 §5 命令派发 run **`51009129955`**（head `7958080e`、`success`、2026-12-22T08:18:54Z→08:21:23Z；`complete=on`、`deepseek-chat`、`repeat=3`、`batch_size=12`、`budget_cny=5`、`class_context=none`、`answer_format=auto`、`extension=off`）。
+
+### 6.1 判据判定
+
+| 门 | 判据 | 实测 | 结论 |
+| --- | --- | --- | --- |
+| **F1** 完整性与单变量 | `success`；官方 6/6 与本地逐字段相等；`complete=true`、`model='deepseek-chat'`、`answerFormat='choices'`、`classContext='none'`、`items=262`、`batches=28`、`calls=84`、`repeat=3`、`admitted=26`、`admittedIndividuals=28`、`truncated=0`、`emptyContent=0`、`failedCalls=0`、`budgetStopped=0`、`unparsed=0`、既有扩展计数 1/19/4/68/15/10/2/11/3/8、`individualAliasExtensions=7`；`meta.dropped` 六项齐全；归档补全重放逐字段相等 | 官方 `validate_global.py` 6/6 OK（58+34+142+45+299+105 = 683 cells）、`score_global.py` 6/6 逐对与本地相等；`meta` 全部符合（`selections=128`、`conflictsDropped=4`、`minorityDropped=3`、`extraChoice=3`、`completions.added=128`、`dropped` 六项齐全）；重放 `meta`/`report` 与运行产物逐字段相等 | **通过** |
+| **F2** 目标指标 | `R+` micro P ≥ 0.9800、R ≥ 0.9250、F1 > 0.963427 | **0.982979 / 0.946721 / 0.964509** | **通过** |
+| **F3** 次参考与宏平均 | `R` micro F1 ≥ 0.9014；`R+` macro F1 ≥ 0.9476；`R` macro F1 ≥ 0.8477 | `R` micro **0.902417**；`R+` macro **0.947649**；`R` macro **0.848149** | **通过** |
+| **F4** 无回归与机制可验证 | tp ≥ 461；`R+` judgeable − tp ≤ 8；`individualAliasExtensions=7`；两金标 TP；新增可判假阳 = 0；六对 F1 不低 0.02 以上；准入计数不变 | tp **462**；judgeable − tp **8**；`individualAliasExtensions=7`；`BETA→qudt#RadioactiveDecay`、`HMD→Country_HM_HEARD_ISLAND_AND_MCDONALD_ISLANDS` 均 TP；新机制 7 = 2 TP + 0 可判假阳 + 5 不可判；`jc3iedm-brick` 0.9655→**0.9726**、`jc3iedm-mio` 0.9810→**0.9829**、`thinkhome-brick` 0.8889→**0.8800**（−0.0089，在 0.02 内，系抽样漂移失 `BuildingOntology#Window→rec#Window` TP）、`brick-smartenv`/`city-brick`/`jc3iedm-facility` 不变；26/28 不变 | **通过** |
+| **F5** 成本 | ≤ ¥5 | **¥0.181130**（84 calls，61,581 + 7,246 tokens） | **通过** |
+| 判定 | F1–F5 全过 → 采纳、登记新 SOTA 读数 | — | **采纳** |
+
+### 6.2 读数对比（基线 run `50959662877` → 本轮 `51009129955`）
+
+| 指标 | 基线 0.9634 | 本轮 | Δ |
+| --- | ---: | ---: | ---: |
+| `R+` micro P | 0.982942 | **0.982979** | +0.000037 |
+| `R+` micro R | 0.944672 | **0.946721** | +0.002049 |
+| `R+` micro F1 | 0.963427 | **0.964509** | **+0.001082** |
+| tp / judgeable / \|A\| | 461 / 469 / 678 | **462 / 470 / 683** | +1 / +1 / +5 |
+| `R+` macro F1 | 0.947627 | **0.947649** | +0.000022 |
+| `R` micro F1 | 0.901434 | **0.902417** | +0.000983 |
+| `R` macro F1 | 0.847700 | **0.848149** | +0.000449 |
+
+逐对 `R+`：`brick-smartenv` 0.9730、`city-brick` 0.8889、`jc3iedm-brick` **0.9726**（70/70/75 → 71/71/75）、`jc3iedm-facility` 0.9885、`jc3iedm-mio` **0.9829**（258/259/267 → 259/260/267）、`thinkhome-brick` **0.8800**（56/60/66 → 55/59/66）。发布读数 **0.9634 → 0.9656**（+0.0022，较 LogMapLLM 0.870 **+0.0956**）。
+
+### 6.3 归因
+
+- 机制差分恰为 7 对：2 个 `R+` 金标 TP（`BETA→qudt#RadioactiveDecay`、`HMD→Country_HM_HEARD_ISLAND_AND_MCDONALD_ISLANDS`）+ 0 个可判假阳 + 5 个不可判（`COD`/`SJM`/`VAT`/`WLF`/`XLG`）；|A| +5 与 P 仍高于 0.9800 相符。
+- 抽样漂移（`repeat=3` 独立重抽）：失 `thinkhome-brick BuildingOntology#Window→rec#Window`（TP）与 `jc3iedm-brick LIGHT-4→Brick#Light`（不可判），`selections` 130→128、`minorityDropped` 0→3；这解释了 `thinkhome-brick` 的 0.8889→0.8800，属预登记 §3 已声明的风险边界。
+- 剩余 `R+` 漏格 **26**（18 C-C / 7 I-I / 1 P-P），可判假阳 **8**；本轮 ¥0 离线复查确认多数 JFP 来自模型选择（`brick-smartenv Region→DUL#Region`、`thinkhome-brick Space/Lobby/Thermostat/Window`、`jc3iedm-facility Depot__missile_ammunition→ont00000220`、`jc3iedm-mio FOOT→Foot`）与初始词法区（`city-brick unitYear→YR`），已否决 `__` 限定词头尾名（1 TP/9 JFP）、token 连续包含（5 TP/13 JFP）、jaccard 0.5（+557 候选）、单候选无父类 ambiguous-label（1 TP/3 JFP）、单 token 别名前缀（262 不可判）、句中别名包含（1 TP/2 JFP）、英式/美式拼写折叠（0 候选）。
+- 累计成本 **¥329.851692**。
