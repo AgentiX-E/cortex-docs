@@ -62661,7 +62661,8 @@ v2（按 v1 诊断新增「逐项粒度」与「整句片段」两条规则）**
 | `S14` `idf` 派发 run `51216071431` | 步骤 5「Check the dispatch against the registration」success；步骤 14「Run cortex-memory A/B」in_progress；declared departures `['indexEmbedding','lexicalWeighting']`；投影 17.16 CNY、预算 20 |
 | 仓库变量复位 | 派发后 `CORTEX_MEMORY_INDEX_EMBEDDING` 已复位为 `injected`（步骤 14 开始后），`CORTEX_MEMORY_LEXICAL_WEIGHTING` 由下次派发默认写回 `flat` |
 | 新增/相关测试 | `test_i8_model_candidates.py` **9 passed**；I8 两测试文件 **17 passed**；readings-census **29 readings** 过 |
-| 两仓 CI | 待回执（推送后轮询回填） |
+| 全量 `tools` pytest | **4,542 passed, 47 skipped, 325 subtests passed**（489.26s，EXIT=0） |
+| 两仓 CI | cortex 远端 `f860df7c`：Verify run `51216321960` = **success**；cortex-docs 远端 `29c7c707`：check-analysis-record run `51216615890` = **success** |
 
 **四、六问回写**：① 完备性：能力台账 44 行、验收 46 条、预登记台账 27 closed / 0 open（本轮新增 1 份 pending）不变；
 可发布信号=**否**。② 竞品/差距：不变（DISO 0.9656 唯一 SOTA；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**）。③ 新证据：
