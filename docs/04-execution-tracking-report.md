@@ -63234,3 +63234,62 @@ Hindsight `chunks` 臂 recall@10 95.0% / MRR 0.677 / all-gold 0%，但 top-10 �
 | 6 | 旧 `langmem`/`memos` pilot reader 用量不可回溯（快照前）；保留投影标注不并入 | 诚实记账 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
 
+
+## §236.338 嵌入计量闭环（端点 `usage` → `embedCache` → 成本报告）+ Graphiti 陈述性拒绝 + Dependabot `hono` 修复（cortex `956cdc64`/`730c2374`）
+
+**一、本轮改动**
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/competitor-sut/embed_cache_proxy.py` | `VectorCache` 记 `upstream_calls`/`prompt_tokens`/`unpriced_calls` + `record_upstream_usage()`（端点响应 `usage.prompt_tokens`；缺失/非整数 → `unpricedCalls`，不写 0）；`stats_of(cache)` 单一构造替换 `/__stats` 与 `.stats()` 两份手写 dict（防字段漂移） |
+| 2 | `cortex/tools/competitor-sut.mjs`、`cortex/tools/competitor-harness.mjs` | `SutChannel.close()` 返回 `shutdown` 响应；provider 暴露 `embedCache` getter；harness 在 payload 组装前关闭 SUT、把 `embedCache` 挂到该臂 score（写入 `competitor-read.json`）；stdout 末段打印 `embed cache: … hit(s) of … served (reuse rate …), … upstream call(s), … prompt token(s), … unpriced.` |
+| 3 | `cortex/tools/sut-cost-report.mjs` | 新增 `--price-embed`（默认 `0.5` 元/M，智谱 `embedding-3` 刊例，2026-12-23）；对每个带 `embedCache` 的行打印 `embedding usage in the artifact (provider): N upstream call(s), P prompt token(s) (cache-hit H of S served, U unpriced) → ¥X.XXXX at ¥0.5/M tokens`；无快照打印 `embedding usage: not recorded in this artifact …`；头部增嵌入价目行 |
+| 4 | `cortex/tools/__tests__/test_embed_cache_proxy.py`（+3 测） | 上游 `usage` 计 token 且缓存命中不加；无 `usage` 响应计 `unpricedCalls`；HTTP `/__stats` 与 `.stats()` 整 dict 相等 |
+| 5 | `cortex/tools/__tests__/test_competitor_sut.py`（+2 测） | `STUB_EMBED_CACHE` 驱动 → harness `--sut reference --limit 3 --json-out` → `competitor-read.json` 该行 `embedCache.promptTokens=1234`/`upstreamCalls=3`/`cacheHits=7`，stdout 含 `embed cache: 7 hit(s) of 10 served`；无 `embedCache` 臂不写该键 |
+| 6 | `cortex/tools/__tests__/test_competitor_llm_usage.py`（+2 测） | 成本报告对 `embedCache` 计价 `¥1.0000`（2M tok）并打印 `cache-hit 7 of 10 served, 0 unpriced`；无快照打印 `not recorded` |
+| 7 | `cortex/tools/competitor-sut/stub_driver.py` | `STUB_EMBED_CACHE=1` 时 `shutdown` 返回固定 `embedCache`（供协议级测试） |
+| 8 | `cortex/tools/competitor-sut/package-lock.json` | Dependabot #56（`hono < 4.13.26`，low，`tools/competitor-sut`）→ `npm update hono --package-lock-only` → **4.13.28**（3 行 diff，腾讯镜源同源） |
+| 9 | `cortex/docs/MEASURE-EMBED-CACHE.md`、`cortex/docs/PLAN-COMPETITOR-HARNESS.md` | 缓存表增计费字段 + §2.2「The bill the cache stands in front of」；§7.3 第 6 行 Graphiti → **refused** 并注队列已定（5 实测 + 1 陈述性拒绝） |
+| 10 | `cortex-docs/docs/PREREGISTRATION-GRAPHITI-SUT.md`（新） | `Status: withdrawn` 陈述性拒绝：钉版 `graphiti-core 1.0.1` 调用图与成本投影（§1）、重开判据（§2–3）、¥0 |
+
+**二、Graphiti 陈述性拒绝（未派发，¥0）**
+
+| 事实（钉版源码 / 前序 artifact） | 结果 |
+| --- | --- |
+| `graphiti-core 1.0.1`：`Requires-Dist: neo4j>=5.26.0`；`driver/` 仅 neo4j/falkordb/neptune/relate，无嵌入式 | 需图数据库（GitHub service container 可解，非阻塞点） |
+| `Graphiti.add_episode` 文档与 `ingestion/phases.py`：`extract_nodes` → `resolve_extracted_nodes` → `_extract_and_resolve_edges`，另有 `repair.llm_calls` | 每 episode **≥4 次 LLM 调用**，真实路径 `build=llm` |
+| `GLiNER2Client` 只换实体抽取，docstring 明言边/关系/去重/摘要委托必需 `llm_client`；`JevClient` 需托管 `JEV_API_KEY`；`add_triplet` 会由我方造图 | 无无 LLM 完整摄取路径 |
+| 20 题 pilot 实测摄取量 **972 sessions / 9,824 turns**（每题 48.6 / 491.2） | session 粒度 972 episodes × ≥4 = ≥3,888 调用；turn 粒度 9,824 × ≥4 = ≥39,296 调用 |
+| 预算投影（DeepSeek 刊例 ¥2/M prompt、¥8/M completion；3k prompt + 500 completion/调用） | session 粒度 **≈ ¥38.9**（11.664M prompt ¥23.33 + 1.944M completion ¥15.55）；turn 粒度 **≈ ¥393.0**；下限 1k+200/调用为 ≈¥14.0 且未计修复/嵌入/reader → 超 ¥15 上限，**withdraw** |
+
+**三、判据与验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| `tools` 全量 pytest（`-p no:pylama`） | **4,607 passed / 50 skipped / 327 subtests**（此前 4,588 / 48；新增 19 passed / 2 skipped） |
+| 相关组 | `test_embed_cache_proxy` 26 passed / 3 skipped；`test_competitor_sut` 32 passed（含 `--sut reference` 两新测）；`test_competitor_llm_usage` 8 passed；`test_hindsight_driver + langmem + memos + meter-guard + sut_llm_proxy` 46 passed / 3 skipped |
+| 守卫 | `ci-gate-audit` 8 gates attached；`arm-config-guard` 6 workflows agree / 7 exempt；`check-shell-interpolation` 81 fragments clean；`prereg-status --check` 27 closed / 0 open；`docs-crosscheck` 81/82 markers verified |
+| CI（cortex） | `Verify` run **`51274949455`**（head `956cdc64`）**success**（07:20:52Z→07:37:07Z）；`730c2374`（hono 锁 + PLAN 行）推送后待新 Verify |
+| CI（cortex-docs） | 本轮文档推送后待 `check-analysis-record` |
+| 成本 | 本轮 **¥0 新支出**（全部测试 stub/本地）；累计 **¥457.467468** 不变；历史 `langmem`/`memos`/`Hindsight` artifact 早于 `embedCache` token 计数，嵌入成本**不可回溯**，保持「未计量 ~¥0.3–1.0」标注；下一次 embedding 臂 pilot 起 `sut-cost.txt` 自动带嵌入实测行 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**、
+验收 46 条不变；嵌入计费从「投影」升为 artifact 可读实测（`embedCache.promptTokens → ¥`）；竞品 harness 队列 **6/6 落定**
+（5 实测 + 1 陈述性拒绝）；Dependabot open 告警 #56 已在锁文件修复（待 GitHub 重扫关闭）；**可发布信号 = 否**（npm 就绪，
+不发布）。② 竞品与差距：**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30%
+vs **MemCog 92.48%**；harness 5 行读数不变，Graphiti 为拒绝行非分数。③ 新证据：① `competitor-read.json` 旧 pilot 无
+`embedCache`，成本报告会明确 `not recorded`；② 缓存代理 `/__stats` 与 `.stats()` 两份 dict 是真实漂移风险已消除；③ Graphiti
+的「4,878 tokens/正确回答」只在其 `build=llm` 全栈成立，且摄取成本投影 ¥38.9–¥393 > ¥15。④ 成本：本轮 **¥0**；累计
+**¥457.467468**。⑤ 位置：竞品队列 1 mem0 / 2 letta / 3 langmem / 4 MemOS / 5 Hindsight / **6 Graphiti 陈述性拒绝（withdraw，
+本轮完成）**；`P1` blocked；`supersede`/`factTimeline`/`edgeTimeline` gated/off。⑥ 下一步见下。
+
+**五、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 验证 `730c2374` 的 cortex Verify green 与本轮 cortex-docs `check-analysis-record` green（失败即修，不跳过） | CI success | ¥0 |
+| 2 | 待 GitHub 重扫确认 Dependabot #56 关闭（`hono 4.13.28`） | 0 open alert | ¥0 |
+| 3 | 产品成熟度：npm 发布就绪审计（`npm pack` 内容/导出/README，`release.yml dry_run=true` 只读演练；**仍不发布**） | 逐项过 | ¥0 |
+| 4 | 历史 `langmem`/`memos`/`Hindsight` 嵌入成本保持未计量标注（不可回溯）；下一次 pilot 自动计费 | 诚实记账 | ¥0 |
+| 5 | `P1` 保持 blocked（智谱 LLM 停用）；LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`）已读失败行；`supersede`/`factTimeline`/`edgeTimeline` gated/off；DISO 0.9656 不回落 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

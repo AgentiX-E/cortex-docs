@@ -105,7 +105,7 @@ McNemar `+0/−9`、delta **−45.0 点**、精确 **p = 0.0039**（**显著回�
 `competitor-read.json` 的 `llmUsage` 快照给出：**70 calls / 675,571 prompt / 189 completion / cache-hit 585,468
 （86.7%）/ unpriced 0**，按价位表（¥2/M prompt、¥8/M completion，不计 cache 命中，故**高估**）**¥1.3527**；
 若按 cache 命中 ¥0.5/M 折算约 ¥0.4745。嵌入（智谱 `embedding-3` 1024 维、9,824 turns + 20 查询，经 `emb_cache_proxy`）
-未计量 token，量级约 ¥0.3–1.0 待核，未并入累计。
+未计量 token，量级约 ¥0.3–1.0 待核，未并入累计（该计量缺口已在 §236.338 关闭：`embedCache.promptTokens`；本 artifact 早于该改动，不可回溯补齐，故本行嵌入成本保持「未计量」标注）。
 
 **产物与缺陷修复**：`hindsight-manifest.json` 已随 artifact 上传并校验通过；`competitor-read.json` 顶层新增
 `llmUsage`（`tools/competitor-harness.mjs` 对 `measureRetrieval` 前后 `llmUsage()` 取差，`sut-cost-report.mjs` 打印并计价，
