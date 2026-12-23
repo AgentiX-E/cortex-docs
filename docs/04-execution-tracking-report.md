@@ -63136,8 +63136,8 @@ McNemar **+2/−1（delta +5.0 点，精确 p = 1.0000，不显著）**；召回
 | 摄取 | `972 of 972 session(s) stored, 0 refused`；`0 refusal(s), 0 empty result(s) of 20 question(s)`；9,824 turns |
 | 成本列 | `sut-llm-stats.json calls=0` 为被测系统自身（`build=embedding` 无 LLM 调用，`extractor_llm` 占位从未调用）；共享 reader/判官不经该代理（同 langmem 口径），不得据此称 LLM 成本为 0；量级约 ¥1–3 待核 |
 | 产物修复 | `memos-manifest.json` 漏在 artifact 上传路径 → 加路径 + `test_the_artifact_uploads_the_memos_manifest`（先红后绿）；`competitor-read.json` 的 system 摘要已含 MemoryOS 2.0.33 / qdrant-client 1.21.0 / dims 1024 / model embedding-3 |
-| 测试 | `test_memos_driver.py` 9 passed + 1 skipped（无栈环境）；`test_memos_driver + test_langmem_driver + test_competitor_sut` 55 passed / 2 skipped；守卫 export-census、ledger 44 行、prereg 27 closed/0 open、acceptance 46 过（重跑见下） |
-| 两仓 CI | cortex `Verify`（head `3f9226d8`）in_progress → 见下；cortex-docs `check-analysis-record` `cc7903a1` success；两仓 open issues/PR=0 |
+| 测试 | `test_memos_driver.py` 9 passed + 1 skipped（无栈环境）；`test_memos_driver + test_langmem_driver + test_competitor_sut` 55 passed / 2 skipped；全量 `tools` pytest **4,588 passed / 48 skipped / 327 subtests**（411.29s，EXIT=0）；守卫 docs-crosscheck 81/82（379 文档）、manual 9 页 78 例、export-census no new orphans、ledger 44 行、prereg 27 closed/0 open 全过 |
+| 两仓 CI | cortex `Verify` `3f9226d8` success；`53206cf9` 首 attempt 的 Firefox 套件因启动期 `firefox did not expose BiDi on 10080`（stderr `NS_ERROR_UNEXPECTED: Failed to get engine data from Remote Settings`，45s 超时）failure，同代码 `3f9226d8` 的同一探针通过 → `rerun-failed-jobs` attempt 2 **success**；cortex-docs `check-analysis-record` `cc7903a1`/`88439cc5` success；两仓 open issues/PR=0 |
 | 台账边界 | 20 题 pilot 为 harness 级对照，**不入** `competitor-ledger.json` 的 500 题 QA 组，不与主表混排 |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**、验收 46 条
