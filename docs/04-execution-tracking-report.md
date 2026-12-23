@@ -62617,3 +62617,65 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 4 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`） | 无 GPU 前不开 | GPU/API |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布 | `NPM_TOKEN` 配置后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.329 推进剩余项：`S14` 词法臂 `idf` 确认性派发（在途，run `51216071431`）+ `I8` 候选生成 v2 门 78.7%（¥1.72568，run `51215315125`）
+
+**零、结论先行**：本轮把「剩余项连续多轮不动」拆成两条实际动作并已发出。**其一**，LME-S 七个 aim 行在本轮之前
+没有任何在途读数：本轮为 **`S14`（词法臂 85.75% vs aim 88.0%）** 立预登记 `PREREGISTRATION-S14-LEXICAL-IDF.md` 并派发
+**run `51216071431`**（`relevance=self-index`、`CORTEX_MEMORY_INDEX_EMBEDDING=none`、`CORTEX_MEMORY_LEXICAL_WEIGHTING=idf`，
+500 题 × 4 轮，预算上限 ¥20、投影 ¥14.26，declared departures `['indexEmbedding','lexicalWeighting']`）——这是词法臂上
+`idf` 的第一次准确率读数（此前只在注册臂上测过 −0.15 点、在离线仪器上 21→11 零召回）。**其二**，`I8` 候选生成
+v2（按 v1 诊断新增「逐项粒度」与「整句片段」两条规则）**门未过**：题级覆盖 74/94 = **78.7%**（v1 79.8%）、item 级 85.5%（v1 83.6%），
+按预登记关闭「模型侧候选清单」机制；`I8` 第二段仍不派发。本轮 **¥1.72568**，累计 **¥334.946168**；
+`S14` 在途预算 ¥17.16 尚未计费。可发布信号=**否**。
+
+**一、为什么前几轮剩余项不动（逐项归因）**：
+
+| 剩余项 | 前几轮为何不动 | 本轮动作 |
+| --- | --- | --- |
+| `I8` 第一段候选门 | 两次门未过（41.5%、79.8%）后被写成「下一步」而没有第三个候选 | **做了第三个候选（v2 规则）并测完**：78.7%，机制按预登记关闭 |
+| LME-S 7 个 aim 行 | 每轮都写「各按预登记判据；先 ¥0 离线评估再派发」，而离线评估早已做完、无人派发 | **`S14` + `idf` 已派发（在途）**；`S7`/`S8`/`S17` 已证否轴，`S11`/`C1`/`C3` 见下 |
+| `P1` provider portability | 智谱 1.41–1.7 题/分钟，500×4 约 23 小时、单 job 装不下，且 `benchmark-cortex-memory.yml` 输入已满 25 | 需新建分片工作流（下一步） |
+| MRAgent harness pilot | 未立项；可比协议未核 | 未动 |
+| 六集重排新候选 | 无 GPU（fastembed 清单不含，CPU 不可行） | 保持关闭 |
+| npm 发布 | 用户侧 `NPM_TOKEN` | 不发布 |
+
+**二、本轮改动**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/i8-model-candidates.mjs` | 候选规则 v2：`1–15` 词；新增「逐项粒度」与「整句片段」两条（来自 v1 44 条漏项诊断）；头部注释记录 v2 来源 |
+| 2 | `cortex/tools/__tests__/test_i8_model_candidates.py` | 新增 1 测钉住 v2 两条规则与词数上限；共 9 测 |
+| 3 | `cortex/tools/i8-model-candidates-v2.json`、`model-candidate-coverage-v2-reading.json` | run `51215315125` 产物（94 题、430 条候选）与门读数（78.7%，gate false） |
+| 4 | `cortex-docs/docs/PREREGISTRATION-I8-MODEL-CANDIDATES-V2.md` | 预登记（先写后测）+ §5 Result |
+| 5 | `cortex-docs/docs/PREREGISTRATION-S14-LEXICAL-IDF.md` | 预登记（先写后测，判据 L1–L4） |
+| 6 | 本报告 | §236.329 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `I8` v2 run `51215315125`（head `c3a51d90`） | success；94 调用、837,420 + 6,355 token、**¥1.72568**、failed 0、overCap 0、parse 100% |
+| `model-candidate-coverage.mjs` v2 | `covered 74 (78.7%)`、`230/269 (85.5%)`、中位 4（chars 188.5）/24 turns、`M1=pass M2=pass M3=fail M4=pass M5=pass`、gate fail |
+| 与 v1 逐题对比（事后） | 修好 7 题、新丢 8 题；item +5 / 题级 −1；`67e0d0f2` 仍漏 17 项（仍不逐门列课名） |
+| `S14` `idf` 派发 run `51216071431` | 步骤 5「Check the dispatch against the registration」success；步骤 14「Run cortex-memory A/B」in_progress；declared departures `['indexEmbedding','lexicalWeighting']`；投影 17.16 CNY、预算 20 |
+| 仓库变量复位 | 派发后 `CORTEX_MEMORY_INDEX_EMBEDDING` 已复位为 `injected`（步骤 14 开始后），`CORTEX_MEMORY_LEXICAL_WEIGHTING` 由下次派发默认写回 `flat` |
+| 新增/相关测试 | `test_i8_model_candidates.py` **9 passed**；I8 两测试文件 **17 passed**；readings-census **29 readings** 过 |
+| 两仓 CI | 待回执（推送后轮询回填） |
+
+**四、六问回写**：① 完备性：能力台账 44 行、验收 46 条、预登记台账 27 closed / 0 open（本轮新增 1 份 pending）不变；
+可发布信号=**否**。② 竞品/差距：不变（DISO 0.9656 唯一 SOTA；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**）。③ 新证据：
+I8 v2 证明提示层两条规则改不动「金标粒度 vs 模型自由表述」的鸿沟（item +5、题级 −1）；`S14` `idf` 读数在途。④ 成本：本轮 **¥1.72568**，
+累计 **¥334.946168**；`S14` 在途投影 ¥17.16（预算 20）。⑤ 位置：`S14` 从「未测」进入「在途确认性派发」。⑥ 下一步见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `S14` `idf` 读数（run `51216071431` 在途）→ 过则 `S14` 达线；再决定是否另立预登记切换默认 | L1 ≥88.0% 且 L2 各能力 ≤2.0 点（`ABS` 不降） | 已计 ~14.26 |
+| 2 | `P1` provider portability：新建分片工作流（`benchmark-cortex-memory.yml` 输入已满 25）并派发 GLM-4.6 500 题对照（1.41–1.7 题/分 → 6–8 片） | `AUDIT-MODEL-PORTABILITY.md` §7：同 prompt、500 题、跨供应商损失 ≤2.0 点 | 估 70–90 |
+| 3 | `I8`：候选清单机制已按预登记关闭；下一个机制须另立预登记（如裁决提示直接在窗口上枚举） | 覆盖 ≥90% 且压缩有界；MR 枚举子群 ≥+5 题 | 0 离线 |
+| 4 | 竞品 harness pilot（MRAgent 开源） | 固定 DeepSeek/GLM + 我方 500 题口径 | 待估 |
+| 5 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`） | 无 GPU 前不开 | GPU/API |
+| 6 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布 | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

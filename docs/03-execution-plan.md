@@ -12795,3 +12795,9 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 **§236.327 更新（issue #7：可移植卡库契约 + 可执行向量，¥0）**：新增英文发布页 `cortex/docs/CARD-VAULT-CONTRACT.md`（§1 封闭导出面 → §13 版本策略，含生命周期规范转移表、凭证截留与宿主脱敏义务、编辑拒绝、擦除墓碑、本体形状/`checkDl` 7 码/`exportOWL(compiled.document)`、事件日志 schema+摘要处方、联邦路由/自定义后端/无 CAS、decay 边界、失败表、向量用法），`tools/manual-examples.mjs` 默认页 7→8（73 例 / 91/91 选项）；新增 `cortex/docs/card-vault-vectors.json`（12 向量 / 5 必选类别 + lifecycle）、`tools/card-vault-vectors.mjs` 与 11 测；`cortex-docs/docs/CONSUMER-CONTRACT-card-vault.md` 中文契约。issue #7 关闭。DISO 0.9656 / LME-S 93.45% / 累计 ¥331.534828 / 可发布信号=否 不变。
 
 **§236.328 更新（I8 第一段第二轮：模型侧候选生成覆盖 79.8%，门仍未过，¥1.68566）**：按新预登记 `PREREGISTRATION-I8-MODEL-CANDIDATES.md`（先写后测）新增 `tools/i8-model-candidates.mjs`（`deepseek-chat` T=0，`maxTokens 1024`，提示不含金标答案，候选上限 32，解析器截断并计 `overCap`）、`tools/model-candidate-coverage.mjs`（五判据 M1–M5）与 dispatch-only 工作流 `.github/workflows/i8-model-candidates.yml`；`tools/item-coverage.mjs` 抽出共用的 `scoreCoverage`/`goldTurnsOf`/`median`（确定性路径重算逐位一致 39/94、1,077、44.875）。run `51201337385`（head `49ce82b2`）：94 调用、826,798 + 4,008 token、**¥1.68566**、parse 100%、overCap 0；读数 **75/94 = 79.8%**（item 225/269 = 83.6%）、候选中位 4、候选块字符中位 122.5（0.17×/轮）；M1/M2/M4/M5 过、**M3 未过 → 门仍关闭，I8 第二段裁决提示不派发**。顺手修掉两个 I8 工作流里 `expected_sha` 校验的相对路径 BUG（首次派发 run `51200872958` 在下载步骤失败、¥0）。新增测试 16；本轮 ¥1.68566，累计 **¥333.220488**；DISO 0.9656、LME-S 93.45%、能力台账 44 行、验收 46 条均不变；可发布信号=否。
+
+**§236.329 更新（剩余项推进：`S14` 词法臂 `idf` 派发在途 + `I8` v2 候选门 78.7%）**：`S14`（词法臂 85.75%，aim 88.0%）立预登记
+`PREREGISTRATION-S14-LEXICAL-IDF.md` 并派发 run `51216071431`（`relevance=self-index`、`CORTEX_MEMORY_INDEX_EMBEDDING=none`、
+`CORTEX_MEMORY_LEXICAL_WEIGHTING=idf`，500×4，预算 20、投影 14.26，declared `indexEmbedding`,`lexicalWeighting`），在途。
+`I8` 候选生成 v2（新增粒度与整句两条规则）run `51215315125`：M1/M2/M4/M5 过、**M3 74/94 = 78.7% < 90%** → 门保持关闭，
+按预登记关闭「模型侧候选清单」机制。本轮 **¥1.72568**，累计 **¥334.946168**（在途 17.16 未计）；可发布信号=**否**。
