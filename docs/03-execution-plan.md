@@ -12827,3 +12827,5 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 **§236.338 补记**：`Release` 干跑 `51278349400`（head `730c2374`，`dry_run=true`）success（安装/构建/`guard:install`/`guard:publish-metadata`/版本一致/`pnpm -r publish --dry-run`；发布步 skipped）；Dependabot open 0（`hono 4.13.28`）；`Verify` `51278086773` success；可发布信号=否（产品面唯一 unrun 为 `P1`；`C2` 48.7% / `M1` 4.3pp 均 pass；`release-signal` 机械读数为 27/27 gate pass、缺 `P1 (unrun)`、8 条 aim miss 带 onMiss）。
 
 **§236.339 更新（可发布信号机械化 + 产品面读数复核）**：`cortex/tools/release-signal.mjs`（新）实现白皮书 §6.18.3 三条判据的机械计算：`PRODUCT_FACE` 九行缺行/`unrun`/`stale`/`void` 均 fail-closed、gate 须全 pass、aim miss 须带非占位 `onMiss`；`acceptance-check --json` 增 `kind`/`accepted`/`onMiss`；`test_release_signal.py` 13 测；`package.json` 增 `release:signal`；`RELEASE.md` 记录判据与当前 `NO`（唯一 blocker `P1` blocked）。复核更正：`C2` 48.7% pass、`M1` 4.3pp pass（均早有读数），上一轮报告误写为 unrun 已改。累计 **¥457.467468**（本轮 ¥0）；可发布信号=否（唯一 blocker `P1`）。
+
+**§236.339 补记**：cortex `Verify` `51345809433`（head `2eadadd2`）success、cortex-docs `check-analysis-record` `51346093391`（head `911cb93a`）success；`release-signal` = `publishable: NO`（27/27 gate pass、产品面唯一 unrun `P1`、8 条 aim miss `onMiss` 齐）；累计 **¥457.467468**（本轮 ¥0）；可发布信号=否。

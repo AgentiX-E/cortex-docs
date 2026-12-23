@@ -63085,6 +63085,8 @@ MR 84.30% vs **MemCog 92.48%**。③ 新证据：¥102.01 的 P1 失败轮 = com
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
 
+**§236.339 补记（推送后 CI 实测）**：cortex `Verify` run **`51345809433`**（head `2eadadd2`）**success**（`updated_at` 2026-12-23T13:54:27Z，`Verify library` 长耗时后完成）；cortex-docs `check-analysis-record` run **`51346093391`**（head `911cb93a`）**success**（2026-12-23T13:39:46Z）。两仓均以推送后 head 实测通过；累计成本 **¥457.467468**（本轮 ¥0）；`release-signal` 读数 `publishable: NO`，唯一 blocker `P1 (unrun)`；可发布信号=**否**；DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA 不变。
+
 ## §236.336 竞品 harness 队列第 4 位 `MemOS` 同台 pilot：`memos` 75.0% (15/20) vs `cortex-session` 70.0% (14/20)，p=1.0000 不显著；recall@10 100% / MRR 0.917；¥1–3 量级（run `51258688932`）
 
 **零、结论先行**：把 `MemTensor/MemOS`（Apache-2.0，PyPI `MemoryOS==2.0.33`）的明文记忆
