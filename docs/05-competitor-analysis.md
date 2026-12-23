@@ -7112,3 +7112,9 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
   新添的两条可执行判据写进 `cortex/docs/SOTA-LANDSCAPE.md` §20：引用头条必须带读者名；同读者对比只认
   90.2 那行。台账齐全度断言（三家各几行、判官前缀、nightly judge=unknown、CoreSpeed 两 harness）
   已写进 `cortex/tools/__tests__/test_competitor_ledger.py`（38 测全过）。
+
+- **LangMem 同台 pilot（2026-12-23，run `51235140455`，20 题 LongMemEval-S）**：`langmem==0.0.30` 长期记忆存储 + 自带
+  `create_search_memory_tool`（`build=embedding`，每轮一条 item 不抽取，智谱 `embedding-3` 1024 维）**75.0% (15/20)** vs 我方
+  `cortex-session` **65.0% (13/20)**（McNemar +3/−1、p=0.6250 不显著）；recall@10 100% vs 85%、MRR 0.917 vs 0.792；上下文
+  **1,546 vs 33,556 tok/题（≈21.7×）**，只可引用准确率或成本之一（H8）；摄取 972/972 sessions、0 拒。仅作 harness 级对照，不入
+  500 题台账。结论：其逐轮原文存储 + 向量搜索召回高但答不对（检索到≠答对），无机制值得复刻；`cortex-session` 短板集中在 IE（1/4）。

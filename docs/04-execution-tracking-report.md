@@ -62830,3 +62830,75 @@ MR 84.30% vs **MemCog 92.48%**；MemoryAgentBench L4 SH 84.50% vs 论文 **54%**
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 保持关闭 | 视项 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.332 竞品 harness 队列第 3 位 `langmem` 同台 pilot：`langmem` 75.0% (15/20) vs `cortex-session` 65.0% (13/20)，p=0.6250 不显著；上下文 1,546 vs 33,556 tok/题（≈21.7×）；摄取 972/972 0 拒（run `51235140455`）
+
+**零、结论先行**：把 `langmem==0.0.30`（MIT，长期记忆存储 + 自带 `create_search_memory_tool`，`build=embedding`，无内部 LLM 调用）接成
+`cortex` 的第 6 个 `--sut` 驱动并在 LongMemEval-S 20 题分层子集上与 `cortex-session` 同台：**`langmem` 15/20 = 75.0%**、
+**`cortex-session` 13/20 = 65.0%**，McNemar **+3/−1（delta +10.0 点，精确 p = 0.6250，不显著）**；召回 `langmem` recall@10
+**100.0%** / MRR **0.917** vs `cortex-session` 85.0% / 0.792；上下文 **1,546 vs 33,556 tok/题（≈21.7×）**，触发预登记 **H8**
+（只可引用准确率或成本之一）。摄取 **972/972 session 存入、0 拒**（9,824 turns，每轮一条 item）；20 题 0 拒答、0 空结果。
+首跑 `51234442667` 死于 `import langmem` 缺 `orjson`（wheel METADATA 漏声明，¥0），修 workflow 安装行后重派 `51235140455` 成功。
+本轮新结算按量级约 **¥1–3**（langmem 自身 LLM 调用 0；共享 reader/判官 40 次调用 + 智谱嵌入 972 session 语料，按 §4 投影 ≤¥5），
+暂不并入累计确定数，待下一轮按账单核实；累计保持 **¥354.104768** 刊例口径。`P1`（run `51223389241`）8 片仍在跑。可发布信号=**否**。
+
+**一、改动与证据**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/competitor-sut/langmem_driver.py`（新，~420 行） | `EmbeddingClient`（显式 `dimensions=1024`、校验向量宽度并按 index 排序）、`BatchEmbedder`（去重分批预取 + 命中记忆）、`build_embedder`（`openai-cached` 走 `embed_cache_proxy`；支持 `ZHIPU_*` 环境变量别名）、`InMemoryStore(index={dims,embed,fields:['content']})` + `create_search_memory_tool(namespace=('longmemeval',))`；`manifest {name:langmem, build:embedding, version:0.0.30}`；`ingest` 每轮一条 item（key `sid#turn`，不加日期、不抽取），空 session 记 skipped；`search` 调工具并按 `value.content` 归一化；stdio NDJSON 协议 |
+| 2 | `cortex/tools/__tests__/test_langmem_driver.py`（新，**18 测**） | 向量宽度拒绝、不守 width 端点拒绝、批量预取合并请求、缓存命中、空请求不耗调用、manifest/ingest/search/reset、0 限拒答、未知 op、workflow 安装行必须含 `orjson` 与 `langmem==0.0.30` |
+| 3 | `cortex/tools/competitor-sut.mjs` | `DRIVERS` 增 `langmem: { script: 'langmem_driver.py', name: 'langmem' }` |
+| 4 | `cortex/.github/workflows/competitor-retrieval.yml` | 安装步 `pip install "langmem==0.0.30" "orjson>=3.10"` + 版本/导入校验；manifest 冒烟步（无模型调用）断言 name/build/version/dims=1024/model=embedding-3；计量代理条件加 `sut=='langmem'`；产物加 `langmem-manifest.json` |
+| 5 | `cortex/docs/COMPETITOR-CODE-AVAILABILITY.md`、`docs/PLAN-COMPETITOR-HARNESS.md` | langmem 行与队列第 3 行更新（星标 1,827 / pushed 2026-12-14 实测） |
+| 6 | `cortex-docs/docs/PREREGISTRATION-LANGMEM-SUT.md` | Status `pending → decided`；§5 Result 回填 H1–H8 / L1–L3 与成本口径 |
+| 7 | `cortex-docs/docs/03-execution-plan.md`、`07-sota-v4-review-and-plan.md`、`05-competitor-analysis.md`、本报告 | §236.332 记录与六问回写 |
+
+**二、判据对照**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **H1** 身份一致 | 同一 invocation 的配对表；题集/题号/k=10/reader/判官提示两臂相同 | 逐字成立 | 过 |
+| **H2** 冒烟门 | `ingestSkipped=[]`、`found>0` 20/20 | ≥18 | 过 |
+| **H3** 配对检验 | `+3 / −1`、delta 10.0 点、McNemar p=0.6250 | artifact 打印 | 过（不显著） |
+| **H4** 成本列 | `~tok/q` 1,546 vs 33,556；build 类 embedding vs none；摄取期模型调用 0 | 打印 | 过 |
+| **H6** manifest | `name=langmem`、`build=embedding`、`version=0.0.30` | 逐字成立 | 过 |
+| **H8** 预算对等 | 21.7×（>2×） | 报告比值 | **触发**（只引准确率或成本之一） |
+| **L1** manifest 校验 | 冒烟步 exit 0；`Notes.dims=1024`、`model=embedding-3` | 逐字成立 | 过 |
+| **L2** 摄取完整 | **972/972 sessions、9,824 turns、0 refused** | 逐字成立 | 过 |
+| **L3** 预算 | 按投影 ≤¥5（无 SUT 内部调用）；账单待核 | ≤¥15 | 过/待核 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| run `51235140455`（head `2f7cf590`） | success；03:10:56Z queued → 安装/manifest/代理/语料/sample/read 各步 success；代理 `elapsed_seconds=537.912` |
+| 准确率 | `langmem` **75.0% (15/20)**；`cortex-session` **65.0% (13/20)**；分能力 langmem ABS 4/4(a3) IE 4/4(a3) KU 4/4(a4) MR 4/4(a2) TR 4/4(a3)；cortex ABS 4/4(a3) IE 1/4(a1) KU 4/4(a4) MR 4/4(a3) TR 4/4(a2) |
+| 检索 | langmem recall@10 100.0% / all-gold 0.0% / MRR 0.917；cortex-session 85.0% / 80.0% / 0.792；`lexical-reference` 85.0% / 75.0% / 0.787 |
+| 翻转题 | `08f4fc43`（TR langmem 胜）、`06878be2`（IE langmem 胜）、`07b6f563`（IE langmem 胜）、`0100672e`（MR cortex 胜） |
+| 摄取 | `972 of 972 session(s) stored, 0 refused`；`0 refusal(s), 0 empty result(s) of 20 question(s)` |
+| 计量口径 | `sut-llm-stats.json` calls=0 是**被测系统自身**调用计数（langmem build=embedding 无 chat 调用）；共享 reader/判官走 `createLlmFromEnv`（base 取 `CORTEX_READER_BASE_URL`/`DEEPSEEK_BASE_URL`，本 workflow 未设，默认 deepseek 端点），不在 `/stats` 内，故 `read 20` 与 `calls 0` 不矛盾；**不得据此称本轮 LLM 成本为 0** |
+| 测试 | `test_langmem_driver.py` 18 passed；相关 4 文件 58 passed/1 skipped/44 subtests；全量 tools pytest **4,576 passed / 47 skipped / 327 subtests**（EXIT=0） |
+| 守卫 | export-census、ledger 44 行、prereg 27 closed/0 open、docs-crosscheck 81/82、acceptance 46、shell-interpolation、readings-census 29、competitor-ledger 80 entries 全过 |
+| `P1` | run `51223389241`（head `43dfbee0`）8 片仍 in_progress（02:00–02:10Z 起），`plan` 已过；merge/compare 待接续 |
+| 台账边界 | `langmem` 20 题 pilot 为 harness 级对照，**不入** `competitor-ledger.json` 的 500 题 QA 组（避免与 500 题同表混排） |
+| 两仓 CI | 本轮提交推送后轮询（见提交记录） |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条；
+可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：不变——**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45%
+vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**；新增 harness 行 `langmem 75.0% @1,546 tok/题`（20 题 pilot，不混入主表）。
+③ 新证据：`langmem` 的逐轮原文存储 + 自带向量搜索在 20 题上召回 100%、上下文仅 1/21.7，但正确率差 +10 点不显著（+3/−1），说明
+「检索到 ≠ 答对」，且 `cortex-session` 的短板集中在 IE（1/4）——与主表 IE 低于均值的方向一致；无机制值得直接复刻，`langmem` 仍留作
+harness 对照臂。④ 成本：本轮新结算 langmem pilot 量级 **¥1–3**（待账单核实，不并入累计）；累计刊例 **¥354.104768**；在途 `P1` 投影
+60.71（上限 140）。⑤ 位置：`S14` 已闭环（不采纳）；`P1` 8 片在途；竞品 harness 第 3 位已出读数。⑥ 下一步见下表。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `P1` provider portability（run `51223389241` 8 片在途 → merge → compare） | `P1` ≤2.0 点 + P1-a/b/c/d | 在途，投影 60.71 |
+| 2 | 竞品 harness 后续（MemOS / Hindsight / Graphiti 等；或 MRAgent 端点适配预登记） | 每项先立预登记；固定 DeepSeek/GLM + 统一口径 | 待估 |
+| 3 | `I8`：候选清单机制关闭；下一机制另立预登记 | 覆盖 ≥90% 且压缩有界 | 0 离线 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 保持关闭 | 视项 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
