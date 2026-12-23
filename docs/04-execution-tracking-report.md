@@ -62902,3 +62902,58 @@ harness 对照臂。④ 成本：本轮新结算 langmem pilot 量级 **¥1–3*
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 保持关闭 | 视项 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.333 issue #8 宿主集成契约：确定性快照 + 参考内存适配器 + 六项契约文档（¥0，cortex `ce4f5e5b`）
+
+**零、结论先行**：处理 cortex-docs issue [#8](https://github.com/AgentiX-E/cortex-docs/issues/8)（宿主集成六问：确定性快照、
+租户作用域、可观测性、适配器边界、错误分类、端到端示例）。逐项核对代码后落地两处**产品新能力**与一份**英文发布面契约**：
+1. `@agentix-e/cortex-memory` 新增确定性语料快照契约（`CORPUS_SNAPSHOT_SCHEMA=1`、规范字节、SHA-256 摘要、排除墙钟 `at`、
+   `snapshot()/verifySnapshot()/restore()`，16 测）；2. `@agentix-e/cortex-storage/memory` 新增参考内存适配器 `MemoryStorage`
+   （JSON 隔离、惰性过期、事务回滚/串行、两类拒绝错误，10 测，子路径导出）；3. `cortex/docs/HOST-INTEGRATION-CONTRACT.md`
+   覆盖六项并纳入 `manual:check`（9 页 / 78 示例 / 91/91 选项 / 15 说明符）；4. 中文伴生文档
+   `cortex-docs/docs/CONSUMER-CONTRACT-host-integration.md`。覆盖率：`memory.ts` 100/100/100/100；`corpus.ts` 100/100/100/100
+   （整包 176 文件 / 2,449 测全过）；storage 包 100/100/100/100 全过。守卫全部重跑并由工具基线登记（export-census 新
+   `host-integration-api` 组、bundle-guard 新增 `./memory` 平台声明与基线、ledger 44 行不变）。本轮 **¥0**，累计刊例
+   **¥354.104768**；`P1`（run `51223389241`）8 片仍在跑。可发布信号=**否**（npm 发布就绪，按指示不发布）。
+
+**一、改动与证据**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/packages/cortex-memory/src/corpus.ts`、`index.ts` | 快照 API：`CORPUS_SNAPSHOT_SCHEMA`、`CorpusSnapshot(Body)`、`SnapshotSession/Turn`、`SnapshotCheck`、`snapshotBodyJson`（固定字段序、无空白）、`snapshotDigest`（`sha256Hex`，纯 JS、浏览器安全）、`assertCorpusSnapshot`（schema/input/digest 四类拒绝）、`snapshotCorpus`、`verifyCorpusSnapshot`（差异定位 `sessions[i].turns[j].text`）、`restoreCorpusSnapshot`；`Corpus.snapshot()/verifySnapshot()/restore()`；`CorpusErrorCode` 增 `'digest'` |
+| 2 | `cortex/packages/cortex-memory/src/__tests__/snapshot.test.ts`（新，**16 测**） | schema/顺序/排除墙钟/不同时钟同摘要、字节级期望与 SHA-256 复算、空语料、六类差异定位、非法 schema/重复或空 sessionId/seq 错位/非递增 ordinal/缺 text/turnCount 不符/digest 不符、恢复幂等与 rewrite 拒绝 |
+| 3 | `cortex/packages/cortex-storage/src/storage/memory.ts`（新）、`package.json` | 参考内存 `Storage`：`MemoryStorage({now?})`、JSON 值隔离、按表惰性过期、标签 AND 后分页、事务快照回滚/串行、事务外写入与嵌套拒绝、关闭后拒绝；导出 `./memory` 子路径 |
+| 4 | `cortex/packages/cortex-storage/src/__tests__/memory.test.ts`（新，10 测）、`entry-surface.test.ts` | 10 测覆盖所有分支（100/100/100/100）；子路径清单断言加入 `./memory` |
+| 5 | `cortex/docs/HOST-INTEGRATION-CONTRACT.md`（新） | 六节：§1 快照 schema/字节/保证；§2 作用域（`QaScope`、`applyScope` 四规则、读/写/检索/删除、`FederatedStorage` 前缀路由）；§3 可观测性（envelope 普查/拒绝原因/披露审计/只追加语料）；§4 适配器四端口与替换规则；§5 错误分类表；§6 多租户与快照/恢复端到端示例 |
+| 6 | `cortex/tools/manual-examples.mjs`、`bundle-guard.mjs` + 基线、`rebuild-export-census-baseline.py` + 基线、`docs/USER-MANUAL.md`、`packages/cortex-storage/README.md` | 新契约页纳入示例编译；`./memory` 平台声明 browser 与 999 B gzip 基线；新导出登记为 `host-integration-api` 组（RATIONALE + `HOST_INTEGRATION_SYMBOLS`）；手册存储表加 Memory 行与延伸阅读；包 README 入口表加 `/memory` |
+| 7 | `cortex-docs/docs/CONSUMER-CONTRACT-host-integration.md`（新）、本报告、`03-execution-plan.md`、`07-sota-v4-review-and-plan.md` | 中文契约、§236.333 记录与六问回写 |
+
+**二、验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `snapshot.test.ts` | **16 passed** |
+| `memory.test.ts` + `entry-surface.test.ts` | **17 passed**；`memory.ts` 覆盖 **100/100/100/100** |
+| `cortex-memory` 全量 `pnpm test` | **176 files / 2,449 passed**；`corpus.ts` **100/100/100/100** |
+| `cortex-storage` 全量 `pnpm test` | 全部通过，整包 **100/100/100/100** |
+| 类型检查 / lint / prettier | 两包 `typecheck` 通过、`eslint` 通过、改动文件 prettier 通过 |
+| 工具测试 | `test_rebuild_census_baseline.py`、`test_manual_examples.py`、`test_bundle_guard.py` **37 passed** |
+| 守卫 | `export-census --check` 通过（新导出已登记理由）；`product-capability-ledger --check` 44 行一致；`manual:check` 9 页 78 示例 91/91 选项 15 说明符；`entry-guard` 全过；`publish-metadata` 65 绿；`install-smoke` 5 包 1,029 文件；`bundle-guard` PASS（7 子路径）；`docs-crosscheck` 81/82（378 文档） |
+| issue #8 | 按六条建议逐条落地并在关闭评论中点名文件与提交（cortex `ce4f5e5b`） |
+
+**三、六问回写**：① 产品/完备性：能力台账 **44 行**（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）不变，但宿主面新增
+快照与参考适配器两项可调用能力（快照经 `Corpus` 方法、适配器经新子路径），可发布信号=**否**。② 竞品与差距：不变——**DISO Task 1
+`R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**。③ 新证据：快照契约把
+「同转录跨副本/重启同字节」变为可验证摘要（排除 `at`，确定性序来自语料自身）；`MemoryStorage` 成为可编译进浏览器的参考实现
+（999 B gzip，无 node 依赖）。④ 成本：本轮 **¥0**；累计刊例 **¥354.104768**；在途 `P1` 投影 60.71（上限 140）。⑤ 位置：
+issue #8 闭环；`P1` 8 片在途。⑥ 下一步见下表。
+
+**四、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `P1` provider portability（run `51223389241` 8 片在途 → merge → compare） | `P1` ≤2.0 点 + P1-a/b/c/d | 在途，投影 60.71 |
+| 2 | 竞品 harness 后续（MemOS / Hindsight / Graphiti 或 MRAgent 端点适配预登记） | 每项先立预登记；统一口径 | 待估 |
+| 3 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 关闭 | 视项 |
+| 4 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
