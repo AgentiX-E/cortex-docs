@@ -62680,3 +62680,153 @@ I8 v2 证明提示层两条规则改不动「金标粒度 vs 模型自由表述�
 | 5 | 六集重排新候选（`jina-reranker-v3.5` / `Qwen3-Reranker-8B`） | 无 GPU 前不开 | GPU/API |
 | 6 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布 | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.330 推进剩余项：`P1` provider portability 分片工作流立项并派发（run `51223389241`）+ 三处自查修复 + 竞品 harness 协议核查
+
+**零、结论先行**：本轮把 `P1` 从「写了下 unrun」推进到**分片工作流立项并实际在跑**。新建
+`.github/workflows/provider-portability.yml`（8 inputs、4 jobs：`plan`→`provider-portability` 8 片矩阵→`merge`→`compare`）与
+`tools/provider-portability.py`（从重复掩码算 `lossPoints`，并逐题比 `promptDigest` 定 `admissible`），新增 **16 测**
+（工具 11 + 工作流 5，绑定 `dispatch-cortex-memory-ab.py::INPUTS` 的 21 项注册值）。派发后、**任何片开始答题前**（run `51222011649`
+仍在 queued，¥0，已取消）通读代码发现 `per_capability()` 按位置 zip 两份 artifact 的能力行，而 `shardDataset` 是交错切分
+（`position % shards === shard`）、`merge-ablation.mjs` 按片号拼接 → 合并题序与对照不同，**任何真实分片配对都会在 compare 步被误拒**；
+改为按 `questionId` 对齐（并拒重复 id / 缺 id / 缺 capability / capability 不一致），补 3 测后推送并**同一输入重派为 run `51223389241`**
+（head `43dfbee0`）。全量 pytest 又抓出 `arm-config-guard` 对 `provider-portability.yml` 的 `DEEPSEEK_MODEL` 未声明豁免
+（1 failed / 4555 passed）→ 补 `# arm-config: DEEPSEEK_MODEL departs`（守卫 6 工作流一致、7 项声明偏离）并推送（`ccda5d20`→远端 `28510fee`）；
+修复后复跑全量 **4,559 passed, 47 skipped, 327 subtests**。对照 `48098500569` 已逐字段核过：500/500 题带 16 位 `promptDigest`、
+4 条 500 位掩码（465/470/461/465 = 93.05%）、`runs=4`、`questionCount=500`、`reader=deepseek-chat`。`S14`（run `51216071431`）
+仍在 step 14（自 01:13:46Z，约 62 分钟；同类 `48098500569` 实测 74 分钟）。竞品 harness 三份仓库的**协议与门槛**核清：`MRAgent`
+只吃 `OPENROUTER_API_KEY`（读者/嵌入 `text-embedding-3-large`/判官 `gpt-4o-mini` 全走 OpenRouter，且 LM 只跑 `--ca 0|1|2`、
+LM 读取时**丢弃 assistant 轮**、数据集走 Git LFS），`maximem-ai/memory_and_context_eval_harness` 要 `OPENAI_API_KEY`+`GEMINI_API_KEY`，
+`supermemoryai/memorybench` 要 `SUPERMEMORY_API_KEY`/`ANTHROPIC_API_KEY`——Runner 只有 `DEEPSEEK_API_KEY` 与 `ZHIPU_API_KEY`，
+三者均**不能原样派发**（需改接端点或增配 secret，另行预登记）；三者都是 CPU 可跑，**无 GPU 依赖**。本轮 **¥0**（无新 LLM 读数结算），
+累计 **¥334.946168**；在途 `S14`（投影 17.16、上限 20）与 `P1`（投影 60.71、上限 140）。可发布信号=**否**。
+
+**一、本轮改动**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/provider-portability.py` | 新工具：`masks_of` / `repetition_mean` / `identity` / `per_capability` / `pairing` / `reading` / `render`；CLI `--reference --run-reference --provider --run-provider --write --json`；`P1` 损失 = 参考准确率 − 处理准确率（正数=损失） |
+| 2 | `cortex/tools/provider-portability.py`（修） | `per_capability` 改按 `questionId` 对齐 provider 位置（分片交错切分后的合并顺序与对照不同）；拒重复 id、缺 id、缺 capability、provider capability 不一致 |
+| 3 | `cortex/tools/__tests__/test_provider_portability.py` | 11 测（含交错重排对齐、重复/缺失 id、capability 不一致、CLI 写 JSON 与表格） |
+| 4 | `cortex/.github/workflows/provider-portability.yml` | 新 dispatch 工作流：`plan`（预算投影 + `shards` 展开矩阵）、8 片 `provider-portability`（21 项注册值字面量 + vars 条件域 + `CORTEX_SHARD/CORTEX_SHARDS`）、`merge`（`merge-ablation.mjs` + `readout-arm-run.py --registration --departs model,judge`）、`compare`（拉 `48098500569` 的 `longmemeval-s-report`，跑 `provider-portability.py --write provider-portability.json`）；8 inputs < 25 上限 |
+| 5 | `cortex/.github/workflows/provider-portability.yml`（修） | `DEEPSEEK_MODEL` 行加 `# arm-config: DEEPSEEK_MODEL departs — the provider swap is the experiment…`，过 `arm-config-guard` |
+| 6 | `cortex/tools/__tests__/test_provider_portability_workflow.py` | 5 测：inputs < 25 且矩阵由 `plan` 展开；`CORTEX_SHARD/CORTEX_SHARDS` 来自 matrix；判官钉 `deepseek-chat` 而读者取 `inputs.model`；21 项注册值双向绑定；读数为工具计算（`compare.needs=='merge'`） |
+| 7 | `cortex-docs/docs/PREREGISTRATION-P1-PROVIDER-PORTABILITY.md` | 预登记 + 记录取消未开始 run 与同一输入重派（`51223389241`） |
+| 8 | `cortex-docs/docs/03-execution-plan.md`、`docs/07-sota-v4-review-and-plan.md`、本报告 | §236.330 记录与六问回写 |
+
+**二、判据与设计复核（审自身实现）**：
+
+| 检查 | 结果 |
+| --- | --- |
+| 对照件 `promptDigest` 是否齐 | `48098500569` 500/500 题带 16 位摘要（首题 `c1928f2f02ee27de`），`missing=0` → `P1-a` 可判 |
+| 对照件掩码与准确率 | 4×500 位掩码，`1` 计数 465/470/461/465 → 1861/2000 = **93.05%**；`runs=4`、`questionCount=500`、`reader.model=deepseek-chat` |
+| 分片合并后的题序 | `shardDataset` 取 `position % shards === shard`（交错），`merge-ablation` 按片号拼接；工具已按 `questionId` 对齐（修前会 `SystemExit`，run 在 queued 时取消，¥0） |
+| merge 产物字段保留 | `merge-ablation.mjs` 逐行 `questions.push(row)` 保留 `promptDigest`，顶层写 `runs` / `questionCount` / `memoryArmConfig` → 工具所需字段齐 |
+| 工作流与注册表一致 | 21 项注册值字面量写入 + 测试从 `dispatch-cortex-memory-ab.py::INPUTS` 反向绑定；`arm-config-guard` 仅 `DEEPSEEK_MODEL` 声明偏离；`declared departures=model,judge` |
+| `plan` 作业实测 | 步骤 1 打印 `TOTAL 60.71 CNY (cache hit 76.9% of input)`；步骤 2 输出 `matrix={"shard":[0..7],"shards":[8]}` |
+| 在途观察 | `51223389241`：`plan` success（01:59:12Z），shard 0/1/2/3/6 `in_progress`（与 `S14` 并行，观测并发 5），shard 4/5/7 queued |
+| 分片→合并→读数端到端演练（本地） | 用对照 `48098500569` 真实 500 题按 `position % 8` 切 8 片（补 `population.shard`）→ `merge-ablation.mjs` 合并 500 题 × 4 重复（feature 0.9300/0.9400/0.9220/0.9300，均值 0.9305）→ `provider-portability.py` 对原对照输出 `loss +0.00 points`、`prompts 500/500 identical, 0 differ, 0 missing`、`admissible yes`；五能力行 n=ABS 30 / IE 150 / KU 72 / MR 121 / TR 127 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| `pytest test_provider_portability.py test_provider_portability_workflow.py` | **16 passed** |
+| 相关守卫测试（`test_arm_config_guard.py`、`test_provider_portability_workflow.py`、`test_workflow_yaml.py`） | **20 passed, 44 subtests passed** |
+| 全量 `python3 -m pytest -p no:pylama tools/__tests__ -q`（修复前） | **4,555 passed, 47 skipped, 327 subtests, 1 failed**（`test_the_checked_in_workflows_pass_their_own_gate`：缺 `arm-config` 豁免） |
+| 全量（修复后复跑） | **4,559 passed, 47 skipped, 327 subtests**（EXIT=0） |
+| 只读守卫 | export-census 通过；ledger 44 行一致；prereg 27 closed/0 open；docs-crosscheck 81/82（374 文档）；acceptance 46 条正常；shell-interpolation 81 clean；readings-census 29；card-vault 12/12 |
+| 两仓 CI / issue | cortex-docs `81960bd4` check success（`51221897688`）；cortex 新提交 `28510fee` 的 Verify 排队中；两仓 open issues=0、open PR=0 |
+| 暂存 | `S14` run `51216071431`（head `c3a51d90`）step 14 in_progress；`P1` run `51223389241` 分片在跑 |
+
+**四、竞品 harness 协议核查（只调研，不派发）**：
+
+| 仓库 | 需要的凭据 | 判官/嵌入 | 与我方 500 题口径的差异 | CPU 可行 |
+| --- | --- | --- | --- | --- |
+| `Ji-shuo/MRAgent`（ICML 2026，arXiv 2606.06036） | 只 `OPENROUTER_API_KEY`（缺） | 判官 `openai/gpt-4o-mini`；嵌入 `text-embedding-3-large`（3072d） | LM 仅 `--ca 0|1|2`（三类）；`data/get_data.py` 读 LM 时**只保留 user 轮**；数据集走 Git LFS；建图每样本一次改写调用（118k token/样本） | 是（torch 仅 L2 归一化） |
+| `maximem-ai/memory_and_context_eval_harness`（MIT） | `OPENAI_API_KEY` + `GEMINI_API_KEY` + 提供方 key（缺） | 统一 5 步（Ingest→Search→Answer→Evaluate→Report），`Provider` 抽象 | 报告 Synap 470 可答题 95.7%（`gemini-3.8-flash` 答、`gpt-4o` 判，单次） | 是 |
+| `supermemoryai/memorybench` | `SUPERMEMORY_API_KEY` / `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`（缺） | 上游自有评测器 + SHA-256 钉版 + hash-chain ledger | 覆盖 BEAM/LME-S/V2/LoCoMo/ATM-Bench/DolphinBench | 是 |
+
+结论：三者都**无 GPU 依赖**，但都要求 Runner 当前没有的 secret；在只有 `DEEPSEEK_API_KEY`/`ZHIPU_API_KEY` 的条件下要跑，
+必须把竞品 harness 的端点/模型改成 OpenAI 兼容的 DeepSeek/智谱端点（并在预登记中把该改动记为协议偏离），或由用户新增 secret。
+本轮只记录协议差异，不派发、不立预登记。
+
+**五、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条
+（8 个 aim 未达 + `P1` unrun；本轮把 `P1` 从「无工具无法算」补到「工具+分片工作流齐全」）；可发布信号=**否**（npm 发布就绪，按指示不发布）。
+② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；
+MR 84.30% vs **MemCog 92.48%**；MemoryAgentBench L4 SH 84.50% vs 论文 **54%**——均不变，整体非 SOTA。
+③ 新证据：`P1` 分片配对在题序上必须先对齐 `questionId`（交错切分 + 按片拼接）；`48098500569` 的 500/500 `promptDigest` 与
+93.05% 准确率已从 artifact 原样重算；工作流在 `arm-config-guard` 下需要显式声明 `DEEPSEEK_MODEL` 偏离。
+④ 成本：本轮 **¥0**；累计 **¥334.946168**；在途 `S14` 投影 ¥17.16（基线投影 14.26、预算 20）与 `P1` 投影 ¥60.71（无缓存上界 104.2、上限 140）。
+⑤ 位置：`S14`、`P1` 均在途（唯一两个在跑的确认性派发）；整体非 SOTA。⑥ 下一步见下表。
+
+**六、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `S14` `idf` 读数（run `51216071431` 在途） | L1 ≥88.0% 且 L2 各能力 ≤2.0 点（`ABS` 不降）；L3 机制、L4 ≤20 | 在途，投影 17.16 |
+| 2 | `P1` provider portability 读数（run `51223389241` 8 片在途）→ `compare` 出 `provider-portability.json` | `P1` ≤2.0 点 且 P1-a（`differ=missing=0`）/P1-b/P1-c/P1-d 成立 | 在途，投影 60.71 |
+| 3 | 竞品 harness pilot（MRAgent 等） | 需新增 secret 或端点适配预登记；固定 DeepSeek/GLM + 我方 500 题口径 | 待估 |
+| 4 | `I8`：候选清单机制已按预登记关闭；下一机制须另立预登记（如裁决提示直接在窗口上枚举） | 覆盖 ≥90% 且压缩有界 | 0 离线 / ~17 仅门过后 |
+| 5 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记判据；先 ¥0 离线评估再派发；`S7`/`S17` 重排相关无 GPU 保持关闭 | 视项 |
+| 6 | `supersede` / `factTimeline` / `edgeTimeline` 保持 gated/off；DISO 保持 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.331 `S14` 词法臂 `idf` 确认性读数：总体 89.25%（L1 过）、`TR` −2.56 点（L2 未过）→ 权衡不采纳（¥19.1586，run `51216071431`）
+
+**零、结论先行**：`S14`（词法臂 85.75%，aim 88.0%）的 `lexicalWeighting: idf` 确认性派发完成：run **`51216071431`**
+（head `c3a51d90`，57 分钟，job success）。四轮重复掩码均值 **1,785/2,000 = 89.25%**（逐轮 88.8 / 89.2 / 89.2 / 89.8）→ **L1 过**
+（≥88.0%）；机制 **L3 过**（`indexEmbedding=none`、`lexicalWeighting=idf`，注册门 32 字段 30 同、2 项已声明偏离）；**L4 过**
+（刊例价 **¥19.1586** ≤ ¥20：cached 2.3666 + uncached 11.6679 + output 5.1241；5,690 调用、17,666,815 prompt（命中 11,832,841 = 66.98%）、
+1,708,028 completion；0 重试、0×429）。但 **L2 未过**：各能力相对归档词法臂（`43829744532`）——`TR` **89.76% → 87.20%（−2.56 点）**，
+越过「下降 ≤2.0 点」的不伤害线（`IE` 81.33→90.67 +9.33、`KU` 81.94→84.72 +2.78、`MR` 84.30→89.67 +5.37、`ABS` 100→100 0）。
+按预登记「即使 L1 过，也记为权衡而非采纳」：**默认 `lexicalWeighting` 保持 `flat`，`S14` 验收行保持 aim 85.75%**（不改证据文件、
+不改默认、不按同一预登记重派），`idf` 轴在词法臂上记负结果关闭。本轮 **¥19.1586**，累计 **¥354.104768**。`P1`（run `51223389241`）
+8 片全部在跑（01:59–02:10Z 起），合并与配对读数待下一节。可发布信号=**否**。
+
+**一、改动与证据**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex-docs/docs/PREREGISTRATION-S14-LEXICAL-IDF.md` | Status `pending → decided`；§5 Result 回填 L1–L4 与分能力表 |
+| 2 | `cortex/` 无代码改动 | 仅读数与文档；`S14` 证据文件 `evidence/longmemeval/lexical-index.json` **不改**（85.75%，flat） |
+| 3 | 本报告、`03-execution-plan.md`、`07-sota-v4-review-and-plan.md` | §236.331 记录与六问回写 |
+
+**二、判据对照（L1–L4）**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **L1** 总体（四轮掩码均值） | **89.25%**（1,785/2,000） | ≥ 88.0% | **过** |
+| **L2** 能力不伤害 | `TR` **−2.56**（其余 IE +9.33 / KU +2.78 / MR +5.37 / ABS 0） | 每项下降 ≤ 2.0 点 | **未过** |
+| **L3** 机制到达 | `indexEmbedding=none`、`lexicalWeighting=idf`；注册门 `departs=['indexEmbedding','lexicalWeighting']` | 逐字成立 | 过 |
+| **L4** 实付 | **¥19.1586** | ≤ 20 CNY | 过 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| run `51216071431` | success；01:12:57Z → 02:10:14Z（57 分）；step 14 `Run cortex-memory A/B` 57 分钟；5,810 请求 0 重试 0×429 |
+| 注册门（step 22） | 32 字段：30 相同、2 声明偏离（`indexEmbedding injected→none`、`lexicalWeighting flat→idf`） |
+| 读数摘要 vs 掩码 | `benchmark-readout-summary.json` 的 `feature.accuracy=0.888` 为第一轮（`questions[].correct`）；四轮掩码均值 89.25%（`ablation.featureCorrectByRun`：444+446+446+449） |
+| `P1` run `51223389241` | 8 片全 in_progress（shard 2 自 01:59:31Z，其余 02:03–02:10Z）；`plan` 打印 60.71 CNY |
+| 全量 `tools` pytest | **4,559 passed, 47 skipped, 327 subtests**（488.23s，EXIT=0；含修复后的 arm-config 豁免） |
+| 守卫 | export-census 通过；ledger 44 行；prereg；docs-crosscheck 81/82（374 文档）；acceptance 46 条；shell-interpolation 81；readings-census 29；card-vault 12/12 |
+| CI | cortex-docs check 对 `81960bd4` success（`51221897688`）；cortex `28510fee` Verify `51224196799` in_progress；待本轮文档推送后复核 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条
+（8 aim 未达 + `P1` unrun；`S14` 仍 85.75% aim，`idf` 不采纳）；可发布信号=**否**（npm 发布就绪，按指示不发布）。
+② 竞品与差距：不变（**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs
+**MemCog 92.48%**）。③ 新证据：`idf` 在词法臂抬升总体 +3.50 点但 `TR` −2.56 点（超 2.0 线）→ 不采纳；L1 达标与 L2 失败的
+分离说明单看总体会把「TR 掉点」的重新排序当成纯收益。④ 成本：本轮 **¥19.1586**（≤20），累计 **¥354.104768**；
+在途 `P1` 投影 60.71（上限 140，未计费）。⑤ 位置：`S14` 轴已关（权衡不采纳）；`P1` 8 片在途。⑥ 下一步见下。
+
+**五、剩余步骤更新**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `P1` provider portability（run `51223389241` 8 片在途 → merge → compare） | `P1` ≤2.0 点 + P1-a/b/c/d | 在途，投影 60.71 |
+| 2 | 竞品 harness pilot（MRAgent 等；缺 Runner secret 或需端点火适配预登记） | 固定 DeepSeek/GLM + 我方 500 题口径 | 待估 |
+| 3 | `I8`：候选清单机制关闭；下一机制另立预登记 | 覆盖 ≥90% 且压缩有界 | 0 离线 / ~17 仅门过后 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 保持关闭 | 视项 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

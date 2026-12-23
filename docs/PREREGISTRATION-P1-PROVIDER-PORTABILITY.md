@@ -12,6 +12,10 @@
 `tools/merge-ablation.mjs` 已有的按语料分片机制（`CORTEX_SHARD`/`CORTEX_SHARDS`，`packages/cortex-eval/src/shard.ts`）
 新建专用工作流 `.github/workflows/provider-portability.yml`，8 片并发跑 500 题 × 4 轮，
 与注册臂的对照 `48098500569`（500 题 × 4 轮，`deepseek-chat`，`configurationFingerprint sha256:f823a493…`）配对。
+派发后、任何一个片开始答题之前（run `51222011649` 仍在 queued，¥0）自查发现 `tools/provider-portability.py`
+的 `per_capability()` 按位置 zip 两份 artifact 的能力行，而 `shardDataset` 是交错切分（`position % shards`）、
+`merge-ablation.mjs` 按片号拼接，合并后的题序与对照不同 → 任何真实分片配对都会在 compare 步被误拒。取消未开始的 run 并推送修复
+（`8ad62809`→远端 `43dfbee0`，按 `questionId` 对齐并补 3 测），同一输入重派为 **run `51223389241`**（head `43dfbee0`）。
 
 ## 1. 设计
 

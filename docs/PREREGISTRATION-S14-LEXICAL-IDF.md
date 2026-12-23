@@ -1,6 +1,6 @@
 # 预登记：`S14` 词法臂上的 `lexicalWeighting: idf`（§236.329）
 
-**Status:** pending
+**Status:** decided
 
 > 本文件在**派发之前**写下人群、配置、判据、停止规则与预算。
 
@@ -52,4 +52,29 @@ L1 过且 L2 过 → 记 `S14` 达线；默认值切换（`flat → idf`）须�
 
 ## 5. Result
 
-（待派发后回填。）
+**派发**：run `51216071431`（head `c3a51d90`，2026-12-23T01:12:57Z → 02:10:14Z，**57 分钟**，job success）。
+**配置**：`memoryArmConfig` 与 `tool` 读数：`indexEmbedding=none`、`lexicalWeighting=idf`、`relevanceSignal=self-index`、
+reader `deepseek-chat`、judge `deepseek-chat`（`source=reader`）；注册门：32 字段比对，30 相同，2 项已声明偏离
+（`indexEmbedding: injected→none`、`lexicalWeighting: flat→idf`）。
+**用量**：5,690 调用、17,666,815 prompt（缓存命中 11,832,841 = 66.98%）、1,708,028 completion；
+`transportRetry`：5,810 请求、0 重试、0×429、0 超时；`unpricedCalls=0`、`truncatedCalls=0`。
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **L1** 总体准确率（四轮掩码均值） | 1,785/2,000 = **89.25%**（逐轮 88.8 / 89.2 / 89.2 / 89.8） | ≥ 88.0% | **过** |
+| **L2** 各能力相对归档词法臂（`43829744532`，85.75%） | 见下表，**`TR` −2.56 点** | 下降 ≤ 2.0 点；`ABS` 不降 | **未过** |
+| **L3** 机制 | `indexEmbedding=none` 且 `lexicalWeighting=idf` | 逐字成立 | 过 |
+| **L4** 实付 | **¥19.1586**（刊例价口径：cached 2.3666 + uncached 11.6679 + output 5.1241） | ≤ 20 CNY | 过 |
+
+| 能力 | 题数 | 归档 `flat` | 本轮 `idf` | 差（点） | 判定 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| IE | 150 | 81.33% | 90.67% | **+9.33** | 过 |
+| KU | 72 | 81.94% | 84.72% | +2.78 | 过 |
+| TR | 127 | 89.76% | 87.20% | **−2.56** | **未过（>2.0）** |
+| MR | 121 | 84.30% | 89.67% | +5.37 | 过 |
+| ABS | 30 | 100.00% | 100.00% | 0.00 | 过 |
+
+**结论（按预登记）**：L1 过、**L2 未过** → `idf` 在词法臂上记为**权衡而非采纳**：总体 +3.50 点（IE/KU/MR 抬升，TR 被压低 2.56 点，
+越过 2.0 点不伤害线）；**默认 `lexicalWeighting` 保持 `flat`**，`S14` 验收行保持 aim 85.75%，不在本轮改默认、不按同一预登记重派。
+注：`benchmark-readout-summary.json` 的 `feature.accuracy=0.888` 是**第一轮**（`questions[].correct`），
+验收口径的四轮重复掩码均值是 **89.25%**（`ablation.featureCorrectByRun`）；两值均 ≥ 88.0%，结论不受影响。
