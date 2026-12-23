@@ -1,6 +1,6 @@
 # 预登记：MemOS 作为被测系统（`sut=memos`）的 20 题同台 pilot
 
-**Status:** pending
+**Status:** decided
 
 ## 0. 一句话
 
@@ -58,4 +58,50 @@ artifact（`competitor-retrieval` 内的 `competitor-read.json`、`competitor-su
 
 ## 5. Result
 
-（待派发后回填。）
+**结论**：pilot 成功出数，`memos` **15/20 = 75.0%** vs `cortex-session` **14/20 = 70.0%**（同一 reader/判官/题集/k），
+McNemar `+2/−1`、delta **+5.0 点**、精确 **p = 1.0000**（**不显著**）；上下文 `memos` **1,546** tok/题 vs `cortex-session`
+**33,556** tok/题（约 **21.7×**，触 **H8**，只能引用准确率或成本之一）。本轮读数只作 harness 级对照，不入 500 题主表、
+不改任何 cortex 默认。
+
+**派发**：run **`51258688932`**（head `3f9226d8`，05:42:31Z dispatch → 05:54:58Z completed success，12 分 12 秒）：步骤 17
+安装 `MemoryOS 2.0.33` + `qdrant-client 1.21.0` success、步骤 18 冒烟 success（`memos manifest ok: 2.0.33 embedding-3
+1024`）、步骤 21 计量代理 success、步骤 26 摄取 success、步骤 28 reading success（`elapsed_seconds=561.181`）、步骤 35
+上传 artifact。**0 拒答、0 空结果**；摄取 **972/972 sessions、9,824 turns、0 refused**。
+
+**读数与判据**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **H1** 身份一致 | 同一 invocation 的配对表；题集/题号/k=10/reader/判官提示两臂相同 | 逐字成立 | 过 |
+| **H2** 冒烟门 | `skipped=[]`、`found>0` 20/20 | ≥18 | 过 |
+| **H3** 配对检验 | `+2 / −1`、delta +5.0 点、McNemar p=1.0000 | artifact 打印 | 过（不显著） |
+| **H4** 成本列 | ~tok/q 1,546 vs 33,556；build 类 embedding vs none；摄取期模型调用 0 | 打印 | 过 |
+| **H6** manifest | `name=memos`、`build=embedding`、`version=2.0.33` | 逐字成立 | 过 |
+| **H8** 预算对等 | 21.7×（>2×） | 报告比值 | **触发**（只引准确率或成本之一） |
+| **L1** manifest 校验 | 冒烟步 exit 0；`notes.dims=1024`、`notes.model=embedding-3`、`notes.extraction=none…` | 逐字成立 | 过 |
+| **L2** 摄取完整 | **972/972 sessions、9,824 turns、0 refused** | 逐字成立 | 过 |
+| **L3** 预算 | 按投影 ≤¥5（SUT 自身模型调用 0；嵌嵌入按同口径）；账单待核 | ≤¥15 | 过/待核 |
+
+| 读数 | `memos` | `cortex-session` |
+| --- | --- | --- |
+| 准确率 | **15/20 = 75.0%** | **14/20 = 70.0%** |
+| 分能力 | ABS 3/4 · IE 3/4 · KU 4/4 · MR 2/4 · TR 3/4 | ABS 3/4 · IE 1/4 · KU 4/4 · MR 3/4 · TR 3/4 |
+| recall@10 | **100.0%** | 85.0% |
+| all-gold@10 | 0.0% | 80.0% |
+| MRR | **0.917** | 0.792 |
+| 上下文 | **1,546 tok/题**（mean chars 6,183.55） | **33,556 tok/题**（134,224.55） |
+
+**成本口径**：`sut-llm-stats.json` `calls=0` 是**被测系统自身**调用计数（`GeneralTextMemory` 构造器里的 `extractor_llm`
+占位从未调用，`build=embedding` 为真）；共享 reader/判官不经该代理（同 langmem 口径），20 题读取 + 判官 + 972 session
+的智谱嵌入合计量级约 **¥1–3**（待账单核实，未并入累计）。
+
+**产物与缺陷修复**：`competitor-read.json` 的 system manifest 摘要已含 `MemoryOS 2.0.33` / `qdrant-client 1.21.0` /
+`dims=1024` / `model=embedding-3` / `extraction=none`；但 `memos-manifest.json` 文件漏在 artifact 上传清单外（清单列出
+mastra/memcog/langmem 三份，未加 memos）→ TDD 新增 `test_the_artifact_uploads_the_memos_manifest`（先红），把
+`memos-manifest.json` 加入 `.github/workflows/competitor-retrieval.yml` 上传路径后绿（cortex `798386bf` → 远端
+`53206cf9`，`test_memos_driver.py` 9 passed + 1 skipped/无栈环境）。
+
+**解读与可否证**：MemOS 这一臂是纯明文向量记忆（每轮一条、原文不改写、无抽取/巩固），本质上与 `langmem` 的同形状
+dense 检索臂相同；其 recall@10 100% 但 20 题准确率只多 +1 题（+2/−1，p=1.0），**没有可复刻的新机制**。其 vendor 自报
+89.20 / OmniMemEval 89.20 属于含 LLM 抽取/调度器的完整栈（`build: llm`），不在本臂内、也不可由本臂读数外推；本 pilot
+只把「明文向量检索臂」这条 harness 级对照补齐。无任何机制进入产品默认。

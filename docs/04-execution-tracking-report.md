@@ -63084,3 +63084,80 @@ MR 84.30% vs **MemCog 92.48%**。③ 新证据：¥102.01 的 P1 失败轮 = com
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 无 GPU 下 `S7`/`S17` 关闭 | 视项 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.336 竞品 harness 队列第 4 位 `MemOS` 同台 pilot：`memos` 75.0% (15/20) vs `cortex-session` 70.0% (14/20)，p=1.0000 不显著；recall@10 100% / MRR 0.917；¥1–3 量级（run `51258688932`）
+
+**零、结论先行**：把 `MemTensor/MemOS`（Apache-2.0，PyPI `MemoryOS==2.0.33`）的明文记忆
+`memos.memories.textual.general.GeneralTextMemory`（本地 Qdrant 集合 + 智谱 `embedding-3` 1024 维，`build=embedding`，
+每轮一条 item 原文不改写、无 LLM 抽取/巩固）接成 `cortex` 竞品 harness 的第 7 个 `--sut`（`sut=memos`），在
+LongMemEval-S 20 题分层子集上与 `cortex-session` 同台：**`memos` 15/20 = 75.0%**、**`cortex-session` 14/20 = 70.0%**，
+McNemar **+2/−1（delta +5.0 点，精确 p = 1.0000，不显著）**；召回 `memos` recall@10 **100.0%** / MRR **0.917** vs
+`cortex-session` 85.0% / 0.792；上下文 **1,546 vs 33,556 tok/题（≈21.7×，触发 H8）**。摄取 **972/972 sessions、
+9,824 turns、0 refused**；20 题 0 拒答/0 空结果。首跑即 success（run `51258688932`，12 分 12 秒，head `3f9226d8`）。
+产物发现并 TDD 修掉一处漏传：`memos-manifest.json` 不在 artifact 上传路径列表（清单只有 mastra/memcog/langmem）→
+加入后 `test_memos_driver.py` 9 passed + 1 skipped（cortex `798386bf` → 远端 `53206cf9`）。
+按投影 ≤¥5、实付量级 **¥1–3**（待账单核实，不并入累计；累计刊例保持 **¥456.114768**）。`MemOS` 无非明文机制可复刻，
+不入 500 题主表、不改产品默认。可发布信号=**否**。
+
+**一、改动与证据**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/competitor-sut/memos_driver.py`（新，~420 行） | `build=embedding` 驱动：`GeneralTextMemoryConfig`（`extractor_llm` 占位不调用、Qdrant 本地路径 cosine、`universal_api` 嵌入显式 `embedding_dims=1024`、`max_tokens=None` 关 MemOS 默认 8192 字符截断）；`MEMOS_EMBEDDER=openai-cached` 走 `embed_cache_proxy`（`MEMOS_EMBED_CACHE_PATH`）；`EmbeddingClient` 校验宽度；每轮一条 `TextualMemoryItem`（`source=conversation`、`info.at`）；`search(query, top_k)` 返回 hit（`text`、`at`，**省略 score**：vendor `search` 按分数排序但丢弃数值）；`manifest` 含 `name=memos`、`build=embedding`、`version=2.0.33`、`notes`；把 MemOS 日志流导到 stderr（否则污染 NDJSON 协议） |
+| 2 | `cortex/tools/__tests__/test_memos_driver.py`（新，**10 测**） | workflow 钉 `MemoryOS==2.0.33` + `qdrant-client`；宽度拒绝；`build_embedder` 环境解析/未知 mode 拒绝；`hits_from_items` 文本+时间、省略 score、丢弃空；**真栈 e2e**（manifest/ingest/search/reset/空结果/shutdown）9 passed（无栈环境 8 passed + 1 skipped）；manifest 上传路径断言（先红后绿） |
+| 3 | `cortex/tools/competitor-sut.mjs` | `DRIVERS` 增 `memos: { script: 'memos_driver.py', name: 'memos' }` |
+| 4 | `cortex/.github/workflows/competitor-retrieval.yml` | `sut` 描述加 memos；`MEMOS_EMBED_CACHE_PATH`；安装步 `pip install "MemoryOS==2.0.33" "qdrant-client>=1.16,<2.0"` + import 校验；manifest 冒烟步（断言 name/build/version/dims=1024/model=embedding-3）；计量代理条件加 `sut=='memos'`；product artifact 路径加 `memos-manifest.json` |
+| 5 | `cortex/docs/PLAN-COMPETITOR-HARNESS.md` | §7.3 队列第 4 行：`memos_driver.py` wired、`sut=memos`、20 q embedding-only |
+| 6 | `cortex-docs/docs/PREREGISTRATION-MEMOS-SUT.md`（新） | 先立预登记（pending）→ 派发后回填 §5 Result、Status `decided` |
+| 7 | 本报告、`03`、`07`、`05` | §236.336 记录与六问回写 |
+
+**二、判据对照**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **H1** 身份一致 | 同一 invocation 配对表；题集/题号/k=10/reader/判官提示两臂相同 | 逐字成立 | 过 |
+| **H2** 冒烟门 | `ingestSkipped=[]`、`found=20/20` | ≥18 | 过 |
+| **H3** 配对检验 | `+2/−1`、delta +5.0 点、McNemar p=1.0000 | artifact 打印 | 过（不显著） |
+| **H4** 成本列 | ~tok/q 1,546 vs 33,556；build 类 embedding vs none；摄取期模型调用 0 | 打印 | 过 |
+| **H6** manifest | `name=memos`、`build=embedding`、`version=2.0.33` | 逐字成立 | 过 |
+| **H8** 预算对等 | 21.7×（>2×） | 报告比值 | **触发** |
+| **L1** manifest 校验 | 冒烟步 `memos manifest ok: 2.0.33 embedding-3 1024`；`notes.extraction=none…` | 逐字成立 | 过 |
+| **L2** 摄取完整 | **972/972 sessions、9,824 turns、0 refused** | 逐字成立 | 过 |
+| **L3** 预算 | 投影 ≤¥5；量级 ¥1–3 待账单 | ≤¥15 | 过/待核 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| run `51258688932` | head `3f9226d8`；05:42:31Z dispatch → 05:54:58Z success（12 分 12 秒）；步骤 17 安装 success、18 冒烟 success、21 计量代理 success、26 摄取 success、28 reading success（`elapsed_seconds=561.181`） |
+| 准确率 | `memos` **75.0% (15/20)**、`cortex-session` **70.0% (14/20)**；`memos` 分能力 ABS 3/4 · IE 3/4 · KU 4/4 · MR 2/4 · TR 3/4；`cortex-session` ABS 3/4 · IE 1/4 · KU 4/4 · MR 3/4 · TR 3/4 |
+| 检索 | `memos` recall@10 **100.0%** / all-gold 0.0% / MRR 0.917；`cortex-session` 85.0% / 80.0% / 0.792 |
+| 配对 | `cortex-session→memos` n=20，+2 / −1，delta 5.0%，精确 McNemar p=1.0000，not significant |
+| 摄取 | `972 of 972 session(s) stored, 0 refused`；`0 refusal(s), 0 empty result(s) of 20 question(s)`；9,824 turns |
+| 成本列 | `sut-llm-stats.json calls=0` 为被测系统自身（`build=embedding` 无 LLM 调用，`extractor_llm` 占位从未调用）；共享 reader/判官不经该代理（同 langmem 口径），不得据此称 LLM 成本为 0；量级约 ¥1–3 待核 |
+| 产物修复 | `memos-manifest.json` 漏在 artifact 上传路径 → 加路径 + `test_the_artifact_uploads_the_memos_manifest`（先红后绿）；`competitor-read.json` 的 system 摘要已含 MemoryOS 2.0.33 / qdrant-client 1.21.0 / dims 1024 / model embedding-3 |
+| 测试 | `test_memos_driver.py` 9 passed + 1 skipped（无栈环境）；`test_memos_driver + test_langmem_driver + test_competitor_sut` 55 passed / 2 skipped；守卫 export-census、ledger 44 行、prereg 27 closed/0 open、acceptance 46 过（重跑见下） |
+| 两仓 CI | cortex `Verify`（head `3f9226d8`）in_progress → 见下；cortex-docs `check-analysis-record` `cc7903a1` success；两仓 open issues/PR=0 |
+| 台账边界 | 20 题 pilot 为 harness 级对照，**不入** `competitor-ledger.json` 的 500 题 QA 组，不与主表混排 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**、验收 46 条
+不变；竞品 harness 队列第 4 位由「需 adapter」变为**已实测**（`build=embedding` 臂）；**可发布信号 = 否**（npm 就绪，不发布）。
+② 竞品与差距：**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs
+**MemCog 92.48%**；新增 harness 行 `memos 75.0% @1,546 tok/题`（20 题 pilot，不混入主表）。③ 新证据：MemOS 明文臂 recall@10
+100% / MRR 0.917，但 20 题准确率只多 +1（+2/−1，p=1.0，不显著）；上下文 1/21.7（触 H8）。纯向量检索的召回优势不自动变成
+答案准确率；MemOS vendor 自报 89.20（OmniMemEval 同台 89.20）属于含 LLM 抽取/调度的完整栈（`build: llm`），不在此臂内，
+本 pilot 不为其背书。**无可复刻的新机制**。④ 成本：本轮新结算约 **¥1–3**（MemOS 自身 0 次模型调用；共享 reader/判官 +
+972 session 嵌入），待账单核实不并入累计；累计刊例 **¥456.114768**；MemOS 重跑投影 ≤¥5（上限 ¥15）。⑤ 位置：竞品队列
+1 mem0 / 2 letta / 3 langmem / **4 MemOS 已出 pilot**；`P1` blocked（智谱 LLM 停用，不重派）；`S14` 已关闭不采纳；
+`P1`-族 `S7/S8/S11/S17/C1/C3` 为已读失败行（无 GPU 下 S7/S17 关闭）。⑥ 下一步见下。
+
+**五、剩余步骤**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 竞品 harness 队列第 5 位 `Hindsight`（Postgres/pg0）、第 6 `Graphiti`（Neo4j/FalkorDB）或 MRAgent 端点适配 | 每项先立预登记；先适配可行性 | 待估 |
+| 2 | 核实 langmem 与 memos pilot 实付并入累计 | 账单核对 | ~¥1–3 ×2 |
+| 3 | `P1` 保持 blocked（智谱 LLM 停用），等第二家可负担 LLM provider 再立预登记 | 不重派 | ¥0 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`）：已读失败行，无 GPU 下 `S7`/`S17` 关闭 | 不回落 | ¥0 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

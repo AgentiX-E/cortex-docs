@@ -7118,3 +7118,5 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
   `cortex-session` **65.0% (13/20)**（McNemar +3/−1、p=0.6250 不显著）；recall@10 100% vs 85%、MRR 0.917 vs 0.792；上下文
   **1,546 vs 33,556 tok/题（≈21.7×）**，只可引用准确率或成本之一（H8）；摄取 972/972 sessions、0 拒。仅作 harness 级对照，不入
   500 题台账。结论：其逐轮原文存储 + 向量搜索召回高但答不对（检索到≠答对），无机制值得复刻；`cortex-session` 短板集中在 IE（1/4）。
+
+- **MemOS 同台 pilot（2026-12-23，run `51258688932`，20 题 LongMemEval-S）**：`MemoryOS 2.0.33` 的 `GeneralTextMemory` 明文记忆臂（本地 Qdrant + 智谱 `embedding-3` 1024 维、每轮一条原文 item、`build=embedding`、0 LLM 调用）：**`memos` 15/20 = 75.0%** vs **`cortex-session` 14/20 = 70.0%**（McNemar +2/−1，p=1.0000 不显著）；recall@10 100% / MRR 0.917 vs 85% / 0.792；上下文 **1,546** vs **33,556** tok/题（21.7×，H8：只可引用准确率或成本之一）；摄取 972/972、9,824 turns、0 拒。其 vendor 89.20（OmniMemEval 同台亦 89.20）来自含 LLM 抽取/调度器的完整栈（`build: llm`），不在本臂内、不能由本臂读数外推；纯向量检索臂没有可复刻的新机制。详见 `PREREGISTRATION-MEMOS-SUT.md` §5。
