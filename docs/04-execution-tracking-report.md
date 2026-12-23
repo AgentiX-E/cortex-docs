@@ -62958,3 +62958,67 @@ issue #8 闭环；`P1` 8 片在途。⑥ 下一步见下表。
 | 3 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 关闭 | 视项 |
 | 4 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.334 `P1` 第 1 次派发失败（429/1113 耗尽，¥102.01 非读数）+ 分片并发 8→4 + 单发探针（¥102.01，cortex `8aca6c4d`/`ec7fb51d`）
+
+**零、结论先行**：`P1` run `51223389241`（8 片 × 500 题 × 4 轮，head `43dfbee0`）**8 片全部失败、`merge` 拒绝、`compare` skipped**，
+没有 `P1` 读数。失败是基础设施失败（不是读数）：7 片死于 `transport losses reached 3 of 63/62 (ceiling 2, 2%)`，最后一题
+17 次尝试全 429；shard 5 的终止错误是 `429 … {"code":"1113","message":"余额不足或无可用资源包,请充值。"}` 17 次后放弃。
+失败后 21 分钟的单发探针（run `51247387158`，2-token `glm-4.6`，无并发）仍是 `HTTP 429` `code 1113`（同次 DeepSeek 余额
+**76.89 CNY**）→ 此刻智谱可用资源包为 **0**，不是退避节奏能越过的问题。按预登记 §3（基础设施失败允许同输入重派一次），
+**不在阻塞期重派**；先做唯一能改变账户需求的调度参数：**`max-parallel: 8 → 4`**（shards / 输入 / 预算逐字不变，
+cortex `8aca6c4d` + `ec7fb51d` → 远端 `8b687a3a`，测试 6 passed），待 `probe-quota` 单发 200 后同输入重派一次并登记 run id。
+失败轮实付（刊例，按 token）**¥102.01**（prompt 9,228,671 / completion 4,071,921 / cacheHit 17,280），累计刊例
+**¥456.114768**（含本轮；langmem pilot ¥1–3 待账单核实未并入）。SOTA 读数不变：DISO 0.9656 唯一 SOTA；可发布信号=**否**。
+
+**一、改动与证据**：
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/.github/workflows/provider-portability.yml` | `strategy.max-parallel: 8 → 4`，注释写明失败证据（8 片 × 12 s 节奏 ≈ 40 req/min、每片 124–159 次 429、shard 5 code 1113、21 分钟后单发探针仍 1113）；其余输入/矩阵/步骤不变 |
+| 2 | `cortex/tools/__tests__/test_provider_portability_workflow.py` | 新增 `test_the_shard_matrix_runs_at_most_four_shards_concurrently`（断言 `max-parallel == 4` 且 `fail-fast` 为假） |
+| 3 | `cortex-docs/docs/PREREGISTRATION-P1-PROVIDER-PORTABILITY.md` | `Status` 改 pending+失败说明；§5 Result 回填：时间线、失败原因（7 片 429 上限 + shard 5 1113）、进度、探针、实付、8 片用量表、判定与重派前置条件 |
+| 4 | 本报告、`03-execution-plan.md`、`07-sota-v4-review-and-plan.md` | §236.334 记录、六问回写与剩余步骤 |
+
+**二、失败轮分片明细**（`llmUsage` 与 `transportRetry`，失败时点）：
+
+| 分片 | calls | prompt | completion | cacheHit | rateLimited / attempts | 到达 | ¥ |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 0 | 446 | 1,191,289 | 336,071 | 2,688 | 143 / 614 | ref run 2: 45/63 | 10.13 |
+| 1 | 380 | 1,166,130 | 666,786 | 1,024 | 159 / 560 | cortex-memory run 1: 60/63 | 15.33 |
+| 2 | 466 | 1,209,852 | 222,836 | 2,816 | 154 / 645 | ref run 2: 60/63 | 8.40 |
+| 3 | 440 | 1,172,355 | 395,512 | 2,816 | 138 / 606 | ref run 2: 28/63 | 11.01 |
+| 4 | 428 | 1,181,104 | 510,749 | 2,432 | 151 / 598 | ref run 2: 29/62 | 12.89 |
+| 5 | 352 | 1,005,908 | 679,459 | 1,408 | 124 / 505 | cortex-memory run 1: 33/62 | 14.89 |
+| 6 | 454 | 1,195,972 | 598,273 | 2,560 | 139 / 618 | ref run 2: 45/62 | 14.35 |
+| 7 | 358 | 1,106,061 | 662,235 | 1,536 | 158 / 540 | cortex-memory run 1: 49/62 | 15.02 |
+| **合计** | **3,324** | **9,228,671** | **4,071,921** | **17,280** | — | — | **102.01** |
+
+**三、验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| workflow 测试 | `test_provider_portability_workflow.py` **6 passed**（新增并发断言）；YAML 解析 `max-parallel: 4`、`fail-fast: false` |
+| 探针 | `probe-quota` run `51247387158`：DeepSeek balance 76.89 CNY（budget 1 过）、DeepSeek chat 200、Zhipu `glm-4.6` **HTTP 429 code 1113** → 单发拒绝，阻塞成立 |
+| 推送 | cortex `8aca6c4d` → 远端 `8b687a3a`（2,512 blobs 逐位比对，含注释修正 `ec7fb51d`） |
+| issues / PR | cortex 0 / cortex-docs 0（open）；无新 issue/PR |
+| 两仓同步 | 预登记 §5、本报告、`03`、`07` 同轮更新；cortex-docs 推送 `6fd00ba2`（全量 pytest 记录行） |
+| 全量 `tools` pytest | 修两处计数断言后的重跑进行中（首跑 4,575 passed / 2 failed 已修，复测 18 passed）；结果见下一轮补记 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行**（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）与验收 46 条不变，
+可发布信号=**否**。② 竞品与差距：不变——**DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；
+MR 84.30% vs **MemCog 92.48%**。③ 新证据：`P1` 失败轮 8 片全耗尽、¥102.01 买到的唯一事实是「8 片 × 12 s 在账户边界内撑了
+~2 小时，之后连单发 2-token 都被 1113 拒绝」；并发减半是唯一不改实验输入的降需手段。④ 成本：本轮失败轮 **¥102.01**
+（并入累计 → **¥456.114768** 刊例）；langmem pilot ¥1–3 待账单核实；`P1` 重派上限 140 CNY（投影 60.71/无缓存 104.2）。⑤ 位置：
+`P1` 仍为 `unrun`（外部容量阻塞）；issue #8/#7 闭环；`S14` `idf` 已决（不采纳）；DISO 0.9656 为唯一 SOTA。⑥ 下一步见下。
+
+**五、剩余步骤**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | `P1` 同输入重派一次（前置：探针单发 200；`max-parallel=4`） | `P1` ≤2.0 点 + P1-a/b/c/d | 已耗 102.01，重派 ≤140 |
+| 2 | 核实 langmem pilot 实付并入累计 | 账单核对 | ~¥1–3 |
+| 3 | 竞品 harness 后续（MemOS / Hindsight / Graphiti 或 MRAgent 端点适配） | 每项先立预登记 | 待估 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 关闭 | 视项 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

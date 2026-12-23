@@ -1,6 +1,6 @@
 # 预登记：`P1` provider portability——注册臂换 `zhipu:glm-4.6` 读者（§236.330）
 
-**Status:** pending
+**Status:** pending — 第 1 次派发 `51223389241` 基础设施失败（不是读数），按 §3 待到智谱单发探针恢复后同输入重派一次
 
 > 本文件在**派发之前**写下人群、配置、判据、停止规则与预算。
 
@@ -62,4 +62,35 @@
 
 ## 5. Result
 
-（待派发后回填。）
+**第 1 次派发 `51223389241`（head `43dfbee0`）：基础设施失败（不是读数），尚无 `P1` 值。**
+
+| 事实 | 证据 |
+| --- | --- |
+| 时间线 | 01:59Z 起跑；8 片 `provider portability, shard k of 8` 于 04:08–04:11Z 全部 failure；`merge` 因 `refusing: no *ablation-report.json under merged` failure；`compare` skipped |
+| 7 片终止原因 | `transport losses reached 3 of 63 (3 of 62) (ceiling 2, 2%): at this share the pass measures the endpoint rather than the system under test. The last loss was a rate limit: every one of its 17 attempts was answered 429.` |
+| 每片 429 密度 | `transportRetry.rateLimited` **124–159 / attempts 505–645**（`MAX_RETRIES=16`、`MAX_BACKOFF_MS=60000`、`RETRY_BUDGET_MS=1200000`、`MIN_INTERVAL_MS=12000` 全用尽） |
+| shard 5 终止原因 | `LLM request failed: 429 Too Many Requests — {"error":{"code":"1113","message":"余额不足或无可用资源包,请充值。"}} — not retried (attempts-exhausted) after 17 attempt(s)`（04:08:59Z） |
+| 进度 | reference-pipeline run 2 到达 28–60/63；cortex-memory run 1 到达 33–60/62（均未完成，仅记录失败点） |
+| 单发探针 | `probe-quota` run `51247387158`（04:29:53Z，失败后 21 分钟）：单次 2-token `glm-4.6` 调用仍 `HTTP 429`、`"code":"1113"`；同次 DeepSeek balance **76.89 CNY** |
+| 实付（刊例，按 token） | prompt 9,228,671 + completion 4,071,921 + cacheHit 17,280 → **¥102.01**（失败轮成本，并入累计） |
+
+分片用量（`llmUsage`，失败时点）：
+
+| 分片 | calls | prompt | completion | cacheHit | rateLimited / attempts | 到达 | ¥ |
+| ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| 0 | 446 | 1,191,289 | 336,071 | 2,688 | 143 / 614 | ref run 2: 45/63 | 10.13 |
+| 1 | 380 | 1,166,130 | 666,786 | 1,024 | 159 / 560 | cortex-memory run 1: 60/63 | 15.33 |
+| 2 | 466 | 1,209,852 | 222,836 | 2,816 | 154 / 645 | ref run 2: 60/63 | 8.40 |
+| 3 | 440 | 1,172,355 | 395,512 | 2,816 | 138 / 606 | ref run 2: 28/63 | 11.01 |
+| 4 | 428 | 1,181,104 | 510,749 | 2,432 | 151 / 598 | ref run 2: 29/62 | 12.89 |
+| 5 | 352 | 1,005,908 | 679,459 | 1,408 | 124 / 505 | cortex-memory run 1: 33/62 | 14.89 |
+| 6 | 454 | 1,195,972 | 598,273 | 2,560 | 139 / 618 | ref run 2: 45/62 | 14.35 |
+| 7 | 358 | 1,106,061 | 662,235 | 1,536 | 158 / 540 | cortex-memory run 1: 49/62 | 15.02 |
+
+**判定与下一步**：按 §3「基础设施失败（不是读数：如某片超时/429 耗尽）允许按同一输入重派一次并记录，`shards` 与
+预算不变」——本轮**不采纳、不否证**，不产生 `P1` 值。但探针给出关键区分：失败后 21 分钟、**单发无竞争**的
+2-token 请求仍被 1113 拒绝，说明此刻智谱侧对该模型的可用资源包为 0（不是吞吐节奏问题，退避/加间隔无法越过，
+¥102.01 的教训是 8 片 × 12 s 节奏在账户边界内撑了 ~2 小时才触及上限）。因此**不在阻塞期重派**；重派前置条件：
+`probe-quota` 的单次 `glm-4.6` 调用返回 HTTP 200。为让重派把账户需求减半，已把 workflow 并发
+`max-parallel: 8 → 4`（shards / 输入 / 预算逐字不变；cortex `8aca6c4d` + `ec7fb51d` → 远端 `8b687a3a`，
+`test_provider_portability_workflow.py` 新增断言），两批各 ~3.2 h。重派 run id 与读数在此补充。
