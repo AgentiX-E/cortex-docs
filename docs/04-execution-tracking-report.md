@@ -63363,3 +63363,68 @@ blocked by: P1 (unrun)
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S14`/`C1`/`C3`）为已读失败行；无 GPU 下 `S7`/`S17` 关闭 | 不回落 | ¥0 |
 | 5 | `supersede`/`factTimeline`/`edgeTimeline` gated/off；DISO 0.9656 与既有台账不回落 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.340 ontology 子路径导出（ledger 33/44）+ extraction V3「turn+atoms」读数（bar 2/3 fail，线关闭，¥9.026806）+ V3 派发前接线修复
+
+**一、改动清单**
+
+| # | 文件 | 改动 |
+| --- | --- | --- |
+| 1 | `cortex/packages/cortex-memory/package.json` | `exports` 增 `./ontology` → `{types: ./dist/ontology.d.ts, import: ./dist/ontology.js}`（`d9d556e7`） |
+| 2 | `cortex/tools/product-capability-ledger.mjs` | `ENTRY_FILES` 增 `packages/cortex-memory/src/ontology.ts`（与 `cortex-core/ontology`、browser stores 同一规则：客户可命名子路径即入口） |
+| 3 | `cortex/tools/product-capability-declarations.json` | 第 39 行 `expect` 由 `product-blocked` 改 `product`，reason 重写（出版子路径使 gate 可达；不声称贡献准确率） |
+| 4 | `cortex/docs/PRODUCT-CAPABILITY-LEDGER.md` | `pnpm ledger:write` 重生：**44 行 = 33 product（10 gated）/ 1 blocked（仅 #38 撤回的 extraction）/ 10 instrument / 0 gap**；可达率 **33/44** |
+| 5 | `cortex/packages/cortex-memory/src/__tests__/index.test.ts` | 新增 `cortex-memory published subpaths` 2 测：manifest 两个入口映射逐字；`../ontology.js` 导出 `createOntologyGate`/`createShapesGate` |
+| 6 | `cortex/docs/USER-MANUAL.md` §9 | 新增 Recipe「An ontology gate on its own, with no memory and no store」子路径示例（`@agentix-e/cortex-memory/ontology`）+ 包表 `./ontology` 注记 |
+| 7 | `cortex/docs/ONTOLOGY-KERNEL.md` §2 | 明示 `./ontology` 为出版子路径（根仍 re-export），首个示例改子路径 |
+| 8 | `cortex/README.md` + `cortex/packages/cortex-memory/README.md` | 子路径说明与最小示例 |
+| 9 | `cortex/packages/cortex-memory/src/extraction.ts` | `ExtractionOptions.printing?: 'replace' \| 'append'`（默认 replace 逐字节不变）；`append` 渲染 `${head}${body}\nFacts: ${atoms}`（`d61d09e0`） |
+| 10 | `cortex/packages/cortex-memory/bench/run-ablation.ts` | `ArmTreatment.alongside`；`coverage` 对 `atoms-coverage`/`atoms-alongside` 均真；`prepareExtraction({printing: alongside ? 'append' : 'replace'})`；extraction 对照分支 `alongside:false` |
+| 11 | `cortex/packages/cortex-eval/src/bench-memory-arm.ts` | `EXTRACTIONS` 增 `'atoms-alongside'`；`PROMPT_FAMILIES['atoms-alongside']='extraction-proposer/'` |
+| 12 | `cortex/.github/workflows/benchmark-cortex-memory.yml` | `CORTEX_MEMORY_EXTRACTION` 增 `vars.CORTEX_MEMORY_EXTRACTION_PROMPT == 'alongside' → 'atoms-alongside'` |
+| 13 | `cortex/tools/dispatch-cortex-memory-ab.py` + `tools/__tests__/test_dispatch_departures.py` | `EXTRACTION_PROMPTS` 增 `alongside`（回环测试同步） |
+| 14 | `cortex/packages/cortex-memory/src/__tests__/extraction.test.ts` | 新增 3 测：append 输出逐字（含 head/body/Facts）、无原子回退原样、默认 replace 逐字节 |
+| 15 | `cortex/packages/cortex-eval/src/__tests__/extraction-arm.test.ts` | 新增 2 测：标签记录为 `atoms-alongside`；prompt family 绑定 coverage（错配时拒绝） |
+| 16 | `cortex/tools/__tests__/test_card_vault_vectors.py` | 手册示例数 78→80（`08230787`，全量 tools pytest 抓到的真实断言漂移） |
+| 17 | `cortex/docs/PREREGISTRATION-EXTRACTION-V3.md`（新）+ `docs/DESIGN-EXTRACTION-PATH.md` | 派发前预登记（三 bar + 决策规则 + ¥8–12 预估）与设计交叉引用；读数后补 §5 Result（`1b9d8a8b`/`399bf2c3`） |
+| 18 | `cortex-docs/evidence/longmemeval/extraction-ie-v3.json`（新） | V3 证据文件（bars/census/spend/whatTheReadingMeans） |
+
+**二、extraction V3 读数（run `51356022582`，head `18c79f5e`，150 题 IE × 4，14.5 分钟，¥9.026806）**
+
+| bar | 判据 | 读数 | 判定 |
+| --- | --- | --- | --- |
+| 1 机制 | calls>0、atoms>0、`extraction-proposer/v1`、原文保留 | calls 2,968、atoms 12,640；append 构造性保留 head+body | pass |
+| 2 产品 | 净正确 ≥ +6 / 600 | 准确率 **73.67% vs 对照 95.83%**，**−22.17 点**，卖 36 / 买 2，精确 McNemar **p=5.399e-9**，净 **−34** | **fail** |
+| 3 账单 | 读者 prompt tokens/题 ≤ 1.25× | **11,774.237 vs 5,089.928 = 2.313×** | **fail** |
+| 空值 | `D1` verbatimShare ≤ 45% | **21.02%**（2,657/12,640） | pass |
+
+旁证：治疗侧 4 轮 72.67–74.67% vs 对照 95.33–96.67%；`truncatedCalls` 16 vs 0；answerChars 2.27M vs 63.8k；
+`entityRetention` 0.3604（仅原子侧）；`withoutAtoms` 484；成本拆解 baseline ¥0.868413 / feature ¥7.999387（合计 ¥9.026806，100% 刊例）。按 §2 决策规则 bar 2 与 bar 3 同时 fail → **extraction 在渲染器一侧关闭（三条读数：两次替换、一次并排），不再尝试第四 prompt**；`printing` 默认 `replace` 逐字节不变，无任何 profile 提供 extraction 键。
+
+**三、V3 派发的一次真实接线缺陷（已修，¥0 失败轮）**：首次派发 `51355744404` 在同 head `18c79f5e` 于步骤 5 `registration-preflight` 失败：`capability` 由 `all`→`IE` 未在 `CORTEX_DECLARED_DEPARTURES`（当时 `model,judge`）声明；无报告无 partial，**¥0**。声明补 `capability`（派发时设、启动后复位 `model,judge`）后同输入重派为 `51356022582` 成功；仓库变量 `CORTEX_MEMORY_AB`、`CORTEX_MEMORY_EXTRACTION_PROMPT` 均在派发后复位/删除。
+
+**四、P1 解锁状态（进行中，不在本节计费）**：智谱探针 `probe-quota.yml` run `51353712347`（`zhipu_model=glm-4.6`）**success**：DeepSeek balance **138.03 CNY**、`chat/completions (deepseek-chat) HTTP 200`、`zhipu chat/completions (glm-4.6) HTTP 200`（早期 1113 已解除）。`P1` 跨供应商工作流已派发 **run `51354405144`**（head `2eadadd2`，8 片、`max-parallel 4`、`model=zhipu:glm-4.6`、judge 钉 `deepseek-chat`、预算 ≤140），`plan` success，shard 0–3 `in_progress`；结果待回写。
+
+**五、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| `tools` 全量 pytest（`-p no:pylama`） | 首次 **1 failed（示例数 78→80）/ 4619 passed / 50 skipped / 327 subtests** → 修断言后 `test_card_vault_vectors.py` 11 passed；`test_dispatch_departures + test_product_capability_ledger + test_manual_examples` **98 passed** |
+| 记忆包测试 | `extraction.test.ts` 24 passed、`index.test.ts` 46 passed（合计 70） |
+| eval 测试 | `extraction-arm.test.ts` 28 passed |
+| 守卫 | `manual:check` 9 pages / 80 examples / 3 tables；`ontology-independence` 121 capabilities 全量；`ledger:check` record and code agree（33/44） |
+| `typecheck` | 全仓通过（memory 重建 dist 后） |
+| CI | 待推送后 `Verify` 全绿（`867547e8` 一轮 in_progress；随后 `399bf2c3`/`8030debe` 还需确认） |
+
+**六、六问回写**：① 完备性：能力台账 **44 行 = 33 product（10 gated）/ 1 blocked / 10 instrument / 0 gap**（`#39` ontology 因出版子路径转 product）；验收矩阵 46 条不变（37 pass/7 aim miss/1 accept/1 unrun `P1`）；可发布信号仍 **否**（唯一 blocker `P1`，本轮已派发解锁）。② 竞品差距：**DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**（无新主表读数）。③ 新证据：V3 extraction 三条 bar + 空值规则与成本明细（见上）；ontology 子路径客户可达。④ 成本：V3 **¥9.026806**，累计 **¥457.467468 + 9.0268058 = ¥466.494274**；失败预检 ¥0；P1 进行中费用待记。⑤ 位置：extraction 线关闭；ontology 子路径已交付；P1 8 片在跑。⑥ 下一步见下。
+
+**七、剩余步骤**（P1 进行中）
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 收 `P1` run `51354405144` 读数（8 片 merge→compare；`provider-portability.json`；P1-a/b/c/d） | loss ≤2.0 点且可比性成立 → pass；否则 fail + onMiss | 已派发（≤140） |
+| 2 | 若 P1 给出值：更新 `acceptance.ts` P1 source、`ACCEPTANCE-MATRIX.md`、`PREREGISTRATION-P1-PROVIDER-PORTABILITY.md` §5.2；`release-signal` 三条判据复算（应 `publishable: YES`） | 矩阵/发布信号一致 | ¥0 |
+| 3 | 推送后两仓 CI（`Verify`、`check-analysis-record`）确认 | success | ¥0 |
+| 4 | 智谱 GLM 配置保持仅此一用；产品 LLM 仍 DeepSeek（不新增 Zhipu LLM 默认） | 不回落 | ¥0 |
+| 5 | 其余 aim（S7/S8/S11/S14/C1/C3）与 gated/off 项维持；DISO 0.9656 不回落 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

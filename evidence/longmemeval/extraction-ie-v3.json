@@ -1,0 +1,134 @@
+{
+ "$comment": "The turn and its atoms: the body kept byte for byte and the coverage atoms appended behind a Facts: label. Registered before the run in cortex docs/PREREGISTRATION-EXTRACTION-V3.md with three bars. The index is not neutral: with every turn still present, accuracy fell 22.17 points and the reader's prompt more than doubled. Bar 2 and bar 3 fail; the extraction line closes with three readings.",
+ "run": "51356022582",
+ "revision": "18c79f5e719f8bc13a5ea3a0773bc8e1a9d7f0d0",
+ "dispatchedAt": "2026-12-23T14:27:39Z",
+ "generatedAt": "2026-12-23T14:41:40.217Z",
+ "workflow": "benchmark-cortex-memory.yml",
+ "registration": "docs/PREREGISTRATION-EXTRACTION-V3.md",
+ "dataset": {
+  "name": "longmemeval",
+  "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "population": "IE (single-session-user 70, single-session-assistant 56, single-session-preference 24)",
+  "questions": 150,
+  "repetitions": 4
+ },
+ "arm": {
+  "pairing": "extraction",
+  "treatment": "extraction=atoms-alongside",
+  "control": "the registered configuration printing turns",
+  "reader": "deepseek-chat",
+  "judge": "deepseek-chat",
+  "rendering": "layered",
+  "rooms": "multi-session:48460, the other five:24000",
+  "promptVersion": "extraction-proposer/v1",
+  "printing": "append: {head}{body}\\nFacts: {atoms}"
+ },
+ "accuracy": {
+  "control": {
+   "aggregateAvg": 0.9583,
+   "perRepetitionRange": [
+    0.9533,
+    0.9667
+   ],
+   "correctOfAllRepetitions": 575,
+   "of": 600,
+   "wilson": [
+    0.9155,
+    0.9815
+   ]
+  },
+  "treatment": {
+   "aggregateAvg": 0.7367,
+   "firstRepetition": 0.7333,
+   "perRepetitionRange": [
+    0.7267,
+    0.7467
+   ],
+   "correctOfAllRepetitions": 442,
+   "of": 600,
+   "wilson": [
+    0.6574,
+    0.7976
+   ]
+  },
+  "deltaPoints": -22.1667,
+  "deltaQuestions": -33.25,
+  "sold": 36,
+  "bought": 2,
+  "net": -34,
+  "mcnemarP": 5.399e-09,
+  "welchP": 4.14e-08
+ },
+ "bars": {
+  "bar1": {
+   "statement": "pipeline ran (calls > 0, atoms > 0, promptVersion extraction-proposer/v1) and every printed turn carries its body",
+   "reading": {
+    "calls": 2968,
+    "atoms": 12640,
+    "promptVersion": "extraction-proposer/v1"
+   },
+   "verdict": "pass",
+   "note": "The append rendering keeps entry.head + entry.body and adds a Facts: line; a turn whose extraction failed is printed as it arrived."
+  },
+  "bar2": {
+   "statement": "net >= +6 correct of 600 paired repetitions (>= +1.0 point)",
+   "reading": -34,
+   "verdict": "fail",
+   "note": "36 sold against 2 bought, exact McNemar p = 5.4e-9; accuracy 73.67% against 95.83% control. Adding the index beside an intact body did not leave accuracy neutral: it cost 22.17 points."
+  },
+  "bar3": {
+   "statement": "reader prompt tokens per question <= 1.25x the control's",
+   "readingRatio": 2.313,
+   "controlTokensPerQuestion": 5089.928,
+   "treatmentTokensPerQuestion": 11774.237,
+   "verdict": "fail",
+   "note": "Control prompt 3,053,957 tokens over 600 question-runs; treatment 7,064,542 over 600. The proposer's 2,968 calls and the appended atoms more than doubled the reader's bill."
+  },
+  "void": {
+   "statement": "D1 verbatimShare <= 45%",
+   "reading": 0.21020569620253166,
+   "verdict": "pass",
+   "note": "2,657 of 12,640 atoms are slices; the coverage prompt again quotes more than the admission prompt, and the void rule does not fire."
+  }
+ },
+ "extraction": {
+  "promptVersion": "extraction-proposer/v1",
+  "turns": 11912,
+  "calls": 2968,
+  "atoms": 12640,
+  "atomsPerTurn": 1.0612,
+  "verbatim": 2657,
+  "verbatimShare": 0.21020569620253166,
+  "entityRetention": {
+   "tokens": 32424,
+   "retained": 11684,
+   "share": 0.36035035775968416
+  },
+  "withoutAtoms": 484,
+  "failed": {
+   "provider": 16,
+   "malformed": 0
+  },
+  "refused": {
+   "empty": 1,
+   "unattested": 2
+  },
+  "cache": {
+   "hits": 8944,
+   "misses": 2968,
+   "drifted": 0,
+   "evicted": 0
+  }
+ },
+ "spend": {
+  "promptTokens": 10204447,
+  "cacheHitPromptTokens": 7250689,
+  "completionTokens": 556384,
+  "calls": 4691,
+  "cnyAtListPrice": 9.0268058,
+  "note": "Both sides combined. Control 0.87 CNY (609 calls); treatment 8.00 CNY (3,700 calls: the 2,968 proposer calls plus the reader). Truncated calls 16 on the treatment side against 0 on the control."
+ },
+ "wallClockMinutes": 14.5,
+ "whatTheReadingMeans": "Keeping the body did not keep the accuracy. With every turn present byte for byte and the atoms appended behind a Facts: label, the reader lost 22.17 points (36 sold, 2 bought, p = 5.4e-9) and the prompt rose to 2.31x the control. The index is not a neutral addition: the appended statements compete with the transcript, the treatment generated 2.27M answer characters against 63.8k on the control, and 16 calls truncated. Bar 2 and bar 3 both fail, so the decision rule closes the extraction line with three readings: replacement loses coverage (two runs), and beside an intact body the atoms still cost accuracy and more than double the bill. No fourth prompt is tried."
+}
