@@ -63161,3 +63161,76 @@ McNemar **+2/−1（delta +5.0 点，精确 p = 1.0000，不显著）**；召回
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`）：已读失败行，无 GPU 下 `S7`/`S17` 关闭 | 不回落 | ¥0 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.337 竞品 harness 队列第 5 位 `Hindsight` 同台 pilot：`hindsight` 25.0% (5/20) vs `cortex-session` 70.0% (14/20)，p=0.0039 显著回退；recall@10 95% / MRR 0.677 / 4,488 tok/题；并新增 reader+judge 用量快照（run `51268584080`）
+
+**一、本轮改动**
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/competitor-sut/hindsight_driver.py`（新） | `build=embedding` 驱动：`hindsight-api-slim[embedded-db] 1.4.1` 子进程（嵌入式 Postgres `pg0` + pgvector、`retain_extraction_mode=chunks` 逐字块、`ENABLE_AUTO_CONSOLIDATION=false`/`WORKER_ENABLED=false`/`RERANKER_PROVIDER=rrf`、`SKIP_LLM_VERIFICATION=true`）；`openai` embeddings provider 指向智谱 `embedding-3` 1024 维（`openai-cached` 走 `embed_cache_proxy`）；bank id 携带 pid+时间戳防跨运行残留 |
+| 2 | `cortex/tools/__tests__/test_hindsight_driver.py`（新，**8 测**） | workflow 钉 `hindsight-api-slim[embedded-db]==1.4.1`；`build_embedder` 解析/未知 mode 拒绝；源码声明 `build=embedding`/`chunks`/`SKIP_LLM_VERIFICATION=true`；`hits_from_results` 文本+score+at 且截断 limit、丢空；manifest 上传路径；真栈 e2e（round-trip、0 LLM 调用、跨运行隔离；无栈/root 环境 skip） |
+| 3 | `cortex/tools/competitor-harness.mjs` | 读数阶段前后 `llmUsage()` 取差，读数运行把 `llmUsage` 写入 `competitor-read.json` 并在 stdout 打印（retrieval-only 不写） |
+| 4 | `cortex/tools/sut-cost-report.mjs` | 从 artifact `llmUsage` 打印并计价共享 reader+judge 实测用量；无快照的旧 artifact 打印 `not recorded` 而非 0 |
+| 5 | `cortex/tools/__tests__/test_competitor_llm_usage.py`（新，**6 测**） | 本地 stub OpenAI 端点：读数运行记录 provider `usage` 且 calls 与请求数一致；retrieval-only 无 `llmUsage`；无 `usage` 响应计 `unpriced` 而非免费；stdout 行；成本报告计价 ¥1.4800 与旧 artifact `not recorded` |
+| 6 | `cortex/tools/competitor-sut.mjs`、`.github/workflows/competitor-retrieval.yml` | `DRIVERS` 增 `hindsight`；`HINDSIGHT_EMBED_CACHE_PATH`；安装步（`pip install "hindsight-api-slim[embedded-db]==1.4.1"` + import 校验）；manifest 冒烟步（断言 name/build/version/dims/model/extraction=chunks）；计量代理条件加 `hindsight`；artifact 上传 `hindsight-manifest.json` |
+| 7 | `cortex/docs/PLAN-COMPETITOR-HARNESS.md` | §7.3 队列第 5 行：`hindsight_driver.py` wired、`sut=hindsight`、20 q embedding-only + embedded service |
+| 8 | `cortex-docs/docs/PREREGISTRATION-HINDSIGHT-SUT.md`（新） | 先立预登记（pending）→ 派发后回填 §5 Result、Status `decided` |
+| 9 | 本报告、`03`、`07`、`05` | §236.337 记录与六问回写 |
+
+**二、判据对照**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **H1** 身份一致 | 同一 invocation 配对表；题集/题号/k=10/reader/判官提示两臂相同 | 逐字成立 | 过 |
+| **H2** 冒烟门 | `ingestSkipped=[]`、`0 empty result(s)`、`found>0` 20/20 | ≥18 | 过 |
+| **H3** 配对检验 | `+0/−9`、delta **−45.0 点**、McNemar p=0.0039（regressed） | artifact 打印 | 过（显著回退） |
+| **H4** 成本列 | ~tok/q 4,488 vs 33,556；build 类 embedding vs none；摄取期模型调用 0；`llmUsage` 快照 70 calls / 675,571 prompt / 189 completion / cache-hit 585,468（86.7%）/ unpriced 0 | 打印 | 过（首次实测量） |
+| **H6** manifest | `name=hindsight`、`build=embedding`、`version=1.4.1` | 逐字成立 | 过 |
+| **H8** 预算对等 | 7.48×（>2×） | 报告比值 | **触发**（只引准确率或成本之一） |
+| **L1** manifest 校验 | 冒烟步 `hindsight manifest ok: 1.4.1 embedding-3 1024`；`notes.extraction=chunks…` | 逐字成立 | 过 |
+| **L2** 摄取完整 | **972/972 sessions、9,824 turns、0 refused** | 逐字成立 | 过 |
+| **L3** 预算 | 共享 reader+判官实测刊例 **¥1.3527**；嵌入量级 ~¥0.3–1.0（未计量 token） | ≤¥15 | 过 |
+| **L4** 本臂无模型调用 | `sut-llm-stats.json calls=0`；本地冒烟 stub LLM 0 请求；`HINDSIGHT_API_SKIP_LLM_VERIFICATION=true` | `calls == 0` | 过 |
+
+**三、读数与验证**：
+
+| 检查 | 结果 |
+| --- | --- |
+| run `51268584080` | head `ea77cf83`；06:43:14Z dispatch → 07:03:04Z success（约 19 分 50 秒）；步骤 19 安装 success、20 冒烟 success、23 计量代理 success、28 摄取 success、30 reading success、35 cost success、37 上传 success |
+| 准确率 | `hindsight` **25.0% (5/20)**、`cortex-session` **70.0% (14/20)**；`hindsight` 分能力 ABS 4/4 a3/4 · IE 3/4 a1/4 · KU 4/4 a1/4 · MR 4/4 a0/4 · TR 4/4 a0/4 |
+| 检索 | `hindsight` recall@10 **95.0%** / all-gold 0.0% / MRR 0.677；`cortex-session` 85.0% / 80.0% / 0.792 |
+| 配对 | `cortex-session→hindsight` n=20，+0 / −9，delta −45.0%，精确 McNemar p=0.0039，**regressed** |
+| 上下文 | `hindsight` 4,488 tok/题（mean chars 17,951.55） vs `cortex-session` 33,556（134,224.55） = 7.48× |
+| 摄取 | `972 of 972 session(s) stored, 0 refused`；`0 refusal(s), 0 empty result(s) of 20 question(s)`；9,824 turns |
+| 成本（实测） | `llmUsage`：70 calls、675,571 prompt、189 completion、585,468 cache-hit prompt（86.7%）、0 unpriced → 刊例 **¥1.3527**（不计 cache 命中，故高估；按命中 ¥0.5/M 折算约 ¥0.4745）；`sut-llm-stats.json calls=0`（本臂 `chunks` 模式零 LLM 调用）；嵌入经智谱 `embedding-3` 缓存代理未计量 token，量级 ~¥0.3–1.0 待核 |
+| 开发期 TDD 修复 | ① `SKIP_LLM_VERIFICATION` 按 `== "true"` 解析，写 `"1"` 时启动仍发 1 次 LLM 校验 → 改 `true`（本地 stub `llm_calls=0`）；② 嵌入式 Postgres 数据在 `$HOME` 下跨进程保留，固定 bank 名把上次语料带进下一次首次检索（首次 reset 在服务前无法删）→ bank id 携带 pid+时间戳 + e2e `test_two_runs_do_not_see_each_others_store` |
+| 测试 | `test_hindsight_driver.py` 6 passed + 2 skipped（本地 root 无栈）；相关组 `test_hindsight_driver + test_memos_driver + test_competitor_sut + test_competitor_llm_usage + test_sut_read_wiring` 60 passed / 4 skipped；守卫 `prereg-status`（27/27 closed）、`ci-gate-audit`、`arm-config-guard`、`docs-crosscheck` 81/82（380 文档）、`check-shell-interpolation` 81 fragment 全过 |
+| 两仓 CI | cortex `Verify` `ea77cf83` **success**（run `51267542218`）；cortex-docs `check-analysis-record` 待本轮文档推送后验证 |
+| 台账边界 | 20 题 pilot 为 harness 级对照，**不入** `competitor-ledger.json` 的 500 题 QA 组，不与主表混排 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**、验收 46 条
+不变；竞品 harness 队列第 5 位由「需 Postgres/pg0」变为**已实测**（`build=embedding` 臂）；证据侧新增 reader+judge
+用量快照（`competitor-read.json` `llmUsage`）与成本报告计价，成本可复核性从「投影」升为「实测」；**可发布信号 = 否**
+（npm 就绪，不发布）。② 竞品与差距：**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；
+MR 84.30% vs **MemCog 92.48%**；新增 harness 行 `hindsight 25.0% @4,488 tok/题`（20 题 pilot，不混入主表）。③ 新证据：
+Hindsight `chunks` 臂 recall@10 95.0% / MRR 0.677 / all-gold 0%，但 top-10 仅 ~4,488 tok（1/7.48 于 `cortex-session`）且
+命中为单轮块，reader 缺跨轮上下文 → 准确率 **−45.0 点、p=0.0039 显著回退**；vendor 94.6% 属含 LLM 抽取/巩固的完整栈
+（`build: llm`），不能外推；**无机制进入产品默认**。成本侧实测 86.7% prompt cache 命中。④ 成本：共享 reader+判官实测
+刊例 **¥1.3527** 并入累计 → **¥457.467468**；嵌入（智谱 `embedding-3`）~¥0.3–1.0 未计量 token 待核未并入；旧 `langmem`
+/`memos` pilot 读数阶段未记 usage（快照前），无法从 artifact 复核（各 ~¥1–3，未并入）。⑤ 位置：竞品队列 1 mem0 / 2 letta
+/ 3 langmem / 4 MemOS / **5 Hindsight 已出 pilot**；第 6 `Graphiti`（需 Neo4j/FalkorDB）；`P1` blocked（智谱 LLM 停用，不重派）；
+`S14` 已关闭不采纳；`P1`-族 `S7/S8/S11/S17/C1/C3` 为已读失败行（无 GPU 下 S7/S17 关闭）。⑥ 下一步见下。
+
+**五、剩余步骤**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 竞品 harness 队列第 6 位 `Graphiti`（需 Neo4j/FalkorDB）或 MRAgent 端点适配；跨 SUT reader+judge 用量快照已就绪 | 每项先立预登记；先适配可行性 | 待估 |
+| 2 | 嵌入计量：`emb_cache_proxy` 尚无 token 计数，补计量后并入嵌入清单（智谱 `embedding-3`） | 计量口径 | ~¥0.3–1.0 |
+| 3 | `P1` 保持 blocked（智谱 LLM 停用），等第二家可负担 LLM provider 再立预登记 | 不重派 | ¥0 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`）：已读失败行，无 GPU 下 `S7`/`S17` 关闭 | 不回落 | ¥0 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| 6 | 旧 `langmem`/`memos` pilot reader 用量不可回溯（快照前）；保留投影标注不并入 | 诚实记账 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+

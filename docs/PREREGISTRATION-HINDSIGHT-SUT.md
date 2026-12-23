@@ -1,6 +1,6 @@
 # 预登记：Hindsight 作为被测系统（`sut=hindsight`）的 20 题同台 pilot
 
-**Status:** pending
+**Status:** decided
 
 ## 0. 一句话
 
@@ -63,3 +63,60 @@ vendor 数字背书，也不可由本臂外推。
 - 判官：40 次调用约 **¥0.3**。
 - Hindsight 自身模型调用：**0**（`chunks` 模式；本地冒烟实测 stub LLM 端点 0 请求，`sut-llm-stats.json` 预期 `calls=0`）。
 - 合计投影 **≤ ¥5**，上限 **¥15**。`llmUsage` 快照首次让共享 reader+判官的 token 可从 artifact 直接读出（不再只是投影）。
+
+## 5. Result
+
+**结论**：pilot 成功出数，`hindsight` **5/20 = 25.0%** vs `cortex-session` **14/20 = 70.0%**（同一 reader/判官/题集/k），
+McNemar `+0/−9`、delta **−45.0 点**、精确 **p = 0.0039**（**显著回退**）；上下文 `hindsight` **4,488** tok/题 vs
+`cortex-session` **33,556** tok/题（约 **7.48×**，触 **H8**，只能引用准确率或成本之一）。本轮读数只作 harness 级对照，
+不入 500 题主表、不改任何 cortex 默认。
+
+**派发**：run **`51268584080`**（head `ea77cf83`，06:43:14Z dispatch → 07:03:04Z completed success，约 19 分 50 秒）：步骤 19
+安装 `hindsight-api-slim[embedded-db] 1.4.1` success、步骤 20 manifest 冒烟 success（`hindsight manifest ok: 1.4.1 embedding-3
+1024`）、步骤 23 计量代理 success、步骤 28 摄取成功、步骤 30 reading success、步骤 35 cost success、步骤 37 上传 artifact。
+**0 拒答、0 空结果**；摄取 **972/972 sessions、9,824 turns、0 refused**。
+
+**读数与判据**：
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| **H1** 身份一致 | 同一 invocation 的配对表；题集/题号/k=10/reader/判官提示两臂相同 | 逐字成立 | 过 |
+| **H2** 冒烟门 | `ingestSkipped=[]`、`0 empty result(s)`、`found>0` 20/20 | ≥18 | 过 |
+| **H3** 配对检验 | `+0 / −9`、delta −45.0 点、McNemar p=0.0039（regressed） | artifact 打印 | 过（显著回退） |
+| **H4** 成本列 | ~tok/q 4,488 vs 33,556；build 类 embedding vs none；摄取期模型调用 0；`llmUsage` 快照 70 calls / 675,571 prompt / 189 completion | 打印 | 过（本轮首次实测量） |
+| **H6** manifest | `name=hindsight`、`build=embedding`、`version=1.4.1` | 逐字成立 | 过 |
+| **H8** 预算对等 | 7.48×（>2×） | 报告比值 | **触发**（只引准确率或成本之一） |
+| **L1** manifest 校验 | 冒烟步 exit 0；`notes.dims=1024`、`notes.model=embedding-3`、`notes.extraction=chunks…` | 逐字成立 | 过 |
+| **L2** 摄取完整 | **972/972 sessions、9,824 turns、0 refused** | 逐字成立 | 过 |
+| **L3** 预算 | 共享 reader+判官实测刊例 **¥1.3527**（并入累计）；嵌入量级 ~¥0.3–1.0 未计量 token | ≤¥15 | 过 |
+| **L4** 本臂无模型调用 | `sut-llm-stats.json calls=0`；本地冒烟 stub LLM 0 请求；`SKIP_LLM_VERIFICATION=true` | `calls == 0` | 过 |
+
+| 读数 | `hindsight` | `cortex-session` |
+| --- | --- | --- |
+| 准确率 | **5/20 = 25.0%** | **14/20 = 70.0%** |
+| 分能力 | ABS 4/4 a3/4 · IE 3/4 a1/4 · KU 4/4 a1/4 · MR 4/4 a0/4 · TR 4/4 a0/4 | ABS 3/4 · IE 1/4 · KU 4/4 · MR 3/4 · TR 3/4 |
+| recall@10 | **95.0%** | 85.0% |
+| all-gold@10 | 0.0% | 80.0% |
+| MRR | 0.677 | 0.792 |
+| 上下文 | **4,488 tok/题**（mean chars 17,951.55） | **33,556 tok/题**（134,224.55） |
+
+**成本口径**：`sut-llm-stats.json calls=0` 是**被测系统自身**调用计数（`chunks` 模式在触碰 LLM 队列前返回，
+`HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION=false`、`WORKER_ENABLED=false`）；共享 reader+判官本轮首次由
+`competitor-read.json` 的 `llmUsage` 快照给出：**70 calls / 675,571 prompt / 189 completion / cache-hit 585,468
+（86.7%）/ unpriced 0**，按价位表（¥2/M prompt、¥8/M completion，不计 cache 命中，故**高估**）**¥1.3527**；
+若按 cache 命中 ¥0.5/M 折算约 ¥0.4745。嵌入（智谱 `embedding-3` 1024 维、9,824 turns + 20 查询，经 `emb_cache_proxy`）
+未计量 token，量级约 ¥0.3–1.0 待核，未并入累计。
+
+**产物与缺陷修复**：`hindsight-manifest.json` 已随 artifact 上传并校验通过；`competitor-read.json` 顶层新增
+`llmUsage`（`tools/competitor-harness.mjs` 对 `measureRetrieval` 前后 `llmUsage()` 取差，`sut-cost-report.mjs` 打印并计价，
+旧 artifact 无快照时明确写 `not recorded` 而非 0）。开发期 TDD 修复两处真 bug：① `HINDSIGHT_API_SKIP_LLM_VERIFICATION`
+按 `== "true"` 解析，写 `"1"` 时启动仍发 1 次 LLM 验证请求（改为 `true` 后 stub 计数 0）；② 嵌入式 Postgres 的
+数据在 `$HOME` 下跨进程保留，固定 bank 名会把上一次运行的语料带进下一次首次检索（首次 reset 在服务存在前发生、
+无法删除）→ bank id 改为携带 pid + 时间戳，并加 e2e 测试 `test_two_runs_do_not_see_each_others_store`。
+
+**解读与可否证**：Hindsight 的 `chunks` 臂（逐字块 + embedded pgvector，recall 融合 semantic/BM25/graph RRF + recency）
+给出本轮**最高证据召回**（recall@10 95.0%），但 top-10 只占每题 ~4,488 token（1/7.5 于 `cortex-session`），且每条命中
+只是单轮 chunk（all-gold 0.0%、MRR 0.677），reader 看不到跨轮上下文 → 准确率 **−45.0 点、p=0.0039 显著回退**。其
+vendor 自报 94.6%（Gemini 3.1 Pro）来自含 LLM 抽取/实体解析/巩固/reflect 的完整栈（`build: llm`），不在本臂内，也
+不能由本臂外推；**无值得复刻的新机制进入产品默认**。该行也验证了 `PLAN-COMPETITOR-HARNESS.md` §7.4 的预期：reader
+变弱/上下文受限时，记忆增益会收缩甚至为负；「高召回」不等于「可回答」。
