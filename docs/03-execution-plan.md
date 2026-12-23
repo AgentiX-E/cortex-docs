@@ -12798,6 +12798,6 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 
 **§236.329 更新（剩余项推进：`S14` 词法臂 `idf` 派发在途 + `I8` v2 候选门 78.7%）**：`S14`（词法臂 85.75%，aim 88.0%）立预登记
 `PREREGISTRATION-S14-LEXICAL-IDF.md` 并派发 run `51216071431`（`relevance=self-index`、`CORTEX_MEMORY_INDEX_EMBEDDING=none`、
-`CORTEX_MEMORY_LEXICAL_WEIGHTING=idf`，500×4，预算 20、投影 14.26，declared `indexEmbedding`,`lexicalWeighting`），在途。
+`CORTEX_MEMORY_LEXICAL_WEIGHTING=idf`，500×4，预算 20、投影 17.16，declared `indexEmbedding`,`lexicalWeighting`），在途。
 `I8` 候选生成 v2（新增粒度与整句两条规则）run `51215315125`：M1/M2/M4/M5 过、**M3 74/94 = 78.7% < 90%** → 门保持关闭，
 按预登记关闭「模型侧候选清单」机制。本轮 **¥1.72568**，累计 **¥334.946168**（在途 17.16 未计）；可发布信号=**否**。

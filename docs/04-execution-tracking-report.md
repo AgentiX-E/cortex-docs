@@ -62623,7 +62623,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 **零、结论先行**：本轮把「剩余项连续多轮不动」拆成两条实际动作并已发出。**其一**，LME-S 七个 aim 行在本轮之前
 没有任何在途读数：本轮为 **`S14`（词法臂 85.75% vs aim 88.0%）** 立预登记 `PREREGISTRATION-S14-LEXICAL-IDF.md` 并派发
 **run `51216071431`**（`relevance=self-index`、`CORTEX_MEMORY_INDEX_EMBEDDING=none`、`CORTEX_MEMORY_LEXICAL_WEIGHTING=idf`，
-500 题 × 4 轮，预算上限 ¥20、投影 ¥14.26，declared departures `['indexEmbedding','lexicalWeighting']`）——这是词法臂上
+500 题 × 4 轮，预算上限 ¥20、投影 ¥17.16，declared departures `['indexEmbedding','lexicalWeighting']`）——这是词法臂上
 `idf` 的第一次准确率读数（此前只在注册臂上测过 −0.15 点、在离线仪器上 21→11 零召回）。**其二**，`I8` 候选生成
 v2（按 v1 诊断新增「逐项粒度」与「整句片段」两条规则）**门未过**：题级覆盖 74/94 = **78.7%**（v1 79.8%）、item 级 85.5%（v1 83.6%），
 按预登记关闭「模型侧候选清单」机制；`I8` 第二段仍不派发。本轮 **¥1.72568**，累计 **¥334.946168**；
@@ -62673,7 +62673,7 @@ I8 v2 证明提示层两条规则改不动「金标粒度 vs 模型自由表述�
 
 | # | 剩余项 | 判据 | CNY |
 | --- | --- | --- | ---: |
-| 1 | `S14` `idf` 读数（run `51216071431` 在途）→ 过则 `S14` 达线；再决定是否另立预登记切换默认 | L1 ≥88.0% 且 L2 各能力 ≤2.0 点（`ABS` 不降） | 已计 ~14.26 |
+| 1 | `S14` `idf` 读数（run `51216071431` 在途）→ 过则 `S14` 达线；再决定是否另立预登记切换默认 | L1 ≥88.0% 且 L2 各能力 ≤2.0 点（`ABS` 不降） | 在途，投影 17.16 |
 | 2 | `P1` provider portability：新建分片工作流（`benchmark-cortex-memory.yml` 输入已满 25）并派发 GLM-4.6 500 题对照（1.41–1.7 题/分 → 6–8 片） | `AUDIT-MODEL-PORTABILITY.md` §7：同 prompt、500 题、跨供应商损失 ≤2.0 点 | 估 70–90 |
 | 3 | `I8`：候选清单机制已按预登记关闭；下一个机制须另立预登记（如裁决提示直接在窗口上枚举） | 覆盖 ≥90% 且压缩有界；MR 枚举子群 ≥+5 题 | 0 离线 |
 | 4 | 竞品 harness pilot（MRAgent 开源） | 固定 DeepSeek/GLM + 我方 500 题口径 | 待估 |
