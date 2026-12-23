@@ -63025,3 +63025,62 @@ MR 84.30% vs **MemCog 92.48%**。③ 新证据：`P1` 失败轮 8 片全耗尽�
 | 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 各按预登记；无 GPU 下 `S7`/`S17` 关闭 | 视项 |
 | 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
 | — | 真实 npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.335 智谱 LLM 消耗审计与停用：P1 的 `glm-4.6` 读者是余额耗尽源头；产品 LLM 只用 DeepSeek，智谱只做 `embedding-3`（cortex `3d0ff8df`）
+
+**零、结论先行**：运营方指出「智谱余额被干光，我们通常只用智谱 `embedding-3`」——审计确认：**(1) 产品路径不需要智谱 LLM**：
+默认读者/判官是 DeepSeek（`reader-provider.ts` 的 `DEFAULT_DEEPSEEK_BASE_URL`，`deepseek-chat`），默认嵌入是
+智谱 `embedding-3`（1024 维、0.5 CNY/M tokens，`embedding-factory.ts`），无 key 时回退 hash / 自托管 ONNX。
+**(2) 烧光的源头是 `P1` 的专用臂**：预登记把 reader 设为 `zhipu:glm-4.6`（provider portability 的「唯一臂字段偏离」），
+8 分片 × 12 s 持续约 2 小时，3,324 次调用；`glm-4.6` 是 reasoning 模型、output 按 **16 CNY/M（input 的 4 倍）**计费，
+completion 4.07M token = **¥65.1**（占 ¥102.01 的 64%）；这轮还全部失败、零读数。历史上同类大额只有 `R2c`（§236.x，
+121 题 × 4 轮，`zhipu:glm-4.6`，¥84.67）与 `reader-family`（¥26/¥79.53 两笔），embedding 的 81,601 条 embedding 合计
+不足 ¥3。**(3) 已停用**：`probe-quota.yml` 的 `zhipu_model` 默认值 `glm-4.6 → ''`（空 = 跳过该步，不再默认花智谱 LLM 的钱），
+`PREREGISTRATION-P1` 改 `blocked`、不再重派（140 CNY 预算冻结），`acceptance.ts` 的 `P1` unrun 理由同步；`P1` 保持
+未达，等第二家可负担的 LLM provider 或自托管端点再另立预登记。
+
+**一、积压问题复盘（为什么没人拦住）**：预登记 §4 的预算门只算到「投影 60.71 / 无缓存上界 104.2 CNY」，
+没有按「失败重试的 429 堆积 × reasoning output 占比」做上界；`P1` 的 429 重试每次都要重新生成（completion 重计费），
+失败轮每片 505–645 次 attempt 里 124–159 次 rateLimited，仍未触发停机（`RETRY_BUDGET_MS=1200000`、`MAX_RETRIES=16`）
+——**重试放大**了 token 消耗；真正触顶的是账户资源包（1113）。教训先记下：任何以 reasoning 模型做读者并带重试
+阶梯的实验，预算门必须按「attempt 上限 × 单题 output 上界」而非成功调用数投影。
+
+**二、审计：谁在调用智谱 LLM**（全仓库 workflow）：
+
+| 位置 | 是否智谱 LLM | 默认 | 处置 |
+| --- | --- | --- | --- |
+| `provider-portability.yml`（`P1`） | 是（reader `zhipu:glm-4.6`，判官钉 `deepseek-chat`） | 手动脉冲专用 | 预登记改 `blocked`，不重派 |
+| `probe-quota.yml` | 是（`zhipu_model` chat 探针） | 原 `glm-4.6` → **改 `''`（跳过）** | 本轮改动 + 新测 |
+| `benchmark-cortex-memory.yml` | 仅 `inputs.model=zhipu:...` 时 | `deepseek-chat` | 保留（手选，非默认） |
+| `semantic-carry.yml` / `judge-audit.yml` | 仅 `inputs.model` 手填 `zhipu:` 时 | deepseek | 保留 |
+| `beir-dense.yml` / `ontology-llms4ol.yml` | **否**（`zhipu` 指 embedding-3） | `zhipu`（embedding） | 保留 |
+
+**三、改动与验证**：
+
+| 文件 | 改动 | 验证 |
+| --- | --- | --- |
+| `cortex/.github/workflows/probe-quota.yml` | `zhipu_model` 默认 `glm-4.6 → ''`，description 写明空 = 跳过；步骤加 `if [ -z "$model" ]` 守卫打印 `skipped: no zhipu_model requested` | YAML 解析默认 `''` |
+| `cortex/tools/__tests__/test_quota_probe.py` | 先写 `test_the_probe_does_not_spend_on_a_zhipu_llm_unless_asked`（默认空 + 无 `:-glm-4.6` 回退 + skip 守卫 + 原因文案），初跑红 → 改后 **8 passed** | 8 passed |
+| `cortex/packages/cortex-eval/src/acceptance.ts` | `P1` unrun reason 更新（首次完整派发失败 + 智谱 LLM 停用 + 不重派） | `acceptance.test.ts` **75 passed** |
+| `cortex-docs/docs/PREREGISTRATION-P1-PROVIDER-PORTABILITY.md` | `Status` → `blocked`，追加 §5.1 停用决定 | — |
+| 本报告 / `03` / `07` | §236.335 记录与六问 | — |
+| 守卫 | `product-capability-ledger --check`（44 行 / boundary 66）、`export-census --check`（no new orphans）、`cortex-eval typecheck` | 全过 |
+
+**四、六问回写**：① 产品/完备性：台账 **44 行**（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）、验收 46 条
+不变；产品默认 LLM = DeepSeek、embedding = 智谱 `embedding-3`（无 key 回退 hash/ONNX）经代码复核；**可发布信号 = 否**。
+② 竞品与差距：不变——**DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；
+MR 84.30% vs **MemCog 92.48%**。③ 新证据：¥102.01 的 P1 失败轮 = completion 4.07M×16 = ¥65.1（64%），是 reasoning
+模型 output 单价 + 429 重试放大的直接证据；全仓库审计确认智谱 LLM 仅剩手选入口。④ 成本：本轮 **¥0** 新支出
+（只改代码与文档）；累计刊例仍 **¥456.114768**（含失败轮 ¥102.01；langmem pilot ~¥1–3 待核）。⑤ 位置：`P1` 由
+`pending` 改 `blocked`（不再重派），`P1` 仍 unrun；DISO 0.9656 唯一 SOTA。⑥ 下一步见下。
+
+**五、剩余步骤**：
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 不再用智谱 LLM：`P1` blocked，等第二家 provider/自托管端点再立预登记 | 不重派 | ¥0 |
+| 2 | 核实 langmem pilot 实付并入累计 | 账单核对 | ~¥1–3 |
+| 3 | 竞品 harness 后续（MemOS / Hindsight / Graphiti） | 每项先立预登记，避开智谱 LLM | 待估 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`） | 无 GPU 下 `S7`/`S17` 关闭 | 视项 |
+| 5 | `supersede` / `factTimeline` / `edgeTimeline` gated/off；DISO 0.9656 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

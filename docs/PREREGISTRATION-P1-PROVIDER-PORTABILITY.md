@@ -1,6 +1,6 @@
 # 预登记：`P1` provider portability——注册臂换 `zhipu:glm-4.6` 读者（§236.330）
 
-**Status:** pending — 第 1 次派发 `51223389241` 基础设施失败（不是读数），按 §3 待到智谱单发探针恢复后同输入重派一次
+**Status:** blocked — 第 1 次派发 `51223389241` 基础设施失败（¥102.01，不是读数）；2026-12-23 决定停用智谱 LLM（产品只用智谱 `embedding-3`），本臂不重派，`P1` 保持 unrun（见 §5.1）
 
 > 本文件在**派发之前**写下人群、配置、判据、停止规则与预算。
 
@@ -94,3 +94,10 @@
 `probe-quota` 的单次 `glm-4.6` 调用返回 HTTP 200。为让重派把账户需求减半，已把 workflow 并发
 `max-parallel: 8 → 4`（shards / 输入 / 预算逐字不变；cortex `8aca6c4d` + `ec7fb51d` → 远端 `8b687a3a`，
 `test_provider_portability_workflow.py` 新增断言），两批各 ~3.2 h。重派 run id 与读数在此补充。
+
+**§5.1 决定（2026-12-23）：停用智谱 LLM，本臂不重派。** 运营方指出产品只用智谱 `embedding-3`、LLM 用 DeepSeek；
+审计确认唯一会把智谱 LLM 当读者/探针默认值的位置就是本预登记（reader `zhipu:glm-4.6`）与 `probe-quota.yml`
+（`zhipu_model` 默认 `glm-4.6`）。本轮已把探针默认改为空（空即跳过智谱 chat，cortex `3d0ff8df` → 远端
+`376b59d8`），本预登记 `Status` 改 `blocked`：不再以智谱 LLM 重派（140 CNY 预算冻结），`P1` 保持 unrun，
+验收矩阵 reasons 同步（`packages/cortex-eval/src/acceptance.ts`）。若将来有第二家可负担的 LLM provider
+或自托管端点，另立新预登记再评；`P1` 的架构性保证（provider 选择解析、钉住判官、逐字提示）已由现有测试覆盖。
