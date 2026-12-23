@@ -62603,7 +62603,7 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 | 只读守卫 | readings-census `--check` 通过（29 committed readings）；export-census 无新孤儿；ledger 一致（44 行）；shell-interpolation 80 fragment clean |
 | 修复的 BUG | 首次派发 run `51200872958` 下载步骤失败（`sha256sum --check` 相对路径在仓库根跑，文件在 `data/`），**¥0**；两工作流同修 + 1 测 |
 | 评估→产品绑定自审（新要求） | `arm-config-guard`：5 个工作流与注册一致、6 处声明豁免；`registration-attest`：注册指纹 `sha256:f823a493…`；`registered-arm.test.ts` **15 pass**（裸调用 `assembleMemory` 提示词 == 注册臂提示词）；`acceptance-check` 46 条 EXIT=0；`arm-adoptions.json` 的 `resolution` 采纳带派发证据（`45543010618`） |
-| 两仓 CI | 见下回执（推送后回填） |
+| 两仓 CI | cortex 远端 `5caf3d52`：Verify run `51202014978` = **success**；cortex-docs 远端 `3ef7b18f`：check-analysis-record run `51202568832` = **success** |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条（8 个 aim 未达 + `P1` unrun）不变；浏览器轴 `B1–B4` pass；本轮为 I8 仪器侧候选生成读数，不改产品默认。可发布信号=**否**（npm 发布就绪，按指示不发布）。② 竞品与差距：台账 80 行不变；**DISO Task 1 `R+` micro F1 0.9656 仍 SOTA**；LME-S 93.45% vs **Recallium 98.4%**、MR 84.30% vs **MemCog 92.48%**、MemoryAgentBench L4 84.50% vs **MemoryAgentBench 论文 54%** —— 均不变，整体非 SOTA。③ 新证据：模型侧候选把覆盖率从 41.5% 提到 **79.8%**（item 83.6%）而压缩 0.17×/轮，但 44 条漏项里 37 条与候选无词面关系，主因是**标注粒度**（一题 20 条课程名对 `8 edX courses`）与**表述面**（金标带上下文修饰如 `paid $20 to attend`、候选给事件名）；门仍关闭。另一个真 BUG：两个 I8 工作流的 `expected_sha` 校验路径错误（输入为空时从未触发）。④ 成本：本轮 **¥1.68566**（94 调用），另一次失败派发 ¥0；累计 **¥333.220488**（331.534828 + 1.68566）。⑤ 位置：唯一 SOTA 轴仍是 DISO 0.9656；整体非 SOTA；`I8` 第一段候选生成三种方式全部未过 90% 门，第二段继续 blocked。⑥ 下一步见下。
 
