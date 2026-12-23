@@ -63003,7 +63003,9 @@ cortex `8aca6c4d` + `ec7fb51d` → 远端 `8b687a3a`，测试 6 passed），待 
 | 推送 | cortex `8aca6c4d` → 远端 `8b687a3a`（2,512 blobs 逐位比对，含注释修正 `ec7fb51d`） |
 | issues / PR | cortex 0 / cortex-docs 0（open）；无新 issue/PR |
 | 两仓同步 | 预登记 §5、本报告、`03`、`07` 同轮更新；cortex-docs 推送 `6fd00ba2`（全量 pytest 记录行） |
-| 全量 `tools` pytest | 修两处计数断言后的重跑进行中（首跑 4,575 passed / 2 failed 已修，复测 18 passed）；结果见下一轮补记 |
+| 全量 `tools` pytest | 修两处计数断言后重跑：**4,577 passed / 47 skipped / 327 subtests**（495.39 s） |
+| `Verify library` 失败与修复 | run `51241037029`（head `e2999d41`）在 `guard:ontology` 报 `PROBLEM packages/cortex-memory/src/corpus.ts: imports @agentix-e/cortex-core/ontology`（反向依赖守卫只放行 3 个记忆包文件）；修法：`cortex-core` 主入口导出 `sha256Hex`（一处 `export`），`corpus.ts` 改 `import { sha256Hex, type Storage } from '@agentix-e/cortex-core'`（`15499f1d` → 远端 `07623311`）|
+| 修复后守卫 | `ontology-independence` 通过（52 files / 121 capability）；`export-census --check` `no new orphans`；台账 44 行 / boundary 66 一致；`entry-guard` 全过；`bundle-guard` PASS；`snapshot.test.ts` 16 passed；两包 `typecheck`/`lint` 通过 |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行**（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）与验收 46 条不变，
 可发布信号=**否**。② 竞品与差距：不变——**DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；
