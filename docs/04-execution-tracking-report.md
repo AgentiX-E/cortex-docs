@@ -63294,4 +63294,70 @@ vs **MemCog 92.48%**；harness 5 行读数不变，Graphiti 为拒绝行非分�
 | 5 | `P1` 保持 blocked（智谱 LLM 停用）；LME-S 其余 aim（`S7`/`S8`/`S11`/`S17`/`C1`/`C3`）已读失败行；`supersede`/`factTimeline`/`edgeTimeline` gated/off；DISO 0.9656 不回落 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
 
-**§236.338 补记（发布面干跑 + 依赖告警归零 + CI）**：`Release` workflow 干跑 run **`51278349400`**（head `730c2374`，`dry_run=true`、`version=0.1.0`，不发布）**success**：步骤 5 安装 → 6 构建 → 7 打包 tarball 安装冒烟（`pnpm guard:install`）→ 8 `pnpm guard:publish-metadata` → 9 版本一致 → 10 `pnpm -r publish --dry-run` 全 success；步骤 11「无 NPM_TOKEN 拒绝发布」与 12「Publish」按 dry_run 预期 **skipped**（未接触 npm）。GitHub Dependabot open alerts 由 1 → **0**（#56 `hono` 4.13.20→4.13.28 修复已重扫关闭）。`Verify` run **`51278086773`**（head `730c2374`）**success**；cortex-docs `check-analysis-record` run `51278249989`（head `27f2cf97`）**success**。两仓 open issues/PR = 0。可发布信号仍 **否**：按白皮书 §6.18.3 三条定义，门 15/15 与「miss 带动作」满足，但产品面 `C2`/`M1`/`P1` 仍 unrun（`P1` blocked：智谱 LLM 停用）；本轮新增的是**发布面打包路径实测全绿**（覆盖当前 head，不再只是 12-19 的旧 commit 演练）。累计成本 **¥457.467468**（本轮 ¥0）。
+**§236.338 补记（发布面干跑 + 依赖告警归零 + CI）**：`Release` workflow 干跑 run **`51278349400`**（head `730c2374`，`dry_run=true`、`version=0.1.0`，不发布）**success**：步骤 5 安装 → 6 构建 → 7 打包 tarball 安装冒烟（`pnpm guard:install`）→ 8 `pnpm guard:publish-metadata` → 9 版本一致 → 10 `pnpm -r publish --dry-run` 全 success；步骤 11「无 NPM_TOKEN 拒绝发布」与 12「Publish」按 dry_run 预期 **skipped**（未接触 npm）。GitHub Dependabot open alerts 由 1 → **0**（#56 `hono` 4.13.20→4.13.28 修复已重扫关闭）。`Verify` run **`51278086773`**（head `730c2374`）**success**；cortex-docs `check-analysis-record` run `51278249989`（head `27f2cf97`）**success**。两仓 open issues/PR = 0。可发布信号仍 **否**：按白皮书 §6.18.3 三条定义，产品面唯一 unrun 为 `P1`（第二家 LLM provider 未启用而 blocked），`C2` 48.7% / `M1` 4.3pp 均 pass（此处原文误写为三条 unrun，§236.339 更正）；本轮新增的是**发布面打包路径实测全绿**（覆盖当前 head，不再只是 12-19 的旧 commit 演练）。累计成本 **¥457.467468**（本轮 ¥0）。
+
+## §236.339 可发布信号机械化（`tools/release-signal.mjs`）+ 产品面读数复核（`C2`/`M1` 已 pass、唯一 unrun=`P1`）+ 文档更正（¥0）
+
+**零、结论先行**：白皮书 §6.18.3 的「可发布」三条判据第一次有了可执行读者。`C2` 与 `M1` 的读数早已在矩阵中（`C2` 48.7% pass，读 `room-cut.json` `ratio.ratio`；`M1` 4.3pp pass，读 `reader-ladder.json` `reasoningGainPoints`，四 attestation 齐），上一轮报告把二者写成 unrun 是笔误，本轮更正；产品面唯一 `unrun` 是 `P1`（第二家 LLM provider 未启用，blocked）。新增 `cortex/tools/release-signal.mjs`：从 `acceptance-check --json` 机械计算三条判据并打印唯一 blocker，当前读数 `publishable: NO`（27/27 gate pass、缺 `P1 (unrun)`、8 条 aim miss 均带 `onMiss`，exit 1）。本轮 **¥0**（无 LLM 调用、无 run）。
+
+**一、本轮改动**
+
+| # | 仓库 / 文件 | 改动 |
+| ---: | --- | --- |
+| 1 | `cortex/tools/release-signal.mjs`（新） | 纯函数 `evaluateReleaseSignal(rows)` 与 CLI（`--json` / `--from <acceptance.json>`）；`PRODUCT_FACE = [S1,S3,S4,C1,C2,B1,B2,M1,P1]`（白皮书 §6.18.3 原文九行，缺行亦 fail-closed）；`MISSING_STATUSES = {unrun,stale,void}`；条款 1 所有 `kind=gate` 行 status==pass、条款 2 产品面九行都有值、条款 3 所有 `kind=aim`+`fail` 行 `onMiss` 非占位（空/`-`/`n/a`/`none`/`tbd`/`todo`/`pending`/`unknown`）；publishable 时 exit 0 否则 1，读入失败 exit 2 |
+| 2 | `cortex/tools/acceptance-check.mjs` | `--json` 每行新增 `kind`、`accepted`、`onMiss` 三字段：release-signal 所需的 gate/aim 区分与「miss 是否带动作」不能从 status 文本反推，否则规则会随渲染文案漂移 |
+| 3 | `cortex/tools/__tests__/test_release_signal.py`（新，**13 测**） | 合成矩阵：全满足→YES/exit 0；产品面 `unrun`→NO 并点名 `P1 (unrun)`；产品面缺行→`B1 (absent from the matrix)` 仍 NO；gate fail→条款 1 点名；`onMiss` 六种占位（含空串/空白）参数化→条款 3 拒绝；`stale`/`void` 计缺失；活矩阵 JSON 必带 `kind`/`onMiss` 且九行齐全；不可读 fixture→exit 2 |
+| 4 | `cortex/package.json` | 新增 `"release:signal": "node tools/release-signal.mjs"` |
+| 5 | `cortex/docs/RELEASE.md` | 新增「The publishability signal, which has a reader now」：三条判据、命令、当前 `NO` 只因 `P1` blocked 的诚实状态 |
+| 6 | `cortex-docs/docs/01-product-whitepaper.md` | §6.18.3 后加「状态注（2026-12-23，§236.339）」：标明该节是 2026-11-07 快照；现行 `C2` 48.7% pass / `M1` 4.3pp pass / 唯一 `P1` unrun，判决由 release-signal 机械计算 |
+| 7 | `cortex-docs/docs/04-execution-tracking-report.md`、`03-execution-plan.md`、`07-sota-v4-review-and-plan.md` | 更正 §236.338 及补记中「`C2`/`M1`/`P1` 仍 unrun」的误写为「唯一 unrun 为 `P1`；`C2`/`M1` 均 pass」；追加本节 |
+
+**二、`release-signal` 当前读数（2026-12-23）**
+
+```
+release signal — publishable: NO
+  clause 1  every gate passes                 PASS  27/27 gate(s) pass
+  clause 2  product-face criteria have values FAIL  missing: P1 (unrun)
+  clause 3  every aim miss carries an action  PASS  8 aim miss(es), 0 without an on-miss sentence
+blocked by: P1 (unrun)
+```
+
+| 判据来源 | 读数 |
+| --- | --- |
+| 矩阵总计 | **46 条**：37 pass（27 gate + 10 aim pass）、7 aim miss（S7 0.50/3、S8 −3.75/9、S17 1.75/5、S11 39.6%/88%、S14 85.8%/88%、C1 7326/6000、C3 147.4%/100%）、1 accept（R1 −1）、1 unrun（P1） |
+| 条款 1 | 27/27 gate pass（R1 为 accepted aim，不进 gate 条款） |
+| 条款 2 | 9 行产品面中 8 行有读数；唯一缺失 `P1 (unrun)`（第二家 provider 需 Zhipu LLM，已停用） |
+| 条款 3 | 8 条 aim miss（含 accepted R1）全部有非占位 `onMiss` 句 |
+| 结论 | `publishable: NO`，唯一 blocker `P1 (unrun)`；与白皮书 §6.18.3 定义一致，且不再由人手写 |
+
+**三、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| `node tools/release-signal.mjs` | exit 1，`publishable: NO`，`blockers=["P1 (unrun)"]` |
+| `node tools/release-signal.mjs --json` | `clauses.gatesPass={ok:true,gates:27,failing:[]}`、`clauses.productRead={ok:false,missing:["P1 (unrun)"]}`、`clauses.aimAction={ok:true,misses:[...8],missingAction:[]}` |
+| `node tools/acceptance-check.mjs --json` | 46 行，均带 `kind`/`accepted`/`onMiss`；`--strict-unrun` 仍 exit 2（唯一 unrun=P1，符合预期） |
+| `test_release_signal.py` | **13 passed**（含活矩阵字段检查） |
+| 守卫 | `docs-crosscheck` 81/82（1 skipped=`P1` 无值）、`prereg-status --check` 27 closed / 0 open、`ci-gate-audit` 8 gates、`arm-config-guard` 6 workflows、`check-analysis-record` / `neutrality-check` 见推送后 CI |
+| CI | 推送后 `Verify` 与 cortex-docs `check-analysis-record` 待验 |
+
+**四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**、验收 46 条；
+「可发布」三条判据由 `release-signal` 机械计算（此前仅由报告手写，本轮已发现并更正一处手写误报：`C2`/`M1` 实为 pass，
+唯一 unrun 是 `P1`）；**可发布信号 = 否**（非不满足门禁，唯一 blocker 为 `P1` blocked；npm 发布就绪，按指示不发布）。
+② 竞品与差距：**DISO Task 1 `R+` micro F1 0.9656 仍唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs
+**MemCog 92.48%**；无新 run，读数不变。③ 新证据：release-signal 当前输出为 27/27 gate、唯一缺 `P1`、8 条 aim miss 均带动作；
+`C2` 48.7%（`room-cut.json` 两臂中位 prompt chars 46,825.5→22,822.5）与 `M1` 4.3pp（`reader-ladder.json` 500 题 4 轮、500/500 提示
+逐字节相同）均可由既有证据复核，无需新派发。④ 成本：本轮 **¥0**（无 LLM 调用、无 run），累计 **¥457.467468** 不变。
+⑤ 位置：竞品 harness 队列 6/6 落定；产品面仅 `P1` blocked；`supersede`/`factTimeline`/`edgeTimeline` gated/off；DISO 不回落。
+⑥ 下一步见下。
+
+**五、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 验证本轮推送后两仓 CI 全绿（`Verify`、`check-analysis-record`） | CI success | ¥0 |
+| 2 | `P1` provider portability 保持 blocked（第二家可负担 LLM provider 出现或用户明确授权后再立预登记）；`release-signal` 条款 2 随之解除 | 不重派 | ¥0 |
+| 3 | 产品成熟度续查：以 `pnpm release:signal` 为每轮发布面读数的唯一来源；`npm pack` / 安装冒烟已有干跑 | 逐项过 | ¥0 |
+| 4 | LME-S 其余 aim（`S7`/`S8`/`S11`/`S14`/`C1`/`C3`）为已读失败行；无 GPU 下 `S7`/`S17` 关闭 | 不回落 | ¥0 |
+| 5 | `supersede`/`factTimeline`/`edgeTimeline` gated/off；DISO 0.9656 与既有台账不回落 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
