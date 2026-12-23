@@ -62940,6 +62940,7 @@ harness 对照臂。④ 成本：本轮新结算 langmem pilot 量级 **¥1–3*
 | 工具测试 | `test_rebuild_census_baseline.py`、`test_manual_examples.py`、`test_bundle_guard.py` **37 passed** |
 | 守卫 | `export-census --check` 通过（新导出已登记理由）；`product-capability-ledger --check` 44 行一致；`manual:check` 9 页 78 示例 91/91 选项 15 说明符；`entry-guard` 全过；`publish-metadata` 65 绿；`install-smoke` 5 包 1,029 文件；`bundle-guard` PASS（7 子路径）；`docs-crosscheck` 81/82（378 文档） |
 | issue #8 | 按六条建议逐条落地并在关闭评论中点名文件与提交（cortex `ce4f5e5b`） |
+| 全量 `tools` pytest | 首跑 4,575 passed / **2 failed**：`test_card_vault_vectors` 仍断言 `8 page(s)`/`73 example(s)`、`test_manual_browser_probe` 的 committed 读数 `fenceLine` 因手册新增两行 1621→1623（示例 sha256 未变）；修断言并更新计数到 9 页/78 示例后两项复测 **18 passed**（`e2999d41`），其余 4,575 项全过 |
 
 **三、六问回写**：① 产品/完备性：能力台账 **44 行**（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）不变，但宿主面新增
 快照与参考适配器两项可调用能力（快照经 `Corpus` 方法、适配器经新子路径），可发布信号=**否**。② 竞品与差距：不变——**DISO Task 1
