@@ -62736,7 +62736,7 @@ LM 读取时**丢弃 assistant 轮**、数据集走 Git LFS），`maximem-ai/mem
 | 全量 `python3 -m pytest -p no:pylama tools/__tests__ -q`（修复前） | **4,555 passed, 47 skipped, 327 subtests, 1 failed**（`test_the_checked_in_workflows_pass_their_own_gate`：缺 `arm-config` 豁免） |
 | 全量（修复后复跑） | **4,559 passed, 47 skipped, 327 subtests**（EXIT=0） |
 | 只读守卫 | export-census 通过；ledger 44 行一致；prereg 27 closed/0 open；docs-crosscheck 81/82（374 文档）；acceptance 46 条正常；shell-interpolation 81 clean；readings-census 29；card-vault 12/12 |
-| 两仓 CI / issue | cortex-docs `81960bd4` check success（`51221897688`）；cortex 新提交 `28510fee` 的 Verify 排队中；两仓 open issues=0、open PR=0 |
+| 两仓 CI / issue | cortex `28510fee`：Verify `51224196799` = **success**；cortex-docs `78b4a59f`：check `51229915754` = **success**；两仓 open issues=0、open PR=0 |
 | 暂存 | `S14` run `51216071431`（head `c3a51d90`）step 14 in_progress；`P1` run `51223389241` 分片在跑 |
 
 **四、竞品 harness 协议核查（只调研，不派发）**：
@@ -62811,7 +62811,7 @@ MR 84.30% vs **MemCog 92.48%**；MemoryAgentBench L4 SH 84.50% vs 论文 **54%**
 | `P1` run `51223389241` | 8 片全 in_progress（shard 2 自 01:59:31Z，其余 02:03–02:10Z）；`plan` 打印 60.71 CNY |
 | 全量 `tools` pytest | **4,559 passed, 47 skipped, 327 subtests**（488.23s，EXIT=0；含修复后的 arm-config 豁免） |
 | 守卫 | export-census 通过；ledger 44 行；prereg；docs-crosscheck 81/82（374 文档）；acceptance 46 条；shell-interpolation 81；readings-census 29；card-vault 12/12 |
-| CI | cortex-docs check 对 `81960bd4` success（`51221897688`）；cortex `28510fee` Verify `51224196799` in_progress；待本轮文档推送后复核 |
+| CI | cortex `28510fee` Verify `51224196799` = **success**；cortex-docs `91402fb1` check `51226428339` = success、`78b4a59f` check `51229915754` = success |
 
 **四、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条
 （8 aim 未达 + `P1` unrun；`S14` 仍 85.75% aim，`idf` 不采纳）；可发布信号=**否**（npm 发布就绪，按指示不发布）。
