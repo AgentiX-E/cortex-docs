@@ -1,6 +1,6 @@
 # 预登记：`P1` provider portability——注册臂换 `zhipu:glm-4.6` 读者（§236.330）
 
-**Status:** blocked — 第 1 次派发 `51223389241` 基础设施失败（¥102.01，不是读数）；2026-12-23 决定停用智谱 LLM（产品只用智谱 `embedding-3`），本臂不重派，`P1` 保持 unrun（见 §5.1）
+**Status:** 有读数但不被采纳（`stale`）— 第 2 次派发 `51354405144`（8 片、500 题 × 4、reader `zhipu:glm-4.6`）完成：**loss 1.30 点**（91.75% vs 93.05%，bar 2.0）但 P1-a 失败（499/500 digest 相同、0 differ、1 missing，`46a3abf7` 被内容过滤拒答）且 P1-d 失败（¥188.07 > 140），按 §2 不作 P1 值；见 §5.2
 
 > 本文件在**派发之前**写下人群、配置、判据、停止规则与预算。
 
@@ -101,3 +101,29 @@
 `376b59d8`），本预登记 `Status` 改 `blocked`：不再以智谱 LLM 重派（140 CNY 预算冻结），`P1` 保持 unrun，
 验收矩阵 reasons 同步（`packages/cortex-eval/src/acceptance.ts`）。若将来有第二家可负担的 LLM provider
 或自托管端点，另立新预登记再评；`P1` 的架构性保证（provider 选择解析、钉住判官、逐字提示）已由现有测试覆盖。
+
+## 5.2 第 2 次派发 `51354405144`（head `2eadadd2`）：读数写出、不可采（`stale`）
+
+**派发与完成**：2026-12-23T14:19:59Z 派发（`zhipu:glm-4.6`，judge 钉 `deepseek-chat`，8 片、`max-parallel 4`、`limit=0`、`ablation_runs=4`、`thinking=multi-session+temporal`、`workers=4`、`budget_cny=140`）；shard 0–3 与 4–7 两批各约 2.6 h，19:35:44Z 完成（5 h 16 min），`merge` 与 `compare` 均 success。
+
+**读数（`cortex-docs/evidence/longmemeval/provider-portability.json`）**
+
+| 项 | 值 |
+| --- | --- |
+| reference（`48098500569`，`deepseek-chat`） | 0.9305（1861 / 2000） |
+| provider（`51354405144`，`zhipu:glm-4.6`） | 0.9175（1835 / 2000） |
+| **loss** | **0.0130 = 1.30 点**（bar ≤ 2.0） |
+| 逐能力 loss（ref → prov） | ABS 100.00→100.00（0.00）；IE 94.50→97.50（−3.00）；KU 90.63→98.61（−7.99）；MR 89.46→82.64（+6.82）；TR 94.49→87.80（+6.69） |
+| promptIdentity | identical **499**，differ **0**，missing **1**，shared 500，`admissible: false` |
+
+**判据逐条**：P1-b **pass**（500 题、4 轮、`reader.providerId=zhipu/model=glm-4.6`、`judge.source=pinned`、`merged.shards=8`）；P1-c **pass**（merge job 注册门退出 0，偏离仅 `model,judge`）；**P1-a fail**（missing 1 ≠ 0）；**P1-d fail**（见下）。
+
+**P1-a 归因（不是提示字节漂移）**：唯一缺失 digest 的题是 `46a3abf7`（MR，"How many tanks…"）。glm-4.6 在 4 轮全部以 provider content filter 拒答该题——与 run `50347059442` 拒答的是同一题。`CortexMemory` 的逐题契约在 reader 抛错时清空 prompt 槽位（`#completeReader` 的 catch 调用 `#resetPerQuestion`），所以该题第 0 轮无 digest；其余 499 对逐字相同、0 differ。敏感性：把拒答题按错计入得 loss **1.30**；把该题从两侧剔除得 **1.10**；若假设 provider 该题 4/4 答对（reference 该题 4/4 对）得 **1.10**——三种处理都远低于 2.0 点。
+
+**P1-d 超支**：实付按刊例（`tools/prices/zhipu-glm-4-6.json`，4.0/0.8/16.0 CNY/M）**¥188.074525**（prompt 17,135,888 含 cache hit 40,701；completion 7,478,826；calls 5,737；其中 feature 侧 14,626,949 / 7,414,413，baseline 侧 2,243,924 / 63,301，judge 余量约 265,015 / 1,112），超 140 上限 ¥48.07。原因是 glm-4.6 的 reasoning 输出：计划投影的 completion 2.10M 实际 7.48M（3.56×）。
+
+**判定**：按 §2「任一未过 → 如实记入矩阵（`stale`/`fail`），不事后改判据」，本读数**不作 P1 值**：验收矩阵 `P1` 由 `unrun` 改为 **`stale`**（1.3pp），`release-signal` 仍为 `publishable: NO`（唯一 blocker `P1 (stale)`）。本预登记不再重派。
+
+**若要取得可采读数**（新预登记 V2，判据不变）：① 仪器修复——reader 抛错时保留已发出的 prompt/交付（记其 digest），使被拒答题也进入 `promptIdentity`——**已完成**（cortex `a189cdc7`：`#completeReader` 的 catch 只清模型输出，session 路由在 consult 前记交付，`#enterRoute` 仍逐题重置；`thrown-reader-call.test.ts` 断言被拒题保留自身 prompt 与交付、清空 raw/review/vote）；② 预算按实测 reasoning 输出定价（本设计上限 **≤200 CNY**）——**待做**；③ 同输入重派一次，任何未过仍如实记入。
+
+**矩阵读取器一致性修复**（cortex `0030ba47`）：`tools/docs-crosscheck.mjs` 原先不导入 `attestationOf`，使 P1 在 crosscheck 印 `pass` 而 `acceptance-check` 印 `STALE`；现两者都按同一 `attestationOf` 判定，P1 均为 `STALE`，crosscheck 82/82 markers。

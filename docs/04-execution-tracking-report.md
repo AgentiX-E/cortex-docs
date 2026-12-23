@@ -63428,3 +63428,37 @@ blocked by: P1 (unrun)
 | 4 | 智谱 GLM 配置保持仅此一用；产品 LLM 仍 DeepSeek（不新增 Zhipu LLM 默认） | 不回落 | ¥0 |
 | 5 | 其余 aim（S7/S8/S11/S14/C1/C3）与 gated/off 项维持；DISO 0.9656 不回落 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.341 P1 provider-portability 第 2 次派发读数（1.30 点，`stale`，¥188.074525）+ memory 仪器修复 + 两仓提交
+
+**一、P1 读数（`cortex-docs/evidence/longmemeval/provider-portability.json`）**
+
+- 派发 run **`51354405144`**（head `2eadadd2`，8 片、`max-parallel 4`、`limit=0`、`runs=4`、`thinking=multi-session+temporal`、`workers=4`、`budget_cny=140`、reader `zhipu:glm-4.6`、judge 钉 `deepseek-chat`、control run `48098500569`）：14:19:59Z 派发，shard 0–3 与 4–7 两批约 2.6 h，19:35:44Z 完成（5 h 16 min），`merge`、`compare` success。
+- reference `0.9305`（1861/2000）；provider `0.9175`（1835/2000）；**loss 0.0130 = 1.30 点**（bar ≤ 2.0）。逐能力 loss：ABS 0.00、IE −3.00、KU −7.99、MR +6.82、TR +6.69。
+- `promptIdentity`：identical **499**、differ **0**、missing **1**、shared 500、`admissible: false`。
+- 判据：P1-b **pass**（500×4、reader `zhipu:glm-4.6`、judge pinned、shards=8）；P1-c **pass**（注册门退出 0，偏离仅 `model,judge`）；**P1-a fail**（missing 1）；**P1-d fail**（实际 **¥188.074525** 按刊例 `zhipu-glm-4-6.json` 4.0/0.8/16.0，prompt 17,135,888 含 cache hit 40,701、completion 7,478,826、calls 5,737，超 140 上限 ¥48.07；reasoning 输出 7.48M vs 投影 2.10M = 3.56×）。
+- **P1-a 归因**：唯一缺 digest 的题 `46a3abf7`（MR，"How many tanks…"）被 glm-4.6 在 4 轮全部以 content filter 拒答（与 `50347059442` 同题）；`CortexMemory` 当时在 `#completeReader` catch 里 `#resetPerQuestion()` 清空 prompt，因此该题无 digest。其余 499 对逐字相同。敏感性：按错计入 **1.30**；剔除该题两侧 **1.10**；假设 provider 4/4 对 **1.10**。
+- 判定：按 §2 不事后改判据，**不作 P1 值**；验收矩阵 `P1` 由 `unrun` → **`stale`（1.3pp）**（`packages/cortex-eval/src/acceptance.ts` source 指向上述文件、6 条 attest 原样保留）；`release-signal` 仍 `publishable: NO`（唯一 blocker 变 `P1 (stale)`），gate 27/27 pass。
+
+**二、修复与提交（cortex 远端）**
+
+| 提交 | 内容 |
+| --- | --- |
+| `a189cdc7` `fix(memory): keep a refused question's prompt and delivery` | `#clearModelOutcome()` 只清 `#lastRawOutput/#lastReview/#lastVote`；`#completeReader` catch 与 `#resetPerQuestion` 分层；`#promptSessionAware` 在 consult 前 `#recordEvidence`（与 flat 路由一致）；`thrown-reader-call.test.ts` 断言被拒题保留自身 prompt/交付、清空模型输出；`docs/USER-MANUAL.md` 同步 |
+| `0030ba47` `docs(acceptance): record the P1 portability reading as a stale row` | P1 source + 矩阵段落；`tools/docs-crosscheck.mjs` 补导入 `attestationOf`、artifact raw 解析与 `stale` 传递（原 P1 在 crosscheck 印 `pass` 而 acceptance-check 印 `STALE`）；`acceptance.test.ts` 断言“无 `unrun` 行” |
+
+**三、验证**：cortex-memory **176 files / 2454 tests passed**，`memory.ts` 四维 **100%**；cortex-eval **193 files / 4577 tests passed**；tools 相关 pytest 82 passed（`-p no:pylama`）；`manual:check` 80 examples；`docs-crosscheck` **82/82 markers / 382 docs**；`acceptance-check` exit 0（P1 `STALE`）。cortex `Verify` run **`51465725275`**（head `0030ba47`）：`in_progress`（待回填）。
+
+**四、成本**：本轮新增 P1 第 2 次 **¥188.074525**（V3 已计），累计 **¥654.568799**。P1 第 1 次 ¥102.01 已含在起点累计。
+
+**五、六问回写**：① 完备性：能力台账 44 行 = 33 product（10 gated）/ 1 blocked / 10 instrument / 0 gap 不变；验收矩阵 P1 由 unrun → stale（唯一未归零 aim blocker）；可发布信号仍 **否**（`P1 (stale)`）。② 竞品差距：P1 行竞品已填 **MemStrata −0.2pp**（`arXiv:2610.05343`，Grade B）；LME-S 93.45% vs Recallium 98.4%，MR 84.30% vs MemCog 92.48%，DISO 0.9656 唯一 SOTA。③ 新证据：P1 读数/归因/敏感性（1.10–1.30 全在 2.0 内）。④ 成本：累计 ¥654.568799。⑤ 位置：P1 读出但不可采；仪器 prompt-digest 缺陷已修；extraction 线关闭。⑥ 下一步：新预登记 V2 仅剩预算按实测 reasoning 输出（上限 ≤200 CNY）与重派；或保持 `stale` 作为发布 blocker 直至用户决策。
+
+**六、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 确认 run `51465725275` 全绿；cortex-docs CI 全绿 | CI success | ¥0 |
+| 2 | P1 V2（可选）：新预登记，预算 ≤200 CNY 按 7.48M reasoning 输出定价，同输入重派一次 | 任一未过如实记 | ≤200 |
+| 3 | 或：保留 `P1 (stale)`，待用户决定是否接受 1.30 点读数作为发布豁免（需显式决策） | 不自行改判 | ¥0 |
+| 4 | 其余 aim（S7/S8/S11/S14/C1/C3）与 gated/off 保持；DISO 0.9656 不回落 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |

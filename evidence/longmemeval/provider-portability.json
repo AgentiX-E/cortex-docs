@@ -1,0 +1,96 @@
+{
+ "unit": "accuracy fraction",
+ "unitNote": "the row's unit is an accuracy fraction: 0.02 is 2.0 points",
+ "reference": {
+  "accuracy": 0.9305,
+  "questionCount": 500,
+  "reader": "deepseek-chat",
+  "run": "48098500569",
+  "runs": 4
+ },
+ "provider": {
+  "accuracy": 0.9175,
+  "questionCount": 500,
+  "reader": "glm-4.6",
+  "run": "51354405144",
+  "runs": 4
+ },
+ "lossPoints": 0.013000000000000012,
+ "promptIdentity": {
+  "admissible": false,
+  "differ": 0,
+  "identical": 499,
+  "missing": 1,
+  "shared": 500
+ },
+ "perCapability": [
+  {
+   "capability": "ABS",
+   "lossPoints": 0.0,
+   "provider": 1.0,
+   "questions": 30,
+   "reference": 1.0
+  },
+  {
+   "capability": "IE",
+   "lossPoints": -0.030000000000000027,
+   "provider": 0.975,
+   "questions": 150,
+   "reference": 0.945
+  },
+  {
+   "capability": "KU",
+   "lossPoints": -0.07986111111111116,
+   "provider": 0.9861111111111112,
+   "questions": 72,
+   "reference": 0.90625
+  },
+  {
+   "capability": "MR",
+   "lossPoints": 0.06818181818181812,
+   "provider": 0.8264462809917356,
+   "questions": 121,
+   "reference": 0.8946280991735537
+  },
+  {
+   "capability": "TR",
+   "lossPoints": 0.06692913385826771,
+   "provider": 0.8779527559055118,
+   "questions": 127,
+   "reference": 0.9448818897637795
+  }
+ ],
+ "workflow": "provider-portability.yml",
+ "run": "51354405144",
+ "revision": "2eadadd20acade4f181293ee025840fed64a8db5",
+ "registration": "docs/PREREGISTRATION-P1-PROVIDER-PORTABILITY.md",
+ "referenceRun": "48098500569",
+ "spend": {
+  "cnyAtListPrice": 188.0745248,
+  "promptTokens": 17135888,
+  "cacheHitPromptTokens": 40701,
+  "completionTokens": 7478826,
+  "calls": 5737,
+  "budgetCapCny": 140,
+  "overBudgetCny": 48.0745248,
+  "note": "whole-dispatch llmUsage priced at tools/prices/zhipu-glm-4-6.json (4.0 miss / 0.8 hit / 16.0 output CNY per million); the pinned deepseek judge is 265,015 prompt and 1,112 completion tokens of the total (about 0.53 CNY) and the rest is the Zhipu reader on both arms. The pre-registered ceiling was 140 CNY; the pre-dispatch projection said 60.71 (or 104.2 with no cache credit)."
+ },
+ "promptIdentityMissing": {
+  "questionId": "46a3abf7",
+  "capability": "MR",
+  "why": "glm-4.6 answered this question with a provider content refusal on all four repetitions (same question Zhipu refused in run 50347059442), and CortexMemory's documented per-question contract clears the prompt slots when the reader call throws, so repetition 0 captured no prompt digest for it. The other six shard-3 refusals sat in later repetitions or on questions whose first repetition answered, so only this one digest is absent."
+ },
+ "sensitivity": {
+  "includingRefusedQuestionAsWrong": 0.013,
+  "excludingRefusedQuestion": 0.011022044088176308,
+  "providerIfCorrectOnRefused": 0.011,
+  "note": "reference bits for 46a3abf7 are 1,1,1,1 (deepseek answers it in all four repetitions); provider bits are 0,0,0,0. Under every treatment of that one question the loss stays between 1.10 and 1.30 points, inside the 2.0-point bar."
+ },
+ "verdict": {
+  "P1a": "fail — 499/500 identical, 0 differ, 1 missing (46a3abf7); the pre-registered condition is differ=0 and missing=0, so the pair is inadmissible",
+  "P1b": "pass — 500 questions, 4 repetitions, reader providerId=zhipu model=glm-4.6, judge source=pinned deepseek-chat, merged.shards=8",
+  "P1c": "pass — merge-job registration gate exited 0 with departures model,judge only",
+  "P1d": "fail — 188.0745248 CNY at ceiling list price against a 140 CNY cap",
+  "P1": "no admissible value under the registration: reading written, P1 stays stale"
+ }
+}
