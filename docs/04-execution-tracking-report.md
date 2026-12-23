@@ -63414,7 +63414,7 @@ blocked by: P1 (unrun)
 | eval 测试 | `extraction-arm.test.ts` 28 passed |
 | 守卫 | `manual:check` 9 pages / 80 examples / 3 tables；`ontology-independence` 121 capabilities 全量；`ledger:check` record and code agree（33/44） |
 | `typecheck` | 全仓通过（memory 重建 dist 后） |
-| CI | 待推送后 `Verify` 全绿（`867547e8` 一轮 in_progress；随后 `399bf2c3`/`8030debe` 还需确认） |
+| CI | cortex `Verify` run **`51362578928`**（head `59c56255`）**success**（含 Prettier 修复后的格式门）；cortex-docs `check-analysis-record` run **`51360031479`**（head `173286b5`）**success** |
 
 **六、六问回写**：① 完备性：能力台账 **44 行 = 33 product（10 gated）/ 1 blocked / 10 instrument / 0 gap**（`#39` ontology 因出版子路径转 product）；验收矩阵 46 条不变（37 pass/7 aim miss/1 accept/1 unrun `P1`）；可发布信号仍 **否**（唯一 blocker `P1`，本轮已派发解锁）。② 竞品差距：**DISO Task 1 `R+` micro F1 0.9656 唯一 SOTA**；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**（无新主表读数）。③ 新证据：V3 extraction 三条 bar + 空值规则与成本明细（见上）；ontology 子路径客户可达。④ 成本：V3 **¥9.026806**，累计 **¥457.467468 + 9.0268058 = ¥466.494274**；失败预检 ¥0；P1 进行中费用待记。⑤ 位置：extraction 线关闭；ontology 子路径已交付；P1 8 片在跑。⑥ 下一步见下。
 
