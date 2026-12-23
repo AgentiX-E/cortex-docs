@@ -62749,7 +62749,7 @@ LM 读取时**丢弃 assistant 轮**、数据集走 Git LFS），`maximem-ai/mem
 
 结论：三者都**无 GPU 依赖**，但都要求 Runner 当前没有的 secret；在只有 `DEEPSEEK_API_KEY`/`ZHIPU_API_KEY` 的条件下要跑，
 必须把竞品 harness 的端点/模型改成 OpenAI 兼容的 DeepSeek/智谱端点（并在预登记中把该改动记为协议偏离），或由用户新增 secret。
-本轮只记录协议差异，不派发、不立预登记。
+本轮只记录协议差异，不派发、不立预登记；逐条代码级事实与后续条件见 `docs/ANALYSIS-COMPETITOR-HARNESS-PROTOCOL.md`。
 
 **五、六问回写**：① 产品/完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收 46 条
 （8 个 aim 未达 + `P1` unrun；本轮把 `P1` 从「无工具无法算」补到「工具+分片工作流齐全」）；可发布信号=**否**（npm 发布就绪，按指示不发布）。
