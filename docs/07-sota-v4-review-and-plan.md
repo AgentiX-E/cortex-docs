@@ -3945,3 +3945,21 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
 **§236.339 补记**：cortex `Verify` run `51345809433`（head `2eadadd2`）**success**、cortex-docs `check-analysis-record` run `51346093391`（head `911cb93a`）**success**；`release-signal` 仍 `publishable: NO`（唯一 blocker `P1 (unrun)`）；DISO 0.9656 唯一 SOTA 不变；累计 **¥457.467468**；可发布信号=**否**。
 
 **§236.340**：ontology gate 出版子路径 `@agentix-e/cortex-memory/ontology`（exports + 手册示例 + 测试），台账 **44 行 = 33 product / 1 blocked / 10 instrument**（#39 转 product）。extraction V3（turn+atoms，`printing:'append'`）run `51356022582`：bar1 pass、bar2 **fail −22.17 点**（73.67% vs 95.83%，36 卖/2 买，p=5.4e-9，净 −34 vs +6）、bar3 **fail 2.313×**、D1 21.02% pass → extraction 渲染器线关闭（三次读数）。首次派发 preflight 缺 `capability` 声明失败 ¥0。智谱 `glm-4.6` 探针 200（DeepSeek 138.03 CNY）→ `P1` 已重派 run `51354405144`（8 片、max-parallel 4、≤¥140）在途。DISO 0.9656 唯一 SOTA；LME-S 93.45% vs **Recallium 98.4%**；MR 84.30% vs **MemCog 92.48%**；本轮 ¥9.026806，累计 **¥466.494274**；可发布信号=否（唯一 blocker `P1`）。
+
+## 43 第 146 轮取向：TencentDB-Agent-Memory 契约层（T0–T4），分词是前置
+
+**结论先行**：本轮没有派发、没有改产品代码，任务是把"借鉴 TencentDB-Agent-Memory"从一份外部报告变成
+**可复验、可预注册、可停止的仓内计划**（`docs/PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md`）。三条读法：
+
+1. **复刻契约层，不复刻外壳与 Skills**。对方强在分层（L0–L3）、三维租户隔离 + ACL、知识资产工具发现、
+   稳定/动态 prompt 分区与超时/结构化错误；Skills 的收益在因子分解里只占 51.7 token（正确性来自
+   "边界 + 拒绝即数据"，而 Cortex `runDomainTools` 已有）。服务化外壳留在未来的独立包。
+2. **分词是 P0 前置，且已用本仓真实函数复验**：`contentTerms` 只认 `[a-z0-9]+`；120 题中文
+   `SearchIndex` 词法 R@1 **0.0083**、`planEvidenceRoom` 120/120 `unsignalled`。这直接说明为什么
+   `S14`（纯词法臂 85.8%）在英文上只是 2.2 点之差、到中文就变成整条轴归零。
+3. **本计划不碰 SOTA 主表**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun` 保持原读数；新判据
+   （拟 `Z1`–`Z5`）先预登记再进矩阵。报告的 +4.17pp（`p=0.25`）按本仓规则只是假设。
+
+**顺序**：T0（分词契约，0 CNY）→ T1（隔离/ACL 纯契约，0 CNY）→ T2（L0–L3 分层 + 分区/超时，先预登记、
+估清 LLM 抽取成本）→ T3（资产按需发现，复用 `runDomainTools`）→ T4（擦除/溯源/可观测贯穿）。每一步
+以"英文既有读数不变"和"零 I/O + 浏览器可用"为硬门。详见计划文档 §3–§6 与 `evidence/tokenizer/`。

@@ -1,0 +1,136 @@
+{
+ "provenance": {
+  "generated": "2026-12-24",
+  "seed": 20261224,
+  "cortex_commit": "57d907be7cb73f5d0a8ac05126e704d01f372d8d",
+  "tdai_commit": "8dd01fe",
+  "note": "Deterministic corpus; no LLM calls; real cortex-memory dist functions for planEvidenceRoom/lexicalRelevance/SearchIndex."
+ },
+ "tokenizer_retrieval": {
+  "A_cortex": {
+   "r1": 0.008333333333333333,
+   "r10": 0.08333333333333333,
+   "mrr": 0.04474056906127831,
+   "zero_signal": 120
+  },
+  "B_cortex": {
+   "r1": 0.6153846153846154,
+   "r10": 0.6153846153846154,
+   "mrr": 0.618484039926491,
+   "zero_signal": 60
+  },
+  "A_jieba": {
+   "r1": 1.0,
+   "r10": 1.0,
+   "mrr": 1.0,
+   "zero_signal": 0
+  },
+  "B_jieba": {
+   "r1": 1.0,
+   "r10": 1.0,
+   "mrr": 1.0,
+   "zero_signal": 0
+  },
+  "A_segmenter": {
+   "r1": 1.0,
+   "r10": 1.0,
+   "mrr": 1.0,
+   "zero_signal": 0
+  },
+  "B_segmenter": {
+   "r1": 1.0,
+   "r10": 1.0,
+   "mrr": 1.0,
+   "zero_signal": 0
+  },
+  "samples": {
+   "用户五月去日本旅行，偏好TypeScript": {
+    "cortex": [
+     "typescript"
+    ],
+    "jieba": [
+     "用户",
+     "五月",
+     "去",
+     "日本",
+     "旅行",
+     "偏好",
+     "typescript"
+    ],
+    "segmenter": [
+     "用户",
+     "五月",
+     "去",
+     "日本",
+     "旅行",
+     "偏好",
+     "typescript"
+    ]
+   },
+   "alice's bike studies": {
+    "cortex": [
+     "alice",
+     "bike",
+     "studies"
+    ],
+    "jieba": [
+     "alice",
+     "bike",
+     "studies"
+    ],
+    "segmenter": [
+     "alice's",
+     "bike",
+     "studies"
+    ]
+   },
+   "Archive note 3: the zorblax protocol code 1042": {
+    "cortex": [
+     "archive",
+     "note",
+     "zorblax",
+     "protocol",
+     "code",
+     "1042"
+    ],
+    "jieba": [
+     "archive",
+     "note",
+     "the",
+     "zorblax",
+     "protocol",
+     "code",
+     "1042"
+    ],
+    "segmenter": [
+     "archive",
+     "note",
+     "zorblax",
+     "protocol",
+     "code",
+     "1042"
+    ]
+   }
+  }
+ },
+ "plan_evidence_room_real": {
+  "unsignalled": 120
+ },
+ "plan_evidence_room_mixed": {
+  "capped": 96,
+  "unsignalled": 60
+ },
+ "plan_prototype_single_candidate": {
+  "identity": 120
+ },
+ "plan_prototype_multi_turn": {
+  "identity": 20,
+  "capped": 100
+ },
+ "search_index_chinese": {
+  "r1": 0.008333333333333333,
+  "r10": 0.08333333333333333,
+  "mrr": 0.04474056906127831,
+  "zeroSignal": 120
+ }
+}

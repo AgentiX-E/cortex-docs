@@ -63633,3 +63633,68 @@ blocked by: P1 (unrun)
 | 3 | P2-C 零成本设计（`S8` 已否证、`I8`、`S14`、密度契约 E1 未过）后按 ≤ ¥80 决定 | 先零成本评估 | ≤ ¥80 |
 | 4 | `C3` 冷配对维持 `unrun`；不事后改判 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | 用户决定 | ¥0 |
+
+## §236.346 TencentDB-Agent-Memory 契约层借鉴：独立复验 + T0–T4 计划，融合进 01/02/03/07（¥0）
+
+**零、结论先行**：按附件《Cortex 复刻与超越 TencentDB-Agent-Memory 研究报告》，克隆 `Tencent/TencentDB-Agent-Memory`
+（HEAD `8dd01fe`）读源码、按本仓真实函数做独立复验（**0 次模型调用、0 CNY**），把结论落成计划
+`docs/PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md`，并同步进 `02` §5.6.1 / §13、`03`、`07` §43 与
+`evidence/tokenizer/`。**复刻契约层，不复刻 Skills 与服务化外壳**；**分词是 P0 前置**；报告里"反超 +4.17pp"
+（n=72，`p=0.25`）只算方向性假设。两仓 open issues 0 / PR 0 / security alerts 0。
+
+**一、独立复验（真实 `cortex-memory/dist`，合成语料 seed 20261224，脚本见 `evidence/tokenizer/`）**
+
+| 实验 | 现状 | 切词后（jieba / Intl.Segmenter） | 说明 |
+| --- | --- | --- | --- |
+| `contentTerms('用户五月去日本旅行，偏好TypeScript')` | `['typescript']` | 7 词 | 中文词元为 0 |
+| 120 题纯中文 R@1 / R@10 / MRR | 0.0083 / 0.0833 / 0.0447 | 1.000 / 1.000 / 1.000 | 零信号 120/120 → 0 |
+| 156 题双语 R@1 / R@10 / MRR | 0.6154 / 0.6154 / 0.6185 | 1.000 / 1.000 / 1.000 | 中文 0/60；英文 96/96 不变 |
+| 真实 `SearchIndex`（词法）中文 | R@1 0.0083、零信号 120；census `terms=110` 全数字 | — | 词法通道中文全失 |
+| 真实 `planEvidenceRoom` 中文（6 候选） | `unsignalled` 120/120 | 镜像 `identity` 120 | 金候选已覆盖 → 无可切 |
+| 真实 `planEvidenceRoom` 中文（8 候选，金+7 干扰） | `unsignalled` 120/120 | 镜像 `capped` 100 / `identity` 20 | 切词后规划器开始动作 |
+| 双语 156 题（现状） | `capped` 96（英文）+ `unsignalled` 60（中文） | — | 失活集合恰为中文 60 题 |
+| 英文等价（4 串含 `alice's`/数字/连字符） | 基准 | 混合切词 4/4 逐 token 相等 | 英文既有读数不变的前提 |
+
+**二、对报告的设计修正**：不把原生 `jieba` 设为硬依赖。`Intl.Segmenter('zh',{granularity:'word'})` 是纯 JS
+（Node 22/现代浏览器），本仓集上与 jieba 同读数；转角是 ICU 版本差异——因此计划要求 artifact 记
+`tokenizerId/version` 与 `degraded` 状态，并保留确定性码点回退（保住 `cortex-core` 零 I/O 与浏览器承诺）。
+报告 E7 的成本最优工作点 `p=0.5`、校准臂 `p=0.25`，不写成结论；须按 `acceptance.ts` 口径 500×4 预注册。
+
+**三、T0–T4 计划与门槛**（详见计划文档 §3）
+
+| 阶段 | 内容 | 付费 | 门槛要点 |
+| --- | --- | --- | --- |
+| T0 | Tokenizer 契约（CJK 词级切分 + 确定性回退；接 relevance/excerpt/SearchIndex/width） | ¥0 | 中文天花板 R@1 ≥0.99；英文 token 序列逐项不变；`unsignalled` <5%；降级显式 |
+| T1 | 三维隔离 + ACL 纯契约 + SQL 下推 + 读后二次校验 | ¥0 | 泄漏 0、非法范围召回 0、旧数据 legacy 显式 |
+| T2 | L0–L3 分层、稳定/动态 prompt 分区（缓存读价参数化）、超时/结构化错误、校准器接阈值 | 先设计+预登记，后按预算 | 交付率/计费 token/命中率/P99；LLM 抽取成本先估上界 |
+| T3 | 资产按需发现（复用 `runDomainTools`；**无 Skills 实体**） | 按预登记 | 未发布域 100% 拦截且 0 模型调用；拒绝 100% 作 observation |
+| T4 | 擦除贯穿新层、生成溯源、可观测/配额契约 | ¥0 契约 | 擦除 8 表面零残留；entry-guard/浏览器门 |
+
+**四、融合进既有文档**：`02-technical-design.md` §5.6.1 限制行改为指向 T0；§13 债务表新增"无中文分词"
+（P0 产品面）与"无租户/ACL 契约"（P1 产品面）；`03-execution-plan.md` 追加 §236.346 更新；`07` 新增 §43
+（第 146 轮取向）；`evidence/README.md` 增 `tokenizer/` 索引；新增 `evidence/tokenizer/` 复现包（脚本 + 读数）。
+
+**五、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| 两仓 issues / PR / security alerts | 0 / 0 / 0（cortex；cortex-docs 无 issues/PR） |
+| 仓库同步 | cortex 远端 `57d907be`、cortex-docs 远端 `73494d0`（本轮前）；本轮只改 cortex-docs 文档 |
+| 复验脚本可复现 | `evidence/tokenizer/results.json` 与本记录数字逐位一致 |
+| 文档门禁 | 见下方补记（`docs-crosscheck` / `prereg-status` / `check-analysis-record`） |
+
+**六、六问回写**：① 完备性：计划落盘并融入 02/03/07/04/evidence；产品代码未改。② 竞品差距：`S11` 39.6%、
+`S14` 85.8%、`C1` 7,326、`C3` `unrun` 与主表不变；DISO 0.9656 唯一 SOTA 不变。③ 新证据：中文零词元 +
+规划器 120/120 失活（真实函数复验）；`Intl.Segmenter` 纯 JS 与 jieba 同读数；英文等价 4/4。
+④ 成本：**¥0**（累计 **¥665.905904**；V2 `51498913341` 未结算，上限 ¥220）。⑤ 位置：计划轮完成，
+等 T0/T1 实现；V2 在途。⑥ 下一步见下。
+
+**七、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | T0 Tokenizer 契约实现（先写测；英文不变为硬门） | 中文 R@1 ≥0.99；英文逐项相等；`unsignalled` <5% | ¥0 |
+| 2 | T1 隔离/ACL 纯契约 + 存储下推 | 泄漏 0；属性测试；旧数据显式 | ¥0 |
+| 3 | T2/T3 先立预登记（含 LLM 抽取成本上界）再决定派发 | 预登记先于读数 | 未批不花 |
+| 4 | 跟踪 V2 `51498913341` 结算 → P1 回填 | 实付 ≤¥220 | 已批在途 |
+| 5 | 两仓既有 aim（`S7/S8/S11/S14/S17/C1/C3`）不回落；不发布 npm | 不回落 | ¥0 |

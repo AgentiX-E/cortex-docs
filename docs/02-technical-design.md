@@ -1551,7 +1551,7 @@ selectSessionBudget(sessions, budget, relevance?: SessionRelevance): AdmittedSes
 | 无词干化         | `move` 匹配不到 `moved`                                 | 会改变每个数字，属 A/B 而非编辑        |
 | 无 IDF           | 两问各命中三词之一、落在不同会话时同分，由 `index` 决定 | 需要语料统计，会让纯函数变成有状态对象 |
 | 覆盖率对问题归一 | 长 turn 提全词压过短 turn 给答案                        | 长度先验会是第二个未测量的权重         |
-| 只切 `[^a-z0-9]` | 非拉丁文字整段丢弃                                      | LongMemEval 是英文；多语言分词另立注册 |
+| 只切 `[^a-z0-9]` | 非拉丁文字整段丢弃（中文零词元，`planEvidenceRoom` 120/120 `unsignalled`） | 已另立计划：`PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` §3.1 T0（Tokenizer 契约，0 CNY）；英文读数不变是硬门 |
 
 四条都在测试里被断言。**有测试的限制是已知边界，只有注释的限制是传闻。**
 
@@ -3535,6 +3535,8 @@ repetition 的响应，会让 artifact **无法区分确定性 reader 与重放*
 | `./idb` **无事务**                                        | P2（降级层的能力边界）      | 已设计为显式拒绝（§3.4.4），不做假原子               |
 | `./analytics`（DuckDB 侧车）未实现                        | P2                          | 按需 `import()`，与记忆主路径无关                    |
 | 规则层 leak 的比率仍只有 n=60                             | P1                          | 需要**同类语料**（职场发言），不是任意语料（§5.4.1） |
+| 无中文/多语分词契约（`[a-z0-9]+` 丢 CJK）                 | **P0（产品面）**            | 词法检索/预算规划在中文上 100% 失活；见 `PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` T0 |
+| 无租户/ACL 契约（`Storage` 无 scope、无下推过滤）         | P1（产品面）                | 团队级记忆的入场券；见同文 T1（纯函数 + 存储下推，0 CNY） |
 
 实现阶段的启动顺序（每步都有 POC 或单测可依据，不含"边做边定"的决定）：
 

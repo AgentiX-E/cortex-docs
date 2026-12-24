@@ -1,0 +1,209 @@
+# TencentDB-Agent-Memory 借鉴计划：补契约、接产品面、不引 Skills
+
+> 状态：**计划（plan），尚未实施代码**。立项 2026-12-24。
+> 依据：外部研究报告《Cortex 复刻与超越 TencentDB-Agent-Memory》（附件，2026-12-24）+ `Tencent/TencentDB-Agent-Memory`
+> 源码（HEAD `8dd01fe`）+ `AgentiX-E/cortex` 远端 `57d907be` + 本仓离线复验实验（**0 次模型调用、0 CNY**）。
+> 复验脚本与读数：`evidence/tokenizer/`（`README.md` 与 `results.json`）。
+> 纪律：与 `03` 同一套——**没有指标的功能不立项；没有消融的机制不算贡献；没有预注册的实验不算证据**。
+
+---
+
+## 0. 结论先行
+
+1. **该复刻的是契约层，不是产品外壳**：多语分词写/查对齐、稳定/动态 prompt 分区与缓存计价、
+   召回预算/超时/结构化错误、三维租户隔离 + ACL、知识资产按需工具发现、生成溯源。
+   **不复刻 Skills 实体**（版本、资源目录、权限、迁移、导出、治理 UI）；只把"域边界 + 拒绝即数据"
+   当纯函数契约——它在 `cortex-ai/src/agent/domain-tools.ts` 里已经存在。
+2. **分词是前置依赖，不是锦上添花**。本仓复验确认：`contentTerms('用户五月去日本旅行，偏好TypeScript')`
+   只得 `['typescript']`；120 条纯中文语料上 `SearchIndex` 词法通道 **R@1 = 0.0083（1/120）**，
+   `planEvidenceRoom` 对 120 个中文问题 **120/120 `unsignalled`**——自适应预算机制在中文上完全不可达。
+3. **对报告的一处设计修正**：不必把原生 `jieba` 设为硬依赖。纯 JS 的 `Intl.Segmenter('zh', {granularity:'word'})`
+   在本仓合成集上与 jieba 读数相同（中文 R@1 1.000、双语 R@1/R@10/MRR 1.000），且在 4 条纯英文串上
+   与现状 `[a-z0-9]+` 分词逐 token 等价（4/4）。代价是 ICU 版本差异会改变切词——**必须**把 tokenizer
+   身份与版本写进 artifact，并保留一个确定性码点回退（见 §3.2）。这保住了 `cortex-core` 的零 I/O 与
+   浏览器可用承诺（对照：`02` §5.6.1 的已知限制行"非拉丁文字整段丢弃 → 多语言分词另立注册"）。
+4. **报告的"反超"是方向性证据，不是结论**：其留出集 n=72，校准臂 vs 复刻臂 McNemar `p = 0.25`、
+   最优工作点 `p = 0.5`（报告自己已如实写明）。按本仓标准，它只能叫**待预注册的前沿假设**；
+   要宣称超越，须按 `acceptance.ts` 的口径做 500 题 × 4 次配对实验。
+5. **优先级遵守"产品成熟度 → 发布 → SOTA 最后"**：T0（分词契约）、T1（隔离/ACL 纯契约）为 **0 CNY**
+   的纯产品面工作，先做；T2（L0–L3 分层）与 T3（资产工具）先写预登记、估清 LLM 抽取成本再动钱；
+   任何付费派发仍须先报预估与硬上限。
+6. **本轮不做**：不发布 npm；不派发新跑批；不修改 `acceptance.ts` 读数；不新增"未测量即声明"的判据。
+   已查两仓 issues/PR 与 Dependabot/code-scanning：**open issues 0、open PR 0、alerts 0**。
+
+---
+
+## 1. 本仓独立复验（不照抄报告数字）
+
+### 1.1 方法
+
+- 语料由 `evidence/tokenizer/exp_tokenizer.py` 确定性生成（seed `20261224`），无 LLM、无网络。
+- 被测函数是 `cortex-memory/dist` 的**真实实现**：`contentTerms` / `lexicalRelevance`（权重 0.85 覆盖 + 0.15 相邻序）、
+  `planEvidenceRoom`、`SearchIndex`（词法通道）。原型臂另用同算法镜像与 `Intl.Segmenter`，明确标注为"未落仓原型"。
+- 对照 tokenizer 三臂：cortex 现状 `[a-z0-9]+`、Python `jieba.cut_for_search`、`Intl.Segmenter`。
+
+### 1.2 读数（`evidence/tokenizer/results.json`）
+
+| 实验 | 现状 | 切词后（jieba / Segmenter） | 读法 |
+| --- | --- | --- | --- |
+| `contentTerms('用户五月去日本旅行，偏好TypeScript')` | `['typescript']` | 7 个词（用户/五月/日本/旅行/偏好/typescript…） | 中文内容词为一个都没有 |
+| 120 题纯中文 R@1 / R@10 / MRR | 0.0083 / 0.0833 / 0.0447 | 1.000 / 1.000 / 1.000 | 天花板型语料；机制校准 |
+| 120 题零信号查询数 | 120 / 120 | 0 | 全部中文查询无信号 |
+| 156 题双语 R@1 / R@10 / MRR | 0.6154 / 0.6154 / 0.6185 | 1.000 / 1.000 / 1.000 | 现状中文 0/60；英文 96/96 不动 |
+| `SearchIndex` 中文 R@1 / 零信号 | 0.0083 / 120 | — | census `terms=110`（全是数字），中文 0 个 |
+| `planEvidenceRoom` 中文 120 题（6 候选） | `unsignalled` 120 | 镜像 `identity` 120 | 真实函数完全失活 |
+| `planEvidenceRoom` 中文 120 题（8 候选，金+7 干扰） | `unsignalled` 120 | 镜像 `capped` 100 / `identity` 20 | 切词后规划器开始动作 |
+| `planEvidenceRoom` 双语 156 题（现状） | `capped` 96（英文）+ `unsignalled` 60（中文） | — | 失活集合恰好等于中文 60 题 |
+| 英文等价探针（4 串含 `alice's`、数字、连字符） | 基准 | 混合切词器 4/4 逐 token 相等 | 英文既有读数不受影响的前提 |
+
+### 1.3 与报告的差异与共同边界
+
+- **数字量级**：报告用 520 轮长对话与模板语料（交付率 0.250→0.927、计费 7556→212 token），
+  本仓复验只测"分词 → 召回/规划可达"，不重跑 L0–L3 与隔离实验；两组数不可混引。
+- **设计修正**：报告主张"复刻 jieba + 三后端统一 tokens"；本仓采用"Tokenizer 接口 + ICU 词级切分 +
+  确定性回退"，把原生依赖降级为可选增强，理由是 `cortex-core` 承诺浏览器可用且零原生依赖。
+- **共同的诚实边界**：都是合成语料、无 LLM 抽取；报告自己的 E2 未计 L1/L2/L3 抽取的 LLM 成本与延迟，
+  其"−97.2% token"不能读成端到端成本（报告 §7.4 已声明）。
+
+---
+
+## 2. 与仓库现状的逐项对照
+
+| 报告主张 | 本仓现状（已复核） | 处置 |
+| --- | --- | --- |
+| 中文/多语分词契约 | `relevance.ts` 只切 `[a-z0-9]+`；`02` §5.6.1 已登记"多语言分词另立注册" | **T0，前置，0 CNY** |
+| 稳定/动态 prompt 分区 + 缓存 | 无稳定块/动态块的分区参数；`rooms.ts` 房表按路由固定；缓存命中率靠"同提示词重复" | T2 设计与预登记后再动 |
+| 召回预算/超时/结构化错误 | `planEvidenceRoom` 有字符预算；无 `Promise.race` 超时契约与 `RecallError` 同形错误 | T2 契约，先纯函数 |
+| 三维隔离（user/agent/session）+ ACL | `cortex-storage` 无 tenant 字段、无下推过滤；`02` §2.1 `Storage` 契约不带 scope | **T1，纯契约，0 CNY** |
+| `runDomainTools` 与拒绝即数据 | 已存在（`cortex-ai/src/agent/domain-tools.ts`，`runDomainTools`）；无 Wiki/CodeGraph 资产层与发现接口 | T3：只接资产发现，不建 Skill |
+| Skills 实体 | 无 Skill 概念（`grep` 只命中无关词） | **明确不引入** |
+| `scoreThreshold=0.3` 常数 | Cortex 不用该常数；有 `fitAbstentionCalibrator` + `decideRetrievalCalibrated`（`cortex-core/src/value/calibration.ts`） | 承接"可调工作点"，不抄常数 |
+| 固定字符房 | `REGISTERED_ROOMS`：24,000 ×5、`multi-session` 48,460；`planEvidenceRoom` 已实现问题级规划 | 不回到 route 固定值 |
+| RRF k=60 | `SearchIndex` 与仪器同为 `DEFAULT_RRF_K=60`；报告称 200 例实现等价 | 不复刻，保持单一实现 |
+| 可擦除性/双时态/本体/TD(λ) | Cortex 已具备（多数库/未接线）；对方没有 | **保留为反超弹药** |
+| 生成溯源/可观测/配额 | `cortex-eval` artifact/census 强，产品侧埋点契约弱 | T4 契约 |
+
+与验收矩阵（`acceptance.ts`）相关的当前读数：`S11`（无排序裸装）**39.6%** vs 88%、`S14`（纯词法索引）
+**85.8%** vs 88%、`C1` **7,326** vs ≤6,000、`S15` **91.6%**（24,000 房间）、`C3` **`unrun`**（冷缓存配对不可构造）。
+这些行的 `onMiss` 与 `dataset` 都不因本计划改写；新机制若有效，走新预登记与新读数。
+
+---
+
+## 3. 分阶段计划 T0–T4
+
+### 3.1 T0 — Tokenizer 契约（前置，0 CNY）
+
+**目标**：让"问题词元"不再随文字系统消失，同时保证英文既有读数一字不变。
+
+- 新增纯函数契约（建议落 `cortex-core` 的 `text/` 或 `tokenize/` 组，零 I/O）：
+  `Tokenizer { id, version, terms(text), tokens(text) }`，`tokens` 返回带字符位置（给 `excerpt.ts` 窗口与
+  `contentTokens` 偏移）的结果；`id` 形如 `cjk-icu:<icuVersion>` / `cjk-bigram:v1` / `latin-regex:v1`。
+- **默认行为**：ASCII/Latin 段仍走既有 `[a-z0-9]+`（含停用词与长度规则），CJK 段走词级切分；
+  这是**附加**而非替换，故所有英文 artifact 的 token 序列不变（`english_parity.mjs` 4/4 的门要扩成仓内单测与语料门）。
+- **确定性**：`Intl.Segmenter` 依赖 ICU 版本 → artifact 必记 `tokenizerId` 与 `degraded` 状态；
+  无 `Intl.Segmenter` 运行时退到确定性大二元组（或字符 unigram）并记 `degraded: true`，绝不静默。
+- **接线点**（全部经同一契约，禁止第二套切词）：`relevance.ts` 的 `contentTerms/contentTokens`、
+  `excerpt.ts` 偏移窗口、`retrieval/search-index.ts` 的 postings 与 `idf` 权重、`width.ts` 的规划器。
+- **验收门（先写测再实现）**：
+  1. 中文天花板 R@1 ≥ 0.99（合成集复现 1.000）；零信号中文查询 = 0；
+  2. 英文对照：语料/夹具上 token 序列逐项相等，`promptDigest` 不变；
+  3. `planEvidenceRoom` 中文 `unsignalled` 从 120/120 降到 < 5%；
+  4. 降级路径可测且显式（`Intl.Segmenter` 被隐藏时 `degraded: true`、不静默劣化）；
+  5. 覆盖率四维 ≥ 95%（按仓规），无 `v8 ignore`、无 mock。
+
+**边界**：T0 只改 tokenizer 与它的消费者，不改 prompt、不改 reader、不派发。
+
+### 3.2 T1 — 三维隔离与 ACL 契约（纯函数 + 存储下推，0 CNY）
+
+- `cortex-core` 新增纯类型与纯函数：`IsolationContext {teamId?, userId, agentId, sessionId, taskId?}`、
+  `IsolationFilter`、`assertIsolation`（空字段拒绝）、`rowMatchesIsolation`（读后二次校验）、
+  `buildIsolationWhere`（SQL 下推）。
+- `cortex-storage` 在 SQLite/PG 适配器把 filter 下推；向量/内存后端着 `rowMatchesIsolation` 安全网。
+- 验收门（属性测试）：泄漏率 0（跨 tenant 不可见）、非法范围召回 0、合法范围召回不降、无 tenant 的旧数据显式
+  `legacy` 标记而非静默放行；`Storage` 既有调用兼容（新增字段可选，默认关闭）。
+- 预登记：`PREREGISTRATION-TENANCY-ISOLATION.md`（若后续上真实语料读数）。在未读之前不写入 `acceptance.ts`。
+
+### 3.3 T2 — L0–L3 分层与 prompt 分区（先设计 + 预登记，后付费）
+
+- **复用而非另起**：L0 = 现有 turns/corpus；L1 原子 = 现有 `extraction`/巩固管线的产物；L2 场景 = session 级摘要；
+  L3 persona = 长期画像。不得再造一套 corpus 抽象。
+- **prompt 分区**：稳定块（persona/nav/guide）与动态块（L1）分开注入；缓存读价作为**显式参数**
+  （报告 E5：读价 0.05→1.0 时计费 199.5→385.7 token，收益依赖 provider 定价，不能硬编码）。
+- **预算/超时/错误**：召回超时用可测的 deadline（与 `SpendCap`/现有 deadline fetch 同风格），返回
+  `RecallError` 同形状的结构化错误；不阻塞会话。
+- **裁决不抄常数**：拒答/截断阈值接 `fitAbstentionCalibrator` / `decideRetrievalCalibrated`，
+  宽度接 `planEvidenceRoom`；不得写死 `scoreThreshold = 0.3`。
+- **成本与延迟**：L1/L2/L3 需要 LLM 抽取——报告未计此成本。任何派发前必须给出调用数、token 上界、
+  CNY 上限与缓存命中假设；无预算不派发。
+- **验收门**：证据交付率、平均计费 token、缓存命中、P99 与结构化错误率；口径与 `S*`/`C*` 行一致，
+  先离线读数、再预注册配对派发（500×4 或按功效计算的最小样本）。
+
+### 3.4 T3 — 知识资产按需发现（不建 Skills）
+
+- 以 `runDomainTools` 为运行时：发布域 → `resolve` 二次校验 → 参数 schema → 拒绝作为 observation 回喂。
+- 新增的只是**资产发现契约**（哪些域/文档/图谱可用、如何按需列目录与调用），不引入版本化资源实体、
+  权限表、迁移与导出 UI。缓存复用交给 `rooms.ts` / `width.ts`，不建 SkillManifest。
+- 验收门：未发布域 100% 拦截且 0 模型调用；域内越界 100% 作为 observation；任务侧 token 与调用次数上界。
+
+### 3.5 T4 — 横切：可擦除性、溯源、可观测、配额
+
+- **擦除先于分层**：任何新增 L1/L2/L3 派生副本与资产索引，必须登记进同一 `DisclosureSession` 协议
+  （8 个表面含 embedding cache/transcript）；否则会把现有零残留能力倒退。
+- 生成溯源：记录 prompt id/版本/哈希与 tokenizer id，不存正文快照；OTel/配额先做契约与最小埋点。
+- 浏览器轴：T0 的 `Intl.Segmenter`/回退与 T1 的纯函数必须先通过 entry-guard / browser guards。
+
+---
+
+## 4. 预注册与验收矩阵的接入方式
+
+1. **新判据先写在预登记里，再进 `acceptance.ts`**：建议编号 `Z1`（多语词法可达，离线）、`Z2`（英文不变性）、
+   `Z3`（隔离零泄漏）、`Z4`（分层交付与成本）、`Z5`（资产按需 token）。在取得读数前不写成 `pass/fail`。
+2. **现有行不动**：`S11` / `S14` / `C1` / `C3` 的读数与 `onMiss` 保持；T0 若被证明改变 `S14` 词法臂，
+   走新预登记重测（旧行只增不改写口径）。
+3. **付费门槛**：按 `03` §8 的预注册纪律；任何 dispatch 前报"预估 CNY、硬上限、分片预算份额"；
+   触及上限中止，不自动重派（P1 的 429 教训 `§236.335`）。
+4. **报告 E7 的"+4.17pp"** 不进矩阵：其 `p=0.25`，按本仓规则只是假设，注释写进对应预登记即可。
+
+---
+
+## 5. 不做清单（明确拒绝）
+
+| 项 | 为什么不做 |
+| --- | --- |
+| Skills 资产实体（版本/资源/权限/迁移/导出/治理 UI） | 报告 E4 因子分解：正确性全部来自"边界 + refusal-as-data"（p=4.9e-4），实体仅再省 51.7 token；且引入 I/O 与状态，破坏 `cortex-core` 零 I/O/浏览器承诺 |
+| 服务化外壳（Proxy/Panel/9 类适配器/MongoDB 后端）塞进核心库 | 属独立包形态；核心库只留契约 |
+| 照抄 `scoreThreshold=0.3` | 常数应被校准器与问题级预算取代 |
+| 照抄 route 级固定字符房 | 与 `width.ts` 的问题级规划方向相反 |
+| 以"报告已测"为依据改默认值 | 合成语料不等于 LongMemEval；须本仓预注册与配对读数 |
+
+---
+
+## 6. 风险与停止规则
+
+| 风险 | 缓解 |
+| --- | --- |
+| ICU 版本导致切词漂移、破坏字节级可复现 | artifact 记 `tokenizerId/version`；默认要有确定性回退；跨引擎差分 census |
+| 中文切词改变英文/既有 artifact 的 token 数 | ASCII 段保持 `[a-z0-9]+`；英文等价门 + `promptDigest` 不变作为硬门 |
+| CJK 一元/二元词元膨胀 postings 与内存 | 词长/停用词门；只在 CJK 段启用；基准上测 `terms` 计数与耗时 |
+| 分层抽取的 LLM 成本被低估 | 先离线/小样本估上界；无预算不派发；SpendCap 复用 |
+| 新判据变装饰 | 每条新判据带 `onMiss` 与 `kind`；未读不写 pass |
+| 方向性读数被当结论 | 对照报告 E7 的 `p=0.25`，按本仓噪声底与功效门槛执行 |
+
+---
+
+## 7. 本计划与既有文档的接线
+
+- `02-technical-design.md` §5.6.1 已知限制表：把"多语言分词另立注册"改为指向本文 T0。
+- `02-technical-design.md` §13 已知债务：新增"无多语分词/无租户契约"两项与严重度。
+- `03-execution-plan.md`：追加本轮更新记录（顺序、门槛、成本）。
+- `07-sota-v4-review-and-plan.md`：追加 T 系列与对 `S11`/`S14` 的差异化解释。
+- `04-execution-tracking-report.md`：追加 §236.346 记录六问。
+- `evidence/tokenizer/`：复验脚本与读数；`evidence/README.md` 增一行索引。
+
+---
+
+## 8. 本轮（计划轮）没有做的事
+
+- 没有改 `cortex` 任何一行代码；没有派发任何付费调用；没有改 `acceptance.ts` 读数；没有改既有 artifact。
+- 没有宣称任何 SOTA；本计划里的合成语料数字只用于证明"机制是否可达"，对外读数仍以 `acceptance-check`
+  与 500×4 预注册实验为准。
