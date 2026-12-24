@@ -63924,3 +63924,14 @@ T2 预算讨论 / T3 设计。
 | 3 | T2 预登记与预算（lazy 触达 k 实测后再定上限） | 预登记先于派发 | 未批 ¥0 |
 | 4 | T4 擦除贯穿/溯源/可观测/配额契约 | 按预登记 | ¥0 |
 | 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |
+
+### §236.350 补记：CI 全绿与两处真实门禁修复
+
+- `cortex` `1acbcecd`（T3 实现）首轮 Verify `51554293880` 失败于 `tools/__tests__/test_card_vault_vectors.py`：
+  手册示例数由 80 变 81；`c1ae5b07` 更新该计数（本地 11 passed）。次轮 `51555625505` 失败于
+  `export-census-gate.test.ts`：基线 totals 仍记 2589；`9157315a` 用
+  `tools/rebuild-export-census-baseline.py` 重建（exports 2589→2593、withCaller 1467→1480，四位新导出均有调用者，
+  本地该测试 24 passed）。**Verify `51558463553`（head `9157315a`）四 job 全绿**（library / PostgreSQL /
+  browser suites / Firefox）。
+- `cortex-docs`：`24fb6a90`（track 记录）与 `7e7e0e09`（计划状态行 T3 已实现）`check-analysis-record` 均 success。
+- 本轮仍 **¥0** 付费调用；累计 **¥867.813085**。
