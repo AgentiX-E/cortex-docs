@@ -4069,3 +4069,21 @@ L2 换 DeepSeek（2/3 CNY/M）：全量 ¥150.84、去重 ¥121.31、lazy `3.16�
 
 **§236.352 更新（T2 第二段，0 CNY）**：隔离作用域 + 摘要存储面 + 稳定前缀分区原语实现；41 tests 100% 覆盖；
 legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3、模型 producer）与 T4 未动；累计 ¥867.813085。
+
+
+## 50 第 153 轮：T2 收口 / T4 契约 / 非拉丁分词 / lazy k 实测与 50 会话样本（guard ¥0.25612）
+
+1. **T2 余项**：`promptDigest` 溯源、`extractiveProfiles` L3、summary/profile 两存储面注册 11 擦除表面；
+   指令搬入稳定前缀（`routeInstructions`/`omitRouteInstructions`/`relocateInstructions`），修补省略指令 fast
+   path 未预留字符的预算缺陷；四文件 62 tests 100/100/100/100。
+2. **T4**：`createLayerTrace` 调用前配额（maxCalls/maxChars/maxCostCny）与无正文事件；`ErasureRecord`
+   11 表面；外部设计 `DESIGN-ERASURE-PROVENANCE.md`、手册 §6.14.5。
+3. **非拉丁分词**：西里尔/希腊/阿拉伯/天城文/谚文整词，泰/假名等无空格文字 segmenter 或 bigram，英文逐
+   token 不变；fallback `v2`。
+4. **lazy `k`**：mean 23.15（p50 24、p90 28、max 36），可交付 23.03；guard 84.744/75.513 CNY，公布
+   73.167/65.197。**`Z4` 预登记**冻结判据，任何端到端 lazy 派发仍须另批（建议上限 ¥90，未批不花）。
+5. **样本**：DeepSeek 50 会话 run `51579486180` success，50/50、guard ¥0.25612（上限 ¥2）、公布折算
+   ¥0.202225；term recall 0.2336 vs 0.1450，number recall 0.4136 vs 0.1900，Z4-S 全过；仅 producer
+   保真度，不是 LongMemEval 精度读数，产品默认仍抽取式。
+6. **CI 与 SOTA**：cortex 最终 Verify `51582908541`（head `bdc6e7a0`）四 job 全绿。SOTA 位置不变：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；
+   **cortex 仍非 SOTA**；累计算术 guard ¥868.069205；无在途 run。

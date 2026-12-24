@@ -12875,3 +12875,17 @@ A（V2）实付 ¥201.907181、B（C3 冷缓存）¥10.651、C 未派发；V2 �
 id/key 擦除）与 `layer-prompt.ts`（`partitionedBuildPrompt`，`stableDigest`/`promptDigest`，legacy 字节不变）；41 tests
 三文件 100/100/100/100，cortex-memory 2,504 tests 全过；手册 82 例、普查 2613/1130、台账一致。T2 余项（`DisclosureSession`
 登记、指令搬稳定块、L3、模型 producer）与 T4 未动；累计 ¥867.813085，本轮 ¥0。
+
+
+**§236.353 更新（T2 余项 + T4 契约 + 非拉丁分词 + lazy `k` 实测 + 50 会话样本，guard ¥0.25612）**：
+用户批准五项并行推进。T2：`promptDigest`、L3 `extractiveProfiles`、`createLayeredProfileStore` 与
+`createLayeredSummaryStore` 挂入 `DisclosureSession`/`CardQueue`（`ErasureRecord.removed` 增 summaries/profiles）、
+`routeInstructions`/`omitRouteInstructions`/`printInstruction`/`relocateInstructions`（修 fast path 未预留指令
+字符的真实缺陷）。T4：新增 `createLayerTrace`（调用前 quota + 无正文事件）与 11 表面擦除，外部设计
+`DESIGN-ERASURE-PROVENANCE.md`、手册 §6.14.5（83 例）。分词：非 CJK 非拉丁扩展，fallback `v2`。lazy `k`
+实测 mean 23.15（de-delivery 23.03），guard 按题 84.744/去重 75.513、公布 73.167/65.197；预登记
+`PREREGISTRATION-Z4-LAZY-L2.md`。样本 run `51579486180` success：50/50、guard ¥0.25612（公布折算
+¥0.202225）、term 0.2336 vs 0.1450、number 0.4136 vs 0.1900，Z4-S 全过；非端到端精度读数，产品默认仍
+抽取式。门禁：四文件 62 tests 100%，memory 2,527、core 2,713、ai 509、eval 4,639、storage 195，coverage:gate
+327 files 0 violation，census 2628/1138，台账一致，pytest 11 passed，guard:bundle PASS。提交 cortex
+`4d7cf6c3`、`d836ae5f`、`2ac99dca`、`bdc6e7a0`；最终 Verify `51582908541` 四 job 全绿。累计 guard **¥868.069205**；未重派 V2、P1 冻结；可发布信号=否。

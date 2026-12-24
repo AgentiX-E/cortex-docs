@@ -64004,3 +64004,98 @@ DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。④ 位置：T2 第一部�
 ④ 位置：T2 第二段本地门禁已过，待推送与 CI。⑤ 剩余步骤：T2 余项（¥0）；`Z4` 预登记（先零成本实测 lazy 触达
 `k`）；DeepSeek 50 会话小样（硬上限 ¥2，未批不动）；T4（¥0）；非 CJK 非拉丁分词后续。⑥ 成本：本轮 **¥0**，
 累计 **¥867.813085**，无在途 run。
+
+
+### §236.353 T2 余项收口、T4 契约、非拉丁分词、lazy `k` 实测与 DeepSeek 50 样本（本轮 guard ¥0.25612 / 公布折算 ¥0.202225；累计 guard ¥868.069205）
+
+**一、授权与成本事实**
+
+- 用户批准并行推进五项：① T2 余项；② `Z4` 预登记（先零成本实测 lazy 触达 `k`）；③ L2 DeepSeek
+  50 会话小样；④ T4 擦除贯穿/溯源/可观测/配额契约；⑤ 非 CJK 非拉丁分词。③ 硬上限 **¥2**。
+- 本轮唯一付费：`L2 summary sample` run `51579486180`（head `4d7cf6c3`，`deepseek-chat`，50 会话，
+  budget 2 CNY）**success**，50/50 完成，84,944 prompt + 10,779 completion token；guard 2/8 计账
+  **¥0.25612**，公布 2/3 折算 **¥0.202225**，未触顶、未重派。**累计 guard 口径 ¥868.069205**
+  （原 ¥867.813085 + ¥0.25612；公布折算口径 ¥868.015310），以平台账单为准。**未重派 V2、P1 仍冻结。**
+
+**二、T2 余项（0 CNY）**
+
+- **溯源**：`DerivedRecord` 增 `promptDigest`（FNV-1a of producer prompt/rule，绝不存正文快照）；
+  `extractiveSessionSummary` 与 `extractiveProfiles` 写入 digest；lazy 校验记录缺非空 `promptDigest` 时以
+  `LayerFailure{kind:'refused'}` 拒绝。
+- **L3**：`extractiveProfiles` 按声明 kind 顺序折叠 L1 原子，忽略未声明 kind，`sourceTurnIds` 为有序去重
+  并集、`sourceAtomIds` 记录打印的原子 id；零模型、确定性、冻结。新增 `createLayeredProfileStore`（与
+  summary store 共用 isolation 过滤与 `TextEraser`），两 store 注册进 `DisclosureSession` 与 `CardQueue`，
+  `ErasureRecord.removed` 增 `summaries`/`profiles` 两个计数，同意前告警显示两行；`verifyErasure` 复查全部
+  11 个表面。
+- **指令搬入稳定前缀**：导出 `routeInstructions(contract, options)` 作为指令唯一字节定义；`buildPrompt`
+  增 `omitRouteInstructions`，`fitToBudget` 增 `printInstruction`（省略打印时仍先预留指令字符，分隔线仅在
+  打印指令时扣除）；`partitionedBuildPrompt` 第 6 参数 `relocateInstructions=true` 将调用者稳定块 + 精确
+  指令字节放入前缀，legacy `buildPrompt` 缺省字节不变。**修得真实缺陷**：省略指令的 fast path 原先只比
+  `prompt.length <= maxChars`，未预留指令字符，短体可绕过预算；改为 `prompt.length + reserved <= maxChars`
+  并补 2 个预算路径测试（无分隔、题名截断、无轮次、有部分轮次）。
+- **可观测与配额**：新增 `layer-trace.ts` `createLayerTrace`；`admit({layer,producer,chars,costCny?})`
+  调用前检查 `maxCalls/maxChars/maxCostCny`，超限返回 `LayerError{kind:'budget',retryable:false}` 且不扣
+  usage；`complete` 推冻结无正文事件（layer/producer/outcome/durationMs/chars/retryable），`onEvent` 可选。
+  `createLazySessionSummaries` 接 `trace`：成功、超时、供应商错误、校验拒绝、预算拒绝均记对应 outcome。
+
+**三、T4 契约（0 CNY）**
+
+- 11 擦除表面：`ErasureRecord.removed` 增 `summaries`/`profiles`，`ErasureLog.begin` 初值含 0，
+  `erasureWarning` 增两行计数；`CardQueueOptions`/`DisclosureSessionOptions` 增 `summaries?`/`profiles?`
+  `TextEraser`，`forget()` 计数并删除，`verifyErasure` 复查所有已挂载 eraser。
+- 外部设计 `docs/DESIGN-ERASURE-PROVENANCE.md`（cortex）记录决定与拒绝清单（不存快照、事件不含正文、
+  配额只在调用前检查、不引 exporter 依赖）；手册新增 §6.14.5（83 例）；`README` 索引更新。
+
+**四、非 CJK 非拉丁分词（0 CNY）**
+
+- `tokenizer.ts`：CJK 之外用 `[\p{L}\p{M}\p{N}]+` 找词；空格分隔文字整词小写保留；无空格文字（假名、
+  泰/老/高棉/缅甸文）走 `Intl.Segmenter` 或确定性码点 bigram；ASCII 子串仍交旧 `[a-z0-9]+`，英文逐
+  token 不变；fallback version `v1→v2`，探针加入西里尔/泰/片假名；`id` 保持 `cjk-icu`/`cjk-bigram`。
+  `text-tokenizer.test.ts` 18 tests；`DESIGN-TOKENIZER-CONTRACT.md` 同步。
+
+**五、`Z4` 预登记与 lazy `k` 实测（0 CNY）**
+
+- `docs/PREREGISTRATION-Z4-LAZY-L2.md`（cortex-docs）冻结协议与判据；`tools/measure-lazy-reach.mjs`
+  全 500 题 lexical `SearchIndex(k=64)`：touched 平均 **23.15**（p50 24、p90 28、max 36），可交付平均
+  **23.03**；去重 session 10,316 / 10,268。单会话 guard 0.00732 CNY / 公布 0.00632：guard 按题 84.744、
+  去重 75.513；公布 73.167 / 65.197。**lazy 真实约 ¥65–85**，不是早先 `k=3–5` 的 ¥9–16；仍比全量
+  ingest 349.4（glm-4.6）/150.84（DeepSeek 公布）低 2–4 倍。原始读数
+  `evidence/lazy-reach/lazy-reach-500.json`。
+
+**六、50 会话 DeepSeek 保真度样本（硬上限 ¥2，已执行）**
+
+- `tools/l2-summary-sample.mjs` + `l2-summary-sample.yml`，确定性等间隔抽 50 个去重 session，
+  `deepseek-chat`，system prompt 英文（保留事实/姓名/数字/日期/地点/偏好、≤120 词、不添加）digest
+  `3aec3f4e59cf4d97`。判据：Z4-S-a 50 全完成且 ≤¥2（guard 0.25612 ✓）；Z4-S-b term recall 模型
+  **0.2336** ≥ 抽取式 **0.1450** ✓；Z4-S-c number recall **0.4136** ≥ **0.1900** ✓；Z4-S-d 逐会话
+  finishReason/token 入报告 ✓；Z4-S-e 无第二裁判模型、未改抽取式 ✓。逐会话胜/负：term 38/12/0，
+  number 37/4/9。模型平均 946.34 字符 vs 抽取式 468.94（不同上限下的成对读数，仅作解释）。
+- 观察：23/50 `finishReason=length`，实际 completion token 最大 547 > 请求 `max_tokens=240`；本轮总额
+  仍远低于上限，但后续任何 cap 不能假设 240 是严格上界。样本只说明 producer 保真度，**不是 LongMemEval
+  精度读数，不改变产品默认路径（仍抽取式）**；证据 `evidence/l2-summary-sample/run-51579486180.json`。
+
+**七、门禁与提交**
+
+- cortex 远端提交 `4d7cf6c3`（主体）、`d836ae5f`（census rationale 60→62 tests）、`2ac99dca`（擦除普查
+  pytest 期望补 summaries/profiles 键）、`bdc6e7a0`（workflow 的 dispatch inputs 改经 env 传入，过 shell
+  插值守卫）。
+  四文件 62 tests 覆盖 100/100/100/100；cortex-memory 181 files/2,527 tests；core 113/2,713；ai
+  29/509；eval 198/4,639；storage 15/195；`coverage:gate` 327 files 0 violation；`manual:check` 83 例
+  （91/91）；`docs:crosscheck` 82/83；普查 exports 2,628 / orphans 1,138，`census:check` 无新 orphan；
+  `ledger:check` 一致；pytest 向量 11 passed；`guard:bundle` PASS。CI：首轮 Verify `51579607840` 因
+  `test_erasure_census.py` 精确字典缺 `summaries`/`profiles` 失败，`2ac99dca` 修复（本地该文件 8 passed）；
+  次轮 `51581091582` pytest 全部 4,615 passed，但 `guard:sh` 报 workflow 有 3 处 `inputs.*` 直接插入 run 脚本，
+  `bdc6e7a0` 改为 env 变量；**最终 Verify `51582908541`（head `bdc6e7a0`）四 job 全绿**（library /
+  PostgreSQL / browser suites / Firefox）。
+- 两仓 issues open 0 / PR 0 / cortex security alerts 0（docs dependabot 403 无权限查询）。
+
+**八、六问**
+
+① 完备性：T2 零成本余项、T4 契约、非拉丁分词全部落地；模型 producer 仅完成保真度样本，未接产品默认路径；
+npm 未发布。② 可发布信号：**NO**（P1 仍 blocked、未采纳）。③ SOTA 差距：主表未变（`S11` 39.6%、`S14`
+85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）；LongMemEval 公开系统
+（Zep 多来源 71.2–90.2、Mem0 自报 94.4/同 harness 56.0、Supermemory 98.6/97.2 非可比）跨来源不可直接
+排名，同 harness 复刻继续按 05/08 台账走。④ 位置：本轮代码已推送，样本已拿到读数，等 CI 最终绿与
+cortex-docs 推送。⑤ 剩余步骤：确认 CI 绿；L2 端到端 lazy 需先实现模型 producer 接线并另批预算（估 guard
+按题 ¥84.7/去重 ¥75.5，建议硬上限 ¥90，**未批不派发**）；P1 保持冻结；产品成熟度/浏览器轴继续推进。
+⑥ 成本：本轮新增 guard **¥0.25612**（公布折算 ¥0.202225），累计 guard **¥868.069205**；无在途 run。

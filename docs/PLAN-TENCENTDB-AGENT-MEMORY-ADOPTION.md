@@ -373,3 +373,44 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
 - **未做（T2 余项）**：把摘要存储面登记为 `DisclosureSession` 的正式擦除表面（`ErasureRecord` 增计数、普查与
   提示文案），把路由指令搬入稳定块，L3 profile，模型 producer（需另批预算）。T4 未动。`Z4` 预登记待 lazy 触达 `k`
   实测后再写。
+
+
+### 9.9 T2 余项收口、T4 契约、非 CJK 非拉丁分词、lazy `k` 实测与 50 会话 DeepSeek 样本（2026-12-24）
+
+- **T2 余项（0 CNY）**：`DerivedRecord` 增 `promptDigest`（FNV-1a，仅哈希生产者 prompt/规则，绝不存正文
+  快照），lazy 校验缺 digest 以 `LayerFailure{kind:'refused'}` 拒绝；新增 `extractiveProfiles`（L3，仅声明
+  kind、按声明顺序折叠、`sourceTurnIds` 有序去重、记录 `sourceAtomIds`、无模型调用）；新增
+  `createLayeredProfileStore`，与 `createLayeredSummaryStore` 一同作为 `TextEraser` 表面挂载进
+  `DisclosureSession` 与 `CardQueue`，`ErasureRecord.removed` 增 `summaries`/`profiles` 计数，同意前告警
+  显示两个计数。`routeInstructions` 导出唯一指令字节，`buildPrompt` 增 `omitRouteInstructions`，
+  `fitToBudget` 增 `printInstruction`（仍先为指令预留字符）；`partitionedBuildPrompt` 第 6 参数
+  `relocateInstructions` 把指令放入稳定前缀。**修得一个真实缺陷**：省略指令时 fast path 曾只比较动态体
+  与 `maxChars`，未按契约预留指令字符，会让短体绕过预算；现已统一为 `prompt.length + reserved <= maxChars`，
+  补 2 个预算路径测试。
+- **T4（0 CNY）**：新增 `layer-trace.ts`（`createLayerTrace`：`admit({layer,producer,chars,costCny})` 在调用前
+  检查 `maxCalls/maxChars/maxCostCny`，超限返回结构化 `LayerError{kind:'budget',retryable:false}`；`complete`
+  记录无正文事件 layer/producer/outcome/durationMs/chars/retryable），`createLazySessionSummaries` 可接
+  trace，成功/超时/供应商错误/拒绝/预算均有对应 outcome；11 个擦除表面（原 9 + `summaries` + `profiles`）
+  在 `DisclosureSession` 的 `verifyErasure` 中统一复查。外部设计：`DESIGN-ERASURE-PROVENANCE.md`；手册新增
+  §6.14.5（手册示例 82→83）。
+- **非 CJK 非拉丁分词（0 CNY）**：`tokenizer.ts` 在 CJK 之外以 `[\p{L}\p{M}\p{N}]+` 找词；空格分隔文字
+  （西里尔/希腊/阿拉伯/希伯来/天城文/谚文等）整词小写保留；无空格文字（假名、泰/老/高棉/缅甸文）复用
+  segmenter 或码点 bigram；ASCII 子串仍交旧 `[a-z0-9]+` 规则，英文逐 token 不变；fallback version
+  `v1→v2`，探针加入西里尔/泰/片假名；`id` 仍 `cjk-icu`/`cjk-bigram`。`text-tokenizer.test.ts` 18 tests。
+- **lazy 触达 `k` 实测（0 CNY）**：`tools/measure-lazy-reach.mjs` 跑全 500 题 lexical `SearchIndex` `k=64`；
+  touched 平均 **23.15**（p50 24、p90 28、max 36），24k 房间/400 字符截断可交付 average **23.03**；
+  去重 session id 10,316 / 10,268。按 guard 2/8（单会话 0.00732 CNY）：per-question **84.744**、去重
+  **75.513 CNY**；按公布 2/3：**73.167 / 65.197 CNY**。lazy 真实约 ¥65–85，不是 k=3–5 的 ¥9–16；
+  原始读数 `evidence/lazy-reach/lazy-reach-500.json`，预登记 `PREREGISTRATION-Z4-LAZY-L2.md`。
+- **50 会话保真度样本（唯一付费，硬上限 ¥2）**：run `51579486180` success（head `4d7cf6c3`），50/50 完成；
+  84,944 prompt + 10,779 completion token；guard 计账 **¥0.25612**、公布费率折算 **¥0.202225**，均远低于
+  上限，未触顶未重派。确定性指标：模型 term recall **0.2336** vs 抽取式 **0.1450**，number recall
+  **0.4136** vs **0.1900**，逐会话胜/负：term 38/12、number 37/4；Z4-S-a..e 全部通过。观察：23/50
+  `finishReason=length`，且实际单次 completion token 最高 547，超过请求的 `max_tokens=240`（本轮总账仍远
+  低于上限，但后续任何硬上限不能把 240 当严格上界）。这是 producer 保真度样本，不是 LongMemEval 精度读数；
+  **产品默认仍用零成本抽取式**，未做端到端 lazy L2 派发。
+- **门禁**：四文件 62 tests 100/100/100/100；cortex-memory 181 files/2,527 tests；core 113/2,713；
+  ai 29/509；eval 198/4,639；storage 15/195；`coverage:gate` 327 files 0 violation；`manual:check` 83 例
+  （91/91）；`docs:crosscheck` 82/83；普查 exports 2,628 / orphans 1,138，`census:check` 无新 orphan；
+  `ledger:check` 一致；pytest 向量 11 passed；cortex 远端提交 `4d7cf6c3`、`d836ae5f`、`2ac99dca`、`bdc6e7a0`；
+  最终 Verify `51582908541` 四 job 全绿。
