@@ -63583,3 +63583,53 @@ blocked by: P1 (unrun)
 | 2 | 等用户讨论后再定是否做 P2（含是否为新预登记 P1 准确率重派准备预算与上限） | 用户决定 | 未批准不花 |
 | 3 | 其余 aim（`S7/S8/S11/S14/C1/C3`）与 gated/off 维持；DISO 0.9656 不回落 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.345 P2-B 缓存温度审计与 `billComparable` 守卫 + C3 冷臂读数（¥10.651，累计 ¥665.905904；P2-A 在途）
+
+**一、缓存温度审计（cortex `62ed3e12`，`docs/AUDIT-CACHE-WARMTH.md`）**
+
+- `C3` 读的 `billedTokenRatio = tokenRatio × (hit_a·0.02 + 1−hit_a)/(hit_b·0.02 + 1−hit_b)`：两臂命中率相等时退化为读量比；四重复单提示词最多命中 `(runs−1)/runs = 75%`，超过部分只能来自跨派发共享前缀。
+- 六个派生读数的实测命中率：`48098500569`（注册冷臂，12-08）77.26%、`48909071621` 84.53%、`48922111488` 97.21%、`48934124252`（4 重复）97.08%、`48941029998`（`room-24k`，4 重复）92.66%、`48972928794` 97.27%、`51503006642`（12-24 新派 `room-24k`）**90.45%**（10,343,088 / 11,434,837）。
+- 结论：命中率是派发顺序与提示词缓存的产物，不是房间的产物；同一账号上「两臂同冷」不可构造——新配置 5/6 路由（379/500 题）与注册臂 `promptDigest` 逐字相同，注册房间本已 24,000，跨派发共享提示词保持暖，只有 121 道 `multi-session` 是新提示词（自身 75%）：`(379/500)·0.95 + (121/500)·0.75 ≈ 0.90`，与 90.45% 吻合。
+
+**二、`billComparable` 守卫修复（cortex 远端 `3768be75`，`efficiency-frontier.ts` + 测试）**
+
+- 原 `billComparable = a.runs === b.runs` 与同函数注释（“Equal `runs` is necessary … not sufficient”）矛盾；改为 `a.runs === b.runs && !warmInherited(a) && !warmInherited(b)`，`warmInherited(p) = p.cacheHitShare > 1 − 1/p.runs + 0.04`。`CACHE_PREFIX_ALLOWANCE = 0.04` 覆盖 2.26pp 跨题前缀共享并分离全部暖 run。
+- `EfficiencyProfile` 新增 `cacheHitShare`；`billComparable=false` 时 `summary.matched.billedTokenRatio = null` → `C3` 为 `unrun`（读轴 `tokenRatio` 仍报告）。
+- 测试：`efficiency-frontier.test.ts` 67 passed（新增 3 例：C3 实际值 0.9266 vs 0.9708 → `1.474` 被拒、0.79/0.7901 边界）；`test_efficiency_frontier.py` 50 passed（新增 `test_a_warm_cache_pair_cannot_fill_the_bill_row`）。
+- 冻结证据 `cortex-docs/evidence/longmemeval/frontier-room-24k.json` 用新规则重生成：`summary.matched.billComparable=false / billedTokenRatio=null`，`belowNoise` 由 `['IE','KU','TR']` 改 `['KU','TR']`。
+
+**三、C3 冷臂预登记与派发（¥10.651）**
+
+- 预登记 `docs/PREREGISTRATION-C3-COLD-ROOM24K.md`：对照 `48098500569` vs 处理（仅 `cortex_memory_max_prompt_chars` 六路由 24000），判据 `C3-COLD-a..e`（含两臂 `cacheHitShare ≤ 0.79`、`billedTokenRatio ≤ 1.0`、实付 ≤ 20 CNY）。
+- 派发 `51503006642`（head `62ed3e12`，`--budget 20`，03:44Z→04:38Z success）：新臂 **90.45%** 命中、读/题 5,717.4、计费/题 1,028.5；对照 77.26%、7,326.2、1,779.0。
+- `C3-COLD-b` **未过**（90.45% > 0.79）→ `billedTokenRatio` 无读数；`tokenRatio 0.780`；`C3` 保持 `unrun`。实付 **¥10.651**（feature 8.649 + baseline 2.003，公式 `(hit·0.2 + (prompt−hit)·2 + completion·3)/1e6`）。
+- `acceptance.ts` C3 行 `onMiss` 重写、`ACCEPTANCE-MATRIX.md` C3 行改 `unrun`；`node tools/acceptance-check.mjs` 输出 `C3 — ≤ 100.0% unrun cost`（7 aim 未达）；`test_reading_render.py` 11 passed；`docs-crosscheck` 82/83 verified（1 skipped）。
+
+**四、P2-A 在途（未结算）**
+
+- V2 run `51498913341`（head `440bc7bc`）：plan success，分片 0–3 in_progress、4–7 queued；每片 `CORTEX_SPEND_CAP_CNY = matrix.cap`，硬上限合计 ¥220。
+
+**五、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| `pytest tools/__tests__`（`-p no:pylama`） | **4633 passed, 50 skipped** |
+| cortex `efficiency-frontier.test.ts` | 67 passed |
+| `export-census --check` | 无新 orphan |
+| `acceptance-check` / `readings:check` / `docs:crosscheck` | 7 aim 未达 / 29 ok / 82/83 verified |
+| 两仓 CI | cortex `Verify 51511325877`、cortex-docs `check-analysis-record 51511351850`（在途/排队） |
+
+**六、成本**：**+¥10.651**（`51503006642`），累计 **¥665.905904**；V2 `51498913341` 未结算（上限 ¥220）。
+
+**七、六问回写**：① 完备性：P2-B 完成（审计 + 守卫 + 冷却重测 + 预登记 + 证据重生成 + 文档撤回）；P2-A 在途；P2-C 未开始。② 竞品差距：无新主表读数；C3 从「1.474 收费比」撤回为 `unrun`，读轴 0.780 仍在。③ 新证据：同账号不可构造冷配对的结构性证明（379/500 共享提示词）；四重复命中率天花板 75% 与 0.04 余量守卫。④ 成本：+¥10.651，累计 ¥665.905904。⑤ 位置：P2-B 完成并推送，等两仓 CI；P2-A 在途；剩余预算 B 包 ¥40 用 ¥10.651、A 包 ¥220 未结算、C 包 ¥80 未动用。⑥ 下一步见八。
+
+**八、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 确认 cortex `Verify 51511325877` 与 cortex-docs `51511351850` 全绿 | CI success | ¥0 |
+| 2 | 跟踪 V2 run `51498913341` 完成 → 8 片 artifact 逐片实付 → `provider-portability-v2.json` + P1 source/矩阵回填 + 预登记 §6 | 实付 ≤ 220；P1 判据 | 已批 ¥220 内 |
+| 3 | P2-C 零成本设计（`S8` 已否证、`I8`、`S14`、密度契约 E1 未过）后按 ≤ ¥80 决定 | 先零成本评估 | ≤ ¥80 |
+| 4 | `C3` 冷配对维持 `unrun`；不事后改判 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | 用户决定 | ¥0 |
