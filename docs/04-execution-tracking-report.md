@@ -63767,3 +63767,69 @@ V2 上限 ¥220 未结算）；⑤ 位置：两仓待提交推送与 CI；V2 在
 | 3 | T2 先写预登记 + LLM 抽取成本上界；未批不花 | 预登记先于派发 | 未批 ¥0 |
 | 4 | T3 资产发现（复用 `runDomainTools`）与 T4 契约 | 按预登记 | ¥0 |
 | 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |
+
+## §236.348 T2 设计落盘、浏览器路径修复与两仓同步（0 CNY；V2 分片 3 因分片上限中止）
+
+**一、提交与 CI**
+
+| 仓 | head | 内容 | CI |
+| --- | --- | --- | --- |
+| cortex | `bdf2a638` | T0/T1 代码+测试+英文设计/手册+census 基线 | Verify 被后续推送取消 |
+| cortex | `13ed7e0d` | `DESIGN-LAYERED-MEMORY.md`（T2 设计）+ README 索引 | 被后续推送取消 |
+| cortex | `cf899f19` | `@agentix-e/cortex-core/isolation` 子路径、storage 导入、浏览器 import map/路由、`fenceLine` 1635、bundle 基线+头注 | Verify `51528973372` failure（ledger 未重渲染） |
+| cortex | `2fdf0d30` | `pnpm ledger:write` 模块普查 166→168 reached / 132→134 unnamed | **Verify `51531132438` success（4 job 全绿）** |
+| cortex-docs | `8083bee5` | T0/T1 计划/追踪/证据 | check-analysis-record `51525105744` success |
+
+**二、真实失败与修复（Verify `51526018254` → `51528973372` → `51531132438`）**
+
+1. **bundle 守卫超预算**：`./sqlite` 7,115→7,965（CI 7,958）> 7,257（基线+2%），另 `./opfs`、`./pg`、`./idb`、
+   `./memory`、core 根 barrel 均因承载 T1 隔离契约增长。按仓规重录基线并在 `tools/bundle-guard.mjs` 头注写明
+   旧→新与能力理由；core 新增 `./isolation` 694 B。
+2. **浏览器套件 + Firefox 失败**（`the page never became ready: ""`）：`page.html` 原生 ESM 加载 `dist/browser/*.js`，
+   T1 后经 core 根 barrel 触达 `math/ot.ts`→`ml-matrix`（裸说明符页面无法解析）。修复为依赖为零的
+   `@agentix-e/cortex-core/isolation` 子路径 + storage 导入改子路径 + 页面 import map + 测试服务挂 `/core/`。
+   本地 Chromium 探针 24/24、bundle 探针 4/4；CI 两套件转绿。
+3. **手册探针**：`fenceLine` 1623→1635（§5.4 插入导致行移，示例正文与 sha256 不变）；pytest 15 passed。
+4. **能力台账**：`ledger:check` 失败（模块普查含新 `tokenizer.ts`/`isolation.ts`）→ `pnpm ledger:write`，现
+   `168 reached / 34 named / 134 unnamed`，`the record and the code agree`。
+
+**三、T2 设计（`cortex/docs/DESIGN-LAYERED-MEMORY.md`，仅设计，0 CNY）**
+
+- L0=现有 `AdmittedTurn`；L1=现有 `ExtractionPipeline` 原子（按措辞+prompt 版本记忆）；L2=`SessionSummary`
+  （唯一新摘要记录）；L3=按声明 kind 的 L1 原子确定性 fold 的 `Profile`。所有派生记录带 `sourceTurnIds`，空
+  provenance 构造期拒绝；不存原文副本。
+- 分区：opt-in 臂把稳定块（persona/场景导航/instructions）置于动态块（证据+问题）之前；缺省 legacy prompt
+  字节不变；同时报 `stableDigest` 与 `promptDigest`。缓存价格由 `SpendRates` 三费率决定，不假定命中率。
+- 失败即数据：`LayerDeadline`→`AbortSignal.timeout`，`LayerError {kind, layer, retryable, detail}`；`SpendCap`
+  拒绝记 `budget`、不重试。阈值用 `fitAbstentionCalibrator`/`decideRetrievalCalibrated`，宽度用 `planEvidenceRoom`。
+- **预算闸门**：本地数据实测 23,867 会话实例 / 19,195 id / 246,750 轮 / 244.6M 字符；全会话 L2 摘要约
+  0.0146 CNY/会话 ≈ **350 CNY** 且发生在任何问题读取前 → 未批准前不派发；`Z4` 预登记待预算方案。
+
+**四、V2 `51498913341`（在途，未结算）**
+
+- shard 0：63/63，feature 62/63 (98.41%)、baseline 28/63 (44.44%)，717 calls，18.231762 CNY（cap 22.56）。
+- shard 1：63/63，feature 58/63 (92.06%)、baseline 26/63 (41.27%)，743 calls，26.970306 CNY（cap 33.99）。
+- shard 2：63/63，feature 58/63 (92.06%)、baseline 24/63 (38.10%)，713 calls，18.727087 CNY（cap 21.06）。
+- **shard 3 失败**（cap 24.89）：`spend cap reached: spent 24.5394 CNY plus outstanding reservations 0.3573 CNY
+  exceeds the 24.89 CNY cap`；`progress: died on cortex-memory run=3 q=51/63 id=8fb83627 at +596.6s`；
+  partial JSON `reached 47/63, run 3`。无 embedding/LLM 配额拒绝（embedding 22 次调用、LLM 693 次调用均无拒绝）——
+  失败原因是分片预算份额不足，不是 429。已付 4 片合计 **88.468555 CNY**。
+- shard 4–7 在途（05:41–05:54Z 起）；因缺 shard 3，`merge-ablation.mjs` 将按规则拒绝合并，V2 预计无法产出
+  可采纳的 500 题读数；**不自动重派**。下一步方案：下一轮预登记分片上限按"最坏实测 + 余量（或集中 15% 尾部备用）"
+  计算后再谈派发预算。
+
+**五、六问回写**：① 完备性：T0/T1 已推送且 CI 全绿；T2 设计完成（0 CNY），T3/T4 未动；② 竞品差距：主表读数不变
+（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一 SOTA）；③ 新证据：T0 中文词法 0.0083→1.000、
+隔离四后端零泄漏；T2 成本上界 ~350 CNY；④ 成本：本轮 **¥0**，累计 **¥665.905904**，V2 已付片段 88.468555 未结算；
+⑤ 位置：两仓 CI 绿；V2 3 完成 / 1 失败 / 4 在途；⑥ 下一步：等 V2 shards 4–7 → 逐片结算 → 记录 V2 结果 →
+T2 预算讨论 / T3 设计。
+
+**六、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | V2 shards 4–7 完成 → 下载分片 artifact 逐片计费、如实记录不可合并 | 实付 ≤ ¥220；不重派 | 已批在途 |
+| 2 | T2 预登记：先定分片/样本与预算方案，再批准 | 预登记先于派发 | 未批 ¥0 |
+| 3 | T3 资产发现契约（复用 `runDomainTools`）设计 + 实现 | 未发布域 0 调用、越界即 observation、token 上界 | ¥0 |
+| 4 | T4 擦除贯穿/溯源/可观测/配额契约 | 按预登记 | ¥0 |
+| 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |

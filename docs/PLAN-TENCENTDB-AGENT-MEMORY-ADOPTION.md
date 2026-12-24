@@ -256,3 +256,47 @@
   `cortex` 侧文档均为英文外部设计/手册。
 - **未做**：T2（分层/分区/超时/预登记）、T3（资产发现）、T4（擦除贯穿/可观测）；非 CJK 非拉丁文字分词；
   `acceptance.ts` 既有行与读数未改；本轮 **0 CNY**（V2 `51498913341` 仍在途，未结算）。
+
+## 9. 实施记录（2026-12-24，T2 设计落盘，0 CNY）
+
+### 9.1 T2 — 分层上下文与 prompt 分区（仅设计）
+
+- **外部设计**：`cortex/docs/DESIGN-LAYERED-MEMORY.md`（英文）。L0 = 现有 `AdmittedTurn`；L1 = 现有抽取
+  `Atom`（`ExtractionPipeline`，按措辞 + prompt 版本记忆）；L2 = 会话摘要（唯一新记录，注入 `summarize`，
+  按 `(sessionId, promptVersion)` 记忆）；L3 = 从已声明 kind 的 L1 原子确定性 fold 的 profile。L2/L3 只存
+  来源 turn id，不存原文副本；构造时无 provenance 一律拒绝。
+- **prompt 分区**：只有 opt-in 分区臂把稳定块（persona / 场景导航 / instructions）放到动态块（证据/atoms +
+  问题）之前；缺省 `buildPrompt` 字节不变（legacy 门）。稳定块 digest 与整 prompt digest 同报。
+- **缓存计价**：命中/未命中/输出三段费率全部取调用方 `SpendRates`（`cacheHitCnyPerMillion` /
+  `cacheMissCnyPerMillion` / `outputCnyPerMillion`），不写死命中率；`SpendCap` 已有两档 prompt 费率。
+- **超时与错误**：`LayerDeadline` 接 `AbortSignal.timeout`（与 `retry.ts` 每尝试 deadline 同形）；
+  超时/预算/供应商/拒绝返回结构化 `LayerError { kind, layer, retryable, detail }`，不向会话抛出。
+- **擦除与隔离**：每个派生记录登记 `DisclosureSession` 表面并携带 `IsolationContext`；`forget()` 后
+  `held()` 必须为 0；不满足三性质不得接入 prompt。
+- **不做**：不建第二 corpus/store；不默认重排 legacy prompt；不写死 `0.3` 阈值（接 `fitAbstentionCalibrator` /
+  `decideRetrievalCalibrated`）与房间（接 `planEvidenceRoom`）；L3 不引入合成模型。
+
+### 9.2 成本上界（本仓数据集实测，非 API 读数）
+
+- 对本地 LongMemEval-S 数据集统计：500 题共 **23,867** 个会话实例（**19,195** 个不同 session id）、
+  **246,750** 轮、**244.6M** 字符；单会话均 10,251 字符、单轮均 991 字符。
+- 若对每个会话生成 L2 摘要：约 2,560 prompt token/会话 + 200 completion token，按 V2 费率
+  （4/16 CNY/M）约 **0.0146 CNY/会话**，全量约 **350 CNY**，且首次无缓存命中。这一笔在任何问题被读之前
+  就要付，超过 P1 整次预算；因此在"只摘要检索触及的会话"或"明确按该规模批准预算"二者测清之前，
+  **不派发 T2**。该算术来自本地数据文件与 4 字符/token 近似，不是 API 计数。
+- 预登记（`Z4`）待预算方案确定后写入；`Z5` 随 T3 一并。
+
+### 9.3 打包与浏览器路径修复（T1 的实测缺陷）
+
+- `cortex-storage` 的浏览器页以原生 ESM 加载 `dist/browser/*.js`；T1 后该图经 `cortex-core` 根 barrel 触达
+  `math/ot.ts` → `ml-matrix`，页面 `window.__ready` 永不置真，浏览器套件与 Firefox 套件均报
+  `the page never became ready`（空 body）。
+- 修复：新增依赖为零的 `@agentix-e/cortex-core/isolation` 子路径（esbuild 浏览器产物 694 B gzip），
+  storage 的隔离导入改走该子路径；`page.html` 增 import map，测试静态服务挂载 `/core/` 到 core `dist/`。
+- 同时修复：`manual-run.json` 的 `fenceLine` 1623→1635（新增手册节导致行号平移，示例正文与 sha256 未变）；
+  bundle 守卫基线按能力新增重录（`./sqlite` 7,115→7,954、`./opfs` 5,027→5,968、`./pg` 1,196→1,947、
+  `./idb` 1,349→1,953、`./memory` 999→1,457、core 根 60,457→62,021 与新子路径 694，理由写入
+  `tools/bundle-guard.mjs` 头注）；`pnpm ledger:write` 重渲染模块普查（166→168 reached，132→134 unnamed）。
+- 本地复验：storage 15 文件 195 tests 全过；浏览器探针 Chromium 24/24、bundle 探针 4/4；
+  `test_bundle_guard.py` + `test_manual_browser_probe.py` 15 passed；`bundle-guard` 两包 PASS；
+  `export-census --check` 无新 orphan；`Verify` run `51531132438`（head `2fdf0d30`）四 job 全绿。

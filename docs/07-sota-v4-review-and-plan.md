@@ -3985,3 +3985,24 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
 4. **下一步**：T2（L0–L3 分层/prompt 分区/超时/结构化错误）先写预登记与成本上界再谈付费；T3 复用
    `runDomainTools` 做资产发现；T4 擦除贯穿与溯源；同时继续等 V2 `51498913341` 结算（1 片已失败需在合并时
    如实记录，不自动重派）。
+
+## 45 第 148 轮：T2 设计落盘、浏览器路径修复与 CI 全绿（0 CNY）
+
+1. **T2 设计（`cortex/docs/DESIGN-LAYERED-MEMORY.md`）**：L0–L3 不新建 corpus，L0/L1 复用现有
+   `AdmittedTurn`/`Atom`（提取管线已按措辞+prompt 版本记忆），只新增 L2 `SessionSummary` 与 L3 确定性 fold
+   `Profile`，均带 `sourceTurnIds` 且接入 `DisclosureSession` 擦除与 `IsolationContext`。prompt 分区 opt-in：
+   稳定块（persona/导航/instructions）前置、动态块（证据/问题）后置，legacy 缺省字节不变；缓存按
+   `SpendRates` 三档费率计价，不写死命中率；超时/预算/供应商拒绝返回结构化 `LayerError`。
+2. **成本闸门（本仓实测）**：LongMemEval-S 500 题共 23,867 会话实例 / 19,195 id / 246,750 轮 / 244.6M 字符；
+   全会话 L2 摘要按 V2 费率约 0.0146 CNY/会话、合计 ≈ **350 CNY**，发生在任何问题读取之前 → 未批不派发，
+   `Z4` 待预算方案。
+3. **CI 修复（真实失败）**：新增依赖为零的 `@agentix-e/cortex-core/isolation` 子路径，解决原生 ESM 浏览器页
+   经 core 根 barrel 触达 `ml-matrix` 导致 `page never became ready`；broader bundle 守卫基线按能力重录并在
+   `tools/bundle-guard.mjs` 头注记录；手册探针 `fenceLine` 1623→1635；`pnpm ledger:write`（166→168 reached）。
+   Verify `51531132438`（head `2fdf0d30`）四 job 全绿。
+4. **V2 `51498913341`**：shard 0/1/2 success（18.231762 / 26.970306 / 18.727087 CNY）；shard 3 failure
+   （`SpendCapExceededError`：24.5394+0.3573 > cap 24.89，run=3 q=51/63，无 429）；shard 4–7 在途；
+   已付片段合计 88.468555 CNY 未结算。因缺片合并将拒绝，V2 不产生可采纳读数，不自动重派；
+   下次分片上限按最坏实测 + 尾部备用重定。
+5. **SOTA 位置不变**：主表读数（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA）
+   未动；本轮无付费调用。

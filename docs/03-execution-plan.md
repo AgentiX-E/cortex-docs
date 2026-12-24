@@ -12835,3 +12835,17 @@ OAEI rar2-M3 待外部触发（无需用户操作）。
 **§236.346 更新（TencentDB-Agent-Memory 契约层借鉴：独立复验 + T0–T4 计划，¥0）**：通读 `Tencent/TencentDB-Agent-Memory`（HEAD `8dd01fe`）与本仓现状，按外部研究报告逐条复验并落新文档 `docs/PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md`（含 `evidence/tokenizer/` 的复现脚本与读数）。**独立复验（真实 `cortex-memory/dist` 函数、0 次模型调用、0 CNY）**：`contentTerms('用户五月去日本旅行，偏好TypeScript')` 只得 `['typescript']`；120 题纯中文 `SearchIndex` 词法 R@1 **0.0083**、零信号 120/120；`planEvidenceRoom` 120/120 `unsignalled`；双语 156 题中 60 道中文全 `unsignalled`、96 道英文 96/96 不受影响；原型 `Intl.Segmenter` 词级切分（纯 JS）中文 R@1 **1.000**、双语 R@1/R@10/MRR 1.000、规划器镜像 `capped` 100/120（`jieba` 同读数；英文 4 串混合切词逐 token 相等）。**设计修正**：不把原生 jieba 设为硬依赖，用 Tokenizer 接口 + ICU 词级切分 + 确定性码点回退，artifact 记 `tokenizerId/version`；报告的 +4.17pp 因 `p=0.25` 只算方向性假设。**计划**：T0 分词契约（P0，0 CNY，英文等价为硬门）→ T1 隔离/ACL 纯契约 + 下推（0 CNY）→ T2 L0–L3 + 分区/超时/结构化错误（先预登记再付费）→ T3 资产按需发现（复用 `runDomainTools`，**不引 Skills**）→ T4 擦除贯穿/溯源/可观测。已查两仓 open issues 0 / PR 0 / security alerts 0。本轮 ¥0，不新派发；V2 `51498913341` 仍按原预算完成。
 
 **§236.347 更新（T0 分词契约 + T1 隔离契约实现，0 CNY）**：按 `PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` §3 落地两项 0 CNY 产品面工作并并行完成，两仓同步计划与读数。**T0**：`cortex-core/src/text/tokenizer.ts` 混合契约（Latin 旧 `[a-z0-9]+` 逐 token 不变 + CJK `Intl.Segmenter('zh','word')` 词级切分 + 无 Segmenter 时确定性 bigram 回退、`degraded: true`、ICU 探针指纹版本），`cortex-memory/src/relevance.ts` 为唯一消费者（`search-index`/`excerpt`/`width`/`resolution` 经 `contentTerms/contentTokens` 自动接入）。真实 dist 复验：中文词法 R@1 0.0083→1.000、`SearchIndex` R@1 0.0083→1.000（census terms 110→167）、双语 156 题 R@1 0.6154→1.000、`planEvidenceRoom` `unsignalled` 120→`capped` 120、英文逐 token 不变。**T1**：`cortex-core/src/protocol/isolation.ts` 纯契约（校验 fail-closed、`rowMatchesIsolation`、`buildIsolationWhere` 全参数绑定、legacy 默认隐藏可 `includeLegacy` 显式纳入），`PutOptions.scope`/`QueryPredicate.isolation` 可选扩展；`MemoryStorage`/`SqlStorage`（含 `PRAGMA table_info` 旧表补列迁移）/`PgStorage`（`ADD COLUMN IF NOT EXISTS`）/`IdbStorage` 四后端统一执行，SQL 侧下推 + `selectPage` 二次校验。门禁：`cortex-core` 111 文件四维 ≥95，`cortex-storage` 10 文件 100%，`cortex-memory` 59 文件四维 ≥95，`export-census --check` 无新 orphan；两仓英文外部设计文档 `DESIGN-TOKENIZER-CONTRACT.md`/`DESIGN-TENANCY-ISOLATION.md` 与手册 §5.4/§6.10.1 已同步。**V2 `51498913341` 仍在途**（shard 0/1/2 success、shard 3 failure、4–7 in_progress），未结算；本轮无付费调用。
+**§236.348 更新（T2 设计落盘 + CI 修复 + 两仓同步已绿，0 CNY）**：两仓改动以 Lambertyan 提交并推送：
+cortex `bdf2a638`（T0/T1 代码、测试、英文设计/手册、census 基线）；cortex-docs `8083bee5`（计划/追踪/证据）；
+cortex `13ed7e0d`（`docs/DESIGN-LAYERED-MEMORY.md` T2 设计 + README 索引）；`cf899f19`（`@agentix-e/cortex-core/isolation`
+子路径 + storage 导入 + 浏览器 import map/服务路由 + 手册 `fenceLine` + bundle 基线 + 守卫头注）；
+`2fdf0d30`（`pnpm ledger:write` 模块普查 166→168 / 132→134）。**T2 设计**：L0–L3 作为现有 turns/atom 之上的视图
+（仅 L2 `SessionSummary`、L3 `Profile` 为新记录，均带 `sourceTurnIds`）；opt-in 稳定前缀/动态后缀分区（缺省
+legacy prompt 字节不变）；缓存费率全取 `SpendRates`；`LayerDeadline`→`AbortSignal.timeout` 与结构化
+`LayerError`；擦除/隔离贯穿。**成本实测上界**：LongMemEval-S 500 题本地数据 23,867 会话实例 / 19,195 不同 id /
+246,750 轮 / 244.6M 字符；全会话 L2 约 0.0146 CNY/会话 ≈ **350 CNY**，在任何问题读取前发生，**未批不派发**。
+**CI**：Verify `51531132438`（head `2fdf0d30`）四 job 全绿（PostgreSQL、浏览器套件、Firefox、library）；
+cortex-docs `check-analysis-record` `51525105744`（`8083bee5`）success。运行单测与守卫已在本地复验
+（storage 195、浏览器 24/24 + bundle 4/4、pytest 15）。**V2 `51498913341`**：shard 0/1/2 success（18.231762 /
+26.970306 / 18.727087 CNY），**shard 3 failure**（`SpendCapExceededError`：spent 24.5394 + reserved 0.3573 >
+cap 24.89，run=3 q=51/63 处中止，实付 24.5394），shard 4–7 在途；已付片段合计 88.468555 CNY，未结算。
