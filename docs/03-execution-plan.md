@@ -12900,3 +12900,11 @@ local/platform 适配器拒绝预中止并丢弃迟到回复。门禁：layer-mo
 文件 100%；memory 182/2,540；manual 84（91/91）；census 2,632/1,140；ledger 44 行 boundary 67；
 pytest 11；`entry-guard` 按 1,523×1.08 重定 1,643 KiB 并记录读数。提交 cortex `40d635c8`。累计 guard
 **¥868.069205**；无付费、无派发；可发布信号=否。
+
+**Z4 端到端 lazy L2 派发与修复（2026-12-24，guard $105.474384 / 公布 ¥29.819483）**：对照 run `51604695468`
+（`l2Summaries=off`，success）feature 94.2%（471/500）、公布 10.252206 CNY；处理 run `51613965703`
+（`l2Summaries=model`，failure：审计 `budget` 121 题超房间，multi-session 54461/48460）feature 94.6%
+（473/500）、L2 census calls 5,599 / reused 16,797 / guard 预留 40.984680。合计公布 29.819483 CNY 未触
+fetch cap，但 guard 2/8 = 105.474384 > 90 → **Z4 = fail**，不重派。修复 `47ee50a0` 将 `blockChars` 上限
+计入 multi-session 房间；导航 21 tests、memory 2,795 tests、coverage:gate 329 files 0 violation、
+manual 85（93/93）。累计 guard **¥973.543589**；可发布信号仍 **NO**（cortex 非 SOTA）。

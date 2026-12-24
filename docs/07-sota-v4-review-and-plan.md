@@ -4106,3 +4106,17 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    **cortex 仍非 SOTA**；本轮 0 付费、无在途 run；L2 端到端 lazy 仍待批（建议上限 ¥90）。
 
 **CI**：cortex `Verify` `51589482386`（head `40d635c8`）四 job 全绿；cortex-docs `check-analysis-record` `51589626256` success。
+
+## 52 第 155 轮：Z4 端到端 lazy L2 派发结果与房间扣减修复（guard ¥105.474384；累计 ¥973.543589）
+
+1. **结果**：对照 run `51604695468` feature 94.2%（471/500）、公布 10.252206 CNY；处理 run
+   `51613965703` feature 94.6%（473/500）、+0.4pp，但审计 `budget` 失败（121 题超房间，
+   multi-session 54461/48460），且 guard 2/8 合计 105.474384 > 90 → **Z4 = fail**，不重派。
+2. **修复**：`47ee50a0` 将 `blockChars` 上限计入 multi-session 路由房间（`evidenceRoom = routeRoom −
+   blockCeiling − 2`）、`describe(maxChars)` 夹取、空块按原房间重装；21 个导航测试与 memory 2,795
+   测试全过；coverage:gate 329 files 0 violation。
+3. **SOTA 位置**：**cortex 仍非 SOTA**。LongMemEval-S 处理 94.6%（审计失败） vs Maximem Synap 95.6%
+   （−1.0pp）；`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` unrun；**DISO 0.9656 唯一 SOTA**。
+   下一步以合法配对重测 L2 后再评估竞品（GALA+ / RCLAgent / STRIX / BARO / TraceRCA / PDiagnose）
+   的 evidence-aware 记忆编排借鉴方案。
+4. **可发布信号**：**NO**（npm 未发布、P1 冻结、Z4 fail）。

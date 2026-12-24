@@ -3,7 +3,7 @@
 **Status:** 已登记并已回填样本结果（2026-12-24，**付费派发前写死**）。本文件登记前已完成唯一一项 0 CNY 实测（`k`
 与成本算术）；50 会话保真度小样（硬上限 **¥2**，已获用户批准）在本文件登记后派发；端到端 lazy L2
 派发已于 2026-12-24 获用户明确批准（「批准 L2 端到端 lazy 派发。P1 保持冻结。」），预算声明见 §3.1，
-派发结果待回填 §6。
+派发结果已回填 §6（对照 success；处理 run 因 `budget` 审计失败，Z4 判 `fail`；修复提交 `47ee50a0`）。
 
 ## 0. 一句话
 
@@ -113,3 +113,40 @@ term recall / number recall，不引入第二个裁判模型。
 - 观察项：23/50 `finishReason=length`；实际单次 completion token 最高 547 > 请求 `max_tokens=240`，故后续
   任何硬上限不得把 240 当严格上界。结论仅限 producer 保真度，**不是** LongMemEval 精度读数；产品默认路径
   仍为抽取式，端到端 lazy L2 仍待 §3 单独报批。
+
+
+### 6.1 端到端 lazy L2 结果（2026-12-24，诚实回填；Z4 = fail）
+
+- **对照 run `51604695468`**（head `b688515b`，`l2Summaries=off`，`--budget 90`，success）：
+  calls 5,666；prompt 17,735,734（缓存命中 16,577,368 = 93.5%）、completion 1,540,000；
+  feature **94.2%（471/500）**、baseline 44.8%（224/500）；按公布含缓存价 **10.252206 CNY**，
+  guard 2/8 口径 **47.791468 CNY**。证据 `evidence/z4-lazy-l2/run-51604695468.control-*`。
+- **处理 run `51613965703`**（head `b688515b`，`l2Summaries=model`，`--budget 90 --pair-with 51604695468`，
+  **failure：`Audit the artifact against itself` 的 `budget` 检查失败**）：
+  - L2 census：questions 484、sessions 22,396、lines 16,820、dropped 5,576、reused 16,797、
+    failures 全 0；calls 5,599、chars 8,204,700、guard 预留 40.984680 CNY；
+  - usage：calls 11,249；prompt 20,600,342（缓存命中 15,452,358 = 75.0%）、completion 2,060,279；
+    by side baseline 2,751 + feature 7,616 = 10,367、residual 882；`truncatedCalls=75`；
+  - feature **94.6%（473/500）**、baseline 44.6%（223/500），相对同臂对照 **+0.4pp**；
+    per-capability feature：IE 0.96、MR 0.9174、KU 0.9167、TR 0.9606、ABS 1.0；
+  - 审计失败：`121 over budget, e.g. 0a995998 (54401 > 48460)`；`multi-session 54461/48460 = 112.4%`
+    （证据 `run-51613965703.treatment-audit-failure.txt`）。
+  - 按公布含缓存价 **19.567277 CNY**，guard 2/8 口径 **57.682916 CNY**。
+- **两 run 合计**：公布含缓存价 **29.819483 CNY**（对照 < 90、处理 < 79.74 的 fetch 级 cap，均未触顶）；
+  guard 2/8 口径 **105.474384 CNY > 90**（相对声明硬上限超支 **15.474384 CNY**）。累计 guard 口径
+  **973.543589 CNY**（此前 868.069205）；公布折算累计 **897.834793 CNY**。以平台账单为准。
+- **根因与修复**：块加在证据之上但未从 multi-session 路由房间扣除，`deliveredPromptChars` 超出
+  `maxPromptChars`。修复提交 **`47ee50a0`**（`fix(memory): charge the L2 block ceiling to the multi-session room`）：
+  `CortexMemory` 按 `blockChars` 上限从路由房间预留证据房间、`describe(maxChars)` 夹取块上限、空块时按原
+  房间重装使 prompt 与控制字节一致；`layer-navigation.test.ts` 21 tests（含房间扣减、夹取、空块回退），
+  memory 全量 2,795 tests（184 文件）、coverage `layer-navigation.ts` / `memory.ts` 100/100/100/100、
+  manual 85（93/93）、census/ledger/docs:crosscheck/覆盖率门禁全通过。
+- **判据判定**：
+  - **Z4-E-a**：同代码 `b688515b`、同 500 题、同注册基线；`l2Summaries` 是声明差异，`selfIndex.*`
+    计数为随之变动（配对工具以 `--allow-config-delta` 接受，状态迁移输出见 `evidence`）。**成立（附注）**。
+  - **Z4-E-b**：按声明“端到端 guard 口径 ≤ 90”合计 **105.474384 > 90**，**不成立（超支）**。
+  - **Z4-E-c**：数值 +0.4pp ≥ −1.0pp（非劣），但处理 run 因审计失败、且未见房间扣减后的合法读数，
+    **不作为采纳依据**；重派须重新报批预估/上限。
+  - **Z4-E-d**：同次构建测试覆盖 11 个擦除表面与 `forget()` 后 held=0（`disclosure-erasure.test.ts`
+    第十/十一表面与 `index-reuse.test.ts`），**成立**。
+  - **结论**：`Z4 = fail`；产品默认路径保持抽取式；本轮按指令触顶/失败即停、不重派、不事后改判。

@@ -64166,3 +64166,57 @@ cortex-docs 推送。⑤ 剩余步骤：确认 CI 绿；L2 端到端 lazy 需先
 **六、CI 终态**：cortex `Verify` run `51589482386`（head `40d635c8`）四 job 全绿（library / PostgreSQL /
 browser suites / Firefox）；cortex-docs `check-analysis-record` run `51589626256`（head `826b4ca8`）
 success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403 无权限查询）。
+
+### §236.355 Z4 端到端 lazy L2 派发、审计失败与房间扣减修复（本轮 guard 口径 ¥105.474384 / 公布含缓存 ¥29.819483；累计 guard ¥973.543589）
+
+**一、授权、成本事实与结果（诚实回填）**
+
+- 用户批准「L2 端到端 lazy 派发。P1 保持冻结。」；按预注册 §3.1 执行两次 run（同 head `b688515b`）：
+  - **对照 run `51604695468`**（`l2Summaries=off`，`--budget 90`，success）：calls 5,666，prompt
+    17,735,734（缓存命中 16,577,368 = 93.5%）、completion 1,540,000；feature **94.2%（471/500）**、
+    baseline 44.8%（224）；公布含缓存价 **10.252206 CNY**，guard 2/8 **47.791468 CNY**。
+  - **处理 run `51613965703`**（`l2Summaries=model`，`--budget 90 --pair-with 51604695468`，**failure：
+    审计 `budget` 检查失败**）：L2 census questions 484、sessions 22,396、lines 16,820、dropped 5,576、
+    reused 16,797、failures 全 0、calls 5,599、chars 8,204,700（guard 预留 40.984680 CNY）；usage calls
+    11,249、prompt 20,600,342（缓存命中 15,452,358 = 75.0%）、completion 2,060,279；feature **94.6%
+    （473/500）**、baseline 44.6%（223），相对同臂对照 **+0.4pp**；公布含缓存价 **19.567277 CNY**，
+    guard 2/8 **57.682916 CNY**。
+  - 审计失败原文：`121 over budget, e.g. 0a995998 (54401 > 48460); ... multi-session 54461/48460 = 112.4%`。
+  - 两 run 合计：公布含缓存价 **29.819483 CNY**（对照 <90、处理 <79.74 fetch cap，均未触顶）；guard
+    2/8 口径 **105.474384 CNY > 90**（超出声明硬上限 15.474384 CNY）。累计 guard **973.543589**；
+    公布折算累计 **897.834793**；平台账单为准。证据 `evidence/z4-lazy-l2/`。
+  - 判据：**Z4 = fail**（Z4-E-b 超支、处理 run 审计失败；Z4-E-c 数值 +0.4pp 非劣但不作采纳依据；
+    Z4-E-a/d 成立）。产品默认仍抽取式；不重派、不事后改判，重派须重新报批预估/上限。
+
+**二、根因与修复（cortex `47ee50a0`）**
+
+- 根因：`SCENE NAVIGATION:` 块加在证据之前却未从 multi-session 路由房间扣除，`deliveredPromptChars`
+  超 `maxPromptChars`（48460）。
+- 修复：`SceneNavigation` 暴露 `blockChars`；`CortexMemory` 以 `blockCeiling = min(blockChars, routeRoom−3)`
+  预留房间并把 `evidenceRoom = max(1, routeRoom−blockCeiling−2)` 传给 `#promptOptions` 的 `roomOverride`；
+  `describe({ maxChars })` 按调用夹取块上限、头都放不下时返回空且不请摘要；空块时按原房间重装，
+  使全失败/无块 prompt 与控制字节一致。手册 §6.14.5/§6.14.7 与设计文档同步改为“房间扣除”语义。
+- 验证：`layer-navigation.test.ts` 21 tests（100/100/100/100）；memory 包 184 files / 2,795 tests
+  全过（`memory.ts` 100/100/100/100）；`coverage:gate` 329 files 0 violation；`manual:check` 85 例
+  （93/93）、`docs:crosscheck` 82/83、`census:check` 无新孤儿、`ledger:check` 一致；`guard:arm-config`
+  / `registration:check` / `guard:entry` / `guard:assemble` / `guard:bundle` / `guard:install` /
+  `guard:repeat-identity` 全通过；pytest 4,633 passed（1 项手册 fence 已复跑通过）。仓库变量已复位
+  （`CORTEX_MEMORY_L2_SUMMARIES=off`，删除派发遗留 `CORTEX_SPEND_CAP_CNY`）。
+
+**三、产品成熟度与 SOTA 位置**
+
+- 产品完成度/成熟度沿用本轮门禁读数；**可发布信号 NO**（npm 未发布、P1 冻结、L2 模型 producer 仍
+  opt-in 且 Z4 fail）。
+- SOTA 论断不变：**cortex 仍非 SOTA**。LongMemEval-S 对照 94.2% / 处理 94.6%（审计失败） vs
+  Maximem Synap 95.6%（差 −1.0～−1.4pp）；`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` unrun；
+  **DISO 0.9656 唯一 SOTA**。差距来源与学习方案：L2 失败读数提示需先修房间预算（已修）后以合法
+  配对重测，再考虑借鉴 GALA+ agentic RCA / RCLAgent / STRIX / BARO / TraceRCA / PDiagnose 的
+  evidence-aware 记忆编排；本轮不新增付费。
+
+**四、六问**
+
+① 完备性：L2 端到端接线与房间扣减修复已完成、门禁全绿；产品默认不变。
+② 可发布信号：**NO**。③ SOTA 差距：如上，cortex 非 SOTA，唯一 SOTA 为 DISO。
+④ 位置：修复已推 `47ee50a0`，等待 Verify；Z4 已诚实判 fail。⑤ 剩余步骤：确认 CI；若重派 Z4，
+先按预注册重新报批（预算与硬上限、含房间扣减后的新投影），并处理“guard 口径 vs fetch 公布价”的
+口径分歧。⑥ 成本：本轮新增 guard ¥105.474384（公布含缓存 ¥29.819483），累计 guard ¥973.543589。

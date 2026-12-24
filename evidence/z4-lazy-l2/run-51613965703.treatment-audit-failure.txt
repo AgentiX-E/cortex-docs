@@ -1,0 +1,2 @@
+2026-12-24T16:16:03.6205496Z L2 scene navigation: producer=model questions=484 sessions=22396 lines=16820 dropped=5576 reused=16797 calls=5599 refused=timeout:0,budget:0,provider:0,refused:0
+2026-12-24T16:16:31.4163596Z   FAIL  budget        121 over budget, e.g. 0a995998 (54401 > 48460); rooms abstention 23954/24000 = 99.8%; assistant 23990/24000 = 100.0%; flat 23993/24000 = 100.0%; knowledge-update 23983/24000 = 99.9%; multi-session 54461/48460 = 112.4%; temporal 23995/24000 = 100.0%; widest multi-session

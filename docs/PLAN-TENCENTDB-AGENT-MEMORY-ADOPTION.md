@@ -431,3 +431,33 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
 - 门禁：`layer-model.test.ts` 13 tests 100/100/100/100；cortex-ai 四改动文件 100%；memory 182/2,540；
   ai 29/514；manual 84（91/91）；docs:crosscheck 82/83；census 2,632/1,140；ledger 44/boundary 67；
   pytest 11；entry-guard 预算 1,513→1,643 KiB（读数 1,523 KiB ×1.08，注释留痕）。提交 cortex `40d635c8`。
+
+### 9.11 端到端 lazy L2 场景导航接线与 Z4 派发（2026-12-24）
+
+- **代码（cortex `b688515b`）**：新增 `packages/cortex-memory/src/layer-navigation.ts`：
+  `createSceneNavigation` 把「已交付证据（`AssembledPrompt.carried`）触达的 session」转为 `SCENE NAVIGATION:`
+  块，每会话一行 `Session N: <摘要>`（`N=session.index+1`，与渲染器一致），块上限 6000 字符、单行 160
+  字符、并发 4；块上限从 multi-session 路由房间扣除（证据按路由房间减 `blockChars` 上限与分隔符组装，
+  整 prompt 仍受 `maxPromptChars` 约束；空块时按原房间重装，与控制 prompt 字节一致；`l2Summaries` 缺席
+  字节不变），失败按 `LayerFailure.kind` 计数不入异常。首轮处理 run 暴露 `budget` 审计失败（`deliveredPromptChars`
+  超 `maxPromptChars`），据此补房间扣减与 `describe(maxChars)` 夹取。`createL2SceneNavigation({ producer: 'extractive'|'model', ... })`
+  组合 producer、`createLazySessionSummaries`（内容摘要 memo，跨题/跨重复复用）、`createLayerTrace` 配额与
+  导航块；`model` 需要注入 `llm` 与 `model`，默认按 0.00732 CNY/call 预留并受 `maxCalls/maxCostCny` 约束。
+  接入 `CortexMemoryOptions.l2Summaries`、`AssembleOptions.l2Summaries`（公开组装入口转发）、
+  `bench-memory-arm`（`CORTEX_MEMORY_L2_SUMMARIES=off|extractive|model`，严格拒绝未知值）、`report`
+  （`memoryArmConfig.l2Summaries`）、`bench/run-ablation.ts`（进程内构造一次共享 memo；写
+  `benchmark-l2-census.json`；按 Z4-E-b 显式 `maxCalls=13000 / maxCostCny=90`）、workflow 仓库变量
+  `CORTEX_MEMORY_L2_SUMMARIES` 与派发脚本（无条件写入、`l2Summaries` 作为注册条件/偏离声明）。
+- **Z4 派发结果（2026-12-24，详见预注册 §6.1）**：对照 `51604695468` success（feature 94.2%/471，
+  off，公布 10.252206 CNY / guard 47.791468）；处理 `51613965703` **failure**（审计 budget：121 题超
+  房间，multi-session 54461/48460；feature 94.6%/473，census calls 5,599、guard 预留 40.984680）。
+  合计公布含缓存 29.819483 CNY（未触 fetch cap）；guard 2/8 口径 105.474384 > 90 → **Z4 = fail**，
+  不重派。修复提交 `47ee50a0`（blockChars 计入房间、describe(maxChars) 夹取、空块回退）。
+- **测试与门禁**：`layer-navigation.test.ts` 17 tests（`layer-navigation.ts` 100/100/100/100）；
+  `assemble-forwarding.test.ts` 增公开入口转发行为；`bench-memory-arm.test.ts` 232 tests；`layers.test.ts`
+  37 tests；`manual:check` 85 例（93/93）、新增手册 §6.14.7；`docs:crosscheck` 82/83；`census` 基线并入
+  layered-memory 组（1,141 orphans）；`ledger` 44 行 boundary 66；`coverage:gate` 329 files 0 violation；
+  `entry-guard`/`bundle`/`install`/`assemble` 全通过；pytest tools 4,634 passed（本地全量）。
+- **派发声明（见预注册 §3.1）**：全 500 题 × 4 passes；同树 `l2Summaries=off` 对照 run + `l2Summaries=model`
+  处理 run 配对；预估 ~77 CNY，**硬上限总计 ≤ 90 CNY**（对照 ≤20 + 处理 ≤70），fetch 级
+  `CORTEX_SPEND_CAP_CNY` 与层配额双重守护；`P1` 保持冻结、`V2` 不重派。结果待派发后回填 §6。

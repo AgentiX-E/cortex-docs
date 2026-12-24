@@ -1,0 +1,22 @@
+{
+  "$comment": "L2 scene navigation census (PREREGISTRATION-Z4-LAZY-L2.md). `sessions` counts delivered sessions per occurrence, `reused` the occurrences served by the memo an earlier question filled, `usage.costCny` the guard-rate reservation the quota admitted (not the bill).",
+  "questions": 484,
+  "sessions": 22396,
+  "lines": 16820,
+  "dropped": 5576,
+  "reused": 16797,
+  "failures": {
+    "timeout": 0,
+    "budget": 0,
+    "provider": 0,
+    "refused": 0
+  },
+  "lineChars": 160,
+  "blockChars": 6000,
+  "producer": "model",
+  "usage": {
+    "calls": 5599,
+    "chars": 8204700,
+    "costCny": 40.98467999999997
+  }
+}

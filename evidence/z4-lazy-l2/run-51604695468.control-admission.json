@@ -1,0 +1,20 @@
+{
+  "$comment": "How this run asked the provider for embeddings. `pacing` is the client-side schedule: `intervalMs` in force when the run ended, `raised`/`lowered` how often it backed off and recovered, `refusals` how often the provider answered 429. `quota` is the admission valve: `state` is `serving`, `cooling` or `latched`, and a `latched` valve carries the refusal that produced its verdict. Null means no client or no schedule, not a healthy one.",
+  "pacing": {
+    "floorMs": 100,
+    "ceilingMs": 5000,
+    "intervalMs": 100,
+    "refusals": 0,
+    "served": 54,
+    "raised": 0,
+    "lowered": 0
+  },
+  "quota": {
+    "calls": 54,
+    "refusedByProvider": 0,
+    "refusedAfterVerdict": 0,
+    "state": "serving",
+    "closure": null,
+    "cooldownMs": 0
+  }
+}
