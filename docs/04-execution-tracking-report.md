@@ -63462,3 +63462,60 @@ blocked by: P1 (unrun)
 | 3 | 或：保留 `P1 (stale)`，待用户决定是否接受 1.30 点读数作为发布豁免（需显式决策） | 不自行改判 | ¥0 |
 | 4 | 其余 aim（S7/S8/S11/S14/C1/C3）与 gated/off 保持；DISO 0.9656 不回落 | 不回落 | ¥0 |
 | — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
+
+## §236.342 P0/P1/P2 完成：`P1` 降为研究读数、`P2` 成为产品面可移植门（探针实测，+¥0.6861046）
+
+**一、P0：把发布门从“重烧一次 500×4 准确率”改为“随产品交付的分类器与守卫”**
+
+- 用户判定上一版设计有误（把 `P1` 作为 npm 发布硬门，重跑 8.34 h、¥188.07 且两项准入判据失败），批复 P0/P1/P2 三步。
+- `packages/cortex-eval/src/acceptance.ts`：`P1` 保留 source（`provider-portability.json#lossPoints`）与 6 条预登记 attest，状态仍为 `stale`，不再进入产品面；新增 `P2` gate —— `contract violations in the probe classifier and the one-way degradation guard`，`equals 0`，source `cortex-docs/evidence/portability/guard-verification.json#violations`，attest 固定 `probeCount=12 / mustPassCount=6 / providersCount=2 / repeats=5 / guardWindow=20 / guardTrigger=3 / guardPersistence=2`。
+- `tools/release-signal.mjs`：`PRODUCT_FACE` 由 `…M1,P1` 改为 `…M1,P2`；`test_release_signal.py` 新增“stale 的 P1 不阻塞发布”与“P2 unrun 阻塞”两组用例。
+- `docs/ACCEPTANCE-MATRIX.md`：P1 行标 `stale (1.3pp)` 并记录 2026-12-24 改判说明；新增 `P2` 行 `0 = 0 pass`。验收矩阵 46 → **47 条**，gate 27 → **28 条**。
+- `tools/docs-crosscheck.mjs`：导入 `attestationOf`，支持 artifact 原始解析与 `stale` 传递，使 docs crosscheck 与 `acceptance-check` 状态一致。
+
+**二、P1：调用前预算闸 + 可执行 12 探针 + 独立复算器（工具面，已提交）**
+
+- `packages/cortex-eval/src/spend-cap.ts`（新）：`SpendCap.reserve(promptText, maxTokens)` 在每次请求**发送前**按 `ceil(UTF-8 bytes/2)` 估算 prompt 且按 cache-miss 价、按 `max(max_tokens, worstCompletionTokens) × reasoningFactor` 估算 output 并预扣；`spent + reserved > cap` 抛 `SpendCapExceededError` 且**不发请求**；响应后 `settle(usage, reserved)` 按真实 usage 结算（缺 usage 或 unpriced 调用保留预留；负值钳 0）。可导出常量仅 `SpendCap / SpendCapExceededError / SpendRates / SpendUsage`（`spendCapFromEnv` 等 4 个孤儿导出已删除）。
+- `packages/cortex-eval/src/portability-probes.ts`（新）：12 个 probe id 的可执行 prompt、`maxTokens=2048`（给 reasoning 读者留输出空间）、timeout、`omitTemperature`、`callsPerRepetition` 与逐 probe `judge`（`sample-repeat` 每轮 2 次调用，其余 1 次）。
+- `packages/cortex-eval/bench/portability-probe.ts`（新）+ `package.json` `probe:portability`：每读者 12 探针 × 5 轮奇数多数决，经 `classifyPortability` 与 `DegradationGuard` 分类并回放，逐调用 `reserve → fetch → settle`，429/5xx 退避重试，共享总额度。
+- `packages/cortex-eval/src/portability-verification.ts`（新）：`verifyPortabilityEvidence` 独立重算每探针多数决、桶、blocking/soft 列表与 guard 降级链合法性（顺序、单步下降、计数、signal 非空、终桶一致），返回 `violations`。
+- `model-portability.ts`：`GUARD_WINDOW/GUARD_TRIGGER/GUARD_PERSISTENCE` 改为导出常量，供 attestation 引用。
+- `.github/workflows/portability-probe.yml`（新）：`workflow_dispatch` 带 `budget_cny`（默认 20）与 `providers`，产出 artifact。
+
+**三、P2：两次真实探针（仪器缺陷已修，第二次为采纳读数）**
+
+| run | head | 预算 | deepseek-chat | glm-4.6 | violations | 合计 CNY |
+| --- | --- | ---: | --- | --- | ---: | ---: |
+| `51474595564` | `3d163d21` | — | 未运行（workflow 未先 build eval；参数分隔符误传） | — | — | **¥0** |
+| `51474873480` | `9ec1c483` | 20 | as-measured 0.0595 | **minimal（仪器假象）** 0.2664 | — | 0.3259146 |
+| `51475524183` | `9b21550d` | 19 | as-measured 0.044262（65 次） | as-measured 0.315928（65 次） | **0** | **0.3601900** |
+
+- 第一次成功 run 的缺陷：探针 `max_tokens` 仅 64–256，`glm-4.6` 默认 thinking 先耗尽输出、content 为空，被分类为 `minimal`——是**仪器选择的上限**造成的假阳性分类。修正（`9b21550d`）：所有 probe `maxTokens` 提到 2048，重派。
+- 第二次 run：两读者均 `as-measured`、0 次降级、`issues=[]`、`violations=0`；`budgetCny=19` 使两次合计 0.6861 不越 20 CNY 上限。证据写入 `cortex-docs/evidence/portability/guard-verification.json`（含两次 run、revision、仪器修正注记与合计花费）。
+- 观测限制如实记录：两次真实运行中两读者均无失败信号，故降级链在 live 信号下的触发次数为 0；`DegradationGuard` 的触发/持久化/单调性由既有 `model-portability.test.ts` 与新增 `portability-verification.test.ts` 的构造用例覆盖。
+
+**四、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| 新增 eval 单测（spend-cap 14 / probes 15 / verification 9） | **38 passed** |
+| `node tools/acceptance-check.mjs` | `P2 0 = 0 pass` |
+| `node tools/release-signal.mjs` | **`publishable: YES`** —— 28/28 gate pass、9/9 产品面带值、8 条 aim miss 均带 `onMiss` |
+| `node tools/docs-crosscheck.mjs` | **83/83 markers** verified，382 篇扫描 |
+| `pytest tools/__tests__/test_release_signal.py test_reading_render.py` | **25 passed** |
+| 之前全量 | eval 196 files / 4619 tests（P1/P2 改动前基线）、memory 176 files / 2454 tests |
+
+**五、成本**：本轮新增 **¥0.6861046**（首次 0.3259146 + 第二次 0.3601900；失败 run 与 CI 均 ¥0，未重派 P1、未跑全量 benchmark）；累计 **¥654.568799 + 0.6861046 = ¥655.254904**（未计历史未计量嵌入约 ¥0.3–1.0）。发布信号由 NO 转为 **YES**。
+
+**六、六问回写**：① 完备性：矩阵 47 条 / gate 28 条全 pass；产品面 9 条全带值（`S1/S3/S4/C1/C2/B1/B2/M1/P2`）；`P1` 以 `stale` 研究读数保留在表。② 竞品差距无新主表读数（DISO 0.9656 唯一 SOTA、LME-S 93.45% vs Recallium 98.4%、MR 84.30% vs MemCog 92.48%）。③ 新证据：12 探针 × 5 轮 × 2 读者分类证据 + 独立复算 `violations=0`；SpendCap 预扣单测。④ 成本：本轮 +¥0.6861046，累计 ¥655.254904。⑤ 位置：P0/P1/P2 全部完成，发布信号 YES，npm 仍未发布（用户指令）。⑥ 下一步见七。
+
+**七、剩余步骤（下一步计划）**
+
+| # | 下一步 | 理由 / 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 确认 cortex `Verify`（head `ec3a008e`）与 cortex-docs CI 全绿 | 推送后收尾 | ¥0 |
+| 2 | 把 `SpendCap` 接入既有 benchmark LLM 全链路（不只探针 runner），每次请求前预扣；补 worktree benchmark runner 的回归测试 | P1 只覆盖探针；主链路仍需同等预算闸 | ¥0 |
+| 3 | 真实降级信号验证：用一个受控失败注入（离线、非 API）或历史失败响应回放，让 `DegradationGuard` 走一次真实 downgrade 路径并纳入 P2 证据 | 当前两次 live 运行 downgrades=0，链只在单测触发 | ¥0 |
+| 4 | 文档标注：白皮书状态注与 §236.342 已写；cortex-docs 提交推送后确认 CI | success | ¥0 |
+| 5 | npm 发布仍由用户执行（`NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0`） | 用户明确“先不要发布” | ¥0 |
+| 6 | 其余 aim（`S7/S8/S11/S14/C1/C3`）与 gated/off 项维持；任何新付费调用先报预估与上限 | 不擅自烧钱 | — |

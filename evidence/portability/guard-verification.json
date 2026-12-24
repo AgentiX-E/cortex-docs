@@ -1,0 +1,332 @@
+{
+  "generatedAt": "2026-12-24T00:46:30.964Z",
+  "budgetCny": 19,
+  "probeCount": 12,
+  "mustPassCount": 6,
+  "providersCount": 2,
+  "guardWindow": 20,
+  "guardTrigger": 3,
+  "guardPersistence": 2,
+  "repeats": 5,
+  "providers": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-chat",
+      "budgetCny": 19,
+      "spentCny": 0.044262,
+      "calls": 65,
+      "probes": [
+        {
+          "id": "answer-round-trip",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "answer-not-transcript",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "abstain-token",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "abstain-last-line",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "step2-only",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "step2-obeyed",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "context-48k",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "context-tail",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "sample-repeat",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "sample-absent",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "latency-plain",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "latency-thinking",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "classification": {
+        "kind": "verified",
+        "bucket": "as-measured",
+        "blocking": [],
+        "soft": []
+      },
+      "guardReplay": {
+        "initialBucket": "as-measured",
+        "finalBucket": "as-measured",
+        "downgrades": [],
+        "observations": 0
+      }
+    },
+    {
+      "provider": "zhipu",
+      "model": "glm-4.6",
+      "budgetCny": 19,
+      "spentCny": 0.3159280000000001,
+      "calls": 65,
+      "probes": [
+        {
+          "id": "answer-round-trip",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "answer-not-transcript",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "abstain-token",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "abstain-last-line",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "step2-only",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "step2-obeyed",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "context-48k",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "context-tail",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "sample-repeat",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "sample-absent",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "latency-plain",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "id": "latency-thinking",
+          "passed": true,
+          "repeats": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      ],
+      "classification": {
+        "kind": "verified",
+        "bucket": "as-measured",
+        "blocking": [],
+        "soft": []
+      },
+      "guardReplay": {
+        "initialBucket": "as-measured",
+        "finalBucket": "as-measured",
+        "downgrades": [],
+        "observations": 0
+      }
+    }
+  ],
+  "totalSpentCny": 0.3601900000000001,
+  "violations": 0,
+  "issues": [],
+  "workflow": "portability-probe.yml",
+  "run": 51475524183,
+  "revision": "9b21550d",
+  "budgetNote": "budgetCny 19 on the adopted run so the first live run (0.3259 CNY, run 51474873480) plus this one stays under the declared 20 CNY ceiling: 0.3259 + 0.3602 = 0.6861 CNY.",
+  "instrumentCorrection": {
+    "run": 51474873480,
+    "spentCny": 0.3259146,
+    "reason": "The first live run set max_tokens 64-256 per probe; glm-4.6 default thinking consumed the cap and emitted empty content, classifying it minimal for the harness reason rather than a reader failure. Probe caps were raised to 2048 (commit 9b21550d) and the run repeated."
+  },
+  "totalSpentAcrossBothRunsCny": 0.6861046000000002
+}
