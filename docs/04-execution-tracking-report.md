@@ -63447,7 +63447,7 @@ blocked by: P1 (unrun)
 | `a189cdc7` `fix(memory): keep a refused question's prompt and delivery` | `#clearModelOutcome()` 只清 `#lastRawOutput/#lastReview/#lastVote`；`#completeReader` catch 与 `#resetPerQuestion` 分层；`#promptSessionAware` 在 consult 前 `#recordEvidence`（与 flat 路由一致）；`thrown-reader-call.test.ts` 断言被拒题保留自身 prompt/交付、清空模型输出；`docs/USER-MANUAL.md` 同步 |
 | `0030ba47` `docs(acceptance): record the P1 portability reading as a stale row` | P1 source + 矩阵段落；`tools/docs-crosscheck.mjs` 补导入 `attestationOf`、artifact raw 解析与 `stale` 传递（原 P1 在 crosscheck 印 `pass` 而 acceptance-check 印 `STALE`）；`acceptance.test.ts` 断言“无 `unrun` 行” |
 
-**三、验证**：cortex-memory **176 files / 2454 tests passed**，`memory.ts` 四维 **100%**；cortex-eval **193 files / 4577 tests passed**；tools 相关 pytest 82 passed（`-p no:pylama`）；`manual:check` 80 examples；`docs-crosscheck` **82/82 markers / 382 docs**；`acceptance-check` exit 0（P1 `STALE`）。cortex `Verify` run **`51465725275`**（head `0030ba47`）：`in_progress`（待回填）。
+**三、验证**：cortex-memory **176 files / 2454 tests passed**，`memory.ts` 四维 **100%**；cortex-eval **193 files / 4577 tests passed**；tools 相关 pytest 82 passed（`-p no:pylama`）；`manual:check` 80 examples；`docs-crosscheck` **82/82 markers / 382 docs**；`acceptance-check` exit 0（P1 `STALE`）。cortex `Verify` run **`51465725275`**（head `0030ba47`）**success**（4/4 作业：library、PostgreSQL、browser、Firefox；`library` 首次因 CI 检出 cortex-docs 早于证据文件推送、读到 `P1 unrun` 而失败，文档推送后零 API 费用的 CI 重跑通过）；cortex-docs `check-analysis-record` run **`51466062081`**（head `5b456bf`）**success**。
 
 **四、成本**：本轮新增 P1 第 2 次 **¥188.074525**（V3 已计），累计 **¥654.568799**。P1 第 1 次 ¥102.01 已含在起点累计。
 
@@ -63457,7 +63457,7 @@ blocked by: P1 (unrun)
 
 | # | 剩余项 | 判据 | CNY |
 | --- | --- | --- | ---: |
-| 1 | 确认 run `51465725275` 全绿；cortex-docs CI 全绿 | CI success | ¥0 |
+| 1 | ~~确认 run `51465725275` 全绿；cortex-docs CI 全绿~~ **已完成**（两仓 CI success） | CI success | ¥0 |
 | 2 | P1 V2（可选）：新预登记，预算 ≤200 CNY 按 7.48M reasoning 输出定价，同输入重派一次 | 任一未过如实记 | ≤200 |
 | 3 | 或：保留 `P1 (stale)`，待用户决定是否接受 1.30 点读数作为发布豁免（需显式决策） | 不自行改判 | ¥0 |
 | 4 | 其余 aim（S7/S8/S11/S14/C1/C3）与 gated/off 保持；DISO 0.9656 不回落 | 不回落 | ¥0 |
