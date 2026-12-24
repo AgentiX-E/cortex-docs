@@ -63681,7 +63681,7 @@ blocked by: P1 (unrun)
 | 两仓 issues / PR / security alerts | 0 / 0 / 0（cortex；cortex-docs 无 issues/PR） |
 | 仓库同步 | cortex 远端 `57d907be`、cortex-docs 远端 `73494d0`（本轮前）；本轮只改 cortex-docs 文档 |
 | 复验脚本可复现 | `evidence/tokenizer/results.json` 与本记录数字逐位一致 |
-| 文档门禁 | 见下方补记（`docs-crosscheck` / `prereg-status` / `check-analysis-record`） |
+| 文档门禁 | `docs-crosscheck` 82/83 verified（1 skipped）；`prereg-status --check` 28 closed / 0 open；`test_reading_render.py` 11 passed；cortex-docs `check-analysis-record` run `51518976729`（head `01f626f4`）**success** |
 
 **六、六问回写**：① 完备性：计划落盘并融入 02/03/07/04/evidence；产品代码未改。② 竞品差距：`S11` 39.6%、
 `S14` 85.8%、`C1` 7,326、`C3` `unrun` 与主表不变；DISO 0.9656 唯一 SOTA 不变。③ 新证据：中文零词元 +
@@ -63698,3 +63698,5 @@ blocked by: P1 (unrun)
 | 3 | T2/T3 先立预登记（含 LLM 抽取成本上界）再决定派发 | 预登记先于读数 | 未批不花 |
 | 4 | 跟踪 V2 `51498913341` 结算 → P1 回填 | 实付 ≤¥220 | 已批在途 |
 | 5 | 两仓既有 aim（`S7/S8/S11/S14/S17/C1/C3`）不回落；不发布 npm | 不回落 | ¥0 |
+
+**§236.346 补记**：cortex-docs `check-analysis-record` run **`51518976729`**（head `01f626f4`）**success**；两仓树与远端同步一致（cortex 远端仍 `57d907be`，本轮未改 cortex 代码）；V2 `51498913341` wave 1 仍在跑（0–3 `in_progress`，4–7 queued）。本轮 **¥0**，累计 **¥665.905904**；可发布信号=**否**（产品面唯一 unrun 仍 `P1`，待 V2 结算）。
