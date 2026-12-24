@@ -59,3 +59,26 @@ node /workspace/cortex-docs/evidence/tokenizer/english_parity.mjs
   不是对外可引用的 SOTA 数字。
 - `Intl.Segmenter` 的词元结果依赖运行时 ICU 版本；跨机器可复现性要求把 tokenizer 身份与版本记入
   artifact，并保留一个纯码点的确定性回退。这一点写在主计划 §3.2。
+
+## T0 实施后复验（`after_t0.mjs` / `after_t0.json`，2026-12-24）
+
+前置：在 `cortex` 仓库构建 `cortex-core` 与 `cortex-memory`（`npm run build`），数据仍是 `exp_tokenizer.py`
+生成的同一份 `/tmp/tokexp/data.json`（seed `20261224`），全部调用**真实 `dist` 函数**（`contentTerms` /
+`lexicalRelevance` / `SearchIndex` / `planEvidenceRoom` / `createTokenizer`）。
+
+```bash
+CORTEX_ROOT=/workspace/cortex node after_t0.mjs > after_t0.json
+```
+
+| 读数 | T0 前 | T0 后 |
+| --- | ---: | ---: |
+| `contentTerms('用户五月去日本旅行，偏好TypeScript')` | `['typescript']` | `['用户','五月','日本','旅行','偏好','typescript']` |
+| 120 题中文词法 R@1 / R@10 / MRR | 0.0083 / 0.0833 / 0.0447 | 1.000 / 1.000 / 1.000 |
+| 120 题中文零信号查询 | 120 | 0 |
+| 中文 `SearchIndex` R@1 / 零信号 / census terms | 0.0083 / 120 / 110 | 1.000 / 0 / 167 |
+| 156 题双语词法 R@1 / R@10 / MRR | 0.6154 / 0.6154 / 0.6185 | 1.000 / 1.000 / 1.000 |
+| 156 题双语 `SearchIndex` R@1 / 零信号 / terms | — | 1.000 / 0 / 259 |
+| `planEvidenceRoom` 中文 8 候选 reason | `unsignalled` 120 | `capped` 120 |
+| tokenizer 身份 | — | `cjk-icu`，`degraded: false` |
+
+双语提升全部来自中文 60 题；英文 96 题在 T0 前后都是 96/96（另有英文语料逐 token 等价单测作为硬门）。

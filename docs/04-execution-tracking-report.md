@@ -63700,3 +63700,70 @@ blocked by: P1 (unrun)
 | 5 | 两仓既有 aim（`S7/S8/S11/S14/S17/C1/C3`）不回落；不发布 npm | 不回落 | ¥0 |
 
 **§236.346 补记**：cortex-docs `check-analysis-record` run **`51518976729`**（head `01f626f4`）**success**；两仓树与远端同步一致（cortex 远端仍 `57d907be`，本轮未改 cortex 代码）；V2 `51498913341` wave 1 仍在跑（0–3 `in_progress`，4–7 queued）。本轮 **¥0**，累计 **¥665.905904**；可发布信号=**否**（产品面唯一 unrun 仍 `P1`，待 V2 结算）。
+
+## §236.347 T0 分词契约 + T1 隔离契约实现（0 CNY），计划同步两仓
+
+**零、结论先行**：按 `PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` 把两项 0 CNY 前置工作（T0/T1）在同一轮并行落地，
+`cortex` 仓库只新增英文外部设计文档（`DESIGN-TOKENIZER-CONTRACT.md`、`DESIGN-TENANCY-ISOLATION.md`、手册 §5.4/§6.10.1），
+其余（产品定位/竞品/审计/进度）留在本仓；`acceptance.ts` 既有读数未改；本轮无付费调用。V2 `51498913341` 仍在途
+（shard 0/1/2 success、shard 3 failure、4–7 in_progress），未结算。
+
+**一、T0 Tokenizer 契约（`cortex-core/src/text/tokenizer.ts` + `cortex-memory/src/relevance.ts`）**
+
+- 混合契约：Latin 段保持旧 `[a-z0-9]+`（无 `u`，逐 token 相等）；CJK 段（`U+3400–4DBF`/`U+4E00–9FFF`/`U+F900–FAFF`/
+  `U+20000–2FA1F`）走 `Intl.Segmenter('zh', { granularity: 'word' })`；无 Segmenter 或构造抛错时退到确定性码点 bigram
+  （单字符 unigram），`id: 'cjk-bigram'`、`version: 'v1'`、`degraded: true`；ICU 路径 `id: 'cjk-icu'`、`version: 'icu-<8 hex>'`
+  （固定探针切分的 FNV-1a 指纹）。
+- `relevance.ts` 新增 `CJK_STOPWORDS`（功能词/合并形式）与 `isCjkToken`；CJK 单字非停用词保留、不做英文词干化；`contentTerms`/
+  `contentTokens` 成为唯一消费点，`search-index`/`excerpt`/`width`/`resolution` 自动接入。
+- 真实 `dist` 复验（`evidence/tokenizer/after_t0.json`）：中文词法 R@1 **0.0083→1.000**（零信号 120→0）；中文 `SearchIndex`
+  R@1 **0.0083→1.000**（census terms 110→167）；双语 156 题 R@1 **0.6154→1.000**；`planEvidenceRoom`（8 候选）
+  `unsignalled` **120→`capped` 120**；英文 4 串混合切词逐 token 相等。
+- 测试：`text-tokenizer.test.ts` 13 passed（Latin 等价、CJK 词级与偏移、补充平面偏移、bigram 回退、无 Segmenter/抛错降级、
+  注入 segmenter 指纹）；`relevance-cjk.test.ts` 9 passed（中文词元/停用词/偏移/不词干化、中文相关性、英文不变、SearchIndex 中文 postings）。
+
+**二、T1 隔离/ACL 契约（`cortex-core/src/protocol/isolation.ts` + 四后端）**
+
+- 纯契约：`IsolationContext`（`teamId?`,`userId`,`agentId`,`sessionId`,`taskId?`）、`IsolationFilter`（至少一维）、
+  `assertIsolation`（trim/freeze，空值与非字符串拒绝，三个必填维度缺失拒绝）、`assertIsolationFilter`、
+  `rowMatchesIsolation`（legacy 默认隐藏，`includeLegacy: true` 显式纳入）、`buildIsolationWhere`（列名固定、值全参数绑定，
+  默认 `scope_user IS NOT NULL`，`includeLegacy` 时 `(scope_user IS NULL OR (...))`）。
+- `Storage` 契约：`PutOptions.scope?`、`QueryPredicate.isolation?` + `includeLegacy?`（可选，默认关闭，既有调用不变）。
+- 后端：`MemoryStorage`（行内 scope + 预校验）；`SqlStorage`（`kv` 五列、`KV_PUT` 10 参数、`kvQuery` 追加 WHERE、
+  `selectPage` 二次校验；`prepareSchema` 用 `PRAGMA table_info(kv)` + `ALTER TABLE ... ADD COLUMN` 迁移旧表）；
+  `PgStorage`（`SQL_PUT` 五列、查询读五列 + `rowMatchesIsolation`、`ensurePgSchema` 加 `ADD COLUMN IF NOT EXISTS`）；
+  `IdbStorage`（记录五列 + `selectPage`）。`IsolationError` 由 `storage/errors.ts` 再导出。
+- 测试：`isolation.test.ts` 17 passed（含 fast-check 属性测试）；`isolation-parity.test.ts` 7 passed（SQLite / node:sqlite
+  `SqlStorage` / pg-mem `PgStorage` / `MemoryStorage`：匹配与跨团队零泄漏、legacy 默认隐藏与纳入、tags+prefix 组合、
+  重写改 scope、非法 scope/filter 拒绝、事务内写入、旧表迁移读作 legacy）；`sql.test.ts` 28 passed。
+
+**三、门禁与构建**
+
+| 检查 | 结果 |
+| --- | --- |
+| `cortex-core` 覆盖率门 | 111 files：stat 99.68 / bran 98.98 / func 99.93 / line 99.91；`tokenizer.ts` 59/59、19/19；`isolation.ts` 55/55、28/28 |
+| `cortex-storage` 覆盖率门 | 10 files：100/100/100/100；197 tests（含新增 7 隔离 parity） |
+| `cortex-memory` 覆盖率门 | 59 files：99.81/99.56/99.89/99.86；`relevance.ts` 49/49、29/29 |
+| `export-census --check` | 无新 orphan；基线 totals exports 2577→2589 |
+| 文档 | `cortex` 英文外部设计 2 篇 + 手册 2 节；`cortex-docs`：02/03/07/04、计划文档 §8、`evidence/tokenizer/after_t0.*` |
+
+**四、V2 `51498913341` 在途状态（未结算）**
+
+- shard 0/1/2 success（05:41–05:54Z）；**shard 3 failure**（05:46Z，Run 步骤失败，待合并时读取其 artifact 判断是
+  `SpendCapExceededError` 还是运行错误，**不自动重派**）；shard 4–7 in_progress（05:47Z 起）。
+
+**五、六问回写**：① 完备性：T0/T1 代码+测试+文档+门禁完成并待提交推送；T2–T4 未动；② 竞品差距：主表读数不变
+（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一 SOTA）；③ 新证据：中文 R@1 0.0083→1.000、
+planner `unsignalled` 120→0、隔离四后端零泄漏（属性测试 + 跨后端 parity）；④ 成本：**¥0**（累计 **¥665.905904**；
+V2 上限 ¥220 未结算）；⑤ 位置：两仓待提交推送与 CI；V2 在途、shard 3 已失败；⑥ 下一步：提交推送两仓 → CI 全绿 →
+跟踪 V2 合并与结算 → T2 预登记（成本上界）/T3 设计。
+
+**六、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 提交并推送两仓（cortex `2c0b8852`、cortex-docs `d498f78` 之上）→ 两仓 CI 全绿 | CI success | ¥0 |
+| 2 | V2 `51498913341` 等 shards 4–7 → merge artifact → 读取 shard 3 失败原因与逐片实付 | 实付 ≤ ¥220；如实记录失败片 | 已批在途 |
+| 3 | T2 先写预登记 + LLM 抽取成本上界；未批不花 | 预登记先于派发 | 未批 ¥0 |
+| 4 | T3 资产发现（复用 `runDomainTools`）与 T4 契约 | 按预登记 | ¥0 |
+| 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |

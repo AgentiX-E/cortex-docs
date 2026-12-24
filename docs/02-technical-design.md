@@ -1551,7 +1551,7 @@ selectSessionBudget(sessions, budget, relevance?: SessionRelevance): AdmittedSes
 | 无词干化         | `move` 匹配不到 `moved`                                 | 会改变每个数字，属 A/B 而非编辑        |
 | 无 IDF           | 两问各命中三词之一、落在不同会话时同分，由 `index` 决定 | 需要语料统计，会让纯函数变成有状态对象 |
 | 覆盖率对问题归一 | 长 turn 提全词压过短 turn 给答案                        | 长度先验会是第二个未测量的权重         |
-| 只切 `[^a-z0-9]` | 非拉丁文字整段丢弃（中文零词元，`planEvidenceRoom` 120/120 `unsignalled`） | 已另立计划：`PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` §3.1 T0（Tokenizer 契约，0 CNY）；英文读数不变是硬门 |
+| 只切 `[^a-z0-9]` | 非拉丁文字整段丢弃（CJK；T0 前中文零词元，`planEvidenceRoom` 120/120 `unsignalled`） | 已实现（2026-12-24）：`text/tokenizer.ts` 混合契约（Latin 旧规则 + CJK `Intl.Segmenter` 词级 + 确定性 bigram 回退）；英文逐 token 不变；非 CJK 非拉丁文字仍未覆盖 |
 
 四条都在测试里被断言。**有测试的限制是已知边界，只有注释的限制是传闻。**
 
@@ -3535,8 +3535,8 @@ repetition 的响应，会让 artifact **无法区分确定性 reader 与重放*
 | `./idb` **无事务**                                        | P2（降级层的能力边界）      | 已设计为显式拒绝（§3.4.4），不做假原子               |
 | `./analytics`（DuckDB 侧车）未实现                        | P2                          | 按需 `import()`，与记忆主路径无关                    |
 | 规则层 leak 的比率仍只有 n=60                             | P1                          | 需要**同类语料**（职场发言），不是任意语料（§5.4.1） |
-| 无中文/多语分词契约（`[a-z0-9]+` 丢 CJK）                 | **P0（产品面）**            | 词法检索/预算规划在中文上 100% 失活；见 `PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` T0 |
-| 无租户/ACL 契约（`Storage` 无 scope、无下推过滤）         | P1（产品面）                | 团队级记忆的入场券；见同文 T1（纯函数 + 存储下推，0 CNY） |
+| ~~无中文/多语分词契约（`[a-z0-9]+` 丢 CJK）~~             | 已关闭（2026-12-24）        | T0 已落：中文 R@1 0.0083→1.000、`unsignalled` 120→0、英文逐 token 不变；见 `PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` §8 与 `cortex/DESIGN-TOKENIZER-CONTRACT.md`；非 CJK 文字为剩余项 |
+| ~~无租户/ACL 契约（`Storage` 无 scope、无下推过滤）~~     | 已关闭（2026-12-24）        | T1 已落：`IsolationContext/Filter`、`rowMatchesIsolation`、`buildIsolationWhere`；4 后端统一过滤 + SQL 下推 + 旧表迁移；见同文 §8 与 `cortex/DESIGN-TENANCY-ISOLATION.md` |
 
 实现阶段的启动顺序（每步都有 POC 或单测可依据，不含"边做边定"的决定）：
 

@@ -1,0 +1,47 @@
+{
+ "tokenizer": {
+  "id": "cjk-icu",
+  "degraded": false,
+  "sample": [
+   "用户",
+   "五月",
+   "日本",
+   "旅行",
+   "偏好",
+   "typescript"
+  ]
+ },
+ "chinese": {
+  "lexical": {
+   "r1": 1,
+   "r10": 1,
+   "mrr": 1,
+   "zeroSignal": 0
+  },
+  "index": {
+   "r1": 1,
+   "r10": 1,
+   "mrr": 1,
+   "zeroSignal": 0,
+   "censusTerms": 167
+  }
+ },
+ "bilingual": {
+  "lexical": {
+   "r1": 1,
+   "r10": 1,
+   "mrr": 1,
+   "zeroSignal": 0
+  },
+  "index": {
+   "r1": 1,
+   "r10": 1,
+   "mrr": 1,
+   "zeroSignal": 0,
+   "censusTerms": 259
+  }
+ },
+ "planEvidenceRoom": {
+  "capped": 120
+ }
+}

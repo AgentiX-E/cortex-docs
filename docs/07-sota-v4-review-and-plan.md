@@ -3963,3 +3963,25 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
 **顺序**：T0（分词契约，0 CNY）→ T1（隔离/ACL 纯契约，0 CNY）→ T2（L0–L3 分层 + 分区/超时，先预登记、
 估清 LLM 抽取成本）→ T3（资产按需发现，复用 `runDomainTools`）→ T4（擦除/溯源/可观测贯穿）。每一步
 以"英文既有读数不变"和"零 I/O + 浏览器可用"为硬门。详见计划文档 §3–§6 与 `evidence/tokenizer/`。
+
+## 44 第 147 轮：T0/T1 落地（0 CNY），从"计划"到"可用契约"
+
+**结论先行**：本轮把上一轮的 T0/T1 从计划推进到实现并通过门禁，没有付费派发。产品面前进了两格：
+中文不再是词法/预算规划的盲区，租户隔离契约在四个存储后端统一可执行。
+
+1. **T0 分词契约（`DESIGN-TOKENIZER-CONTRACT.md`）**：混合 tokenizer——Latin 段保留旧
+   `[a-z0-9]+`（逐 token 不变），CJK 段 `Intl.Segmenter('zh',{granularity:'word'})` 词级切分，
+   无 Segmenter 时确定性 bigram 回退且置 `degraded:true`，ICU 探针指纹作版本。真实 `dist` 复验：
+   中文词法 R@1 **0.0083→1.000**，`SearchIndex` R@1 **0.0083→1.000**（terms 110→167），
+   `planEvidenceRoom` `unsignalled` **120→0**（`capped` 120），英文语料逐 token 相等。
+2. **T1 隔离契约（`DESIGN-TENANCY-ISOLATION.md`）**：`IsolationContext`（team/user/agent/session/task；
+   后三者必填）、`IsolationFilter`（至少一维，空过滤拒绝）、`assertIsolation`/`assertIsolationFilter`、
+   `rowMatchesIsolation`（legacy 默认隐藏、`includeLegacy` 显式纳入）、`buildIsolationWhere`（全参数绑定、
+   `scope_user IS NOT NULL` 作 legacy 标记）。`MemoryStorage`/`SqlStorage`/`PgStorage`/`IdbStorage`
+   四后端行为一致；SQL 下推 + `selectPage` 二次校验；旧 SQLite 表开库时 `PRAGMA table_info` + `ALTER TABLE` 补列，
+   PG 用 `ADD COLUMN IF NOT EXISTS`；既有调用不带新字段时行为不变。
+3. **SOTA 位置不变**：主表读数（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA）
+   不动；T0/T1 是产品契约与零成本门槛，不构成新主表读数。
+4. **下一步**：T2（L0–L3 分层/prompt 分区/超时/结构化错误）先写预登记与成本上界再谈付费；T3 复用
+   `runDomainTools` 做资产发现；T4 擦除贯穿与溯源；同时继续等 V2 `51498913341` 结算（1 片已失败需在合并时
+   如实记录，不自动重派）。

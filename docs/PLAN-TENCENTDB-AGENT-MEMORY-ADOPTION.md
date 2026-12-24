@@ -1,6 +1,6 @@
 # TencentDB-Agent-Memory 借鉴计划：补契约、接产品面、不引 Skills
 
-> 状态：**计划（plan），尚未实施代码**。立项 2026-12-24。
+> 状态：**T0（分词契约）与 T1（隔离契约）已实现并通过门禁（2026-12-24）**；T2–T4 仍为计划。立项 2026-12-24。
 > 依据：外部研究报告《Cortex 复刻与超越 TencentDB-Agent-Memory》（附件，2026-12-24）+ `Tencent/TencentDB-Agent-Memory`
 > 源码（HEAD `8dd01fe`）+ `AgentiX-E/cortex` 远端 `57d907be` + 本仓离线复验实验（**0 次模型调用、0 CNY**）。
 > 复验脚本与读数：`evidence/tokenizer/`（`README.md` 与 `results.json`）。
@@ -207,3 +207,52 @@
 - 没有改 `cortex` 任何一行代码；没有派发任何付费调用；没有改 `acceptance.ts` 读数；没有改既有 artifact。
 - 没有宣称任何 SOTA；本计划里的合成语料数字只用于证明"机制是否可达"，对外读数仍以 `acceptance-check`
   与 500×4 预注册实验为准。
+
+---
+
+## 8. 实施记录（2026-12-24，0 CNY）
+
+### 8.1 T0 — Tokenizer 契约（已实现）
+
+- **代码**：`cortex/packages/cortex-core/src/text/tokenizer.ts`（`createTokenizer` + `Tokenizer`/`TokenizerToken`），
+  经 `cortex-core` 根导出；`cortex/packages/cortex-memory/src/relevance.ts` 的 `contentTokens` 改为唯一消费者，
+  `contentTerms`、`search-index.ts`、`excerpt.ts`、`width.ts`、`resolution.ts` 全部经同一契约读取。
+- **规则**：Latin 段保持 `[a-z0-9]+` 旧规则（无 `u` 标志，逐 token 与旧实现相等）；CJK 段（BMP 三块 + 扩展
+  `U+20000–2FA1F`）走 `Intl.Segmenter('zh', { granularity: 'word' })` 词级切分；无 `Intl.Segmenter` 或构造抛错时
+  退到确定性码点 bigram（单字符保持 unigram），并置 `degraded: true`、`id: 'cjk-bigram'`、`version: 'v1'`；
+  ICU 路径 `id: 'cjk-icu'`、`version: 'icu-<8 hex>'`（固定探针切分结果的 FNV-1a 指纹）。
+- **停用词**：Latin 仍用原 `STOPWORDS` + `length>=2`；CJK 新增小字面表 `CJK_STOPWORDS`（的/了/在/是/我/你/他/她/它/们/
+  这/那/吗/呢/吧/啊/呀/哦/嗯/和/与/及/或/而/但/把/被/让/给/从/向/对/于/为/以/之/其/所/者/就/也/都/不/没/有/去/来/到/
+  得/着/过/个 + 合并形式 是在/我的/你的/他的/她的/它的/我们/你们/他们/她们/它们/咱们）；CJK 单字不在表内即保留
+  （`猫` 是词，`s` 不是）；CJK 不做英文词干化。
+- **复验（真实 `cortex-memory/dist`，同语料同种子，`evidence/tokenizer/after_t0.json`）**：
+  `contentTerms('用户五月去日本旅行，偏好TypeScript')` 由 `['typescript']` → `['用户','五月','日本','旅行','偏好','typescript']`；
+  中文词法 R@1 0.0083→**1.000**、零信号 120→**0**；中文 `SearchIndex` R@1 0.0083→**1.000**、census terms 110→**167**；
+  双语 156 题词法 R@1 0.6154→**1.000**、MRR 0.6185→**1.000**；`planEvidenceRoom`（8 候选）`unsignalled` 120→**`capped` 120**；
+  英文 4 串委托等价 + 语料逐 token 相等。
+- **测试**：`cortex-core/src/__tests__/text-tokenizer.test.ts` 13；`cortex-memory/src/__tests__/relevance-cjk.test.ts` 9；
+  `cortex-core` 覆盖率报告 `text/tokenizer.ts` 59/59 stmts、19/19 branches；`cortex-memory/src/relevance.ts` 49/49、29/29。
+- **文档**：`cortex/docs/DESIGN-TOKENIZER-CONTRACT.md`、`cortex/docs/USER-MANUAL.md` §6.10.1。
+
+### 8.2 T1 — 隔离/ACL 契约（已实现）
+
+- **代码**：`cortex/packages/cortex-core/src/protocol/isolation.ts`（`IsolationContext`/`IsolationFilter`/`IsolationError`/
+  `assertIsolation`/`assertIsolationFilter`/`rowMatchesIsolation`/`buildIsolationWhere`）；`PutOptions.scope`、
+  `QueryPredicate.isolation` + `includeLegacy`（可选，默认关闭，旧调用不变）。
+- **后端**：`MemoryStorage`（行内 scope + `rowMatchesIsolation`）、`SqlStorage`（`kv` 五列 `scope_team/user/agent/session/task`、
+  `KV_PUT` 10 参数、`buildIsolationWhere` 下推 + `selectPage` 二次校验；打开旧库时 `PRAGMA table_info` + `ALTER TABLE`
+  补列，旧行读作 legacy）、`PgStorage`（五列 + `scopeOfRow`/`rowMatchesIsolation`，`ensurePgSchema` 用
+  `ADD COLUMN IF NOT EXISTS`）、`IdbStorage`（记录五列 + `selectPage`）。`IsolationError` 由
+  `cortex-storage/src/storage/errors.ts` 同处再导出。
+- **验收**：`cortex-core/src/__tests__/isolation.test.ts` 17（含 fast-check 属性测试）；`cortex-storage/src/__tests__/isolation-parity.test.ts`
+  7（四后端：匹配/仅本范围、legacy 默认隐藏与 `includeLegacy`、与 tags/prefix 组合、重写改 scope、非法 scope/filter 拒绝、
+  事务内写入、旧表迁移读作 legacy）；`sql.test.ts` 新增 12 条。四后端 194 tests 全过；storage 10 文件四维 **100%**。
+- **文档**：`cortex/docs/DESIGN-TENANCY-ISOLATION.md`、`cortex/docs/USER-MANUAL.md` §5.4。
+
+### 8.3 门禁与范围
+
+- `cortex-core` 111 文件四维 ≥95（99.68/98.98/99.93/99.91）；`cortex-storage` 10 文件 100/100/100/100；
+  `cortex-memory` 59 文件四维 ≥95（99.81/99.56/99.89/99.86）；`export-census --check` 无新 orphan（基线 totals 2577→2589）；
+  `cortex` 侧文档均为英文外部设计/手册。
+- **未做**：T2（分层/分区/超时/预登记）、T3（资产发现）、T4（擦除贯穿/可观测）；非 CJK 非拉丁文字分词；
+  `acceptance.ts` 既有行与读数未改；本轮 **0 CNY**（V2 `51498913341` 仍在途，未结算）。
