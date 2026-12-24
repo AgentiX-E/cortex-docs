@@ -4104,3 +4104,5 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    按既有规则 1,523×1.08 重定 1,643 KiB 并记录读数。
 4. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` unrun、DISO 0.9656 唯一 SOTA；
    **cortex 仍非 SOTA**；本轮 0 付费、无在途 run；L2 端到端 lazy 仍待批（建议上限 ¥90）。
+
+**CI**：cortex `Verify` `51589482386`（head `40d635c8`）四 job 全绿；cortex-docs `check-analysis-record` `51589626256` success。

@@ -64159,7 +64159,10 @@ cortex-docs 推送。⑤ 剩余步骤：确认 CI 绿；L2 端到端 lazy 需先
 
 ① 完备性：T2 剩余的产品侧模型生产者与其取消语义已落地且为 opt-in；产品默认仍抽取式；npm 未发布。
 ② 可发布信号：**NO**（`P1` 仍冻结、未采纳）。③ SOTA 差距：主表不变（`S11` 39.6%、`S14` 85.8%、
-`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。④ 位置：本轮代码已推送，待
-Verify 全绿；cortex-docs 同步推送。⑤ 剩余步骤：确认 CI；L2 端到端 lazy 派发仍需先批硬上限（估 guard
+`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。④ 位置：本轮代码已推送，Verify 全绿（见下）。⑤ 剩余步骤：确认 CI；L2 端到端 lazy 派发仍需先批硬上限（估 guard
 ¥75.5–84.7，建议 ¥90）；P1 冻结；产品成熟度/浏览器轴无新增缺口。⑥ 成本：本轮 ¥0，累计 guard
 **¥868.069205**；无在途 run。
+
+**六、CI 终态**：cortex `Verify` run `51589482386`（head `40d635c8`）四 job 全绿（library / PostgreSQL /
+browser suites / Firefox）；cortex-docs `check-analysis-record` run `51589626256`（head `826b4ca8`）
+success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403 无权限查询）。
