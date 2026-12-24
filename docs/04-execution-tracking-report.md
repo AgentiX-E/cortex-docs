@@ -64217,6 +64217,6 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 
 ① 完备性：L2 端到端接线与房间扣减修复已完成、门禁全绿；产品默认不变。
 ② 可发布信号：**NO**。③ SOTA 差距：如上，cortex 非 SOTA，唯一 SOTA 为 DISO。
-④ 位置：修复已推 `47ee50a0`，等待 Verify；Z4 已诚实判 fail。⑤ 剩余步骤：确认 CI；若重派 Z4，
+④ 位置：修复已推 `47ee50a0`，Verify run `51626624395` 四 job 全绿；cortex-docs 记录推送 `cad9cc0f`；Z4 已诚实判 fail。⑤ 剩余步骤：确认 CI；若重派 Z4，
 先按预注册重新报批（预算与硬上限、含房间扣减后的新投影），并处理“guard 口径 vs fetch 公布价”的
 口径分歧。⑥ 成本：本轮新增 guard ¥105.474384（公布含缓存 ¥29.819483），累计 guard ¥973.543589。
