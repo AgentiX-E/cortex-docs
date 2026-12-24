@@ -12869,3 +12869,9 @@ A（V2）实付 ¥201.907181、B（C3 冷缓存）¥10.651、C 未派发；V2 �
 （L2 记录契约 + 确定性 `extractiveSessionSummary` + 单飞 memo `createLazySessionSummaries`），24 tests、
 100/100/100/100；未接 prompt/擦除表面，T2 余项（擦除表面+isolation+opt-in 分区+模型 producer）与 T4 均未动；
 任何付费须先报硬上限并获批。累计 ¥867.813085，本轮 ¥0。
+
+**§236.352 更新（T2 第二段，0 CNY）**：`SessionSummary` 增加 `isolation` 并以 `assertIsolation` 校验（lazy memo 键含
+作用域）；新增 `layer-store.ts`（`createLayeredSummaryStore`，`rowMatchesIsolation` 过滤，`TextEraser` 按正文/provenance
+id/key 擦除）与 `layer-prompt.ts`（`partitionedBuildPrompt`，`stableDigest`/`promptDigest`，legacy 字节不变）；41 tests
+三文件 100/100/100/100，cortex-memory 2,504 tests 全过；手册 82 例、普查 2613/1130、台账一致。T2 余项（`DisclosureSession`
+登记、指令搬稳定块、L3、模型 producer）与 T4 未动；累计 ¥867.813085，本轮 ¥0。

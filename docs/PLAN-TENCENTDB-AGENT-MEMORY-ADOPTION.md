@@ -1,6 +1,6 @@
 # TencentDB-Agent-Memory 借鉴计划：补契约、接产品面、不引 Skills
 
-> 状态：**T0（分词契约）、T1（隔离契约）、T3（资产发现）已实现并通过门禁（2026-12-24）**；T2 已设计未实现，T4 仍为计划。立项 2026-12-24。
+> 状态：**T0（分词契约）、T1（隔离契约）、T3（资产发现）已实现并通过门禁（2026-12-24）；T2 部分实现（记录契约 + 抽取式 L2 + 隔离作用域 + 摘要存储面 + 稳定前缀分区原语，均 0 CNY）**；T4 仍为计划。立项 2026-12-24。
 > 依据：外部研究报告《Cortex 复刻与超越 TencentDB-Agent-Memory》（附件，2026-12-24）+ `Tencent/TencentDB-Agent-Memory`
 > 源码（HEAD `8dd01fe`）+ `AgentiX-E/cortex` 远端 `57d907be` + 本仓离线复验实验（**0 次模型调用、0 CNY**）。
 > 复验脚本与读数：`evidence/tokenizer/`（`README.md` 与 `results.json`）。
@@ -352,3 +352,24 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
   校验 key/版本/provenance/文本、`erase(sessionId)`）；`layers.test.ts` 24 tests，新文件 100/100/100/100。
 - **未做**：prompt 分区、擦除表面与 isolation、模型 producer（按设计 §6，不能展示擦除与隔离的层不接入 prompt）；
   T4 未动；`Z4` 预登记待 lazy 触达 `k` 实测后写；¥2 小样需另批。
+
+### 9.8 T2 第二段：隔离作用域、存储面与稳定前缀分区原语（2026-12-24，0 CNY）
+
+- **隔离**：`DerivedRecord` / `SessionSummary` 增加 `isolation: IsolationContext`；`extractiveSessionSummary` 用
+  `assertIsolation` 校验并冻结；`createLazySessionSummaries` 在 memo 查询前校验作用域，memo 键包含作用域
+  （两个租户共享 sessionId 不会共享摘要），返回记录逐字段比对作用域不由生产者伪造；非法作用域以 `LayerFailure
+  {kind:'refused', layer:'l2'}` 拒绝。
+- **擦除存储面**：新增 `cortex/packages/cortex-memory/src/layer-store.ts` 的 `createLayeredSummaryStore`：`put`
+  校验作用域与记录字段并冻结副本；`get`/`list` 经 `rowMatchesIsolation` 过滤（与四后端同一谓词）；实现
+  `TextEraser`，`held`/`forget` 按摘要正文、provenance id 与会话 key 匹配，`eraseSession` 跨作用域删除。
+- **分区原语**：新增 `cortex/packages/cortex-memory/src/layer-prompt.ts`：`partitionPrompt(stable, dynamic)` 与
+  `partitionedBuildPrompt(question, turns, contract, options, stable)`，固定分隔线 `PARTITION_SEPARATOR`，报告
+  `stableDigest`（仅稳定块）与 `promptDigest`（整条），在声明房间内先扣稳定块与分隔线再调原 `buildPrompt`。
+  **legacy `buildPrompt` 未改**，直接调用字节不变（§4.1 实现注）。路由指令块仍在动态尾部，搬入稳定块需另立增量
+  改 `fitToBudget` 优先级并配 prompt-digest 门。
+- **测试与门禁**：`layers.test.ts` 27 + `layer-prompt.test.ts` 7 + `layer-store.test.ts` 7 = 41 tests，三文件覆盖
+  100/100/100/100；cortex-memory 180 files / 2,504 tests 全过；`manual:check` 82 例；`export-census --check`
+  无新孤儿（基线 exports 2613、orphans 1130，新导出并入 `layered-memory-api` 组）；`ledger:check` 一致。
+- **未做（T2 余项）**：把摘要存储面登记为 `DisclosureSession` 的正式擦除表面（`ErasureRecord` 增计数、普查与
+  提示文案），把路由指令搬入稳定块，L3 profile，模型 producer（需另批预算）。T4 未动。`Z4` 预登记待 lazy 触达 `k`
+  实测后再写。

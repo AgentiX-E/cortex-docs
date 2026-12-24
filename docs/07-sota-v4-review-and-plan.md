@@ -4053,3 +4053,19 @@ L2 换 DeepSeek（2/3 CNY/M）：全量 ¥150.84、去重 ¥121.31、lazy `3.16�
 输入占 90%。本轮新增 `cortex-memory/src/layers.ts`（`extractiveSessionSummary` + `createLazySessionSummaries`
 + `LayerFailure` 契约），24 tests、100/100/100/100，未接 prompt/擦除表面；`DESIGN-LAYERED-MEMORY.md` §7.2/§7.3 更新；
 普查基线 2593→2606 exports / 1113→1126 orphans。累计 ¥867.813085；本轮 ¥0。
+
+## 49 第 152 轮：T2 第二段（隔离作用域 / 摘要存储面 / 稳定前缀分区原语），0 CNY
+
+1. **隔离**：`DerivedRecord` 带 `isolation`，构造与 lazy memo 均校验；memo 键含作用域，跨租户同 sessionId 不共享；
+   返回记录逐字段比对作用域，缺失或不等以 `LayerFailure{kind:'refused'}` 拒绝。
+2. **存储面**：`createLayeredSummaryStore` 以 `rowMatchesIsolation` 过滤读写，`TextEraser` 按正文 / provenance id /
+   会话 key 擦除，`eraseSession` 跨作用域删除；41 tests 覆盖 100/100/100/100。
+3. **分区原语**：`partitionedBuildPrompt` 在声明房间内先扣稳定块与分隔线再调 `buildPrompt`，报告
+   `stableDigest`/`promptDigest`；legacy 字节不变。路由指令搬入稳定块留待独立增量。
+4. **门禁与文档**：cortex-memory 180 files/2,504 tests、`manual:check` 82、`docs:crosscheck` 82/83、普查 2613
+   exports/1130 orphans、台账一致；`DESIGN-LAYERED-MEMORY.md` 与手册 §6.14.4 同步。
+5. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；**cortex 仍非
+   SOTA**；本轮 0 付费、无在途 run；累计 ¥867.813085。
+
+**§236.352 更新（T2 第二段，0 CNY）**：隔离作用域 + 摘要存储面 + 稳定前缀分区原语实现；41 tests 100% 覆盖；
+legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3、模型 producer）与 T4 未动；累计 ¥867.813085。

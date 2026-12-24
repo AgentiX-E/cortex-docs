@@ -63920,7 +63920,7 @@ T2 预算讨论 / T3 设计。
 | # | 剩余项 | 判据 | CNY |
 | --- | --- | --- | ---: |
 | 1 | 等 cortex Verify 与 docs check 全绿并回填 | CI green | ¥0 |
-| 2 | T2 余项：擦除表面 + isolation + opt-in prompt 分区（缺省字节不变） | 按设计 §4/§6 | ¥0 |
+| 2 | T2 余项：`DisclosureSession` 登记摘要表面 + 指令搬入稳定块 + L3 profile | 按设计 §4/§6 | ¥0 |
 | 3 | T2 预登记 `Z4`（lazy 触达 k 需先实测；k 未测前不派发） | 预登记先于派发 | 未批 ¥0 |
 | 4 | L2 DeepSeek 50 会话小样（仅批准后） | 硬上限 ¥2 | 未批 ¥0 |
 | 5 | T4 擦除贯穿/溯源/可观测/配额契约 | 按预登记 | ¥0 |
@@ -63981,3 +63981,26 @@ L2 不绑定模型：`summarize` 由宿主注入。`deepseek-chat` 公布价 0.2
 ② 可发布信号：**NO**（P1 未采纳）。③ SOTA 差距：主表未变（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；
 DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。④ 位置：T2 第一部分实现并过本地门禁，待推送与 CI。⑤ 剩余步骤：
 见上表。⑥ 成本：本轮 **¥0**，累计 **¥867.813085**；无在途 run。
+
+### §236.352 T2 第二段：隔离作用域、摘要存储面与稳定前缀分区原语（本轮 ¥0；累计 ¥867.813085）
+
+**一、本轮改动（全 0 CNY，无派发）**
+
+- `DerivedRecord`/`SessionSummary` 带 `isolation: IsolationContext`；`extractiveSessionSummary` 与
+  `createLazySessionSummaries` 用 `assertIsolation` 校验并冻结，memo 键包含作用域，返回记录逐字段比对作用域。
+- 新增 `layer-store.ts`：`createLayeredSummaryStore`，`put` 校验冻结；`get`/`list` 走 `rowMatchesIsolation`；
+  实现 `TextEraser`（正文、provenance id、会话 key 三路匹配），`eraseSession` 跨作用域删除。
+- 新增 `layer-prompt.ts`：`partitionPrompt` / `partitionedBuildPrompt` / `PARTITION_SEPARATOR`，报告
+  `stableDigest` 与 `promptDigest`，声明房间先扣前缀与分隔线；legacy `buildPrompt` 字节不变。
+- 文档：`DESIGN-LAYERED-MEMORY.md` 状态行与 §4.1/§6 实现注；`USER-MANUAL.md` 新增 §6.14.4（手册示例 81→82，
+  `test_card_vault_vectors.py` 同步）。
+- 门禁：三文件 41 tests 覆盖 100/100/100/100；cortex-memory 180 files/2,504 tests 全过；`manual:check` 82；
+  `docs:crosscheck` 82/83；普查基线 exports 2606→2613、orphans 1126→1130（新导出并入 `layered-memory-api`）；
+  `ledger:write`/`ledger:check` 一致。
+
+**二、六问**：① 完备性：T2 记录契约、抽取式 L2、隔离作用域、存储面、分区原语已实现；T2 余项（censu 登记、
+指令搬稳定块、L3、模型 producer）、T4 未动；npm 未发布。② 可发布信号：**NO**（P1 未采纳）。③ SOTA 差距：主表
+未变（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。
+④ 位置：T2 第二段本地门禁已过，待推送与 CI。⑤ 剩余步骤：T2 余项（¥0）；`Z4` 预登记（先零成本实测 lazy 触达
+`k`）；DeepSeek 50 会话小样（硬上限 ¥2，未批不动）；T4（¥0）；非 CJK 非拉丁分词后续。⑥ 成本：本轮 **¥0**，
+累计 **¥867.813085**，无在途 run。
