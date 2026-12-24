@@ -4019,3 +4019,15 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
    已是现有运行时性质，设计只补发现面并将三条门写成可测属性。
 3. **SOTA 位置不变**：主表读数（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA）不动；
    P1 仍是唯一未采纳项；本轮成本全部来自已批 V2。
+
+## 47 第 150 轮：T3 资产发现实现与 L2 成本口径（0 CNY；累计 ¥867.813085）
+
+1. **T3 实现**：`cortex-ai/src/agent/asset-directory.ts` 的 `planAssetDirectory` 在硬 `chars` 预算下输出
+   确定性目录（按域名字典序、裁剪行 `…` 标注、`omittedTools`/`omittedDomains` 入值），`runDomainTools` 以
+   `directoryChars` 显式 opt-in 并计入 `budgetChars`，缺省 prompt 字节不变；未发布域仍 0 调用，解析仍走
+   `surface.resolve`。文档/手册/台账同步，新文件 100% 覆盖，cortex-ai 509 tests。
+2. **L2 成本口径**：L2 无内置模型，为宿主注入 `summarize`；350 CNY 是 V2 `glm-4.6` 4/16 费率下对 23,867 个会话
+   全量摘要的封顶价（349.4；去重 281.0），贵在先行全量付费、零缓存命中、16 CNY/M 输出。lazy 触达约 7.3·k CNY
+   （k=3≈22、k=5≈37），DeepSeek 全量 ≈150.8，确定性/本地 0 CNY；均未派发。
+3. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；
+   **cortex 仍非 SOTA**，本轮 0 付费。

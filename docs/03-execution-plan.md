@@ -12851,3 +12851,10 @@ cortex-docs `check-analysis-record` `51525105744`（`8083bee5`）success。运�
 cap 24.89，run=3 q=51/63 处中止，实付 24.5394），shard 4–7 在途；已付片段合计 88.468555 CNY，未结算。
 
 **§236.349 更新（V2 `51498913341` 终态：4 片成功 / 4 片因分片上限失败，合并拒绝，0 新增付费，结算 ¥201.907181）**：V2 于 08:54Z 结束，**failure**。成功：shard 0/1/2/4（18.231762 / 26.970306 / 18.727087 / 18.406026 CNY；feature 98.41% / 92.06% / 92.06% / 95.16%）。失败：shard 3/5/6/7 均为 `SpendCapExceededError`（无 429/配额拒绝）：24.5394（cap 24.89，run3 q51/63）、31.9064（cap 32.46，q24/62）、33.1626（cap 32.96，q62/62，在 settle 处拒绝）、29.9636（cap 30.49，q56/62）。分片实付合计 **201.907181**，距 220 全局上限尚余 **18.092819**，但分片上限不可转移。`merge` 按规则拒绝（missing shard(s) 3,5,6,7），`compare` skipped；**无可采纳 500 题读数，P1 不改**（仍为 run `51354405144`：91.75% vs 93.05%，promptIdentity 1 missing 不可采）。证据：`evidence/longmemeval/provider-portability-v2.json`。根因：分片上限取自单次历史账单份额 + 17% 余量，对 run=3 的 reasoning 输出方差不足；下次须按最坏实测值 + 可转移尾部备用重定，并在派发前获批。累计成本 **¥867.813085**（本轮 V2 结算 ¥201.907181，其余 ¥0）。
+
+**§236.350 更新（T3 资产发现实现，0 CNY）**：cortex `1acbcecd`。`planAssetDirectory`（`cortex-ai/src/agent/asset-directory.ts`）
+纯函数、按 `chars` 硬裁剪、裁剪与省略计数入值；`runDomainTools` 以 `directoryChars` 显式 opt-in 接线，缺省 prompt 字节不变，
+目录计入 `promptChars`/`budgetChars`，未知域仍 0 调用。`asset-directory.test.ts` 12 + `domain-tools.test.ts` 22、cortex-ai 509 全过，
+新文件 100/100/100/100；手册 §6.14.3、设计文档、README、能力台账（169/135）同步。**L2 成本口径**写入
+`DESIGN-LAYERED-MEMORY.md` §7.2：350 CNY 为 V2 glm-4.6 4/16 费率下全量摘要（23,867×(2,860×4+200×16)/1e6=349.4；
+去重 19,195→281.0），lazy 触达 `≈7.3·k` CNY、DeepSeek 全量 ≈150.8、确定性/本地 0 CNY，均未派发。本轮 ¥0，累计 ¥867.813085。

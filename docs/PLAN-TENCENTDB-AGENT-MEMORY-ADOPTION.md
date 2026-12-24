@@ -308,3 +308,31 @@ V2 因分片上限（份额表来自 run `51354405144`）在 shard 3/5/6/7 的 r
 P1 不改（详见 `04` §236.349 与 `evidence/longmemeval/provider-portability-v2.json`）。它再次印证本计划 §6 的
 规则：任何分片预算必须先于派发定好且对 reasoning 输出方差留足余量；T2 的 ~350 CNY L2 上界与任何后续 P1
 重派都必须单独报批。
+
+### 9.5 T3 已实现（2026-12-24，0 CNY）
+
+- **代码**：`cortex/packages/cortex-ai/src/agent/asset-directory.ts` 新增 `planAssetDirectory(surface, { chars })`，
+  返回冻结的 `{ text, entries, omittedDomains, omittedTools }`：按域名字典序渲染
+  `domain: description [tools: a, b]`（空描述渲染为 `domain [tools: …]`）；首条放不下的行按剩余预算裁剪工具列表并以
+  `…` 标注，未打印工具计入 `omittedTools`、无行域计入 `omittedDomains`（`entries` 保留该域完整工具表）；
+  `surface.list` 拒绝的域只计入 `omittedDomains`；`chars` 必须为非负整数。
+- **接线**：`ToolRunOptions` 新增可选 `directoryChars` 与 `surface.domains?`，`runDomainTools` 在
+  头部与 `TASK:` 之间打印 `PUBLISHED DOMAINS:` 块，并计入 `promptChars` / `budgetChars`；缺省不加任何字节
+  （默认 prompt 字节不变）；`directoryChars` 无 `surface.domains` 或非正整数即拒绝；未知域仍 0 调用。
+- **导出**：`@agentix-e/cortex-ai/agent` 导出 `planAssetDirectory` 与 `AssetDirectory` /
+  `AssetDirectoryOptions` / `AssetDirectorySurface`；`export-census --check` 无新 orphan。
+- **文档**：`cortex/docs/DESIGN-ASSET-DISCOVERY.md` 改为实现态（合同、裁剪与计数、门禁、未决项）；
+  `USER-MANUAL.md` §6.14.3 增可编译示例（`manual:check` 81 例）；README 索引与能力台账同步
+  （模块普查 168→169 reached / 134→135 unnamed）。
+- **验证**：`asset-directory.test.ts` 12、`domain-tools.test.ts` 22、cortex-ai 509 tests 全过；
+  `asset-directory.ts` 覆盖率 100/100/100/100；`manual:check`、`docs:crosscheck`（82/83）、
+  `prereg-status`（28 closed）通过。仍**无付费读数**，`Z5` 未派发。
+
+### 9.6 L2 成本口径（回答"用什么模型、为何 ~350 CNY"）
+
+L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 CNY** 采用 V2 编排的供应商 Zhipu
+`glm-4.6`（4 CNY/M miss prompt、16 CNY/M completion；C3 的 `deepseek-chat` 为 2/3）：23,867 会话实例 ×
+（≈2,860 prompt token × 4 + 200 completion × 16）/1e6 = **349.4 CNY**；按不同 session id（19,195）为 281.0。
+贵在三点：全量在任一问题之前付费、会话互不相同无缓存命中、200 token 输出按 16 CNY/M 计。更省的形状（均未测、未派发）：
+仅摘要检索触达的会话 `500·k·0.01464 ≈ 7.3·k` CNY（k=3 ≈ 22、k=5 ≈ 37，去重再降约 20%）；全量换 DeepSeek 费率 ≈ 150.8；
+确定性抽取或本地模型 0 API 成本。已在 `cortex/docs/DESIGN-LAYERED-MEMORY.md` §7.2 记录。

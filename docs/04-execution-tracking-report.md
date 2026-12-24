@@ -63884,3 +63884,43 @@ T2 预算讨论 / T3 设计。
 | 3 | T3 实现（`planAssetDirectory` + `runDomainTools` opt-in）与 Z5 | 未发布域 0 调用、目录字符预算、默认 prompt 不变 | ¥0 |
 | 4 | T4 擦除/溯源/可观测/配额契约 | 按预登记 | ¥0 |
 | 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |
+
+## §236.350 T3 资产发现实现与 L2 成本口径澄清（0 CNY）
+
+**一、实现（cortex `1acbcecd`，master，Lambertyan）**
+
+| 项 | 内容 |
+| --- | --- |
+| 投影 | `planAssetDirectory(surface, {chars})` → 冻结 `{text, entries, omittedDomains, omittedTools}`；域名字典序；`domain: description [tools: a, b]`；空描述 `domain [tools: …]` |
+| 裁剪 | 整行放得下就整行；首条放不下的行裁到剩余预算内的最多工具并以 `…` 结尾，未打印工具入 `omittedTools`，后续域入 `omittedDomains`；`entries` 保留该域完整工具表；不可列域只入 `omittedDomains` |
+| 校验 | `chars` 须非负整数；`directoryChars` 须正整数且要求 `surface.domains`，否则抛错 |
+| 接线 | `runDomainTools` 缺省不加字节；`directoryChars` 时在头部与 `TASK:` 间加 `PUBLISHED DOMAINS:` 块，计入 `promptChars`/`budgetChars`，不改变本域工具表与解析；未知域仍 0 调用、0 promptChars |
+| 导出 | `@agentix-e/cortex-ai/agent`: `planAssetDirectory` + `AssetDirectory`/`AssetDirectoryOptions`/`AssetDirectorySurface`；`export-census --check` 无新 orphan |
+| 文档 | `docs/DESIGN-ASSET-DISCOVERY.md` 实现态、`USER-MANUAL.md` §6.14.3（81 例）、README 索引、能力台账 168→169 / 134→135 |
+
+**二、验证**：`asset-directory.test.ts` 12、`domain-tools.test.ts` 22、cortex-ai 29 文件 509 tests；
+`asset-directory.ts` 61/61 stmts、26/26 branches、5/5 funcs、100% lines；`domain-tools.ts` 100/100/100/100；
+`manual:check` ok、`docs:crosscheck` 82/83（1 skipped）、`prereg-status` 28 closed/0 open、`ledger:check` ok。
+
+**三、L2 成本口径（答用户问题）**
+
+- **模型**：L2 是宿主注入的 `summarize`，本仓不绑定模型。350 CNY 用 V2 供应商 Zhipu `glm-4.6`
+  （4 CNY/M miss prompt、16 CNY/M completion）计算；C3 的 `deepseek-chat` 是 2/3。
+- **算术**：23,867 会话实例 ×（2,860 prompt token × 4 + 200 completion × 16）/1e6 = **349.4 CNY**；
+  按不同 session id 19,195 个为 281.0 CNY。贵的三个来源：在任何问题读取前全量付费；会话互异无缓存命中；
+  200 token 输出按 16 CNY/M 计。
+- **更省的形状**（均未测、未派发）：仅摘要检索触达会话 `500·k·0.01464 ≈ 7.3·k` CNY（k=3≈22、k=5≈37，
+  去重再降约 20%）；全量换 DeepSeek 费率 ≈150.8；确定性抽取/本地模型 0 API 成本。已写入
+  `cortex/docs/DESIGN-LAYERED-MEMORY.md` §7.2；本轮 **¥0**。
+
+**四、六问**：① 完备性：T0/T1 已上线，T2 设计落盘，T3 已实现，T4 未动；未发布 npm；② 可发布信号：**NO**
+（P1 未采纳）；③ SOTA 差距：主表未变（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一 SOTA；
+**cortex 仍非 SOTA**）；④ 位置：T3 实现推送待 CI；⑤ 剩余步骤：见下表；⑥ 成本：本轮 ¥0，累计 **¥867.813085**。
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 等 cortex Verify 与 docs check 全绿并回填 | CI green | ¥0 |
+| 2 | P1/V2 重派预算方案（最坏分片上限 + 可转移备用）待批准 | 先报预估与硬上限 | 未批 ¥0 |
+| 3 | T2 预登记与预算（lazy 触达 k 实测后再定上限） | 预登记先于派发 | 未批 ¥0 |
+| 4 | T4 擦除贯穿/溯源/可观测/配额契约 | 按预登记 | ¥0 |
+| 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |
