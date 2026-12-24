@@ -1,6 +1,6 @@
 # TencentDB-Agent-Memory 借鉴计划：补契约、接产品面、不引 Skills
 
-> 状态：**T0（分词契约）与 T1（隔离契约）已实现并通过门禁（2026-12-24）**；T2–T4 仍为计划。立项 2026-12-24。
+> 状态：**T0（分词契约）、T1（隔离契约）、T3（资产发现）已实现并通过门禁（2026-12-24）**；T2 已设计未实现，T4 仍为计划。立项 2026-12-24。
 > 依据：外部研究报告《Cortex 复刻与超越 TencentDB-Agent-Memory》（附件，2026-12-24）+ `Tencent/TencentDB-Agent-Memory`
 > 源码（HEAD `8dd01fe`）+ `AgentiX-E/cortex` 远端 `57d907be` + 本仓离线复验实验（**0 次模型调用、0 CNY**）。
 > 复验脚本与读数：`evidence/tokenizer/`（`README.md` 与 `results.json`）。
