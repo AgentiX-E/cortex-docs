@@ -63519,3 +63519,22 @@ blocked by: P1 (unrun)
 | 4 | 文档标注：白皮书状态注与 §236.342 已写；cortex-docs 提交推送后确认 CI | success | ¥0 |
 | 5 | npm 发布仍由用户执行（`NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0`） | 用户明确“先不要发布” | ¥0 |
 | 6 | 其余 aim（`S7/S8/S11/S14/C1/C3`）与 gated/off 项维持；任何新付费调用先报预估与上限 | 不擅自烧钱 | — |
+
+## §236.343 P0/P1/P2 收尾：四次 CI 门禁修复与两仓全绿
+
+**一、推送后 CI 依次暴露 4 个真实门禁失败（均 ¥0、非付费调用）**
+
+| 失败 | 门禁 | 原因 | 修复 |
+| --- | --- | --- | --- |
+| `51476635442` | `reading_render` / `ontology_neutrality` | CI 检出 cortex-docs 早于证据文件推送 → `P2` 工具读 `unrun`、文档写 `pass` | 文档先推（`0040c1aa`）后零成本重跑 |
+| 重跑后 | `ontology-neutrality` | `portability-probes.test.ts` 的否定例用了中性词表保留的树名 | `bfb14b45`：换成 `birch`，语义不变 |
+| `51479264093` | `export-census-gate` | 新增 15 个导出、7 个旧孤儿获调用者，基线未重建（2559→2574，1121→1114） | `d8892dd7`：重建 `tools/export-census-baseline.json` |
+| `51481789141` | `repo-gates` 工作流门 | 探针工作流 `pnpm --filter @agentix-e/cortex-eval... build` 的省略号不是包名 | `00a0648a`：改 `pnpm build`，与其他负载工作流一致 |
+| `51483624189` | `coverage:gate` | `spend-cap.ts` 分支 93.33%（缺 `maxTokens` 默认值与 `unpricedCalls` 缺省分支） | `cb98d5d6`：补 2 个用例，四维 100% |
+
+**二、最终状态**
+
+- cortex `Verify` run **`51486309260`**（head `cb98d5d6`）：4/4 作业（library、PostgreSQL、browser、Firefox）**success**。
+- cortex-docs `check-analysis-record` run **`51476809967`**（head `0040c1aa`）：**success**。
+- 本地复跑：新增三文件 39 passed（spend-cap 15 / probes 15 / verification 9）；`export-census-gate` 24 passed；`repo-gates` 51 passed；`acceptance-check` P2 `0 = 0 pass`；`release-signal` **publishable: YES**；`docs-crosscheck` 83/83；`readings:check` 29 readings；`format` 全通过。
+- 本轮付费成本不变：**+¥0.6861046**，累计 **¥655.254904**。
