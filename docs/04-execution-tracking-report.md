@@ -63538,3 +63538,48 @@ blocked by: P1 (unrun)
 - cortex-docs `check-analysis-record` run **`51476809967`**（head `0040c1aa`）：**success**。
 - 本地复跑：新增三文件 39 passed（spend-cap 15 / probes 15 / verification 9）；`export-census-gate` 24 passed；`repo-gates` 51 passed；`acceptance-check` P2 `0 = 0 pass`；`release-signal` **publishable: YES**；`docs-crosscheck` 83/83；`readings:check` 29 readings；`format` 全通过。
 - 本轮付费成本不变：**+¥0.6861046**，累计 **¥655.254904**。
+
+## §236.344 P1 全部完成：`SpendCap` 接入 benchmark LLM 主链路 + 受控降级回放纳入 P2 证据（¥0）
+
+**一、`SpendCap` 接入真实 benchmark LLM 路径（cortex 远端 `a120c9d6`）**
+
+- 新模块 `packages/cortex-eval/src/spend-guard.ts`：`createSpendCappedFetch(fetchFn, env, providerId, model)`。未设置 `CORTEX_SPEND_CAP_CNY` 时**原样返回 base fetch**（历史臂语义不变）；设置后对每个 HTTP attempt 在发送前 `cap.reserve(body, max_tokens, rates)`，响应后按 provider 返回的 `usage` `cap.settle(...)`；网络抛错/无 usage/非 JSON 响应保留预留。
+- 环境契约：`CORTEX_SPEND_CAP_CNY`（正有限数，设即启用）；`CORTEX_SPEND_RATES="cacheHit,cacheMiss,output"`（CNY/百万 token，缺省时用内置表 `deepseek:deepseek-chat = 0.2/2/3`、`zhipu:glm-4.6 = 0.8/4/16`；未知模型无费率则拒绝启动，绝不借用别家费率）；`CORTEX_SPEND_WORST_COMPLETION_TOKENS`（默认 8192）；`CORTEX_SPEND_REASONING_FACTOR`（默认 1，≥1）。配置非法一律在工厂构造期抛错。
+- 进程级共享：`createSpendCappedFetch` 内部按 `capCny|worst|factor` 注册唯一 `SpendCap`，每次调用携带各自的 provider 费率 —— 读者、评审、多路由读者共用**一个**余额，而不是各拿一份上限。`SpendCap.reserve/settle` 增加可选 `rates` 参数以支持此共享，原调用不变。
+- 工厂接线：`llm-factory.ts` 的 `buildReader`（`createLlmFromEnv` / `createReadersFromEnv`）把它套在 `createDeadlineFetch` 之上；`createJudgeFromEnv` 同样套用，保证读者与评审同账本。
+- 不可重试语义：`SpendCapExceededError.retryable = false`；`cortex-ai/src/retry.ts` 在 catch 中遇到 `retryable === false` 立即原样抛出，不再在重试梯上空转。新增重试用例（`retry.test.ts` 92 passed）。
+- 工作流接线：`benchmark-cortex-memory.yml` 与 `benchmark.yml` 顶层 `env` 转发 `vars.CORTEX_SPEND_CAP_CNY / RATES / WORST_COMPLETION_TOKENS / REASONING_FACTOR`；未设仓库变量时渲染为 `''`，行为与历史完全一致。
+- 测试（新增 `spend-guard.test.ts` 14 例）：环境缺省恒等、非法 cap/worst/factor/rates、未知模型拒价、发送前拒绝且 base fetch 0 次调用、真实 usage 结算释放预留、无 usage/非 JSON/传输抛错保留预留、`max_tokens` 高于 worst 生效、真实工厂 `createLlmFromEnv` 与 `createJudgeFromEnv` 在超限时于请求前抛 `SpendCapExceededError`。`spend-guard.ts` / `spend-cap.ts` 四维 100%。
+
+**二、受控降级回放进入 P2 证据（cortex-docs `guard-verification.json`）**
+
+- 新模块 `packages/cortex-eval/src/portability-replay.ts`：`controlledGuardReplay(initialBucket='as-measured')` 用**真实** `DegradationGuard` 吃一段固定 80 次调用脚本（4 个 20 窗口，每窗末尾 3 个信号）：第 1 窗 `parse-failed`×3（连续 1）；第 2 窗 `empty-completion`×3（连续 2 → `as-measured → guarded`，dominant `empty-completion` 3/3）；第 3 窗 `deadline-exceeded`×3（连续 1）；第 4 窗 `deadline-exceeded`×3（连续 2 → `guarded → minimal`，3/3）。无任何 provider 调用。
+- `PortabilityEvidence` 增加必填 `controlledReplay`；`bench/portability-probe.ts` 每次产证据时自动附带；`verifyPortabilityEvidence` 用真实 guard 重放记录的信号序列并比对终桶、步数、downgrade 链，且要求至少发生一次降级；缺失、未知信号、未知起始桶、观测数不符、无降级、篡改链均记 `violations`。
+- 已更新 `cortex-docs/evidence/portability/guard-verification.json`：新字段 `controlledReplay` 与 `controlledReplayNote`；复算 `violations = 0`、`issues = []`；`acceptance-check` 仍为 `P2 0 = 0 pass`。
+- 测试：`portability-replay.test.ts` 2 例（链内容与单向性）、`portability-verification.test.ts` 12 例（含篡改链、无降级、未知信号、计数不符、缺失、未知起始桶）；两文件覆盖率 ≥97%。
+
+**三、验证**
+
+| 检查 | 结果 |
+| --- | --- |
+| cortex-eval 全量单测 | **198 files / 4635 tests passed** |
+| cortex-ai 全量单测 | **28 files / 492 tests passed** |
+| 四个新改模块覆盖率 | 均 ≥95%（spend-cap 100 / spend-guard 100 / replay 100 / verification 97.8 branch） |
+| `export-census-gate` | **24 passed**（基线重建：export 2574→2577、orphan 1114→1113，`Downgrade` 因回放类型获调用者而退出） |
+| `typecheck` / `lint`（cortex-ai、cortex-eval） | 通过 |
+| `acceptance-check` / `release-signal` | `P2 0 = 0 pass`；`publishable: YES` 不变 |
+| `docs-crosscheck` / `readings:check` | 83/83；29 readings ok |
+| 相关工作流与文档 pytest | 98 passed；`ontology-neutrality` 0 hits；`format` 通过 |
+
+**四、成本**：**¥0**（无任何付费调用；未派发 benchmark）。
+
+**五、六问回写**：① 完备性：P1 两项（主链路预算闸、离线真实降级回放）完成；P2 证据链含 live 分类 + 受控降级回放；`P1` 研究读数仍 `stale`。② 竞品差距：无新主表读数。③ 新证据：共享预算闸 + 不可重试语义单测；受控 guard 链 `as-measured → guarded → minimal` 且独立复算 `violations=0`。④ 成本：¥0，累计 ¥655.254904 不变。⑤ 位置：P1 全部完成，等两仓 CI 绿；P2 尚未开始（用户要求先做完 P1 再讨论）。⑥ 下一步见六。
+
+**六、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | 确认 cortex `Verify`（head `a120c9d6`）与 cortex-docs `check-analysis-record` 全绿 | CI success | ¥0 |
+| 2 | 等用户讨论后再定是否做 P2（含是否为新预登记 P1 准确率重派准备预算与上限） | 用户决定 | 未批准不花 |
+| 3 | 其余 aim（`S7/S8/S11/S14/C1/C3`）与 gated/off 维持；DISO 0.9656 不回落 | 不回落 | ¥0 |
+| — | npm 发布（用户执行，仍不发布） | `NPM_TOKEN` 后 `release.yml -f dry_run=false -f version=0.1.0` | ¥0 |
