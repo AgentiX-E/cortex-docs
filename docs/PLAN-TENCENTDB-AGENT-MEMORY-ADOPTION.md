@@ -300,3 +300,11 @@
 - 本地复验：storage 15 文件 195 tests 全过；浏览器探针 Chromium 24/24、bundle 探针 4/4；
   `test_bundle_guard.py` + `test_manual_browser_probe.py` 15 passed；`bundle-guard` 两包 PASS；
   `export-census --check` 无新 orphan；`Verify` run `51531132438`（head `2fdf0d30`）四 job 全绿。
+
+### 9.4 V2 `51498913341` 终态（与本计划的预算纪律相关）
+
+V2 因分片上限（份额表来自 run `51354405144`）在 shard 3/5/6/7 的 run=3 被 `SpendCapExceededError` 中止，
+4 片成功合计 201.907181 CNY、全局余量 18.092819 CNY 不可跨片使用；合并拒绝、compare 跳过，无可采纳读数，
+P1 不改（详见 `04` §236.349 与 `evidence/longmemeval/provider-portability-v2.json`）。它再次印证本计划 §6 的
+规则：任何分片预算必须先于派发定好且对 reasoning 输出方差留足余量；T2 的 ~350 CNY L2 上界与任何后续 P1
+重派都必须单独报批。

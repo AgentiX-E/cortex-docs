@@ -63833,3 +63833,54 @@ T2 预算讨论 / T3 设计。
 | 3 | T3 资产发现契约（复用 `runDomainTools`）设计 + 实现 | 未发布域 0 调用、越界即 observation、token 上界 | ¥0 |
 | 4 | T4 擦除贯穿/溯源/可观测/配额契约 | 按预登记 | ¥0 |
 | 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |
+
+## §236.349 V2 `51498913341` 终态：分片上限导致 4/8 失败、合并拒绝（结算 ¥201.907181，累计 ¥867.813085）
+
+**一、终态**
+
+| shard | cap (CNY) | 结果 | 实付 (CNY) | 进度 / 错误 |
+| ---: | ---: | --- | ---: | --- |
+| 0 | 22.56 | success | 18.231762 | 63/63；feature 98.41%、baseline 44.44%，717 calls |
+| 1 | 33.99 | success | 26.970306 | 63/63；feature 92.06%、baseline 41.27%，743 calls |
+| 2 | 21.06 | success | 18.727087 | 63/63；feature 92.06%、baseline 38.10%，713 calls |
+| 3 | 24.89 | **failure** | 24.5394 | `SpendCapExceededError`；run 3 q51/63（23s id `8fb83627`），24.5394+0.3573 > 24.89 |
+| 4 | 21.59 | success | 18.406026 | 62/62；feature 95.16%、baseline 53.23%，711 calls |
+| 5 | 32.46 | **failure** | 31.9064 | `SpendCapExceededError`；run 3 q24/62，31.9064+0.6875 > 32.46 |
+| 6 | 32.96 | **failure** | 33.1626 | `SpendCapExceededError` at settle；run 3 q62/62（最后 1 题），33.1626 > 32.96 |
+| 7 | 30.49 | **failure** | 29.9636 | `SpendCapExceededError`；run 3 q56/62，29.9636+0.5389 > 30.49 |
+
+- 合计实付 **201.907181 CNY**，未用全局余量 **18.092819 CNY**（220 上限）；四次失败均无 embedding/LLM 配额拒绝，
+  均为分片内 `SpendCap` 拒绝（`SpendCapExceededError`），发生在 cortex-memory 臂 run=3。
+- `merge` job 失败，日志：`refusing: the merge is missing shard(s) 3, 5, 6, 7 of 8. A partial merge is not a
+  smaller population: the questions those shards would have answered are absent from every count, and the result
+  would be quoted with the full denominator.` `compare` skipped；`provider-portability-report` 未产出。
+- **判定**：V2 无可采纳读数；`P1` 保持 run `51354405144` 的读数与失败状态（promptIdentity 1 missing 不可采），
+  不从部分分片重算。证据文件：`evidence/longmemeval/provider-portability-v2.json`。
+
+**二、根因与下次预算方案（不自动重派）**
+
+- 分片上限 = run `51354405144` 实测账单份额 × 220（份额表 `tools/provider-portability-shares.json`）；分片份额
+  不可转移，因此全局仍有 18.09 CNY 时 4 个分片各自在 run=3 被拒。shard 6 只差最后一题的 settle，shard 7 在 56/62，
+  shard 3 在 51/63，缺口合计明显小于 18.09 → **若上限可跨片借调，本次本可完成**。
+- 下次方案（需预登记 + 用户批准后才派发）：按"最坏实测分片账单（本轮 33.16/32.96/31.91 vs 原 21.28/27.75/26.06）
+  + 尾部备用"重算 cap；或设 15% 全局备用池并在分片触顶时由调度侧再批；不得用本次部分数据补算 P1。
+
+**三、成本与六问**
+
+- 成本：V2 结算 **¥201.907181**（此前记录为未结算）；累计已结算 **¥867.813085**（上一轮 ¥665.905904）。本轮除 V2
+  外 0 元付费调用。
+- 六问：① 完备性：T0/T1 已推送且 Verify `51534795626`（head `4eb88c10`，含 T3 设计推送）四 job 全绿；T2/T3 设计
+  落盘；T4 未动；② 竞品差距：主表读数未动（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`；DISO 0.9656 唯一
+  SOTA）；③ 新证据：V2 分片实付与失败形态（4/8 触顶、全局余量 18.09）、T2 成本上界（全会话 L2 ~¥350）；④ 费用：
+  ¥201.907181（V2 结算），累计 ¥867.813085；⑤ 位置：两仓 CI 绿，V2 失败且不可采，P1 仍未采纳；⑥ 下一步：与用户
+  确认 P1/V2 重派预算方案（先报上限）→ 再谈 T2 付费抽取；T3 设计已写、实现待做；T4 未动。
+
+**四、剩余步骤**
+
+| # | 剩余项 | 判据 | CNY |
+| --- | --- | --- | ---: |
+| 1 | V2 重派预算方案（最坏分片上限 + 可转移备用）待用户批准 | 先报预估与硬上限 | 未批 ¥0 |
+| 2 | T2 预登记与预算（全会话 L2 ~¥350 或按检索触达裁剪） | 预登记先于派发 | 未批 ¥0 |
+| 3 | T3 实现（`planAssetDirectory` + `runDomainTools` opt-in）与 Z5 | 未发布域 0 调用、目录字符预算、默认 prompt 不变 | ¥0 |
+| 4 | T4 擦除/溯源/可观测/配额契约 | 按预登记 | ¥0 |
+| 5 | 非 CJK 非拉丁文字分词列为 T0 后续；不发布 npm | 用户决定 | ¥0 |

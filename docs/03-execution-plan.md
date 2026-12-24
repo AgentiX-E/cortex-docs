@@ -12849,3 +12849,5 @@ cortex-docs `check-analysis-record` `51525105744`（`8083bee5`）success。运�
 （storage 195、浏览器 24/24 + bundle 4/4、pytest 15）。**V2 `51498913341`**：shard 0/1/2 success（18.231762 /
 26.970306 / 18.727087 CNY），**shard 3 failure**（`SpendCapExceededError`：spent 24.5394 + reserved 0.3573 >
 cap 24.89，run=3 q=51/63 处中止，实付 24.5394），shard 4–7 在途；已付片段合计 88.468555 CNY，未结算。
+
+**§236.349 更新（V2 `51498913341` 终态：4 片成功 / 4 片因分片上限失败，合并拒绝，0 新增付费，结算 ¥201.907181）**：V2 于 08:54Z 结束，**failure**。成功：shard 0/1/2/4（18.231762 / 26.970306 / 18.727087 / 18.406026 CNY；feature 98.41% / 92.06% / 92.06% / 95.16%）。失败：shard 3/5/6/7 均为 `SpendCapExceededError`（无 429/配额拒绝）：24.5394（cap 24.89，run3 q51/63）、31.9064（cap 32.46，q24/62）、33.1626（cap 32.96，q62/62，在 settle 处拒绝）、29.9636（cap 30.49，q56/62）。分片实付合计 **201.907181**，距 220 全局上限尚余 **18.092819**，但分片上限不可转移。`merge` 按规则拒绝（missing shard(s) 3,5,6,7），`compare` skipped；**无可采纳 500 题读数，P1 不改**（仍为 run `51354405144`：91.75% vs 93.05%，promptIdentity 1 missing 不可采）。证据：`evidence/longmemeval/provider-portability-v2.json`。根因：分片上限取自单次历史账单份额 + 17% 余量，对 run=3 的 reasoning 输出方差不足；下次须按最坏实测值 + 可转移尾部备用重定，并在派发前获批。累计成本 **¥867.813085**（本轮 V2 结算 ¥201.907181，其余 ¥0）。

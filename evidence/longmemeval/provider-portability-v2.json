@@ -1,0 +1,123 @@
+{
+  "unit": "CNY (settled spend reported by the in-process SpendCap at refusal) and accuracy fraction",
+  "run": "51498913341",
+  "head": "440bc7bc7997116dc9f553b12efaae178ec14729",
+  "workflow": "provider-portability.yml",
+  "budgetCapCny": 220.0,
+  "shards": 8,
+  "completedShards": [
+    0,
+    1,
+    2,
+    4
+  ],
+  "failedShards": [
+    3,
+    5,
+    6,
+    7
+  ],
+  "settledPartialCny": 201.907181,
+  "unspentHeadroomCny": 18.092819,
+  "merge": {
+    "status": "refused",
+    "reason": "the merge is missing shard(s) 3, 5, 6, 7 of 8. A partial merge is not a smaller population"
+  },
+  "compare": "skipped",
+  "admissible": false,
+  "p1Changed": false,
+  "failureClass": "SpendCapExceededError in all four failed shards, all on cortex-memory run=3; no embedding or LLM quota refusal was reported",
+  "rootCause": "Per-shard caps derived from the measured bill shares of run 51354405144 with a 17% global headroom were too tight for shards 3, 5, 6 and 7: the whole dispatch settled at 201.907182 of 220 CNY (18.092818 unspent) while each of those shards was refused mid-run-3. The cap is enforced in-process per shard and unused shares are not transferable.",
+  "shardDetail": [
+    {
+      "shard": 0,
+      "capCny": 22.56,
+      "status": "success",
+      "spendCny": 18.231762,
+      "questionCount": 63,
+      "featureAccuracy": 0.9841269841269841,
+      "baselineAccuracy": 0.4444444444444444,
+      "calls": 717
+    },
+    {
+      "shard": 1,
+      "capCny": 33.99,
+      "status": "success",
+      "spendCny": 26.970306,
+      "questionCount": 63,
+      "featureAccuracy": 0.9206349206349206,
+      "baselineAccuracy": 0.4126984126984127,
+      "calls": 743
+    },
+    {
+      "shard": 2,
+      "capCny": 21.06,
+      "status": "success",
+      "spendCny": 18.727087,
+      "questionCount": 63,
+      "featureAccuracy": 0.9206349206349206,
+      "baselineAccuracy": 0.38095238095238093,
+      "calls": 713
+    },
+    {
+      "shard": 3,
+      "capCny": 24.89,
+      "status": "failure",
+      "spendCny": 24.5394,
+      "system": "cortex-memory",
+      "reached": 47,
+      "total": 63,
+      "run": 3,
+      "error": "spend cap reached: spent 24.5394 CNY plus outstanding reservations 0.3573 CNY exceeds the 24.8900 CNY cap; no request was sent",
+      "progress": "died on cortex-memory run=3 q=51/63 id=8fb83627 at +596.6s"
+    },
+    {
+      "shard": 4,
+      "capCny": 21.59,
+      "status": "success",
+      "spendCny": 18.406026,
+      "questionCount": 62,
+      "featureAccuracy": 0.9516129032258065,
+      "baselineAccuracy": 0.532258064516129,
+      "calls": 711
+    },
+    {
+      "shard": 5,
+      "capCny": 32.46,
+      "status": "failure",
+      "spendCny": 31.9064,
+      "system": "cortex-memory",
+      "reached": 20,
+      "total": 62,
+      "run": 3,
+      "error": "spend cap reached: spent 31.9064 CNY plus outstanding reservations 0.6875 CNY exceeds the 32.4600 CNY cap; no request was sent",
+      "progress": "died on cortex-memory run=3 q=24/62 id=27016adc at +239.9s"
+    },
+    {
+      "shard": 6,
+      "capCny": 32.96,
+      "status": "failure",
+      "spendCny": 33.1626,
+      "system": "cortex-memory",
+      "reached": 61,
+      "total": 62,
+      "run": 3,
+      "error": "spend cap reached: spent 33.1626 CNY plus outstanding reservations 0.0000 CNY exceeds the 32.9600 CNY cap; no request was sent",
+      "progress": "died on cortex-memory run=3 q=62/62 id=eaca4986 at +1039.4s"
+    },
+    {
+      "shard": 7,
+      "capCny": 30.49,
+      "status": "failure",
+      "spendCny": 29.9636,
+      "system": "cortex-memory",
+      "reached": 52,
+      "total": 62,
+      "run": 3,
+      "error": "spend cap reached: spent 29.9636 CNY plus outstanding reservations 0.5389 CNY exceeds the 30.4900 CNY cap; no request was sent",
+      "progress": "died on cortex-memory run=3 q=56/62 id=e9327a54 at +929.9s"
+    }
+  ],
+  "verdict": "No 500-question provider-portability reading is produced. P1 stays on run 51354405144 (91.75% vs 93.05%, promptIdentity inadmissible: 1 missing) and is not re-graded from partial shards. A re-dispatch requires a new registration whose per-shard caps use worst-observed per-shard bills plus a transferable contingency, and explicit budget approval.",
+  "note": "Costs are the amount the SpendCap reported as spent when it refused the next request; shard 6 refused at settle after the last question of run 3. No request was sent after the refusal."
+}

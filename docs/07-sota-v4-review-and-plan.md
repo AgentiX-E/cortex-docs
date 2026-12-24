@@ -4006,3 +4006,16 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
    下次分片上限按最坏实测 + 尾部备用重定。
 5. **SOTA 位置不变**：主表读数（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA）
    未动；本轮无付费调用。
+
+## 46 第 149 轮：V2 分片上限终判与 T3/T2 设计（¥201.907181，累计 ¥867.813085）
+
+1. **V2 `51498913341` 终态 failure**：shard 0/1/2/4 success（feature 98.41 / 92.06 / 92.06 / 95.16%），
+   shard 3/5/6/7 均 `SpendCapExceededError`（run=3；已付 24.5394 / 31.9064 / 33.1626 / 29.9636），
+   合计 **201.907181**，全局余量 18.092819 无法跨片转移；`merge` 拒绝（missing shards 3,5,6,7），`compare` skipped。
+   未产出可采纳 500 题读数，**P1 不改**；证据 `evidence/longmemeval/provider-portability-v2.json`。不从
+   部分分片重算；重派需新预登记与预算批准。
+2. **T3 设计**：`cortex/docs/DESIGN-ASSET-DISCOVERY.md` —— 在现有 `ToolSurface`（`domains`/`list`/`resolve`/`render`）
+   上做纯函数、按显式字符预算截断的目录投影；不建 Skills 实体/清单/权限/迁移/UI；未发布域 0 调用与越界 observation
+   已是现有运行时性质，设计只补发现面并将三条门写成可测属性。
+3. **SOTA 位置不变**：主表读数（`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA）不动；
+   P1 仍是唯一未采纳项；本轮成本全部来自已批 V2。
