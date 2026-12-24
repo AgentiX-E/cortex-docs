@@ -63618,7 +63618,7 @@ blocked by: P1 (unrun)
 | cortex `efficiency-frontier.test.ts` | 67 passed |
 | `export-census --check` | 无新 orphan |
 | `acceptance-check` / `readings:check` / `docs:crosscheck` | 7 aim 未达 / 29 ok / 82/83 verified |
-| 两仓 CI | cortex `Verify 51511325877`、cortex-docs `check-analysis-record 51511351850`（在途/排队） |
+| 两仓 CI | cortex-docs `51511515354` success；cortex `Verify 51511325877`（`3768be75`）因 `acceptance.ts` 一处行尾空格 prettier 失败 → 修正 `57d907be`，`Verify 51513630244` **success** |
 
 **六、成本**：**+¥10.651**（`51503006642`），累计 **¥665.905904**；V2 `51498913341` 未结算（上限 ¥220）。
 
