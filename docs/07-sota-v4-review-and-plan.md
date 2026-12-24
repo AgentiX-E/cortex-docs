@@ -4031,3 +4031,25 @@ instrument reach: 2 every-question, 6 never, 1 conditional (0 active in the regi
    （k=3≈22、k=5≈37），DeepSeek 全量 ≈150.8，确定性/本地 0 CNY；均未派发。
 3. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；
    **cortex 仍非 SOTA**，本轮 0 付费。
+
+## 48 第 151 轮：V2 不重派、DeepSeek L2 计价与 T2 抽取式 L2 实现（0 CNY；累计 ¥867.813085）
+
+1. **账与授权**：P2 预算由 2026-12-24 10:56「可以，就按这个预算方案开始做」批准（A 预期 ¥188/上限 ¥220、
+   B ¥18/¥40、C ¥36/¥80、总上限 ¥340）。A（V2）实付 ¥201.907181、B（C3 冷缓存）¥10.651、C 未派发；
+   P2 已花 ¥212.558，累计 ¥867.813085。V2 失败于分片 cap 不可转移（4 片触顶、全局余量 ¥18.09 作废、merge 拒绝）。
+   **V2 不重派；P1 冻结，不再为它花一分钱**；上轮把「重派方案」列为下一步第一条的写法已撤回。
+2. **L2 用 DeepSeek**：L2 不绑模型（宿主注入 `summarize`）。DeepSeek 2/3 费率下全量 23,867 会话 ¥150.84
+   （去重 19,195 → ¥121.31），lazy `3.16·k`（k=3 ¥9.5、k=5 ¥15.8），抽取式/本地 ¥0。成本 90% 在输入，
+   缩输出无用、缩输入或减会话才省；全量 ingest 形状继续拒绝。
+3. **零成本落地**：`cortex-memory/src/layers.ts` 实现 L2 记录契约、确定性 `extractiveSessionSummary` 与
+   `createLazySessionSummaries`（单飞 memo、失败不缓存、provenance 校验、erase）；24 tests，新文件 100% 覆盖；
+   设计文档 §7.2/§7.3 同步；普查新增 `layered-memory-api` 组（exports 2606 / orphans 1126）。
+4. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；
+   **cortex 仍非 SOTA**，本轮 0 付费、无在途 run。
+
+**§236.351 更新（V2 不重派 + DeepSeek L2 计价 + T2 抽取式 L2，0 CNY）**：V2 `51498913341` 结算 ¥201.907181
+（在已批 ¥220 内），4/8 片因分片 cap 失败、merge 拒绝、无可采读数；P1 冻结（91.75% vs 93.05%，不可采）。
+L2 换 DeepSeek（2/3 CNY/M）：全量 ¥150.84、去重 ¥121.31、lazy `3.16·k`（k=3 ¥9.5 / k=5 ¥15.8）、抽取式 ¥0；
+输入占 90%。本轮新增 `cortex-memory/src/layers.ts`（`extractiveSessionSummary` + `createLazySessionSummaries`
++ `LayerFailure` 契约），24 tests、100/100/100/100，未接 prompt/擦除表面；`DESIGN-LAYERED-MEMORY.md` §7.2/§7.3 更新；
+普查基线 2593→2606 exports / 1113→1126 orphans。累计 ¥867.813085；本轮 ¥0。

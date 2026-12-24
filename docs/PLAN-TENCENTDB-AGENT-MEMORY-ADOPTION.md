@@ -336,3 +336,19 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
 贵在三点：全量在任一问题之前付费、会话互不相同无缓存命中、200 token 输出按 16 CNY/M 计。更省的形状（均未测、未派发）：
 仅摘要检索触达的会话 `500·k·0.01464 ≈ 7.3·k` CNY（k=3 ≈ 22、k=5 ≈ 37，去重再降约 20%）；全量换 DeepSeek 费率 ≈ 150.8；
 确定性抽取或本地模型 0 API 成本。已在 `cortex/docs/DESIGN-LAYERED-MEMORY.md` §7.2 记录。
+
+### 9.7 V2 不重派、L2 用 DeepSeek 的计价与抽取式 L2 实现（2026-12-24，0 CNY）
+
+- **账与授权**：P2 预算（A 包 V2 预期 ¥188/上限 ¥220、B ¥18/¥40、C ¥36/¥80、总上限 ¥340）经用户 10:56
+  回复「可以，就按这个预算方案开始做」批准。A 实付 **¥201.907181**（≤220，超预期 ¥13.9；4/8 片因分片
+  上限失败、全局余量 ¥18.09 不可转移、merge 拒绝）；B（C3 冷缓存）¥10.651；C 未派发；合计 P2 ¥212.558，
+  累计 **¥867.813085**。**决定：V2 不重派，P1 冻结不再花钱**；重派须单独点名、先报硬上限。
+- **L2 换 DeepSeek**：L2 由宿主注入 `summarize`，不绑模型。`deepseek-chat` 0.2/2/3 CNY/M：全量 23,867 会话
+  ¥150.84、去重 19,195 为 ¥121.31、lazy `500·k·0.00632 = 3.16·k`（k=3 ¥9.5、k=5 ¥15.8）、确定性抽取/本地 ¥0。
+  单条成本 90% 在输入（0.00572 vs 0.00060），缩输出无用，缩输入或减少会话才省；全量 ingest 形状继续拒绝。
+- **本轮实现（¥0）**：`cortex/packages/cortex-memory/src/layers.ts` —— `DerivedRecord`/`SessionSummary`/
+  `LayerError`/`LayerFailure` 契约、`extractiveSessionSummary`（无模型、确定性、按声明字符上限截断、provenance
+  恰为打印的 turns）、`createLazySessionSummaries`（`(sessionId, promptVersion)` memo、并发单飞、失败不缓存、
+  校验 key/版本/provenance/文本、`erase(sessionId)`）；`layers.test.ts` 24 tests，新文件 100/100/100/100。
+- **未做**：prompt 分区、擦除表面与 isolation、模型 producer（按设计 §6，不能展示擦除与隔离的层不接入 prompt）；
+  T4 未动；`Z4` 预登记待 lazy 触达 `k` 实测后写；¥2 小样需另批。

@@ -12861,3 +12861,11 @@ cap 24.89，run=3 q=51/63 处中止，实付 24.5394），shard 4–7 在途；�
 
 **§236.350 补记（CI 全绿）**：`c1ae5b07`（手册示例计数 80→81）、`9157315a`（census 基线 2589→2593），Verify
 `51558463553`（head `9157315a`）四 job 全绿；cortex-docs `24fb6a90`、`7e7e0e09` check success。本轮 ¥0。
+
+**§236.351 更新（V2 不重派、DeepSeek L2 计价、T2 抽取式 L2，0 CNY）**：P2 预算经 2026-12-24 批准（总上限 ¥340），
+A（V2）实付 ¥201.907181、B（C3 冷缓存）¥10.651、C 未派发；V2 因分片 cap 不可转移失败（merge 拒绝、无可采读数）。
+**决定不再重派 V2，P1 冻结**。L2 不绑模型：DeepSeek 2/3 费率下全量 ¥150.84、去重 ¥121.31、lazy `3.16·k`
+（k=3 ¥9.5、k=5 ¥15.8）、确定性抽取 ¥0；成本 90% 在输入。本轮实现 `cortex-memory/src/layers.ts`
+（L2 记录契约 + 确定性 `extractiveSessionSummary` + 单飞 memo `createLazySessionSummaries`），24 tests、
+100/100/100/100；未接 prompt/擦除表面，T2 余项（擦除表面+isolation+opt-in 分区+模型 producer）与 T4 均未动；
+任何付费须先报硬上限并获批。累计 ¥867.813085，本轮 ¥0。
