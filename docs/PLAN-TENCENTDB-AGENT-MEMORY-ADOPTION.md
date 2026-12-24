@@ -414,3 +414,20 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
   （91/91）；`docs:crosscheck` 82/83；普查 exports 2,628 / orphans 1,138，`census:check` 无新 orphan；
   `ledger:check` 一致；pytest 向量 11 passed；cortex 远端提交 `4d7cf6c3`、`d836ae5f`、`2ac99dca`、`bdc6e7a0`；
   最终 Verify `51582908541` 四 job 全绿。
+
+
+### 9.10 L2 模型生产者与取消语义（2026-12-24，0 CNY）
+
+- `cortex-memory/src/layer-model.ts`：`createModelSessionSummarizer({ llm, model, chars, ... })` 输出冻结
+  `SessionSummary { producer: 'model' }`。transcript 上限 `turnChars` 1,500 / `transcriptChars` 12,000，
+  空白折叠，截断轮次带省略号；prompt 与手册 §6.14.6 示例一致；`sourceTurnIds` 仅含实际打印的轮次；
+  `promptDigest = FNV-1a(promptVersion:systemPrompt)`；默认 `promptVersion = llm-summary-v1:<model>`
+  以避免跨模型共享 lazy memo 条目。拒绝按 `LayerFailure.kind`：refused（空 session/空回复）、
+  budget（`SpendCapExceededError`）、provider、timeout（预中止或迟到回复）。仍为 opt-in，产品默认抽取式，
+  端到端 lazy 派发仍须另批上限（实测 guard 按题 84.744 / 去重 75.513，建议 ¥90）。
+- 取消语义：`CompleteOptions.signal` 进入 core 接口；OpenAI 兼容适配器经 retry 器把 signal 交给
+  `fetch`，重试阶梯对调用方中止立即终态（attempts=1、retried=0、记录 exhaustion），每次尝试的 deadline
+  仍可重试；local 与 platform 适配器预中止不调用模型、回复后丢弃迟到答案。
+- 门禁：`layer-model.test.ts` 13 tests 100/100/100/100；cortex-ai 四改动文件 100%；memory 182/2,540；
+  ai 29/514；manual 84（91/91）；docs:crosscheck 82/83；census 2,632/1,140；ledger 44/boundary 67；
+  pytest 11；entry-guard 预算 1,513→1,643 KiB（读数 1,523 KiB ×1.08，注释留痕）。提交 cortex `40d635c8`。

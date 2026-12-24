@@ -4087,3 +4087,20 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    保真度，不是 LongMemEval 精度读数，产品默认仍抽取式。
 6. **CI 与 SOTA**：cortex 最终 Verify `51582908541`（head `bdc6e7a0`）四 job 全绿。SOTA 位置不变：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` `unrun`、DISO 0.9656 唯一 SOTA；
    **cortex 仍非 SOTA**；累计算术 guard ¥868.069205；无在途 run。
+
+
+## 51 第 154 轮：L2 模型生产者与可中止 LLM 调用（0 CNY；累计 guard ¥868.069205）
+
+1. **L2 模型生产者**：`layer-model.ts` 的 `createModelSessionSummarizer` 把注入 `LLM` 的一次有界
+   摘要做成产品 API：默认 memo 版本 `llm-summary-v1:<model>`（模型不进共享条目）、`promptDigest`
+   覆盖版本+模板、provenance 仅含实际打印进 prompt 的轮次、`chars` 裁剪、空白/空 session → refused、
+   spend cap → budget、provider → provider、中止 → timeout 且丢弃迟到回复；仍 opt-in，产品默认抽取式。
+2. **取消贯穿**：`CompleteOptions.signal`；OpenAI 兼容适配器透传 fetch；重试器把调用方中止视为终态
+   （attempts 1 / retried 0，不再沿阶梯付费）；local/platform 适配器调用前拒绝已中止信号、回复后丢弃
+   迟到答案。5 个新测试，改动四文件 100/100/100/100。
+3. **门禁**：memory 182 files/2,540；ai 29/514；core 113/2,713；eval 198/4,639；storage 15/195；
+   coverage:gate 328 files 0 violation；manual 84 例（91/91）；census 2,632 exports/1,140 orphans；
+   ledger 44 行 boundary 67；pytest 11；`guard:bundle` PASS。`entry-guard` 闭包实测 1,559,640 B，
+   按既有规则 1,523×1.08 重定 1,643 KiB 并记录读数。
+4. **SOTA 位置不变**：`S11` 39.6%、`S14` 85.8%、`C1` 7,326、`C3` unrun、DISO 0.9656 唯一 SOTA；
+   **cortex 仍非 SOTA**；本轮 0 付费、无在途 run；L2 端到端 lazy 仍待批（建议上限 ¥90）。

@@ -64099,3 +64099,67 @@ npm 未发布。② 可发布信号：**NO**（P1 仍 blocked、未采纳）。�
 cortex-docs 推送。⑤ 剩余步骤：确认 CI 绿；L2 端到端 lazy 需先实现模型 producer 接线并另批预算（估 guard
 按题 ¥84.7/去重 ¥75.5，建议硬上限 ¥90，**未批不派发**）；P1 保持冻结；产品成熟度/浏览器轴继续推进。
 ⑥ 成本：本轮新增 guard **¥0.25612**（公布折算 ¥0.202225），累计 guard **¥868.069205**；无在途 run。
+
+
+### §236.354 可选中 L2 模型生产者与可中止 LLM 调用（本轮 ¥0；累计 guard ¥868.069205）
+
+**一、授权与成本事实**
+
+- 本轮为常规同步/推进模板，未新增付费批准；**未派发任何 run、未调用任何模型**，本轮 **¥0**，
+  累计 guard **¥868.069205**（公布费率折算 ¥868.015310，以平台账单为准）不变；无在途 run。
+  `V2` 仍不重派、`P1` 仍冻结；L2 端到端 lazy 派发仍须另批（实测建议上限 ¥90，未批不花）。
+
+**二、L2 模型生产者（cortex `layer-model.ts`，0 CNY）**
+
+- 新增 `createModelSessionSummarizer({ llm, model, chars, ... })`：注入 `LLM` 与模型名，确定性
+  构造 transcript prompt（每轮 `turnChars` 默认 1,500、整段 `transcriptChars` 默认 12,000、空白折叠、
+  截断轮次加省略号；首轮放不下时按整段上限裁剪而非空 transcript）；返回冻结的
+  `SessionSummary { producer: 'model' }`，`sourceTurnIds` 仅为实际打印进 prompt 的轮次，`text` 按声明
+  `chars` 裁剪并去尾空白，`promptDigest = FNV-1a(promptVersion + ':' + systemPrompt)`。
+- 默认 memo 版本为 `llm-summary-v1:<model>`：把模型放进 `createLazySessionSummaries` 的
+  `(scope, sessionId, promptVersion)` 键，两个模型不会共享条目；`model` 也随版本进入 artifact，
+  无需给 `DerivedRecord` 加新字段。宿主组合：`createLazySessionSummaries({ summarize: producer.summarize,
+  promptVersion: producer.promptVersion, deadlineMs, trace })`。
+- 结构化拒绝：空 session / 全空轮次 / 空白或非字符串回复 → `LayerFailure{kind:'refused'}`；
+  `SpendCapExceededError` → `kind:'budget', retryable:false`；其他 provider 错误 →
+  `kind:'provider', retryable:true`；已触发或中途触发的 signal → `kind:'timeout', retryable:true`，
+  迟到的回复被丢弃而非交付/缓存。构造时校验 model/chars/transcriptChars/turnChars/
+  maxCompletionTokens/temperature/promptVersion。
+- **仍为 opt-in**：产品默认路径仍只用零成本抽取式生产者；本模块只在
+  `layer-model.test.ts`（13 tests，100/100/100/100）、公共入口导出与手册 §6.14.6 被引用；
+  台账边界不变（44 行 = 33 product（10 gated）/ 1 blocked / 10 instrument / 0 gap；boundary 67）。
+
+**三、取消语义贯穿（`CompleteOptions.signal`，0 CNY）**
+
+- `cortex-core/interfaces/llm.ts`：`CompleteOptions` 增可选 `signal?: AbortSignal`，已中止的信号不调用模型。
+- `cortex-ai/llm/openai-compatible.ts`：`post()` 把 signal 透传到 `fetch`；`retryableFetchWithStats`
+  已让它与每次尝试的超时合并。
+- `cortex-ai/retry.ts`：调用方 signal 已触发时视为终态——首轮 catch 即 `recordExhausted` 并抛
+  `withExhaustion`（attempts=1、retried=0），不再走重试阶梯；每次尝试内部的 deadline signal 仍按原
+  语义重试。这样层 deadline 不会在放弃后继续重试/付费。
+- `cortex-ai/local/llm.ts` 与 `web/platform-language-model.ts`：无中止钩子的适配器在调用前拒绝已中止
+  信号（不调用模型/不创建 session），并在回复后再次检查、丢弃迟到答案。新增 5 个测试
+  （retry 2、llm 1、local 1、web 1）；四个改动文件覆盖率 100/100/100/100；cortex-ai 29 files/514 tests。
+- 文档：`DESIGN-LAYERED-MEMORY.md` §5 实现注与 §7.3 模型生产者段；`DESIGN-ERASURE-PROVENANCE.md`
+  promptDigest 公式；`USER-MANUAL.md` 新增 §6.14.6（手册示例 83→84）。
+
+**四、门禁与提交**
+
+- `cortex-memory` 182 files / 2,540 tests（+1 文件 / +13）；`cortex-core` 113/2,713；`cortex-ai`
+  29/514；`cortex-eval` 198/4,639；`cortex-storage` 15/195；`coverage:gate` 328 files 0 violation。
+- `manual:check` 84 例（91/91，17 specifier）；`docs:crosscheck` 82/83；普查 exports 2,632 /
+  orphans 1,140（`census:check` 无新 orphan）；`ledger:check` 一致；`pytest` 手册向量 11 passed；
+  `guard:bundle` PASS。
+- `entry-guard` 因新增分层模块触及上限：入口闭包实测 **1,559,640 B（1,523 KiB）**，超原 1,513 KiB
+  预算 10,328 B；按仓库既有规则（读数 × 1.08，向下取整）重定为 **1,643 KiB** 并在守卫注释中记录
+  读数与规则（前次 1,402×1.08→1,513）；非放宽依赖类跳线（ONNX/原生驱动仍高两个数量级）。
+- cortex 远端提交 `40d635c8`（`feat(memory): add the opt-in L2 model producer and abort-aware LLM calls`）。
+
+**五、六问**
+
+① 完备性：T2 剩余的产品侧模型生产者与其取消语义已落地且为 opt-in；产品默认仍抽取式；npm 未发布。
+② 可发布信号：**NO**（`P1` 仍冻结、未采纳）。③ SOTA 差距：主表不变（`S11` 39.6%、`S14` 85.8%、
+`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA；**cortex 仍非 SOTA**）。④ 位置：本轮代码已推送，待
+Verify 全绿；cortex-docs 同步推送。⑤ 剩余步骤：确认 CI；L2 端到端 lazy 派发仍需先批硬上限（估 guard
+¥75.5–84.7，建议 ¥90）；P1 冻结；产品成熟度/浏览器轴无新增缺口。⑥ 成本：本轮 ¥0，累计 guard
+**¥868.069205**；无在途 run。

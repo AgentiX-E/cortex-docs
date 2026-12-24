@@ -12889,3 +12889,14 @@ id/key 擦除）与 `layer-prompt.ts`（`partitionedBuildPrompt`，`stableDigest
 抽取式。门禁：四文件 62 tests 100%，memory 2,527、core 2,713、ai 509、eval 4,639、storage 195，coverage:gate
 327 files 0 violation，census 2628/1138，台账一致，pytest 11 passed，guard:bundle PASS。提交 cortex
 `4d7cf6c3`、`d836ae5f`、`2ac99dca`、`bdc6e7a0`；最终 Verify `51582908541` 四 job 全绿。累计 guard **¥868.069205**；未重派 V2、P1 冻结；可发布信号=否。
+
+
+**§236.354 更新（L2 模型生产者 + 可中止 LLM 调用，0 CNY）**：新增 `layer-model.ts`
+`createModelSessionSummarizer`（注入 LLM + model；默认 memo 版本 `llm-summary-v1:<model>`；
+transcript 每轮/整段上限与省略号；`chars` 裁剪；provenance 仅含打印轮次；`promptDigest` 覆盖版本与
+模板；refused/budget/provider/timeout 结构化拒绝；仍 opt-in，默认抽取式）。取消贯穿：
+`CompleteOptions.signal`，OpenAI 适配器透传 fetch，重试器把调用方中止当终态（1 次尝试不再重试），
+local/platform 适配器拒绝预中止并丢弃迟到回复。门禁：layer-model 13 tests 100%；ai 29/514 四改动
+文件 100%；memory 182/2,540；manual 84（91/91）；census 2,632/1,140；ledger 44 行 boundary 67；
+pytest 11；`entry-guard` 按 1,523×1.08 重定 1,643 KiB 并记录读数。提交 cortex `40d635c8`。累计 guard
+**¥868.069205**；无付费、无派发；可发布信号=否。
