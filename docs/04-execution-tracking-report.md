@@ -64312,3 +64312,4 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ⑤ 剩余步骤：最小成本排序为 ① 同代 `flat`×`bm25` 的 `TR` 配对（估 ¥4–6，需新预登记与批准）→ ② `C1` 成本轴（7,326 → 6,000）离线审查房间/默认配置（0 CNY）→ ③ `S11` 裸默认（39.6%）需要架构级默认改进，属于高成本轴（须报批）。`L2` 端到端 lazy 重测仍须另批（建议上限 ¥90）；V2 不重派；npm 不发布。
 ⑥ 成本：本轮 **¥12.7945**（投影 17.16，硬上限 20，未触顶）；累计 guard **¥986.338129**；无在途 run。
 
+**七、CI 终态**：cortex `bdbb8594`（实现）Verify `51707398679` 四 job 全绿、CodeQL `51707398062` success；`f6ab9948`（`USER-MANUAL.md` / `MEASURE-LEXICAL-FLOOR.md` 文档同步）Verify `51717911380` 四 job 全绿、CodeQL `51717910504` success；cortex-docs `check-analysis-record` `51718039492` success。两仓 open issues 0 / open PR 0；cortex code-scanning open 0、Dependabot open 0、secret-scanning open 0。
