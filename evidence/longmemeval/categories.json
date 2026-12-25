@@ -1,8 +1,8 @@
 {
   "$comment": "Per-capability accuracy for one dispatch, computed from ablation.featureCorrectByRun by tools/capability-ledger.py. Every number here is a repetition mean over the masks: ablation.featureByCapability carries min/avg/max across repetitions and only `avg` is the repetition mean, while `min` and `max` read 3 to 4 questions apart on the same population. Intervals are Clopper-Pearson rather than Wilson because the denominators are 72 to 127, where a normal approximation under-covers. `resolution` is the smallest true difference the population detects at 80% power and depends on the denominator, not on the repetition count.",
-  "run": "51767211533",
+  "run": "51813616563",
   "arm": "route-room",
-  "configurationFingerprint": "sha256:0a290b54e275e9d7e6e362cba2b4bd9ec737970034598738b19d084c4e36f9aa",
+  "configurationFingerprint": "sha256:7506a2c37f25d0cedc9805dcaf145fab6f0fce6a7c26abd0b2f428b177476931",
   "benchmark": "LongMemEval-S",
   "accuracySource": "repetition-mean",
   "rendering": "layered",
@@ -22,71 +22,71 @@
   "pooled": {
     "denominator": 500,
     "perRun": [
-      468,
-      469,
-      469,
-      469
+      463,
+      465,
+      470,
+      467
     ],
-    "passes": 468.75,
-    "mean": 0.9375,
-    "lower": 0.9108493724491367,
-    "upper": 0.9558157890532868,
-    "halfWidth": 0.022483208302075064,
-    "resolution": 3.032804726076783
+    "passes": 466.25,
+    "mean": 0.9325,
+    "lower": 0.9062703531926293,
+    "upper": 0.9524517533673451,
+    "halfWidth": 0.023090700087357918,
+    "resolution": 3.1433671336764415
   },
   "categories": {
     "IE": {
       "denominator": 150,
       "perRun": [
+        145,
         144,
-        141,
-        141,
-        145
+        144,
+        143
       ],
-      "passes": 142.75,
-      "mean": 0.9516666666666667,
-      "lower": 0.8976181039766762,
-      "upper": 0.97669618980353,
-      "halfWidth": 0.039539042913426914,
-      "perRunMin": 0.94,
+      "passes": 144.0,
+      "mean": 0.96,
+      "lower": 0.9149721852818014,
+      "upper": 0.9851814788851019,
+      "halfWidth": 0.03510464680165026,
+      "perRunMin": 0.9533333333333334,
       "perRunMax": 0.9666666666666667,
-      "perRunSd": 0.013743685418725561,
-      "repetitionSeOfMean": 0.006871842709362781,
-      "itemVariance": 0.03498042505592839,
-      "itemSeOfMean": 0.015270980116095668,
-      "resolution": 4.9059597030689
+      "perRunSd": 0.0054433105395181635,
+      "repetitionSeOfMean": 0.0027216552697590817,
+      "itemVariance": 0.031107382550335475,
+      "itemSeOfMean": 0.014400782976476309,
+      "resolution": 4.482536000000002
     },
     "MR": {
       "denominator": 121,
       "perRun": [
-        108,
-        113,
+        106,
+        109,
         110,
-        110
+        108
       ],
-      "passes": 110.25,
-      "mean": 0.9111570247933884,
-      "lower": 0.8431596482436807,
-      "upper": 0.9537408834039645,
-      "halfWidth": 0.055290617580141865,
-      "perRunMin": 0.8925619834710744,
-      "perRunMax": 0.9338842975206612,
-      "perRunSd": 0.017037626552139085,
-      "repetitionSeOfMean": 0.008518813276069542,
-      "itemVariance": 0.06964531680440773,
-      "itemSeOfMean": 0.023991271967424736,
-      "resolution": 7.246349541138974
+      "passes": 108.25,
+      "mean": 0.8946280991735537,
+      "lower": 0.8232862359940816,
+      "upper": 0.9415398789367833,
+      "halfWidth": 0.05912682147135084,
+      "perRunMin": 0.8760330578512396,
+      "perRunMax": 0.9090909090909091,
+      "perRunSd": 0.014114257253387878,
+      "repetitionSeOfMean": 0.007057128626693939,
+      "itemVariance": 0.08515840220385688,
+      "itemSeOfMean": 0.026529011439662794,
+      "resolution": 7.819784645881888
     },
     "KU": {
       "denominator": 72,
       "perRun": [
-        65,
-        65,
+        64,
+        64,
         65,
         64
       ],
-      "passes": 64.75,
-      "mean": 0.8993055555555556,
+      "passes": 64.25,
+      "mean": 0.8923611111111112,
       "lower": 0.7927531293332513,
       "upper": 0.9507919607293591,
       "halfWidth": 0.07901941569805393,
@@ -94,30 +94,30 @@
       "perRunMax": 0.9027777777777778,
       "perRunSd": 0.006944444444444475,
       "repetitionSeOfMean": 0.0034722222222222376,
-      "itemVariance": 0.08566852503912378,
-      "itemSeOfMean": 0.03449406652662724,
-      "resolution": 9.935596561359493
+      "itemVariance": 0.08772251564945222,
+      "itemSeOfMean": 0.034905132472303535,
+      "resolution": 10.232752644583682
     },
     "TR": {
       "denominator": 127,
       "perRun": [
+        118,
+        118,
         121,
-        120,
-        123,
-        120
+        122
       ],
-      "passes": 121.0,
-      "mean": 0.952755905511811,
-      "lower": 0.9000054860409306,
-      "upper": 0.9824674303767869,
-      "halfWidth": 0.04123097216792815,
-      "perRunMin": 0.9448818897637795,
-      "perRunMax": 0.968503937007874,
-      "perRunSd": 0.011135539861205452,
-      "repetitionSeOfMean": 0.005567769930602726,
-      "itemVariance": 0.04040901137357833,
-      "itemSeOfMean": 0.01783763414575878,
-      "resolution": 5.274320691275724
+      "passes": 119.75,
+      "mean": 0.9429133858267716,
+      "lower": 0.8796520723400167,
+      "upper": 0.972414703524989,
+      "halfWidth": 0.04638131559248615,
+      "perRunMin": 0.9291338582677166,
+      "perRunMax": 0.9606299212598425,
+      "perRunSd": 0.016232699313455327,
+      "repetitionSeOfMean": 0.008116349656727664,
+      "itemVariance": 0.043838270216223135,
+      "itemSeOfMean": 0.01857910735339567,
+      "resolution": 5.767730856103356
     },
     "ABS": {
       "denominator": 30,

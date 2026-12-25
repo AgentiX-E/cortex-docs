@@ -297,3 +297,21 @@
 - **产品侧**：`release-signal` YES（29/29、9/9、6 aim miss 带 on-miss）；台账 44 行 0 gap；npm 发布冻结。
 - **成本**：本轮刊例 **¥18.041862**；累计 guard **¥1044.240471**；无在途 run。
 
+
+
+## 23. 本轮更新（§236.365）
+
+- **room-trim 采纳落地（¥18.920072）**：处理臂 `51813616563`（head `06330e61`，500×4）T1–T5 全过；`C1`
+  **6,619 → 5,939**（≤6,000 aim，0.99x 阈值、1.35x Zep 4.4K）；`S1` 93.75% → **93.25%**（−0.30 点，多数票
+  467 → 463，p = 0.424）；`S2` 89.24%、`S3` 89.46%、`S4` 94.29%、`S5` 100.00%。47 行 = 41 pass / 5 fail（均
+  aim：R1、S7、S8、S17、S11）/ 1 unrun（C3）；**aim 缺口 6 → 5**。
+- **机制**：T4 逐字成立——379 条非 MS `promptDigest` 全同、121 条 MS 全不同、平均送达 34,894.4（max 34,999）；
+  `evidence-budget` maxRoom 35,000、medianUtilisation 0.9919、medianUnspentChars 208。
+- **采纳**：baseline `51813616563`（accuracy 0.9325 / 5939 / 指纹 `sha256:7506a2c3…`）；`REGISTERED_ROOMS`
+  `multi-session` 35,000；`arm-adoptions.json` 追加 `retired`（`retiredBy 51813616563`）；§13.385、`USER-MANUAL`、
+  `SOTA-BASELINE`、证据三件同步。
+- **SOTA**：头条 93.25% vs Recallium 98.4（差 5.15 点，C 级）；`MR` 89.46% vs MemCog 92.48（差 3.02 点）；
+  DISO 0.9656 唯一 SOTA。
+- **产品侧**：`acceptance-check` 41/47、`prereg-status` 30 closed、台账 44 行 0 gap、两仓 issues 0 / PR 0；
+  npm 发布冻结、V2 不重派。
+- **成本**：本轮刊例 ¥18.920072；累计 guard **¥1063.160543**；无在途 run（除 CI）。

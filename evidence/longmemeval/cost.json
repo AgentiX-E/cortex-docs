@@ -1,25 +1,25 @@
 {
   "primary": "perQuestionPerRun",
   "readings": {
-    "perCall": 6556.764239722635,
-    "perQuestionPerRun": 6619.0535,
-    "perQuestion": 26476.214
+    "perCall": 5874.439169139466,
+    "perQuestionPerRun": 5939.058,
+    "perQuestion": 23756.232
   },
   "inputs": {
-    "promptTokens": 13238107,
-    "calls": 2019,
+    "promptTokens": 11878116,
+    "calls": 2022,
     "questionCount": 500,
     "runs": 4,
-    "cacheHitPromptTokens": 11023733
+    "cacheHitPromptTokens": 11486076
   },
-  "retries": 19,
+  "retries": 22,
   "comparableTo": "prompt tokens delivered for one question, one repetition",
   "cap": {
-    "maxPromptChars": 48460,
+    "maxPromptChars": 35000,
     "minRoom": 24000,
-    "maxRoom": 48460,
+    "maxRoom": 35000,
     "rooms": {
-      "multi-session": 48460,
+      "multi-session": 35000,
       "temporal": 24000,
       "flat": 24000,
       "knowledge-update": 24000,
@@ -27,18 +27,18 @@
       "assistant": 24000
     },
     "roomSource": "effectivePromptChars",
-    "impliedCharsPerToken": 3.66,
+    "impliedCharsPerToken": 4.09,
     "reading": "indeterminate",
     "band": "3.5-4.7 characters per token, English prose",
     "status": "inferred",
-    "reason": "the rooms span 24,000 to 48,460 (0.495 of the widest), so one room over the mean tokens per call is scaled by the same factor and cannot answer the fill question in either direction: a delivery that filled every route still scores below the band. `tools/evidence-budget.py` measures utilisation per question against the resolved room, which is the instrument that can answer it."
+    "reason": "the rooms span 24,000 to 35,000 (0.686 of the widest), so one room over the mean tokens per call is scaled by the same factor and cannot answer the fill question in either direction: a delivery that filled every route still scores below the band. `tools/evidence-budget.py` measures utilisation per question against the resolved room, which is the instrument that can answer it."
   },
   "efficiency": {
     "state": "measured",
-    "accuracy": 0.9375,
+    "accuracy": 0.9325,
     "correct": null,
-    "perCorrectAnswerPromptTokens": 7060.323733333334,
+    "perCorrectAnswerPromptTokens": 6368.9630026809655,
     "accuracySource": "artifact"
   },
-  "run": "51767211533"
+  "run": "51813616563"
 }

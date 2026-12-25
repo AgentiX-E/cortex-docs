@@ -489,8 +489,8 @@ IE 1/150、TR 0/127，是一份"产品默认长什么样"的读数，不是治�
 
 | 维度                              | 值                                                                                   | 出处                                |
 | --------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
-| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.8%（**465.25/500**，7,326 token/问，`48098500569` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
-| 已过线的能力                      | KU <!-- reading:S2 -->89.9%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->91.1%、TR <!-- reading:S4 -->95.3% | `evidence/longmemeval/categories.json` |
+| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.3%（**466.25/500**，5,939 token/问，`51813616563` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
+| 已过线的能力                      | KU <!-- reading:S2 -->89.2%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->89.5%、TR <!-- reading:S4 -->94.3% | `evidence/longmemeval/categories.json` |
 | 未过线的能力                      | 无（`MR` 4.5 点余量小于该人口的 7.8 点分辨率下限，故仍留 `aim`）                        | 同上                                |
 | 验收判据                          | 18 条（13 gate / 5 aim，其中 1 条 accepted）                                         | `cortex/docs/ACCEPTANCE-MATRIX.md`  |
 | 受控集                            | 17 例，8 家族，三臂 + 8 消融                                                         | `tools/assumption-ablation.mjs`     |
@@ -12991,3 +12991,15 @@ resolution 对 13.23。无读数 → 未采纳未否决，`S1` 93.8%、`C1` 6,61
 `cortex/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §6、`cortex-docs/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §5、
 `04` §236.364、`07` §61、`10` §22。本轮刊例 **¥18.041862**，累计 guard **¥1044.240471**。
 
+
+
+**§236.365 更新（第 165 轮：room-trim 处理臂完成并采纳，新增刊例 ¥18.920072）**：充值后（quota 探针
+`51813088533` 199.93 CNY）在 head `06330e61` 重派处理臂 `51813616563`（`multi-session:35000`，其余五路 24,000，
+500×4，`--pair-with 51794300574`）：pooled **93.55% → 93.25%**（−0.30 点）、多数票 467 → 463（−4，p = 0.424）、
+`C1` **6,621.5 → 5,939.1**（−10.3%，≤6,000 aim 达成）；T1–T5 全过（T4：379 非 MS digest 全同、121 MS 全不同、
+MS 平均送达 34,894.4）；预测 5,899/93.06% 对实测 5,939.1/93.25%。采纳：baseline 重录 `51813616563`
+（指纹 `sha256:7506a2c3…`）、`REGISTERED_ROOMS['multi-session']=35_000`、`arm-adoptions.json` 追加 `retired`、
+§10.3/§13.385、`USER-MANUAL`、`ACCEPTANCE-MATRIX`、`SOTA-BASELINE`、三件证据重读。矩阵 `S1` **93.3%**、
+`C1` **5939**（pass）；aim 缺口 6 → 5 条。落点：`cortex/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §7、
+`cortex/docs/COST-AND-ACCURACY.md` §22、`cortex-docs/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §6、`04` §236.365、
+`07` §62、`10` §23。本轮 **¥18.920072**，累计 guard **¥1063.160543**。

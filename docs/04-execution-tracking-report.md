@@ -64885,3 +64885,77 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 告警面：cortex issues 0 / PR 0 / code-scanning 0 / Dependabot 0；cortex-docs issues 0 / PR 0，
   code-scanning 404、Dependabot 403（该仓未启用，与此前各轮相同，非本轮引入）。
 
+
+
+## §236.365 第 165 轮：充值后 room-trim 处理臂 `51813616563` 完成、T1–T5 全过并采纳（`S1` 93.25%、`C1` 5,939 达标；刊例 ¥18.920072；累计 guard ¥1063.160543）
+
+**一、做了什么**
+
+1. **充值确认**：quota 探针 `51813088533`（`probe-quota.yml`）读到 **199.93 CNY**、`is_available=true`；上一轮
+   `−0.06` 阻塞解除。
+2. **重新派发处理臂**：按 `PREREGISTRATION-ROOM-TRIM-C1`，head `06330e61`（派发时短暂把 `master` 从 `26bc4890`
+   回退到 `06330e61` 再恢复，保证 `--pair-with 51794300574` 同 commit），`--set
+   cortex_memory_max_prompt_chars=abstention:24000,assistant:24000,flat:24000,knowledge-update:24000,multi-session:35000,temporal:24000`
+   、`--budget 20`，run **`51813616563`** **success**（约 49m54s；`revision.sha = 06330e61`）。派发投影 13.23 CNY
+   （bill `51767211533`，日志 `CORTEX_DISPATCH_PROJECTION=13.23`），余额闸门通过。
+3. **配对读数**（`/tmp/r164_read.py` 处理两臂 203 MB / 208 MB 产物）：见下方表格。
+4. **T1–T5 判定**：全过 → 按预登记**采纳**（不是否决）。
+5. **采纳落地**：baseline 从处理臂重录（run `51813616563`，accuracy 0.9325、promptTokensPerQuestion 5939、指纹
+   `sha256:7506a2c3…`）；`arm-adoptions.json` 追加 `retired` 行（`maxPromptCharsByRoute`，`retiredBy 51813616563`）
+   并把历史 retired 行的 `retiredBy` 统一到新 baseline；`REGISTERED_ROOMS['multi-session']` 48,460 → **35,000**；
+   §10.3 与新增 §13.385、`USER-MANUAL`、`SOTA-BASELINE`、`ACCEPTANCE-MATRIX` 同步；`categories/cost/evidence-budget`
+   三件证据由各自工具从处理产物重读；`S16`、`C1` onMiss 文本更新。
+
+**二、两臂读数（同 head `06330e61`，500 × 4）**
+
+| 读数 | 对照 `51794300574` | 处理 `51813616563` | 差 |
+| --- | ---: | ---: | ---: |
+| pooled 准确率 | 93.55%（467/465/471/468） | **93.25%**（463/465/470/467） | −0.30 点 |
+| 题级多数票 | 467 | 463 | −4（up 5 / down 9，p = 0.424） |
+| `C1` token/题/轮 | 6,621.5 | **5,939.1** | −682.4（−10.3%） |
+| 121 条 MS 平均送达字符 | 47,935.3 | **34,894.4**（max 34,999） | −13,040.9 |
+| 平均 turns | 94.2 | 77.9 | −16.3 |
+| 缓存命中 | 94.51% | 93.95% | −0.56 点 |
+| 刊例花费（双含判官） | 9.6193 CNY | 9.3008 CNY | **18.920072 CNY** |
+
+**三、T1–T5**
+
+| 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| T1 成本 aim | ≤ 6,000 token/题/轮 | 5,939.1（0.99x） | **pass** |
+| T2 能力门 | S1 ≥ 91.0、S2 ≥ 85.0、S3 ≥ 85.0、S4 ≥ 94.0、S5 ≥ 80.0 | 93.25 / 89.24 / 89.46 / 94.29 / 100.00 | **pass** |
+| T3 配对损失界 | pooled ≥ −1.5 点、多数票 ≥ −8 题 | −0.30 点 / −4 题 | **pass** |
+| T4 机制 | 同 head 500×4；379 非 MS digest 全同；121 MS 全不同；MS 平均送达 35,000 ± 1% | 379 全同 / 121 全不同 / 34,894.4（35,000 的 −0.30%，max 34,999） | **pass** |
+| T5 预算 | 每臂 ≤ 20 CNY | 9.6193 / 9.3008 | **pass** |
+
+- 预测（5,899 / 93.06%）vs 实测（5,939.1 / 93.25%）：差 +40 token、+0.19 点，斜率与损失界都被略高估。
+- 归因：379 条非 MS prompt 字节相同，`TR` 95.08 → 94.29、`KU` 90.28 → 89.24 是重复抽样；改 prompt 的 `MR`
+  89.67 → 89.46（−0.21 点）。
+- 证据：`evidence/longmemeval/categories.json`（pooled 0.9325、`[463,465,470,467]`、IE 0.96、MR 0.894628、
+  KU 0.892361、TR 0.942913、ABS 1.0）、`cost.json`（perQuestionPerRun 5939.058、perCall 5874.439）、
+  `evidence-budget.json`（medianEvidenceChars 23,149、medianPromptTokens 5,399、maxRoom 35,000、medianUtilisation
+  0.9919、medianUnspentChars 208）；`arm-config-baseline.json` fingerprint
+  `sha256:7506a2c37f25d0cedc9805dcaf145fab6f0fce6a7c26abd0b2f428b177476931`。
+
+**四、验证**
+
+- `acceptance-check`：`S1` 0.9325、`S2` 0.892361、`S3` 0.894628、`S4` 0.942913、`S5` 1、`C1` 5939.058；47 行 =
+  41 pass / 5 fail（均 aim：R1、S7、S8、S17、S11）/ 1 unrun（C3）；**aim 缺口 6 → 5**。
+- `prereg-status --check`：30 条 30 closed / 0 open；`arm-config-record --check` ok；`arm-config-guard` 6 工作流
+  一致、10 declared departures；`ledger:check` 44 行（34 product / 10 gated / 0 blocked / 10 instrument / 0 gap）；
+  `manual:check` / `token:check` / `registration:check` ok。
+- `docs:crosscheck`：82/83 标记一致（1 skipped）；`manual-run.json` fenceLine 跟随 `USER-MANUAL.md` 改为 1629，
+  browser probe 20 passed；`packages/cortex-memory` 定测 27 passed、全量 vitest exit 0；`pytest` 定向 194 passed。
+- 重录后 `arm-config-record --record` 漏写 `accuracy`/`promptTokensPerQuestion`/`readingSource` 三字段，已手工补回
+  并过 `--check`（下一轮可修工具）。
+
+**五、位置与下一步**
+
+- **`C1` 达标**：6,619 → **5,939**（0.99x 6,000，1.35x Zep 4.4K）；`S1` 93.25%（−0.30 点）。aim 缺口只剩 5 条：
+  `R1`、`S7`、`S8`、`S17`、`S11`；`C3` 仍 unrun（配对侧不存回复）。
+- 头条 LME-S 93.25% 对 Recallium 98.4（差 5.15 点，C 级声明）；同读者档 Recallium 90.2 只写「不落后」；
+  `MR` 89.46% 对 MemCog 92.48（差 3.02 点）；DISO 0.9656 仍为唯一 SOTA。
+- 准确率头仍需读者层凭据（Opus）或新机制；房间族按预登记否证规则关闭，不再派第二切点。`L2` 端到端仍另批
+  （上限 ¥90）。npm 发布继续冻结。
+- **成本**：本轮刊例 **¥18.920072**；累计 guard **¥1063.160543**；无在途 run（除 CI）。
+- **CI 终态**：待本次采纳提交推送后回填。
