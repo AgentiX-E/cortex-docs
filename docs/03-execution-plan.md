@@ -12953,3 +12953,12 @@ token/题，不足 `C1` 的 −18%（1,326 token）→ `C1` 确认为前沿交�
 渲染（全量 ≈6,900–7,030）再缩到 33,000 → ≈5,980 token 代价 **−0.79 点**，便宜约 0.3 点。落点：
 `cortex/docs/COST-AND-ACCURACY.md` §17、`ANALYSIS-COST-MINIMISATION.md` §8、`07` §57、`04` §236.360。
 本轮 ¥0、无新 run，累计 guard **¥990.023391**。
+
+**§236.361 更新（第 161 轮：`compact` 渲染同代码代复测 + I8 覆盖门第三读，新增 ¥11.770138）**：同 head `cdd89b83`
+双臂（对照 `51745679962` / 处理 `51751496834`，`capability=MR` 121×4）：pooled 89.88% → 89.67%（**−0.25 题**）、
+prompt token **−14.22%**、送达轮次 **+10.3%**、送达字符打平 → **C1 + C2 双过**，`evidence-blocks-compact` 记为
+**成本杠杆**（非增益），全量 500 × 4 复核另立预登记（本轮不改默认）。0 CNY 的 I8 第三读：确定性 ∪ 模型 v2
+**覆盖 90.4%（85/94）首次过覆盖门**，但候选中位 1,082.5 条 / 19,384.5 字符（预算 34× / 19×）→ **门仍关**，
+下一步要「有选择规则的生成器」。落点：`cortex/tools/i8-union-coverage.mjs`、`cortex/docs/MEASURE-I8-UNION-GATE.md`、
+`cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、`evidence/longmemeval/compact-rendering-retest.json`、`04` §236.361、`07` §58。
+本轮 **¥11.770138**，累计 guard **¥1001.793529**。

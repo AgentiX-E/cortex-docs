@@ -1,0 +1,140 @@
+{
+ "$comment": "Same-code-generation two-arm test of the evidence-blocks-compact rendering on MR (121 questions x 4 repetitions), pre-registered in docs/PREREGISTRATION-COMPACT-RENDERING-RETEST.md. Control evidence-blocks-unsourced (run 51745679962), treatment evidence-blocks-compact (run 51751496834), both head cdd89b83, both capability=MR, promptContract the only arm field that differs.",
+ "row": "COMPACT-RENDERING-CONTROL",
+ "experiment": "compact-rendering-retest",
+ "head": "cdd89b83",
+ "capability": "MR",
+ "questions": 121,
+ "repetitions": 4,
+ "arms": {
+  "control": {
+   "run": 51745679962,
+   "promptContract": "evidence-blocks-unsourced",
+   "assembly": "instruction-first"
+  },
+  "treatment": {
+   "run": 51751496834,
+   "promptContract": "evidence-blocks-compact",
+   "assembly": "instruction-first"
+  }
+ },
+ "arm": {
+  "ask": "verbatim-acts",
+  "relevanceSignal": "self-index",
+  "indexEmbedding": "injected",
+  "lexicalWeighting": "flat",
+  "resolution": "layered",
+  "reader": "deepseek-chat",
+  "judge": "deepseek-chat"
+ },
+ "control": {
+  "pooledCorrect": 435,
+  "pooledJudgments": 484,
+  "pooledAccuracy": 0.8988,
+  "accuracyPerRun": [
+   0.8926,
+   0.8843,
+   0.9091,
+   0.9091
+  ],
+  "majorityCorrect": 108,
+  "strictMajorityCorrect": 108,
+  "majorityAccuracy": 0.8926,
+  "promptTokensFeatureSide": 6212406,
+  "promptTokensAll": 7389223,
+  "deliveredTurnsMean": 194.3,
+  "deliveredCharsMedian": 48344
+ },
+ "treatment": {
+  "pooledCorrect": 434,
+  "pooledJudgments": 484,
+  "pooledAccuracy": 0.8967,
+  "accuracyPerRun": [
+   0.9008,
+   0.8843,
+   0.8843,
+   0.9174
+  ],
+  "majorityCorrect": 109,
+  "strictMajorityCorrect": 110,
+  "majorityAccuracy": 0.9008,
+  "promptTokensFeatureSide": 5329252,
+  "promptTokensAll": 6477053,
+  "deliveredTurnsMean": 214.4,
+  "deliveredCharsMedian": 48307
+ },
+ "paired": {
+  "deltaQuestions": -0.25,
+  "deltaPooledPoints": -0.21,
+  "strictMajority": {
+   "control": 108,
+   "treatment": 110,
+   "up": 4,
+   "down": 2,
+   "net": 2,
+   "changed": 6
+  },
+  "majorityAgreement": "none of the 4 up / 2 down questions flips the pooled sign; the two arms are inside the 5-question noise band on 121 x 4"
+ },
+ "criteria": {
+  "C1": {
+   "threshold": -1.0,
+   "reading": -0.25,
+   "pass": true,
+   "note": "non-inferior: delta >= -1.0 questions"
+  },
+  "C2": {
+   "threshold": -0.08,
+   "reading": -0.1422,
+   "pass": true,
+   "note": "prompt tokens feature side 6212406 -> 5329252 = -14.22%"
+  },
+  "C3": {
+   "threshold": 3.0,
+   "reading": -0.25,
+   "pass": false,
+   "note": "no accuracy gain at the 89.9% level"
+  },
+  "C4": {
+   "pass": true,
+   "note": "config differs only in promptContract; 121 questions; 4 repetitions; same head"
+  },
+  "C5": {
+   "paidCny": 11.7701,
+   "capPerArmCny": 13,
+   "pass": true,
+   "note": "control 4.9067 + treatment 6.8634"
+  }
+ },
+ "usage": {
+  "control": {
+   "calls": 1243,
+   "promptTokens": 7389223,
+   "cacheHitPromptTokens": 7127611,
+   "completionTokens": 985990
+  },
+  "treatment": {
+   "calls": 1229,
+   "promptTokens": 6477053,
+   "cacheHitPromptTokens": 4965950,
+   "completionTokens": 949342
+  }
+ },
+ "costCny": {
+  "control": {
+   "cached": 1.425522,
+   "uncached": 0.523224,
+   "output": 2.95797,
+   "total": 4.906716
+  },
+  "treatment": {
+   "cached": 0.99319,
+   "uncached": 3.022206,
+   "output": 2.848026,
+   "total": 6.863422
+  },
+  "total": 11.770138
+ },
+ "decision": "C1 and C2 pass: the compact rendering is non-inferior on MR (-0.25 questions, inside noise) and cuts prompt tokens 14.2% by fitting 10.3% more turns into the same character room. C3 fails (no gain). The gate for a full 500 x 4 confirmation opens; no default changes in this round.",
+ "costNote": "The billed comparison is confounded by cache warmth: the control prompts are byte-identical to earlier archived MR runs (cache hit 96.5%) while the treatment prompts are new (cache hit 76.7%, i.e. only the within-run repetitions). Prompt tokens, not the bill, is the mechanism measure: 6,212,406 -> 5,329,252 (-14.22%)."
+}

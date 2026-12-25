@@ -64552,3 +64552,77 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 | cortex-docs `check-analysis-record` | `95820a46` | `51741504923` | **success** |
 
 - 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
+
+## §236.361 第 161 轮：`MR` 紧凑渲染的同代码代双臂复测（C1+C2 过，成本杠杆成立）+ I8 候选覆盖门第三读（并集覆盖 90.4%，预算 34× 超）
+
+**结论先行**：本轮**两个付费 run**（同 head `cdd89b83`，各 121 题 × 4 轮），复测 `evidence-blocks-compact`
+在当代代码 `MR` 水位（89.9%）上的读数：**无损、省 14.22% prompt token**（准确率 −0.25 题，在噪声带内；
+送达轮次 +10.3%）。C1（非劣）与 C2（成本）双过 → 成本杠杆成立，全量 500 × 4 的采纳复核**另立预登记**
+（本轮不派发、不改默认）。同时以 0 CNY 补了 I8 候选覆盖门的第三读：**确定性 ∪ 模型 v2 = 90.4% 覆盖
+（首次过覆盖门），但候选中位 1,082.5 条 / 19,385 字符（预算 34×）→ 门仍关**。
+
+**一、`evidence-blocks-compact` 同代码代双臂复测（`PREREGISTRATION-COMPACT-RENDERING-RETEST.md`）**
+
+| 读数 | 对照 `51745679962`（`unsourced`） | 处理 `51751496834`（`compact`） | 差 |
+| --- | ---: | ---: | ---: |
+| pooled（484 判定） | 435/484 = **89.88%** | 434/484 = **89.67%** | **−0.25 题** |
+| 逐轮正确 | 108 / 107 / 110 / 110 | 109 / 107 / 107 / 111 | — |
+| 多数票 / 严格多数 | 108 / 108 | 109 / 110 | up 4 / down 2 |
+| prompt token（feature 侧） | 6,212,406 | 5,329,252 | **−14.22%** |
+| 送达轮次均值 | 194.3 | 214.4 | **+10.3%** |
+| 送达字符中位 | 48,344 | 48,307 | −0.08%（房间打满） |
+| 实付 | ¥4.906716 | ¥6.863422 | 见下 |
+
+| # | 阈值 | 读数 | 判定 |
+| --- | --- | ---: | --- |
+| **C1** 非劣 | delta ≥ −1.0 题 | −0.25 | **pass** |
+| **C2** 成本 | prompt token ≤ −8% | −14.22% | **pass** |
+| **C3** 增益候选 | delta ≥ +3.0 题 | −0.25 | fail |
+| **C4** 机制 | — | 唯一差异 `promptContract` | **pass** |
+| **C5** 预算 | 每臂 ≤ 13 CNY | 4.91 / 6.86（合计 11.77） | **pass** |
+
+- **机制**：省下的标签字符（`stamp-on-change` 8.42% + 同角色省略 3.05%）被 `fitToBudget` 重新买成轮次——
+  同一 48,460 字符房间里装进 **+20.1 轮**（194.3 → 214.4），因此 token 降幅比 12-07 的 −10.0% 更大。
+- **如实记录的一侧**：处理臂实付高于对照（¥6.86 vs ¥4.91），原因是**缓存温度**——对照 prompt 与归档 MR run
+  逐字节相同（cache hit 96.5%），处理 prompt 是新文本（76.7%，只剩同 run 内重复命中）。机制量是 prompt
+  token，不是这对被缓存污染的钱。
+- **下一步**：全量 500 × 4 复核另立预登记（`S1` 会离开 `48098500569`，全部指纹证据要重读）；本轮**不改默认**。
+
+**二、I8 候选覆盖门第三读（0 CNY）：并集覆盖 90.4%，预算 34× 超（`cortex/tools/i8-union-coverage.mjs`）**
+
+| 候选生成器 | 题级覆盖 | item 级 | 候选中位 | 字符中位 | 门 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 确定性（`item-coverage`） | 39/94 = 41.5% | 152/269 = 56.5% | 1,077 | 19,289 | fail |
+| 模型 v2（`i8-model-candidates`） | 74/94 = 78.7% | 230/269 = 85.5% | 4 | 188.5 | fail（覆盖） |
+| **并集** | **85/94 = 90.4%** | **247/269 = 91.8%** | **1,082.5** | **19,384.5** | **fail（预算）** |
+
+- 两个列表**互补**：确定性抽取的闭类词切段吃掉了 `pair of boots` 这类短语，模型列表补上；模型列表漏掉的
+  单名词尾巴由确定性列表补上。**覆盖门首次过**（`M3` ≥ 90%）。
+- **预算门不过**，且差距 34× / 19×：模型单独 4 条 / 188.5 字符在预算内，是并集继承了确定性的体量。
+  所以门仍关，下一步要的是**会选择的生成器**（保留能覆盖的、丢掉 1,070 条其余），不是更大的列表。
+- 工具：`cortex/tools/i8-union-coverage.mjs`（`itemCandidatesByQuestion` 从 `item-coverage.mjs` 抽出复用，
+  同一份 `scoreCoverage`）；读数 `cortex/tools/i8-union-coverage.json`；测试 `tools/__tests__/test_i8_union_coverage.py`
+  （5 passed）。文档 `cortex/docs/MEASURE-I8-UNION-GATE.md`。
+
+**三、六问回写**
+
+| # | 问题 | 答复 |
+| ---: | --- | --- |
+| ① | 权威测评集/排行榜完备 | 完备；2026-12 榜单已由 `SOTA-LANDSCAPE.md` §20 收录；本轮无新增 |
+| ② | 竞品台账 | 80 行不变 |
+| ③ | 双维图/差距 | 不变：我方 93.05% @7,326 token；`MR` 89.46%（注册臂）/ 89.88%（本轮对照臂）；对头条 98.4 差 5.35 点，对同读者档 90.2 反超 2.85 点（只写「不落后」） |
+| ④ | 穷尽竞品价值 | 否；本轮净收益：`compact` 在当代代码**成本杠杆成立**（−14.22% token、无损）；I8 覆盖门首次读到 90.4%，并定位到预算而非覆盖是瓶颈 |
+| ⑤ | 还能 SOTA？ | 能，入口仍是读者层（需 Opus 级读者，无凭据）或 `MR` 枚举族（I8 现在卡在「有选择规则的生成器」） |
+| ⑥ | 自审：写死参数/自适应 | 无新增写死参数；`compact` 是合约选择，无 `dataset` 分支；I8 union 工具为纯函数、无模型调用 |
+
+**四、成本与验证**
+
+- 本轮新增 **¥11.770138**（对照 4.906716 + 处理 6.863422）；累计 guard **¥1001.793529**。
+- 新增/改动：
+  - `cortex` `db228a95`（`feat(i8): measure the candidate gate as the union of both extractors`）：
+    `tools/i8-union-coverage.mjs`、`tools/i8-union-coverage.json`、`tools/item-coverage.mjs`（抽出
+    `itemCandidatesByQuestion`）、`tools/__tests__/test_i8_union_coverage.py`、`docs/MEASURE-I8-UNION-GATE.md`、
+    `docs/README.md` 索引、`docs/AUDIT-EVIDENCE-DENSITY.md` 复测段。
+  - `cortex-docs`：预登记 `PREREGISTRATION-COMPACT-RENDERING-RETEST.md`（decided + §6 Result）、
+    `evidence/longmemeval/compact-rendering-retest.json`、本条目、`07` §58、`03`、`10` §19。
+- CI 终态见下节回填。
