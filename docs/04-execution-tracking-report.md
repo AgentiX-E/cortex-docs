@@ -65018,6 +65018,11 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `docs:crosscheck` 82/83（1 skipped）；`acceptance.test.ts` 75 passed；`test_reading_render.py` 11 passed。
 - `prereg-status --check`：**31 条 31 closed / 0 open**，GATE PASS；`arm-config-record --check` ok（20 inputs）；
   `arm-config-guard`：6 工作流一致、11 declared departures；定向 pytest 475 passed / 326 subtests。
+- CI 终态：cortex head `bf9a48fc` 的 `Verify` `51832884699` **success**（4/4 job，19:14Z 完）、
+  `Push on master` `51832884324` **success**；`e2982e2f` 的 `Verify` `51831596796` 被后续提交 concurrency
+  取消（`Push` `51831596185` success）；cortex-docs head `e7c9a699` 的 `check-analysis-record` `51834340713`
+  **success**。告警面：cortex issues 0 / PR 0 / Dependabot 0 / code-scanning 0；cortex-docs issues 0 / PR 0
+  （Dependabot 403、code-scanning 404，该仓未启用）。
 
 **四、成本**
 
