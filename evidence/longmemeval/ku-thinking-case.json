@@ -1,0 +1,170 @@
+{
+  "$comment": "KU failure anatomy of the registered arm 51813616563 (500 x 4, head 06330e61, powertrim multi-session room 35,000). Produced from the archived artifact benchmark-cortex-memory-ablation-report.json; the passes column is the sum of the four per-run correctness bits in ablation.featureCorrectByRun. The readings are a hand-checked classification of the eight non-perfect questions.",
+  "row": "KU-thinking-case",
+  "source": {
+    "run": "51813616563",
+    "sha": "06330e6176650812c24bec913e82efd76df6ed6b",
+    "capability": "KU",
+    "questionCount": 72,
+    "runs": 4
+  },
+  "ku": {
+    "n": 72,
+    "perRunCorrect": [
+      64,
+      64,
+      65,
+      64
+    ],
+    "pooledCorrect": 64.25,
+    "pooledAccuracy": 0.892361,
+    "stableFailures": [
+      "6a1eabeb",
+      "852ce960",
+      "69fee5aa",
+      "a2f3aa27",
+      "ba61f0b9",
+      "07741c45"
+    ],
+    "wobble": [
+      "89941a93",
+      "ce6d2d27",
+      "f685340e"
+    ],
+    "perfect": 63
+  },
+  "failures": [
+    {
+      "id": "6a1eabeb",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 22829,
+      "route": "knowledge-update",
+      "answer": "27:12",
+      "gold": "25 minutes and 50 seconds (or 25:50)",
+      "question": "What was my personal best time in the charity 5K run?",
+      "reading": {
+        "old": "27:12 (2023/05/23, an explicit personal best)",
+        "new": "25:50 (2023/05/30, \"hoping to beat my personal best time of 25:50\")",
+        "picker": "answered 27:12"
+      }
+    },
+    {
+      "id": "852ce960",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 22041,
+      "route": "knowledge-update",
+      "answer": "Based on the evidence, you were pre-approved for **$350,000** from Wells Fargo (mentioned in the conversation about your $325,000 house purchase). \n\nNote: In a later message (2023/11/30), you mentioned being pre-approved for $400,000, but that appears to be a different or mistaken reference, and the assistant in that exchange noted it had no access to prior conversation details. The earlier, consistent figure tied to your actual home purchase was $350,000.",
+      "gold": "$400,000",
+      "question": "What was the amount I was pre-approved for when I got my mortgage from Wells Fargo?",
+      "reading": {
+        "old": "$350,000 (pre-approval tied to the $325,000 house purchase)",
+        "new": "$400,000 (2023/11/30, \"remember when I got pre-approved for $400,000 from Wells Fargo?\")",
+        "picker": "answered $350,000 while citing the 2023/11/30 message as a mistake"
+      }
+    },
+    {
+      "id": "89941a93",
+      "passes": 1,
+      "firstCorrect": false,
+      "promptChars": 22667,
+      "route": "knowledge-update",
+      "answer": "Three",
+      "gold": "4",
+      "question": "How many bikes do I currently own?",
+      "reading": {
+        "old": "3 bikes (2023/02/22, assistant \"Three Bikes\")",
+        "new": "4 bikes (2023/10/10, \"Congratulations on the new hybrid bike ... Having four bikes\")",
+        "picker": "answered Three"
+      }
+    },
+    {
+      "id": "ce6d2d27",
+      "passes": 2,
+      "firstCorrect": false,
+      "promptChars": 23123,
+      "route": "knowledge-update",
+      "answer": "Thursday",
+      "gold": "Friday",
+      "question": "What day of the week do I take a cocktail-making class?",
+      "reading": {
+        "old": "Thursday (2023/06/16, \"cocktail-making class on Thursday\")",
+        "new": "Friday (2023/06/30, \"cocktail-making class on Fridays\")",
+        "picker": "answered Thursday"
+      }
+    },
+    {
+      "id": "f685340e",
+      "passes": 2,
+      "firstCorrect": true,
+      "promptChars": 22612,
+      "route": "knowledge-update",
+      "answer": "Based on the evidence:\n\n- **Previously**: In the evidence dated [2023/03/11 (Sat) 18:01], the user mentions \"my own weekly tennis sessions with friends.\" So previously, the user played tennis **weekly**.\n- **Now**: In the evidence dated [2023/07/30 (Sun) 04:03], the user says \"I'm planning to play tennis with my friends at the local park this Sunday, like we do every other week.\" So now, the user plays tennis **every other week**.\n\n**Answer:** Previously, I played tennis weekly with my friends at the local park; now, I play every other week.",
+      "gold": "Previously, you play tennis with your friends at the local park every week (on Sunday). Currently, you play tennis every other week (on Sunday).",
+      "question": "How often do I play tennis with my friends at the local park previously? How often do I play now?",
+      "reading": null
+    },
+    {
+      "id": "69fee5aa",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 23144,
+      "route": "knowledge-update",
+      "answer": "37",
+      "gold": "38",
+      "question": "How many pre-1920 American coins do I have in my collection?",
+      "reading": {
+        "old": "37 coins (2023/05/27, \"I have a total of 37 coins\")",
+        "new": "38 = 37 + 1 (2023/05/29, \"I just added a new coin to my collection of pre-1920 American coins\")",
+        "picker": "answered 37"
+      }
+    },
+    {
+      "id": "a2f3aa27",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 23161,
+      "route": "knowledge-update",
+      "answer": "1250",
+      "gold": "1300",
+      "question": "How many followers do I have on Instagram now?",
+      "reading": {
+        "old": "1250 followers (\"I've got 1250 followers on Instagram now\")",
+        "new": "1300 (2023/05/25, \"I think I'm close to 1300 now\")",
+        "picker": "answered 1250"
+      }
+    },
+    {
+      "id": "ba61f0b9",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 13649,
+      "route": "knowledge-update",
+      "answer": "5",
+      "gold": "6",
+      "question": "How many women are on the team led by my former manager Rachel?",
+      "reading": {
+        "old": "5 women (2023/01/18, \"the 5 women on Rachel's team of 10 people\")",
+        "new": "6 women (2023/07/20, later conversation on the same team)",
+        "picker": "answered 5"
+      }
+    },
+    {
+      "id": "07741c45",
+      "passes": 0,
+      "firstCorrect": false,
+      "promptChars": 22590,
+      "route": "knowledge-update",
+      "answer": "Under my bed.",
+      "gold": "in a shoe rack in my closet",
+      "question": "Where do I currently keep my old sneakers?",
+      "reading": {
+        "old": "under my bed (2023/05/25)",
+        "new": "in a shoe rack in my closet (2023/05/29)",
+        "picker": "answered Under my bed"
+      }
+    }
+  ],
+  "reading": "All eight failures (six stable at 0/4, two wobbling) are stale-value selections: the window carries the later statement, and the reader replies with the earlier value."
+}

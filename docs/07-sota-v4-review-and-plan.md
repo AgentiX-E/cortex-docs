@@ -4318,3 +4318,30 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    - ④ 每轮先检查 issues/PR/alerts 与两仓 CI。
 6. **观察项**：`MR` 89.46 对注册前 91.12 的 −1.66 点仍落在 121×4 噪声内；若后续派发再降，按 §13.384 回退口径执行。
 7. **成本**：本轮 **¥18.920072**；累计 guard **¥1063.160543**。
+
+## 63 第 166 轮：读者层 DeepSeek 锁定下的 `KU` 陈旧值解剖 + `thinking` 路由扩展预登记
+
+1. **做了什么（0 CNY 先行）**：①核验「偏好路由未接入」假说——**已证否**：`runBenchmark` 对声明
+   `answerPreference` 的系统直接分发（`benchmark.ts`），臂包装器转发全部 `answer*`（`bench-memory-arm.ts`），
+   `answerPreference` → `#respond(question, context, 'preference')` 渲染 `PREFERENCE_INSTRUCTION`；产物上的
+   `route: flat` 是共享房间名（`PREREGISTRATION-PREFERENCE-ROUTE.md` 已 decided，runs `45297492685` /
+   `45314580164`）。最新产物 4 道 IE 偏好错题是已知的难子集（`75832dbd`、`1d4e3b97` 两轮都未转正），不是接线缺失。
+   ②对 `51813616563` 的 `KU` 72 题做四轮掩码与错题解剖：pooled **64.25/72 = 89.24%**（64/64/65/64），
+   6 条稳定错题（0/4）+ 2 条摇摆，**8/8 都是陈旧值选择**——更晚的陈述已在交付窗口里，读者回了更早的值
+   （`6a1eabeb` 25:50→回 27:12；`852ce960` $400,000→回 $350,000 且引用 2023/11/30 却称其「有误」；
+   `a2f3aa27` 1300→回 1250；`07741c45` shoe rack→回 under my bed；`89941a93` 4→3；`ce6d2d27` Friday→Thursday；
+   `69fee5aa` 37+1→37；`ba61f0b9` 6→5）。证据：`evidence/longmemeval/ku-thinking-case.json`。
+   ③对照已关闭家族，选出最小成本最快路径：`KU` 是**唯一不在 `thinkingRoutes` 的路由**，而 220 题配对的全路由
+   thinking 臂（`41196814139` 对 `41196801892`）曾读出 `KU` 29→31（32 题 +2）、`MR` +1、`TR` +3 + `IE` −14；
+   按路由采纳后 `KU` 一直留在 disabled，**从未有过 `KU` 单独读数**。预登记
+   `PREREGISTRATION-KU-THINKING`（`thinking=multi-session+temporal+knowledge-update`、`capability=KU`、72×4，
+   对照 `51813616563`；K1 机制 / K2 ≥+3.0 题 / K3 稳定错题 ≥3 条转正 / K4 成本 / K5 人群；上限 ¥15）。
+2. **矩阵（本步未动）**：`S1` 93.25%、`C1` 5,939、aim 缺口仍 5 条（`R1` 已 accept；`S7`/`S8`/`S17`/`S11` fail；
+   `C3` unrun）。`KU` 89.24% 对同读者档 Recallium GPT-4o 94.9 是五项里对 GPT-4o 档唯一的大缺口（−5.7 点）。
+3. **产品侧 `S11`**：39.55% 的 on-miss 是交付改动——最小示例要传 `index`。本轮按该指引更新手册/快速开始
+   （见 §236.366）；该行仍是 aim fail（读数不变），但「裸装不可发布」的结论转为交付已落地。
+4. **为什么不重派已关闭的轴**：`supersede`（家族关闭，`50624272704` 的 KU +4.75 已被记录为 result）、
+   `anchor-window`（−1.85）、`session-text`（−1 题）、`readerSearch`（−0.83）、`idf`（−0.15）、`I8`（两读未过）、
+   `l2Summaries`（另批 ≤¥90）、`room`（预登记否证规则关闭）——全部不重复。
+5. **下一步**：派发 `KU` thinking（~7 CNY，~15–25 分钟）→ 按 K1–K5 读；通过则派 500×4 全量确认再移动已发布行。
+6. **成本**：本轮至今 **¥0**；累计 guard **¥1063.160543**。
