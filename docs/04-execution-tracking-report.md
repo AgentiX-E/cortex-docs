@@ -64254,8 +64254,8 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ① 完备性：产品轴最后一处 blocked 能力已关闭，台账 34/44 product、0 blocked、0 gap；`P1` 契约级 gate 已落地；累计 50 条 CodeQL 告警记录 35 修复 / 15 按规则关闭，最终 code-scanning open **0**；npm 未发布。
 ② 可发布信号：**YES**（`release-signal` 29/29 gate、9/9 产品面、7 aim miss 带 onMiss；npm 不发布是唯一剩余动作）。
 ③ SOTA 差距：**cortex 仍非 SOTA**。`S11` 39.6%、`S14` 85.8%、`C1` 7,326（>6,000）、`C3` unrun、`S7` 1.75、`S8`、`S17`；LongMemEval-S 93.05%（S1） vs Maximem Synap 95.6%；**DISO 0.9656 唯一 SOTA**。最小成本最快路径：先用零付费/离线审查对准成本轴（room/per-route、锚点邻域、默认向量通道）与 S11/S14 的已存档产物；任何付费派发先报预估与硬上限获批。
-④ 位置：cortex 三提交 `c7aa44e4`、`99cfd765`、`2af60a8a` 已推送；cortex-docs 同步本轮记录。CI 终态：Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs check-analysis-record run CI_DOCS_FINAL。
+④ 位置：cortex 三提交 `c7aa44e4`、`99cfd765`、`2af60a8a` 已推送；cortex-docs 同步本轮记录。CI 终态：Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs check-analysis-record run `51699694513` success。
 ⑤ 剩余步骤：确认新 CodeQL 扫描 0 open 与 Verify 全绿；随后按零付费优先审查 SOTA 成本轴/配置；浏览器轴无新增缺口；如要做 L2 重测须重新报批（不重派 V2）。
 ⑥ 成本：本轮 ¥0，累计 guard **¥973.543589**；无在途 run。
 
-**六、CI 终态**：cortex Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs `check-analysis-record` run CI_DOCS_FINAL；两仓 open issues 0 / open PR 0；cortex Dependabot open 0、secret-scanning open 0、code-scanning open **0**（50 条记录：35 修复 / 15 按规则关闭）（cortex-docs 的 Dependabot / secret scanning 未启用，API 返回 disabled，开启需 admin 权限）。
+**六、CI 终态**：cortex Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs `check-analysis-record` run `51699694513` success；两仓 open issues 0 / open PR 0；cortex Dependabot open 0、secret-scanning open 0、code-scanning open **0**（50 条记录：35 修复 / 15 按规则关闭）（cortex-docs 的 Dependabot / secret scanning 未启用，API 返回 disabled，开启需 admin 权限）。
