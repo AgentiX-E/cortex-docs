@@ -12913,3 +12913,15 @@ manual 85（93/93）。累计 guard **¥973.543589**；可发布信号仍 **NO**
 **§236.356 更新（P1 契约级关闭与 extraction options，0 CNY）**：按用户 2026-12-25 口径，`P1` 由「500 题 × 4 换供应商掉分 ≤ 2.0pp」改为**契约级 gate**：`providersCount ≥ 2`（两个 LLM provider 各通过 12 探针分类器 + 单向降级守卫受控回放，独立复算 `violations = 0`），读 `evidence/portability/guard-verification.json`（run `51475524183`：`deepseek-chat`、`glm-4.6`，各 65 calls、12 probes × 5 repeats；历史 500 题 1.30pp 只作佐证）。`CortexMemoryOptions.extraction` 接受 `ExtractionOptions`，构造器调用 `prepareExtraction` 建唯一 pipeline，台账转 **34/44 product、0 blocked、10 instrument、0 gap**。`acceptance-check` 29/29 gate pass、产品面 9/9、7 条 aim miss 均带 `onMiss` → `release-signal` **publishable: YES**；npm 按指令不发布。门禁：build/typecheck/lint、manual 85 例、docs:crosscheck 82/83、census、ledger、registration、arm-config、entry/bundle/assemble/install/repeat-identity/publish-metadata、pytest 4,633 passed（1 项手册 fence 已随行号更新并复跑通过）、coverage:gate 329 files 0 violation。累计 guard **¥973.543589**；cortex 非 SOTA 结论不变；下一步最小成本路径仍是 SOTA 缺口的离线/零派发审查。
 
 **§236.356 补记（2026-12-25，0 CNY）**：CodeQL 复扫在首轮修复推送后新增 3 条（两处标签正则 ReDoS #48/#49、管道测试 shell 路径 #36），已由 `2af60a8a` 修复（标签解析改线性扫描，管道测试改仓库根常量命令 + `EXPORT_CENSUS_ROOT`）；累计 50 条记录 35 修复 / 15 按规则关闭、open 0；cortex 累计三提交 `c7aa44e4`、`99cfd765`、`2af60a8a`。
+
+**§236.357 更新（S14 词法臂 `bm25` 确认性派发：91.30% 过 L1、`TR` −2.75 未过 L2 → 权衡不采纳，¥12.7945）**：run `51709656128`
+（head `bdbb8594`，59 分钟，success）四轮均值 1,826/2,000 = **91.30%**（逐轮 91.8/91.4/91.6/90.4；首轮 91.80%）≥ 88.0 →
+**L1 过**；机制 L3 过（`indexEmbedding=none` + `lexicalWeighting=bm25`，31 同 / 2 声明偏离）；L4 过（实付 **¥12.7945** ≤ 20，
+cached 3.0777 + uncached 4.6827 + output 5.0341；5,679 调用、0×429）；**L2 未过**：`TR` 89.76%→87.01%（**−2.75 点**；
+同基多数票 87.40% / −2.36），`IE` +14.34、`KU` +6.95、`MR` +5.37、`ABS` 0 → 按预登记记为权衡而非采纳，默认 `flat` 不变、
+`S14` 仍 aim 85.75%，`bm25` 轴以本预登记关闭。同代码代 `idf` run 的 `TR` 为 87.20%，说明缺口更可能是归档 run 与当代代码的
+代差；下一条可证伪假设是同代同 head 的 `flat`×`bm25` 的 `TR` 配对（127 题，估 ¥4–6，须先批准）。实现 `bdbb8594`：
+`SearchIndex.lexicalWeighting='bm25'`（k1=1.2, b=0.75，本地常量）、修复 `run-ablation.ts` 对非 idf 的静默压平、派发链透传；
+测试 `lexical-weighting.test.ts` 19、`bench-memory-arm.test.ts` 233、接线 pytest 7。累计 guard **¥986.338129**；
+cortex 仍非 SOTA（`S11` 39.6%、`S14` 85.75%、`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA）；可发布信号 **YES**（除 npm 发布）。
+

@@ -64259,3 +64259,56 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ⑥ 成本：本轮 ¥0，累计 guard **¥973.543589**；无在途 run。
 
 **六、CI 终态**：cortex Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs `check-analysis-record` run `51699694513` success；两仓 open issues 0 / open PR 0；cortex Dependabot open 0、secret-scanning open 0、code-scanning open **0**（50 条记录：35 修复 / 15 按规则关闭）（cortex-docs 的 Dependabot / secret scanning 未启用，API 返回 disabled，开启需 admin 权限）。
+
+## §236.357 S14 词法臂 `lexicalWeighting: bm25` 确认性派发（¥12.7945；累计 guard ¥986.338129）
+
+**一、结论先行**
+
+- 一次 500 题 × 4 轮派发（run **`51709656128`**，head `bdbb8594`，59 分钟，job success，注册门 31 同 / 2 声明偏离）。
+- 总体准确率四轮均值 **91.30%**（1,826/2,000；逐轮 91.8 / 91.4 / 91.6 / 90.4；首轮 91.80%）→ **L1 过**（≥ 88.0%，比归档词法臂 85.75% 高 **+5.55 点**）。
+- 能力级：`IE` 95.67%（+14.34）、`KU` 88.89%（+6.95）、`MR` 89.67%（+5.37）、`ABS` 100%（0）；**`TR` 87.01%（−2.75 点，同基多数票 87.40% / −2.36 点）→ L2 未过**。
+- 按预登记（`docs/PREREGISTRATION-S14-LEXICAL-BM25.md` §2）L1 过、L2 未过 → `bm25` 记为**权衡而非采纳**：默认 `lexicalWeighting` 保持 `flat`，`S14` 行保持 aim **85.75%**，不按同一预登记重派。
+- 机制 L3 过（artifact `indexEmbedding=none`、`lexicalWeighting=bm25`、`selfIndex.embedCalls=0`）；预算 L4 过（实付 **¥12.7945** ≤ 20，投影 17.16）。
+- 证据：`evidence/longmemeval/lexical-bm25.json`；预登记结果段 `docs/PREREGISTRATION-S14-LEXICAL-BM25.md` §5。
+
+**二、为什么做、做了什么**
+
+- 前两只单旋钮都已关闭（`idf`：89.25% 但 `TR` −2.56；`english`：+1.05 点、McNemar p=0.134 未过 C1）。零召回分析（`docs/ANALYSIS-LEXICAL-ZERO-RECALL.md`）指出 21 道零召回里 19 道是金轮被 generic 词覆盖盖章挤掉，`bm25` 的词频饱和 + 长度归一化 + 平滑 idf 正对这一机制。
+- 实现 `bdbb8594`（cortex）：`SearchIndex.lexicalWeighting` 新增 `'bm25'`（`k1=1.2, b=0.75`，本地声明常量，不导入 `cortex-core` 的 ontology façade；查询词按重复次数求和，`tf` 饱和，按轮次长度归一化，idf `ln(1+(N−df+0.5)/(df+0.5))`）；`run-ablation.ts` 修复"非 idf 一律压成 flat"的静默降级（首次离线跑 0 差异的根因），`bench-memory-arm.ts` 与 `dispatch-cortex-memory-ab.py` 同步接受并透传；`lexical-weighting.test.ts` 19 tests、`bench-memory-arm.test.ts` 233 tests、接线 pytest 7 passed。
+- 离线仪器（0 CNY，本地 `lexical-recall`）在冻结语料上先给方向：金轮 4,299 → 4,780（+481）、零召回 21 → 3、1–33% 桶 129 → 94 未暴涨；据此预登记后派发。
+
+**三、读数与判定**
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| L1 总体（四轮均值） | 1,826/2,000 = **91.30%**（逐轮 91.8 / 91.4 / 91.6 / 90.4） | ≥ 88.0% | **过** |
+| L2 各能力对归档（`43829744532`） | `TR` 89.76% → 87.01%（**−2.75**），同基多数票 87.40%（**−2.36**） | 下降 ≤ 2.0 点、`ABS` 不降 | **未过** |
+| L3 机制 | `indexEmbedding=none`、`lexicalWeighting=bm25`、`lexicalAnalysis=none` | 逐字成立 | 过 |
+| L4 实付 | **¥12.7945**（cached 3.0777 + uncached 4.6827 + output 5.0341） | ≤ 20 CNY | 过 |
+
+| 能力 | 题数 | 归档 `flat`（多数票） | 本轮 `bm25`（四轮均值） | 差（点） |
+| --- | ---: | ---: | ---: | ---: |
+| IE | 150 | 81.33% | 95.67% | **+14.34** |
+| KU | 72 | 81.94% | 88.89% | +6.95 |
+| TR | 127 | 89.76% | 87.01% | **−2.75** |
+| MR | 121 | 84.30% | 89.67% | +5.37 |
+| ABS | 30 | 100.00% | 100.00% | 0.00 |
+
+- 用量：5,679 调用、17,729,937 prompt（缓存命中 86.79%）、1,678,038 completion；5,714 请求 **0 重试、0×429、0 超时**；`truncatedCalls=0`、`unpricedCalls=0`；baseline `reference-pipeline` 43.90% 四轮均值（−47.40 点、McNemar p=7.31e-63；只作配对列）。
+- **代差注**：同代码代的 `idf` run（`51216071431`，head `c3a51d90`）`TR` 是 87.20%，与本轮 87.01% 只差 **−0.19 点**；两次总体都远高于归档 85.75%。即相对 `43829744532` 的 `TR` 缺口在加权变化前后都在，更像归档 run 与当代代码（房间表/呈现层）的代差，而不是 `bm25` 的伤害。但预登记的对照就是归档词法臂，**不因此改判 L2**；记为下一条可证伪假设：**同代、同 head 的 `flat` 对 `bm25` 配对（`TR` 127 题）**若 `TR` 差 ≤ 2.0 点且总体不降，才另立预登记把 `bm25` 送入默认切换的注册臂复核（预计 ¥4–6）。
+- `S14` 验收行不动（`85.8%` aim，来源 85.75%）；默认 `flat` 不动；`idf`、`english`、`bm25` 三条词法旋钮至此都有关闭记录。
+
+**四、SOTA 位置（未变）**
+
+- **cortex 仍非 SOTA**。`S11` 39.6%、`S14` 85.75%（本轮候选臂 91.3% 未采纳）、`C1` 7,326（>6,000）、`C3` unrun、`S7` 1.75、`S8`、`S17` 1.75；LongMemEval-S 93.05%（`S1`） vs Maximem Synap 95.6%；**DISO 0.9656 唯一 SOTA**。
+- 本轮净增：词法臂总体能力上界被推高 **+5.55 点**（85.75% → 91.30%），瓶颈从"检索送不到"转到"TR 代差"与"IE/ABS 已接近 100% 后的房间与成本轴"。
+
+**五、六问**
+
+① 完备性：产品轴无新增缺口（台账 34/44 product、0 blocked、0 gap，`release-signal` publishable YES）；本轮在词法通道拿到 91.30% 的四轮均值读数并留下可复算证据；词法加权的三条单旋钮（`idf` / `english` / `bm25`）全部有闭环结论。
+② 可发布信号：**YES**（P1 契约级 gate、29/29 gate pass、9/9 产品面；npm 按指令不发布）。
+③ SOTA 差距与竞品：见上；`S14` 若要跨 88.0% 的 aim，必须在**同代对照**下证明 `bm25` 的 `TR` 不越 2.0 点线。
+④ 位置：cortex `bdbb8594` 已推、Verify `51707398679` 四 job 绿、CodeQL `51707398062` success；cortex-docs 本轮同步三文档 + 证据。
+⑤ 剩余步骤：最小成本排序为 ① 同代 `flat`×`bm25` 的 `TR` 配对（估 ¥4–6，需新预登记与批准）→ ② `C1` 成本轴（7,326 → 6,000）离线审查房间/默认配置（0 CNY）→ ③ `S11` 裸默认（39.6%）需要架构级默认改进，属于高成本轴（须报批）。`L2` 端到端 lazy 重测仍须另批（建议上限 ¥90）；V2 不重派；npm 不发布。
+⑥ 成本：本轮 **¥12.7945**（投影 17.16，硬上限 20，未触顶）；累计 guard **¥986.338129**；无在途 run。
+

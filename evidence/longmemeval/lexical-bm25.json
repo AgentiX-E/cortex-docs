@@ -1,0 +1,142 @@
+{
+  "$comment": "S14 lexical arm with `lexicalWeighting: bm25` (k1=1.2, b=0.75) and no vector channel. Pre-registered in docs/PREREGISTRATION-S14-LEXICAL-BM25.md; one dispatch, 500 questions x 4 repetitions. The comparator is the archived flat lexical arm (run 43829744532), whose per-capability values are the majority verdict across repetitions recorded in evidence/longmemeval/lexical-index.json.",
+  "row": "S14",
+  "experiment": "lexical-bm25",
+  "run": 51709656128,
+  "head": "bdbb85943ef2b31cdc8665494d6d4026c530c695",
+  "declaredDepartures": [
+    "indexEmbedding",
+    "lexicalWeighting"
+  ],
+  "arm": {
+    "name": "cortex-memory",
+    "relevanceSignal": "self-index",
+    "indexEmbedding": "none",
+    "lexicalWeighting": "bm25",
+    "lexicalAnalysis": "none",
+    "reader": "deepseek-chat",
+    "judge": "deepseek-chat",
+    "maxTurnChars": 400,
+    "turnCutMarker": "none",
+    "promptContract": "evidence-blocks-unsourced"
+  },
+  "dataset": {
+    "name": "longmemeval",
+    "fingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "questions": 500,
+    "repetitions": 4
+  },
+  "overall": {
+    "accuracy": 0.913,
+    "accuracyFirstRepetition": 0.918,
+    "accuracyPerRun": [
+      0.918,
+      0.914,
+      0.916,
+      0.904
+    ],
+    "accuracyMajority": 0.918,
+    "correctFirstRepetition": 459,
+    "questions": 500,
+    "runs": 4,
+    "accuracySource": "recomputed from ablation.featureCorrectByRun; four-run mean"
+  },
+  "byCapability": {
+    "IE": {
+      "questions": 150,
+      "pooled": 0.9567,
+      "majority": 0.96,
+      "archivedFlat": 0.8133,
+      "deltaPointsPooled": 14.34,
+      "deltaPointsMajority": 14.67
+    },
+    "KU": {
+      "questions": 72,
+      "pooled": 0.8889,
+      "majority": 0.8889,
+      "archivedFlat": 0.8194,
+      "deltaPointsPooled": 6.95,
+      "deltaPointsMajority": 6.95
+    },
+    "TR": {
+      "questions": 127,
+      "pooled": 0.8701,
+      "majority": 0.874,
+      "archivedFlat": 0.8976,
+      "deltaPointsPooled": -2.75,
+      "deltaPointsMajority": -2.36
+    },
+    "MR": {
+      "questions": 121,
+      "pooled": 0.8967,
+      "majority": 0.9091,
+      "archivedFlat": 0.843,
+      "deltaPointsPooled": 5.37,
+      "deltaPointsMajority": 6.62
+    },
+    "ABS": {
+      "questions": 30,
+      "pooled": 1.0,
+      "majority": 1.0,
+      "archivedFlat": 1.0,
+      "deltaPointsPooled": 0.0,
+      "deltaPointsMajority": 0.0
+    }
+  },
+  "comparator": {
+    "run": 43829744532,
+    "arm": "flat",
+    "accuracy": 0.8575,
+    "byCapabilityBasis": "majority verdict per question across the four repetitions (evidence/longmemeval/lexical-index.json paired.byCapability.treatment)"
+  },
+  "usage": {
+    "calls": 5679,
+    "promptTokens": 17729937,
+    "cacheHitPromptTokens": 15388582,
+    "cacheHitShare": 0.8679,
+    "completionTokens": 1678038,
+    "retries": 0,
+    "refusals429": 0,
+    "truncatedCalls": 0,
+    "unpricedCalls": 0
+  },
+  "costCny": {
+    "cached": 3.0777,
+    "uncached": 4.6827,
+    "output": 5.0341,
+    "total": 12.7945,
+    "projection": 17.16,
+    "budgetCap": 20
+  },
+  "criteria": {
+    "L1": {
+      "threshold": 0.88,
+      "reading": 0.913,
+      "pass": true
+    },
+    "L2": {
+      "thresholdPoints": -2.0,
+      "worstCapability": "TR",
+      "deltaPointsPooled": -2.75,
+      "deltaPointsMajority": -2.36,
+      "absDeltaPoints": 0.0,
+      "pass": false
+    },
+    "L3": {
+      "indexEmbedding": "none",
+      "lexicalWeighting": "bm25",
+      "pass": true
+    },
+    "L4": {
+      "paidCny": 12.7945,
+      "capCny": 20,
+      "pass": true
+    }
+  },
+  "decision": {
+    "verdict": "trade-off, not adopted",
+    "defaultLexicalWeighting": "flat",
+    "s14Row": 0.8575,
+    "note": "L1 passed at 91.30% (four-run mean), L2 failed on TR (-2.75 points pooled, -2.36 same-basis majority, line 2.0). The same TR shortfall appears on the contemporary idf run (51216071431, TR 87.20%), so the gap against the archived run reads as code-generation drift rather than weighting harm; that is recorded as the next falsifiable hypothesis, not a reason to overturn L2."
+  }
+}
