@@ -64723,3 +64723,56 @@ McNemar **p = 1.0**）、**prompt token −9.39%**（7,305.1 → **6,619.1** 题
 | cortex I8 选择 run | `9c3a205c` | `51767278241` | **success** |
 | cortex 全量对照 / 处理 | `43ac6dc4` | `51760367627` / `51767211533` | **success** / **success** |
 | cortex-docs `check-analysis-record` | `079c168` | `51774527535` | **success**（`857461b` 的 `51768319593` 亦 success） |
+
+## §236.363 第 163 轮：`evidence-blocks-compact` 采纳落地（注册默认换到紧凑渲染，`S1` 93.75%、`C1` 6,619）
+
+**一、这一轮做完了什么**
+
+按 §236.362 的授权执行预登记的采纳条（`PREREGISTRATION-COMPACT-FULL-CONFIRMATION.md` §3 三条 + §6 的偏离记录），
+全程 **0 CNY**、无派发。两臂仍是对照 `51760367627` / 处理 `51767211533`（head `43ac6dc4`，500 × 4）。
+
+| 采纳动作 | 落点 | 结果 |
+| --- | --- | --- |
+| 派发表 `INPUTS.cortex_memory_prompt_contract` | `cortex/tools/dispatch-cortex-memory-ab.py` | `evidence-blocks-compact` |
+| 注册文档 §10.3 | `cortex/docs/PREREGISTRATION-CORTEX-MEMORY-ARM.md` §10.3 + 新 §13.384 | 同值；新增英文登记 `PREREGISTRATION-COMPACT-CONFIRMATION.md` |
+| 基线重录 | `cortex/tools/arm-config-baseline.json` | `run 51767211533`、`commit 43ac6dc4`、`accuracy 0.9375`、`promptTokensPerQuestion 6619`、指纹 `sha256:0a290b54…` |
+| 采纳账本 | `cortex/tools/arm-adoptions.json` | `promptContract` 行进 `retired`（`retiredBy 51767211533`，`criteria.R4 fired`）；`resolution` 行的 `retiredBy` 随记录一并更新 |
+| 产品默认臂 | `packages/cortex-memory/src/registered-arm.ts` | `REGISTERED_ARM.promptContract = 'evidence-blocks-compact'` |
+| 证据重读 | `cortex-docs/evidence/longmemeval/{categories,cost,evidence-budget}.json` | 由处理臂产物经各自 `--write` 重写；`S1–S5 = 93.8 / 89.9 / 91.1 / 95.3 / 100.0`，`C1 = 6619` |
+| 工作流默认 | `benchmark-cortex-memory.yml`、`benchmark-locomo.yml`、`dispatch-locomo.py`、`provider-portability.yml` | 对齐注册值；`lexical-recall.yml`、`semantic-carry.yml` 各加一条 `arm-config: … departs` 豁免（它们复现的是旧合约读数） |
+
+**二、采纳时发现并修复的一个产品交互缺陷（根因修复）**
+
+紧凑渲染对「整块同角色」会省略 `user:` 标签，而 `semantic-facts.ts` 的 `splitRecord` 正则要求
+`] <role>:` 才切分记录 → 在默认臂上 `reviewPass:'supersede'` 的授权替换全部落成 `semanticUpdateFrom === null`，
+语义携带/事实时间线/边有效期三个机制静默失效（`assemble-options`、`edge-validity` 两组测试变红）。修法：
+角色标签改为可选（日期括号仍是必需），新增 `semantic-facts.test.ts` 回归用例（无角色记录仍能切分与吸收）。
+`product-provider.test.ts` 的词项提取正则同步兼容两种渲染头；`manual-reading.test.ts` 的硬编码读数改为从基线派生。
+
+**三、关于「干净重录」的两条如实记录**
+
+- `judge.source` 由 `reader` 变 `pinned`：工作流现在固定 `CORTEX_JUDGE_MODEL=deepseek-chat`，判官模型两记录同为
+  `deepseek-chat`，属身份字段而非配置变更；`edgeTimeline` / `extraction` / `l2Summaries` / `lexicalAnalysis` 四个
+  `identity` 字段首次进入记录（旧 artifact 无此拼写），均为非派发输入。全配置指纹只随 `promptContract` 与这些键移动。
+- `extraction-ie.json`、`provider-portability.json` 保留各自注册 run 与 `48098500569` 参照：它们读的是别的实验，
+  无验收行把该参照当发布水位，且参照 artifact 已过期无法离线重读（见 §13.384 末段）。
+
+**四、验证（全绿）**
+
+- `cortex`：`pnpm test` 全 5 包 **10,649 passed**（core 2714 / storage 195 / ai 514 / eval 4652 / memory 2574）；
+  `pytest tools/__tests__` **4641 passed / 50 skipped**（首次 1 败：provider-portability 工作流环境值，已对齐）；
+  `acceptance-check` 47 行 = 29 gate 全 pass + 18 aim（11 pass / 6 fail / 1 unrun，`C1` 6619 仍 aim）；
+  `docs-crosscheck` 82/83 标记一致；`arm-config-guard` 6 工作流一致、9 条声明豁免；
+  `arm-config-record --check` ok；`manual:check`、`readings-census`、`token-basis`、`product-capability-ledger`
+  全 ok；`typecheck` / `lint` / `format` 全过。
+- 手册与 SOTA 表：`docs/USER-MANUAL.md` 的 `reader` 行 **93.75% @ 6,619**（run `51767211533`，旧 93.05 / 7,326 标注为
+  上一合约读数）；`SOTA-BASELINE.md` 头条行同改；`ACCEPTANCE-MATRIX.md` 与 `cortex-docs` 两份文档的 `reading:` 标记已刷新。
+
+**五、位置与下一步**
+
+- `S1` 93.8%（≥91.0 gate，余量 2.8 点）；`C1` 6,619（≤6,000 aim，差 **619** token ≈ 9,860 字符 `multi-session` 房间，
+  按 0.835 点/1k token 约 −0.52 点 → ~93.2%）。
+- 准确率头仍卡在读者层（无 Opus 凭据）或新机制；aim 缺口 6 条：`R1`、`S7`、`S8`、`S17`、`S11`、`C1`。
+- 观察项：`MR` −1.65 点（110→108/121）在噪声内、F1 已过；若后续派发再降，回退默认并另立预登记。
+- 产品侧：`release-signal` 仍 YES、台账 44 行 34 product / 0 gap、两仓 issues/PR 0；npm 发布按指令冻结。
+- 成本：本轮 **0 CNY**；累计 guard 仍 **¥1026.198609**。

@@ -274,3 +274,14 @@
 - **产品侧**：`release-signal` YES；台账 44 行 = 34 product / 0 blocked / 10 instrument / 0 gap；两仓 issues 0 / PR 0；
   cortex code-scanning 0 / Dependabot 0。
 - **成本**：本轮 ¥24.405080；累计 guard **¥1026.198609**。
+
+---
+
+## 21. 本轮更新（§236.363）
+
+- **采纳落地（¥0）**：`promptContract` → `evidence-blocks-compact`；基线 `51767211533`（93.75% @ 6,619）；
+  证据重读 `S1–S5 = 93.8 / 89.9 / 91.1 / 95.3 / 100.0`、`C1 = 6619`。29 gate 全 pass；aim 缺口 6 条不变。
+- **缺陷修复**：`splitRecord` 接受无角色标签的记录（紧凑渲染省略同角色 `user:`），语义携带/事实时间线/边有效期在
+  默认臂恢复；新增回归测试。
+- **产品侧**：两仓测试全绿（cortex 10,649 TS + 4,641 pytest；docs 标记 82/83 一致）；`release-signal` YES；台账不变。
+- **成本**：本轮 ¥0；累计 guard ¥1026.198609；无在途 run。

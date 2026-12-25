@@ -489,8 +489,8 @@ IE 1/150、TR 0/127，是一份"产品默认长什么样"的读数，不是治�
 
 | 维度                              | 值                                                                                   | 出处                                |
 | --------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
-| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.0%（**465.25/500**，7,326 token/问，`48098500569` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
-| 已过线的能力                      | KU <!-- reading:S2 -->90.6%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->89.5%、TR <!-- reading:S4 -->94.5% | `evidence/longmemeval/categories.json` |
+| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.8%（**465.25/500**，7,326 token/问，`48098500569` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
+| 已过线的能力                      | KU <!-- reading:S2 -->89.9%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->91.1%、TR <!-- reading:S4 -->95.3% | `evidence/longmemeval/categories.json` |
 | 未过线的能力                      | 无（`MR` 4.5 点余量小于该人口的 7.8 点分辨率下限，故仍留 `aim`）                        | 同上                                |
 | 验收判据                          | 18 条（13 gate / 5 aim，其中 1 条 accepted）                                         | `cortex/docs/ACCEPTANCE-MATRIX.md`  |
 | 受控集                            | 17 例，8 家族，三臂 + 8 消融                                                         | `tools/assumption-ablation.mjs`     |
@@ -12971,3 +12971,10 @@ prompt token **−14.22%**、送达轮次 **+10.3%**、送达字符打平 → **
 `evidence/longmemeval/compact-full-confirmation.json`、`cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、
 `cortex/docs/COST-AND-ACCURACY.md` §18、`cortex/tools/i8-select-candidates.json`、`04` §236.362、`07` §59。
 本轮 **¥24.405080**，累计 guard **¥1026.198609**。
+
+**§236.363 更新（第 163 轮：`evidence-blocks-compact` 采纳落地，新增 ¥0）**：执行预登记采纳条——派发表与 §10.3
+（新 §13.384）换 `evidence-blocks-compact`，基线按处理臂 `51767211533` 重录（93.75%、6,619 token/题/轮、指纹
+`sha256:0a290b54…`），`REGISTERED_ARM.promptContract` 换值，`arm-adoptions.json` 记 `retired`，`categories/cost/
+evidence-budget` 三件证据重读 → 矩阵 `S1` 93.8%、`C1` 6619。发现并修复 `splitRecord` 不识别无角色记录的缺陷
+（默认渲染下语义携带失效）。落点：`cortex/docs/PREREGISTRATION-COMPACT-CONFIRMATION.md`、`cortex/docs/COST-AND-ACCURACY.md`
+§19、`cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、`04` §236.363、`07` §60。本轮 **¥0**，累计 guard **¥1026.198609**。
