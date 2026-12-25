@@ -64368,3 +64368,16 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ⑤ 剩余步骤：成本轴 `C1`（`room_multi-session ≈ 27,300`，预登记 + 约 ¥17，须批准，接近 C1 阈值但以 −1.2 点为代价）→ `S17` 查询扩展（1.75 vs ≥5）→ `S7`/`S8` 重排（低于阈值）→ `S11` 裸安装 39.6% 属 `minimal` 画像的已知读数，不通过改默认处理 → `L2` 端到端另批（建议上限 ¥90）；V2 不重派；npm 不发布。
 ⑥ 成本：本轮 **¥3.6853**（硬上限 10，未触顶）；累计 guard **¥990.023391**；无在途 run。
 
+
+**六、CI 终态（2026-12-25 13:32 GMT+8 复核）**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `94328d6c` | `51728900337`（attempt 2） | **success**（4/4 job：`Verify library`、`Verify browser suites`、`Verify the browser suite on Firefox`、`Verify against PostgreSQL`） |
+| cortex CodeQL `Push on master` | `94328d6c` | `51728899710` | **success** |
+| cortex-docs `check-analysis-record` | `d70ead2c` | `51730744648` | **success** |
+
+- 首轮 `Verify`（attempt 1）在 `Verify library` 的 `tools/__tests__/test_reading_render.py::TestTheDocumentTableCarriesTheCheckersStatus::test_the_status_column_is_the_label_the_checker_prints` 失败：
+  矩阵已把 `S14` 标为 `pass` 而 `cortex-docs` 的 `evidence/longmemeval/lexical-index.json` 当时仍指向 85.75%（工具读 `aim`）。
+  这是跨仓推送时序，不是实现缺陷；`d70ead2c` 落地（91.30%）后重跑 attempt 2 全绿。
+- 告警：cortex open issues 0、open PR 0、code-scanning 0、Dependabot 0；cortex-docs open issues 0、open PR 0（code-scanning 未启用分析，Dependabot 未启用）。本轮无新增告警需处理。
