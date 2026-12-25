@@ -315,3 +315,22 @@
 - **产品侧**：`acceptance-check` 41/47、`prereg-status` 30 closed、台账 44 行 0 gap、两仓 issues 0 / PR 0；
   npm 发布冻结、V2 不重派。
 - **成本**：本轮刊例 ¥18.920072；累计 guard **¥1063.160543**；无在途 run（除 CI）。
+
+## 24. 本轮更新（§236.366）
+
+- **`S11` 转 `accept`（交付落地，`87043329` / 远端 `e2982e2f`）**：`USER-MANUAL.md` §6 最小示例传
+  `index: { k: 64 }`（词法、无需嵌入器），§6.6 的 `minimal` 仍标 **39.55%**；`manual-run.json` `fenceLine`
+  1629 → 1632；`acceptance.ts` 的 `S11` 行 `accepted: true` 并补 on-miss 交付句；`ACCEPTANCE-MATRIX.md`
+  同步。矩阵 47 行 = **41 pass / 2 accept（`R1`、`S11`）/ 3 aim（`S7`、`S8`、`S17`）/ 1 unrun（`C3`）**；
+  `release:signal` **YES**。
+- **`KU` thinking 72×4 配对（`51830920525`）K1–K5 全过**：pooled `KU` **64.25 → 70.75 / 72**
+  （89.24% → 98.26%，逐轮 70/71/71/71）；5/6 稳定错题转正 ≥3/4；72/72 `promptDigest` 相同；
+  feature 侧 1.479 CNY、总 1.7321 CNY。采纳 §13.386：默认 thinking 移到
+  `multi-session+temporal+knowledge-update`（`602efd54` / 远端 `bf9a48fc`）。
+- **全量 500×4 确认 `51833999963`** 已在同 head 派发（`--budget 20`，投影 13.23）；`S1`–`S5` 与证据文件
+  在确认落地前保持 93.25% / 5,939。
+- **产品完成度**：台账 44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap；两仓 open issues 0 /
+  open PR 0；可发布信号 = **YES（工具口径）**，唯一剩余动作是 npm 发布（按指令不做）。
+- **SOTA**：仍非 SOTA；`S1` 93.25% vs Recallium 98.4（Opus 5.5，差 5.15 点）；`MR` 89.46% vs MemCog 92.48；
+  `KU` 89.24% vs Recallium GPT-4o 94.9；**DISO 0.9656 唯一 SOTA**。
+- **成本**：本轮已结算 **¥1.7321**；全量确认在途（投影 13.23）；累计 guard 基数 ¥1063.160543。

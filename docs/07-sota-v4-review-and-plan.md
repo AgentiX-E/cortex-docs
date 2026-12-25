@@ -4336,12 +4336,34 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    按路由采纳后 `KU` 一直留在 disabled，**从未有过 `KU` 单独读数**。预登记
    `PREREGISTRATION-KU-THINKING`（`thinking=multi-session+temporal+knowledge-update`、`capability=KU`、72×4，
    对照 `51813616563`；K1 机制 / K2 ≥+3.0 题 / K3 稳定错题 ≥3 条转正 / K4 成本 / K5 人群；上限 ¥15）。
-2. **矩阵（本步未动）**：`S1` 93.25%、`C1` 5,939、aim 缺口仍 5 条（`R1` 已 accept；`S7`/`S8`/`S17`/`S11` fail；
-   `C3` unrun）。`KU` 89.24% 对同读者档 Recallium GPT-4o 94.9 是五项里对 GPT-4o 档唯一的大缺口（−5.7 点）。
-3. **产品侧 `S11`**：39.55% 的 on-miss 是交付改动——最小示例要传 `index`。本轮按该指引更新手册/快速开始
-   （见 §236.366）；该行仍是 aim fail（读数不变），但「裸装不可发布」的结论转为交付已落地。
-4. **为什么不重派已关闭的轴**：`supersede`（家族关闭，`50624272704` 的 KU +4.75 已被记录为 result）、
+2. **矩阵（S11 转为 accept）**：`S1` 93.25%、`C1` 5,939 不变；`S11` 的 `acceptance.ts` 行加 `accepted: true`
+   并补本轮交付句，矩阵 47 行 = **41 pass / 2 accept（`R1`、`S11`）/ 3 aim（`S7`/`S8`/`S17`）/ 1 unrun（`C3`）**，
+   aim 缺口 **5 → 3 条**；`release:signal` 仍 **YES**（29/29 gate、9/9 产品面、5 条 aim miss 均带 `onMiss`）。
+   `KU` 89.24% 对同读者档 Recallium GPT-4o 94.9 是五项里对 GPT-4o 档唯一的大缺口（−5.7 点）。
+3. **产品侧 `S11` 交付落地（`87043329` / 远端 `e2982e2f`）**：39.55% 的 on-miss 是交付改动——最小示例要传 `index`。
+   `USER-MANUAL.md` §6 最小示例加 `index: { k: 64 }`（词法，无需嵌入器），并写明无排名构造只是 conformance；
+   `manual-run.json` `fenceLine` 1629 → 1632（示例字节未动，sha256 不变）；`acceptance.ts` 的 `S11` 行补
+   `accepted: true` 与 on-miss 交付句；`ACCEPTANCE-MATRIX.md` §2、表格状态列、三臂表同步为 `accept` /
+   **39.6%**。`manual:check` 85 例、手冊探针 7 passed、`docs:crosscheck` 82/83、`acceptance.test.ts` 75 passed。
+4. **`KU` thinking 结果（run `51830920525`，success，head `1e5649e5`；对照 `51813616563`）**：**K1–K5 全过** →
+   按预登记采纳。①机制：72/72 `promptDigest` 与对照逐字节相同；`memoryArmConfig.reader.thinkingRoutes` 读
+   `["multi-session","temporal","knowledge-update"]`，配置差仅此一项与两个 census 计数；②pooled `KU`
+   **64.25 → 70.75 / 72**（89.24% → 98.26%；+26 题、+9.03 点；逐轮 70/71/71/71 对 64/64/65/64）；
+   ③6 条稳定错题 **5 条转正 ≥3/4**（`6a1eabeb`/`852ce960`/`69fee5aa`/`ba61f0b9` 4/4，`a2f3aa27` 3/4，
+   `07741c45` 0/4）；④成本：prompt 5,040.3/题/轮（字节相同）、completion 540.6、feature 侧 **1.479 CNY**、
+   两侧+判官 **1.7321 CNY**（上限 15）；⑤人群 72 题×4 轮仅 `KU`。题级多数票 63 → 71（8 上 0 下，
+   McNemar p = 0.0078）。证据与解剖：`evidence/longmemeval/ku-thinking-case.json`。
+   采纳落地（`602efd54` / 远端 `bf9a48fc`，§13.386）：`INPUTS["thinking"]`、工作流默认值、§10.3
+   `readerThinking` 与 `arm-config-baseline.json` 的 `dispatch.thinking` 移到三路由；`note` 记录
+   `memoryArmConfig` 仍描述 `51813616563`；`semantic-carry` 与 `provider-portability` 跟随注册默认，
+   `lexical-recall` 声明两路由偏离；`test_registration_preflight` 的 shipped-incident 计数 16 → 17。
+   **全量 500 × 4 确认已按该默认派发**：run **`51833999963`**（head `bf9a48fc`，`--budget 20`，投影 13.23），
+   `S1`–`S5` 与证据文件在确认落地前保持 93.25% / 5,939 不动。派发细节：第一次派发（`51833246921`）在
+   `CORTEX_JUDGE_MODEL` 未设的 shell 里发出，判官会回落到「跟随读者」（`judge.source: reader`），立即取消并
+   带 `CORTEX_JUDGE_MODEL=deepseek-chat` 重派。
+5. **为什么不重派已关闭的轴**：`supersede`（家族关闭，`50624272704` 的 KU +4.75 已被记录为 result）、
    `anchor-window`（−1.85）、`session-text`（−1 题）、`readerSearch`（−0.83）、`idf`（−0.15）、`I8`（两读未过）、
    `l2Summaries`（另批 ≤¥90）、`room`（预登记否证规则关闭）——全部不重复。
-5. **下一步**：派发 `KU` thinking（~7 CNY，~15–25 分钟）→ 按 K1–K5 读；通过则派 500×4 全量确认再移动已发布行。
-6. **成本**：本轮至今 **¥0**；累计 guard **¥1063.160543**。
+6. **下一步**：等 `51833999963` 确认 → 若提升且五门守稳，按 §13.386 重读 `S1`–`S5`、`C1` 与三件证据并移基线；
+   若未过则按 §13.386 回退 thinking 默认。`L2` 另批 ≤¥90；npm 发布冻结、V2 不重派。
+7. **成本**：本轮 **¥1.7321**（KU 配对）+ 全量确认在途（投影 13.23、上限 20）；累计 guard 基数 ¥1063.160543。

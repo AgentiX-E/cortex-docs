@@ -1,6 +1,6 @@
 # 预登记：读者在 `knowledge-update` 路由上开启 thinking（`KU`，第 166 轮）
 
-**Status:** pending — 派发前登记（第 166 轮，2026-12-25）。单一变量：`thinking` 从
+**Status:** decided — run `51830920525`（第 166 轮，2026-12-25）；登记写于派发前。单一变量：`thinking` 从
 `multi-session+temporal` 变为 **`multi-session+temporal+knowledge-update`**，`capability=KU` 的
 72 题 × 4 轮配对；对照为归档注册臂 `51813616563`。英文正本是
 `cortex/docs/PREREGISTRATION-KU-THINKING.md`。
@@ -94,3 +94,31 @@ python3 tools/dispatch-cortex-memory-ab.py \
   把 prompt 改动混进同一次派发。
 - **`reviewPass: 'supersede'`**：gated/off 且家族已关闭；`50624272704` 里的 +4.75 `KU` 子群只在跟踪
   报告中引用（result 已记录），不在此重开。
+
+
+## 7. Outcome
+
+run **`51830920525`** 于 head `1e5649e5` **success**（72 题 × 4 轮、`capability=KU`、
+`thinking=multi-session+temporal+knowledge-update`、判官固定 `deepseek-chat`；派发脚本声明偏离
+`capability`、`judge`、`thinking`）。配对花费：刊例两侧 **1.675 CNY** + 判官 0.057 = **1.732 CNY**
+（上限 15）。**K1–K5 全过，采纳规则触发。**
+
+| # | 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- | --- |
+| **K1** 机制 | 72/72 `promptDigest` 相同；路由表含 `knowledge-update`；偏离已声明 | **72/72 相同**（`promptChars` 均值 22,020.0 两侧一致）；`["multi-session", "temporal", "knowledge-update"]`；已声明 | pass |
+| **K2** 准确率 | pooled `KU` 差值 ≥ +3.0 题 | **64.25 → 70.75 / 72**（+26 题、+9.03 点；89.24% → 98.26%） | pass |
+| **K3** 稳定性 | 6 条稳定错题中 ≥ 3 条在 ≥ 3/4 轮转正 | **5/6**（`6a1eabeb`、`852ce960`、`69fee5aa`、`ba61f0b9` 4/4；`a2f3aa27` 3/4；`07741c45` 0/4） | pass |
+| **K4** 成本 | prompt ≤ 1.05x；completion ≤ +1,200/题/轮；feature 侧 ≤ 15 CNY | 5,040.3 prompt token；540.6 completion token；feature 侧 **1.479 CNY** | pass |
+| **K5** 人群 | 72 题、4 轮、仅 `KU` | 72、4、仅 `KU` | pass |
+
+- **逐轮**：处理 `70 / 71 / 71 / 71`，对照 `64 / 64 / 65 / 64`。题级多数票 `63 → 71`：8 条转正、0 条回退
+  （McNemar 精确 p = 0.0078）。转正：`6a1eabeb` 0→4、`852ce960` 0→4、`69fee5aa` 0→4、`ba61f0b9` 0→4、
+  `a2f3aa27` 0→3、`89941a93` 1→4、`ce6d2d27` 2→4、`f685340e` 2→4。仍错：`a2f3aa27`（3/4，首轮仍答
+  `1,250`，因为后文的 "close to 1,300" 没有给出确切数）与 `07741c45`（0/4，鞋架那句被读成计划）。
+- **机制**：与 `51813616563` 的配置差只有 `reader.thinkingRoutes` 与两个 census 计数（`admission`、
+  `selfIndex`，都是 72 题面板的函数）；72 条 prompt 逐字节相同。两 head 都显式传六路由房间表
+  （`multi-session: 35,000`，其余 `24,000`），故 §13.385 在两头之间的采纳不改变有效臂。
+- **采纳**：`cortex/docs/PREREGISTRATION-CORTEX-MEMORY-ARM.md` §13.386 —— `INPUTS["thinking"]`、工作流
+  默认值与 §10.3 `readerThinking` 条目移到三路由；`tools/arm-config-baseline.json` 的 `dispatch.thinking`
+  随之移动并在 `note` 记录 `memoryArmConfig` 仍描述 `51813616563` 的两路由臂。`S1`–`S5` 与证据文件在
+  全量 500 × 4 确认落地前保持 **93.25%** / **5,939** 不动。

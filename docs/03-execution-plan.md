@@ -13003,3 +13003,14 @@ MS 平均送达 34,894.4）；预测 5,899/93.06% 对实测 5,939.1/93.25%。采
 `C1` **5939**（pass）；aim 缺口 6 → 5 条。落点：`cortex/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §7、
 `cortex/docs/COST-AND-ACCURACY.md` §22、`cortex-docs/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §6、`04` §236.365、
 `07` §62、`10` §23。本轮 **¥18.920072**，累计 guard **¥1063.160543**。
+
+**§236.366 更新（第 166 轮：`S11` 转 accept 交付落地 + `KU` thinking 配对采纳，新增 ¥1.7321）**：
+`USER-MANUAL` §6 最小示例传 `index: { k: 64 }`、`manual-run.json` `fenceLine` 1632、`acceptance.ts` 的
+`S11` 行 `accepted: true`、`ACCEPTANCE-MATRIX` 同步（矩阵 47 行 = 41 pass / 2 accept / 3 aim / 1 unrun；
+aim 缺口 5 → 3；`release:signal` YES）。`PREREGISTRATION-KU-THINKING`（`51830920525` 对 `51813616563`
+的 `KU` 切片，72×4，K1–K5 全过：`KU` 89.24% → 98.26%，5/6 稳定错题转正，feature 侧 1.479 CNY、总
+1.7321 CNY）→ §13.386：`INPUTS["thinking"]`、工作流默认、§10.3 `readerThinking`、baseline `dispatch.thinking`
+移三路由（`602efd54` / 远端 `bf9a48fc`）；`S1`–`S5` 与证据文件等全量 500×4 确认 `51833999963`（head
+`bf9a48fc`，`--budget 20`，投影 13.23）。落点：`cortex/docs/PREREGISTRATION-KU-THINKING.md`、
+`cortex/docs/PREREGISTRATION-CORTEX-MEMORY-ARM.md` §13.386、`cortex/docs/COST-AND-ACCURACY.md` §23、
+`04` §236.366、`07` §63。本轮已结算 **¥1.7321**，累计 guard 基数 **¥1063.160543**。

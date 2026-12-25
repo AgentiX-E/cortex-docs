@@ -64969,3 +64969,69 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `Verify` `51821872941` 因 install-smoke 旧房间在 `Verify library` 失败，修复提交 `af168bbe` 全绿；
   `2c612c7b` 的 docs CI `51821702172` success。告警面：cortex issues 0 / PR 0 / Dependabot 0 / code-scanning 0；
   cortex-docs issues 0 / PR 0，code-scanning 404、Dependabot 403（该仓未启用）。
+
+## §236.366 第 166 轮：`S11` 以 `accept` 关闭（最小示例传 `index`）+ `KU` thinking 配对 K1–K5 全过并采纳（`KU` 89.24% → 98.26%；刊例 ¥1.7321；累计 guard ¥1063.160543）
+
+**一、做了什么（0 CNY 先行 + 两次配对）**
+
+1. **`KU` thinking 预登记与派发**：`cortex/docs/PREREGISTRATION-KU-THINKING.md`（`7b7465c0` / 远端
+   `be1e5649`）与中文副本（`7eb5dad` / `b1d5c0c0`），证据 `evidence/longmemeval/ku-thinking-case.json`；
+   预登记台账 31 条 30 closed / 1 open → GATE PASS。派发两次：第一次 `51830455894` 漏设
+   `CORTEX_JUDGE_MODEL=deepseek-chat`（判官回落到跟随读者，与归档对照 `judge.source: pinned` 不同）立即
+   取消；带 `CORTEX_JUDGE_MODEL=deepseek-chat` 重派 run **`51830920525`**（head `1e5649e5`，`capability=KU`、
+   `thinking=multi-session+temporal+knowledge-update`、72 × 4，`--budget 15`）**success**，声明偏离
+   `capability` / `judge` / `thinking`。
+2. **读数（对照 `51813616563` 的 72 题 `KU`）**：K1–K5 全过（见 §二表）。逐轮处理 70/71/71/71 对
+   64/64/65/64；题级多数票 63 → 71（8 上 0 下，McNemar p = 0.0078）。8 条转正：`6a1eabeb` 0→4、
+   `852ce960` 0→4、`69fee5aa` 0→4、`ba61f0b9` 0→4、`a2f3aa27` 0→3、`89941a93` 1→4、`ce6d2d27` 2→4、
+   `f685340e` 2→4；仍错 `a2f3aa27` 3/4、`07741c45` 0/4。机制：72/72 `promptDigest` 相同，配置差仅
+   `reader.thinkingRoutes` 与两个 census 计数（`admission`、`selfIndex`）。
+3. **采纳落地（§13.386；`602efd54` / 远端 `bf9a48fc`）**：`INPUTS["thinking"]`、工作流默认值、§10.3
+   `readerThinking` 条目与 `arm-config-baseline.json` 的 `dispatch.thinking` 移到三路由（`note` 记
+   `memoryArmConfig` 仍描述 `51813616563`）；`semantic-carry` 与 `provider-portability` 默认跟随注册值；
+   `lexical-recall` 声明两路由偏离；`test_registration_preflight` 的 shipped-incident 计数 16 → 17；
+   `docs/COST-AND-ACCURACY.md` 新增 §23。`S1`–`S5` 与证据文件在确认落地前按预登记保持 93.25% / 5,939 不动。
+4. **全量 500 × 4 确认派发**：第一次默认派发 `51833246921` 在未设判官变量的 shell 里发出（判官回落
+   `judge.source: reader`，与基线 `pinned` 不同），立即取消；带 `CORTEX_JUDGE_MODEL=deepseek-chat` 重派
+   run **`51833999963`**（head `bf9a48fc`，`--budget 20`，投影 13.23，`declaring departures: ['judge']`），
+   截至本轮收尾在途/queued。
+5. **产品侧 `S11` 交付落地（`87043329` / 远端 `e2982e2f`）**：`USER-MANUAL.md` §6 最小示例加
+   `index: { k: 64 }`（词法，无需嵌入器）并写明无排名构造只是 conformance；`manual-run.json` `fenceLine`
+   1629 → 1632（示例字节未动，sha256 不变）；`acceptance.ts` 的 `S11` 行加 `accepted: true` 并在 `onMiss`
+   追加本轮交付句；`ACCEPTANCE-MATRIX.md` §2、状态列、三臂表同步为 `accept` / **39.6%**（run `51813616563`）。
+
+**二、`KU` thinking 判据（K1–K5）**
+
+| 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| K1 机制 | 72/72 `promptDigest` 相同；路由表含 `knowledge-update`；偏离已声明 | 72/72 相同（`promptChars` 均值 22,020.0 两侧一致）；`["multi-session", "temporal", "knowledge-update"]`；已声明 | pass |
+| K2 准确率 | pooled `KU` 差值 ≥ +3.0 题 | **64.25 → 70.75 / 72**（+26 题、+9.03 点；89.24% → 98.26%） | pass |
+| K3 稳定性 | 6 条稳定错题 ≥ 3 条在 ≥ 3/4 轮转正 | **5/6**（4 条 4/4：`6a1eabeb`、`852ce960`、`69fee5aa`、`ba61f0b9`；`a2f3aa27` 3/4；`07741c45` 0/4） | pass |
+| K4 成本 | prompt ≤ 1.05x；completion ≤ +1,200/题/轮；feature 侧 ≤ 15 CNY | 5,040.3 prompt token（字节相同）；540.6 completion token；feature 侧 **1.479 CNY**（两侧 1.6752 + 判官 0.0569 = **1.7321 CNY**） | pass |
+| K5 人群 | 72 题、4 轮、仅 `KU` | 72、4、仅 `KU` | pass |
+
+**三、验证**
+
+- `acceptance-check`：47 行 = **41 pass / 2 accept（`R1`、`S11`）/ 3 aim（`S7`/`S8`/`S17`）/ 1 unrun（`C3`）**；
+  `aim` 缺口 5 → 3；gate 29/29 pass；`release:signal` **YES**（9/9 产品面、5 条 aim miss 均带 `onMiss`）。
+- `manual:check`：9 页 85 例编译、93/93 option 被例覆盖、17 specifier；手册浏览器探针 7 passed；
+  `docs:crosscheck` 82/83（1 skipped）；`acceptance.test.ts` 75 passed；`test_reading_render.py` 11 passed。
+- `prereg-status --check`：**31 条 31 closed / 0 open**，GATE PASS；`arm-config-record --check` ok（20 inputs）；
+  `arm-config-guard`：6 工作流一致、11 declared departures；定向 pytest 475 passed / 326 subtests。
+
+**四、成本**
+
+- `KU` thinking 配对（`51830920525` 对 `51813616563` 的 `KU` 切片）：feature 侧 1.479 CNY，两侧 1.6752 +
+  判官 0.0569 = **1.7321 CNY**（上限 15）。
+- 全量 500 × 4 确认 `51833999963` 在途：投影 13.23 CNY（bill `51767211533`），`--budget 20`。
+- 已结算 **¥1.7321**；累计 guard 基数 **¥1063.160543**（确认账单落地后另计）。
+
+**五、位置与下一步**
+
+- 矩阵：47 行 = 41 pass / 2 accept / 3 aim（`S7`、`S8`、`S17`）/ 1 unrun（`C3`）；`release:signal` YES；
+  台账 44 行（34 product / 10 gated / 0 gap）。
+- SOTA：`S1` 93.25% vs Recallium 98.4（Opus 5.5，差 5.15 点，C 级声明）；同读者档 Recallium GPT-4o 90.2
+  「不落后」；`KU` 89.24% vs Recallium GPT-4o 94.9（差 ~5.7 点，本次配对后待全量确认刷新）；`MR` 89.46%
+  vs MemCog 92.48（差 3.02）；**DISO 0.9656 唯一 SOTA**。
+- 下一步：等 `51833999963` → 若成立，按 §13.386 重读 `S1`–`S5`、`C1` 与三件证据、重录基线；剩余 aim 为
+  `S7`/`S8`/`S17` 与 `C3` unrun。`L2` 另批 ≤¥90；npm 发布冻结、V2 不重派。
