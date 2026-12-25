@@ -4273,3 +4273,6 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    - ③若下游需要：`L2` 端到端（建议上限 ¥90，须单独批准）。
 6. **观察项**：`MR` −1.65 点曾在噪声内；若后续派发再降，按 §13.384 的回退口径执行。
 7. **成本**：本轮 0 CNY；累计 guard **¥1026.198609**。
+8. **CI 终态**：cortex `Verify` `51784177296` success（head `0ebe8e6d`，4/4 job）、CodeQL `51784176523` success；
+   cortex-docs `check-analysis-record` `51780659713` success。两次返工（跨仓检出竞态导致 `acceptance-check` STALE；
+   `semantic-facts.ts` 未过 prettier）已在 `04` §236.363 六如实记录，均由 `0ebe8e6d` 收口。

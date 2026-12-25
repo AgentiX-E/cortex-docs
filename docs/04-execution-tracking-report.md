@@ -64776,3 +64776,20 @@ McNemar **p = 1.0**）、**prompt token −9.39%**（7,305.1 → **6,619.1** 题
 - 观察项：`MR` −1.65 点（110→108/121）在噪声内、F1 已过；若后续派发再降，回退默认并另立预登记。
 - 产品侧：`release-signal` 仍 YES、台账 44 行 34 product / 0 gap、两仓 issues/PR 0；npm 发布按指令冻结。
 - 成本：本轮 **0 CNY**；累计 guard 仍 **¥1026.198609**。
+
+**六、CI 终态与两处返工（如实记录）**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `0ebe8e6d` | `51784177296` | **success**（4/4 job：library、PostgreSQL、browser、Firefox） |
+| cortex `Push on master`（CodeQL） | `0ebe8e6d` | `51784176523` | **success** |
+| cortex-docs `check-analysis-record` | `944688f6` | `51780659713` | **success** |
+
+- **首次红（`9a93f742`，attempt 1）**：`Verify library` 在 `test_reading_render.py` 失败——`acceptance-check --json`
+  退出 1。原因是**跨仓检出竞态**：`Verify` 在 cortex 推送后立刻开始，其 `cortex-docs` 邻仓还停在旧提交
+  （`S1` 93.05 / `C1` 7326 的旧指纹 `sha256:f823a493…`），与刚重录的新基线指纹不符 → 证据行 STALE。重跑 attempt 2 时
+  邻仓已到新提交，此因消失。
+- **第二次红（`9a93f742`，attempt 2）**：`pnpm format` 报 `semantic-facts.ts` 未格式化（`splitRecord` 改动后只格式化了两个
+  测试文件）。补 `0ebe8e6d`（`style: prettier on the splitRecord change`）后 `Verify` 全绿。
+- 结论：两处都是流程性返工、非产品/数据缺陷；新基线落地所需的两仓提交顺序是「先 cortex 再 cortex-docs」，且
+  cortex 的 `Verify` 只能在 docs 推送之后重跑。
