@@ -64542,3 +64542,13 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 - 本轮 **¥0**、无新 run；累计 guard **¥990.023391**。
 - 改动：`cortex/docs/COST-AND-ACCURACY.md` §17（英文外部文档，无代码改动）；本仓
   `ANALYSIS-COST-MINIMISATION.md` §8、`07` §57、`03` §236.360、本节。
+
+**七、CI 终态（2026-12-25 15:00 GMT+8 复核）**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `cdd89b83` | `51741387822` | **success**（4/4 job） |
+| cortex CodeQL `Push on master` | `cdd89b83` | `51741386530` | **success** |
+| cortex-docs `check-analysis-record` | `95820a46` | `51741504923` | **success** |
+
+- 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
