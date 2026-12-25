@@ -64948,6 +64948,7 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   browser probe 20 passed；`packages/cortex-memory` 定测 27 passed、全量 vitest exit 0；`pytest` 定向 194 passed。
 - 重录后 `arm-config-record --record` 漏写 `accuracy`/`promptTokensPerQuestion`/`readingSource` 三字段，已手工补回
   并过 `--check`（下一轮可修工具）。
+- **CI `Verify library` 抓到 install-smoke 仍期待旧房间**：`quickstart-failed: room for multi-session is 48460, not 35000`（`tools/install-smoke.mjs` 的 `EXPECT.rooms` 仍是 48,460，打包读 `dist` 且未重建）。修复：`EXPECT` 改 35,000，`pnpm build` 后 `guard:install` 通过（5 包 1,071 文件，quickstart room=35000）；提交补推后以新 head CI 为准。
 - **全量 pytest 抓到一个真实缺项**：`test_a_retired_row_keeps_every_piece_of_its_evidence` 报新 `retired` 行
   缺 `withdrawnObjection`（4,640 passed / 1 failed）。补写：24,000 格的两项损失（−1.30 pooled / −6.20 MR）定价的是
   47% 的砍幅，本格只砍 13,460 字符、实测 −0.30 / −0.21，故该异议在本格撤回而 24,000 读数保留；该文件 8 passed，
