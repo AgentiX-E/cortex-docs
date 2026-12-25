@@ -64442,3 +64442,16 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
   `check-analysis-record` 全过（见下 CI 终态）。
 - cortex 改动：`docs/MEASURE-COST-LEVER.md` 追加 §9（英文外部文档，无代码改动）；cortex-docs：本条目 +
   `ANALYSIS-COST-MINIMISATION.md` §7 + `07` §56 + `03` §236.359 + `10` §18。
+
+**六、CI 终态与发行干跑（2026-12-25 14:24 GMT+8 复核）**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `0970e261` | `51736546075` | **success**（4/4 job） |
+| cortex CodeQL `Push on master` | `0970e261` | `51736545141` | **success** |
+| cortex `Release` 干跑（`dry_run=true`，不发布） | `0970e261` | `51736914345` | **success** |
+| cortex-docs `check-analysis-record` | `7ff1fd40` | `51736669910` | **success** |
+
+- 发行干跑在当前 master（`0970e261`）上重跑通过：`pnpm guard:publish-metadata`、`guard:install`（五个 tarball 装入空项目并回答注册 quickstart）、
+  版本一致性与 `pnpm -r publish --dry-run` 全过，发布步按 `dry_run=true` 跳过。**可发布信号 YES 在最新 head 上复核有效；npm 仍按指令不发布。**
+- 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
