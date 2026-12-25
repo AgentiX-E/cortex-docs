@@ -64637,3 +64637,89 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 | cortex-docs `check-analysis-record` | `56264b00` | `51757449426` | **success** |
 
 - 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
+
+## §236.362 第 162 轮：`compact` 全量 500 × 4 确认（F1–F5 全过，−9.39% prompt token）+ I8 模型选择门（60.6%，家族封族）
+
+**结论先行**：本轮两笔派发。①`evidence-blocks-compact` 的全量 500 × 4 同 head 双臂确认（对照 `51760367627` /
+处理 `51767211533`，¥23.43）：**pooled 93.55% → 93.75%（+0.20 点）**、多数票 473 → 472（up 4 / down 5，
+McNemar **p = 1.0**）、**prompt token −9.39%**（7,305.1 → **6,619.1** 题/轮）、送达轮次 +10.4% → **F1–F5 全过**，
+采纳被授权；采纳动作（基线重录 + 5 份指纹锁定证据 + §10.3/INPUTS）因 `arm-config-record.py --record` 会同时
+写入 `judge.source`（`reader` → `pinned`）与 schema 刷新字段，**延后到下一轮干净重录**（如实记为偏离 §3）。
+②I8 第一段第四轮「模型侧从并集清单选择」（`51767278241`，¥0.974722）：**57/94 = 60.6%** 覆盖、候选中位 5 条 /
+147 字符 → S3 未过，**门仍关**；四个候选生成器（确定性 41.5% / 模型 v2 78.7% / 并集 90.4% 超预算 / 模型选择
+60.6%）无一同时过覆盖与预算 → 按预登记可否证条款，**候选清单这一族就此封族**。产品侧仍 0 欠缺。
+
+**一、`evidence-blocks-compact` 全量 500 × 4 确认（`PREREGISTRATION-COMPACT-FULL-CONFIRMATION.md`）**
+
+| 读数 | 对照 `51760367627`（`unsourced`） | 处理 `51767211533`（`compact`） | 差 |
+| --- | ---: | ---: | ---: |
+| pooled（2,000 判定） | 1,871/2,000 = **93.55%** | 1,875/2,000 = **93.75%** | **+0.20 点** |
+| 逐轮正确 | 468 / 466 / 468 / 469 | 468 / 469 / 469 / 469 | — |
+| 题级多数票 | 473 / 500 = 94.60% | 472 / 500 = 94.40% | −1 题（up 4 / down 5，p = 1.0） |
+| `promptTokens`（feature 侧） | 14,610,188 | 13,238,107 | **−9.39%** |
+| prompt token / 题 / 轮 | 7,305.1 | **6,619.1** | −9.39% |
+| 送达轮次均值 | 85.3 | 94.2 | **+10.4%** |
+| 送达字符中位 | 23,811.5 | 23,810.5 | 房间打满 |
+| 实付（全 run，刊例） | ¥10.2024 | ¥13.2279 | 见下 |
+
+能力分项：IE 95.33 → **96.00**、MR 90.91 → **89.26**、KU 90.28 → 90.28、TR 94.49 → **95.28**、ABS 100 → 100。
+
+| # | 阈值 | 读数 | 判定 |
+| --- | --- | ---: | --- |
+| **F1** 非劣 | 整体准确率差 ≥ −1.0 点 | **+0.20 点** | **pass** |
+| **F2** 成本 | `promptTokens/题/轮` ≤ 0.95×对照 | **0.9061** | **pass** |
+| **F3** 机制 | 同 head / 500×4 / 唯一差异 `promptContract` / digest 全不同 | 逐字成立 | **pass** |
+| **F4** 预算 | 每臂 ≤ 20 CNY | 10.20 / 13.23 | **pass** |
+| **F5** 能力门 | 93.75 / 90.28 / 89.26 / 95.28 / 100 | 全过 | **pass** |
+
+- 机制与 `MR` 一致：省下的标签字符在同一字符房间里再买成 **+10.4% 轮次**；全量 −9.39% 小于 `MR` 的 −14.22%，
+  因为另五条路由的标签份额只有 2.8–3.1%。
+- 处理臂实付 13.23 高于对照 10.20：**缓存温度**（对照 cache hit 93.9%，处理新文本 82.2%）；机制量是 prompt token。
+- **C1 的影响**：采纳后读数 6,619（距 6,000 余 619 token；按 §17.3 系数约把 `multi-session` 房间从 48,460 缩到
+  ~38,600，代价约 −0.52 点 → 93.2%）。**本轮 `C1` 仍读 7,326**（未采纳）。
+
+**二、I8 第一段第四轮：模型侧选择门（`PREREGISTRATION-I8-SELECTION.md`）**
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| S1 parse / S2 上限 | 100% / 0% overCap | ≥95% / ≤5% | 过 |
+| **S3 题级覆盖** | **57/94 = 60.6%**（item 186/269 = 69.1%） | ≥90% | **未过** |
+| S4 预算 | 中位 **5** 条 / **147** 字符 | ≤32 / ≤1,000 | 过 |
+| S5 完成 | 94/94、¥0.974722、failed 0、stopped 0 | 全成立 | 过 |
+
+四次读数同标注同包含判定：确定性 41.5% @1,077 条 · 模型 v2 78.7% @4 条 · 并集 90.4% @1,082 条（覆盖过预算不过）·
+模型选择 60.6% @5 条（预算过覆盖不过）—— **封族**，I8 第二段（裁决提示）不立项。工具：
+`cortex/tools/i8-model-candidates.mjs --mode select`（`buildSelectionPrompt` / `SELECTION_RULES` / `unionCandidateMap`）、
+`i8-model-candidates.yml` 的 `mode` 输入、产物 `tools/i8-select-candidates.json`、读数
+`tools/model-candidate-coverage-select-reading.json`。
+
+**三、产品侧与六问回写**
+
+- 产品侧（用户问 1）：`release-signal` → `publishable: YES`（29/29 gate、9/9 产品面、6 条 aim 带 `onMiss`）；
+  台账 44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap；两仓 open issues 0 / open PR 0；
+  cortex code-scanning 0 / Dependabot 0（cortex-docs 的 code-scanning 404、Dependabot 403：未启用/无权限，非 0 读数）；
+  唯一未做项仍是 npm 发布（按指令）。
+- 六问：①测评集完备（§20 已收录，本轮无新增）；②竞品台账 80 行不变；③差距：93.75%（对照臂，当前 head）
+  vs 头条 98.4（Opus 5.5）、同读者档 90.2 只写「不落后」；④穷尽：本轮净收益是 compact 全量无损 −9.39%、
+  I8 封族；⑤还能 SOTA？能但要换读者层或换机制（当前 aim 缺口 6 条）；⑥自审：无新增写死参数，选择分支是
+  `--mode` 显式开关，无数据集分支。
+
+**四、成本与验证**
+
+- 本轮新增：**¥24.405086**（全量对照 ¥10.202436 + 全量处理 ¥13.227922 + I8 选择 ¥0.974722）；累计 guard
+  **¥1026.198615**。
+- cortex：`994d2f60`（含 `d27bccfe` 全量读数文档、`COST-AND-ACCURACY.md` §18）、`384acdea`（I8 选择读数）、
+  `9c3a205c`（I8 select 分支 + 测试 + 工作流输入）、`43ac6dc4`（补回上轮遗漏的 `AUDIT-EVIDENCE-DENSITY` 复测段）。
+- cortex-docs：`d90c655`（全量预登记 pending→decided）、`11d80f2`（I8 选择预登记）、`857461b`（I8 Result）、
+  本轮本条 + `evidence/longmemeval/compact-full-confirmation.json`。
+
+**五、CI 终态**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `994d2f60` | 待回填 | 待回填 |
+| cortex `Verify` | `384acdea` | `51768289364` | **success** |
+| cortex `Push on master`（CodeQL） | `384acdea` | `51768289164` | **success** |
+| cortex I8 选择 run | `9c3a205c` | `51767278241` | **success** |
+| cortex 全量对照 / 处理 | `43ac6dc4` | `51760367627` / `51767211533` | **success** / **success** |
+| cortex-docs `check-analysis-record` | `857461b` | 待回填 | 待回填 |

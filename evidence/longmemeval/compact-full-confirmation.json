@@ -1,0 +1,151 @@
+{
+  "$comment": "Full 500 x 4 confirmation of the evidence-blocks-compact rendering, pre-registered in docs/PREREGISTRATION-COMPACT-FULL-CONFIRMATION.md (round 162, section 236.362). Control evidence-blocks-unsourced (run 51760367627) and treatment evidence-blocks-compact (run 51767211533), both head 43ac6dc4, all six routes, 500 questions x 4 repetitions; promptContract the only arm field that differs.",
+  "row": "COMPACT-FULL-CONFIRMATION",
+  "experiment": "compact-full-confirmation",
+  "head": "43ac6dc4",
+  "capability": "all",
+  "questions": 500,
+  "repetitions": 4,
+  "arms": {
+    "control": {
+      "run": 51760367627,
+      "promptContract": "evidence-blocks-unsourced",
+      "assembly": "instruction-first"
+    },
+    "treatment": {
+      "run": 51767211533,
+      "promptContract": "evidence-blocks-compact",
+      "assembly": "instruction-first"
+    }
+  },
+  "control": {
+    "pooledCorrect": 1871,
+    "pooledJudgments": 2000,
+    "pooledAccuracy": 0.9355,
+    "accuracyPerRun": [
+      0.936,
+      0.932,
+      0.936,
+      0.938
+    ],
+    "majorityCorrect": 473,
+    "majorityAccuracy": 0.946,
+    "promptTokensFeatureSide": 14610188,
+    "promptTokensAll": 17709448,
+    "perQuestionPerRun": 7305.1,
+    "deliveredTurnsMean": 85.3,
+    "deliveredCharsMedian": 23811.5
+  },
+  "treatment": {
+    "pooledCorrect": 1875,
+    "pooledJudgments": 2000,
+    "pooledAccuracy": 0.9375,
+    "accuracyPerRun": [
+      0.936,
+      0.938,
+      0.938,
+      0.938
+    ],
+    "majorityCorrect": 472,
+    "majorityAccuracy": 0.944,
+    "promptTokensFeatureSide": 13238107,
+    "promptTokensAll": 16382777,
+    "perQuestionPerRun": 6619.1,
+    "deliveredTurnsMean": 94.2,
+    "deliveredCharsMedian": 23810.5
+  },
+  "paired": {
+    "deltaQuestions": 1.0,
+    "deltaPooledPoints": 0.2,
+    "majority": {
+      "control": 473,
+      "treatment": 472,
+      "up": 4,
+      "down": 5,
+      "net": -1,
+      "changed": 9,
+      "mcnemarPValue": 1.0
+    },
+    "perCapability": {
+      "IE": {
+        "control": 0.9533,
+        "treatment": 0.96
+      },
+      "MR": {
+        "control": 0.9091,
+        "treatment": 0.8926
+      },
+      "KU": {
+        "control": 0.9028,
+        "treatment": 0.9028
+      },
+      "TR": {
+        "control": 0.9449,
+        "treatment": 0.9528
+      },
+      "ABS": {
+        "control": 1.0,
+        "treatment": 1.0
+      }
+    }
+  },
+  "criteria": {
+    "F1": {
+      "threshold": -1.0,
+      "reading": 0.2,
+      "pass": true,
+      "note": "non-inferior: accuracy delta >= -1.0 points (pooled 93.55% -> 93.75%)"
+    },
+    "F2": {
+      "threshold": 0.95,
+      "reading": 0.9061,
+      "pass": true,
+      "note": "prompt tokens feature side 14610188 -> 13238107 = -9.39% (per question per run 7305.1 -> 6619.1)"
+    },
+    "F3": {
+      "pass": true,
+      "note": "same head 43ac6dc4; 500 x 4; memoryArmConfig differs only in promptContract (selfIndex is a census); 0 of 500 promptDigest identical; delivered turns mean 85.3 -> 94.2"
+    },
+    "F4": {
+      "paidCny": 23.4304,
+      "capPerArmCny": 20,
+      "pass": true,
+      "note": "control 10.2024 + treatment 13.2279 (whole run, list prices)"
+    },
+    "F5": {
+      "pass": true,
+      "note": "treatment overall 93.75% >= 91.0; KU 90.28 >= 85; MR 89.26 >= 85; TR 95.28 >= 94; ABS 100 >= 80"
+    }
+  },
+  "usage": {
+    "control": {
+      "calls": 5655,
+      "promptTokens": 17709448,
+      "cacheHitPromptTokens": 16625233,
+      "completionTokens": 1569653
+    },
+    "treatment": {
+      "calls": 5670,
+      "promptTokens": 16382777,
+      "cacheHitPromptTokens": 13459180,
+      "completionTokens": 1562964
+    }
+  },
+  "costCny": {
+    "control": {
+      "cached": 3.325047,
+      "uncached": 2.16843,
+      "output": 4.708959,
+      "total": 10.202436
+    },
+    "treatment": {
+      "cached": 2.691836,
+      "uncached": 5.847194,
+      "output": 4.688892,
+      "total": 13.227922
+    },
+    "total": 23.430358
+  },
+  "costNote": "The pair bill is confounded by cache warmth: the control prompts hit the provider prefix cache at 93.9% while the treatment prompts are new text at 82.2%, so the treatment was billed 13.23 CNY against the control 10.20 despite serving -9.39% fewer prompt tokens. Prompt tokens is the mechanism measure.",
+  "decision": "F1-F5 all pass: on the full 500 x 4 the compact rendering is non-inferior (pooled 93.55% -> 93.75%, majority 473 -> 472, McNemar p = 1.0) and cuts prompt tokens -9.39% by fitting 10.4% more turns into the same character room. Adoption of the default is authorised; the baseline re-record is deferred to the next round because recording this artifact would also move judge.source (reader -> pinned, a dispatch-environment artefact), so the adoption needs a clean unpinned-judge record."
+}

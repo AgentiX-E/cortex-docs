@@ -12962,3 +12962,12 @@ prompt token **−14.22%**、送达轮次 **+10.3%**、送达字符打平 → **
 下一步要「有选择规则的生成器」。落点：`cortex/tools/i8-union-coverage.mjs`、`cortex/docs/MEASURE-I8-UNION-GATE.md`、
 `cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、`evidence/longmemeval/compact-rendering-retest.json`、`04` §236.361、`07` §58。
 本轮 **¥11.770138**，累计 guard **¥1001.793529**。
+
+**§236.362 更新（第 162 轮：`compact` 全量 500 × 4 确认 + I8 模型选择门，新增 ¥24.405086）**：同 head `43ac6dc4`
+双臂（对照 `51760367627` / 处理 `51767211533`，`capability=all` 500×4）：pooled **93.55% → 93.75%**、多数票
+473 → 472（p = 1.0）、prompt token **−9.39%**（7,305.1 → **6,619.1**）、送达轮次 +10.4% → **F1–F5 全过**，
+采纳被授权、因重录会写入 `judge.source` 变更而**延后到下一轮**（未改默认，`C1` 仍读 7,326）。I8 第四轮模型选择
+（run `51767278241`，¥0.974722）：**60.6%** 覆盖 @5 条 → 门仍关，候选清单家族**封族**。落点：
+`evidence/longmemeval/compact-full-confirmation.json`、`cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、
+`cortex/docs/COST-AND-ACCURACY.md` §18、`cortex/tools/i8-select-candidates.json`、`04` §236.362、`07` §59。
+本轮 **¥24.405086**，累计 guard **¥1026.198615**。
