@@ -64626,3 +64626,14 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
   - `cortex-docs`：预登记 `PREREGISTRATION-COMPACT-RENDERING-RETEST.md`（decided + §6 Result）、
     `evidence/longmemeval/compact-rendering-retest.json`、本条目、`07` §58、`03`、`10` §19。
 - CI 终态见下节回填。
+
+**五、CI 终态（2026-12-25 16:50 GMT+8 复核）**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `db228a95` | `51751793157` | **success**（4/4 job） |
+| cortex CodeQL `Push on master` | `db228a95` | `51751792204` | **success** |
+| cortex 数据臂 对照 / 处理 | `cdd89b83` | `51745679962` / `51751496834` | **success** / **success** |
+| cortex-docs `check-analysis-record` | `56264b00` | `51757449426` | **success** |
+
+- 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
