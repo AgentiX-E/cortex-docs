@@ -64963,4 +64963,9 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 准确率头仍需读者层凭据（Opus）或新机制；房间族按预登记否证规则关闭，不再派第二切点。`L2` 端到端仍另批
   （上限 ¥90）。npm 发布继续冻结。
 - **成本**：本轮刊例 **¥18.920072**；累计 guard **¥1063.160543**；无在途 run（除 CI）。
-- **CI 终态**：待本次采纳提交推送后回填。
+- **CI 终态**：cortex `Verify` `51823342769` **success**（head `af168bbe`，4/4 job）、`Push on master`（CodeQL）
+  `51823341518` **success**（head `af168bbe`）；cortex-docs `check-analysis-record` `51823497978` **success**（head
+  `caf385f0`）。中间提交的 CI：`c51b98c2` 的 `Verify` `51821650958` 被后续提交 concurrency 取消；`107439fe` 的
+  `Verify` `51821872941` 因 install-smoke 旧房间在 `Verify library` 失败，修复提交 `af168bbe` 全绿；
+  `2c612c7b` 的 docs CI `51821702172` success。告警面：cortex issues 0 / PR 0 / Dependabot 0 / code-scanning 0；
+  cortex-docs issues 0 / PR 0，code-scanning 404、Dependabot 403（该仓未启用）。
