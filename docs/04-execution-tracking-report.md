@@ -64706,8 +64706,8 @@ McNemar **p = 1.0**）、**prompt token −9.39%**（7,305.1 → **6,619.1** 题
 
 **四、成本与验证**
 
-- 本轮新增：**¥24.405086**（全量对照 ¥10.202436 + 全量处理 ¥13.227922 + I8 选择 ¥0.974722）；累计 guard
-  **¥1026.198615**。
+- 本轮新增：**¥24.405080**（全量对照 ¥10.202436 + 全量处理 ¥13.227922 + I8 选择 ¥0.974722）；累计 guard
+  **¥1026.198609**。
 - cortex：`994d2f60`（含 `d27bccfe` 全量读数文档、`COST-AND-ACCURACY.md` §18）、`384acdea`（I8 选择读数）、
   `9c3a205c`（I8 select 分支 + 测试 + 工作流输入）、`43ac6dc4`（补回上轮遗漏的 `AUDIT-EVIDENCE-DENSITY` 复测段）。
 - cortex-docs：`d90c655`（全量预登记 pending→decided）、`11d80f2`（I8 选择预登记）、`857461b`（I8 Result）、
@@ -64717,9 +64717,9 @@ McNemar **p = 1.0**）、**prompt token −9.39%**（7,305.1 → **6,619.1** 题
 
 | 仓 / 工作流 | head | run | 终态 |
 | --- | --- | --- | --- |
-| cortex `Verify` | `994d2f60` | 待回填 | 待回填 |
+| cortex `Verify` | `994d2f60` | `51774290786` | **success**（4/4 job） |
 | cortex `Verify` | `384acdea` | `51768289364` | **success** |
-| cortex `Push on master`（CodeQL） | `384acdea` | `51768289164` | **success** |
+| cortex `Push on master`（CodeQL） | `994d2f60` | `51774289164` | **success**（`384acdea` 的 `51768289164` 亦 success） |
 | cortex I8 选择 run | `9c3a205c` | `51767278241` | **success** |
 | cortex 全量对照 / 处理 | `43ac6dc4` | `51760367627` / `51767211533` | **success** / **success** |
-| cortex-docs `check-analysis-record` | `857461b` | 待回填 | 待回填 |
+| cortex-docs `check-analysis-record` | `079c168` | `51774527535` | **success**（`857461b` 的 `51768319593` 亦 success） |

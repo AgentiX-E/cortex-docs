@@ -273,4 +273,4 @@
   未采纳）、`C1` 7,326（未采纳）。若采纳落地：`S1` 93.75%、`C1` 6,619。
 - **产品侧**：`release-signal` YES；台账 44 行 = 34 product / 0 blocked / 10 instrument / 0 gap；两仓 issues 0 / PR 0；
   cortex code-scanning 0 / Dependabot 0。
-- **成本**：本轮 ¥24.405086；累计 guard **¥1026.198615**。
+- **成本**：本轮 ¥24.405080；累计 guard **¥1026.198609**。
