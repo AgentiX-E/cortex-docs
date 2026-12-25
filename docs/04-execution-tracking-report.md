@@ -64455,3 +64455,90 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 - 发行干跑在当前 master（`0970e261`）上重跑通过：`pnpm guard:publish-metadata`、`guard:install`（五个 tarball 装入空项目并回答注册 quickstart）、
   版本一致性与 `pnpm -r publish --dry-run` 全过，发布步按 `dry_run=true` 跳过。**可发布信号 YES 在最新 head 上复核有效；npm 仍按指令不发布。**
 - 告警：cortex open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；cortex-docs open issues 0 / open PR 0。
+
+## §236.360 第 160 轮：三问复核（0 派发）、呈现层读数订正、`C1` 两段式价格（0 CNY；累计 guard ¥990.023391）
+
+**结论先行**：本轮 **¥0、零派发、零新预登记**，三件事。① **`P1`（用户问 3）已满足关闭**（契约级 gate
+`providersCount = 2 ≥ 2`、`violations = 0`；证据 `evidence/portability/guard-verification.json`，run `51475524183`），
+按用户口径无需任何新派发。② **产品侧（用户问 1）0 欠缺**：`release-signal` `publishable: YES`（29/29 gate、9/9
+产品面、6 条 aim miss 均带 `onMiss`）；能力台账 44 行 = **34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap**；
+两仓 open issues 0 / open PR 0 / code-scanning 0 / Dependabot 0；未做项仅 npm 发布（按指令）。③ **对上一轮结论的订正**：
+`ANALYSIS-COST-MINIMISATION.md` §7 把呈现层写成「最多 3–5% 字符」并记为已关闭的杠杆——**低估**。无损形态
+（`stamp-on-change` 8.42% + 同角色省略 3.05% = 送达块 11.47%）早已派发实测：`evidence-blocks-compact` 在 `MR` 上
+**prompt token −10.0%**、送达 turn +21.94、正确题 +4.75（噪声带 5.22 内，`E1` 88% 未过 → 成本杠杆未采纳）。
+由此得到 `C1` 的两段式价格：只缩房间 27,330 → 6,000 token 代价 **−1.11 点**；先采纳紧凑渲染再缩到 33,000
+→ ≈5,980 token 代价 **−0.79 点**，同一预算便宜约 0.3 点。
+
+**一、用户三问的答复**
+
+| # | 问题 | 答复 | 证据 |
+| ---: | --- | --- | --- |
+| 1 | 产品侧继续推进并关闭所有欠缺 | **0 欠缺**（唯一未做是 npm 发布） | `release-signal` YES；`product-capability-ledger.mjs --check`：44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap，boundary 66 exports |
+| 2 | 最小成本最快路径继续冲击 SOTA（批准派发） | **本轮不派发**：所有候选落在负先验或已证否轴；唯一有能力花的是 `C1` 房间交易，那是**拿准确率换成本**（−1.11 点），与「冲击 SOTA」方向相反，不做 | 见「二、刻意不派发的理由」 |
+| 3 | `P1` 的口径（契约层、不跑全量）是否已满足关闭 | **已满足**（`P1` 读 `pass`）：`providersCount = 2`（`deepseek-chat` + `glm-4.6`，各 65 calls、12 探针 × 5 次）、`violations = 0`、受控回放完整 | `evidence/portability/guard-verification.json`（run `51475524183`） |
+
+**二、刻意不派发的理由（逐条列出，避免「没做」被读成「没想到」）**
+
+| 候选 | 状态 | 出处 |
+| --- | --- | --- |
+| `ask` 系十种（`enumerated`/`sweep`/`aggregation`/`operands`/`candidates`/`silent`/…） | 十次读数全部在一题以内 | `MEASURE-SUPERSEDE.md` §14.4–14.10 |
+| 「第二读」一族（`tally` −9.5 / `spec` −7.8 / `audit` −6.10 / `selfConsistency` `MR` 86.2 / `item-ids` −2） | 全负，族已关闭 | `ANALYSIS-AGGREGATION-GAP.md` §3 |
+| `turnWindow: 'match'`（500 × 4） | B3 失败（金标被切率 13.10% 未降到 <5%），运行作废、不采纳 | `PREREGISTRATION-TURN-WINDOW-MATCH.md` §8 |
+| `lexicalAnalysis: english` | 未过采纳门 | §236.220 |
+| `lexicalWeighting: idf` | `TR` −2.56 未过 L2，权衡不采纳 | §236.331 |
+| `multiStep`（ReAct 多步） | 已评估并门控 | §236.254 / `multi-step-arm.ts` |
+| `I8` 候选覆盖门 | 45.7%（< 90% 硬门）→ 不进基准 | §236.324 |
+| `C3` 冷配对 | 一次派发证实本账号不可构造（`billComparable=false`） | run `51503006642`（¥10.651 已付） |
+| `C1` 房间交易 | 有能力付（≈¥17），但 −1.11 点准确率；**方向相反，不做** | `ANALYSIS-COST-MINIMISATION.md` §6/§8 |
+| `L2` 端到端 lazy | 另批，建议上限 ¥90，须单独批准 | §52 / §55 |
+
+**三、本轮唯一的订正（对上一轮自己的结论）**
+
+第 159 轮 §7 写：「呈现层上限为全部去标签 ~8% 字符（且删日期，不可行）；无损压缩仅 3–5% 字符 ≈ 220–370 token/题
+→ 呈现层是已关闭的杠杆」。这句对**删标签**成立，对**无损形态**不成立，而后者两周前就已派发：
+
+| 量 | 读数 | 出处 |
+| --- | ---: | --- |
+| `stamp-on-change`（同 stamp 才省略） | 送达块 **8.42%** | `AUDIT-EVIDENCE-DENSITY.md` |
+| 整块同角色省略 `role:` | 3.05% | 同上 |
+| 合计 | **11.47%** | 同上 |
+| `evidence-blocks-compact` 派发（`MR` 121 × 4）：prompt token | 7,430,699 → **6,686,873（−10.0%）** | run `47740312256` 对照 / `47734149557` 处理 |
+| 送达 turn | **+21.94**（min +16，max +35） | 同上 |
+| 正确题 | **+4.75**（噪声带 5.22，p = 6.0%）→ `E1` 88% 未过 | 同上 |
+
+**未采纳的理由是一个未过的判据（`E1`），不是它造成了损失**；按成本杠杆登记（−12.4% token/正确答案）。
+
+**四、`C1` 的两段式价格（算术，未派发）**
+
+`cortex/docs/COST-AND-ACCURACY.md` §15 已给纯渲染天花板：删掉全部 header 字符仍余 **6,752** token（对 6,000 差 752）。
+本轮补上「实际能拿到的份额」（`MR` −10.0%，其余四路日期前缀只占 0.9–1.2% 字符 → 全量 ≈ **6,900–7,030**），
+再用 §6 的直线（**0.0628 token/字符** `multi-session`）与 §15 的交换率（**0.835 点/1,000 token**）：
+
+| 路径 | `multi-session` 房间 | token/题 | 准确率 |
+| --- | ---: | ---: | ---: |
+| 注册臂 | 48,460 | 7,326 | 93.05% |
+| 只缩房间 | 27,330 | 6,000 | −1.11 点 → 91.9%（§6 插值 91.8%） |
+| 紧凑渲染 + 缩房间 | 33,000 | ≈5,980 | −0.79 点 → 92.3% |
+
+**同一笔 token 预算，两段式便宜约 0.3 个准确率点。** 落点：`cortex/docs/COST-AND-ACCURACY.md` §17、
+`ANALYSIS-COST-MINIMISATION.md` §8。两条路都未派发；采纳紧凑合约会把 `S1` 移出 `48098500569`，所有指纹锁定的
+证据文件都要重读——这是前沿所有者的决定。
+
+**五、六问回写**
+
+| # | 问题 | 答复 |
+| ---: | --- | --- |
+| ① | 权威测评集/排行榜完备 | 完备（LongMemEval-S 500 / LoCoMo / MemoryAgentBench / BEAM / STATE-Bench 等）；2026-12 榜单已由 `cortex/docs/SOTA-LANDSCAPE.md` §20 收录（Recallium 98.4 / Renor 98.4 / CoreSpeed 94.2，一手页）；本轮联网复核**无新增**，三家一手页数字与 §20 一致 |
+| ② | 竞品台账 | 80 行不变；头条引用规则不变（带读者、同读者只认 Recallium GPT-4o 90.2） |
+| ③ | 双维图/差距 | 不变：我方 93.05% @7,326 token；对头条 98.4（Opus 5.5）差 5.35 点，对同读者档 90.2 反超 2.85 点（判官不同，只写「不落后」）；`MR` 89.46 对 MemCog 92.5 |
+| ④ | 穷尽竞品价值 | 否；本轮净收益是**订正自己上一轮的一个低估**并把 `C1` 的两段式价格算出来（0 CNY） |
+| ⑤ | 还能 SOTA？ | 能，但入口仍是读者层（需要 Opus 级读者，本账号无凭据）或 `MR` 枚举族（`I8` 被覆盖门挡住）；本轮不派发 |
+| ⑥ | 自审：写死参数/自适应 | 复核无新增写死参数；`C1` 的房间常数（48,460/24,000）与 BM25 的 `k1=1.2, b=0.75` 均为已测默认、有门禁钉住；无 `dataset` 分支 |
+
+**六、验证与成本**
+
+- `node tools/release-signal.mjs` → `publishable: YES`（29/29 gate、9/9 产品面、6 aim miss 均带 `onMiss`）。
+- `node tools/product-capability-ledger.mjs --check` → 44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap，boundary 66。
+- 本轮 **¥0**、无新 run；累计 guard **¥990.023391**。
+- 改动：`cortex/docs/COST-AND-ACCURACY.md` §17（英文外部文档，无代码改动）；本仓
+  `ANALYSIS-COST-MINIMISATION.md` §8、`07` §57、`03` §236.360、本节。

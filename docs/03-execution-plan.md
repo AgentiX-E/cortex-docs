@@ -12942,3 +12942,14 @@ turns 的回合标签占 8.45%（MR 10.51%、TR 10.69%），星期名占 0.27%�
 token/题，不足 `C1` 的 −18%（1,326 token）→ `C1` 确认为前沿交易（房间 ~1.0 点/1,000 token），两条路（采纳窄房间表 / 保留 miss）
 均未动，留待用户裁决。书面落点：`cortex/docs/MEASURE-COST-LEVER.md` §9、`ANALYSIS-COST-MINIMISATION.md` §7、`04` §236.359。
 本轮 ¥0、无新 run，累计 guard **¥990.023391**。
+
+**§236.360 更新（第 160 轮：三问复核、呈现层读数订正、`C1` 两段式价格，0 CNY）**：`P1` 契约级 gate 仍读 `pass`
+（`providersCount = 2 ≥ 2`、`violations = 0`，run `51475524183`）；产品侧 `release-signal` `publishable: YES`
+（29/29 gate、9/9 产品面、6 条 aim miss 带 `onMiss`）、能力台账 44 行 = 34 product（10 gated）/ 0 blocked /
+10 instrument / 0 gap；**本轮不派发**（候选全在负先验或已证否轴，`C1` 房间交易是拿准确率换成本、方向相反）。
+订正上一轮 §7：呈现层的**无损**形态 `evidence-blocks-compact`（stamp-on-change 8.42% + 同角色省略 3.05% = 送达块
+11.47%）早已派发实测——`MR` 121 × 4 上 **prompt token −10.0%**、送达 turn +21.94、正确题 +4.75（噪声带 5.22 内、
+`E1` 88% 未过 → 成本杠杆未采纳）；由此 `C1` 两段式价格：只缩房间 27,330 → 6,000 token 代价 −1.11 点；先采纳紧凑
+渲染（全量 ≈6,900–7,030）再缩到 33,000 → ≈5,980 token 代价 **−0.79 点**，便宜约 0.3 点。落点：
+`cortex/docs/COST-AND-ACCURACY.md` §17、`ANALYSIS-COST-MINIMISATION.md` §8、`07` §57、`04` §236.360。
+本轮 ¥0、无新 run，累计 guard **¥990.023391**。

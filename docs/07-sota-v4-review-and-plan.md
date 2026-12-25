@@ -4175,3 +4175,33 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    证据文件需重读）；(b) 保留实测 miss。本轮两条都不动。
 6. **成本与验证**：本轮 **¥0**、无新 run；累计 guard **¥990.023391**；`release-signal` YES、`acceptance-check` 47 行、
    `docs:crosscheck`、`neutrality-check`、`check-analysis-record` 全过。
+
+## 57 第 160 轮：三问复核、呈现层读数的订正、`C1` 两段式价格（0 CNY；累计 guard ¥990.023391）
+
+1. **`P1`（用户问 3）不变：契约级 gate 读 `pass`**（`providersCount = 2 ≥ 2`、`violations = 0`，证据
+   `evidence/portability/guard-verification.json`，run `51475524183`）。按「契约层验证、不跑全量测评」口径已满足关闭，
+   本轮不复测、不派发。
+2. **产品侧（用户问 1）复核：0 欠缺**。`node tools/release-signal.mjs` → `publishable: YES`（29/29 gate、9/9 产品面、
+   6 条 aim miss 带 `onMiss`）；`product-capability-ledger.mjs --check` → 44 行 = **34 product（10 gated）/ 0 blocked /
+   10 instrument / 0 gap**，boundary 66 exports，record 与 code 一致；两仓 open issues 0 / open PR 0 / code-scanning 0 /
+   Dependabot 0。唯一未做项仍是 npm 发布（按指令）。
+3. **刻意不派发（用户问 2）：本轮的候选全部落在负先验或已证否的轴上**，没有一条满足「最小成本、可判定、有正先验」。
+   已测否：`ask` 系（十次读数全在一题以内）、第二读一族（`tally` −9.5 / `spec` −7.8 / `audit` −6.10 / `selfConsistency`
+   `MR` 86.2 / `item-ids` −2）、`turnWindow: 'match'`（B3 失败）、`lexicalAnalysis: english`、`idf`（TR −2.56）、
+   `multiStep`（门控）、`I8` 覆盖门（45.7%）、`C3` 冷配对不可构造。`C1` 的房间交易**会让 `S1` 从 93.05% 降到 91.9%**
+   ——把准确率换成本不是「冲击 SOTA」的方向，不做（其价格见下）。
+4. **新增（0 CNY）：对第 159 轮 `ANALYSIS-COST-MINIMISATION.md` §7 的订正**。§7 把呈现层记为「最多 3–5% 字符、
+   ≈220–370 token/题」并判为已关闭的杠杆 —— 那句对「删标签（会删日期）」成立，对**无损**形态不成立：
+   `stamp-on-change` 8.42% + 同角色省略 3.05% = 送达块 **11.47%**，且 `evidence-blocks-compact` 已在 `MR` 上派发
+   （对照 `47740312256` / 处理 `47734149557`）：**prompt token −10.0%**（7,430,699 → 6,686,873）、送达 turn +21.94、
+   正确题 +4.75（噪声带 5.22 内，`E1` 88% 未过 → 记为成本杠杆未采纳）。未采纳的原因是一个未过的判据，不是它造成了损失。
+5. **`C1` 两段式价格**（算术，未派发）：以 `cortex/docs/COST-AND-ACCURACY.md` §15 的天花板 6,752 与 §6 的直线
+   （0.0628 token/字符）+ 交换率 0.835 点/1,000 token：只缩房间到 27,330 → 6,000 token / −1.11 点（91.9%）；
+   先采纳紧凑渲染（全量约 6,900–7,030 token）再把 `multi-session` 缩到 33,000 → ≈5,980 token / −0.79 点（92.3%）。
+   **同一笔 token 预算，第二行贵约 0.3 个准确率点。** 落点：`cortex/docs/COST-AND-ACCURACY.md` §17、本仓
+   `ANALYSIS-COST-MINIMISATION.md` §8、`04` §236.360。
+6. **SOTA 位置：cortex 仍非 SOTA**。LongMemEval-S 注册臂 **93.05%**；同读者档（GPT-4o 类）最高公开读数为 Recallium
+   **90.2%**（判官不同，故只可写「不落后」），头条最高 **98.4**（Recallium/Renor，Opus 5.5）；差距在读者层。
+   `MR` 89.46% 对 MemCog 92.5%；`S11` 39.6%、`C1` 7,326、`S7` 0.50、`S8` −3.75、`S17` 1.75、`C3` unrun；DISO **0.9656**
+   仍是唯一 SOTA。2026-12 榜单已由 §20 收录（本轮联网复核无新增，三家一手页与 §20 一致）。
+7. **成本**：本轮 **¥0**、无新 run；累计 guard **¥990.023391**。
