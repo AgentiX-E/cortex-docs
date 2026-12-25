@@ -12925,3 +12925,11 @@ cached 3.0777 + uncached 4.6827 + output 5.0341；5,679 调用、0×429）；**L
 测试 `lexical-weighting.test.ts` 19、`bench-memory-arm.test.ts` 233、接线 pytest 7。累计 guard **¥986.338129**；
 cortex 仍非 SOTA（`S11` 39.6%、`S14` 85.75%、`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA）；可发布信号 **YES**（除 npm 发布）。
 
+**§236.358 更新（`S14` 的 `TR` 对照结案 → 词法-only 默认 `bm25`；`S14` 91.3% pass；¥3.6853）**：run `51721379633`（`capability=TR`，127 题 × 4 轮，
+head `f6ab9948`，22 分 38 秒，success）同代 `flat` 的 `TR` 读 **87.01%**（442/508；逐轮 87.40/86.61/87.40/86.61），与 `bm25` **0.00 点**差、
+逐题多数票 **111/111 一致**，预登记 T1 ≤ 89.01% **过**（归档 89.76% 的缺口是代码代差）；T4 实付 **¥3.6853**（硬上限 10）。据此（决策
+`DECISION-S14-BM25-DEFAULT.md`，cortex `94328d6c`）`SearchIndex` 默认加权随生效通道：仅词法 → `bm25`、有向量 → `flat`（注册臂与基线指纹不变）。
+`S14` 证据改指 run `51709656128`（91.30%）→ **pass**；`release-signal` aim miss 7 → 6、`publishable: YES`；测试 `cortex-memory` 2,570、
+`cortex-eval` 4,652、`pnpm check` exit 0。成本轴 0 CNY 复核：`C1` ≤ 6,000 落在 `multi-session ≈ 27,300`、插值 91.8%（−1.2 点），是交易而非缺陷，
+待批准再预登记。累计 guard **¥990.023391**；cortex 仍非 SOTA（`S1` 93.0% vs Synap 95.6%；`S11` 39.6%、`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA）。
+

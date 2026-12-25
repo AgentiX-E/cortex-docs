@@ -64313,3 +64313,58 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ⑥ 成本：本轮 **¥12.7945**（投影 17.16，硬上限 20，未触顶）；累计 guard **¥986.338129**；无在途 run。
 
 **七、CI 终态**：cortex `bdbb8594`（实现）Verify `51707398679` 四 job 全绿、CodeQL `51707398062` success；`f6ab9948`（`USER-MANUAL.md` / `MEASURE-LEXICAL-FLOOR.md` 文档同步）Verify `51717911380` 四 job 全绿、CodeQL `51717910504` success；cortex-docs `check-analysis-record` `51718039492` success。两仓 open issues 0 / open PR 0；cortex code-scanning open 0、Dependabot open 0、secret-scanning open 0。
+
+## §236.358 `S14` 的 `TR` 同代对照结案：代差确认，词法专用索引默认 `bm25`（¥3.6853；累计 guard ¥990.023391）
+
+**一、结论先行**
+
+- 付费派发 run **`51721379633`**（head `f6ab9948`，`capability=TR` 127 题 × 4 轮，22 分 38 秒，success，注册门 31 同 / 2 声明偏离 `capability`、`indexEmbedding`）：
+  同代同 head 的 `flat` 词法臂 `TR` 四轮均值 **87.01%**（442/508；逐轮 87.40 / 86.61 / 87.40 / 86.61；首轮 87.40%、多数票 111/127），
+  与 `bm25` 的 `TR` **0.00 点**差、**逐题多数票 111/111 完全一致**（`only bm25 = 0`、`only flat = 0`）。
+- 预登记 T1 阈值 ≤ 89.01% → **T1 过**：归档 `43829744532` 的 `TR` 89.76% 与当代的 2.75 点缺口是**代码代差**（房间表 / 呈现层），不是加权伤害。
+- T3 机制逐字成立（`indexEmbedding=none`、`lexicalWeighting=flat`、`lexicalAnalysis=none`、`relevanceSignal=self-index`、`capability=TR`、127 题、4 轮）；
+  T4 实付 **¥3.6853**（cached 0.7695 + uncached 0.7747 + output 2.1410；投影下界 4.36，硬上限 10，未触顶；1,843 调用、0×429、0 重试）。
+- 据此执行默认切换（决策记录 `docs/DECISION-S14-BM25-DEFAULT.md`，cortex 提交 **`94328d6c`**）：
+  **只跑词法通道的索引（无 `embed` 或 `channels` 不含 `vector`）默认 `bm25`**；有向量通道的索引保持 `flat`，注册臂与全部既有注册读数、配置指纹不变。
+- `S14` 证据 `evidence/longmemeval/lexical-index.json` 改指 run `51709656128`（**91.30%**），`S14` 由 aim 转 **pass**（≥ 88.0%）；
+  `release-signal` aim miss **7 → 6**（29/29 gate、9/9 产品面、6 条均带 onMiss），**`publishable: YES`**。
+
+**二、为什么做、做了什么**
+
+- 上一轮 `bm25`（run `51709656128`）总体 91.30% 过 L1，唯一未过 L2 的是 `TR` −2.75 点；同代 `idf` run `51216071431` 的 `TR` 87.20%、
+  离线词法仪器 `TR` 金轮送达逐题相同（1434/1615、零召回 1），都指向代差。预登记 `docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md` 写下单一判据并一次派发。
+- 代码（`94328d6c`）：`SearchIndex` 默认加权按**实际生效通道**解析——`vectorActive = embed !== undefined && channels.vector`，
+  仅词法时 `bm25`、否则 `flat`；`lexicalWeighting` 文档改写为这一规则；`USER-MANUAL.md` §3.5/§6.10 与 `MEASURE-LEXICAL-FLOOR.md` 同步；
+  `acceptance.ts` 的 `S14` 描述与 counterfactual 说明更新；手册 §6.8 示例行号重锚 1639 → 1626（探针测试 7 passed）。
+- 测试：`cortex-memory` 2,570 tests（新增默认规则 3 用例：词法-only 默认等于 `bm25`、混合通道默认等于 `flat`、`channels:['lexical']` 带 embed 仍按词法-only）；
+  `cortex-eval` 4,652 tests；`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pnpm check` **exit 0**（含 build/lint/typecheck/test:tools 4,633 passed/50 skipped、
+  全部 guard、manual:check 85 例、acceptance:check、docs:crosscheck、format）。
+
+**三、读数与判定**
+
+| 判据 | 读数 | 阈值 | 结果 |
+| --- | --- | --- | --- |
+| T1/T2 同代 `flat` 的 `TR`（四轮均值） | 442/508 = **87.01%**（与 `bm25` 差 0.00 点；多数票 111/111 一致） | ≤ 89.01% | **T1 过（代差）** |
+| T3 机制 | `memoryArmConfig` 逐字成立；`capability=TR`、127 题、4 轮 | 逐字成立 | 过 |
+| T4 实付 | **¥3.6853** | ≤ 10 CNY | 过 |
+
+- 证据：`evidence/longmemeval/temporal-flat-control.json`；`evidence/longmemeval/lexical-index.json`（S14 改指 91.30% 的 `bm25` 运行）；
+  决策：`docs/DECISION-S14-BM25-DEFAULT.md`；成本分析：`docs/ANALYSIS-COST-MINIMISATION.md` §6。
+
+**四、SOTA 位置**
+
+- **cortex 仍非 SOTA**。`S1` 93.0% vs Maximem Synap 95.6%；`S11` 39.6%、`C1` 7,326（> 6,000）、`C3` unrun、`S7` 0.50、`S8` −3.75、`S17` 1.75；
+  唯一 SOTA 是 DISO 0.9656。本轮将 **`S14` 85.8% → 91.3%（pass）**，并让无嵌入器的部署多 **+5.55 点**（`IE +14.34`、`KU +6.95`、`MR +5.37`），
+  与有向量通道的 93.05% 只差 **1.75 点**。
+- 成本轴（`C1`）的 0 CNY 复核：`tokens/题 ≈ 4,284.7 + (121/500)·room_multi-session/3.856`，≤ 6,000 落在 `multi-session ≈ 27,300`、
+  线性插值准确率 ≈ 91.8%（−1.2 点）——是一次前沿交易而非缺陷，本轮不派发（要另立预登记，估 ¥17）。
+
+**五、六问**
+
+① 完备性：产品轴无新增缺口（台账 34/44 product、0 blocked、0 gap）；`S14` 从 aim 转为 pass；词法加权轴（`idf`/`english`/`bm25`）与 `TR` 对照全部闭环。
+② 可发布信号：**YES**（`release-signal` 29/29 gate、9/9 产品面、6 条 aim miss 均带 onMiss）；按指令 npm 不发布。
+③ SOTA 差距与竞品：见上。
+④ 位置：cortex `94328d6c` 已推；cortex-docs 本轮回填预登记结果、证据、决策、03/04/07 同步。
+⑤ 剩余步骤：成本轴 `C1`（`room_multi-session ≈ 27,300`，预登记 + 约 ¥17，须批准，接近 C1 阈值但以 −1.2 点为代价）→ `S17` 查询扩展（1.75 vs ≥5）→ `S7`/`S8` 重排（低于阈值）→ `S11` 裸安装 39.6% 属 `minimal` 画像的已知读数，不通过改默认处理 → `L2` 端到端另批（建议上限 ¥90）；V2 不重派；npm 不发布。
+⑥ 成本：本轮 **¥3.6853**（硬上限 10，未触顶）；累计 guard **¥990.023391**；无在途 run。
+

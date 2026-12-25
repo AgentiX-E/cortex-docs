@@ -4140,3 +4140,14 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 5. **下一步最小成本排序**：① 同代 `flat`×`bm25` 的 `TR` 配对（¥4–6，新预登记 + 批准）；② `C1` 成本轴（7,326 → 6,000）离线审查房间表与默认配置（0 CNY）；③ `S11` 裸默认 39.6% 需要架构级默认改进（高成本，须报批）；`L2` 端到端 lazy 重测另批（建议上限 ¥90）；V2 不重派；npm 不发布。
 6. **成本与 CI**：本轮 **¥12.7945**，累计 guard **¥986.338129**；无在途 run。cortex `bdbb8594` Verify `51707398679` 四 job 绿、CodeQL `51707398062` success；cortex-docs 同步 `docs/PREREGISTRATION-S14-LEXICAL-BM25.md` §5、`evidence/longmemeval/lexical-bm25.json`、本轮记录。
 
+## 55 第 158 轮：`S14` 的 `TR` 对照结案与词法-only 默认 `bm25`（¥3.6853；累计 guard ¥990.023391）
+
+1. **结果**：同代同 head `flat` 对照 run `51721379633`（`capability=TR`，127 题 × 4 轮，22 分 38 秒，success；注册门 31 同 / 2 声明偏离）`TR` 四轮均值 **87.01%**（442/508），与 `bm25` 的 `TR` **0.00 点**差、**逐题多数票 111/111 完全一致**；预登记 T1 ≤ 89.01% → **T1 过**：归档 `43829744532` 的 2.75 点缺口是代码代差而非加权伤害。T3 过；T4 实付 **¥3.6853**（cached 0.7695 + uncached 0.7747 + output 2.1410；硬上限 10，未触顶；1,843 调用、0×429）。证据 `evidence/longmemeval/temporal-flat-control.json`。
+2. **决策与实现（cortex `94328d6c`）**：`SearchIndex` 默认加权按**实际生效通道**解析（`vectorActive = embed !== undefined && channels.vector`；仅词法 → `bm25`，有向量 → `flat`）；`lexicalWeighting` 文档改写；`USER-MANUAL.md` §3.5/§6.10、`MEASURE-LEXICAL-FLOOR.md` 同步；`acceptance.ts` 的 `S14` 描述与 counterfactual 说明更新；手册 §6.8 示例重锚 1639→1626。
+   `S14` 证据改指 run `51709656128`（**91.30%**）→ **`S14` 85.8% → 91.3% pass**；`release-signal` aim miss **7 → 6**（29/29 gate、9/9 产品面），**`publishable: YES`**。注册臂（带向量）与全部既有注册读数 / 基线指纹不变。
+3. **测试**：`cortex-memory` 2,570、`cortex-eval` 4,652、`pnpm check` **exit 0**（build/lint/typecheck/test:tools 4,633 passed/50 skipped、全 guard、manual:check 85 例、acceptance:check、docs:crosscheck、format）。
+4. **SOTA 位置（cortex 仍非 SOTA）**：`S1` 93.0% vs Maximem Synap 95.6%；`S11` 39.6%、`C1` 7,326、`C3` unrun、`S7` 0.50、`S8` −3.75、`S17` 1.75；DISO 0.9656 唯一 SOTA。本轮把无嵌入器部署从 85.75% 推到 **91.30%**（+5.55），距有向量通道的 93.05% 仅 **1.75 点**。
+5. **成本轴 0 CNY 复核（`ANALYSIS-COST-MINIMISATION.md` §6）**：`tokens/题 ≈ 4,284.7 + (121/500)·room_multi-session/3.856`；`C1` 的 ≤ 6,000 落在 `multi-session ≈ 27,300`、插值准确率 ≈ 91.8%（−1.2 点）——是前沿交易而非缺陷，本轮不派发。
+6. **下一步最小成本排序**：① `C1` 房间交易预登记（`multi-session ≈ 27,300`，估 ¥17，须批准；判据 tokens/题 ≤ 6,000 且总体 ≥ 91.0）→ ② 同代 `S17` 查询扩展复核（1.75 vs ≥5）→ ③ `S7`/`S8` 重排轴（均低于阈值）→ ④ `S11` 裸安装 39.6% 是 `minimal` 画像已知读数，不改默认。`L2` 端到端另批（建议上限 ¥90）；V2 不重派；npm 不发布。
+7. **成本与文档**：本轮 **¥3.6853**，累计 guard **¥990.023391**；无在途 run。cortex-docs 同步 `docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md` §5、`docs/DECISION-S14-BM25-DEFAULT.md`、`evidence/longmemeval/temporal-flat-control.json`、`evidence/longmemeval/lexical-index.json`、`ANALYSIS-COST-MINIMISATION.md` §6、03/04 本轮记录。
+

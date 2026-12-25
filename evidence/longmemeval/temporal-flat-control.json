@@ -1,0 +1,79 @@
+{
+  "$comment": "Same-head flat control for the S14 lexical arm's TR capability. Pre-registered in docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md; capability=TR (127 questions) x 4 repetitions, lexicalWeighting flat, indexEmbedding none. Comparator: the TR subset of run 51709656128 (bm25), same head generation.",
+  "row": "S14-TR-CONTROL",
+  "experiment": "s14-tr-flat-control",
+  "run": 51721379633,
+  "head": "f6ab9948",
+  "capability": "TR",
+  "questions": 127,
+  "repetitions": 4,
+  "arm": {
+    "relevanceSignal": "self-index",
+    "indexEmbedding": "none",
+    "lexicalWeighting": "flat",
+    "lexicalAnalysis": "none",
+    "reader": "deepseek-chat",
+    "judge": "deepseek-chat"
+  },
+  "overall": {
+    "accuracy": 0.87008,
+    "accuracyPerRun": [
+      0.874,
+      0.8661,
+      0.874,
+      0.8661
+    ],
+    "accuracyMajority": 0.874,
+    "correctFirstRepetition": 111,
+    "questions": 127,
+    "runs": 4,
+    "pooledCorrect": 442,
+    "pooledJudgments": 508
+  },
+  "comparator": {
+    "run": 51709656128,
+    "weighting": "bm25",
+    "capability": "TR",
+    "pooledCorrect": 442,
+    "pooledJudgments": 508,
+    "accuracy": 0.8701,
+    "majorityCorrect": 111,
+    "majorityAgreement": "111/111 identical question-level majority verdicts; only bm25 0, only flat 0"
+  },
+  "archivedFlat": {
+    "run": 43829744532,
+    "capability": "TR",
+    "accuracy": 0.8976
+  },
+  "criteria": {
+    "T1": {
+      "threshold": 0.8901,
+      "reading": 0.8701,
+      "pass": true,
+      "note": "same-head flat minus bm25 = 0.00 points"
+    },
+    "T3": {
+      "pass": true
+    },
+    "T4": {
+      "paidCny": 3.6853,
+      "capCny": 10,
+      "pass": true
+    }
+  },
+  "usage": {
+    "calls": 1843,
+    "promptTokens": 4234923,
+    "cacheHitPromptTokens": 3847554,
+    "completionTokens": 713671,
+    "retries": 0,
+    "refusals429": 0
+  },
+  "costCny": {
+    "cached": 0.7695,
+    "uncached": 0.7747,
+    "output": 2.141,
+    "total": 3.6853
+  },
+  "decision": "drift confirmed: the archived TR gap (89.76 vs 87.01) is code-generation, not weighting; bm25 becomes the default weighting for a lexical-only index"
+}

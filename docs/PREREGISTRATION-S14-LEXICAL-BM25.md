@@ -1,6 +1,6 @@
 # 预登记：`S14` 词法臂上的 `lexicalWeighting: bm25`（§236.357）
 
-**Status:** decided
+**Status:** decided — follow-up: `docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md`
 
 > 本文件在**派发之前**写下人群、配置、判据、停止规则与预算。
 
@@ -100,3 +100,11 @@ aim **85.75%**，不在本轮改默认、不按同一预登记重派。
 但 L2 的对照按预登记是归档词法臂，不是当代 `flat` run（本臂没有同代 `flat` 对照），所以**不推翻 L2 判定**，只把它记为
 下一条可证伪假设：**同代、同 head 的 `flat` 对 `bm25` 配对（`TR` 127 题）**若 `TR` 差 ≤ 2.0 点且总体不降，则可另立预登记
 把 `bm25` 送上默认切换的注册臂复核。
+
+**后续（§236.358，2026-12-25）**：预登记 §5 记下的可证伪假设已派发并结案——同代同 head 的 `flat` 对照
+（`docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md`，run `51721379633`，`capability=TR` 127 题 × 4 轮）读
+**87.01%**，与 `bm25` 的 `TR` 逐题多数票 **111/111 完全一致**，确认归档对照的 2.75 点缺口是代码代差。
+据此 `bm25` 已成为**词法专用索引（无向量通道）的默认加权**（决策记录 `docs/DECISION-S14-BM25-DEFAULT.md`），
+`S14` 证据 `evidence/longmemeval/lexical-index.json` 改指 run `51709656128`（91.30%），`S14` 转 pass；
+注册臂（带向量通道）保持 `flat` 不变。
+
