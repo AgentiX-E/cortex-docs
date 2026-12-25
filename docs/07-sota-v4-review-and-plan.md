@@ -4151,3 +4151,27 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 6. **下一步最小成本排序**：① `C1` 房间交易预登记（`multi-session ≈ 27,300`，估 ¥17，须批准；判据 tokens/题 ≤ 6,000 且总体 ≥ 91.0）→ ② 同代 `S17` 查询扩展复核（1.75 vs ≥5）→ ③ `S7`/`S8` 重排轴（均低于阈值）→ ④ `S11` 裸安装 39.6% 是 `minimal` 画像已知读数，不改默认。`L2` 端到端另批（建议上限 ¥90）；V2 不重派；npm 不发布。
 7. **成本与文档**：本轮 **¥3.6853**，累计 guard **¥990.023391**；无在途 run。cortex-docs 同步 `docs/PREREGISTRATION-S14-TR-FLAT-CONTROL.md` §5、`docs/DECISION-S14-BM25-DEFAULT.md`、`evidence/longmemeval/temporal-flat-control.json`、`evidence/longmemeval/lexical-index.json`、`ANALYSIS-COST-MINIMISATION.md` §6、03/04 本轮记录。
 
+
+## 56 第 159 轮：产品侧 0 欠缺复核、`P1` 契约口径确认、呈现层成本上限（0 CNY；累计 guard ¥990.023391）
+
+1. **`P1`（用户问 3）已满足关闭**：契约级 gate `providersCount ≥ 2`，读 `evidence/portability/guard-verification.json`
+   （run `51475524183`，`deepseek-chat` + `glm-4.6`，各 65 calls、12 探针 × 5 次；`providersCount = 2`、`violations = 0`、
+   受控回放完整），`acceptance.ts` 的 `P1` 读 `2 ≥ 2 pass`。按「契约层验证、不跑全量测评」口径无需任何新派发。
+2. **产品侧（用户问 1）0 欠缺项**：`release-signal` = `publishable: YES`（29/29 gate pass、9/9 产品面、6 条 aim miss 均带
+   `onMiss`）；验收矩阵 47 行 = 29 gate（全 pass）+ 18 aim（11 pass / 6 fail / 1 unrun）；能力台账 34/44 product、
+   0 blocked、0 gap；浏览器轴 `B1`–`B4` pass；两仓 open issues 0 / open PR 0 / code-scanning 0。唯一未做项是 npm 发布（按指令）。
+   `assembleMemory` 不暴露 `extraction` 属预登记 revert rule 的主动移除，不是欠缺。
+3. **SOTA 位置未变：cortex 仍非 SOTA**。`S1` 93.0% vs Maximem Synap 95.6%；成本柱 Zep 4.4K / Mem0 6.8K / Synap 7.4K /
+   Hindsight 43.6K；DISO 0.9656 唯一 SOTA。aim 缺口 6 条（`R1`、`S7`、`S8`、`S17`、`S11`、`C1`）+ `C3` unrun。每条缺口的
+   机制候选都已在既有读数中被覆盖或证否：query expansion 同 commit +1.75（p=0.39；`query-expansion-s18.json`）、
+   `readerSearch` −0.83（p=1.0）、`session-text` −1 题、rerank +0.50、聚合契约 −3.75、`I8` 覆盖门两次未过（45.7% / 79.8%）、
+   `C3` 冷配对不可构造（run `51503006642`，¥10.651 已付，`billComparable=false`）。**本轮不重派已证否的轴。**
+4. **成本轴新读数（0 CNY）**：`S14` 词法臂 artifact 的 turns 19,699,263 字符中回合标签占 **8.45%**（`MR` 10.51%、
+   `TR` 10.69%、`IE` 3.11%、`KU` 2.81%、`ABS` 2.87%），星期名仅占 0.27% 全部字符；`token-basis.json` 记 prompt 的 97.2%
+   是证据。呈现层上限 ~8% 字符（去标签且删日期不可行）或 3–5%（无损短标签 ≈ 220–370 token/题），对 `C1` 的 1,326 token
+   缺口差 13/18 点 → `C1` 只能由房间交易（~1.0 点/1,000 token）下移。记录在 `cortex/docs/MEASURE-COST-LEVER.md` §9 与
+   `docs/ANALYSIS-COST-MINIMISATION.md` §7。
+5. **`C1` 的两条路（留给用户裁决）**：(a) 采纳更窄房间表（约 −1.2 点、~5,830 token；`S1` 离开 `48098500569`，全部指纹锁定的
+   证据文件需重读）；(b) 保留实测 miss。本轮两条都不动。
+6. **成本与验证**：本轮 **¥0**、无新 run；累计 guard **¥990.023391**；`release-signal` YES、`acceptance-check` 47 行、
+   `docs:crosscheck`、`neutrality-check`、`check-analysis-record` 全过。

@@ -12933,3 +12933,12 @@ head `f6ab9948`，22 分 38 秒，success）同代 `flat` 的 `TR` 读 **87.01%*
 `cortex-eval` 4,652、`pnpm check` exit 0。成本轴 0 CNY 复核：`C1` ≤ 6,000 落在 `multi-session ≈ 27,300`、插值 91.8%（−1.2 点），是交易而非缺陷，
 待批准再预登记。累计 guard **¥990.023391**；cortex 仍非 SOTA（`S1` 93.0% vs Synap 95.6%；`S11` 39.6%、`C1` 7,326、`C3` unrun；DISO 0.9656 唯一 SOTA）。
 
+
+**§236.359 更新（第 159 轮：P1 口径复核、产品侧 0 欠缺、呈现层成本上限，0 CNY）**：`P1` 按用户 2026-12-25 口径（契约级、
+`providersCount ≥ 2`、不跑全量）读 `pass`（`evidence/portability/guard-verification.json`，run `51475524183`，`violations = 0`）；
+产品侧 `release-signal` `publishable: YES`（29/29 gate、9/9 产品面、6 条 aim miss 带 `onMiss`），能力台账 34/44 product、
+0 blocked、0 gap，浏览器轴 B1–B4 pass，两仓 open issues/PR/code-scanning 0；新增 0 CNY 成本读数：`S14` 词法臂 500 题 artifact
+turns 的回合标签占 8.45%（MR 10.51%、TR 10.69%），星期名占 0.27%，prompt 97.2% 是证据 → 呈现层最多省 3–5% 字符 ≈ 220–370
+token/题，不足 `C1` 的 −18%（1,326 token）→ `C1` 确认为前沿交易（房间 ~1.0 点/1,000 token），两条路（采纳窄房间表 / 保留 miss）
+均未动，留待用户裁决。书面落点：`cortex/docs/MEASURE-COST-LEVER.md` §9、`ANALYSIS-COST-MINIMISATION.md` §7、`04` §236.359。
+本轮 ¥0、无新 run，累计 guard **¥990.023391**。

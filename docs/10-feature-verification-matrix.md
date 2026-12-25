@@ -233,3 +233,13 @@
 - **测试与守卫**：cortex-memory 全量通过、cortex-eval 全量通过、coverage:gate 329 files 0 violation；manual:check 85 例（93/93）、docs:crosscheck 82/83、census / ledger / registration / arm-config / entry / bundle / assemble / install / repeat-identity / publish-metadata / acceptance 全过；pytest 4,633 passed（手册 fence 行号随手册更新为 1639 并复跑 7 passed）。
 - **产品完成度**：能力台账 34/44 product、0 blocked；验收矩阵 46 条（29 gate 全 pass）；两仓 open issues 0 / open PR 0；累计成本 **¥973.543589** 不变；可发布信号=**YES（工具口径）**，唯一剩余动作是 npm 发布（按指令不做）。
 - **告警收尾（`2af60a8a`）**：复扫新增 3 条（标签正则 ReDoS ×2、管道测试 shell 参数 ×1）已修复（线性扫描 `labelledAnswer`/`afterAnswerLabel`；测试改仓库根常量命令 + `EXPORT_CENSUS_ROOT`），`coverage:gate` 329 files 0 ratcheted；累计 50 条记录 35 修复 / 15 按规则关闭，open 0。
+
+---
+
+## 18. 本轮更新（§236.359）
+
+- **`P1` 复核（用户问 3）**：按契约级口径已满足关闭——`providersCount = 2 ≥ 2`、`violations = 0`（`evidence/portability/guard-verification.json`，run `51475524183`）；`acceptance.ts` 读 `pass`；无需派发。
+- **产品侧（用户问 1）**：`release-signal` `publishable: YES`（29/29 gate、9/9 产品面、6 条 aim miss 带 `onMiss`）；矩阵 47 行 = 29 gate（全 pass）+ 18 aim（11 pass / 6 fail / 1 unrun）；能力台账 34/44 product、0 blocked、0 gap；浏览器轴 `B1`–`B4` pass；两仓 open issues 0 / open PR 0 / code-scanning 0。未做项仅 npm 发布（按指令）。
+- **成本轴新读数（0 CNY）**：`S14` 词法臂 artifact turns 的回合标签占 **8.45%**（`MR` 10.51%、`TR` 10.69%、`IE` 3.11%、`KU` 2.81%、`ABS` 2.87%），星期名占 0.27%；prompt 97.2% 是证据 → 呈现层最多 3–5% 字符 ≈ 220–370 token/题，不足 `C1` 的 1,326 token 缺口 → `C1` 为前沿交易而非缺陷。
+- **SOTA**：仍非 SOTA；`S1` 93.0% vs Maximem Synap 95.6%；DISO 0.9656 唯一 SOTA；aim 缺口机制候选均已证否（query expansion +1.75、readerSearch −0.83、session-text −1、rerank +0.50、聚合 −3.75、I8 覆盖 45.7%/79.8%、C3 冷配对不可构造）。
+- **成本**：本轮 **¥0**、无新 run；累计 guard **¥990.023391** 不变。

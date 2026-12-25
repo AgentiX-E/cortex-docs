@@ -64381,3 +64381,64 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
   矩阵已把 `S14` 标为 `pass` 而 `cortex-docs` 的 `evidence/longmemeval/lexical-index.json` 当时仍指向 85.75%（工具读 `aim`）。
   这是跨仓推送时序，不是实现缺陷；`d70ead2c` 落地（91.30%）后重跑 attempt 2 全绿。
 - 告警：cortex open issues 0、open PR 0、code-scanning 0、Dependabot 0；cortex-docs open issues 0、open PR 0（code-scanning 未启用分析，Dependabot 未启用）。本轮无新增告警需处理。
+
+## §236.359 第 159 轮：产品侧 0 欠缺复核 + P1 契约口径确认 + 呈现层成本上限（0 CNY；累计 guard ¥990.023391）
+
+**结论先行**：本轮 0 派发、0 CNY，三项交付：(1) `P1` 在用户新口径下**已满足关闭条件**（契约级 gate 读 `pass`，
+`providersCount = 2 ≥ 2`、`violations = 0`）；(2) 产品侧工具口径**无欠缺项**——`release-signal` `publishable: YES`
+（29/29 gate pass、9/9 产品面、6 条 aim miss 均带 `onMiss`），能力台账 34/44 product、0 blocked、0 gap，浏览器轴 B1–B4 pass，
+两仓 open issues 0 / open PR 0 / code-scanning 0；(3) 成本轴新增一个 0 CNY 读数——**呈现层最多只能省 ~8% 字符**，
+不足以关闭 `C1` 的 −18%，`C1` 确认是前沿交易而非缺陷（`cortex/docs/MEASURE-COST-LEVER.md` §9、本仓
+`docs/ANALYSIS-COST-MINIMISATION.md` §7）。
+
+**一、`P1`（用户问 3）：已满足关闭条件**
+
+- 口径：契约层面验证支持多 LLM Provider 且可执行，不跑全量测评。
+- 门：`providersCount ≥ 2`；每个 provider 通过 12 探针分类器（answer round-trip / answer-not-transcript / abstain-token /
+  abstain-last-line / step2-only / step2-obeyed / context-48k / context-tail / sample-repeat 等）与单向降级守卫受控回放，
+  `violations = 0`。
+- 证据：`evidence/portability/guard-verification.json`（run `51475524183`；`deepseek-chat` 与 `glm-4.6` 各 65 calls；
+  两 run 合计 0.6861 CNY；`providersCount = 2`、`violations = 0`、`controlledReplay` 完整）。
+- 状态：`acceptance.ts` 的 `P1` 行读 **pass**（`2 ≥ 2`），`release-signal` 三条款全过 → 无需任何新派发。
+
+**二、产品侧（用户问 1）：0 欠缺项，全部证据在册**
+
+| 面 | 读数 | 来源 |
+| --- | --- | --- |
+| 可发布信号 | `publishable: YES`（29/29 gate、9/9 产品面、6 条 aim miss 均带 `onMiss`） | `node tools/release-signal.mjs` |
+| 验收矩阵 | 47 行 = 29 gate（全 pass）+ 18 aim（11 pass / 6 fail / 1 unrun） | `node tools/acceptance-check.mjs --json` |
+| 能力台账 | 44 行 = 34 product / 0 blocked / 10 instrument / 0 gap | 能力台账工具 |
+| 浏览器轴 | `B1`–`B4` 全 pass（Chromium、Firefox、OPFS 组合、手册示例发行） | `docs/ACCEPTANCE-MATRIX.md` |
+| 仓库健康 | 两仓 open issues 0、open PR 0、cortex code-scanning 0、Dependabot 0 | GitHub API |
+
+- 未做项只有「npm 发布」——按用户指令不做。
+- `assembleMemory` 不暴露 `extraction` 不是欠缺：`PREREGISTRATION-EXTRACTION.md` §4 的 revert rule 在读数为负后
+  **主动移除**，不是遗漏（§236.356 已把 `CortexMemoryOptions.extraction` 接回类层）。
+
+**三、SOTA 位置（未变）：cortex 仍非 SOTA**
+
+- `S1` 93.0% vs Maximem Synap 95.6%；成本柱 Zep 4.4K、Mem0 6.8K、Synap 7.4K、Hindsight 43.6K；DISO 0.9656 唯一 SOTA。
+- aim 缺口 6 条：`R1`（abstention recovery −1；`accepted: true`，已接受）、`S7` 0.50、`S8` −3.75、`S17` 1.75、`S11` 39.6%、
+  `C1` 7,326；另 `C3` unrun。
+- 这些缺口的机制候选本轮逐一被既有读数覆盖：查询扩展同 commit 读 +1.75（`query-expansion-s18.json`，p=0.39，未达 +5）；
+  `readerSearch`（second look）读 −0.83（107 vs 106，p=1.0）；`session-text` 单位读 −1 题（`40498191604`，已证否）；
+  rerank +0.50；聚合契约 −3.75；`I8` 覆盖门两次未过（确定性 45.7%、模型候选 79.8%）；`C3` 冷配对经一次派发
+  （`51503006642`，¥10.651）证实本账号无法构造同冷配对（`billComparable=false`）。**本轮不重复派发已证否的轴。**
+
+**四、成本轴新读数：呈现层的上限（0 CNY）**
+
+- `S14` 词法臂 500 题 artifact 的 turns 共 19,699,263 字符，回合标签占 **8.45%**（`MR` 10.51%、`TR` 10.69%、
+  `IE` 3.11%、`KU` 2.81%、`ABS` 2.87%）；星期名占标签 3.20%（全部字符 0.27%）。
+- `token-basis.json`：注册臂 prompt **97.2%** 是证据（overhead 仅 2.8%）。
+- 因此呈现层上限：全部去标签 ~8% token（且删日期，不可行）；无损压缩 `MM/DD HH:MM u:` 仅 3–5% 字符
+  ≈ 220–370 token/题，对 `C1` 的 1,326 token 缺口差 13/18 点 → **只能来自房间**（已定价 ~1.0 点/1,000 token）。
+- 结论：`C1` 与 `S3` 同为前沿交易；改变它要么采纳更窄房间表（约 −1.2 点、~5,830 token；`S1` 离开 `48098500569`，
+  每份指纹锁定的证据都要重读），要么保留实测 miss。本轮两条都不动，留给前沿所有者（用户）决定。
+
+**五、成本与验证**
+
+- 本轮 **¥0**，无新 run；累计 guard **¥990.023391** 不变。
+- 复跑：`release-signal` YES；`acceptance-check --json` 47 行如上；`docs:crosscheck`、`neutrality-check`、
+  `check-analysis-record` 全过（见下 CI 终态）。
+- cortex 改动：`docs/MEASURE-COST-LEVER.md` 追加 §9（英文外部文档，无代码改动）；cortex-docs：本条目 +
+  `ANALYSIS-COST-MINIMISATION.md` §7 + `07` §56 + `03` §236.359 + `10` §18。
