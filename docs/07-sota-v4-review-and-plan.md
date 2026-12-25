@@ -4120,3 +4120,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    下一步以合法配对重测 L2 后再评估竞品（GALA+ / RCLAgent / STRIX / BARO / TraceRCA / PDiagnose）
    的 evidence-aware 记忆编排借鉴方案。
 4. **可发布信号**：**NO**（npm 未发布、P1 冻结、Z4 fail）。
+
+
+## 53 第 156 轮：P1 契约级关闭与 extraction 可达性（0 CNY；累计 guard ¥973.543589）
+
+1. **P1 口径修订**：按用户 2026-12-25 指令，`P1` 从 500 题 × 4 的全量换供应商测评改为**契约级 gate**（`providersCount ≥ 2`，两 provider 通过 12 探针分类器与单向降级守卫受控回放，独立复算 `violations = 0`）；来源 `evidence/portability/guard-verification.json`（run `51475524183`，`deepseek-chat` + `glm-4.6`，各 65 calls，12 probes × 5 repeats，两 run 合计 0.6861 CNY）。历史 500 题读数（499/500 digest 相同、1.30pp 损失、超上限）只作佐证，不再作为门。`P1` 读 `2 ≥ 2 pass`，`acceptance-check` 29/29 gate pass、产品面 9/9、7 条 aim miss 均带 `onMiss` → **`release-signal`: `publishable: YES`**。
+2. **产品轴收口**：`CortexMemoryOptions.extraction` 接受 `ExtractionPipeline | ExtractionOptions`，构造器调用 `prepareExtraction` 建唯一 pipeline；能力台账 **34/44 product、0 blocked、10 instrument、0 gap**。`assembleMemory` 仍不提供该键（80.00% 对 95.00%）。文档同步：`ACCEPTANCE-MATRIX.md`、`RELEASE.md`、`USER-MANUAL.md`、`cortex-memory/README.md`（用 `assembleMemory` + `MemoryStorage` 快速上手，说明裸 `CortexMemory` 无 index 为 39.55%）、浏览器手册读数 fenceLine 1637→1639。
+3. **SOTA 位置不变**：**cortex 仍非 SOTA**。`S11` 39.6%、`S14` 85.8%、`C1` 7,326（>6,000）、`C3` unrun；LongMemEval-S 94.2% vs Maximem Synap 95.6%；**DISO 0.9656 唯一 SOTA**。最小成本最快路径（零派发优先）：先用离线/重放审查成本轴房间与默认配置，再决定是否报批任何付费 dispatch（按用户要求先报预估与硬上限）。
+4. **成本与 CI**：本轮 ¥0，累计 guard **¥973.543589**；无在途 run。cortex 推送 `c7aa44e4`；CI 终态见 04 §236.356。
+
+**补记（2026-12-25，0 CNY）**：首轮告警修复推送（`99cfd765`）后 CodeQL 复扫新增 3 条告警——`natural-language-memory.ts` 两处 `answer:` / `final answer:` 标签正则仍触发 `js/polynomial-redos`（#48、#49），`export-census-gate.test.ts` 管道回归测试把 `SCRIPT` 绝对路径作为 shell 参数传给 `bash -c` 触发 `js/shell-command-injection-from-environment`（#36）——已在 `2af60a8a` 修复：标签解析改为线性扫描 `labelledAnswer` / `afterAnswerLabel`（保留多行、大小写不敏感以及标签独占一行取下一行的语义），补 4 条边界用例（`natural-language-memory.test.ts` 333 tests）；管道测试改为 `cwd=REPO_ROOT` 下运行常量命令 `node tools/export-census.mjs --check 2>&1 | cat; exit ${PIPESTATUS[0]}`，夹具通过 `EXPORT_CENSUS_ROOT` 指定（`export-census-gate.test.ts` 24 tests）。format / eslint / typecheck 通过；`coverage:gate` 329 files **0 ratcheted**。累计 50 条 CodeQL 告警记录：35 修复、15 按规则关闭，最终 code-scanning open **0**。cortex 本轮三提交 `c7aa44e4`、`99cfd765`、`2af60a8a`。

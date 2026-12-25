@@ -64220,3 +64220,42 @@ success；两仓 open issues 0 / open PR 0，cortex Dependabot open 0（docs 403
 ④ 位置：修复已推 `47ee50a0`，Verify run `51626624395` 四 job 全绿；cortex-docs 记录推送 `cad9cc0f`；Z4 已诚实判 fail。⑤ 剩余步骤：确认 CI；若重派 Z4，
 先按预注册重新报批（预算与硬上限、含房间扣减后的新投影），并处理“guard 口径 vs fetch 公布价”的
 口径分歧。⑥ 成本：本轮新增 guard ¥105.474384（公布含缓存 ¥29.819483），累计 guard ¥973.543589。
+
+
+### §236.356 P1 契约级关闭、extraction 可达性与 47 条 CodeQL 告警清零（0 CNY；累计 guard ¥973.543589）
+
+**一、授权与成本事实**
+
+- 本轮为常规同步/推进模板，未新增付费批准；**未派发任何 run、未调用任何模型**，本轮 **¥0**，累计 guard **¥973.543589** 不变（公布折算 ¥897.834793，以平台账单为准）；无在途 run。`V2` 仍不重派；L2 端到端 lazy 派发仍须另批（建议上限 ¥90，未批不花）。
+
+**二、P1 改口径：契约级 gate（用户 2026-12-25 指令）**
+
+- 用户口径：`P1`（provider portability）只要在**契约上**验证能支持多 LLM Provider 且可执行，**不需要跑全量测评**。历史执行记录已满足：`evidence/portability/guard-verification.json`（run `51475524183`，head `9b21550d`）含 `deepseek-chat` 与 `glm-4.6` 两 provider（各 65 calls、12 probes × 5 repeats）、受控回放 `as-measured → guarded → minimal`、独立复算 `violations = 0`，连同修正前 run `51474873480` 合计 0.6861 CNY。
+- 实现：`packages/cortex-eval/src/acceptance.ts` 的 `P1` 行改为 `kind: 'gate'`、`threshold: 2`（`providersCount >= 2`）、`source.path: 'cortex-docs/evidence/portability/guard-verification.json'`、`key: 'providersCount'`、`attest: [probeCount=12, mustPassCount=6, repeats=5, violations=0]`；历史 500 题读数（`51354405144`：499/500 digest 相同、1.30pp 损失、实付 188.074525 CNY 超 V1 上限 ¥140）只作佐证并写入注释；`acceptance.test.ts` 同步注释。
+- 读数：`P1 = 2 ≥ 2 pass`；`acceptance-check` **29/29 gate pass**、产品面 **9/9** 携带数值、**7 条 aim miss** 均带 `onMiss`；`node tools/release-signal.mjs` 输出 **`publishable: YES`**（三条判据由工具机械计算）。npm 按指令不发布；发布只剩向 `release.yml` 提供 `NPM_TOKEN`。
+- 文档：`docs/ACCEPTANCE-MATRIX.md` 的 `P1` 行与 §2 说明、`docs/RELEASE.md` 的产品面名单与 publishability 段、`docs/USER-MANUAL.md` §6.1.3 与契约表同步；`docs:crosscheck` 82/83 verified（1 skipped）；`manual:check` 85 例（93/93）。
+
+**三、extraction 可达性：最后一条 blocked 能力关闭**
+
+- `packages/cortex-memory/src/types.ts`：`CortexMemoryOptions.extraction?: ExtractionPipeline | ExtractionOptions`（options 形式由构造器调用 `prepareExtraction` 建唯一 pipeline）；`memory.ts` 按 `'propose' in extraction` 分流构造；`memory-extraction.test.ts` 新增 options 入口用例（14 tests）。`assembleMemory` 仍不提供该键（提取臂 80.00% 对 95.00% 的读取不变）。
+- `tools/product-capability-declarations.json` id 38 `expect: "product"`；`ledger:write` 重生成 `docs/PRODUCT-CAPABILITY-LEDGER.md`：**44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap**；`ledger:check` 一致。`cortex-memory/README.md` 改用 `assembleMemory` + `MemoryStorage` 快速上手并说明裸 `CortexMemory` 无 index 为 39.55%。
+- `USER-MANUAL` 增补两行导致浏览器手册示例 fenceLine 1637→1639；`cortex-memory/test/browser/manual-run.json` 同步，`test_manual_browser_probe.py` 7 passed。
+- 首个推送 `c7aa44e4` 的 Verify library 失败：census 基线仍把 `cortex-memory: ExtractionOptions` 记为孤儿，而 P1 改动已在 `types.ts` 引用它，`export-census-gate` 的精确相等用例失败；已重建基线（1141→1140 known orphans，exports 2642 / withCaller 1502 / orphaned 1140 / 942+198），`census:check` 与 core 测试复跑通过。此为实证修复，不是放宽门禁。
+
+**四、CodeQL 告警处理（50 条记录：35 修复 / 15 按规则关闭，open 0）**
+
+- 2026-12-24 CodeQL Setup 首次扫描产生 47 条 open alerts：`js/polynomial-redos` 26、`js/clear-text-logging` 11、`js/incomplete-hostname-regexp` 4、`js/shell-command-injection-from-environment` 1、`js/bad-tag-filter` 1、`js/incomplete-sanitization` 1、`py/redos` 1、`py/incomplete-url-substring-sanitization` 1、`py/insecure-protocol` 1。
+- **修复 32 条**（commit `99cfd765`）：26 条 JS ReDoS + 1 条 Python ReDoS 改为线性字符扫描/`indexOf`（claims、grounding、output-guard、card、parse、candidate-values、conflict、reader-search、supersede、envelope、extraction、temporal-engine、query-expansion、natural-language-memory、ablation-skip、check-shell-interpolation），并新增边界/拒绝/空体用例；`card.ts` 先转义反斜杠再转义 `|`（补测试）；push 工具改用 `urlparse` 校验 hostname；`pin-github-hosts` 设 TLS `minimum_version = TLSv1_2`；shell 守卫改扫描器；测试中的脚本正则加 `i` 标志、bash 传脚本路径改为位置参数。涉及包测试：core 113/2,714、memory 183/2,564、eval 198/4,647 全过；`coverage:gate` 329 files **0 violation**（逐文件 ratchet 恢复）；build/lint/typecheck/format 全过；`python3 tools/check-shell-interpolation.py .` 83 fragments clean；目标 pytest 238 passed。
+- **复扫追加 3 条，同轮修复（commit `2af60a8a`）**：`natural-language-memory.ts` 两处 `answer:` / `final answer:` 标签正则被 `js/polynomial-redos` 再次点名（#48、#49），改为手写扫描 `labelledAnswer` + `afterAnswerLabel`（逐行、前导空白、大小写不敏感、冒号后可跨空行取下一非空行；保留旧语义），补 4 条边界用例（前导空白与冒号两侧空白、缺冒号跳行、标签独占一行取下行、裸标签回退叙述路径；`natural-language-memory.test.ts` 333 tests）；`export-census-gate.test.ts` 管道回归测试的 `bash -c 'node "$1" ...'` 把 `SCRIPT` 绝对路径传入 shell 被 `js/shell-command-injection-from-environment` 点名（#36），改为 `cwd=REPO_ROOT` 下运行常量命令 `node tools/export-census.mjs --check 2>&1 | cat; exit ${PIPESTATUS[0]}`，夹具经 `EXPORT_CENSUS_ROOT` 指定（24 tests 通过）；format / eslint / typecheck 通过，`coverage:gate` 329 files **0 ratcheted**。
+- **按规则关闭 15 条**：`js/clear-text-logging` 11 条判 false positive（仅打印 env 变量名/长度、模型标识、答案向量/计数器/错误摘要或栈，密钥值从未进入日志；CodeQL 跟踪的是配置对象经 reject 的流）；`terms.ts` 命名空间常量 2 条判 false positive（仓库无正则使用这些 IRI 常量）；测试夹具 2 条以 `used in tests` 关闭。所有关闭均附复核理由，未使用 "won't fix"。
+
+**五、六问**
+
+① 完备性：产品轴最后一处 blocked 能力已关闭，台账 34/44 product、0 blocked、0 gap；`P1` 契约级 gate 已落地；累计 50 条 CodeQL 告警记录 35 修复 / 15 按规则关闭，最终 code-scanning open **0**；npm 未发布。
+② 可发布信号：**YES**（`release-signal` 29/29 gate、9/9 产品面、7 aim miss 带 onMiss；npm 不发布是唯一剩余动作）。
+③ SOTA 差距：**cortex 仍非 SOTA**。`S11` 39.6%、`S14` 85.8%、`C1` 7,326（>6,000）、`C3` unrun、`S7` 1.75、`S8`、`S17`；LongMemEval-S 93.05%（S1） vs Maximem Synap 95.6%；**DISO 0.9656 唯一 SOTA**。最小成本最快路径：先用零付费/离线审查对准成本轴（room/per-route、锚点邻域、默认向量通道）与 S11/S14 的已存档产物；任何付费派发先报预估与硬上限获批。
+④ 位置：cortex 三提交 `c7aa44e4`、`99cfd765`、`2af60a8a` 已推送；cortex-docs 同步本轮记录。CI 终态：Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs check-analysis-record run CI_DOCS_FINAL。
+⑤ 剩余步骤：确认新 CodeQL 扫描 0 open 与 Verify 全绿；随后按零付费优先审查 SOTA 成本轴/配置；浏览器轴无新增缺口；如要做 L2 重测须重新报批（不重派 V2）。
+⑥ 成本：本轮 ¥0，累计 guard **¥973.543589**；无在途 run。
+
+**六、CI 终态**：cortex Verify run `51697184874`（head `2af60a8a`）四 job 全绿（library / browser suites / PostgreSQL / Firefox）；cortex-docs `check-analysis-record` run CI_DOCS_FINAL；两仓 open issues 0 / open PR 0；cortex Dependabot open 0、secret-scanning open 0、code-scanning open **0**（50 条记录：35 修复 / 15 按规则关闭）（cortex-docs 的 Dependabot / secret scanning 未启用，API 返回 disabled，开启需 admin 权限）。

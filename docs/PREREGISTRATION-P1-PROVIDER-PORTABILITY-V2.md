@@ -69,3 +69,10 @@
 ## 6. 结果
 
 待派发（run id、merge/compare 结果、实付逐片表在完成后回填）。
+
+
+## 7. 2026-12-25 口径修订（用户指令；本预注册原判据不改，V2 仍不派发）
+
+产品所有者 2026-12-25 明确：`P1`（provider portability）的验收口径改为**契约级**——只要在契约上验证能够支持多 LLM Provider 并且可执行，绝不要求跑全量测评。落地为 `packages/cortex-eval/src/acceptance.ts` 的 `P1` gate：`providersCount ≥ 2`，来源 `cortex-docs/evidence/portability/guard-verification.json`，attest `probeCount=12, mustPassCount=6, repeats=5, violations=0`（run `51475524183`：`deepseek-chat` + `glm-4.6`，各 65 calls、12 probes × 5 repeats、受控回放 `as-measured → guarded → minimal`，`violations = 0`；两 run 合计 0.6861 CNY）。
+
+本 V2 预登记的 500 题判据保持原文不变，仅作为**历史佐证**（`51354405144`：499/500 digest 相同、1.30pp 损失、实付 188.074525 CNY 超 V1 上限 ¥140，按 V1 判 stale）；V2 的 `budget_cny=220` 未使用，**不重派**。`P1` 现读 `2 ≥ 2 pass`；`release-signal` 为 `publishable: YES`。

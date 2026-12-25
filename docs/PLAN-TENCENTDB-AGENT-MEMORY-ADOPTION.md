@@ -461,3 +461,11 @@ L2 不绑定模型：它由宿主注入的 `summarize` 产生。§9.2 的 **350 
 - **派发声明（见预注册 §3.1）**：全 500 题 × 4 passes；同树 `l2Summaries=off` 对照 run + `l2Summaries=model`
   处理 run 配对；预估 ~77 CNY，**硬上限总计 ≤ 90 CNY**（对照 ≤20 + 处理 ≤70），fetch 级
   `CORTEX_SPEND_CAP_CNY` 与层配额双重守护；`P1` 保持冻结、`V2` 不重派。结果待派发后回填 §6。
+
+
+### 9.12 P1 契约级关闭与 extraction 可达性（2026-12-25，0 CNY）
+
+- **P1 口径（用户指令）**：`P1` 改为契约级 gate `providersCount ≥ 2`，读 `evidence/portability/guard-verification.json`（run `51475524183`：`deepseek-chat` + `glm-4.6`，各 65 calls、12 probes × 5 repeats、受控回放、`violations = 0`）；历史 500 题读数只作佐证。`acceptance-check` 29/29 gate pass、产品面 9/9、7 aim miss 均带 `onMiss` → `release-signal` **publishable: YES**；npm 按指令不发布。
+- **extraction 可达性**：`CortexMemoryOptions.extraction` 接受 `ExtractionOptions`，构造器调用 `prepareExtraction`；台账 **34/44 product、0 blocked、10 instrument、0 gap**；`assembleMemory` 仍不提供该键。
+- **告警**：47 条 CodeQL open alerts 中 32 条修复（26 JS ReDoS + 1 Py ReDoS + 4 其它源码/测试问题）、15 条按规则关闭（11 条 clear-text-logging 误报、2 条 IRI 常量误报、2 条测试夹具）；`coverage:gate` 329 files 0 violation。
+- **位置**：cortex `c7aa44e4`、`99cfd765`、`2af60a8a`；复扫新增的 3 条告警（2 条标签正则 ReDoS、1 条管道测试 shell 参数）已修复，累计 50 条记录 35 修复 / 15 按规则关闭、open 0；`P1` 冻结解除（按契约 gate 关闭），`V2` 仍不重派；累计 guard **¥973.543589** 不变。

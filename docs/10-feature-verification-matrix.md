@@ -222,3 +222,14 @@
 - **I8 第一段（¥0、无派发）**：`AssembledPrompt.rankingIds` 身份序列（`prompt.ts`，`ranking-identity.test.ts` 5 测，去掉 id 变异 3/5 红）；`candidate-values.ts` 值保留去重（`candidateValueKey`/`groupCandidateValues`，9 测、覆盖 100/100/100/100，boundary 组 64→66）；`tools/candidate-coverage.mjs` 在 94 枚举题上读数 **覆盖 43/94 = 45.7%**（锚点 79/127 = 62.2%）、候选中位 295.5 对 24 turns（12.31×）→ **gate fail（<90%）**，按计划不进基准、不派发裁决提示。
 - **测试与守卫**：cortex-memory **175 files / 2,433 tests**；cortex-eval **193 files / 4,575 tests**；`test_candidate_coverage.py` 3 测；`coverage:gate` 314 files、ledger 44 行（32 product / 10 gated / 2 blocked / 10 instrument / 0 gap）、boundary 66、export-census 无新增孤儿；`prereg-status --check` 27 closed / 0 open、GATE PASS。
 - **产品完成度**：能力台账 44 行不变；验收矩阵 46 条（`P1` unrun）；浏览器轴 B1–B4 pass；`I8` 第一段 2/3 落地、覆盖门未过，第二段未派发；两仓 open issues=0、open PR=0；DISO 0.9656 不变；累计成本 **¥329.851692** 不变；可发布信号=**否**（npm 发布就绪，不发布）。
+
+
+---
+
+## 17. 本轮更新（§236.356）
+
+- **P1 契约级关闭（0 CNY）**：按用户 2026-12-25 口径，`P1` 改为契约级 gate `providersCount ≥ 2`（两 provider 通过 12 探针分类器与单向降级守卫受控回放、独立复算 `violations = 0`），读 `evidence/portability/guard-verification.json`（run `51475524183`，`deepseek-chat` + `glm-4.6` 各 65 calls、12 probes × 5 repeats）。`P1` 读 `2 ≥ 2 pass`；`acceptance-check` 29/29 gate pass、产品面 9/9、7 条 aim miss 均带 `onMiss` → `release-signal` **publishable: YES**（npm 按指令不发布）。
+- **extraction 可达性**：`CortexMemoryOptions.extraction` 接受 `ExtractionPipeline | ExtractionOptions`，构造器调用 `prepareExtraction` 建唯一 pipeline；台账 **34/44 product、0 blocked、10 instrument、0 gap**。`assembleMemory` 仍不提供该键。
+- **测试与守卫**：cortex-memory 全量通过、cortex-eval 全量通过、coverage:gate 329 files 0 violation；manual:check 85 例（93/93）、docs:crosscheck 82/83、census / ledger / registration / arm-config / entry / bundle / assemble / install / repeat-identity / publish-metadata / acceptance 全过；pytest 4,633 passed（手册 fence 行号随手册更新为 1639 并复跑 7 passed）。
+- **产品完成度**：能力台账 34/44 product、0 blocked；验收矩阵 46 条（29 gate 全 pass）；两仓 open issues 0 / open PR 0；累计成本 **¥973.543589** 不变；可发布信号=**YES（工具口径）**，唯一剩余动作是 npm 发布（按指令不做）。
+- **告警收尾（`2af60a8a`）**：复扫新增 3 条（标签正则 ReDoS ×2、管道测试 shell 参数 ×1）已修复（线性扫描 `labelledAnswer`/`afterAnswerLabel`；测试改仓库根常量命令 + `EXPORT_CENSUS_ROOT`），`coverage:gate` 329 files 0 ratcheted；累计 50 条记录 35 修复 / 15 按规则关闭，open 0。
