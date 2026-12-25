@@ -64948,6 +64948,10 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   browser probe 20 passed；`packages/cortex-memory` 定测 27 passed、全量 vitest exit 0；`pytest` 定向 194 passed。
 - 重录后 `arm-config-record --record` 漏写 `accuracy`/`promptTokensPerQuestion`/`readingSource` 三字段，已手工补回
   并过 `--check`（下一轮可修工具）。
+- **全量 pytest 抓到一个真实缺项**：`test_a_retired_row_keeps_every_piece_of_its_evidence` 报新 `retired` 行
+  缺 `withdrawnObjection`（4,640 passed / 1 failed）。补写：24,000 格的两项损失（−1.30 pooled / −6.20 MR）定价的是
+  47% 的砍幅，本格只砍 13,460 字符、实测 −0.30 / −0.21，故该异议在本格撤回而 24,000 读数保留；该文件 8 passed，
+  其余全量基线为 4,640 passed / 50 skipped。
 
 **五、位置与下一步**
 
