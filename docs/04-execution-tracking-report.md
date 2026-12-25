@@ -64870,3 +64870,18 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 成本：本轮刊例 **¥18.041862**（对照 9.994973 + partial 8.046889）；累计 guard **¥1044.240471**。账户口径：
   13:44 的 27.26 → 15:42 的 −0.06，共 27.32（含共享 key 的其他消费与结算差，不能逐笔归属）。
 
+**六、CI 终态**
+
+| 仓 / 工作流 | head | run | 终态 |
+| --- | --- | --- | --- |
+| cortex `Verify` | `26bc4890` | `51809614395` | **success**（4/4 job：library、PostgreSQL、browser、Firefox） |
+| cortex `Push on master`（CodeQL） | `26bc4890` | `51809615126` | **success**（3/3：js-ts、actions、python） |
+| cortex-docs `check-analysis-record` | `1220a6f6` | `51809810032` | **success** |
+
+- 派发窗口的两次临时 ref 变更（回退到 `06330e61` 再恢复 `22bd4f1b`）触发了 `Verify` `51803261661` / `51803473383`
+  被 concurrency 自动取消；`22bd4f1b` 自身的 `Verify` `51803603968` 与 `Push on master` `51803261626` 均 success。
+- 余额探针 `51808618013`（`probe-quota.yml`，head `22bd4f1b`）按预期在「余额不覆盖预算」步失败，读数为
+  `is_available:false`、`total_balance:-0.06` —— 是证据不是故障。
+- 告警面：cortex issues 0 / PR 0 / code-scanning 0 / Dependabot 0；cortex-docs issues 0 / PR 0，
+  code-scanning 404、Dependabot 403（该仓未启用，与此前各轮相同，非本轮引入）。
+
