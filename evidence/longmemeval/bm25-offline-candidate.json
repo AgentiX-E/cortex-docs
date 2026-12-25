@@ -1,0 +1,109 @@
+{
+  "$comment": "S14 lexical-channel candidate: BM25 scoring (lexicalWeighting=bm25) replayed through the offline lexical-recall instrument on the frozen LongMemEval-S corpus. Retrieval delivery only; accuracy is not measured here and requires the paired dispatch.",
+  "row": "S14",
+  "reference": {
+    "run": "43829744532",
+    "head": "1a1f520",
+    "accuracy": 0.8575,
+    "goldTurns": 4299,
+    "zeroRecall": 21,
+    "buckets": {
+      "0%": 21,
+      "1-33%": 129,
+      "34-66%": 114,
+      "67-100%": 236
+    },
+    "byCapabilityCarried": {
+      "IE": {
+        "questions": 150,
+        "carried": 589,
+        "total": 1709
+      },
+      "ABS": {
+        "questions": 30,
+        "carried": 128,
+        "total": 672
+      },
+      "MR": {
+        "questions": 121,
+        "carried": 1616,
+        "total": 1832
+      },
+      "TR": {
+        "questions": 127,
+        "carried": 1434,
+        "total": 1615
+      },
+      "KU": {
+        "questions": 72,
+        "carried": 532,
+        "total": 1688
+      }
+    }
+  },
+  "candidate": {
+    "lexicalWeighting": "bm25",
+    "lexicalAnalysis": "none",
+    "indexEmbedding": "none",
+    "goldTurns": 4780,
+    "zeroRecall": 3,
+    "zeroRecallQuestions": [
+      [
+        "06f04340",
+        "IE"
+      ],
+      [
+        "60bf93ed_abs",
+        "ABS"
+      ],
+      [
+        "gpt4_8279ba03",
+        "TR"
+      ]
+    ],
+    "buckets": {
+      "0%": 3,
+      "1-33%": 94,
+      "34-66%": 136,
+      "67-100%": 267
+    },
+    "byCapabilityCarried": {
+      "IE": {
+        "questions": 150,
+        "carried": 838,
+        "total": 1709
+      },
+      "ABS": {
+        "questions": 30,
+        "carried": 189,
+        "total": 672
+      },
+      "MR": {
+        "questions": 121,
+        "carried": 1616,
+        "total": 1832
+      },
+      "TR": {
+        "questions": 127,
+        "carried": 1434,
+        "total": 1615
+      },
+      "KU": {
+        "questions": 72,
+        "carried": 703,
+        "total": 1688
+      }
+    },
+    "questionDelta": {
+      "gained": 178,
+      "lost": 17,
+      "unchanged": 305
+    }
+  },
+  "instrument": {
+    "datasetFingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+    "calibration": "local replay of lexical-recall.yml env; 500/500 questions; baseline carried/total and delivered texts agree with reference on every question apart from the declared moved deliveries",
+    "candidateCalibration": "lexical-recall-calibrate.py --candidate bm25 --expects-change turns: VALID, configuration diff names lexicalWeighting flat -> bm25"
+  },
+  "decision": "pending 500x4 dispatch against PREREGISTRATION-S14-LEXICAL-BM25.md"
+}
