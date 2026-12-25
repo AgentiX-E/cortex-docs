@@ -12978,3 +12978,16 @@ prompt token **−14.22%**、送达轮次 **+10.3%**、送达字符打平 → **
 evidence-budget` 三件证据重读 → 矩阵 `S1` 93.8%、`C1` 6619。发现并修复 `splitRecord` 不识别无角色记录的缺陷
 （默认渲染下语义携带失效）。落点：`cortex/docs/PREREGISTRATION-COMPACT-CONFIRMATION.md`、`cortex/docs/COST-AND-ACCURACY.md`
 §19、`cortex/docs/AUDIT-EVIDENCE-DENSITY.md`、`04` §236.363、`07` §60。本轮 **¥0**，累计 guard **¥1026.198609**。
+
+**§236.364 更新（第 164 轮：room-trim 对照完成 + 处理臂 402 中止 + spend 投影两修，新增刊例 ¥18.041862）**：预登记
+`PREREGISTRATION-ROOM-TRIM-C1`（`multi-session` 48,460 → 35,000；T1 ≤ 6,000、T2 五门、T3 配对损失、T4 机制、
+T5 ≤ 20/臂）在两仓写死。对照 `51794300574`（head `06330e61`，500×4）：**93.55%**、6,621.5 token/题/轮、`MR` 89.67、
+刊例 ¥9.995。处理臂 `51803596155` 同 head 派发，**call 4018 402 Insufficient Balance** 中止于 2.44/4 轮
+（4,015 调用、10,167,667 / 8,505,399 / 1,007,091 token，partial 59 KB 无判分，刊例 ¥8.047，外推 13.19）；
+账户 13.34 → −0.06、`is_available=false`。根因：投影用热缓存复跑 9.99，改 prompt 的臂付冷启动；修复：`layered`
+shape 改为当前合约首轮 `51767211533`（**13.23**，`26bc4890`），并补第一处旧合约残留（`22bd4f1b`）；screening 2.65、
+resolution 对 13.23。无读数 → 未采纳未否决，`S1` 93.8%、`C1` 6,619、aim 缺口 6 条不变。落点：
+`cortex/tools/spend-baseline.json`、`cortex/docs/COST-AND-ACCURACY.md` §20–§21、
+`cortex/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §6、`cortex-docs/docs/PREREGISTRATION-ROOM-TRIM-C1.md` §5、
+`04` §236.364、`07` §61、`10` §22。本轮刊例 **¥18.041862**，累计 guard **¥1044.240471**。
+

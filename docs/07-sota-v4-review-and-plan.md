@@ -4276,3 +4276,21 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 8. **CI 终态**：cortex `Verify` `51784177296` success（head `0ebe8e6d`，4/4 job）、CodeQL `51784176523` success；
    cortex-docs `check-analysis-record` `51780659713` success。两次返工（跨仓检出竞态导致 `acceptance-check` STALE；
    `semantic-facts.ts` 未过 prettier）已在 `04` §236.363 六如实记录，均由 `0ebe8e6d` 收口。
+
+## 61 第 164 轮：room-trim 冲 `C1` 的对照完成 + 处理臂 402 中止 + spend 投影两修
+
+1. **做了什么**：①产品侧复核（release-signal YES 29/29、台账 44 行 0 gap、acceptance 47 行、manual/install ok），
+   除冻结的 npm 发布外 0 欠缺；②预登记 `PREREGISTRATION-ROOM-TRIM-C1`（`multi-session` 48,460 → 35,000，
+   T1–T5）；③对照 `51794300574`（`06330e61`，500×4）完成：**93.55% / 6,621.5 token/题/轮 / ¥9.995**；
+   ④处理臂 `51803596155` 在 **call 4018 402** 中止（2.44/4 轮，partial 无判分，¥8.047）；⑤spend shape 两次修
+   （`22bd4f1b` 9.99 → `26bc4890` 冷启动首轮 **13.23**）。
+2. **矩阵**：未采纳、未否决——`S1` 仍 93.8%、`C1` 仍 **6,619**、aim 缺口仍 6 条；room-trim 登记保持 `pending`。
+3. **根因（一条）**：闸门把热缓存复跑的价（9.99）当成合约价，而任何改 prompt 的臂都付冷启动填充（partial 外推
+   13.19 ≈ 首轮 13.23）。`COST-AND-ACCURACY.md` §21 与预登记中止段记录；screening 价 2.65、resolution 对 13.23。
+4. **账户**：13.34 → **−0.06 CNY**，`is_available=false`；**充值 ≥ 20 CNY** 后同 head 续派处理臂即可（对照已在）。
+5. **SOTA 位置**：不变——头条 98.4（Recallium/Opus 5.5）差 4.65 点；同读者档 Recallium 90.2 只写「不落后」；
+   `MR` 89.67 对 MemCog 92.48；DISO 0.9656 唯一 SOTA。
+6. **下一步**：充值 → 处理臂（预计 13.23）→ 按 T1–T5 读 `C1` 是否 ≤ 6,000；并行可做的 0 CNY 项是核对
+   `evidence-budget` 的最小房间与 `C2` 随动。准确率头仍需读者层凭据或新机制。
+7. **成本**：本轮刊例 **¥18.041862**；累计 guard **¥1044.240471**；无在途 run。
+
