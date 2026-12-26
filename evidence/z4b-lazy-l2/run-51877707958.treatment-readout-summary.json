@@ -1,0 +1,3288 @@
+{
+  "schema": "cortex-readout-summary/1",
+  "generatedAt": "2026-12-26T02:27:34.241Z",
+  "revision": {
+    "sha": "9e87a97e5dea8e565af729a4dbc1ddf647fe8d29",
+    "runId": "51877707958",
+    "runAttempt": "1",
+    "workflow": "Benchmark (cortex-memory A/B)"
+  },
+  "datasetFingerprint": "sha256:d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "config": {
+    "threshold": 0,
+    "retrievalThreshold": 0,
+    "sessionBudget": null,
+    "sourceTrust": 0.5,
+    "confidenceSignal": "none",
+    "promptContract": "evidence-blocks-compact",
+    "renderingRoutes": [
+      "abstention",
+      "multi-session",
+      "temporal",
+      "knowledge-update",
+      "assistant",
+      "flat"
+    ],
+    "promptAssembly": "instruction-first",
+    "assemblyRoutes": [
+      "multi-session"
+    ],
+    "ask": "verbatim-acts",
+    "reviewPass": "bare",
+    "reviewBareDecline": true,
+    "replyRepair": "off",
+    "evidenceSource": "corpus",
+    "queryExpansion": "none",
+    "readerSearch": false,
+    "conflicts": false,
+    "semanticCarry": false,
+    "factTimeline": false,
+    "edgeTimeline": false,
+    "supersededRendering": "off",
+    "indexEmbedding": "injected",
+    "lexicalWeighting": "flat",
+    "lexicalAnalysis": "none",
+    "sessionClock": "off",
+    "l2Summaries": "model",
+    "selfConsistency": "none",
+    "askRoutes": [
+      "multi-session",
+      "flat",
+      "temporal",
+      "abstention"
+    ],
+    "relevanceSignal": "self-index",
+    "relevanceTopK": 256,
+    "relevanceUnits": "turn",
+    "maxTurnChars": 400,
+    "maxPromptCharsByRoute": {
+      "multi-session": 35000,
+      "temporal": 24000,
+      "flat": 24000,
+      "knowledge-update": 24000,
+      "abstention": 24000,
+      "assistant": 24000
+    },
+    "effectivePromptChars": {
+      "multi-session": 35000,
+      "temporal": 24000,
+      "flat": 24000,
+      "knowledge-update": 24000,
+      "abstention": 24000,
+      "assistant": 24000
+    },
+    "maxTurnCharsRoutes": [
+      "multi-session",
+      "temporal"
+    ],
+    "turnCutMarker": "none",
+    "resolution": "layered",
+    "extraction": "none",
+    "evidenceRoles": [
+      "user"
+    ],
+    "evidenceRolesRoutes": [
+      "multi-session",
+      "temporal"
+    ],
+    "embedding": {
+      "provider": "openai-compatible",
+      "model": "embedding-3",
+      "dimensions": 1024,
+      "preflight": "ok"
+    },
+    "reader": {
+      "providerId": "deepseek",
+      "model": "deepseek-chat",
+      "baseUrl": "https://api.deepseek.com/v1",
+      "endpoint": "matches",
+      "thinking": "enabled",
+      "thinkingRoutes": [
+        "multi-session",
+        "temporal",
+        "knowledge-update"
+      ],
+      "temperature": 0,
+      "deadlineMs": 600000
+    },
+    "rerank": {
+      "provider": "none"
+    },
+    "judge": {
+      "providerId": "deepseek",
+      "model": "deepseek-chat",
+      "temperature": 0,
+      "source": "pinned"
+    },
+    "goldAccount": "product-reported",
+    "selfIndex": {
+      "indexes": 2000,
+      "turns": 742080,
+      "embedCalls": 9660,
+      "embedTexts": 495771,
+      "memoHits": 245705,
+      "reuse": true,
+      "rerankCalls": 0,
+      "rerankDegraded": 0,
+      "rerankPairs": 0,
+      "rerankChanged": 0,
+      "rerankClipped": 0,
+      "rerankChars": 0,
+      "embedDegraded": 0,
+      "queries": 2000,
+      "rerankFailure": null
+    },
+    "admission": {
+      "threshold": 0,
+      "candidates": 987000,
+      "admitted": 987000,
+      "rejected": 0,
+      "min": 0.5,
+      "max": 0.5,
+      "mean": 0.5,
+      "distinct": 1,
+      "distinctSaturated": false
+    },
+    "censusKeys": [
+      "admission",
+      "goldAccount",
+      "selfIndex"
+    ]
+  },
+  "baseline": {
+    "accuracy": 0.446,
+    "total": 500,
+    "correct": 223,
+    "abstentionRate": 0.444,
+    "perCapability": {
+      "IE": {
+        "total": 150,
+        "correct": 3,
+        "accuracy": 0.02,
+        "abstained": 120
+      },
+      "MR": {
+        "total": 121,
+        "correct": 104,
+        "accuracy": 0.859504132231405,
+        "abstained": 2
+      },
+      "KU": {
+        "total": 72,
+        "correct": 2,
+        "accuracy": 0.027777777777777776,
+        "abstained": 56
+      },
+      "TR": {
+        "total": 127,
+        "correct": 84,
+        "accuracy": 0.6614173228346457,
+        "abstained": 14
+      },
+      "ABS": {
+        "total": 30,
+        "correct": 30,
+        "accuracy": 1,
+        "abstained": 30
+      }
+    }
+  },
+  "feature": {
+    "accuracy": 0.946,
+    "total": 500,
+    "correct": 473,
+    "abstentionRate": 0.06,
+    "perCapability": {
+      "IE": {
+        "total": 150,
+        "correct": 143,
+        "accuracy": 0.9533333333333334,
+        "abstained": 0
+      },
+      "MR": {
+        "total": 121,
+        "correct": 109,
+        "accuracy": 0.9008264462809917,
+        "abstained": 0
+      },
+      "KU": {
+        "total": 72,
+        "correct": 71,
+        "accuracy": 0.9861111111111112,
+        "abstained": 0
+      },
+      "TR": {
+        "total": 127,
+        "correct": 120,
+        "accuracy": 0.9448818897637795,
+        "abstained": 0
+      },
+      "ABS": {
+        "total": 30,
+        "correct": 30,
+        "accuracy": 1,
+        "abstained": 30
+      }
+    }
+  },
+  "ablation": {
+    "delta": 0.49799999999999994,
+    "mcnemarPValue": 7.911368954767953e-70,
+    "mcnemarSignificant": true,
+    "discordant": {
+      "baselineCorrectFeatureIncorrect": 4,
+      "baselineIncorrectFeatureCorrect": 254
+    },
+    "baselineAggregate": {
+      "min": 0.446,
+      "max": 0.452,
+      "avg": 0.448,
+      "median": 0.447
+    },
+    "featureAggregate": {
+      "min": 0.942,
+      "max": 0.948,
+      "avg": 0.946,
+      "median": 0.947
+    },
+    "featureCorrectByRun": [
+      "11111111111111111111111111111111111111111111111111111111111111111111111011111111111111010111011110111111111111101010111111011111111111011011111111100110111111011111111111111111111111111111111111101111111110111111111111111011111111111111111111011111111111101111111011111011111111111111111111111011111011101111111111111111111111111111111111111111111111111111111111111111111111111111111101111111111111111111111111111111111111111111111111111111111111111110111111111111111111111111111111111111111111111111",
+      "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111010111011111111111111111101010111111011111111111011011111111101110111111010111111111111111111111111111111111101111111110111111111111111011111111111111111111011110111111101111111011111111111111111111111101111011111011101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111",
+      "11011111111111111111111111111111111111111111111111111111111111111111111011111111111111010111011111111111111111101010111111011111111111001011111111100111111111011111111111111111111111111111111111101111111110111111111111111011111111111111111111111110111111101111110011111111111111111111111111111111111011101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111",
+      "11011111111111111111111111111111111111111111111111111111111111111111111111101111111111010111011111101111111111101010111101011111111111011011111111111111001101010111111111111111111111111111111111101111111110111111111111111011111111111111111111111110111111101111110011111111111111111111111111111111111011101111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111110111111111111111111111111111111111111111111111111"
+    ]
+  },
+  "dataset": "longmemeval",
+  "questionCount": 500,
+  "usage": {
+    "calls": 10716,
+    "unpricedCalls": 0,
+    "promptTokens": 17034940,
+    "completionTokens": 2120100,
+    "cacheHitPromptTokens": 14047426,
+    "answerChars": 3818224,
+    "truncatedCalls": 70
+  },
+  "usageBySide": {
+    "baseline": {
+      "calls": 2738,
+      "unpricedCalls": 0,
+      "promptTokens": 2863614,
+      "completionTokens": 82057,
+      "cacheHitPromptTokens": 2363401,
+      "answerChars": 335988,
+      "truncatedCalls": 0
+    },
+    "feature": {
+      "calls": 6954,
+      "unpricedCalls": 0,
+      "promptTokens": 13952516,
+      "completionTokens": 2037019,
+      "cacheHitPromptTokens": 11664593,
+      "answerChars": 3479302,
+      "truncatedCalls": 70
+    }
+  },
+  "roster": [
+    {
+      "questionId": "e47becba",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Business Administration"
+    },
+    {
+      "questionId": "118b2229",
+      "capability": "IE",
+      "correct": true,
+      "answer": "45 minutes each way"
+    },
+    {
+      "questionId": "51a45a95",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Target"
+    },
+    {
+      "questionId": "58bf7951",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The Glass Menagerie"
+    },
+    {
+      "questionId": "1e043500",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Summer Vibes"
+    },
+    {
+      "questionId": "c5e8278d",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Johnson"
+    },
+    {
+      "questionId": "6ade9755",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Serenity Yoga"
+    },
+    {
+      "questionId": "6f9b354f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "lighter shade of gray"
+    },
+    {
+      "questionId": "58ef2f1c",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Valentine's Day (February)"
+    },
+    {
+      "questionId": "f8c5f88b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "a sports store downtown"
+    },
+    {
+      "questionId": "5d3d2817",
+      "capability": "IE",
+      "correct": true,
+      "answer": "marketing specialist"
+    },
+    {
+      "questionId": "7527f7e2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "$800"
+    },
+    {
+      "questionId": "c960da58",
+      "capability": "IE",
+      "correct": true,
+      "answer": "20"
+    },
+    {
+      "questionId": "3b6f954b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "University of Melbourne"
+    },
+    {
+      "questionId": "726462e0",
+      "capability": "IE",
+      "correct": true,
+      "answer": "10%"
+    },
+    {
+      "questionId": "94f70d80",
+      "capability": "IE",
+      "correct": true,
+      "answer": "4 hours"
+    },
+    {
+      "questionId": "66f24dbb",
+      "capability": "IE",
+      "correct": true,
+      "answer": "A yellow dress and a pair of earrings to match."
+    },
+    {
+      "questionId": "ad7109d1",
+      "capability": "IE",
+      "correct": true,
+      "answer": "500 Mbps"
+    },
+    {
+      "questionId": "af8d2e46",
+      "capability": "IE",
+      "correct": true,
+      "answer": "7"
+    },
+    {
+      "questionId": "dccbc061",
+      "capability": "IE",
+      "correct": true,
+      "answer": "staunch atheist"
+    },
+    {
+      "questionId": "c8c3f81d",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Nike"
+    },
+    {
+      "questionId": "8ebdbe50",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Data Science"
+    },
+    {
+      "questionId": "6b168ec8",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Three"
+    },
+    {
+      "questionId": "75499fd8",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Golden Retriever"
+    },
+    {
+      "questionId": "21436231",
+      "capability": "IE",
+      "correct": true,
+      "answer": "12"
+    },
+    {
+      "questionId": "95bcc1c8",
+      "capability": "IE",
+      "correct": true,
+      "answer": "10"
+    },
+    {
+      "questionId": "0862e8bf",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Luna"
+    },
+    {
+      "questionId": "853b0a1d",
+      "capability": "IE",
+      "correct": true,
+      "answer": "18"
+    },
+    {
+      "questionId": "a06e4cfe",
+      "capability": "IE",
+      "correct": true,
+      "answer": "3:1"
+    },
+    {
+      "questionId": "37d43f65",
+      "capability": "IE",
+      "correct": true,
+      "answer": "16GB"
+    },
+    {
+      "questionId": "b86304ba",
+      "capability": "IE",
+      "correct": true,
+      "answer": "triple the amount paid (3x)"
+    },
+    {
+      "questionId": "d52b4f67",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Grand Ballroom"
+    },
+    {
+      "questionId": "25e5aa4f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "UCLA"
+    },
+    {
+      "questionId": "caf9ead2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "5 hours"
+    },
+    {
+      "questionId": "8550ddae",
+      "capability": "IE",
+      "correct": true,
+      "answer": "lavender gin fizz"
+    },
+    {
+      "questionId": "60d45044",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Japanese short-grain rice"
+    },
+    {
+      "questionId": "3f1e9474",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Sarah"
+    },
+    {
+      "questionId": "86b68151",
+      "capability": "IE",
+      "correct": true,
+      "answer": "IKEA"
+    },
+    {
+      "questionId": "577d4d32",
+      "capability": "IE",
+      "correct": true,
+      "answer": "7 pm"
+    },
+    {
+      "questionId": "ec81a493",
+      "capability": "IE",
+      "correct": true,
+      "answer": "500"
+    },
+    {
+      "questionId": "15745da0",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Three months"
+    },
+    {
+      "questionId": "e01b8e2f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Hawaii"
+    },
+    {
+      "questionId": "bc8a6e93",
+      "capability": "IE",
+      "correct": true,
+      "answer": "lemon blueberry cake"
+    },
+    {
+      "questionId": "ccb36322",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Spotify"
+    },
+    {
+      "questionId": "001be529",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Over a year"
+    },
+    {
+      "questionId": "b320f3f8",
+      "capability": "IE",
+      "correct": true,
+      "answer": "rare blue Snaggletooth action figure"
+    },
+    {
+      "questionId": "19b5f2b3",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Two weeks"
+    },
+    {
+      "questionId": "4fd1909e",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Xfinity Center"
+    },
+    {
+      "questionId": "545bd2b5",
+      "capability": "IE",
+      "correct": true,
+      "answer": "2 hours"
+    },
+    {
+      "questionId": "8a137a7f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Philips LED bulb"
+    },
+    {
+      "questionId": "76d63226",
+      "capability": "IE",
+      "correct": true,
+      "answer": "55-inch"
+    },
+    {
+      "questionId": "86f00804",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The Seven Husbands of Evelyn Hugo"
+    },
+    {
+      "questionId": "8e9d538c",
+      "capability": "IE",
+      "correct": true,
+      "answer": "17"
+    },
+    {
+      "questionId": "311778f1",
+      "capability": "IE",
+      "correct": true,
+      "answer": "10 hours"
+    },
+    {
+      "questionId": "c19f7a0b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "6:30 pm"
+    },
+    {
+      "questionId": "4100d0a0",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Irish and Italian"
+    },
+    {
+      "questionId": "29f2956b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "30 minutes"
+    },
+    {
+      "questionId": "1faac195",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Denver"
+    },
+    {
+      "questionId": "faba32e5",
+      "capability": "IE",
+      "correct": true,
+      "answer": "24 hours"
+    },
+    {
+      "questionId": "f4f1d8a4",
+      "capability": "IE",
+      "correct": true,
+      "answer": "My sister"
+    },
+    {
+      "questionId": "c14c00dd",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Trader Joe's lavender scented shampoo"
+    },
+    {
+      "questionId": "36580ce8",
+      "capability": "IE",
+      "correct": true,
+      "answer": "bronchitis"
+    },
+    {
+      "questionId": "3d86fd0a",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Coffee shop in the city"
+    },
+    {
+      "questionId": "a82c026e",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Dark Souls 3 DLC"
+    },
+    {
+      "questionId": "0862e8bf_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "15745da0_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "bc8a6e93_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "19b5f2b3_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "29f2956b_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "f4f1d8a4_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "0a995998",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "6d550036",
+      "capability": "MR",
+      "correct": false,
+      "answer": "1"
+    },
+    {
+      "questionId": "gpt4_59c863d7",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5"
+    },
+    {
+      "questionId": "b5ef892d",
+      "capability": "MR",
+      "correct": true,
+      "answer": "8 days"
+    },
+    {
+      "questionId": "e831120c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3.5 weeks"
+    },
+    {
+      "questionId": "3a704032",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "gpt4_d84a3211",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$185"
+    },
+    {
+      "questionId": "aae3761f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "15 hours"
+    },
+    {
+      "questionId": "gpt4_f2262a51",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "dd2973ad",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2 AM"
+    },
+    {
+      "questionId": "c4a1ceb8",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3 different types of citrus fruits (orange, lime, and lemon)"
+    },
+    {
+      "questionId": "gpt4_a56e767c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "6cb6f249",
+      "capability": "MR",
+      "correct": true,
+      "answer": "17 days"
+    },
+    {
+      "questionId": "46a3abf7",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "36b9f61e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$2,500"
+    },
+    {
+      "questionId": "28dc39ac",
+      "capability": "MR",
+      "correct": true,
+      "answer": "140 hours"
+    },
+    {
+      "questionId": "gpt4_2f8be40d",
+      "capability": "MR",
+      "correct": false,
+      "answer": "5"
+    },
+    {
+      "questionId": "2e6d26dc",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5 babies"
+    },
+    {
+      "questionId": "gpt4_15e38248",
+      "capability": "MR",
+      "correct": false,
+      "answer": "3"
+    },
+    {
+      "questionId": "88432d0a",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "80ec1f4f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "d23cf73b",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "gpt4_7fce9456",
+      "capability": "MR",
+      "correct": false,
+      "answer": "5"
+    },
+    {
+      "questionId": "d682f1a2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "7024f17c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "0.5 hours"
+    },
+    {
+      "questionId": "gpt4_5501fe77",
+      "capability": "MR",
+      "correct": true,
+      "answer": "TikTok"
+    },
+    {
+      "questionId": "gpt4_2ba83207",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Thrive Market"
+    },
+    {
+      "questionId": "2318644b",
+      "capability": "MR",
+      "correct": false,
+      "answer": "More than $270 per night"
+    },
+    {
+      "questionId": "2ce6a0f2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "gpt4_d12ceb0e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "59.6 years"
+    },
+    {
+      "questionId": "00ca467f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "b3c15d39",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5 days"
+    },
+    {
+      "questionId": "gpt4_31ff4165",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "eeda8a6d",
+      "capability": "MR",
+      "correct": true,
+      "answer": "17"
+    },
+    {
+      "questionId": "2788b940",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5"
+    },
+    {
+      "questionId": "60bf93ed",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5 days"
+    },
+    {
+      "questionId": "9d25d4e0",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "129d1232",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$5,850"
+    },
+    {
+      "questionId": "60472f9c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "gpt4_194be4b3",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "a9f6b44c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "d851d5ba",
+      "capability": "MR",
+      "correct": false,
+      "answer": "More than $8,750 (at least $8,750: $1,000 + $250 + $500 + $2,000 + over $5,000)"
+    },
+    {
+      "questionId": "5a7937c8",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3 days"
+    },
+    {
+      "questionId": "gpt4_ab202e7f",
+      "capability": "MR",
+      "correct": false,
+      "answer": "7"
+    },
+    {
+      "questionId": "gpt4_e05b82a6",
+      "capability": "MR",
+      "correct": true,
+      "answer": "10"
+    },
+    {
+      "questionId": "gpt4_731e37d7",
+      "capability": "MR",
+      "correct": false,
+      "answer": "$220"
+    },
+    {
+      "questionId": "edced276",
+      "capability": "MR",
+      "correct": true,
+      "answer": "15 days"
+    },
+    {
+      "questionId": "10d9b85a",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3 days"
+    },
+    {
+      "questionId": "e3038f8c",
+      "capability": "MR",
+      "correct": true,
+      "answer": "99"
+    },
+    {
+      "questionId": "2b8f3739",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$495"
+    },
+    {
+      "questionId": "1a8a66a6",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "c2ac3c61",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5"
+    },
+    {
+      "questionId": "bf659f65",
+      "capability": "MR",
+      "correct": false,
+      "answer": "2"
+    },
+    {
+      "questionId": "gpt4_372c3eed",
+      "capability": "MR",
+      "correct": true,
+      "answer": "10 years"
+    },
+    {
+      "questionId": "gpt4_2f91af09",
+      "capability": "MR",
+      "correct": true,
+      "answer": "23"
+    },
+    {
+      "questionId": "81507db6",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3"
+    },
+    {
+      "questionId": "88432d0a_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "80ec1f4f_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "eeda8a6d_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "60bf93ed_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "edced276_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "gpt4_372c3eed_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "8a2466db",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you already enjoy editing in Adobe Premiere Pro, build on that with Adobe's official Premiere Pro tutorials and documentation, plus YouTube channels like Premiere Bro and Video Copilot, and structured courses on Udemy or LinkedIn Learning. You could also join communities like Reddit's r/premierepro or Adobe's Premiere Pro forum for troubleshooting and feedback."
+    },
+    {
+      "questionId": "06878be2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you're shooting with the Sony A7R IV and just picked up a Godox V1, a few accessories would round out that setup nicely: a Godox wireless trigger (like the XPro-S) for off-camera flash, a light stand with a Godox bracket or softbox modifier, and a spare battery plus a fast SD card to keep up with the A7R IV's large files. A sturdy tripod and a peak-design-style strap would also pair well with the kit you're building."
+    },
+    {
+      "questionId": "75832dbd",
+      "capability": "IE",
+      "correct": false,
+      "answer": "You might look into recent work on multi-agent and multimodal reinforcement learning, since that's the area you said interests you most—papers from venues like NeurIPS, ICML, and ICLR would be a good fit, and Dr. Stefano V. Aldrich's group at Edinburgh is worth following. For the LGBTQ+ allyship side, conferences and publications from organizations focused on inclusive language and pronoun use would complement the resources you're already seeking."
+    },
+    {
+      "questionId": "0edc2aef",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you're a fan of hotels with standout views and thoughtful in-room perks, I'd suggest The Setai Miami Beach for its oceanfront suites, or the Faena Hotel Miami Beach if you want a balcony with a hot tub and indulgent room service. Both can arrange special packages with breakfast and spa credits, similar to what you've enjoyed before. Book directly and ask about view-specific rooms and any romance or relaxation packages."
+    },
+    {
+      "questionId": "35a27287",
+      "capability": "IE",
+      "correct": true,
+      "answer": "I can't pinpoint events in your area without knowing where you are, but given your interest in language diversity and cultural exchange, look for a French or Spanish conversation meetup, a language-exchange café night, or a cultural festival celebrating French or Spanish-speaking communities this weekend. Check Meetup, Eventbrite, and local language schools or cultural centers for listings."
+    },
+    {
+      "questionId": "32260d93",
+      "capability": "IE",
+      "correct": false,
+      "answer": "Since you're into true crime and just binged Crime Junkie, try \"Mindhunter\" on Netflix — a gripping, story-driven series about the FBI's early criminal profiling work. If you want something lighter between episodes, \"The Keepers\" is a compelling true-crime documentary series that pairs well with your podcast habit."
+    },
+    {
+      "questionId": "195a1a1b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "You could try a gentle evening yoga or stretching session, since you've been enjoying yoga classes and noticing better flexibility. A short walk or some light gardening are also easy on the joints and a nice way to unwind outdoors before your 9:30 pm wind-down. Pairing one of these with a calming meditation app like Headspace or Calm could round out a relaxing evening routine."
+    },
+    {
+      "questionId": "afdc33df",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you already have a utensil holder to keep counters clutter-free, try dividing it into sections and storing your most-used tools front and center so things don't pile up again. For the sink area, wipe down the granite near the faucet regularly and use a cutting board and coasters to prevent scratches and mess. A quick daily reset—cleaning the utensil holder and countertops—will keep the kitchen from getting out of hand."
+    },
+    {
+      "questionId": "caf03d32",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you've already had success with beef stew and want more slow cooker recipes, try branching into the vegetarian and vegan options you asked about—lentil curry, black bean chili, or chickpea and spinach curry are all easy wins. For better results, use a thermometer to hit the right temperatures (especially for yogurt), avoid overcrowding the pot, and keep the lid on to retain heat and moisture. You could also try homemade cashew-based yogurt as a fun next project."
+    },
+    {
+      "questionId": "54026fce",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you already enjoy the idea of casual watercooler-style chats while working from home, try scheduling a recurring virtual coffee break with your team and keep it light with no work talk. You could also set up a dedicated virtual \"coffee shop\" space for informal hangouts, and rotate fun conversation starters to keep it fresh."
+    },
+    {
+      "questionId": "06f04340",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you're working with homegrown basil and mint, try a Thai-style basil and mint stir-fry with chicken or tofu, or a Middle Eastern-style salad with bulgur, cherry tomatoes, cucumber, and feta in a lemon-tahini dressing. Either pairs well with a fresh herb chimichurri made from your basil and mint."
+    },
+    {
+      "questionId": "6b7dfb22",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you've been enjoying your balcony herb garden and experimenting with flavors, try painting your herbs and cocktail ingredients from life—the unusual shapes and colors could shake up your routine. You could also revisit your 30-day painting challenge with a new theme, like a series of small still lifes of your collectibles or flowers, to keep momentum going. And joining a local art class or online painting community could give you fresh feedback and ideas when you feel stuck."
+    },
+    {
+      "questionId": "1a1907b4",
+      "capability": "IE",
+      "correct": true,
+      "answer": "You've been enjoying Hendrick's gin cocktails, so a Pimm's Cup with a Twist would be a great fit—especially with the Ruby Red Grapefruit simple syrup you were considering, which adds a lovely pink hue and balances the gin's botanicals. Serve it in a Collins glass with cucumber slices and a mint sprig for a refreshing, visually appealing drink. You could also try a lemon-ginger simple syrup variation if you want to experiment with a warmer, spicier flavor profile."
+    },
+    {
+      "questionId": "09d032c9",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you're already using a power bank and wireless charging pad while traveling, start by lowering screen brightness and turning on battery saver, and keep a compact power bank in your tech pouch for top-ups on long days. You could also grab a cable organizer so your charging gear stays easy to find, and check which apps are draining the most battery in your settings."
+    },
+    {
+      "questionId": "38146c39",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Try adding a pinch of flaky sea salt on top before baking, or swapping in turbinado sugar for some of the granulated sugar to get a deeper caramel note. You could also toast sliced almonds and fold them in for crunch, or add a touch of espresso powder to intensify the chocolate flavor."
+    },
+    {
+      "questionId": "d24813b1",
+      "capability": "IE",
+      "correct": false,
+      "answer": "For a small gathering with colleagues, you could bake the lemon lavender pound cake you've been experimenting with, or a batch of chewy chocolate chip cookies — both would be crowd-pleasers. The mocha chocolate cake with caramel ganache frosting is another impressive option if you want something more decadent. Given your recent baking adventures, any of these would work well for a casual get-together."
+    },
+    {
+      "questionId": "57f827a0",
+      "capability": "IE",
+      "correct": false,
+      "answer": "Since your bedroom is the spot where your Wi-Fi signal is weakest, try placing the dresser and other furniture so they don't block the path between the router and your bedroom devices, and keep the router itself up high on a shelf rather than on the floor. You could also use the rearrange as a chance to set up a charging spot for your laptop and smart speaker near where you actually use them. If you want, tell me your room's layout and I can suggest a specific arrangement."
+    },
+    {
+      "questionId": "95228167",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you're drawn to the Les Paul's warm, full tone and heavier rock and blues styles, try a Les Paul-style guitar with humbuckers, and also test a Stratocaster for its brighter, more versatile single-coil sound. Check the neck feel and weight in person, since the Les Paul's thicker neck and heavier body suit some players better than others. If you want to try open D tuning or acoustic-like fingerpicking, favor the neck pickup and consider a slightly heavier string gauge."
+    },
+    {
+      "questionId": "505af2f5",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you already make your own creamer with almond milk, vanilla, and honey and want to cut sugar and save money, try a vanilla-cinnamon version sweetened with stevia or monk fruit, or blend in a spoonful of probiotic yogurt for gut health. You could also swap the almond milk for cashew or oat milk for a creamier texture, or experiment with almond or hazelnut extract alongside the vanilla."
+    },
+    {
+      "questionId": "75f70248",
+      "capability": "IE",
+      "correct": false,
+      "answer": "Given the shedding cat and your interest in easy-care air purifiers, a spider plant or snake plant in a well-draining planter is a smart first step—both tolerate indoor conditions and help filter common pollutants. Pair that with regular vacuuming using a HEPA filter and a damp-cloth dusting routine to cut down on dander and dust. If sneezing persists, consider keeping the cat out of the bedroom and swapping air filters every 1–3 months."
+    },
+    {
+      "questionId": "d6233ab6",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Yes, go — you've mentioned fond high school memories like the debate team and AP economics, and you're already reconnecting with old friends who are planning work after university, so a reunion fits naturally. To make it easier, reach out to a couple of those friends beforehand so you have familiar faces to talk to."
+    },
+    {
+      "questionId": "1da05512",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Given you're already backing up to an external drive and want a convenient central backup for your laptop and phone, a 2-bay NAS like the Synology DiskStation DS218j or Western Digital My Cloud EX2 Ultra would be a sensible, affordable starting point. If you think your storage needs will grow or you want RAID redundancy, the 4-bay Synology DS418play or QNAP TS-453D offer stronger security features like AES-256 encryption and 2FA. Since you're weighing timing, buying now makes sense if your current backup setup is feeling limiting—prices on these models are stable, and you can always expand later."
+    },
+    {
+      "questionId": "fca70973",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you've already hit Disneyland, Knott's, Six Flags, and Universal, you could build a weekend around one of their seasonal events—Halloween Horror Nights with the Behind-the-Scenes Tour at Universal, Knott's Scary Farm, or Fright Fest at Six Flags—or time a visit for the holiday offerings like Grinchmas or Disneyland's Halloween Time."
+    },
+    {
+      "questionId": "b6025781",
+      "capability": "IE",
+      "correct": true,
+      "answer": "For meal prep next week, try a lentil bolognese over quinoa with roasted sweet potatoes seasoned with smoked paprika and cumin, plus a side of sautéed garlicky greens. You could also prep grilled chicken or pan-seared salmon to pair with quinoa and roasted vegetables for variety. A batch of homemade granola with your preferred nuts, seeds, and dried fruit would make an easy snack to round out the week."
+    },
+    {
+      "questionId": "a89d7624",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you loved The Killers show and meeting Brandon Flowers, plan around Denver's live-music scene: catch a concert at Red Rocks Amphitheatre or the Ogden Theatre, and check out Twist & Shout Records. Before the show, grab BBQ at GQue BBQ or Moe's Original BBQ, or eat within walking distance at The Ship Rock Grille or the Village Tavern."
+    },
+    {
+      "questionId": "b0479f84",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you've been enjoying nature and wildlife docs like *Our Planet* and *Free Solo*, try *Planet Earth* or *Blue Planet* tonight for stunning footage, or *Dynasties* if you want something more story-driven. If you're in a true-crime mood after *Tiger King*, *The Keepers* or *The Jinx* are strong picks."
+    },
+    {
+      "questionId": "1d4e3b97",
+      "capability": "IE",
+      "correct": false,
+      "answer": "A few things could explain the boost on Sunday rides: group riding often pushes your pace and effort higher than solo rides, cooler morning temperatures can improve performance, and roads may be quieter with fewer stops. Since you're tracking with your Garmin, compare your Sunday speed, cadence, and heart-rate data against your solo rides to see whether it's the group dynamic or conditions driving the difference. If it's the group effect, consider adding one or two group rides to your weekly schedule to keep that momentum going."
+    },
+    {
+      "questionId": "07b6f563",
+      "capability": "IE",
+      "correct": true,
+      "answer": "For your iPhone 13 Pro, a high-quality screen protector from a reputable brand and a slim wallet case (perhaps a Bellroy or Nomad) would be great picks, and a portable power bank from a trusted brand will keep you charged on the go. Since you're also into gaming on your PS5, a good gaming headset is worth adding."
+    },
+    {
+      "questionId": "1c0ddc50",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you already enjoy podcasts on your 40-minute ride, try alternating history shows like Hardcore History, Lore, and The Dollop across the week, or use the time for audiobooks, language-learning apps, or mentally planning your day. Keep the volume low enough to stay aware of traffic, and consider a bike-mounted phone holder for easy control."
+    },
+    {
+      "questionId": "0a34ad58",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Since you'll be using a Suica card, you can tap in and out on the JR Yamanote Line, the Tokyo Metro Ginza Line, and the Keisei Skyliner or N'EX from Narita. For specific trips, the Yamanote Line gets you from Shinjuku to Shimbashi, then the Ginza Line to Tsukijishijo for Tsukiji, and the N'EX or Skyliner plus Yamanote Line reaches Shinjuku Station from the airport. Keep your card handy in crowds and ask station staff if you're unsure about fares or transfers."
+    },
+    {
+      "questionId": "d3ab962e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "8 miles"
+    },
+    {
+      "questionId": "2311e44b",
+      "capability": "MR",
+      "correct": true,
+      "answer": "190 pages"
+    },
+    {
+      "questionId": "cc06de0d",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$6"
+    },
+    {
+      "questionId": "a11281a2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "100 followers"
+    },
+    {
+      "questionId": "4f54b7c9",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5"
+    },
+    {
+      "questionId": "85fa3a3f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$50"
+    },
+    {
+      "questionId": "9aaed6a3",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$0.75"
+    },
+    {
+      "questionId": "1f2b8d4f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$750"
+    },
+    {
+      "questionId": "e6041065",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Step 1\nPacked shoes on last trip: 5 pairs\nShoes worn on last trip: 2 pairs\n\nStep 2\n40%"
+    },
+    {
+      "questionId": "51c32626",
+      "capability": "MR",
+      "correct": true,
+      "answer": "February 1, 2023"
+    },
+    {
+      "questionId": "d905b33f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "20%"
+    },
+    {
+      "questionId": "7405e8b1",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Yes — 40% is 20 percentage points higher than 20%."
+    },
+    {
+      "questionId": "f35224e0",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Approximately 27 episodes"
+    },
+    {
+      "questionId": "6456829e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "8"
+    },
+    {
+      "questionId": "a4996e51",
+      "capability": "MR",
+      "correct": true,
+      "answer": "50 hours"
+    },
+    {
+      "questionId": "3c1045c8",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2.5 years"
+    },
+    {
+      "questionId": "60036106",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Approximately 12,000 people"
+    },
+    {
+      "questionId": "681a1674",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "e25c3b8d",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$300"
+    },
+    {
+      "questionId": "4adc0475",
+      "capability": "MR",
+      "correct": true,
+      "answer": "5"
+    },
+    {
+      "questionId": "4bc144e2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$65"
+    },
+    {
+      "questionId": "ef66a6e5",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "5025383b",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Photography and cooking"
+    },
+    {
+      "questionId": "a1cc6108",
+      "capability": "MR",
+      "correct": true,
+      "answer": "11"
+    },
+    {
+      "questionId": "9ee3ecd6",
+      "capability": "MR",
+      "correct": true,
+      "answer": "100 points (for a total of 300 points)"
+    },
+    {
+      "questionId": "3fdac837",
+      "capability": "MR",
+      "correct": true,
+      "answer": "11 days"
+    },
+    {
+      "questionId": "91b15a6e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$5,150"
+    },
+    {
+      "questionId": "27016adc",
+      "capability": "MR",
+      "correct": true,
+      "answer": "10%"
+    },
+    {
+      "questionId": "720133ac",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$75"
+    },
+    {
+      "questionId": "77eafa52",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$300"
+    },
+    {
+      "questionId": "8979f9ec",
+      "capability": "MR",
+      "correct": true,
+      "answer": "8"
+    },
+    {
+      "questionId": "0100672e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$12 per coffee mug"
+    },
+    {
+      "questionId": "a96c20ee",
+      "capability": "MR",
+      "correct": true,
+      "answer": "Harvard University"
+    },
+    {
+      "questionId": "92a0aa75",
+      "capability": "MR",
+      "correct": false,
+      "answer": "3 years and 9 months"
+    },
+    {
+      "questionId": "3fe836c9",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$25,000"
+    },
+    {
+      "questionId": "1c549ce4",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$140"
+    },
+    {
+      "questionId": "6c49646a",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3,000 miles"
+    },
+    {
+      "questionId": "1192316e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "1 hour 30 minutes (90 minutes)"
+    },
+    {
+      "questionId": "0ea62687",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2 miles per gallon"
+    },
+    {
+      "questionId": "67e0d0f2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "20 online courses"
+    },
+    {
+      "questionId": "bb7c3b45",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$300"
+    },
+    {
+      "questionId": "ba358f49",
+      "capability": "MR",
+      "correct": true,
+      "answer": "33"
+    },
+    {
+      "questionId": "61f8c8f8",
+      "capability": "MR",
+      "correct": true,
+      "answer": "10 minutes"
+    },
+    {
+      "questionId": "60159905",
+      "capability": "MR",
+      "correct": false,
+      "answer": "2"
+    },
+    {
+      "questionId": "ef9cf60a",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$300 (approximately)"
+    },
+    {
+      "questionId": "73d42213",
+      "capability": "MR",
+      "correct": true,
+      "answer": "9:00 AM"
+    },
+    {
+      "questionId": "bc149d6b",
+      "capability": "MR",
+      "correct": true,
+      "answer": "70 pounds"
+    },
+    {
+      "questionId": "099778bb",
+      "capability": "MR",
+      "correct": true,
+      "answer": "20%"
+    },
+    {
+      "questionId": "09ba9854",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$50"
+    },
+    {
+      "questionId": "d6062bb9",
+      "capability": "MR",
+      "correct": true,
+      "answer": "1,998 views"
+    },
+    {
+      "questionId": "157a136e",
+      "capability": "MR",
+      "correct": true,
+      "answer": "43 years"
+    },
+    {
+      "questionId": "c18a7dc8",
+      "capability": "MR",
+      "correct": true,
+      "answer": "7"
+    },
+    {
+      "questionId": "a3332713",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$200"
+    },
+    {
+      "questionId": "55241a1f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "33"
+    },
+    {
+      "questionId": "a08a253f",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4 days a week"
+    },
+    {
+      "questionId": "f0e564bc",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$1,300"
+    },
+    {
+      "questionId": "078150f1",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$50"
+    },
+    {
+      "questionId": "8cf4d046",
+      "capability": "MR",
+      "correct": true,
+      "answer": "3.83"
+    },
+    {
+      "questionId": "a346bb18",
+      "capability": "MR",
+      "correct": true,
+      "answer": "12 minutes"
+    },
+    {
+      "questionId": "37f165cf",
+      "capability": "MR",
+      "correct": false,
+      "answer": "757 pages total (341 pages and 416 pages)"
+    },
+    {
+      "questionId": "8e91e7d9",
+      "capability": "MR",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "87f22b4a",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$120"
+    },
+    {
+      "questionId": "e56a43b9",
+      "capability": "MR",
+      "correct": true,
+      "answer": "$5"
+    },
+    {
+      "questionId": "efc3f7c2",
+      "capability": "MR",
+      "correct": true,
+      "answer": "30 minutes"
+    },
+    {
+      "questionId": "21d02d0d",
+      "capability": "MR",
+      "correct": true,
+      "answer": "2"
+    },
+    {
+      "questionId": "2311e44b_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "6456829e_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "e5ba910e_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "a96c20ee_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "ba358f49_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "09ba9854_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "gpt4_59149c77",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You visited MoMA on **January 8, 2023** (“just got back” from a guided tour) and the Metropolitan Museum of Art’s “Ancient Civilizations” exhibit on **January 15, 2023** (said you attended it “today”). **7 days passed** between the two visits."
+    },
+    {
+      "questionId": "gpt4_f49edff3",
+      "capability": "TR",
+      "correct": true,
+      "answer": "1. The day you helped your friend prepare the nursery — 2023/02/05.\n2. The day you helped your cousin pick out items for her baby shower — 2023/02/10.\n3. The day you ordered a customized phone case for your friend’s birthday — 2023/02/20."
+    },
+    {
+      "questionId": "71017276",
+      "capability": "TR",
+      "correct": true,
+      "answer": "4 weeks ago — you received the crystal chandelier from your aunt on 2023/03/04, which is 28 days (4 weeks) before 2023/04/01."
+    },
+    {
+      "questionId": "b46e15ed",
+      "capability": "TR",
+      "correct": true,
+      "answer": "2 months have passed. The consecutive charity events occurred on 2023/02/14 and 2023/02/15, and the question was asked on 2023/04/18."
+    },
+    {
+      "questionId": "gpt4_fa19884c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "6 days (from 2023/03/25 to 2023/03/31)."
+    },
+    {
+      "questionId": "0bc8ad92",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The last museum visit with a friend was the Science Museum behind-the-scenes tour on **2022/10/22**. From **2022/10/22** to **2023/03/25**, **5 months (5 months and 3 days)** have passed."
+    },
+    {
+      "questionId": "af082822",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You attended the Nordstrom friends and family sale on **2022/11/17 (Thu)**, which was **2 weeks ago** relative to 2022/12/01."
+    },
+    {
+      "questionId": "gpt4_4929293a",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Michael's engagement party happened first, on May 6, 2023. Your cousin's wedding was on June 15, 2023."
+    },
+    {
+      "questionId": "gpt4_b5700ca9",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You attended the Maundy Thursday service at the Episcopal Church on **2023/04/06 (Thursday)**. Relative to **2023/04/10 (Monday)**, that was **4 days ago**."
+    },
+    {
+      "questionId": "9a707b81",
+      "capability": "TR",
+      "correct": false,
+      "answer": "The baking class was on **2022-03-20** (“yesterday” relative to the 2022-03-21 session), so it was **26 days ago** as of 2022-04-15. The friend’s birthday cake was baked later, on **2022-04-10** (5 days before the question, or 21 days after the class)."
+    },
+    {
+      "questionId": "gpt4_1d4ab0c9",
+      "capability": "TR",
+      "correct": true,
+      "answer": "24 days passed—from March 22, 2023 (when you started watering your herb garden) to April 15, 2023 (when you harvested your first batch of fresh herbs)."
+    },
+    {
+      "questionId": "gpt4_e072b769",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You started using Ibotta on **2023/04/16** (evidence: “I’ve just downloaded Ibotta”). As of **2023/05/06**, that was **20 days ago**, or **about 2.9 weeks ago (almost 3 weeks)**."
+    },
+    {
+      "questionId": "0db4c65d",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You finished reading *The Seven Husbands of Evelyn Hugo* on **2022/12/28** and attended the library book-reading event on **2023/01/15**. That is **18 days** later."
+    },
+    {
+      "questionId": "gpt4_1d80365e",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You spent **three calendar days** on your solo camping trip to Yosemite: you started on **May 15, 2023**, and returned on **May 17, 2023**."
+    },
+    {
+      "questionId": "gpt4_7f6b06db",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Earliest to latest:\n\n1. Day hike to Muir Woods National Monument — 2023/03/10  \n2. Road trip with friends to Big Sur and Monterey — 2023/04/20  \n3. Solo camping trip to Yosemite National Park (started) — 2023/05/15"
+    },
+    {
+      "questionId": "gpt4_6dc9b45b",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About 4 months ago — around June 1, 2021, when you said you saw “Coda” at the Seattle International Film Festival that day and had attended SIFF for a week."
+    },
+    {
+      "questionId": "gpt4_8279ba02",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You bought the smoker on 2023/03/15, which was **10 days ago** as of 2023/03/25."
+    },
+    {
+      "questionId": "gpt4_18c2b244",
+      "capability": "TR",
+      "correct": true,
+      "answer": "1. Used a Buy One Get One Free coupon on Luvs diapers at Walmart — 2023/04/01  \n2. Redeemed $12 cashback for a $10 Amazon gift card from Ibotta — 2023/04/10  \n3. Signed up for the ShopRite rewards program — 2023/04/15"
+    },
+    {
+      "questionId": "gpt4_a1b77f9c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "- **The Nightingale**: started reading **2022/01/01**, finished **2022/01/15** → **2 weeks**\n- **Sapiens: A Brief History of Humankind**: started listening **2022/02/01**, finished **2022/03/01** → **4 weeks**\n- **The Power**: started listening **2022/03/06**, finished **2022/03/20** → **2 weeks**\n\n**Total: 8 weeks.**"
+    },
+    {
+      "questionId": "gpt4_1916e0ea",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The FarmFresh cancellation is dated **2023-01-05**, and the Instacart grocery order was made on **2023-02-28**. Therefore, **54 days** passed between them."
+    },
+    {
+      "questionId": "gpt4_7a0daae1",
+      "capability": "TR",
+      "correct": true,
+      "answer": "1 week (bought on 2023/03/10; received on 2023/03/17)."
+    },
+    {
+      "questionId": "gpt4_468eb063",
+      "capability": "TR",
+      "correct": true,
+      "answer": "9 days ago — on 2023/04/11."
+    },
+    {
+      "questionId": "gpt4_7abb270c",
+      "capability": "TR",
+      "correct": false,
+      "answer": "The six museum visits, earliest to latest:\n\n1. **Museum of Contemporary Art** — attended recently, so before 2023/01/15  \n2. **Science Museum** — 2023/01/15  \n3. **Metropolitan Museum of Art** — 2023/02/10  \n4. **Modern Art Gallery** — 2023/02/17  \n5. **Modern Art Museum** — 2023/02/20  \n6. **Natural History Museum** — 2023/03/04"
+    },
+    {
+      "questionId": "gpt4_1e4a8aeb",
+      "capability": "TR",
+      "correct": true,
+      "answer": "6 days passed between 2023/04/15 (the gardening workshop) and 2023/04/21 (the day the tomato saplings were planted)."
+    },
+    {
+      "questionId": "gpt4_4fc4f797",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Feedback was received on 2023/03/17, and the new suspension setup was to be tested on 2023/04/24 (the “tomorrow” from the 2023/04/23 entry). **38 days passed.**"
+    },
+    {
+      "questionId": "4dfccbf7",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You started ukulele lessons on 2023/02/01 and decided to take your Taylor GS Mini to the guitar tech for servicing on 2023/02/25. That is **24 days** later."
+    },
+    {
+      "questionId": "gpt4_61e13b3c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The last Farmers’ Market sale was on **2023/02/26**, and the Spring Fling Market was on **2023/03/20** (reported as “yesterday” on 2023/03/21). That is **22 days, or 3 weeks and 1 day (about 3.1 weeks)**, between them."
+    },
+    {
+      "questionId": "gpt4_45189cb4",
+      "capability": "TR",
+      "correct": true,
+      "answer": "1. **Jan 5, 2023** – Los Angeles Lakers vs. Chicago Bulls NBA game at the Staples Center, watched “today” with coworkers.\n2. **Jan 14, 2023** – Georgia vs. Alabama College Football National Championship game, watched “yesterday” relative to the Jan. 15 message.\n3. **The weekend referred to as “last weekend” in the Jan. 22, 2023 message** – Kansas City Chiefs vs. Buffalo Bills NFL Divisional Round game, watched at Mike’s place."
+    },
+    {
+      "questionId": "2ebe6c90",
+      "capability": "TR",
+      "correct": true,
+      "answer": "It took **21 days**, from starting *The Nightingale* on **January 10, 2023** to finishing it on **January 31, 2023**."
+    },
+    {
+      "questionId": "gpt4_e061b84f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "From earliest to latest: Spring Sprint Triathlon → Midsummer 5K Run → charity soccer tournament."
+    },
+    {
+      "questionId": "370a8ff4",
+      "capability": "TR",
+      "correct": false,
+      "answer": "Recovered from the flu on **2023/01/19**. Went on the 10th outdoor jog on **2023/04/10**. That is **81 days**, or about **11 weeks and 4 days (11.6 weeks)**, later."
+    },
+    {
+      "questionId": "gpt4_d6585ce8",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Chronological order of the concerts/musical events attended within the past two months (window beginning about 2023-02-22):\n\n1. **Billie Eilish concert at the Wells Fargo Center, Philadelphia, with their sister** — just attended as of the 2023-03-18 00:23 message, so late **2023-03-17/early 2023-03-18**.\n2. **Free outdoor concert series in the park** — **2023-03-25**, described as “today.”\n3. **Music festival in Brooklyn with friends**, featuring favorite indie bands and including Glass Animals — just returned as of the 2023-04-01 09:07 message, so around **2023-03-31/2023-04-01**.\n4. **Jazz night at a local bar** — **2023-04-08**, described as “today.”\n5. **Queen with Adam Lambert at the Prudential Center, Newark, with their parents** — just seen as of the 2023-04-15 02:29 message, so the evening of **2023-04-14/early 2023-04-15**.\n\nLater references to the Billie Eilish show, Brooklyn festival, and jazz night are repeats of these same events, not additional concerts."
+    },
+    {
+      "questionId": "gpt4_4ef30696",
+      "capability": "TR",
+      "correct": true,
+      "answer": "1 day passed (finished *The Nightingale* on 2022/01/15; started *The Hitchhiker’s Guide to the Galaxy* on 2022/01/16)."
+    },
+    {
+      "questionId": "gpt4_ec93e27f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "A train — most recently on 2023/03/03."
+    },
+    {
+      "questionId": "6e984301",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You had been taking sculpting classes for **3 weeks** when you got your own set of sculpting tools: classes started on **2023-02-11**, and you got the tools on **2023-03-04**."
+    },
+    {
+      "questionId": "8077ef71",
+      "capability": "TR",
+      "correct": true,
+      "answer": "26 days ago — on March 9, 2022."
+    },
+    {
+      "questionId": "gpt4_f420262c",
+      "capability": "TR",
+      "correct": false,
+      "answer": "Before 2023/03/02, the chronological airline sequence supported by the evidence is:\n\n**JetBlue → Delta → American Airlines → United Airlines → American Airlines again.**\n\nDetails:\n- **JetBlue:** returned from the San Francisco–Boston red-eye on/around **2022/11/17**.\n- **Delta:** round-trip Boston–Atlanta on **2023/01/15**, associated with earning Delta SkyMiles.\n- **American Airlines:** a recent New York–Los Angeles flight before **2023/01/28**.\n- **United Airlines:** Boston–Chicago flight on **2023/01/28**.\n- **American Airlines again:** New York–Los Angeles on **2023/02/10**, and the delayed LAX–JFK return completed before **2023/02/14**.\n\nIf counting only the first occurrence of each distinct airline, the order is: **JetBlue, Delta, American Airlines, United Airlines.** Planned/mentioned Spirit and later JetBlue bookings are excluded because no completed flight on them is established before today."
+    },
+    {
+      "questionId": "gpt4_8e165409",
+      "capability": "TR",
+      "correct": true,
+      "answer": "14 days passed. The spider plant was repotted on 2023/03/04, and the cuttings were given to Mrs. Johnson on 2023/03/18."
+    },
+    {
+      "questionId": "gpt4_74aed68e",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The spark plugs were replaced on 2023/02/14, and the Turbocharged Tuesdays event took place on 2023/03/15. Therefore, **29 days passed** between those days."
+    },
+    {
+      "questionId": "bcbe585f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You attended the bird watching workshop on **April 1, 2023** (the message says “today” on 2023/04/01). Asked on **May 1, 2023**, that was **30 days ago — about 4 weeks ago (4 weeks and 2 days)**."
+    },
+    {
+      "questionId": "gpt4_21adecb5",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The undergraduate degree was completed around **2022/11/17** (“just completed” in that dated message), and the master’s thesis was submitted on **2023/05/15** (“today” in that message). That is **5 months and 28 days**, or roughly **6 months**."
+    },
+    {
+      "questionId": "5e1b23de",
+      "capability": "TR",
+      "correct": true,
+      "answer": "3 months ago — you attended the 3-day photography workshop on 2023/11/01."
+    },
+    {
+      "questionId": "gpt4_98f46fc6",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in the charity bake sale first. It was held on March 15, 2023, while the charity gala was that evening on March 28, 2023."
+    },
+    {
+      "questionId": "gpt4_af6db32f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You watched the Super Bowl on **Sunday, February 12, 2023**. Relative to **March 1, 2023**, that was **17 days ago**."
+    },
+    {
+      "questionId": "eac54adc",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The website launch was referenced on 2023-02-10, and the first-client contract was signed on 2023-03-01. Therefore, I had launched my website **19 days** before signing that contract."
+    },
+    {
+      "questionId": "gpt4_7ddcf75f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "3 days ago — on 2023/06/17 (Saturday)."
+    },
+    {
+      "questionId": "gpt4_a2d1d1f6",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You harvested your first batch of fresh herbs on **15 April 2023**, which was **3 days ago**."
+    },
+    {
+      "questionId": "gpt4_85da3956",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About 3 weeks ago (around July 15, 2023)."
+    },
+    {
+      "questionId": "gpt4_b0863698",
+      "capability": "TR",
+      "correct": true,
+      "answer": "7 days ago — on 2023/03/19 (Sun)."
+    },
+    {
+      "questionId": "gpt4_68e94287",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The vegan chili recipe post happened first, on 2023/03/09; the #PlankChallenge participation was on 2023/03/15."
+    },
+    {
+      "questionId": "gpt4_e414231e",
+      "capability": "TR",
+      "correct": true,
+      "answer": "4 days passed (from March 15, 2023, when I fixed my mountain bike, to March 19, 2023, when I decided to upgrade my road bike’s pedals)."
+    },
+    {
+      "questionId": "gpt4_7ca326fa",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Emma graduated first (around 2022/05/27–28), Rachel second (2022/06/21, described as “yesterday” on 2022/06/22), and Alex third (about two weeks before 2022/07/15, around 2022/07/01)."
+    },
+    {
+      "questionId": "gpt4_7bc6cf22",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You read the March 15th issue on **2023/03/20**, so that was **12 days ago** as of 2023/04/01."
+    },
+    {
+      "questionId": "2ebe6c92",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You finished **“The Nightingale” by Kristin Hannah** on **31 January 2023**—a week before the question was asked."
+    },
+    {
+      "questionId": "gpt4_e061b84g",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The company’s annual charity soccer tournament, mentioned on 2023/06/17 (two weeks before 2023/07/01)."
+    },
+    {
+      "questionId": "71017277",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Your aunt."
+    },
+    {
+      "questionId": "b46e15ee",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in the “Walk for Hunger” charity event on 2023/03/19 — a 5-kilometer walk with colleagues to raise money for the local food bank."
+    },
+    {
+      "questionId": "gpt4_d6585ce9",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You went with your parents to the Queen + Adam Lambert concert on Saturday, April 15, 2023."
+    },
+    {
+      "questionId": "gpt4_1e4a8aec",
+      "capability": "TR",
+      "correct": true,
+      "answer": "On April 21, 2023 (two weeks before May 5, 2023), you planted 12 new tomato saplings."
+    },
+    {
+      "questionId": "gpt4_f420262d",
+      "capability": "TR",
+      "correct": true,
+      "answer": "American Airlines."
+    },
+    {
+      "questionId": "gpt4_59149c78",
+      "capability": "TR",
+      "correct": false,
+      "answer": "The event was held at the **City Art Museum**—the “Impressionist Masterpieces” exhibition."
+    },
+    {
+      "questionId": "gpt4_e414231f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Your road bike — on Sunday, 19 March 2023, the past weekend relative to 21 March 2023; you discussed upgrading its pedals to Shimano Ultegra clipless pedals and having its brakes, chain, gears, tires, and quick releases checked."
+    },
+    {
+      "questionId": "gpt4_4929293b",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated as a bridesmaid in your cousin’s wedding. Resolving “a week ago” from 2023-06-22 gives 2023-06-15."
+    },
+    {
+      "questionId": "gpt4_468eb064",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Emma, a freelance writer (lunch on Tuesday, 2023/04/11)."
+    },
+    {
+      "questionId": "gpt4_fa19884d",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The artist is only identified in the evidence as a bluegrass band featuring a banjo player—no proper name is given. You said you had started enjoying their music on Friday, 2023/03/31."
+    },
+    {
+      "questionId": "9a707b82",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You mentioned baking a chocolate cake for your friend’s birthday party, using espresso powder to intensify the chocolate flavor."
+    },
+    {
+      "questionId": "eac54add",
+      "capability": "TR",
+      "correct": false,
+      "answer": "Around late February/early March 2023—specifically in the 2023-03-01 entry—you mentioned the significant business milestone of wrapping up the Johnson account, with its deadline then two weeks away and a need for a smooth transition. You also mentioned onboarding your new team and mentoring Alex as related current projects."
+    },
+    {
+      "questionId": "4dfccbf8",
+      "capability": "TR",
+      "correct": true,
+      "answer": "On **2023/02/01 (Wed)**—the Wednesday two months before 2023/04/01—you **started taking ukulele lessons with your friend Rachel**."
+    },
+    {
+      "questionId": "0bc8ad93",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Two months before 2023/03/11 is 2023/01/11. Around then you mentioned a lecture at the History Museum about ancient civilizations, with no friend mentioned as accompanying you. The Science Museum behind-the-scenes tour with a friend was in October 2022, and the February 2023 Natural History Museum visit was with your dad. So, for the museum visit mentioned two months ago, not with a friend—no friend is indicated."
+    },
+    {
+      "questionId": "6e984302",
+      "capability": "TR",
+      "correct": true,
+      "answer": "On 2023/03/04, you bought your own set of sculpting tools—including a modeling tool set, a wire cutter, and a sculpting mat—while preparing for the local art competition’s sculpture category."
+    },
+    {
+      "questionId": "gpt4_8279ba03",
+      "capability": "TR",
+      "correct": false,
+      "answer": "No kitchen appliance purchase is recorded in the evidence."
+    },
+    {
+      "questionId": "gpt4_b5700ca0",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You attended the Maundy Thursday service at the Episcopal Church."
+    },
+    {
+      "questionId": "gpt4_68e94288",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in the **#PlankChallenge** social media challenge on **2023/03/15 (Wed)**."
+    },
+    {
+      "questionId": "gpt4_2655b836",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The first issue after the car’s first service on 2023/03/15 was a problem with the car’s GPS system on 2023/03/22; the dealership replaced the entire system."
+    },
+    {
+      "questionId": "gpt4_2487a7cb",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The **“Data Analysis using Python” webinar** came first—about **March 24, 2023** (“two months ago”)—before the **“Effective Time Management” workshop**, held **Saturday, May 20, 2023** (“last Saturday”)."
+    },
+    {
+      "questionId": "gpt4_76048e76",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The bike — I took it in for repairs in mid-February, before washing the car on February 27th."
+    },
+    {
+      "questionId": "gpt4_2312f94c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Samsung Galaxy S22 — received February 20, before the Dell XPS 13 arrived on February 25."
+    },
+    {
+      "questionId": "0bb5a684",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You attended the workshop on January 10, 2023—7 days before the January 17 team meeting."
+    },
+    {
+      "questionId": "08f4fc43",
+      "capability": "TR",
+      "correct": true,
+      "answer": "30 days had passed: the Sunday mass at St. Mary’s Church was on January 2, 2023, and the Ash Wednesday service at the cathedral was on February 1, 2023."
+    },
+    {
+      "questionId": "2c63a862",
+      "capability": "TR",
+      "correct": true,
+      "answer": "14 days — from February 15, 2022 (when you started working with Rachel) to March 1, 2022 (when you saw the house you loved)."
+    },
+    {
+      "questionId": "gpt4_385a5000",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The tomatoes were started first: they were started since February 20, 2023, while the marigold seeds arrived on March 3, 2023 and were just started around then."
+    },
+    {
+      "questionId": "2a1811e2",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The Holi celebration was on February 26, 2023, and the Sunday mass at St. Mary’s Church was on March 19, 2023. That is **21 days** between them."
+    },
+    {
+      "questionId": "bbf86515",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in the “Turbocharged Tuesdays” event on June 14, 2023, and “Rack Fest” was on June 18, 2023. That is **4 days before** “Rack Fest.”"
+    },
+    {
+      "questionId": "gpt4_5dcc0aab",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Your white Adidas sneakers."
+    },
+    {
+      "questionId": "gpt4_0b2f1d21",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The stand mixer malfunction happened first.\n\n- Stand mixer: taken to repair shop “last month,” resolved to **April 2023** relative to 2023/05/25.\n- Coffee maker: purchased “about three weeks ago,” approximately **2023/05/04**.\n\nTherefore, the stand mixer malfunction preceded the coffee maker purchase."
+    },
+    {
+      "questionId": "f0853d11",
+      "capability": "TR",
+      "correct": true,
+      "answer": "14 days passed between the “Walk for Hunger” event on February 21, 2023, and the “Coastal Cleanup” event on March 7, 2023."
+    },
+    {
+      "questionId": "gpt4_6ed717ea",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The training pads for Luna were purchased first: about one month before 2023/05/29 (around late April 2023), versus the dog bed for Max, purchased about three weeks before 2023/05/29 (around early May 2023)."
+    },
+    {
+      "questionId": "gpt4_70e84552",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You completed fixing the fence first. According to the evidence, you fixed it about three weeks before 25 May 2023 (around 4 May), whereas you trimmed the goats’ hooves about two weeks before that date (around 11 May)."
+    },
+    {
+      "questionId": "a3838d2b",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in **4 charity events before the “Run for the Cure” event on October 15**:\n\n1. “Dance for a Cause” on May 1  \n2. “Walk for Wildlife” in June  \n3. The charity golf tournament on July 17  \n4. “Food for Thought” charity gala on September 25  \n\nThe “Bike-a-Thon” occurred in November, after “Run for the Cure.”"
+    },
+    {
+      "questionId": "gpt4_93159ced",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You had been working professionally for about **4 years and 9 months** before starting at NovaTech: 9 years total professional experience minus about 4 years and 3 months at NovaTech."
+    },
+    {
+      "questionId": "gpt4_2d58bcd6",
+      "capability": "TR",
+      "correct": true,
+      "answer": "**“The Hate U Give”** was finished first. It was completed a few days before a book-club meeting described as two weeks before May 30, 2023—around mid-May—while **“The Nightingale”** was among three novels finished “last weekend,” around May 27–28, 2023."
+    },
+    {
+      "questionId": "gpt4_65aabe59",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The **smart thermostat** was set up first. Evidence indicates it was set up about **a month before 2023/05/25** (around late April), whereas the mesh network system was upgraded **3 weeks before** (around early May 2023)."
+    },
+    {
+      "questionId": "982b5123",
+      "capability": "TR",
+      "correct": true,
+      "answer": "5 months ago — around December 21, 2022."
+    },
+    {
+      "questionId": "b9cfe692",
+      "capability": "TR",
+      "correct": true,
+      "answer": "5.5 weeks total: 3 weeks for “The Nightingale” plus 2.5 weeks for “The Seven Husbands of Evelyn Hugo.”"
+    },
+    {
+      "questionId": "gpt4_4edbafa2",
+      "capability": "TR",
+      "correct": true,
+      "answer": "June 3, 2023."
+    },
+    {
+      "questionId": "c8090214",
+      "capability": "TR",
+      "correct": true,
+      "answer": "7 days before. The Holiday Market was attended on November 17, 2023 (“a week before Black Friday”), and the iPhone 13 Pro was bought on Black Friday, November 24, 2023."
+    },
+    {
+      "questionId": "gpt4_483dd43c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "**Game of Thrones.** You said you started it about a month before May 29, 2023 — roughly late April 2023 — while you started the 14-day binge of *The Crown*’s third season around Sunday, May 14, 2023."
+    },
+    {
+      "questionId": "e4e14d04",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About **two weeks** (roughly **14–20 days**): you joined “Book Lovers Unite” around **May 7, 2023** (“three weeks ago” from May 28), and the meetup was “last week,” around **May 21–27, 2023**."
+    },
+    {
+      "questionId": "c9f37c46",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Approximately **two months**. The stand-up regular viewing began about **three months before 20 May 2023** (around late February 2023), and the open mic was **“last month”** relative to 20 May 2023 (around late April 2023)."
+    },
+    {
+      "questionId": "gpt4_2c50253f",
+      "capability": "TR",
+      "correct": true,
+      "answer": "6:45 AM."
+    },
+    {
+      "questionId": "dcfa8644",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You bought your Adidas running shoes on January 10th and realized the Converse shoelace had broken on January 24th. That is **14 days** later."
+    },
+    {
+      "questionId": "gpt4_b4a80587",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The arrival of the new prime lens happened first. The lens was “got … a month ago” relative to 2023/05/23, so around **2023/04/23**. The road trip to the coast was “last week” relative to 2023/05/23, around the **week of 2023/05/15–2023/05/21**. The evidence also says the lens was taken on the coastal trip, confirming it was already owned by then."
+    },
+    {
+      "questionId": "gpt4_9a159967",
+      "capability": "TR",
+      "correct": true,
+      "answer": "**United Airlines.** The strongest explicit count is the March 10–12 Chicago business trip “with United Airlines … two flights each way” (4 flights). The Southwest Las Vegas trip (March 15–18) and American Airlines Hawaii trip (April 20–27) do not provide a higher confirmed flight count."
+    },
+    {
+      "questionId": "cc6d1ec1",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About two months. The workshop was around 2023/04/21—described on 2023/05/21 as “a month ago”—and on 2023/05/21 you said you had been bird watching for “about three months now.”"
+    },
+    {
+      "questionId": "gpt4_8c8961ae",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The solo trip to Thailand came first: it was “last year” relative to 2023/05/28, i.e., 2022. The Europe trip with family was “last month,” i.e., April 2023."
+    },
+    {
+      "questionId": "gpt4_d9af6064",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The new router was set up first, on January 15, 2023. The smart thermostat was set up later, on February 10, 2023."
+    },
+    {
+      "questionId": "gpt4_7de946e7",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The persistent cough came first. The evidence says the cough had persisted for three weeks and led to a primary care visit on **February 10**, whereas the skin tag removal happened on **February 22**."
+    },
+    {
+      "questionId": "d01c6aa8",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You were about **27 years old** when you moved to the United States: you stated you were 32 and had been living in the U.S. for the past five years, so you arrived roughly around **2018**."
+    },
+    {
+      "questionId": "993da5e2",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About 9 days. The new area rug was acquired about a month before 2023/05/26 (around 2023/04/26), and the living room furniture was rearranged three weeks before 2023/05/26 (around 2023/05/05)."
+    },
+    {
+      "questionId": "a3045048",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You ordered her gift on April 15, 2022, and her birthday party was on April 22, 2022—**7 days before** the party."
+    },
+    {
+      "questionId": "gpt4_d31cdae3",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The family road trip across the American Southwest came first. On May 22, 2023, the narrator described it as occurring “a few years ago” (roughly 2020–2021; exact date not specified), while the solo backpacking trip through Europe took place “last summer”—summer 2022."
+    },
+    {
+      "questionId": "gpt4_cd90e484",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About two weeks (14 days). You got the new binoculars on 2023/04/29 (three weeks before 2023/05/20) and saw the American goldfinches returning on 2023/05/13 (a week before the relevant 2023/05/20 entry)."
+    },
+    {
+      "questionId": "gpt4_88806d6e",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Tom. You met Mark and Sarah on a beach trip about a month before 2023-05-28 (≈ late April 2023), whereas you met Tom “a few months ago” (earlier than that)."
+    },
+    {
+      "questionId": "gpt4_4cd9eba1",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About 1 week — accepted on March 20, 2023, with pre-departure orientation attendance stated as beginning March 27, 2023 (7 days later)."
+    },
+    {
+      "questionId": "gpt4_93f6379c",
+      "capability": "TR",
+      "correct": true,
+      "answer": "'Page Turners' first. You joined it “last week” relative to 2023/05/25 (i.e., the week before 2023/05/25), while you joined 'Marketing Professionals' “yesterday” on 2023/05/24."
+    },
+    {
+      "questionId": "b29f3365",
+      "capability": "TR",
+      "correct": true,
+      "answer": "About **four weeks**. The new guitar amp was bought “two weeks ago” from 2023/05/25, i.e., around **2023/05/11**. On 2023/05/25 you said you had been taking weekly guitar lessons with Alex “for six weeks now,” so lessons began around **2023/04/13**; by the amp purchase date, you had been taking lessons for roughly **four weeks**."
+    },
+    {
+      "questionId": "gpt4_2f56ae70",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Disney+ — the free trial was started “last month” (around April 2023), more recently than Apple TV+ (“a few months”) and Netflix/Hulu/Amazon Prime (“the past 6 months”)."
+    },
+    {
+      "questionId": "6613b389",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Rachel got engaged on May 15, 2023, and your anniversary is July 22, so she got engaged about **2 months (2 months and 7 days) before** your anniversary."
+    },
+    {
+      "questionId": "gpt4_78cf46a3",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Receiving the new phone case happened first. It was about a month before May 26, 2023 (around late April 2023), whereas the narrator lost the phone charger about two weeks before May 26, 2023 (around mid-May 2023)."
+    },
+    {
+      "questionId": "gpt4_0a05b494",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You met the woman selling jam at the farmer’s market first. She was met two weeks earlier on a Saturday morning (around May 6–13, 2023), whereas the Australian tourist was met “last Thursday” (May 18, 2023)."
+    },
+    {
+      "questionId": "gpt4_1a1dc16d",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The meeting with Rachel happened first (April 10th), before the pride parade (May 1st)."
+    },
+    {
+      "questionId": "gpt4_2f584639",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The photo album for your mom came first. You ordered it two weeks before May 30, 2023—around May 16, 2023—whereas you got your sister’s Tiffany necklace “last weekend,” around May 27–28, 2023."
+    },
+    {
+      "questionId": "gpt4_213fd887",
+      "capability": "TR",
+      "correct": true,
+      "answer": "You participated in the recreational volleyball league first. Evidence says it started “about 2 months” before 2023/05/24, around late March 2023, while the charity 5K was “about a month ago,” around late April 2023."
+    },
+    {
+      "questionId": "gpt4_5438fa52",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The start of your Spanish classes happened first. As of 2023/05/27, you had been taking Spanish classes for about three months—roughly since late February 2023—whereas you attended the cultural festival “yesterday,” on 2023/05/26."
+    },
+    {
+      "questionId": "gpt4_c27434e8",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The **1/48 scale Japanese Zero fighter plane model** was started first. On 2023/05/29, you said you started it **about a month earlier**, while the Ferrari 288 GTO was started **about three weeks earlier**."
+    },
+    {
+      "questionId": "gpt4_fe651585",
+      "capability": "TR",
+      "correct": true,
+      "answer": "Alex became a parent first: Alex adopted a baby girl from China in January 2023, while Rachel became a parent when the twins were born on February 12, 2023."
+    },
+    {
+      "questionId": "8c18457d",
+      "capability": "TR",
+      "correct": true,
+      "answer": "The graduation gift for the brother was bought on **March 8, 2023**, and the birthday gift for the best friend was bought on **March 15, 2023**. **7 days** passed between those purchases."
+    },
+    {
+      "questionId": "gpt4_70e84552_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "gpt4_93159ced_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "982b5123_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "c8090214_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "gpt4_c27434e8_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "gpt4_fe651585_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "6a1eabeb",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Your most recent stated personal best time in the charity 5K was **25:50** (previously, on 2023/05/23, it was **27:12**)."
+    },
+    {
+      "questionId": "6aeb4375",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You have tried four Korean restaurants in your city, according to the most recent update (2023/09/30); earlier, you mentioned three."
+    },
+    {
+      "questionId": "830ce83f",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Rachel later moved back to the suburbs; the latest evidence places her near Tampa, rather than her earlier move to Chicago."
+    },
+    {
+      "questionId": "852ce960",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You were earlier stated to be pre-approved for **$350,000** from Wells Fargo. A later user message dated 2023/11/30 referenced **$400,000**, but the earlier/pre-approval amount asked about was **$350,000**."
+    },
+    {
+      "questionId": "945e3d21",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Three times a week."
+    },
+    {
+      "questionId": "d7c942c3",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Yes. Earlier evidence said your mom was still using her old paper list, but later evidence says she is now using the same grocery list app as you so you can share lists."
+    },
+    {
+      "questionId": "71315a70",
+      "capability": "KU",
+      "correct": true,
+      "answer": "10–12 hours (the most recent value; earlier on 2023/06/11 it was 5–6 hours)."
+    },
+    {
+      "questionId": "89941a93",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You currently own **four bikes**. Earlier evidence mentions three bikes, but a later assistant response references having four after getting a new hybrid bike."
+    },
+    {
+      "questionId": "ce6d2d27",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Friday (the earlier mention of Thursday was later superseded by references to a Friday class)."
+    },
+    {
+      "questionId": "9ea5eabc",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Paris — the most recent family trip was to Paris. Hawaii was mentioned as an earlier family trip."
+    },
+    {
+      "questionId": "07741c44",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Under my bed."
+    },
+    {
+      "questionId": "a1eacc2a",
+      "capability": "KU",
+      "correct": true,
+      "answer": "As of the latest evidence (May 30), you have completed **7 short stories** since you started writing regularly. Earlier, on May 23, you had written **4** so far."
+    },
+    {
+      "questionId": "184da446",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You have read **220 pages** so far (most recent value; earlier evidence said page 200)."
+    },
+    {
+      "questionId": "031748ae",
+      "capability": "KU",
+      "correct": true,
+      "answer": "When you just started your new role as Senior Software Engineer, you led **4 engineers**. Now, you lead **5 engineers** (as stated in the later 2023/10/24 evidence)."
+    },
+    {
+      "questionId": "4d6b87c8",
+      "capability": "KU",
+      "correct": true,
+      "answer": "25 titles."
+    },
+    {
+      "questionId": "0f05491a",
+      "capability": "KU",
+      "correct": true,
+      "answer": "**120 stars** — per the latest dated evidence (2023/07/30), where the earlier 300-star figure was corrected to 120. Earlier evidence had also mentioned 125 stars, but that was before the latest correction."
+    },
+    {
+      "questionId": "08e075c7",
+      "capability": "KU",
+      "correct": true,
+      "answer": "9 months (as of 2023/09/02; earlier, on 2023/06/18, you said 6 months)."
+    },
+    {
+      "questionId": "f9e8c073",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Five sessions. (Earlier evidence said three sessions, but the later statement says five.)"
+    },
+    {
+      "questionId": "41698283",
+      "capability": "KU",
+      "correct": false,
+      "answer": "You purchased a **50mm prime lens** most recently, according to the evidence stating you “recently got a new 50mm prime lens.”"
+    },
+    {
+      "questionId": "2698e78f",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You see Dr. Smith **every week**. (Earlier evidence said every two weeks, but the later statement says every week.)"
+    },
+    {
+      "questionId": "b6019101",
+      "capability": "KU",
+      "correct": true,
+      "answer": "5 MCU films."
+    },
+    {
+      "questionId": "45dc21b6",
+      "capability": "KU",
+      "correct": true,
+      "answer": "3 (the latest statement says you’ve tried 3 of Emma’s recipes; an earlier statement said 2)."
+    },
+    {
+      "questionId": "5a4f22c0",
+      "capability": "KU",
+      "correct": true,
+      "answer": "TechCorp"
+    },
+    {
+      "questionId": "6071bd76",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You switched to **less water per tablespoon of coffee**—from 6 ounces to 5 ounces."
+    },
+    {
+      "questionId": "e493bb7c",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Earlier, the painting was described as hanging above the living room sofa. In the most recent evidence, the user says they moved “Ethereal Dreams” by Emma Taylor **above their bed in the bedroom**. So currently: **above the bed in the bedroom**."
+    },
+    {
+      "questionId": "618f13b2",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Six times."
+    },
+    {
+      "questionId": "72e3ee87",
+      "capability": "KU",
+      "correct": true,
+      "answer": "50 episodes."
+    },
+    {
+      "questionId": "c4ea545c",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Yes. Earlier evidence says you went to the gym on Tuesdays, Thursdays, and Saturdays (3 times/week); the latest evidence (2023/08/15) says your gym routine is “four times a week, actually.” So you go more frequently than previously."
+    },
+    {
+      "questionId": "01493427",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You have added **25 new postcards** since you started collecting again, as stated on 2023/11/30. This updates the earlier figure of **17 new postcards**."
+    },
+    {
+      "questionId": "6a27ffc2",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You have completed 30 videos of Corey Schafer’s Python programming series so far."
+    },
+    {
+      "questionId": "2133c1b5",
+      "capability": "KU",
+      "correct": true,
+      "answer": "3 months. (Earlier evidence from April 2023 said it had been 1 month; later evidence says 3 months.)"
+    },
+    {
+      "questionId": "18bc8abd",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Kansas City Masterpiece BBQ sauce."
+    },
+    {
+      "questionId": "db467c8c",
+      "capability": "KU",
+      "correct": true,
+      "answer": "My parents have been staying with me in the US for **nine months**. (Earlier evidence mentioned **six months**, but later evidence updated this to **nine months**.)"
+    },
+    {
+      "questionId": "7a87bd0c",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You reported **4 weeks** of sticking to your daily tidying routine as of **2023/09/30**; earlier, on **2023/06/11**, you reported **3 weeks**."
+    },
+    {
+      "questionId": "e61a7584",
+      "capability": "KU",
+      "correct": true,
+      "answer": "About 9 months (earlier evidence said about 6 months)."
+    },
+    {
+      "questionId": "1cea1afa",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You currently have **600 Instagram followers** (as of May 28, 2023), up from **500 followers** on May 27, 2023."
+    },
+    {
+      "questionId": "ed4ddc30",
+      "capability": "KU",
+      "correct": true,
+      "answer": "20 dozen eggs are currently stocked in the refrigerator (earlier evidence mentioned 30 dozen)."
+    },
+    {
+      "questionId": "8fb83627",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Five issues. (Earlier evidence stated three finished; later evidence updated this to five.)"
+    },
+    {
+      "questionId": "b01defab",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Yes. You initially said you had put “The Nightingale” down temporarily, but in your 2023/03/30 message you said you had “recently finished” it, and later again referred to having finished reading it recently."
+    },
+    {
+      "questionId": "22d2cb42",
+      "capability": "KU",
+      "correct": true,
+      "answer": "At the music shop on Main St—Rhythm Central was the Main St music shop mentioned earlier."
+    },
+    {
+      "questionId": "0e4e4c46",
+      "capability": "KU",
+      "correct": true,
+      "answer": "132 points."
+    },
+    {
+      "questionId": "4b24c848",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Five tops. (You earlier mentioned three, but later on 2023/09/30 you said you had already gotten five tops from H&M so far.)"
+    },
+    {
+      "questionId": "7e974930",
+      "capability": "KU",
+      "correct": true,
+      "answer": "$420."
+    },
+    {
+      "questionId": "603deb26",
+      "capability": "KU",
+      "correct": true,
+      "answer": "10 times."
+    },
+    {
+      "questionId": "59524333",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You usually go to the gym at **6:00 pm** (the earlier evidence said 7:00 pm, but the later evidence says 6:00 pm)."
+    },
+    {
+      "questionId": "5831f84d",
+      "capability": "KU",
+      "correct": true,
+      "answer": "15"
+    },
+    {
+      "questionId": "eace081b",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Oahu."
+    },
+    {
+      "questionId": "affe2881",
+      "capability": "KU",
+      "correct": true,
+      "answer": "32 species (up from the earlier count of 27)."
+    },
+    {
+      "questionId": "50635ada",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Your previous frequent flyer status was **Premier Silver**, before you later reached **Premier Gold**."
+    },
+    {
+      "questionId": "e66b632c",
+      "capability": "KU",
+      "correct": true,
+      "answer": "My previous personal best time for the charity 5K run was **27 minutes and 45 seconds** (later improved to 26 minutes and 30 seconds)."
+    },
+    {
+      "questionId": "0ddfec37",
+      "capability": "KU",
+      "correct": true,
+      "answer": "15 autographed baseballs in the first three months of collection. (A later statement mentions 20 added over “the past few months,” but that does not specify the first three months.)"
+    },
+    {
+      "questionId": "f685340e",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Previously: weekly tennis sessions with friends.\n\nNow/most recently: every other week at the local park."
+    },
+    {
+      "questionId": "cc5ded98",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You dedicate **about two hours each day** to coding exercises. Earlier evidence said **about an hour each day**, but the later evidence (2023/05/29) says **about two hours each day**."
+    },
+    {
+      "questionId": "dfde3500",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Wednesday evening."
+    },
+    {
+      "questionId": "69fee5aa",
+      "capability": "KU",
+      "correct": true,
+      "answer": "38. Earlier you stated your pre-1920 American coin collection totaled 37 coins; later you said you added one new coin to that collection—a 1915-S Barber quarter—making 38."
+    },
+    {
+      "questionId": "7401057b",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Two free night’s stays at any Hilton property. (Earlier evidence stated one free night’s stay, but the later evidence updated it to two.)"
+    },
+    {
+      "questionId": "cf22b7bf",
+      "capability": "KU",
+      "correct": true,
+      "answer": "10 pounds, as of 2023/06/21. Earlier, you had mentioned losing 5 pounds in the past month."
+    },
+    {
+      "questionId": "a2f3aa27",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You said you were **close to 1,300 followers** on Instagram now; your last exact count mentioned was **1,250 followers**."
+    },
+    {
+      "questionId": "c7dc5443",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Your current recreational volleyball record is **5–2** (as of June 30). Earlier, on June 16, you reported **3–2**."
+    },
+    {
+      "questionId": "06db6396",
+      "capability": "KU",
+      "correct": true,
+      "answer": "5 projects (you had earlier reported 4, then later said you just finished your 5th)."
+    },
+    {
+      "questionId": "3ba21379",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Ford F-150 pickup truck."
+    },
+    {
+      "questionId": "9bbe84a2",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Your previous goal was to reach **level 100** in Apex Legends before the end of the year, before you later updated your goal to **level 150**."
+    },
+    {
+      "questionId": "10e09553",
+      "capability": "KU",
+      "correct": true,
+      "answer": "7 largemouth bass (on 7/10, before the 7/22 trip when you caught 9)."
+    },
+    {
+      "questionId": "dad224aa",
+      "capability": "KU",
+      "correct": true,
+      "answer": "7:30 am on Saturdays (stated on 2023/05/27). An earlier 2023/05/23 message mentioned waking around 8:30 am on Saturdays."
+    },
+    {
+      "questionId": "ba61f0b9",
+      "capability": "KU",
+      "correct": true,
+      "answer": "6 women — per the latest evidence (2023/07/20), your former manager Rachel’s team has 6 women out of 10. Earlier evidence (2023/01/18) said 5 women."
+    },
+    {
+      "questionId": "42ec0761",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Yes. You later stated you actually have a spare screwdriver that you picked up when you organized your computer desk, so you are all set for opening your laptop. This updates the earlier mention that you had misplaced your small screwdriver."
+    },
+    {
+      "questionId": "5c40ec5b",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Twice."
+    },
+    {
+      "questionId": "c6853660",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You most recently **increased** the morning coffee limit—from one cup to two cups."
+    },
+    {
+      "questionId": "26bdc477",
+      "capability": "KU",
+      "correct": true,
+      "answer": "You have taken your Canon EOS 80D on **five trips now**—the latest count. Earlier evidence mentioned **three trips**."
+    },
+    {
+      "questionId": "0977f2af",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Instant Pot."
+    },
+    {
+      "questionId": "6aeb4375_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "031748ae_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "2698e78f_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "2133c1b5_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "0ddfec37_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "f685340e_abs",
+      "capability": "ABS",
+      "correct": true,
+      "answer": null
+    },
+    {
+      "questionId": "89941a94",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Yes. The evidence shows you had a **road bike** in addition to your mountain bike and commuter bike—three bikes total. Later, you said you had four bikes after adding a new hybrid bike. The evidence does not mention a gravel bike."
+    },
+    {
+      "questionId": "07741c45",
+      "capability": "KU",
+      "correct": true,
+      "answer": "Currently, according to the latest dated evidence (2023/05/29), your old sneakers are in a shoe rack in your closet. Earlier (2023/05/25), you said you kept them under your bed."
+    },
+    {
+      "questionId": "7161e7e2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Based on the evidence, in the shift rotation sheet for GM social media agents (1 Week, Sunday - Saturday), Admon was assigned to the **8 am - 4 pm (Day Shift)** on Sunday."
+    },
+    {
+      "questionId": "c4f10528",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Miss Bee Providore"
+    },
+    {
+      "questionId": "89527b6b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The Plesiosaur had a blue scaly body."
+    },
+    {
+      "questionId": "e9327a54",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The Sugar Factory"
+    },
+    {
+      "questionId": "4c36ccef",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Roscioli"
+    },
+    {
+      "questionId": "6ae235be",
+      "capability": "IE",
+      "correct": true,
+      "answer": "At the Lake Charles Refinery, the refining processes include atmospheric distillation, fluid catalytic cracking (FCC), alkylation, and hydrotreating."
+    },
+    {
+      "questionId": "7e00a6cb",
+      "capability": "IE",
+      "correct": true,
+      "answer": "International Budget Hostel"
+    },
+    {
+      "questionId": "1903aded",
+      "capability": "IE",
+      "correct": false,
+      "answer": "The evidence does not contain a list of work-from-home jobs for seniors, so the 7th job cannot be identified."
+    },
+    {
+      "questionId": "ceb54acb",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The other four options were: sexual fixations, problematic sexual behaviors, sexual impulsivity, and compulsive sexuality."
+    },
+    {
+      "questionId": "f523d9fe",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The show you used as an example was \"Doc Martin.\""
+    },
+    {
+      "questionId": "0e5e2d1a",
+      "capability": "IE",
+      "correct": true,
+      "answer": "38 subjects"
+    },
+    {
+      "questionId": "fea54f57",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Evolution"
+    },
+    {
+      "questionId": "cc539528",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The back-end programming languages recommended were Ruby, Python, and PHP."
+    },
+    {
+      "questionId": "dc439ea3",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Hoop Dance"
+    },
+    {
+      "questionId": "18dcd5a5",
+      "capability": "IE",
+      "correct": true,
+      "answer": "4"
+    },
+    {
+      "questionId": "488d3006",
+      "capability": "IE",
+      "correct": true,
+      "answer": "GR-90"
+    },
+    {
+      "questionId": "58470ed2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Borges said, \"The Library is a sphere whose exact center is any one of its hexagons and whose circumference is inaccessible.\""
+    },
+    {
+      "questionId": "8cf51dda",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The three objectives outlined were:\n\n1. To identify molecular subtypes of endometrial cancer using a combination of genomic and transcriptomic approaches.\n2. To investigate the clinical and biological significance of the identified molecular subtypes, including their association with patient outcomes and response to therapy.\n3. To develop biomarkers for the early detection and prognosis of endometrial cancer based on the identified molecular subtypes."
+    },
+    {
+      "questionId": "1d4da289",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The assistant mentioned two-factor authentication methods such as biometric authentication or one-time passwords (OTP)."
+    },
+    {
+      "questionId": "8464fc84",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Roscioli"
+    },
+    {
+      "questionId": "8aef76bc",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Mod Podge or another sealant"
+    },
+    {
+      "questionId": "71a3fd6b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "+49 (0) 62 32 / 14 23 - 0"
+    },
+    {
+      "questionId": "2bf43736",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Chapter 4 of Book 1, titled \"Vocal Prayer and Meditation.\""
+    },
+    {
+      "questionId": "70b3e69b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Manolo García"
+    },
+    {
+      "questionId": "8752c811",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Sound effects (e.g., ambient, diegetic, non-diegetic, etc.)"
+    },
+    {
+      "questionId": "3249768e",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Absinthe"
+    },
+    {
+      "questionId": "1b9b7252",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Mindful.org"
+    },
+    {
+      "questionId": "1568498a",
+      "capability": "IE",
+      "correct": true,
+      "answer": "28. Kg3"
+    },
+    {
+      "questionId": "6222b6eb",
+      "capability": "IE",
+      "correct": true,
+      "answer": "6S is implemented in the SIAC/_GEE tool."
+    },
+    {
+      "questionId": "e8a79c70",
+      "capability": "IE",
+      "correct": true,
+      "answer": "2-3 eggs"
+    },
+    {
+      "questionId": "d596882b",
+      "capability": "IE",
+      "correct": true,
+      "answer": "By Chloe"
+    },
+    {
+      "questionId": "e3fc4d6e",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Dr. Arati Prabhakar"
+    },
+    {
+      "questionId": "51b23612",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Nu, pogodi!"
+    },
+    {
+      "questionId": "3e321797",
+      "capability": "IE",
+      "correct": true,
+      "answer": "10 minutes"
+    },
+    {
+      "questionId": "e982271f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Revolution Hall"
+    },
+    {
+      "questionId": "352ab8bd",
+      "capability": "IE",
+      "correct": true,
+      "answer": "approximately 20%"
+    },
+    {
+      "questionId": "fca762bc",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Memrise"
+    },
+    {
+      "questionId": "7a8d0b71",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The influencer marketing budget was $2,000."
+    },
+    {
+      "questionId": "a40e080f",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Patagonia and Southwest Airlines"
+    },
+    {
+      "questionId": "8b9d4367",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Jaipur Rugs"
+    },
+    {
+      "questionId": "5809eb10",
+      "capability": "IE",
+      "correct": true,
+      "answer": "2014"
+    },
+    {
+      "questionId": "41275add",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The Mayo Clinic video I recommended is \"How to Sit Properly at a Desk to Avoid Back Pain\": https://www.youtube.com/watch?v=UfOvNlX9Hh0"
+    },
+    {
+      "questionId": "4388e9dd",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Andy was wearing an untidy, stained white shirt."
+    },
+    {
+      "questionId": "4baee567",
+      "capability": "IE",
+      "correct": true,
+      "answer": "12"
+    },
+    {
+      "questionId": "561fabcd",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Fissionator"
+    },
+    {
+      "questionId": "b759caee",
+      "capability": "IE",
+      "correct": true,
+      "answer": "@jessica/_poole/_jewellery"
+    },
+    {
+      "questionId": "ac031881",
+      "capability": "IE",
+      "correct": true,
+      "answer": "LIV"
+    },
+    {
+      "questionId": "28bcfaac",
+      "capability": "IE",
+      "correct": true,
+      "answer": "MusicTheory.net"
+    },
+    {
+      "questionId": "16c90bf4",
+      "capability": "IE",
+      "correct": true,
+      "answer": "A pilsner or lager would work well."
+    },
+    {
+      "questionId": "c8f1aeed",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Pennsylvania"
+    },
+    {
+      "questionId": "eaca4986",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The chorus chord progression in the second song was:\n\nC D E F G A B A G F E D C"
+    },
+    {
+      "questionId": "c7cf7dfd",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Nostalgia"
+    },
+    {
+      "questionId": "e48988bc",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Patagonia"
+    },
+    {
+      "questionId": "1de5cff2",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Veja"
+    },
+    {
+      "questionId": "65240037",
+      "capability": "IE",
+      "correct": true,
+      "answer": "The recommended ratio is 1:10 (a few drops of tea tree oil mixed with a carrier oil such as coconut oil, jojoba oil, or almond oil)."
+    },
+    {
+      "questionId": "778164c6",
+      "capability": "IE",
+      "correct": true,
+      "answer": "Grilled Snapper with Mango Salsa"
+    }
+  ]
+}

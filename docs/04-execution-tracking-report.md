@@ -65095,3 +65095,69 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   **cortex 仍未 SOTA**。
 - 下一步：`MR` 两半（读者聚合 9 题全金标仍错 / 高秩被裁 24 个金标轮次秩 144–238）→ `L2` 摘要另批 ≤¥90
   是唯一未动的较大杠杆；本轮不派发，下一轮按解剖选一条预登记后派发。
+
+## §236.368 第 168 轮：`Z4B` lazy L2 合法重派（非劣未采纳：94.60% 对 94.55%，p = 0.8506；`MR` +1.45；刊例 ¥15.1448；累计 guard ¥1090.109243）
+
+**一、做了什么（预登记 + 单 run 派发 + 结果回填）**
+
+1. **授权与预登记**：用户 2026-12-26 批准「L2 派发按需执行」。新建
+   `cortex-docs/docs/PREREGISTRATION-Z4B-LAZY-L2.md`（派发前写死）：对照复用已归档注册基线
+   `51833999963`（三路由 thinking、35,000/24,000 房间、`l2Summaries=off`、`S1` 94.55%、`C1` 5,947、
+   `MR` 89.05%），处理 run 在 cortex master 头 `9e87a97e`（`bf9a48fc..9e87a97e` 产品代码同字节）上只改
+   `CORTEX_MEMORY_L2_SUMMARIES=model`，判官 pin `deepseek-chat`，`--budget 25`，运行期硬上限
+   `CORTEX_SPEND_CAP_CNY=25`（published 口径，结算后删除）；声明偏离 `['judge','l2Summaries']`。L2 参数
+   全取默认（`blockChars=6000`、`lineChars=160`、`concurrency=4`、transcript 12,000 / turn 1,500 /
+   completion 240、quota `maxCalls=13000` / `maxCostCny=90`）；`multi-session` 证据房间 28,998
+   （35,000−6,000−2，`47ee50a0` 扣减契约）。
+2. **旧 `Z4` 0 CNY 重算（仅先验）**：`51604695468` 93.25% → `51613965703` 94.40%（+1.15pp；`MR` +2.89、
+   +14；题级 17 上 / 5 下，p = 0.0169），该配对审计失败且为旧配置/旧房间，不作预测靶。
+3. **派发结果（run `51877707958`，head `9e87a97e`，500 × 4，58m35s，**success**，22 步全绿含
+   `Audit the artifact against itself` 与 `Read the artifact against the registration`）**：
+   pool 94.55% → **94.60%**（1,891 → 1,892 / 2,000；+0.05 点 / +1；逐轮 472/476/471/472 → 473/474/474/471；
+   多数票 477 → 477）；分能力：`MR` 89.05% → **90.50%**（+1.45，+7）、`IE` 96.00% → 94.83%（−1.17，−7）、
+   `KU` 97.92% → 98.61%（+0.69，+2）、`TR` 94.88% → 94.69%（−0.20，−1）、`ABS` 100% 平；`C1` 5,946.7 →
+   **6,976.3**（+17.3%）；cache 命中 96.7% → 83.6%；completion 814.0 → 1,018.5/题/轮；feature calls
+   2,024 → 6,954；70 次截断（0.65%，对照 0）。
+4. **机制与合法性**：非 `multi-session` **379/379** 题 `promptDigest` 与对照相同（`multi-session` 121 题
+   按构造不同）；`memoryArmConfig` 差只有 `l2Summaries` 与 `selfIndex` census（`embedCalls`
+   9,864→9,660、`embedTexts` 505,918→495,771、`memoHits` 235,558→245,705）；全题 `deliveredPromptChars`
+   ≤ 35,000（multi-session 最大 34,983）、审计 `budget` 0 超房间；`benchmark-l2-census.json`：questions
+   484、sessions 19,736、lines 16,648、dropped 3,088、reused 14,802、**calls 4,934**、chars 7,485,161、
+   quota 预留 36.1169 CNY、failures 全 0。
+5. **归因**：题级 13 上 / 15 下（p = 0.8506）；`MR` 8 上 / 5 下（p = 0.5811；0/4→≥3/4：`gpt4_a56e767c`
+   0→4、`1a8a66a6` 0→3、`a1cc6108` 0→4；`92a0aa75` 4→0）；`IE` 1 上 / 7 下（p = 0.0703）发生在字节相同
+   prompt 上，是重复抽样噪声；`KU` 2 上 / 0 下、`TR` 2 上 / 3 下亦未改 prompt。总体 +1 与 `MR` +7 均在
+   噪声内。
+6. **判据**：Z4B-a pass（合法/机制）、Z4B-b pass（增量 guard 51.0307 ≤ 90）、Z4B-c pass（94.60% ≥
+   93.55%）、**Z4B-d fail**（delta +0.05、p = 0.8506、`C1` 6,976 > 6,000）、Z4B-e pass → **`Z4B` 合法但
+   未采纳**，产品默认保持 `l2Summaries=off`（模型 producer 仍 opt-in），该轴按同一形态关闭不重派。
+
+**二、验证**
+
+- CI：cortex 头 `9e87a97e` 的 Verify 已绿（第 167 轮终态）；run `51877707958` 全部 22 步 success；派发后
+  删除 `CORTEX_SPEND_CAP_CNY`（`CORTEX_MEMORY_L2_SUMMARIES` 由派发脚本复位 `off`）。
+- 检查：`docs-crosscheck` 82/83（1 skipped）、`acceptance-check` 47 行 = 41 pass / 2 accept / 3 aim /
+  1 unrun、`release:signal` YES、`prereg-status` 31 closed / 0 open、`arm-config-record --check` ok、
+  `arm-config-guard` 6 一致 / 11 偏离；本地 L2 四文件 75 tests 全过；cortex-docs `check-analysis-record`
+  ok、`neutrality-check` 0 hit。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
+  open PR 0。
+
+**三、成本**
+
+- 处理 run 实测：published（0.2/2/3 含缓存）**¥15.1448**（feature 13.0198 + baseline 1.7193 + 判官
+  0.4057；对照 `51833999963` 10.0718）；guard 2/8 **¥51.0307**（feature 44.2012 + baseline 6.3837 +
+  判官 0.4458；≤ 90 上限）。每正确题 prompt token 7,374.5 对 6,289.5（+17.2%）。
+- **本轮刊例 ¥15.1448**；**累计 guard 基数 ¥1090.109243**（= 1074.964443 + 15.1448）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行 = 41 pass / 2 accept（`R1`、`S11`）/ 3 aim（`S7`/`S8`/`S17`）/ 1 unrun（`C3`）；
+  `release:signal` YES；台账 44 行 = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap；npm 发布
+  按指令冻结。
+- SOTA：`S1` 94.55%（注册臂未变）vs Agent Zero 95.60（−1.05）、Mastra OM 94.87（−0.32）、Maximem 95.6
+  （−1.05）、agentmemory V4 96.2（−1.65）、Recallium 98.4（−3.85）；同读者档 Recallium GPT-4o 90.2 →
+  领先 4.35 点；`MR` 89.05% vs MemCog 92.48（−3.43）；**DISO 0.9656 唯一 SOTA**；**cortex 仍未 SOTA**。
+- 下一步：`Z4B` 关闭 lazy L2 `model` 在同形态下的价值（+0.05 点、`C1` 6,976、+¥5.07）；剩余可动杠杆为
+  `MR` 两半（读者聚合 / 高秩被裁）与 `C1` 成本轴，`L2` 若再碰须新形态（例如只在 `MR` 路由、更小块的
+  另登记）且先离线定价。

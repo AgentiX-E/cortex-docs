@@ -13026,3 +13026,15 @@ aim 缺口 5 → 3；`release:signal` YES）。`PREREGISTRATION-KU-THINKING`（`
 §13.387、§10.3、`PREREGISTRATION-KU-THINKING.md` §9、`COST-AND-ACCURACY.md` §24、`SOTA-BASELINE.md`、
 `cortex/docs/USER-MANUAL.md`、`cortex-docs/docs/07` §64、`04` §236.367、`10` §25、`evidence/longmemeval/`
 三件。本轮 **¥10.0718**，累计 guard **¥1074.964443**。
+
+**§236.368 更新（第 168 轮：`Z4B` lazy L2 合法重派，非劣未采纳，新增 ¥15.1448）**：依
+`PREREGISTRATION-Z4B-LAZY-L2.md` 在 cortex 头 `9e87a97e` 派发单 run `51877707958`（`l2Summaries=model`、
+判官 pin `deepseek-chat`、`--budget 25`、运行期 `CORTEX_SPEND_CAP_CNY=25` 事后删除），对照复用
+`51833999963`：pooled 94.55% → **94.60%**（+0.05 点 / +1；题级 13 上 / 15 下，p = 0.8506），`MR` 89.05% →
+90.50%（+1.45，+7；8 上 / 5 下，p = 0.5811）、`IE` 96.00% → 94.83%（−1.17，−7，字节相同 prompt 噪声）、
+`KU` +0.69、`TR` −0.20、`ABS` 平；`C1` 5,946.7 → 6,976.3（+17.3%）；379/379 非 multi-session
+`promptDigest` 相同、审计 `budget` 0 超房间、census calls 4,934/failures 0。判据 Z4B-a/b/c/e pass、
+**Z4B-d fail**（p = 0.85、`C1` > 6,000）→ 无效用采纳，默认保持 `l2Summaries=off`、该轴关闭。成本：
+published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落点：
+`cortex-docs/docs/PREREGISTRATION-Z4B-LAZY-L2.md` §8、`07` §65、`04` §236.368、`10` §26、
+`cortex/docs/DESIGN-LAYERED-MEMORY.md`、`evidence/z4b-lazy-l2/`。

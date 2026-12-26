@@ -1,7 +1,8 @@
 # 预登记：`Z4B` lazy L2 端到端重派（三路由 + 35,000 房间下的注册臂配对，第 168 轮）
 
-**Status:** pending — 登记写于派发前（2026-12-26，第 168 轮）；处理 run 只派一次，对照复用已归档的
-注册基线 `51833999963`。唯一臂变量 `CORTEX_MEMORY_L2_SUMMARIES=model`（`off` 是注册值）。
+**Status:** decided — run `51877707958`（第 168 轮，2026-12-26）：合法重派、非劣通过（94.60% 对
+94.55%，题级 p = 0.8506），未达采纳门槛（`C1` 6,976 > 6,000）；产品默认保持 `off`，见 §8。登记写于
+派发前；唯一臂变量 `CORTEX_MEMORY_L2_SUMMARIES=model`（`off` 是注册值）。
 
 ## 0. 一句话
 
@@ -92,3 +93,58 @@ L2 块按 `layer-navigation.ts` 打印 `SCENE NAVIGATION:` + 每交付会话一�
 3. 派发命令：`CORTEX_JUDGE_MODEL=deepseek-chat CORTEX_MEMORY_L2_SUMMARIES=model python3 tools/dispatch-cortex-memory-ab.py --budget 25`。
 4. 先 `--dry-run` 不适用本脚本（无 dry-run 开关）；投影 13.23 ≤ 25 由脚本门校验。
 5. 派发后记录 run id、head、变量状态；结算后拉产物并核对 M1–M4。
+
+
+## 8. 结果（第 168 轮回填）
+
+- **run `51877707958`**（head `9e87a97e`，500 题 × 4 轮，判官 pin `deepseek-chat`，声明偏离
+  `['judge','l2Summaries']`，`--budget 25`，运行期 `CORTEX_SPEND_CAP_CNY=25`）：**success**（58m35s，22
+  步全绿，含 `Audit the artifact against itself` 与 `Read the artifact against the registration`）；派发
+  后已删除 `CORTEX_SPEND_CAP_CNY`。对照为已归档注册基线 `51833999963`（未重复支出）。
+
+| 指标 | 对照 `51833999963` | 处理 `51877707958` | 差值 |
+| --- | ---: | ---: | ---: |
+| pooled 准确率 | 94.55%（1,891/2,000） | **94.60%**（1,892/2,000） | **+0.05 点 / +1** |
+| 逐轮正确 | 472 / 476 / 471 / 472 | 473 / 474 / 474 / 471 | — |
+| 题级多数票（≥3/4） | 477 | 477 | 0 |
+| `MR` | 89.05%（431/484） | **90.50%**（438/484） | +1.45（+7） |
+| `IE` | 96.00%（576/600） | 94.83%（569/600） | −1.17（−7） |
+| `KU` | 97.92%（282/288） | 98.61%（284/288） | +0.69（+2） |
+| `TR` | 94.88%（482/508） | 94.69%（481/508） | −0.20（−1） |
+| `ABS` | 100.00%（120/120） | 100.00%（120/120） | 0 |
+| `C1` prompt token/题/轮 | 5,946.7 | **6,976.3** | +1,029.6（+17.3%） |
+| cache 命中（feature） | 96.7% | 83.6% | −13.1 点 |
+| completion token/题/轮 | 814.0 | 1,018.5 | +204.5（+25.1%） |
+| feature calls | 2,024 | 6,954 | +4,930 |
+
+- **机制与合法性（M1–M4 全成立）**：非 `multi-session` 的 **379/379** 题 `promptDigest` 与对照逐题相同；
+  `multi-session` 121 题按构造不同；`memoryArmConfig` 展平后差只有 `l2Summaries`（off→model）与
+  `selfIndex` census（`embedCalls` 9,864→9,660、`embedTexts` 505,918→495,771、`memoHits`
+  235,558→245,705）；全题 `deliveredPromptChars` ≤ 35,000（`multi-session` 最大 34,983），审计
+  `budget` 通过、0 题超房间；`benchmark-l2-census.json`：questions 484、sessions 19,736、lines 16,648、
+  dropped 3,088、reused 14,802、**calls 4,934**、chars 7,485,161、quota 预留 36.1169 CNY、
+  failures 全 0。
+- **归因**：题级 13 上 / 15 下（McNemar 双侧 **p = 0.8506**）；`MR` 8 上 / 5 下（p = 0.5811；多数票
+  108→110；3 道 0/4 转正 `gpt4_a56e767c` 0→4、`1a8a66a6` 0→3、`a1cc6108` 0→4，另有 `92a0aa75`
+  4→0）；`IE` 1 上 / 7 下（p = 0.0703）发生在**字节相同**的 prompt 上，是重复抽样噪声；`KU` 2 上 /
+  0 下、`TR` 2 上 / 3 下同样未改 prompt。总体 +1（池化）与 `MR` +7（池化）都在噪声内。
+- **成本**：整 run published（0.2/2/3 含缓存）**15.1448 CNY**（feature 13.0198、baseline 1.7193、判官
+  0.4057；对照 10.0718），即 **+5.0730 CNY / +50.4%**；guard 2/8 **51.0307 CNY**（feature 44.2012、
+  baseline 6.3837、判官 0.4458；对照 43.6660），≤ 90 上限；每正确题 prompt token 7,374.5 对
+  6,289.5（+17.2%）。70 次调用触到输出上限（0.65%；对照 0），为摘要调用 240 completion 上限所致，
+  不改变块语义（行仍夹到 160 字符）。
+- **判据判定**：
+
+| # | 判据 | 实测 | 判定 |
+| --- | --- | --- | --- |
+| **Z4B-a** | run success、M1–M4、配对 `51833999963` | 全成立（379/379、配置差仅 `l2Summaries`+census、审计通过、census 在） | **pass** |
+| **Z4B-b** | 增量 guard ≤ ¥90 | **51.0307** | **pass** |
+| **Z4B-c** | pooled ≥ 93.55%（非劣） | **94.60%** | **pass** |
+| **Z4B-d** | 采纳：delta > 0、题级 McNemar p < 0.05 且 `C1 ≤ 6,000` | delta +0.05、**p = 0.8506**、`C1 = 6,976` | **fail** |
+| **Z4B-e** | 契约测试 / CI 绿 | head `9e87a97e` Verify 绿；75 个 L2 测试与 11 表面擦除测试不改 | **pass** |
+
+- **结论**：`Z4B` 合法但**不采纳**——在 35,000 房间（证据 28,998）的扣减契约下，lazy L2 `model` 只给
+  pooled +0.05（p = 0.85），`MR` +1.45 也未达题级显著（p = 0.58），同时 `C1` 6,976 超过 6,000、每正确题
+  prompt token +17.2%、published +5.07 CNY。产品默认保持 `l2Summaries=off`（模型 producer 仍 opt-in），
+  **该轴按同一形态关闭，不重派**；旧 `Z4` 的 `MR` +2.89 先验没有在房间扣减后复现到显著（+1.45，
+  p = 0.58）。证据 `cortex-docs/evidence/z4b-lazy-l2/`。
