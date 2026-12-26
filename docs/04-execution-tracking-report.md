@@ -65053,8 +65053,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 2. **机制与增益来源**：500/500 `promptDigest` 相同、平均 `promptChars` 24,912.6 两侧一致；`memoryArmConfig`
    差仅 `reader.thinkingRoutes` 与 `selfIndex` census 计数。题级 pooled 19 上 / 10 下（McNemar p = 0.136），
    其中未改读者调用的四能力 11 上 / 9 下（p = 0.82，轮次抽样），`KU` 单格 **8 上 / 1 下，p = 0.039**
-   （多数票 65 → 71）。唯一回退 `41698283`（4 → 3）；5 条稳定错题保持转正（`6a1eabeb`、`852ce960`、
-   `69fee5aa`、`ba61f0b9`、`a2f3aa27` 4/4），`07741c45` 仍 0/4。
+   （多数票 65 → 71）。唯一回退 `41698283`（4 → 3）；5 条稳定错题保持转正（`6a1eabeb`、`69fee5aa`、
+   `ba61f0b9`、`a2f3aa27` 4/4，`852ce960` 3/4），`07741c45` 仍 0/4。
 3. **采纳落地（§13.387）**：`tools/arm-config-baseline.json` 重录（run `51833999963`、commit `bf9a48fc`、
    accuracy 0.9455、`promptTokensPerQuestion` 5,947、指纹 `sha256:8eacc6b2…`，移除 `note`）；
    `tools/arm-adoptions.json` 三条 `retired` 行 `retiredBy` 重定 `51833999963`；`S1`–`S5`、`C1` 与三件证据
