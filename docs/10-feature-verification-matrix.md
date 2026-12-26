@@ -482,4 +482,4 @@
   `test_card_vault_vectors` 同步 91；`install-smoke` 6 包；全仓 `pnpm check` exit 0；`docs-crosscheck` 全绿。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
-- **CI**：推送后回填。
+- **CI**：cortex 头 `16b8d7da` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `3585efc` 的 `check-analysis-record` success。

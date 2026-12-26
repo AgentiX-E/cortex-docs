@@ -65618,7 +65618,7 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `docs/PRODUCT-CAPABILITY-LEDGER.md`、`tools/bundle-guard-core-baseline.json` 按 `--write` 重算。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
   cortex-docs open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
-- CI：推送后回填。
+- CI：cortex 头 `16b8d7da` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `3585efc` 的 `check-analysis-record` success。
 
 **三、成本**
 
