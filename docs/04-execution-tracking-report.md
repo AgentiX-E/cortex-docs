@@ -66208,7 +66208,9 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
    匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；lint 捕获 `FONT_REFERENCE` 冗余转义；
    CI CodeQL 2 条 `js/polynomial-redos`（`OBJECT_HEAD` 正则回溯）→ 改为线性反向扫描器
    （`skipWhitespaceBack`/`skipDigitsBack`/`objectHeadBefore` + 词字符边界），补 look-alike token 测试
-   （`pdf.test.ts` 32 → 33，ingestion 242 → 243，全可执行文件仍 100×4）。
+   （`pdf.test.ts` 32 → 33，ingestion 242 → 243，全可执行文件仍 100×4）；CI Verify 在干净 runner 的
+   pytest 收集期报 `ModuleNotFoundError: No module named 'reportlab'` → 将 `reportlab>=4,<6` 加入
+   `tools/requirements-dev.txt`（真实生成 PDF 而非跳过）。
 6. **文档**：`cortex` 英文设计稿（头部 eleven slices through round 181、§4 `pdf` 行与新段、新增 §7.7
    本体推理、§9 E10 行并闭合、§10 Status after round 181）、根 README、两包 README（+2 可编译示例，
    `manual:check` 103 例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§28 外部调研/

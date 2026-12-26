@@ -981,7 +981,9 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    夹具补显式滤镜；CMap 正则对非法 hex 字面量不匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；
    CI CodeQL 报 2 条 `js/polynomial-redos`（`OBJECT_HEAD` 全局正则回溯）→ 改为无正则的线性反向扫描器
    （`skipWhitespaceBack`/`skipDigitsBack`/`objectHeadBefore` + 词字符边界），新增 1 项 look-alike token
-   测试（`pdf.test.ts` 32 → 33，ingestion 242 → 243）。
+   测试（`pdf.test.ts` 32 → 33，ingestion 242 → 243）；CI Verify 在干净 runner 的 pytest 收集期报
+   `ModuleNotFoundError: No module named 'reportlab'` → 将 `reportlab>=4,<6` 声明进
+   `tools/requirements-dev.txt`（与 requests/PyYAML/rdflib 同类的显式依赖原则，不跳过测试）。
 6. **文档与门禁**：`cortex` 英文设计稿头部（eleven slices / round 181）/ §4（`pdf` 行 + 段）/ 新增
    §7.7（推理契约、边界、视图、路由、参照、未做）/ §9 E10 行并闭合 / §10；根 README 与两包 README
    （+2 可编译示例，`manual:check` 11 页 / 103 例）；`cortex-docs` 本文件、`03`、`04 §236.381`、
