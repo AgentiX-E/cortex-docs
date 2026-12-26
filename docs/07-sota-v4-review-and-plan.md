@@ -4549,3 +4549,21 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   89 例；`install-smoke` 6 包；全仓 `pnpm check` exit 0。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 4 SHACL（W3C 121 例读数）、
   门 5 查询、门 6 证书、四级认证接线、`cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记。
+
+## 70 第 173 轮：门 4 形状 + 门 5 查询装配，SOTA 位置不变
+
+- **分配**：继续产品侧优先（门 4 `validateShapes` 与门 5 `compileMetric`/`chooseTier`/`planAnswer`/`admitOperation`
+  装配），SOTA 轴不派发付费 run；读数不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；
+  仍非 SOTA（Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、
+  Recallium GPT-4o 90.2 同读者档；DISO 0.9656 唯一 SOTA）。
+- **落地**：`cortex-ingestion` 新增 `assembly/shapes.ts`（`assembleShapeCheck`：`onUnreadShapes` 必填，
+  `report`/`refuse`，报告原值 + `focusCensus` + `conformanceDisallows` 透传）与 `assembly/query.ts`
+  （四个转发内核原值的函数 + `assembleAnswerPlan`）。
+- **外部证据**：W3C SHACL 实现报告 121 测试（TopBraid/dotNetRDF 121/121、pySHACL 119/121）；本仓夹具
+  SHACL 1.0 98/98 与 1.2 173/173（partial+full, blocked 0）；ERA-SHACL-Benchmark (2025) 真实数据 44 单测 +
+  275 shapes；Spider 2.0 (ICLR 2025) 21.3% vs Spider 1.0 91.2%；data.world GPT-4 16% → 54%（KG）。
+- **验收**：116 测试 / 14 文件、19 文件 100%×4；导出普查 `ingestion-assembly-surface` 18→23、
+  `ontology-public-surface` 249→248（总数 1,167 / 32 组）；`manual:check` 10 页 / 90 例；`install-smoke` 6 包；
+  全仓 `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 6 证书、四级认证接线、
+  `cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记。

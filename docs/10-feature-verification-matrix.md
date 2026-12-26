@@ -436,3 +436,23 @@
   全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 31. 本轮更新（§236.373，第 173 轮）
+
+- **门 4 形状**：`assembleShapeCheck(data, shapes, { onUnreadShapes })` —— `readShapesGraph` →
+  `validateShapes`；`onUnreadShapes` 必填（`report` 返回报告并把未解释谓词列在 `unread`；`refuse` 具名拒绝）；
+  `ValidationReport` 原值（`focusCensus` 随布尔量、`conformanceDisallows` 透传不改写 finding）。
+- **门 5 查询**：`compileDeclaredMetric` / `chooseDeclaredTier` / `admitDeclaredOperation` /
+  `assembleAnswerPlan` 转发内核并返回 `MetricCompilation` / `TierChoice` / `OperationDecision` /
+  `AnswerPlan` 原值；升级规则（`denied` / `metric-uncompilable` 不降级）仍只在 `planAnswer`。
+- **权威读数**：W3C SHACL 1.0 core 121 文件 / 98 用例 **98/98 partial + 98/98 full**；SHACL 1.2 core
+  197 文件 / 173 用例 **173/173 partial + 173/173 full**；blocked 0；`sh:sparql` 等范围外谓词具名拒绝。
+- **证据面**：`shapes.test.ts` 5 项 + `query.test.ts` 11 项；摄取包 **116 测试 / 14 文件**；
+  19 个可执行文件逐文件 100%×4。
+- **CLI**：`--shapes data.json shapes.json [--on-unread-shapes report|refuse]`、`--query query.json`；
+  门读数在 summary 内（含拒绝，exit 0），用法错误 exit 2。
+- **门禁**：导出普查 `ingestion-assembly-surface` 18→23、`ontology-public-surface` 249→248
+  （总数 1,167 / 32 组）；`manual:check` 10 页 / 90 例；`test_card_vault_vectors` 同步 90；
+  `install-smoke` 6 包；全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

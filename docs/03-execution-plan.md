@@ -13096,3 +13096,23 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   （总数 1,158→1,163 / 32 组）；`manual:check` 10 页 / 89 例；`test_card_vault_vectors` 同步 89。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
   累计 guard ¥1090.109243。
+
+### 第 173 轮：门 4 形状与门 5 查询（`validateShapes` + `compileMetric`/`chooseTier`/`planAnswer`/`admitOperation`）
+
+- **落点**：`packages/cortex-ingestion/src/assembly/{shapes.ts,query.ts}`；`src/index.ts` 导出 5 函数 + 5 类型；
+  `tools/cortex-ingest.mjs` 新增 `--shapes` / `--on-unread-shapes` / `--query`；README 新增门 4/5 示例。
+- **门 4**：`assembleShapeCheck(data, shapes, { onUnreadShapes })` —— `readShapesGraph` → `validateShapes`；
+  `onUnreadShapes` 必填（`report` 返回报告 + `unread`；`refuse` 具名拒绝）；`ValidationReport` 原值
+  （`focusCensus` 随布尔量、`conformanceDisallows` 透传）。权威读数：W3C SHACL 1.0 core 98/98 partial +
+  98/98 full、SHACL 1.2 core 173/173 partial + 173/173 full，blocked 0（`sh:sparql` 等范围外谓词具名拒绝）。
+- **门 5**：`compileDeclaredMetric` / `chooseDeclaredTier` / `admitDeclaredOperation` / `assembleAnswerPlan`
+  返回内核 `MetricCompilation` / `TierChoice` / `OperationDecision` / `AnswerPlan` 原值；升级规则留在
+  `planAnswer`（`denied` / `metric-uncompilable` 不降级）。
+- **外部调研**：W3C SHACL 实现报告 121 测试（TopBraid/dotNetRDF 121/121、pySHACL 119/121、Corese/shaclex
+  98/121、RDFUnit 82/121）；ERA-SHACL-Benchmark (2025) 44 单测 + 275 shapes 真实数据；Spider 2.0 (ICLR 2025)
+  同 agent 91.2% → 73.0%（BIRD）→ 21.3%（Spider 2.0）；BIRD 人工 92.96%；data.world 基准 GPT-4 16% → 54%（KG）。
+- **测试/覆盖**：摄取包 **116 测试 / 14 文件**（+5 shapes、+11 query），19 个可执行文件逐文件 100%×4；导出普查
+  `ingestion-assembly-surface` 18→23、`ontology-public-surface` 249→248（总数 1,163→1,167 / 32 组）；
+  `manual:check` 10 页 / 90 例；`test_card_vault_vectors` 同步 90。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
+  累计 guard ¥1090.109243。

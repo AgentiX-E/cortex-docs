@@ -1,7 +1,7 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 172 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
-> `ingest` + 学习链 + 接地链 + 门 1/2/3 装配（100 测试 / 12 文件、17 个可执行文件逐文件 100% 覆盖率）；
+> 状态：第 173 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
+> `ingest` + 学习链 + 接地链 + 门 1/2/3/4/5 装配（116 测试 / 14 文件、19 个可执行文件逐文件 100% 覆盖率）；
 > `cortex-playground` 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
@@ -30,7 +30,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 | 层 | 负责 | 不负责 |
 |---|---|---|
-| `cortex-ingestion` | 字节→带 span 的规整块；锚点；列画像；装配；门 1–2 的装配件；编排 | 语义裁决、记账存储、prompt、网络 |
+| `cortex-ingestion` | 字节→带 span 的规整块；锚点；列画像；装配；门 1–5 的装配件；编排 | 语义裁决、记账存储、prompt、网络 |
 | `cortex-core/ontology` | 候选/类型/边/准入/接地/目录/模型/指标/防火墙/RL/SHACL/审批/证书 | 解码、I/O、时钟 |
 | `cortex-core` 根 | 原子/单元/事实/边/假设/修订/矛盾/双时态/巩固/triage/credit | 任何与格式相关的东西 |
 | `cortex-playground` | 上传、任务、证据化问答、推理视图、记忆时间线、卡片审批、能力地图 | 任何判定；任何非 scorer/证书 产生的数字 |
@@ -90,10 +90,10 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
-   学习链 / 接地链 / 门 1–3）已在 R170–R172 全部落地。
-2. **门 4–6**：门 4 形状（`validateShapes`）、门 5 查询（`compileMetric` / `chooseTier` / `planAnswer` /
-   `admitOperation`）、门 6 证书（`createProposal` / `signEvidence` / `admitPairedGate` / `verifyLedger`）
-   尚未装配；门 1 解析、门 2 一致性、门 3 闭包已于 R171–R172 装配完成，各自记 `produced`/`refused`。
+   学习链 / 接地链 / 门 1–5）已在 R170–R173 全部落地。
+2. **门 6 证书**：`createProposal` / `signEvidence` / `admitPairedGate` / `verifyLedger` 尚未装配；
+   门 1 解析、门 2 一致性、门 3 闭包、门 4 形状、门 5 查询已于 R171–R173 装配完成，各自记
+   `produced`/`refused`。
 3. **四级认证与审批链**：`draft → verified → certified → deprecated`，审批复用
    `createProposal`/`decide`、`startPublish`/`applyPublishDecision`，令牌用 `signEvidence` 签名并幂等。
 4. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
@@ -136,7 +136,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
 | E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
-| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171：门 1 六项调用全部接线；R172：门 2 一致性 `checkFact`/`checkEdge`/`buildKnowledgeUnit` 与门 3 闭包 `materializeRlGuarded`/`diffDocuments`/`fingerprintQuads` 装配完成；门 4–6 待做） |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171 门 1 六项调用全部接线；R172 门 2 一致性 + 门 3 闭包；R173 门 4 形状 `validateShapes` + 门 5 查询 `compileMetric`/`chooseTier`/`planAnswer`/`admitOperation` 装配完成，W3C SHACL Core 98/98 与 SHACL 1.2 173/173 partial+full；门 6 待做） |
 | E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
 | E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
 
@@ -295,3 +295,55 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 5. **未做（下一步）**：门 4 SHACL（`validateShapes` + W3C SHACL core 套件读数）、门 5 查询、门 6 证书、
    四级认证与审批链接线、`cortex-playground` 骨架、LLM 提议器；SOTA 轴仍沿 R168 对 `MR` 残余做 0 CNY 离线
    定价后另立预登记按需派发。
+
+---
+
+## 12. 第 173 轮外部调研：门 4/5 的权威测评与前沿文献
+
+1. **W3C SHACL 测试套件与实现报告**（<https://w3c.github.io/data-shapes/data-shapes-test-suite/>）：
+   官方套件共 **121 个测试**（含 SHACL-SPARQL 扩展用例）。实现报告表：dotNetRDF **121/121 (100%)**、
+   TopBraid **121/121 (100%)**、pySHACL **119/121 (99%)**、Netage 100/121 (83%)、Corese 98/121 (81%)、
+   shaclex 98/121 (81%)、RDFUnit 82/121 (68%)。更正上一轮「core 121 个 Validate 用例」的措辞：121 是
+   含 SPARQL 的总测试数；本仓已提交夹具中，SHACL 1.0 core 为 **121 文件 / 98 个 Validate 用例**，
+   SHACL 1.2 core 为 **197 文件 / 173 个 Validate 用例**。本实现范围是 SHACL Core（`sh:sparql` 等由
+   `UNREAD_FAMILIES` 具名拒绝，不计通过），读数：1.0 **98/98 partial + 98/98 full, blocked 0**；
+   1.2 **173/173 partial + 173/173 full, blocked 0**。
+2. **ERA-SHACL-Benchmark**（Martínez-Sarmiento, Ruckhaus, Toledo, Doña, Corcho, *Semantic Web Journal*,
+   2025）：44 个单测 + 275 个 shapes + 真实数据，按 correctness / completeness / comprehensiveness 评估
+   内存 SHACL 引擎。它记录过「通过 W3C 合成套件、在真实数据上仍失败」的引擎：dotNetRDF 在 `sh:disjoint`
+   与 SPARQL 约束失败、RDFUnit 在约束组件与 SPARQL 约束失败、Corese 的 SPARQL 约束全失败。
+   → 门 4 下一增量：以真实数据形状对照补足「合成套件通过 ≠ 真实语料正确」的空白。
+3. **企业 Text-to-SQL 的性能悬崖**：Spider 2.0（Lei et al., ICLR 2025, arXiv:2411.07763）632 个真实
+   企业工作流问题；同一个 o1-preview agent 在 Spider 1.0 上 91.2%、BIRD 上 73.0%、Spider 2.0 上仅
+   **21.3%**；BIRD（Li et al., NeurIPS 2023）12,751 对 question–SQL / 95 库，人工执行准确率基线
+   **92.96%**；data.world 保险基准（Sequeda et al., 2023）中 GPT-4 零样本直写 SQL 为 **16%**，
+   以知识图谱表示（本体 + 映射）后为 **54%**。
+   → 支撑门 5 的阶梯：受治理指标（`compileMetric`，`modelCalls` 字面 0）→ 全词表解析的 structured
+   读 → 仅剩未决词才进 agentic；受治理的定义把「口径猜测」挡在模型之外。
+
+---
+
+## 13. 第 173 轮落地：门 4 形状 + 门 5 查询
+
+1. **门 4**（`src/assembly/shapes.ts`）：`assembleShapeCheck(data, shapes, options)` 先 `readShapesGraph`
+   再 `validateShapes`。`onUnreadShapes` **必填**：`report` 返回内核 `ValidationReport` 并在 `unread` 旁
+   列出未解释谓词，`refuse` 把非空 `unread` 变成具名拒绝（而非对「读了一部分」的 shapes 图给出
+   `conforms`）。报告为内核原值：`focusCensus` 随布尔量同行（0 focus 的通过不是通过），
+   `conformanceDisallows` 透传窄化语义（改变布尔、不改写 finding）。
+2. **门 5**（`src/assembly/query.ts`）：`compileDeclaredMetric`、`chooseDeclaredTier`、
+   `admitDeclaredOperation`、`assembleAnswerPlan` 分别转发 `compileMetric`、`chooseTier`、
+   `admitOperation`、`planAnswer`，返回内核 `MetricCompilation` / `TierChoice` / `OperationDecision` /
+   `AnswerPlan` 原值（不造第二套拒绝词）。三个单调用可独立测量；计划保留升级规则唯一实现——被拒
+   （`denied`）或不可编译（`metric-uncompilable`）的 metric 就是拒绝，不降级到更便宜层换同权限取数。
+3. **CLI**：`--shapes data.json shapes.json [--on-unread-shapes report|refuse]`（输出 `conforms`、结果数、
+   `focusCensus`、`unread`）；`--query query.json`（声明 `catalog`/`vocabulary`/`metrics`/`policy`/`actor`/
+   `question` 与可选 `operation`，输出逐指标编译读数、tier、admitted、plan）。均为门读数（含拒绝，exit 0）；
+   用法错误（缺路径、未知读数）exit 2。
+4. **验收面**：摄取包 **116 测试 / 14 文件**（+5 `shapes.test.ts`、+11 `query.test.ts`）；**19 个可执行文件
+   逐文件 100%×4**；SHACL 读数 98/98 + 173/173（partial 与 full，blocked 0）；导出普查
+   `ingestion-assembly-surface` 18 → **23**、`ontology-public-surface` 249 → **248**（`ValidationReport`
+   获调用方），总数 1,163 → **1,167 孤儿 / 32 组**；`manual:check` 10 页 / **90 例**；
+   `test_card_vault_vectors` 同步 90；`install-smoke` 6 包；全仓 `pnpm check` exit 0。
+5. **未做（下一步）**：门 6 证书（`createProposal`/`signEvidence`/`admitPairedGate`/`verifyLedger`）、
+   四级认证与审批链接线、`cortex-playground` 骨架与上传/读数门户、LLM 提议器、ERA-SHACL 真实数据基准
+   对照；SOTA 轴仍沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。

@@ -65453,3 +65453,84 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：门 4 SHACL（`validateShapes` + W3C SHACL core 121 例读数）、门 5 查询、门 6 证书、四级
   认证与审批链接线、`cortex-playground` 骨架、LLM 提议器；SOTA 轴：沿 R168 结论对 `MR` 残余做 0 CNY 离线
   定价后另立预登记按需派发。
+
+## §236.373 第 173 轮：门 4 形状 + 门 5 查询（`assembleShapeCheck` / `compileDeclaredMetric` / `chooseDeclaredTier` / `admitDeclaredOperation` / `assembleAnswerPlan`），SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **门 4 形状**（`packages/cortex-ingestion/src/assembly/shapes.ts`）：
+   `assembleShapeCheck(data, shapes, options)` 先 `readShapesGraph` 再 `validateShapes`。
+   `onUnreadShapes` **必填**：`report` 返回内核 `ValidationReport` 并在 `unread` 旁列出未解释谓词，
+   `refuse` 把非空 `unread` 变成具名拒绝（`the shapes graph carries predicates this build does not
+   read: sh:sparql (SPARQL-based constraints are not implemented) on …`），而不是对「只读了一部分」的
+   shapes 图给出 `conforms`。报告为内核原值：`focusCensus` 随布尔量同行（0 focus 的通过不是通过），
+   `conformanceDisallows` 透传（只改布尔、不改写 finding）。
+2. **门 5 查询**（`packages/cortex-ingestion/src/assembly/query.ts`）：
+   `compileDeclaredMetric`、`chooseDeclaredTier`、`admitDeclaredOperation`、`assembleAnswerPlan`
+   分别转发 `compileMetric`、`chooseTier`、`admitOperation`、`planAnswer`，返回内核
+   `MetricCompilation` / `TierChoice` / `OperationDecision` / `AnswerPlan` **原值**（不造第二套拒绝词）。
+   三个单调用可独立测量；升级规则唯一实现仍在 `planAnswer`（`denied` / `metric-uncompilable` 不降级换层同权限取数）。
+3. **CLI**（`tools/cortex-ingest.mjs`）：新增 `--shapes data.json shapes.json [--on-unread-shapes report|refuse]`、
+   `--query query.json`（声明 `catalog`/`vocabulary`/`metrics`/`policy`/`actor`/`question` 与可选
+   `operation`）。`--query` 输出逐指标编译读数（ok/sql/parameters 或 refusal+detail）、tier、admitted、plan；
+   catalogue / vocabulary 编译失败返回 `{ok:false, stage, problems}` 读数。门读数（含拒绝）exit 0；
+   用法错误（`--on-unread-shapes` 无 `--shapes`、未知读数、缺路径）exit 2。
+4. **权威读数**（`node tools/shacl-conformance.mjs --check` 与 `--suite core12 --check`）：W3C SHACL 1.0 core
+   夹具 121 文件 / **98 个 Validate 用例** → **partial 98/98、full 98/98、blocked 0**；SHACL 1.2 core 197 文件 /
+   **173 用例** → **173/173 partial、173/173 full、blocked 0**。SHACL-SPARQL 不在实现范围，由 `sh:sparql`
+   进 `unread` / 被 `refuse` 具名拒绝，不计通过。
+5. **外部调研（本轮联网，写入英文设计稿 §6.4 与中文 `PLAN` §12）**：
+   - W3C SHACL 实现报告（121 测试含 SPARQL）：dotNetRDF 121/121、TopBraid 121/121、pySHACL 119/121、
+     Netage 100/121、Corese 98/121、shaclex 98/121、RDFUnit 82/121；更正上轮「121 个 Validate 用例」
+     的措辞（121 为含 SPARQL 总测试数）。
+   - ERA-SHACL-Benchmark（Martínez-Sarmiento 等，*Semantic Web Journal* 2025）：44 单测 + 275 shapes +
+     真实数据；记录过通过合成套件但真实数据失败的引擎（dotNetRDF 的 disjoint/SPARQL、RDFUnit 约束组件、
+     Corese SPARQL）。→ 门 4 下一增量的真实数据对照。
+   - 企业 Text-to-SQL 悬崖：Spider 2.0（Lei et al., ICLR 2025, arXiv:2411.07763）632 任务；同 o1-preview
+     agent 91.2%（Spider 1.0）/ 73.0%（BIRD）/ **21.3%**（Spider 2.0）；BIRD（Li et al., NeurIPS 2023）
+     12,751 对 / 95 库、人工 92.96%；data.world 保险基准（Sequeda et al., 2023）GPT-4 零样本 raw schema
+     16% vs 知识图谱表示 54%。→ 支撑门 5 阶梯（metric 0 model call → structured → agentic）。
+6. **文档**：`cortex` 英文设计稿 §6 表（门 4/5 wired）、新增 §6.4、§10 状态（116 测试 / 14 文件 /
+   19 文件 100%×4 / 1,167 孤儿 / 90 例）；包 README 新增门 4/5 示例；`cortex-docs` 的
+   `PLAN-INGESTION-PLAYGROUND.md` 头部/§1/§3/§6 E4/新增 §12（调研）/§13（落地）、`03`、`04 §236.373`、
+   `07 §70`、`10 §31`。
+
+**二、验证**
+
+- `packages/cortex-ingestion`：**116 测试 / 14 文件**全过（+5 `shapes.test.ts`：合规实例 + focusCensus、
+  违规报告逐字段、`unread` 在 report/refuse 两读法、`conformanceDisallows` 窄化不改写 finding、未定向 shape
+  不进 census；+11 `query.test.ts`：指标编译（参数绑定 / LIMIT 1000 / modelCalls 0）、具名拒绝
+  `column-required`、tier 三分支 + `no-tier`、操作准入三分支、计划 metric/denied/metric-uncompilable/
+  structured/agentic）；**19 个可执行文件逐文件 100%×4**。
+- 导出普查：`node tools/export-census.mjs --check` 通过（**1,167 已知孤儿 / 32 组**）；新增 5 类型进入
+  `ingestion-assembly-surface`（18 → **23**）；门 4/5 使 `ontology-public-surface` 249 → **248**
+  （`ValidationReport` 获调用方）；exports 2,723 → 2,733、withCaller 1,560 → 1,566。
+- SHACL 权威读数：core 98/98 partial + 98/98 full、core12 173/173 partial + 173/173 full，均 blocked 0。
+- `manual:check`：10 页 / **90 例**编译通过、3 契约表 93/93；`test_card_vault_vectors` 11 passed（断言同步 90）；
+  `docs:crosscheck` 82/83（1 skipped，407 文档）；`format` 通过。
+- 安装冒烟：6 包、**1,137 文件、5,116 KiB**（cortex-ingestion 66 文件 80 KiB）。
+- 全仓 `pnpm check`（`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`）exit 0：build / lint / typecheck 通过；
+  `test:tools` **4641 passed / 50 skipped / 331 subtests**（437.27 s）；shell 守卫 83 片段洁净；
+  各包 vitest 全绿——cortex-core 113 文件 / 2,714 测试、cortex-ai 29 / 514、cortex-storage 15 / 195、
+  cortex-ingestion 14 / 116、cortex-eval 198 / 4,652、cortex-memory 183 / 2,574；`coverage:gate`
+  **348 文件 × 4 维通过**（25 exempt、0 ratcheted；cortex-ingestion 19 文件 100.00×4）；capability ledger
+  44 行 0 gap；acceptance 47；readings 29；`assemble-coverage` 44 字段 0/0 open；`export-census --check`。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（其 Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。六道门已装配 5 道（门 1 解析、2 一致性、3 闭包、4 形状、5 查询）；门 6 证书与
+  四级认证、`cortex-playground`、LLM 提议器、真实数据 SHACL 基准对照未做。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：门 6 证书（`createProposal`/`signEvidence`/`admitPairedGate`/`verifyLedger`）、四级认证与
+  审批链接线、`cortex-playground` 骨架（上传 + 门 1–5 读数门户 + 能力地图）、LLM 提议器；SOTA 轴：沿 R168
+  结论对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
