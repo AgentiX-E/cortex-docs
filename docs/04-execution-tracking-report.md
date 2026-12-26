@@ -65690,9 +65690,18 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 覆盖率门：**354 文件 × 4 维通过**（26 exempt、0 ratcheted；cortex-playground 4 文件 100.00×4）。
 - 导出普查：新增 `playground-surface` 组 **34 符号**，重建基线 **1,222 已知孤儿 / 33 组**
   （exports 2,811、withCaller 1,589、referencedLocally 1,019、unreferenced 203）；`--check` 通过。
-- 全仓 `pnpm check` 读数待回填。
-- 告警面：待回填。
-- CI：推送后回填。
+- 全仓 `pnpm check`：**exit 0**。`build` / `lint` / `typecheck` 通过；`test:tools` **4,643 passed / 50
+  skipped / 331 subtests**；7 包 vitest **10,848 测试 / 558 文件**（core 2,731/114、ai 514/29、storage
+  195/15、ingestion 139/15、eval 4,652/198、memory 2,574/183、playground 43/4）；`coverage:gate`
+  354 文件 × 4 维（26 exempt、0 ratcheted）；`assemble-coverage` 44 字段（38 forwarded / 6 explained /
+  0 open）；`acceptance-check` 47 行；`readings-census` 29；`docs:crosscheck` 82/83（1 skipped）；
+  `manual:check` 11 页 / 92 例 / 19 specifier；`install-smoke` 7 包；`format` 通过。
+  首跑唯一失败是 `coverage-annotations.test.ts` 的包清单钉死断言（新增 `cortex-playground` 后缺项），
+  按该测试的刻意编辑约定补入 `cortex-playground`（并注明第 175 轮）后全绿。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：cortex 头 `65f6913c` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `a2c7ec3` 的
+  `check-analysis-record` success。
 
 **三、成本**
 

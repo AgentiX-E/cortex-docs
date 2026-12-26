@@ -506,4 +506,4 @@
   全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83（1 skipped）。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
-- **CI**：推送后回填。
+- **CI**：cortex 头 `65f6913c` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `a2c7ec3` 的 `check-analysis-record` success。
