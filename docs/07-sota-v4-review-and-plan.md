@@ -4530,3 +4530,22 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 2–3（一致性 + 闭包）、
   门 4 SHACL、门 5–6、四级认证接线、`cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后
   另立预登记按需派发。
+
+## 69 第 172 轮：产品侧门 2 一致性 + 门 3 闭包装配，SOTA 位置不变
+
+- **分配**：继续产品侧优先（附件计划门 2/3 的七项内核调用装配），SOTA 轴不派发付费 run；读数不变：
+  `S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero 95.60、
+  Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、Recallium GPT-4o 90.2 同读者档；
+  DISO 0.9656 唯一 SOTA）。
+- **落地**：`cortex-ingestion` 新增 `assembly/consistency.ts`（`assembleConsistency`：逐条 `checkFact`/`checkEdge`
+  收集全部 finding 后，干净元素集才交给 `buildKnowledgeUnit`；`policy` 必填，CLI 拒绝非 `strict|record`）与
+  `assembly/closure.ts`（`materializeDeclaredClosure`：`onTruncated` 必填、种子 + 闭包指纹并置、截断具名拒绝；
+  `diffDeclaredDocuments`：固定顺序变更表 + 两侧编译指纹）。
+- **外部证据**：W3C OWL 2 测试集 489 例 / RL 70 approved；Schneider & Mainzer (2009) RL/RDF 套件 >700 例；
+  W3C SHACL 121 例（TopBraid/RDFUnit 121/121）；Regino & Dos Reis (2025) LLM 三元组校验仍需 HITL；
+  Kim et al. (2026) 删除过滤损覆盖；Kumar et al. (2025) 三视角验证。支撑「确定性内核门 + 具名拒绝 + 不丢弃」。
+- **验收**：100 测试 / 12 文件、17 文件 100%×4；导出普查 `ingestion-assembly-surface` 9→18、
+  `ontology-public-surface` 251→249、`core-llm-node-surface` 198→196（总数 1,163 / 32 组）；`manual:check` 10 页 /
+  89 例；`install-smoke` 6 包；全仓 `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 4 SHACL（W3C 121 例读数）、
+  门 5 查询、门 6 证书、四级认证接线、`cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记。

@@ -1,8 +1,8 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 169 轮落地第一片 —— `@agentix-e/cortex-ingestion` 包（SPI + 注册表 + 4 个内置解码器 +
-> 物理锚点 + 物理目录 + `ingest` + CLI），62 个测试、可执行文件逐文件 100% 覆盖率；`cortex-playground`
-> 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+> 状态：第 172 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
+> `ingest` + 学习链 + 接地链 + 门 1/2/3 装配（100 测试 / 12 文件、17 个可执行文件逐文件 100% 覆盖率）；
+> `cortex-playground` 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
 
@@ -88,10 +88,12 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 ## 3. 尚未实现（按依赖顺序）
 
-1. **内核接线**：`KernelBinding` 已声明并存储但未执行 —— 下一步把块装配成 `declareDocuments` 的
-   `SourceDocument[]`，再进 `extractCandidates` / `admitLearning` / `groundMentions`。
-2. **门 2–6**：门 1（解析）只有解码 + span 校验；门 2 一致性、门 3 闭包、门 4 形状、门 5 查询、
-   门 6 证书各自独立可启停，并记录 `produced`/`refused`。
+1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
+   「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
+   学习链 / 接地链 / 门 1–3）已在 R170–R172 全部落地。
+2. **门 4–6**：门 4 形状（`validateShapes`）、门 5 查询（`compileMetric` / `chooseTier` / `planAnswer` /
+   `admitOperation`）、门 6 证书（`createProposal` / `signEvidence` / `admitPairedGate` / `verifyLedger`）
+   尚未装配；门 1 解析、门 2 一致性、门 3 闭包已于 R171–R172 装配完成，各自记 `produced`/`refused`。
 3. **四级认证与审批链**：`draft → verified → certified → deprecated`，审批复用
    `createProposal`/`decide`、`startPublish`/`applyPublishDecision`，令牌用 `signEvidence` 签名并幂等。
 4. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
@@ -134,7 +136,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
 | E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
-| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171：门 1 六项调用全部接线 `declareDocuments` / `compileOntology` / `foldNamedGraphs` 完成；门 2–6 待做） |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171：门 1 六项调用全部接线；R172：门 2 一致性 `checkFact`/`checkEdge`/`buildKnowledgeUnit` 与门 3 闭包 `materializeRlGuarded`/`diffDocuments`/`fingerprintQuads` 装配完成；门 4–6 待做） |
 | E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
 | E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
 
@@ -225,3 +227,71 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 6. **未做（下一步）**：门 2（一致性：`checkFact`/`checkEdge`/`buildKnowledgeUnit`/`licensedEdgeTypes`）、
    门 3（闭包：`materializeRl`/`diffDocuments`/`fingerprintQuads`）、门 4 SHACL（`validateShapes`）、
    门 5 查询、门 6 证书与四级认证接线、`cortex-playground` 骨架、LLM 提议器。
+
+---
+
+## 10. 第 172 轮外部调研：门 2–4 的权威测评与前沿文献
+
+**标准一致性套件（门 3 闭包、门 4 形状的权威度量）**
+
+| 套件 | 规模与读数 | 来源 | 对 Cortex 的用法 |
+|---|---|---|---|
+| W3C OWL 2 测试集 | 归档 `all.rdf`（2009-11-18）489 例；W3C 结果汇总 355 approved + 19 extra-credit，其中 **RL 种类 70 approved / 0 extra-credit**（DL 266、EL 65、QL 45） | `w3.org/2007/OWL/wiki/Test_results`；归档解析见 kobayashi-marust `conformance/owl2/README.md` | 门 3 的 RL 闭包一致性读数（下一步把 RL 子集跑过 `materializeRlGuarded` 出正式读数；目前 78 规则 / 17 false-headed 已实现但未对 W3C 套件出数） |
+| OWL 2 RL/RDF 规则语言一致性套件 | **>700 例**，专门检查 RL/RDF 规则语言与 RDF-based 语义推理器的有效结论 | Schneider & Mainzer (2009), OWLED'09 | RL 闭包的更大分母；作为 W3C 70 例之外的扩展读数 |
+| W3C SHACL 测试集 | core **121 个 Validate 用例**；实现报告 TopBraid/RDFUnit 121/121（100%）、pySHACL 119/121（99%）、Corese 98/121（81%） | `w3c.github.io/data-shapes/data-shapes-test-suite` | 门 4 `validateShapes` 的验收基准（R173+）；对照当前实现报告的最高档 100% |
+
+**LLM 生成知识的验证文献（门 2 的定位依据）**
+
+- **Regino & Dos Reis (2025)**，GenAIK Workshop：用 LLM 做 RDF 三元组校验四类任务——类/属性对齐、
+  URI 规范化、语义一致性、句法正确性；四个模型里 Llama-3-70B-Instruct 更强，但作者结论是领域泛化、
+  语义漂移与「需人机协同（HITL）」仍是开放问题。→ 支撑：确定性内核门先判（可复现），LLM 只做 draft。
+- **Kim et al. (2026, ACL)**，"LLMs as Knowledge Graph Refiners"：GraphJudge 式「LLM 判官 + 删除过滤」
+  能提升精确率但损失覆盖率（refinement 优于 deletion-only）。→ 支撑：门 2 输出**具名拒绝**并保留可修
+  路径（`facts`/`edges` 逐条 finding），不做整卡丢弃。
+- **Kumar et al. (2025)**：LLM 生成知识图谱三视角验证——语义合理性（均值 0.79）、本体接地类型兼容
+  （0.84）、结构重要性（ResourceRank 0.94）。→ 其中「本体接地类型兼容」正对应 Cortex 的封闭词表 +
+  类型判定的确定性读数，语义合理性一栏留作未来可选的 LLM 建议层（不作门禁）。
+
+**设计落点**：门 2 全部判定来自 `cortex-core` 纯函数（`checkFact` / `checkEdge` / `buildKnowledgeUnit`），
+门 3 来自 `materializeRlGuarded` / `diffDocuments` / `fingerprintQuads`；门 2 报告每一条元素级 finding
+（拒绝剧场），门 3 拒绝截断闭包（`onTruncated: 'refuse'`）。文献与套件均写入英文设计稿 §6.3。
+
+---
+
+## 11. 第 172 轮落地：门 2 一致性与门 3 闭包
+
+**范围**：附件计划门 2 的四项内核调用（`checkFact` / `checkEdge` / `buildKnowledgeUnit` / `licensedEdgeTypes`）
+与门 3 的三项（`materializeRl` / `diffDocuments` / `fingerprintQuads`）；只做装配，不新造判定规则、不设默认策略。
+
+1. **门 2**（`packages/cortex-ingestion/src/assembly/consistency.ts`）：
+   - `assembleConsistency(input)`：先逐条 `checkFact`、逐条 `checkEdge`（以 frame + 事实映射为上下文），把**每条**
+     内核 finding 连同元素 id 一次性返回（`facts: FactFinding[]`、`edges: EdgeFinding[]`）；两者皆空时才调用
+     `buildKnowledgeUnit`（它是重复 id、未接地、未记录借用、未表示标记的唯一权威），保留其自身顺序（重复 id →
+     事实 → 边），不在装配层重排优先级。
+   - `policy` 为**必填**（`strict` 拒绝失联标记、`record` 在 `unresolved` 记账）：不写读数不可比。**真实陷阱**：
+     内核用 `policy === 'strict'` 判定，任何其他字符串都会滑入 `record`（fail-open）——JSON 声明里拼错
+     `"stric"` 会静默放行；CLI 拒绝非 `strict`/`record` 的声明（exit 1）。
+   - `licensedEdgeTypes` 不额外包装：`checkEdge` 自己读许可表，`unlicensed-type` 的 detail 已写明连接词与
+     该类可许可的类型；包装等于第二份许可表。
+   - CLI `--unit unit.json`：`{ frame, facts, edges, context?, policy }`；通过打印 `policy/facts/edges/unresolved`，
+     拒绝打印 `refusal`（每条 finding）。
+2. **门 3**（`src/assembly/closure.ts`）：
+   - `materializeDeclaredClosure(quads, options)` → `materializeRlGuarded`；`onTruncated` 必填（`report` 保留
+     闭包并暴露 `datatypePairs.truncated`，`refuse` 返回内核具名原因
+     `datatypePairLimit reached before all pairs were compared`）；结果并置**种子指纹**（`fingerprintQuads(quads)`）
+     与**闭包指纹**（`closure.fingerprint`），使「断言不同」与「蕴含不同」可分。
+   - `diffDeclaredDocuments(from, to)` → `diffDocuments` 的固定顺序变更表 + 两侧编译指纹
+     （经 `compileDeclaredOntology`，与编译模型同一地址）。
+   - CLI `--closure quads.json [--on-truncated report|refuse]`、`--diff from.json to.json`。
+3. **CLI 其他**：顺手修掉 `--policy` 仅在带 `--fold` 时才校验的旧漏洞（`--policy bogus` 被静默忽略）；
+   现在无论有无 `--fold` 都拒绝（exit 2）。`--closure`/`--unit`/`--diff`/`--fold`/`--ontology` 这些门读数放在
+   summary 里（读数即结果，exit 0，即使门拒绝）；`--learn`/`--ground` 链拒绝仍 exit 1；用法错误 exit 2。
+4. **验收面**：`packages/cortex-ingestion` **100 测试 / 12 文件**（+6 `consistency.test.ts`、+7 `closure.test.ts`）；
+   **17 个可执行文件逐文件 100%×4**；导出普查：`ingestion-assembly-surface` 9 → 18 类型，门 2/3 首次调用
+   `materializeRlGuarded` / `MarkerPolicy` / `UnitProblem` / `RlGuardOptions` 使 `ontology-public-surface`
+   251 → 249、`core-llm-node-surface` 198 → 196；总数 1,158 → **1,163 孤儿 / 32 组**（+9 新类型，−4 内核符号）；
+   `manual:check` 10 页 / **89 例**（README 新增门 2/3 示例）；`test_card_vault_vectors` 断言同步 89；
+   `install-smoke` 6 包；全仓 `pnpm check` exit 0。
+5. **未做（下一步）**：门 4 SHACL（`validateShapes` + W3C SHACL core 套件读数）、门 5 查询、门 6 证书、
+   四级认证与审批链接线、`cortex-playground` 骨架、LLM 提议器；SOTA 轴仍沿 R168 对 `MR` 残余做 0 CNY 离线
+   定价后另立预登记按需派发。

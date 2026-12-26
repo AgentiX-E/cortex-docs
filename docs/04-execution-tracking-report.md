@@ -65371,3 +65371,84 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   与门 3 闭包（`materializeRl` / `diffDocuments` / `fingerprintQuads`）；随后门 4 SHACL、门 5 查询、
   门 6 证书、四级认证接线；`cortex-playground` 骨架。下一步（SOTA 轴）：沿 R168 结论对 `MR` 残余
   （读者聚合 + 高秩被裁）做 0 CNY 离线定价后另立预登记，再按需派发。
+
+
+## §236.372 第 172 轮：门 2 一致性 + 门 3 闭包装配（`assembleConsistency` / `materializeDeclaredClosure` / `diffDeclaredDocuments`），SOTA 位置不变
+
+**一、做了什么**
+
+1. **范围决定**：按附件计划与「产品优先、SOTA 轴按需」的路径，本轮装配门 2 的四项内核调用
+   （`checkFact` / `checkEdge` / `buildKnowledgeUnit` / `licensedEdgeTypes`）与门 3 的三项
+   （`materializeRl` / `diffDocuments` / `fingerprintQuads`）；不派发付费 run，不新造判定规则。
+2. **门 2**（`packages/cortex-ingestion/src/assembly/consistency.ts`）：`assembleConsistency(input)` 先逐条
+   `checkFact`、逐条 `checkEdge`（frame + 事实映射为上下文），把每条内核 finding 连同元素 id 一次返回
+   （`facts: FactFinding[]`、`edges: EdgeFinding[]`）；两者皆空才调用 `buildKnowledgeUnit`（重复 id、未接地、
+   未记录借用、未表示标记的唯一权威），保留其顺序（重复 id → 事实 → 边）。`policy` 必填（`strict` 拒绝失联
+   标记、`record` 在 `unresolved` 记账）。**真实陷阱**：内核用 `policy === 'strict'` 判定，其他字符串都会
+   滑入 `record`（fail-open）——JSON 里拼错 `"stric"` 会静默放行；CLI 拒绝非 `strict|record` 的声明（exit 1）。
+   `licensedEdgeTypes` 经 `checkEdge` 到达（`unlicensed-type` detail 已写出连接词与许可类型），不重复包装。
+3. **门 3**（`src/assembly/closure.ts`）：`materializeDeclaredClosure(quads, options)` → `materializeRlGuarded`，
+   `onTruncated` 必填（`report` 暴露 `datatypePairs.truncated`；`refuse` 返回内核具名原因
+   `datatypePairLimit reached before all pairs were compared`），并把种子指纹（`fingerprintQuads(quads)`）与
+   闭包指纹（`closure.fingerprint`）并置。`diffDeclaredDocuments(from, to)` → `diffDocuments` 固定顺序变更表 +
+   两侧 `compileDeclaredOntology` 指纹。
+4. **CLI**（`tools/cortex-ingest.mjs`）：新增 `--unit unit.json`、`--closure quads.json [--on-truncated report|refuse]`、
+   `--diff from.json to.json`；顺手修掉旧漏洞——`--policy` 原先只在带 `--fold` 时校验，`--policy bogus` 被静默
+   忽略，现在一律 exit 2。门读数放在 summary 内（读数即结果，exit 0）；`--learn`/`--ground` 拒绝 exit 1；用法
+   错误 exit 2。e2e 试跑：门 2 通过 `{policy:"strict",facts:2,edges:1,unresolved:[]}`；未许可边 → `unlicensed-type`
+   （`so` licenses `["before","after","during"]`）；`record` 臂 `{edges:0,unresolved:["so"]}`；policy 拼错 → exit 1；
+   门 3 closure `{iterations:3, reachedFixpoint:true, quads:8, derived:6}`；diff → 3 项变更（class-added /
+   class-relabelled / property-replaced）；`--policy bogus` 与 `--on-truncated` 无 `--closure` 均 exit 2。
+5. **外部调研（本轮联网，写入 `PLAN-INGESTION-PLAYGROUND.md` §10 与英文设计稿 §6.3）**：
+   - W3C OWL 2 测试集归档 `all.rdf`（2009-11-18）489 例；W3C 结果汇总 355 approved + 19 extra-credit，其中
+     RL 种类 **70 approved**（DL 266 / EL 65 / QL 45）；Schneider & Mainzer (2009) 的 RL/RDF 规则语言一致性
+     套件 **>700 例**。
+   - W3C SHACL 测试集 core **121 个 Validate 用例**；实现报告 TopBraid/RDFUnit 121/121（100%）、pySHACL
+     119/121（99%）、Corese 98/121（81%）——R173+ 门 4 的验收对照。
+   - Regino & Dos Reis (2025, GenAIK)：LLM 做 RDF 三元组校验（类/属性对齐、URI 规范化、语义一致性、句法
+     正确性）四任务，领域泛化、语义漂移与需 HITL 仍是开放问题；Kim et al. (2026, ACL)「LLM as KG Refiner」：
+     判官式删除过滤抬高精确率但损覆盖；Kumar et al. (2025)：三视角验证（语义合理性 0.79、本体接地类型
+     兼容 0.84、结构重要性 ResourceRank 0.94）。→ 支撑确定性内核门先判、LLM 仅 draft、拒绝具名不整卡丢弃。
+6. **文档**：`cortex` 英文设计稿 §6 表（门 2/3 状态）、新增 §6.3、§10 状态（100 测试 / 12 文件 / 17 文件
+   100%×4 / 1,163 孤儿 / 89 例）；包 README 新增门 2/3 示例；`cortex-docs` 的 `PLAN-INGESTION-PLAYGROUND.md`
+   头部/§3/§6 E4/§10（调研）/§11（落地）、`03`、`04 §236.372`、`07 §69`、`10 §30`。
+
+**二、验证**
+
+- `packages/cortex-ingestion`：**100 测试 / 12 文件**全过（+6 `consistency.test.ts`：整套通过、逐条事实 finding
+  （bad-span/bad-type/bad-frame）、事实+边混合 finding（unlicensed/dangling/derived）、干净元素集进单元层报
+  重复 id、未接地在单元层拒绝、strict 拒失联标记 / record 记 `so`；+7 `closure.test.ts`：RL 不动点 + 种子
+  指纹、集合无关（乱序+重复指纹一致）、report 下截断可见、refuse 下具名拒绝、矛盾见证 `cax-dw`、diff 固定
+  顺序 + 双侧指纹、同文档零变更）；**17 个可执行文件逐文件 100%×4**（语句/分支/函数/行）。
+- 导出普查：`node tools/export-census.mjs --check` 通过（**1,163 已知孤儿 / 32 组**，1,163 声明点）；新增
+  9 个类型进入 `ingestion-assembly-surface`（9 → **18**）；门 2/3 首次调用 `materializeRlGuarded`、
+  `MarkerPolicy`、`UnitProblem`、`RlGuardOptions` 使 `ontology-public-surface` 251 → **249**、
+  `core-llm-node-surface` 198 → **196**；总量 exports 2,711 → 2,723、withCaller 1,553 → 1,560。
+- `manual:check`：10 页 / **89 例**编译通过、3 契约表 93/93；`test_card_vault_vectors` 11 passed（断言同步 89）；
+  `docs-crosscheck` 82/83（1 skipped，407 文档）；`format` 通过（`closure.test.ts` 经 prettier 修正）。
+- 安装冒烟：6 包、**1,131 文件、5,107 KiB**。
+- 全仓 `pnpm check`（`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`）：build / lint / typecheck 通过；`test:tools`
+  **4641 passed / 50 skipped / 331 subtests**（425.60 s）；shell 守卫 83 片段洁净；各包 vitest 全绿——cortex-core
+  113 文件 / 2,714 测试、cortex-ai 29 / 514、cortex-storage 15 / 195、cortex-ingestion 12 / 100、cortex-eval
+  198 / 4,652、cortex-memory 183 / 2,574；`coverage:gate` **346 文件 × 4 维通过**（25 exempt、0 ratcheted；
+  cortex-ingestion 17 文件 100.00×4）；capability ledger 44 行 0 gap；acceptance 47 行；readings 29 条；
+  prereg-status 30 断言；exit 0。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（其 Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。门 1–3 全部装配完成（门 1：`declareDocuments`/`compileOntology`/`foldNamedGraphs`；
+  门 2：`checkFact`/`checkEdge`/`buildKnowledgeUnit`；门 3：`materializeRlGuarded`/`diffDocuments`/`fingerprintQuads`）。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：门 4 SHACL（`validateShapes` + W3C SHACL core 121 例读数）、门 5 查询、门 6 证书、四级
+  认证与审批链接线、`cortex-playground` 骨架、LLM 提议器；SOTA 轴：沿 R168 结论对 `MR` 残余做 0 CNY 离线
+  定价后另立预登记按需派发。

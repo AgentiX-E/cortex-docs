@@ -13076,3 +13076,23 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   331 subtests、各包 vitest 全绿、`coverage:gate` 344 文件×4 通过、`docs-crosscheck` 82/83、`format` 通过）。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；刊例 ¥0，
   累计 guard ¥1090.109243。
+
+### 第 172 轮：门 2 一致性与门 3 闭包（`checkFact`/`checkEdge`/`buildKnowledgeUnit` + `materializeRlGuarded`/`diffDocuments`/`fingerprintQuads`）
+
+- **落点**：`packages/cortex-ingestion/src/assembly/{consistency.ts,closure.ts}`；`src/index.ts` 导出；
+  `tools/cortex-ingest.mjs` 新增 `--unit` / `--closure` / `--on-truncated` / `--diff`；README 新增门 2/3 示例。
+- **面**：`assembleConsistency`（逐条 `checkFact`/`checkEdge` 收集全部 finding，元素皆净才跑 `buildKnowledgeUnit`；
+  `policy` 必填，CLI 拒绝非 `strict|record`——修掉内核 `=== 'strict'` 的 fail-open 拼写风险）；
+  `materializeDeclaredClosure`（`onTruncated` 必填；种子指纹 + 闭包指纹并置；截断具名拒绝）；
+  `diffDeclaredDocuments`（固定顺序变更表 + 两侧编译指纹）。
+- **顺手修复**：`--policy` 仅在带 `--fold` 时校验的旧漏洞（不带 `--fold` 的非法 `--policy` 曾被静默忽略），
+  现在一律 exit 2。
+- **外部调研**：W3C OWL 2 测试集 489 例（355 approved + 19 extra-credit；RL 70 approved）；Schneider & Mainzer
+  (2009) RL/RDF 套件 >700 例；W3C SHACL 测试集 121 例（TopBraid/RDFUnit 121/121、pySHACL 119/121）；
+  Regino & Dos Reis (2025) LLM 三元组校验四任务仍存领域泛化/语义漂移；Kim et al. (2026) 判官删除过滤损覆盖；
+  Kumar et al. (2025) 三视角验证（类型兼容 0.84、结构重要性 0.94）。写入 `PLAN-INGESTION-PLAYGROUND.md` §10。
+- **测试/覆盖**：摄取包 **100 测试 / 12 文件**（+13），17 个可执行文件逐文件 100%×4；导出普查
+  `ingestion-assembly-surface` 9→18、`ontology-public-surface` 251→249、`core-llm-node-surface` 198→196
+  （总数 1,158→1,163 / 32 组）；`manual:check` 10 页 / 89 例；`test_card_vault_vectors` 同步 89。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
+  累计 guard ¥1090.109243。

@@ -417,3 +417,22 @@
   `docs-crosscheck` 82/83。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 30. 本轮更新（§236.372，第 172 轮）
+
+- **门 2 一致性格**：`assembleConsistency(input)` —— 逐条 `checkFact` / 逐条 `checkEdge`（frame + 事实映射）
+  收集全部 finding（带元素 id，内核问题原文），元素皆净才调用 `buildKnowledgeUnit`（重复 id / 未接地 /
+  未记录借用 / 未表示标记的唯一权威，保留其顺序）。`policy` 必填（`strict|record`）；CLI 拒绝拼写错误
+  的 policy（内核 `=== 'strict'` 的 fail-open 洞）。`licensedEdgeTypes` 经 `checkEdge` 到达，不包装。
+- **门 3 闭包**：`materializeDeclaredClosure(quads, { onTruncated })`（`report` 暴露
+  `datatypePairs.truncated`；`refuse` 返回内核具名原因；种子指纹与闭包指纹并置）；
+  `diffDeclaredDocuments(from, to)`（`diffDocuments` 固定顺序变更表 + 两侧 `compileOntology` 指纹）。
+- **证据面**：`consistency.test.ts` 6 项 + `closure.test.ts` 7 项；摄取包 **100 测试 / 12 文件**；
+  17 个可执行文件逐文件 100%×4。
+- **CLI**：`--unit` / `--closure [--on-truncated]` / `--diff from to`；修掉 `--policy` 无 `--fold` 时被静默忽略；
+  门读数在 summary 内（exit 0），链拒绝 exit 1，用法错误 exit 2。
+- **门禁**：导出普查 `ingestion-assembly-surface` 9→18、`ontology-public-surface` 251→249、
+  `core-llm-node-surface` 198→196（总数 1,163 / 32 组）；`manual:check` 10 页 / 89 例；`install-smoke` 6 包；
+  全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。
