@@ -65205,6 +65205,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - `packages/cortex-ingestion`：62 个测试 / 7 个测试文件全过；覆盖率可执行文件逐文件 100%
   （语句/分支/函数/行），`contracts.ts`（纯类型）与 `index.ts`（纯 barrel）为 0/0 的 nothing-to-execute。
 - 导出普查：`node tools/export-census.mjs --check` 通过（无基线外新增孤儿）。
+- CI：cortex 头 `43058153` 的 Verify 与 Push on master 均 success；cortex-docs 头 `c054a0c9` 的
+  check-analysis-record success。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
   open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。
 - 本地门禁（与 `pnpm check` 同一组脚本逐项实跑）：build / lint / typecheck 通过；`test:tools` 4641 passed / 50 skipped / 331 subtests（`test_card_vault_vectors` 11 passed，10 页 / 86 例）；各包 vitest 全绿——cortex-core 113 文件 / 2714 测试、cortex-ai 29 / 514、cortex-storage 15 / 195、cortex-ingestion 7 / 62、cortex-eval 198 / 4652、cortex-memory 183 / 2574；`coverage-per-file` 通过（340 文件 × 4 维、25 exempt、0 ratcheted；cortex-ingestion 11 文件 100%×4）；`acceptance-check` 47 行不变；`docs-crosscheck` 82/83、1 skipped、407 文档；`format` 通过；`release:signal` YES；`prereg-status` 通过。
