@@ -65435,7 +65435,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   prereg-status 30 断言；exit 0。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
   cortex-docs open issues 0 / open PR 0（其 Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
-- CI：推送后回填。
+- CI：cortex 头 `e22e43da` 的 `Verify` 与 `Push on master` 均 success（`Verify library` 于 16:20 收尾，其余 PostgreSQL /
+  Firefox / browser suites 已先通过）；cortex-docs 头 `396d5b9c` 的 `check-analysis-record` success。
 
 **三、成本**
 
