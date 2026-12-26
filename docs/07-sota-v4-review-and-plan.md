@@ -4708,3 +4708,31 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   `pnpm check` exit 0；覆盖率门 372 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 99 例；
   `install-smoke` 7 包 / 1,218 文件 / 5,293 KiB；导出普查 1,282 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 77 第 180 轮：抽取式知识问答 + `xlsx` 解码器，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户获得可核对、确定性的抽取式知识问答与 `POST /api/qa` 路由；
+  `cortex-ingestion` 内置解码器 9 → 10，XLSX 复用已有 zip + XML 扫描层），SOTA 读数不变。
+- **知识问答**：`qa.ts`——停用词/单字符过滤、问题词去重保序；段落得分 = Σ 词项出现次数，0 分不命中；
+  分数降序同分保序；`QA_MAX_HITS = 5`、`QA_MAX_CITATIONS = 3`；答案取最高分段落中词项出现最多的句子，
+  必为引用段落子串；`empty-question`/`no-terms`/`no-passages`/`no-match` 命名结果；参数错误抛具名错。
+  `qaComponent` 闭合摘要（计数 + 结果徽章），`renderQaPage` 转义问题/答案/命中列表。
+- **路由**：`POST /api/qa` 接收 `{question, passages: [{id, text}]}` 返回 `{answer}`；形状错误 400 具名，
+  无匹配 200（`outcome: 'no-match'`）。
+- **解码器**：`xlsx.ts` 读 `xl/worksheets/sheet1.xml` 与 `xl/sharedStrings.xml`，每非空行一个 `row` 块
+  （`cells` 按列号排序列字母键，`text` 为 TAB 连接，投影 LF 连接），共享/内联/布尔/缓存值解析，具名拒绝；
+  `test_xlsx_interop.py` 2 项 Python `zipfile` 真实互操作。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 10 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx）+ SPI 可注入；
+  相对 Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍**非 SOTA**，最快路径更新为：
+  PDF → Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹（XLSX 成本最低，本轮已落）。
+- **外部证据**：TREC 问答赛道抽取式 QA 与答案抽取；BM25 家族词项打分（Robertson & Zaragoza 2009）；
+  ECMA-376 SpreadsheetML（sheetData/row/c/sharedStrings/t、缓存值、日期序列号）；Unstructured / Docling /
+  Tika 格式宽度；诚实边界：不是问答榜单，能力由本仓测试度量。
+- **验收**：`cortex-playground` 164 测试 / 14 文件、15 可执行模块 100×4；`cortex-ingestion` 210 测试 /
+  23 文件、全可执行文件 100×4；`test_xlsx_interop.py` 2 项；全仓 `pnpm check` exit 0；覆盖率门
+  375 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 101 例；`install-smoke` 7 包 / 1,227 文件 / 5,313 KiB；
+  导出普查 1,288 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

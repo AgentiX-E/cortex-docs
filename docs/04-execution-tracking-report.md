@@ -66079,3 +66079,88 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；门户状态跨刷新持久化与宿主鉴权；更多解码器
   （PDF/XLSX 起步）；LLM 提议器（provider-agnostic）。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后
   另立预登记按需派发。
+
+---
+
+## §236.380 第 180 轮：抽取式知识问答（词频排序、句子抽取、引用、`POST /api/qa`）+ `xlsx` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/qa.ts`（新增，纯模块，100×4，9 项测试）**：`Passage {id, text}`、
+   `QaHit {id, score, matched}`、`QaOutcome = 'answered' | 'empty-question' | 'no-terms' | 'no-passages' |
+   'no-match'`、`QaAnswer {question, terms, outcome, answer, citations, hits}`；常量
+   `QA_MIN_TERM_LENGTH = 2`、`QA_MAX_HITS = 5`、`QA_MAX_CITATIONS = 3`；封闭停用词表（36 个英文功能词）。
+   `askKnowledge(question, passages)`：小写字母数字切词 → 去停用词与单字符 → 去重保序为 `terms`；段落
+   得分 = Σ 词项出现次数，0 分不命中；按分数降序、同分保持段落顺序；截取前 5 个 hit，前 3 个 id 作
+   `citations`；答案取最高分段落按句（`.` `!` `?` 后空白或换行）切分后词项出现最多的句子（去首尾空白）；
+   四个命名结果 `answer: null`；参数非字符串/非数组/段落缺非空 id 或非字符串 text 抛具名错误。
+2. **`packages/cortex-playground/src/qa-view.ts`（新增，100×4，5 项测试）**：`qaComponent` 闭合面板（terms、
+   hits、citations 三个计数 + `answered`（product）或结果名（gap）徽章），不含问答文本。
+3. **`packages/cortex-playground/src/portal.ts`（修改）**：`renderQaPage` 输出摘要面板、转义问题、转义答案
+   （无匹配时 `No passage matched the question.`）与命中列表（转义 id、分数、命中词项）；组件被拒抛
+   `portal refused the question view: ...`；新增 `.pg-answer`/`.pg-hits`/`.pg-hit` 样式。
+4. **`packages/cortex-playground/src/node/server.ts`（修改，+3 项测试）**：`POST /api/qa`，请求体
+   `{question, passages: [{id, text}]}` → `{answer}`；非对象、question 非字符串、passages 非数组、任一段落
+   缺非空 id 或非字符串 text 为 400 具名错误；无匹配仍 200（`outcome: 'no-match'`）。包入口导出
+   `askKnowledge`、`QA_*` 常量、`qaComponent`、`renderQaPage` 与 `Passage`/`QaHit`/`QaOutcome`/`QaAnswer`。
+5. **`packages/cortex-ingestion/src/adapters/structured/xlsx.ts`（新增，第 10 个内置解码器，100×4，14 项
+   测试）**：读 `xl/worksheets/sheet1.xml` 与可选 `xl/sharedStrings.xml`（复用 `archive/zip.ts` 与
+   `text/markup.ts` 的 quote 感知标签结束扫描）；每非空行一个 `row` 块，`cells` 以列字母为键按列号排序
+   （`AA` 在 `Z` 之后），`text` 为各值以 TAB 连接，投影为行以 LF 连接；共享字符串拼接 `<t>` run、内联
+   字符串读 `<is>`、`t="b"` 输出 `true/false`、其余读缓存 `<v>`（公式不求值）；`labels {role: 'row',
+   sheet: 'sheet1'}`；XML 实体与数字字符引用解码（代理/越界保留原文）；无单元格值 `empty`；缺工作表、
+   坏 ZIP/条目、未闭合 row/c/v/is/t、共享字符串索引越界/非整数、非 A1 引用与缺 `r` 属性均 `decode-failed
+   'xlsx: ...'`；`registry/builtin.ts` 注册第 10 适配器，`spi/contracts.ts` 注释更新，包入口导出
+   `xlsxAdapter`；`tools/__tests__/test_xlsx_interop.py` 2 项用 Python `zipfile.ZIP_DEFLATED` 真实 XLSX
+   验收（含缺工作表部拒绝）。
+6. **文档**：`cortex` 英文设计稿（头部 ten slices through round 180、§4 xlsx 行与新段、新增 §7.6 知识问答、
+   §9 E9 行并闭合、§10 Status after round 180）、根 README、两包 README（+2 可编译示例，`manual:check`
+   101 例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§26 外部调研/§27 落地）、
+   `03`、`04 §236.380`、`07 §77`、`10 §38`；导出普查基线重建 1,288 孤儿 / 33 组（6 个问答导出记入 rationale）。
+
+**二、验证**
+
+- `cortex-playground`：**164 测试 / 14 文件**（`qa.test.ts` 9、`qa-view.test.ts` 5 新增、`server.test.ts`
+  17 → 20；`cards` 20、`cards-view` 4、`card-store` 5、`queue` 24、`store` 5、`upload` 13、`agui` 16、
+  `approval` 16、`capability-map` 6、`components` 18、`portal` 3），全部 15 个可执行模块
+  statements/branches/functions/lines **100/100/100/100**；`index.ts` 与 `src/node/index.ts` 记
+  nothing-to-execute；lint / typecheck / build 通过。
+- `cortex-ingestion`：**210 测试 / 23 文件**（`xlsx.test.ts` 14 新增），全部可执行文件 **100×4**
+  （30 文件 100.00×4）。
+- `tools/__tests__/test_xlsx_interop.py` 2 项通过；`test_docx_interop.py` 2 项、`test_playground_server.py`
+  4 项通过。
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,040 测试 / 576 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 210/23、eval 4,652/198、memory 2,574/183、playground 164/14）；
+  `test:tools` **4,654 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **375 文件
+  × 4 维**（27 exempt、0 ratcheted；ingestion 30 文件 100.00×4、playground 15 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings:check` 29（8 recomputed / 12 one-shot / 9 input）；`docs:crosscheck` 82/83（1 skipped，407 文档）；
+  `manual:check` **11 页 / 101 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,227 文件 / 5,313 KiB**；
+  `publish-metadata` 7×13=91 规则 0 red；`ledger:check` 44 行 0 gap；导出普查 **1,288 孤儿 / 33 组**；
+  `entry-guard` all entries hold；`format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
+- CI：cortex 头 @@HEADC@@ 的 `Push on master`、`Verify` 与 cortex-docs 头 @@HEADD@@ 的
+  `check-analysis-record` 均 success（提交后回填实际哈希）。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E9 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件
+  交互应用、持久审批队列与 HTTP/SSE 服务、记忆卡片数据模型与双端存储协同（CRDT、remove-wins 墓碑、
+  卡片路由）、抽取式知识问答（`qa.ts` 词频排序 + 句子抽取 + 引用、`qaComponent`/`renderQaPage`、
+  `POST /api/qa`）；仍未做：本体推理视图、浏览器 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联、
+  服务鉴权、流恢复（按 AG-UI 断流重跑新 runId）、LLM 提议器（生成式问答）。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 10 种 + SPI，相对
+  Unstructured / Docling / Tika 仍非 SOTA，最快路径更新为 **PDF → Parquet → SQL DDL → DSN → Wiki →
+  CodeGraph → 计划轨迹**（XLSX 复用 zip + XML 层成本最低，本轮先落）。
+- 下一步（产品侧）：本体推理视图（闭合组件读标签图/子类闭包）；浏览器 OPFS/IndexedDB 持久绑定与
+  `cortex-memory` 卡片关联；门户状态跨刷新持久化与宿主鉴权；更多解码器（PDF 起步）；LLM 提议器
+  （provider-agnostic，生成式问答沿用本轮的引用纪律）。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后
+  另立预登记按需派发。

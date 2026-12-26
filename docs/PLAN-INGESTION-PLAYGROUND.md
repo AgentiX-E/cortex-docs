@@ -1,13 +1,14 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 179 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **9 个内置解码器**（`csv` / `tsv` /
-> `jsonl` / `markdown` / `transcript` / `html` / `xml` / `eml` / `docx`）+ 锚点 + 物理目录 + `ingest` + 学习链 +
-> 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（第四级 `certified` 由证书封签驱动）+ 纯函数
-> archive 层（RFC 1951 raw inflate + ZIP 读取）（196 测试 / 22 文件、逐文件 100% 覆盖率）；
-> `cortex-playground` 落地 **记忆卡片与双端存储同步**（`cards.ts` 状态型 CRDT + 版本向量 + remove-wins 墓碑、
-> `cards-view.ts` 闭合组件摘要、`./node` 卡片文件存储、`GET /cards` 与 `/api/cards*` 路由、`--cards` 参数），
-> 仍含 持久审批队列、**HTTP/SSE 门户服务**（能力地图 / 上传读数 / 审批暂停与恢复路由，AG-UI SSE 帧）与
-> `tools/playground-server.mjs`（147 测试 / 12 文件、逐文件 100%×4，E6 + E7 传输门 + 新增并闭合 E8 记忆卡片门）。
+> 状态：第 180 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **10 个内置解码器**（`csv` / `tsv` /
+> `jsonl` / `markdown` / `transcript` / `html` / `xml` / `eml` / `docx` / `xlsx`）+ 锚点 + 物理目录 + `ingest` +
+> 学习链 + 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（第四级 `certified` 由证书封签驱动）+
+> 纯函数 archive 层（RFC 1951 raw inflate + ZIP 读取）（210 测试 / 23 文件、逐文件 100% 覆盖率）；
+> `cortex-playground` 落地 **抽取式知识问答**（`qa.ts` 词频检索 + 句子抽取 + 引用、`qa-view.ts` 闭合摘要、
+> `renderQaPage`、`POST /api/qa`），仍含记忆卡片与双端存储同步（`cards.ts` 状态型 CRDT + 版本向量 + remove-wins
+> 墓碑、卡片路由、`--cards` 参数）、持久审批队列、**HTTP/SSE 门户服务**（能力地图 / 上传读数 / 知识问答 / 审批
+> 暂停与恢复路由，AG-UI SSE 帧）与 `tools/playground-server.mjs`（164 测试 / 14 文件、逐文件 100%×4，
+> E6 + E7 传输门 + E8 记忆卡片门 + 新增并闭合 E9 知识问答门）。
 > 英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
@@ -97,11 +98,12 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
    学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
-2. **更多适配器**：PDF/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 9 种：csv/tsv/
-   jsonl/markdown/transcript/html/xml/eml/docx，见 §19 / §23 / §25）。
-3. **`cortex-playground` 其余面**：知识问答与本体推理视图、浏览器端 OPFS/IndexedDB 持久绑定与
-   `cortex-memory` 卡片关联、路由认证/租户；HTTP/SSE 传输与持久审批队列已在 R178 落地，记忆卡片数据模型
-   与双端存储协同协议（CRDT 合并、remove-wins 墓碑、HTTP 路由）已在 R179 落地（见 §23 / §25）。
+2. **更多适配器**：PDF/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 10 种：csv/tsv/
+   jsonl/markdown/transcript/html/xml/eml/docx/xlsx，见 §19 / §23 / §25 / §27）。
+3. **`cortex-playground` 其余面**：本体推理视图、浏览器端 OPFS/IndexedDB 持久绑定与 `cortex-memory`
+   卡片关联、路由认证/租户、生成式（LLM 提议器）问答；HTTP/SSE 传输与持久审批队列已在 R178 落地，
+   记忆卡片与双端存储协同（CRDT 合并、remove-wins 墓碑、HTTP 路由）已在 R179 落地，抽取式知识问答
+   （词频排序 + 句子抽取 + 引用 + `POST /api/qa`）已在 R180 落地（见 §23 / §25 / §27）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
@@ -111,6 +113,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 > R177 已完成：`cortex-playground` 增上传读数面（`readUpload` / `uploadComponent` / `renderUploadPage`、依赖 `cortex-ingestion`）与单文件交互式应用 `tools/playground-app.mjs`（哈希钉死 CSP、页内解码上传、审批卡暂停/恢复/重放幂等）。
 > R178 已完成：`cortex-playground` 增持久审批队列（`queue.ts`）与 `./node` 子路径（`store.ts` 原子落盘、`server.ts` HTTP/SSE 路由与 `startPlaygroundServer`），新增 `tools/playground-server.mjs`；`cortex-ingestion` 增 `xml` 与 `eml` 解码器及共享 `text/markup.ts`；E7 传输门闭合。
 > R179 已完成：`cortex-playground` 增记忆卡片与双端存储协同（`cards.ts` 状态型 CRDT + 版本向量 + remove-wins 墓碑、`cards-view.ts` 摘要组件、`./node/card-store.ts` 原子卡片文件、`/cards` 与 `/api/cards*` 路由、`tools/playground-server.mjs --cards`），E8 记忆卡片门闭合；`cortex-ingestion` 增纯函数 archive 层（`archive/inflate.ts` RFC 1951 raw inflate、`archive/zip.ts` ZIP 读取）与 `docx` 解码器（第 9 内置格式）。
+> R180 已完成：`cortex-playground` 增抽取式知识问答（`qa.ts` 停用词/词频排序/句子抽取/引用与命名结果、`qa-view.ts` 闭合摘要组件、`renderQaPage`、`POST /api/qa` 路由），E9 知识问答门闭合；`cortex-ingestion` 增 `xlsx` 解码器（第 10 内置格式，复用 zip + XML 扫描层）。
 
 ---
 
@@ -836,3 +839,68 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 8. **未做（下一步）**：知识问答与本体推理视图；浏览器端 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；
    路由认证/租户隔离；卡片冲突自动合并策略的 LLM 提议；PDF/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph 解码器；
    非身份 CTE 的 `eml`。
+
+
+---
+
+## 26. 第 180 轮外部调研：抽取式问答、BM25 词频排序与 SpreadsheetML（XLSX）
+
+1. **抽取式问答与答案句子选择（TREC QA）**：TREC 问答赛道（TREC-8 至 TREC-13，Voorhees & Tice）把问答拆成
+   「文档/段落检索 → 答案抽取」两段，答案是被引文段落的一个片段而非生成文本，评测以 MRR / 精确匹配衡量
+   片段定位。本轮 `askKnowledge` 采用同一形状的最小实现：先以问题词项在段落中的出现频次排序（返回命中与
+   得分），再在最高分段落内按句切分（句末 `.` `!` `?` 或换行）取包含词项次数最多的那句作为答案，答案必为
+   引用段落的子串，且给出最多 3 个引用 id。优点：可核对、确定性、零模型调用；边界：不做同义/词形归并，
+   不做跨段综合。
+2. **词项打分（BM25 家族）**：Robertson & Zaragoza《The Probabilistic Relevance Framework: BM25 and Beyond》
+   （FnTIR 2009）给出 tf 饱和与文档长度归一化；本轮在无全局语料统计（无平均长度、无 df）的最小形态下采用
+   「词项在段落内出现次数求和」作为得分，命中只在 >0 时产生，按分数降序、同分保持段落顺序（与语言无关的
+   全序）。停用词表封闭列出（36 个英文功能词），最短词项长度 2，问题词去重保首现顺序。
+3. **OOXML SpreadsheetML（ECMA-376 Part 1）**：工作簿为 ZIP 包；`xl/worksheets/sheet1.xml` 的 `sheetData`
+   内是 `row` 与 `c`（`r` 为 A1 引用、`t` 为类型：`s` 共享字符串、`inlineStr` 内联、`b` 布尔、`str` 公式串、
+   `e` 错误），`xl/sharedStrings.xml` 的 `si` 内含一个或多个 `t`（富文本 run 拼接）；数值单元格保存缓存值
+   `<v>`，公式 `<f>` 不在此求值。日期在 OOXML 中以序列号存储，需结合 `numFmt`/样式表解释——本轮明确
+   不读样式表，保持原值。
+4. **竞品格式宽度（仍非 SOTA）**：Unstructured（40+ 扩展名，含 XLSX/DOCX/PDF）、Docling（PDF/DOCX/PPTX/
+   XLSX/HTML 等 + 版面/表格识别）、Apache Tika（1,000+ 媒体类型）。本轮内置 10 种（+`xlsx`），仍只是
+   零头；最快最低成本路径更新为 **PDF → Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹**
+   （XLSX 复用已有 zip + XML 扫描层，成本低于 PDF，先行落地；PDF 需新文档模型/字体编码）。
+5. **诚实边界**：以上为规范/文献/竞品文档参照，非榜单成绩；问答与解码能力由本仓测试度量（本轮新增
+   14 项 xlsx vitest、9 项 qa vitest、5 项 qa 视图 vitest、3 项服务路由 vitest 与 2 项 Python `zipfile`
+   真实 XLSX 互操作 pytest）。
+
+---
+
+## 27. 第 180 轮落地：抽取式知识问答 + `xlsx` 解码器
+
+1. **`cortex-playground/src/qa.ts`（新增，纯模块，100×4，9 项测试）**：
+   - 契约：`Passage {id, text}`、`QaHit {id, score, matched}`、`QaOutcome = 'answered' | 'empty-question' |
+     'no-terms' | 'no-passages' | 'no-match'`、`QaAnswer {question, terms, outcome, answer, citations, hits}`；
+     常量 `QA_MIN_TERM_LENGTH = 2`、`QA_MAX_HITS = 5`、`QA_MAX_CITATIONS = 3`。
+   - `askKnowledge(question, passages)`：小写字母数字切词 → 去停用词与单字符 → 去重保序为 `terms`；
+     段落得分 = Σ 各词项出现次数；0 分不命中；按分数降序、同分保持段落顺序；截取前 5 个 hit，
+     前 3 个 id 作 `citations`；答案取最高分段落按句切分后词项出现最多的句子（去首尾空白）；
+     `empty-question` / `no-terms` / `no-passages` / `no-match` 为命名结果（`answer: null`）；
+     参数非字符串/非数组/段落缺非空 id 或非字符串 text 抛具名错误。
+2. **`cortex-playground/src/qa-view.ts` + `portal.ts`（新增/修改，100×4，5 项测试）**：`qaComponent` 闭合
+   面板（terms / hits / citations 三个计数 + `answered`（product 调）或结果名（gap 调）徽章，不含问答文本）；
+   `renderQaPage` 输出摘要面板、转义的问题、转义的答案（无匹配时 `No passage matched the question.`）与命中
+   列表（转义 id、分数、命中词项）；组件被拒抛 `portal refused the question view: ...`。
+3. **`cortex-playground/src/node/server.ts`（修改，+3 项测试）**：新增 `POST /api/qa`，请求体
+   `{question, passages: [{id, text}]}` → `{answer}`；非对象、question 非字符串、passages 非数组、任一段落
+   缺少非空 id 或字符串 text 均为 400 具名错误；未匹配仍 200（`outcome: 'no-match'`）。包入口导出
+   `askKnowledge`、`QA_*` 常量、`qaComponent`、`renderQaPage` 与相关类型。
+4. **`cortex-ingestion/src/adapters/structured/xlsx.ts`（新增，第 10 个内置解码器，100×4，14 项测试）**：
+   读 `xl/worksheets/sheet1.xml` 与可选 `xl/sharedStrings.xml`；每非空行一个 `row` 块，`cells` 以列字母为键
+   按列号排序（`AA` 在 `Z` 之后），`text` 为各值以 TAB 连接，整体投影为行以 LF 连接；共享字符串拼接
+   `<t>` run、内联字符串读 `<is>`、`t="b"` 映射 `true/false`、其余读缓存 `<v>`；`labels {role: 'row',
+   sheet: 'sheet1'}`；无单元格值 `empty`；缺工作表、坏 ZIP/条目、未闭合 row/c/v/is/t、共享字符串索引越界、
+   非 A1 引用与缺 `r` 属性均 `decode-failed 'xlsx: ...'`；`registry/builtin.ts` 注册第 10 适配器，
+   `spi/contracts.ts` 注释更新，包入口导出 `xlsxAdapter`；`test_xlsx_interop.py` 2 项用 Python `zipfile`
+   真实 XLSX 验收。
+5. **文档与门禁**：`cortex` 英文设计稿头部 / §4（xlsx 行与新段）/ 新增 §7.6（问答契约、边界、视图、路由、
+   外部参照、未做）/ §9（E9 行并闭合）/ §10；根 README 与两包 README（+2 可编译示例，`manual:check`
+   11 页 / 101 例）；`cortex-docs` 本文件、`03`、`04 §236.380`、`07 §77`、`10 §38`；导出普查基线重建
+   1,288 孤儿 / 33 组（新增 6 个问答常量/类型/页面导出，记入 rationale）。
+6. **未做（下一步）**：本体推理视图；浏览器端 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；
+   路由认证/租户；LLM 提议器与生成式问答；PDF/Parquet/SQL DDL/DSN/Wiki/CodeGraph 解码器；`eml` 非身份
+   CTE；问答的词形归并与跨段综合。

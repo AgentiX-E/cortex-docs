@@ -13279,3 +13279,25 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   **196 测试 / 22 文件**、全可执行文件 **100×4**；覆盖率门 **372 文件 × 4 维**（27 exempt）；`manual:check`
   **11 页 / 99 例**；`install-smoke` **7 包 / 1,218 文件 / 5,293 KiB**；导出普查 **1,282 孤儿 / 33 组**；
   全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 180 轮：抽取式知识问答 + `xlsx` 解码器
+
+- **`cortex-playground/src/qa.ts`（新增，纯模块，100×4，9 项测试）**：`askKnowledge(question, passages)` 小写
+  字母数字切词 → 去停用词与单字符 → 去重保序；段落得分 = Σ 词项出现次数，0 分不命中，降序同分保序；
+  截取前 `QA_MAX_HITS = 5`，前 `QA_MAX_CITATIONS = 3` 作引用；答案取最高分段落中词项最多的句子；
+  `empty-question`/`no-terms`/`no-passages`/`no-match` 命名结果；参数错误抛具名错。
+- **`cortex-playground/src/qa-view.ts` + `portal.ts`（5 项测试）**：`qaComponent` 闭合摘要（计数 + 结果徽章）；
+  `renderQaPage` 转义渲染问题、答案与命中列表，组件被拒具名抛错。
+- **`cortex-playground/src/node/server.ts`（+3 项测试）**：`POST /api/qa`（`{question, passages}` → `{answer}`，
+  形状错 400 具名，无匹配仍 200）。
+- **`cortex-ingestion/src/adapters/structured/xlsx.ts`（第 10 个内置解码器，100×4，14 项测试）**：读
+  `xl/worksheets/sheet1.xml` 与 `xl/sharedStrings.xml`；每非空行一个 `row` 块，`cells` 按列号排序列字母键，
+  `text` 为 TAB 连接，投影 LF 连接；共享字符串拼接 `<t>` run、内联 `<is>`、布尔 `true/false`、其余缓存 `<v>`；
+  `labels {role:'row', sheet:'sheet1'}`；缺工作表/结构未闭合/索引越界/非 A1 引用均具名拒绝；
+  `test_xlsx_interop.py` 2 项 Python `zipfile` 真实互操作。
+- **外部调研**：TREC 抽取式问答、BM25 词频打分、ECMA-376 SpreadsheetML、竞品格式宽度；写入
+  `PLAN-INGESTION-PLAYGROUND.md` §26/§27。
+- **门禁**：`cortex-playground` **164 测试 / 14 文件**、15 可执行模块 **100×4**；`cortex-ingestion`
+  **210 测试 / 23 文件**、全可执行文件 **100×4**；覆盖率门 **375 文件 × 4 维**（27 exempt）；`manual:check`
+  **11 页 / 101 例**；`install-smoke` **7 包 / 1,227 文件 / 5,313 KiB**；导出普查 **1,288 孤儿 / 33 组**；
+  全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

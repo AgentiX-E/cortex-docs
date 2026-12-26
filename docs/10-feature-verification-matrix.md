@@ -606,3 +606,24 @@
   exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 38. 本轮更新（§236.380，第 180 轮）
+
+- **`cortex-playground/src/qa.ts`（新增，9 项测试）**：`askKnowledge(question, passages)` 抽取式问答——
+  停用词/单字符过滤、词项去重保序；段落得分 = Σ 词项出现次数，0 分不命中；分数降序同分保序；
+  `QA_MAX_HITS = 5`、`QA_MAX_CITATIONS = 3`；答案取最高分段落词项最多的句子；四个命名结果；参数
+  错误抛具名错。
+- **`cortex-playground/src/qa-view.ts` + `portal.ts`（5 项测试）**：`qaComponent` 闭合摘要（terms/hits/
+  citations 计数 + 结果徽章）；`renderQaPage` 转义问题、答案与命中列表，组件被拒具名抛错。
+- **`cortex-playground/src/node/server.ts`（+3 项测试）**：`POST /api/qa` 形状校验（非对象/问题非字符串/
+  passages 非数组/段落缺 id 或 text → 400 具名）与 200 应答（含 `no-match`）。
+- **`cortex-ingestion/src/adapters/structured/xlsx.ts`（第 10 解码器，14 项测试）**：读 `sheet1.xml` 与
+  `sharedStrings.xml`；`row` 块、`cells` 按列号排序列字母键、TAB 连接文本与 LF 投影 span；共享/内联/
+  布尔/缓存值；具名拒绝；注册并导出 `xlsxAdapter`；`test_xlsx_interop.py` 2 项真实互操作。
+- **证据面**：`cortex-playground` **164 测试 / 14 文件**，15 可执行模块 **100%×4**；`cortex-ingestion`
+  **210 测试 / 23 文件**，全可执行文件 **100%×4**；覆盖率门 **375 文件 × 4 维**（27 exempt，0
+  ratcheted）；`manual:check` **11 页 / 101 例**；`install-smoke` 7 包 / **1,227 文件 / 5,313 KiB**；导出普查
+  **1,288 孤儿 / 33 组**；`test:tools` **4,654 passed / 50 skipped / 331 subtests**；全仓 `pnpm check`
+  exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。
