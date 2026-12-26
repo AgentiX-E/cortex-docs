@@ -65976,3 +65976,106 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   存储协同（浏览器 OPFS/IndexedDB + 远程 `cortex-storage`）；门户状态跨刷新持久化与宿主鉴权；更多
   解码器（PDF/DOCX/XLSX 起步）；LLM 提议器（provider-agnostic）。SOTA 轴：沿 R168 对 `MR` 残余做
   0 CNY 离线定价后另立预登记按需派发。
+
+---
+
+## §236.379 第 179 轮：记忆卡片 + 双端记忆协同（CRDT 合并、remove-wins 墓碑、卡片路由）+ `docx` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/cards.ts`（新增，纯模块，100×4，20 项测试）**：状态型 CRDT 记忆
+   卡片副本。`CARD_REPLICA_VERSION = 1`；`MemoryCard {id, text, tags, createdAt, updatedAt, deleted,
+   stamp: {counter, replica}, seen: Record<replica, counter>}`；`emptyCardReplica(replica)` 校验副本名
+   （`^[A-Za-z0-9][A-Za-z0-9._:-]*$`）；`putCard(replica, draft, at)` 校验 id/text/tags/at、意外字段、
+   重复/空 tag，保留 `createdAt`，下一计数 = max(stamp, seen) + 1 并写入 `seen[replica]`；
+   `forgetCard(replica, id, at)` 将活卡替换为 `deleted: true, text: '', tags: []` 墓碑（保留 createdAt），
+   未知 id `unknown-card`（路由 404），重复遗忘返回同一对象 `replay: true`；`serialiseCardReplica`
+   稳定 JSON（seen 键排序、末尾换行），`parseCardReplica` / `parseCardReplicaText` 逐字段逐 `card N`
+   具名抛错（版本、JSON、stamp 计数、seen、重复 id、墓碑带文本/tags 等），读入按 id 排序；
+   `mergeCardReplicas(local, remote)` 拒绝同名副本，内容一致进 `inSync` 并经 `joinMeta` 合并 seen
+   （逐 replica 最大）与 stamp（保留较大），`seen` 严格支配判侧向，否则按 `delete-wins` /
+   `newer-stamp` / `content-order` 结算冲突并报 `{appliedToLocal, appliedToRemote, inSync, conflicts}`，
+   合并对称、幂等、两侧字节一致。
+2. **`packages/cortex-playground/src/cards-view.ts`（新增，4 项测试）**：`cardsComponent(replica)` 返回
+   闭合组件（panel + replica 名、卡片总数、活跃数、已遗忘数），不含任何卡片文本。
+3. **`packages/cortex-playground/src/portal.ts`（修改）**：`renderCardsPage(replica)` 经
+   `renderComponent` 装配摘要组件（被拒抛 `portal refused the card summary: ...`），逐卡
+   `escapeHtml` 转义输出，墓碑行标记 `pg-card-forgotten`，空态文案，CSP 沿用 `default-src 'none'`。
+4. **`packages/cortex-playground/src/node/io.ts`（新增，5 项测试）**：抽出 `writeTextAtomic`（建父目录 →
+   写 `<file>.tmp` → rename），`store.ts` 的 `openQueueFile` 改为复用。
+5. **`packages/cortex-playground/src/node/card-store.ts`（新增，5 项测试）**：`openCardFile(file, replica
+   = 'portal')` 缺文件空副本、坏文件具名错、原子写。
+6. **`packages/cortex-playground/src/node/server.ts`（修改，17 项测试合计）**：`PlaygroundServerOptions`
+   新增可选 `cards?: CardStore`（缺省时卡片路由 404，行为向后兼容）；新增 `GET /cards`、`GET /api/cards`、
+   `POST /api/cards`（失败 400 具名问题列表）、`POST /api/cards/forget`（未知 404、其余 400）、
+   `POST /api/cards/sync`（解析失败 400、同名副本 400、合并落盘后返回 `{server, client, report}`）。
+7. **`tools/playground-server.mjs`（修改）**：新增 `--cards FILE`（默认 `.cortex-playground/cards.json`，
+   启动行打印路径）；`test_playground_server.py` 4 项（新增浏览器副本同步 → 重启后仍在）。
+8. **`packages/cortex-ingestion/src/archive/inflate.ts`（新增，100×4，13 项测试）**：纯函数 RFC 1951 raw
+   inflate——stored / fixed-Huffman / dynamic-Huffman 块，LSB-first 位读，码长表 repeat 16/17/18，
+   `MAX_INFLATED_BYTES = 16 MiB` 防解压炸弹；BTYPE 3、截断、过订阅树、非法 Huffman 码、长度符号 >285、
+   距离符号 >29、距离超起点、stored 补码失配、缺块尾均具名 `{ok: false, detail}`。不依赖 `node:zlib`。
+9. **`packages/cortex-ingestion/src/archive/zip.ts`（新增，100×4，13 项测试）**：`readZip` 从尾部搜索
+   EOCD 并校验 comment 长度恰至文件尾、单一中央目录遍历、`ZIP_MAX_ENTRIES = 1024`，拒绝截断、多盘、
+   ZIP64、加密、坏中央目录/本地头；`readZipEntry` 支持 method 0（stored 须长度相等）与 8（deflate 调
+   `inflateRaw` 并核对解压长度），其余方法具名拒绝。
+10. **`packages/cortex-ingestion/src/adapters/structured/docx.ts`（新增，第 9 个内置解码器，100×4，
+    8 项测试）**：`docxAdapter` 读 ZIP 中 `word/document.xml`；`w:p` 段落成 `block` 块，`w:t` 文本、
+    `w:tab`→`\t`、`w:br`/`w:cr`→`\n`，五预定义实体与数字字符引用解码（越界/代理保留原文）；输出
+    `id: p-N`、`span` 按 LF 连接投影、`labels {role: 'paragraph'}`；无正文 `empty 'docx source has no
+    paragraph text'`，ZIP/XML 结构错误 `decode-failed 'docx: ...'`；`registry/builtin.ts` 注册为第 9
+    适配器，`spi/contracts.ts` 注释更新，包入口导出 `docxAdapter`；`test_docx_interop.py` 2 项用 Python
+    `zipfile.ZIP_DEFLATED` 构造真实 DOCX 校验互操作。
+11. **文档**：`cortex` 英文设计稿（头部 nine slices through round 179、§4 docx 行与 archive 层说明、
+    §7.4 未做项更新、新增 §7.5 记忆卡片与双端同步、§9 E8 行并闭合、§10 Status after round 179）、根
+    README、两包 README（+2 可编译示例，`manual:check` 99 例）；`cortex-docs` 本文件、
+    `PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§24 外部调研/§25 落地）、`03`、`04 §236.379`、`07 §76`、
+    `10 §37`；导出普查基线重建 1,282 孤儿 / 33 组。
+
+**二、验证**
+
+- `cortex-playground`：**147 测试 / 12 文件**（`cards.test.ts` 20、`cards-view.test.ts` 4、
+  `card-store.test.ts` 5 新增，`server.test.ts` 13 → 17；`queue` 24、`store` 5、`upload` 13、`agui` 16、
+  `approval` 16、`capability-map` 6、`components` 18、`portal` 3），全部 13 个可执行模块
+  statements/branches/functions/lines **100/100/100/100**；`index.ts` 与 `src/node/index.ts` 记
+  nothing-to-execute；lint / typecheck / build 通过。
+- `cortex-ingestion`：**196 测试 / 22 文件**（`inflate.test.ts` 13、`zip.test.ts` 13、`docx.test.ts` 8
+  新增），全部可执行文件 **100×4**。
+- `tools/__tests__/test_playground_server.py` 4 项通过（含 `--cards` 与跨进程重启后双端合并结果仍在）；
+  `tools/__tests__/test_docx_interop.py` 2 项通过。
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,009 测试 / 573 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 196/22、eval 4,652/198、memory 2,574/183、playground 147/12）；
+  `test:tools` **4,652 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **372 文件 × 4 维**
+  （27 exempt、0 ratcheted；ingestion 29 文件 100.00×4、playground 13 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings:check` 29（8 recomputed / 12 one-shot / 9 input）；`docs:crosscheck` 82/83（1 skipped，
+  407 文档）；`manual:check` **11 页 / 99 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 /
+  1,218 文件 / 5,293 KiB**（ingestion 96 文件 144 KiB、playground 48 文件 101 KiB）；`publish-metadata`
+  7×13=91 规则 0 red；`ledger:check` 44 行 0 gap；导出普查 **1,282 孤儿 / 33 组**；`entry-guard`
+  all entries hold；`format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
+- CI：cortex 头 HEAD 的 `Push on master`、`Verify` 与 cortex-docs 头 HEAD 的
+  `check-analysis-record` 均 success（提交后回填实际哈希）。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E8 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件
+  交互应用、持久审批队列与 HTTP/SSE 服务、记忆卡片数据模型与双端存储协同（`cards.ts` 10Y 状态型
+  CRDT + 版本向量 + remove-wins 墓碑、`cardsComponent` / `renderCardsPage`、`openCardFile`、
+  `/cards` 与 `/api/cards*` 五路由、`--cards`）；仍未做：知识问答、本体推理视图、浏览器 OPFS/IndexedDB
+  持久绑定与 `cortex-memory` 卡片关联、服务鉴权、流恢复（按 AG-UI 断流重跑新 runId）、LLM 提议器。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 9 种 + SPI，相对
+  Unstructured / Docling / Tika 仍非 SOTA，最快路径变为 **PDF → XLSX → Parquet → SQL DDL → DSN → Wiki
+  → CodeGraph → 计划轨迹**（DOCX 本轮已落）。
+- 下一步（产品侧）：知识问答与本体推理视图（读 `cortex-core` 查询/推理面，闭合组件）；浏览器
+  OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；门户状态跨刷新持久化与宿主鉴权；更多解码器
+  （PDF/XLSX 起步）；LLM 提议器（provider-agnostic）。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后
+  另立预登记按需派发。

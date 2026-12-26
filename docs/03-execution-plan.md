@@ -13247,3 +13247,35 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   / 19 文件**、全可执行文件 **100×4**；覆盖率门 **365 文件 × 4 维**（27 exempt）；`manual:check`
   **11 页 / 97 例**；`install-smoke` **7 包 / 1,197 文件 / 5,246 KiB**；导出普查 **1,264 孤儿 / 33 组**；
   全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 179 轮：记忆卡片 + 双端记忆协同（CRDT 合并、remove-wins 墓碑、卡片路由）+ `docx` 解码器
+
+- **`cortex-playground/src/cards.ts`（新增，纯模块，100×4，20 项测试）**：状态型 CRDT 记忆卡片副本
+  `{ version: 1, replica, cards }`，每卡带 `stamp {counter, replica}` 与 `seen` 版本向量；`putCard`
+  保留 `createdAt`、bump 计数；`forgetCard` 写墓碑（清空 text/tags、保留宗系）并支持同向重放返回同一
+  对象；`parseCardReplica` / `parseCardReplicaText` 逐字段逐卡具名校验；`mergeCardReplicas` 内容一致时
+  `joinMeta`（逐 replica 最大计数），严格支配判侧向，冲突按 `delete-wins` / `newer-stamp` /
+  `content-order` 确定性结算并报 `appliedToLocal` / `appliedToRemote` / `inSync` / `conflicts`。
+- **`cortex-playground/src/cards-view.ts` + `portal.ts`（4 项测试）**：`cardsComponent` 闭合组件摘要
+  （不含卡片文本）；`renderCardsPage` 转义渲染全部卡片与墓碑，组件被拒时抛具名错。
+- **`cortex-playground/src/node/io.ts` + `card-store.ts`（各 5 项测试）**：抽出 `writeTextAtomic`
+  （mkdir → `<file>.tmp` → rename）；`openCardFile` 缺文件空副本、坏文件具名错、原子写。
+- **`cortex-playground/src/node/server.ts` 路由（17 项测试合计）**：可选 `cards?: CardStore`；`GET /cards`、
+  `GET /api/cards`、`POST /api/cards`、`POST /api/cards/forget`、`POST /api/cards/sync`（解析 → 拒同名副本 →
+  合并 → 落盘 → 双侧收敛快照与报告）；`tools/playground-server.mjs --cards FILE`；pytest 4 项（含重启后
+  双端合并结果仍在）。
+- **`cortex-ingestion/src/archive/inflate.ts` + `zip.ts`（新增，各 13 项测试）**：纯函数 RFC 1951 raw
+  inflate（stored / fixed / dynamic Huffman、码长表 repeat、16 MiB 上限防解压炸弹、全部错误具名
+  `{ok:false, detail}`）；ZIP 读取（尾定位 EOCD 并校验 comment 长度、单一中央目录遍历、1,024 条上限、
+  单盘/非加密/非 ZIP64、method 0 与 8、解压长度核对）。
+- **`cortex-ingestion/src/adapters/structured/docx.ts`（第 9 个内置解码器，8 项测试）**：读
+  `word/document.xml`，段落成 `block` 块（`w:t`/`w:tab`/`w:br`/`w:cr`）、五实体与数字字符引用解码、
+  `span` 按 LF 投影、`labels {role: 'paragraph'}`；无正文 `empty`、结构错 `decode-failed` 具名拒绝；
+  `zipfile.ZIP_DEFLATED` 真实 DOCX 互操作 pytest 2 项。
+- **外部调研**：状态型 CRDT（Shapiro 等）、版本向量（Parker 等）、remove-wins 墓碑、local-first 同步
+  （Kleppmann 等 / Automerge）、RFC 1951、ZIP/APPNOTE、OOXML DOCX、竞品格式宽度；写入
+  `PLAN-INGESTION-PLAYGROUND.md` §24/§25。
+- **门禁**：`cortex-playground` **147 测试 / 12 文件**、13 可执行模块 **100×4**；`cortex-ingestion`
+  **196 测试 / 22 文件**、全可执行文件 **100×4**；覆盖率门 **372 文件 × 4 维**（27 exempt）；`manual:check`
+  **11 页 / 99 例**；`install-smoke` **7 包 / 1,218 文件 / 5,293 KiB**；导出普查 **1,282 孤儿 / 33 组**；
+  全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

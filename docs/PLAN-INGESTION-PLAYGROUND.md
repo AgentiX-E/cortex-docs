@@ -1,11 +1,13 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 178 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **8 个内置解码器**（`csv` / `tsv` /
-> `jsonl` / `markdown` / `transcript` / `html` / `xml` / `eml`）+ 锚点 + 物理目录 + `ingest` + 学习链 +
-> 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（162 测试 / 19 文件、逐文件 100% 覆盖率）；
-> `cortex-playground` 落地 **持久审批队列**（`queue.ts` 纯转移 + `./node` 原子文件存储）、**HTTP/SSE 门户服务**
-> （能力地图 / 上传读数 / 审批暂停与恢复路由，AG-UI SSE 帧）与 `tools/playground-server.mjs`（114 测试 / 9 文件、
-> 九模块 100%×4，E6 闭合 + 新增并闭合 E7 传输门）。
+> 状态：第 179 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **9 个内置解码器**（`csv` / `tsv` /
+> `jsonl` / `markdown` / `transcript` / `html` / `xml` / `eml` / `docx`）+ 锚点 + 物理目录 + `ingest` + 学习链 +
+> 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（第四级 `certified` 由证书封签驱动）+ 纯函数
+> archive 层（RFC 1951 raw inflate + ZIP 读取）（196 测试 / 22 文件、逐文件 100% 覆盖率）；
+> `cortex-playground` 落地 **记忆卡片与双端存储同步**（`cards.ts` 状态型 CRDT + 版本向量 + remove-wins 墓碑、
+> `cards-view.ts` 闭合组件摘要、`./node` 卡片文件存储、`GET /cards` 与 `/api/cards*` 路由、`--cards` 参数），
+> 仍含 持久审批队列、**HTTP/SSE 门户服务**（能力地图 / 上传读数 / 审批暂停与恢复路由，AG-UI SSE 帧）与
+> `tools/playground-server.mjs`（147 测试 / 12 文件、逐文件 100%×4，E6 + E7 传输门 + 新增并闭合 E8 记忆卡片门）。
 > 英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
@@ -95,11 +97,11 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
    学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
-2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 8 种：csv/tsv/
-   jsonl/markdown/transcript/html/xml/eml，见 §19 / §23）。
-3. **`cortex-playground` 其余面**：知识问答与本体推理视图、记忆卡片与双端记忆协同（OPFS/IndexedDB 接
-   `cortex-memory`）、浏览器端审批队列持久化与双端同步、路由认证/租户；HTTP/SSE 传输与持久审批队列已在
-   R178 落地（`./node` 子路径 + `tools/playground-server.mjs`，见 §23）。
+2. **更多适配器**：PDF/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 9 种：csv/tsv/
+   jsonl/markdown/transcript/html/xml/eml/docx，见 §19 / §23 / §25）。
+3. **`cortex-playground` 其余面**：知识问答与本体推理视图、浏览器端 OPFS/IndexedDB 持久绑定与
+   `cortex-memory` 卡片关联、路由认证/租户；HTTP/SSE 传输与持久审批队列已在 R178 落地，记忆卡片数据模型
+   与双端存储协同协议（CRDT 合并、remove-wins 墓碑、HTTP 路由）已在 R179 落地（见 §23 / §25）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
@@ -108,6 +110,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 > R176 已完成：`cortex-ingestion` 增 `tsv`（与 csv 共用 `createDelimitedAdapter`）与 `html`（最内层块、原始内部标记 + `visibleText`）；`cortex-playground` 增 AG-UI run 面（`foldRun` / `applyJsonPatch` / `approvalInterrupt` / `pauseForApproval` / `validateResume` / `resumeDecision`）。
 > R177 已完成：`cortex-playground` 增上传读数面（`readUpload` / `uploadComponent` / `renderUploadPage`、依赖 `cortex-ingestion`）与单文件交互式应用 `tools/playground-app.mjs`（哈希钉死 CSP、页内解码上传、审批卡暂停/恢复/重放幂等）。
 > R178 已完成：`cortex-playground` 增持久审批队列（`queue.ts`）与 `./node` 子路径（`store.ts` 原子落盘、`server.ts` HTTP/SSE 路由与 `startPlaygroundServer`），新增 `tools/playground-server.mjs`；`cortex-ingestion` 增 `xml` 与 `eml` 解码器及共享 `text/markup.ts`；E7 传输门闭合。
+> R179 已完成：`cortex-playground` 增记忆卡片与双端存储协同（`cards.ts` 状态型 CRDT + 版本向量 + remove-wins 墓碑、`cards-view.ts` 摘要组件、`./node/card-store.ts` 原子卡片文件、`/cards` 与 `/api/cards*` 路由、`tools/playground-server.mjs --cards`），E8 记忆卡片门闭合；`cortex-ingestion` 增纯函数 archive 层（`archive/inflate.ts` RFC 1951 raw inflate、`archive/zip.ts` ZIP 读取）与 `docx` 解码器（第 9 内置格式）。
 
 ---
 
@@ -745,3 +748,91 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    基线重建 1,264 孤儿 / 33 组。
 6. **未做（下一步）**：知识问答与本体推理视图；记忆卡片与双端存储协同（OPFS/IndexedDB 接 `cortex-memory`）；
    浏览器端队列持久化与双端同步；路由认证/租户隔离；PDF 起步的解码器宽度；LLM 提议器；ERA-SHACL 真实数据对照。
+
+---
+
+## 24. 第 179 轮外部调研：CRDT 双端同步、墓碑与 DOCX/OOXML 容器
+
+1. **状态型 CRDT（state-based CRDT / CvRDT）**：Shapiro, Preguiça, Baquero, Zawirski《Conflict-Free
+   Replicated Data Types》（SSS 2011；INRIA RR-7687）给出 join-semilattice 判据：副本状态两两合并**交换、
+   结合、幂等**，无需协调即可收敛。本轮卡片副本合并直接以该判据设计：`mergeCardReplicas` 的每张卡以
+   `canonicalContent` 判定可见内容是否一致，一致时 `joinMeta` 取逐 `replica` 最大计数（`seen` 的逐键 max = join）
+   并保留较大 `(counter, replica)` 章，保证合并对称且重复合并幂等。
+2. **版本向量（version vectors）**：Parker et al.《Detection of Mutual Inconsistency in Distributed Systems》
+   （IEEE TSE 1983）；Baquero & Moura 的 *version vector* 概要（crdt.tech glossary）。本轮用
+   `seen: Record<replica, counter>` 作因果历史：`dominates(a, b)` 要求所有条目 ≥ 且至少一项 >，严格支配才判
+   一侧更新；完全相等再退到全序 `(counter, replica)` 字典序，相等再按 canonical JSON 字典序
+   （`content-order`），使并发冲突有确定赢家、两侧合并结果字节一致。
+3. **Remove-wins / tombstone**：集合 CRDT 的 remove-wins 语义（Shapiro 2011 §3；crdt.tech *OR-Set* /
+   *tombstone*）。本轮遗忘即写入 `deleted: true, text: '', tags: []` 墓碑并保留 `createdAt`，bump 计数与
+   `seen`；并发「编辑 vs 遗忘」冲突由墓碑胜（`delete-wins`），重复遗忘为幂等重放（返回同一对象）。
+4. **Local-first 与同步引擎**：Kleppmann et al.《Local-first software: you own your data, in spite of the
+   cloud》（Onward! 2019）与 *Automerge*（Kleppmann & Beresford, PaPoC 2018 / MOBIUKS 2018）确立「多副本 +
+   最终收敛 + 可离线」的产品模型；本轮只做**两台副本**（浏览器 + 服务器）之间交换完整快照的最小同步原语：
+   `POST /api/cards/sync` 一次请求完成双侧合并，响应带 `appliedToLocal` / `appliedToRemote` / `inSync` /
+   `conflicts` 的确定性报告，两个方向以同一函数结算。
+5. **RFC 1951 raw DEFLATE 与 ZIP 容器**：RFC 1951（zlib 压缩格式）定义 stored / fixed-Huffman /
+   dynamic-Huffman 三类块、长度/距离码表与码长表；PKWARE APPNOTE（ZIP 格式）定义本地文件头 ↔ 中央目录 ↔
+   EOCD 结构、压缩方法 0/8、单盘与非 ZIP64 限制。OOXML（ECMA-376 Part 4）把 DOCX 定义为 ZIP 包，正文在
+   `word/document.xml`，段落 `w:p`、文本 `w:t`、制表 `w:tab`、换行 `w:br` / `w:cr`、XML 预定义五实体。
+   本轮以纯函数实现 inflate 与 ZIP 读（不引 `node:zlib`、不依赖 Node，浏览器同构），仅读 `word/document.xml`，
+   不解析样式/批注/页眉页脚/修订删除。
+6. **竞品格式宽度（仍非 SOTA）**：Unstructured（40+ 扩展名，含 PDF/DOCX/XLSX/PPTX/EML/MSG/EPUB/图像),
+   Docling（PDF/DOCX/PPTX/XLSX/HTML/Markdown/AsciiDoc + 版面/表格/公式识别），Apache Tika（1,000+ 媒体
+   类型）。本轮内置 9 种（+`docx`），仍只是竞品宽度的零头；最快最低成本的宽度路径不变：**PDF → DOCX（已落）
+   → XLSX → Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹**。
+7. **诚实边界**：以上为协议/规范与竞品文档参照，非榜单成绩；CRDT 性质（交换/结合/幂等、remove-wins、
+   冲突确定性）由本仓测试逐条度量，DOCX 互操作由 Python 标准库 `zipfile` 生成的真实包度量。
+
+---
+
+## 25. 第 179 轮落地：记忆卡片 + 双端同步（CRDT 合并、remove-wins 墓碑、卡片路由）+ `docx` 解码器
+
+1. **`cortex-playground/src/cards.ts`（新增，纯模块，100×4，20 项测试）**：
+   - 契约：`CARD_REPLICA_VERSION = 1`；`CardStamp {counter, replica}`、`CardSeen = Record<replica, counter>`、
+     `MemoryCard {id, text, tags, createdAt, updatedAt, deleted, stamp, seen}`、`CardReplica {version, replica,
+     cards}`；`emptyCardReplica(replica)` 拒不合 `^[A-Za-z0-9][A-Za-z0-9._:-]*$` 的副本名。
+   - 写入：`putCard(replica, draft, at)` 校验 id/text/tags/at 与意外字段、重复 tag、空 tag，保留 `createdAt`，
+     下一计数 = max(全部 stamp 与 seen) + 1，写入 `seen[replica.replica]`；`forgetCard(replica, id, at)` 写墓碑，
+     未知 id `unknown-card`、无效参数 400 具名；重复遗忘返回同一 `replica` 对象的 `replay: true`。
+   - 序列化：`serialiseCardReplica` 稳定 JSON（`seen` 键排序、末尾换行）；`parseCardReplica` /
+     `parseCardReplicaText` 逐字段逐 `card N` 具名抛错（坏版本、坏 JSON、stamp 非正计数/意外字段、seen 非法键
+     或 0、重复 id、墓碑仍带文本或标签、tags 形状等），读入按 id 排序。
+   - 合并：`mergeCardReplicas(local, remote)` 拒绝同名副本；单侧卡计入 `appliedToLocal` / `appliedToRemote`；
+     内容一致进 `inSync` 并用 `joinMeta` 合并 `seen`/`stamp`；`seen` 严格支配判侧向；否则冲突按
+     `ConflictResolution = 'delete-wins' | 'newer-stamp' | 'content-order'` 结算（都删同样走全序），报告
+     `{appliedToLocal, appliedToRemote, inSync, conflicts}`，两侧收敛结果字节一致、重复合并幂等。
+2. **`cortex-playground/src/cards-view.ts` + `portal.ts`（新增/修改，100×4，4 项测试）**：`cardsComponent(replica)`
+   返回闭合组件（`panel` + replica 名、总卡数、活跃数、已遗忘数；不含卡片文本）；`renderCardsPage(replica)`
+   用 `renderComponent` 装配并把每张卡经 `escapeHtml` 转义成列表项（墓碑行标记 forgotten，空态文案），
+   组件被目录拒绝时抛 `portal refused the card summary: ...`；页面 CSP 沿用 `default-src 'none'`。
+3. **`cortex-playground/src/node/io.ts` + `card-store.ts`（新增/修改，100×4，各 5 项测试）**：抽出
+   `writeTextAtomic(file, text)`（mkdir 父目录 → 写 `<file>.tmp` → rename），`openQueueFile` 与
+   `openCardFile` 复用；`openCardFile(file, replica = 'portal')` 缺文件读为空副本、存在则解析（坏文件具名抛错）。
+4. **`cortex-playground/src/node/server.ts` 路由（修改，100×4，17 项测试合计）**：`PlaygroundServerOptions`
+   增可选 `cards?: CardStore`（缺省卡片路由 404，与前版本行为一致）：
+   `GET /cards`（转义卡片页）、`GET /api/cards`（`{replica}`）、`POST /api/cards`（`putCard`，400 具名）、
+   `POST /api/cards/forget`（未知 id 404、其余 400，成功 `{replica, card, replay}`）、
+   `POST /api/cards/sync`（`parseCardReplica` → 拒同名副本 → `mergeCardReplicas` → 落盘 → `{server, client,
+   report}`）。`tools/playground-server.mjs` 增 `--cards FILE`（默认 `.cortex-playground/cards.json`，启动行
+   打印 cards 路径）。pytest `test_playground_server.py` 4 项（含跨进程重启后双端合并结果仍在）。
+5. **`cortex-ingestion/src/archive/inflate.ts` + `zip.ts`（新增，100×4，各 13 项测试）**：
+   - `inflateRaw(bytes)`：纯函数 RFC 1951（stored / fixed / dynamic Huffman、码长表 repeat、LSB-first 位读），
+     `MAX_INFLATED_BYTES = 16 MiB` 防解压炸弹；BTYPE 3、截断、过订阅树、非法码、长度符号 >285、距离符号 >29、
+     距离超输出起点、stored 补码失配、缺终止码均具名 `{ok: false, detail}`（不抛异常）。
+   - `readZip(bytes)`：从尾部定位 EOCD 并校验 comment 长度恰至文件尾，单一遍历中央目录；`ZIP_MAX_ENTRIES = 1024`；
+     仅单盘、非加密、非 ZIP64；`readZipEntry` 支持 method 0（stored）与 8（deflate，调 `inflateRaw` 并核对
+     解压长度等于声明），其余方法具名拒绝。
+6. **`cortex-ingestion/src/adapters/structured/docx.ts`（新增，第 9 个内置解码器，100×4，8 项测试）**：
+   `FORMAT_ID = 'docx'`、版本 `1`、扩展 `.docx`；读 ZIP 中 `word/document.xml`；段落 `w:p` 成 `block` 块，
+   `w:t` 文本拼接、`w:tab`→`\t`、`w:br`/`w:cr`→`\n`，XML 五实体与数字字符引用解码（越界/代理保留原文），
+   输出 `id: p-N`、`span` 按 LF 连接投影、`labels: {role: 'paragraph'}`；忽略空段；无正文 `empty
+   'docx source has no paragraph text'`；ZIP/XML 结构错误 `decode-failed 'docx: ...'`。`registry/builtin.ts`
+   注册为第 9 适配器，`spi/contracts.ts` 注释更新，包入口导出 `docxAdapter`。
+7. **文档与门禁**：`cortex` 英文设计稿头部 / §4 / §7.4 / §7.5（新增）/ §9 E8 / §10，根 README 与两包
+   README（+2 可编译示例，`manual:check` 11 页 / 99 例）；`cortex-docs` 本文件、`03`、`04 §236.379`、
+   `07 §76`、`10 §37`；导出普查基线重建 1,282 孤儿 / 33 组；pytest 新增 `test_docx_interop.py`（Python
+   `zipfile.ZIP_DEFLATED` 真实 DOCX 互操作 2 项）。
+8. **未做（下一步）**：知识问答与本体推理视图；浏览器端 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；
+   路由认证/租户隔离；卡片冲突自动合并策略的 LLM 提议；PDF/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph 解码器；
+   非身份 CTE 的 `eml`。

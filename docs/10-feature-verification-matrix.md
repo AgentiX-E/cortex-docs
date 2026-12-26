@@ -576,3 +576,33 @@
   exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 37. 本轮更新（§236.379，第 179 轮）
+
+- **`cortex-playground/src/cards.ts`（新增，20 项测试）**：状态型 CRDT 记忆卡片副本——`emptyCardReplica`
+  名校验；`putCard` 校验/保留 createdAt/bump 计数写 seen；`forgetCard` remove-wins 墓碑与重放同一对象；
+  `serialiseCardReplica` 稳定 JSON；`parseCardReplica*` 逐字段逐卡具名错；`mergeCardReplicas` 内容一致
+  `joinMeta`、严格支配判侧向、并发冲突 `delete-wins` / `newer-stamp` / `content-order`，报告
+  `appliedToLocal` / `appliedToRemote` / `inSync` / `conflicts`，对称且幂等。
+- **`cortex-playground/src/cards-view.ts` + `portal.ts`（4 项测试）**：`cardsComponent` 闭合摘要组件不含
+  文本；`renderCardsPage` 转义卡片与墓碑、组件被拒具名抛错。
+- **`cortex-playground/src/node/`（新增/修改）**：`io.ts` 抽出 `writeTextAtomic`（5 项）；`card-store.ts`
+  `openCardFile`（缺文件空副本、坏文件具名错、原子写，5 项）；`server.ts` 可选 `cards` store 与五条卡片
+  路由（`GET /cards`、`GET /api/cards`、`POST /api/cards`、`POST /api/cards/forget`、
+  `POST /api/cards/sync`，缺省 404，17 项测试合计）。
+- **`tools/playground-server.mjs`**：新增 `--cards FILE`（默认 `.cortex-playground/cards.json`）；
+  `test_playground_server.py` 4 项（新增跨浏览器副本同步与重启后持久化）。
+- **`cortex-ingestion/src/archive/inflate.ts`（新增，13 项测试）**：纯函数 RFC 1951 raw inflate（stored /
+  fixed / dynamic Huffman、码长表 repeat、16 MiB 上限、全部错误具名 `{ok:false, detail}`）。
+- **`cortex-ingestion/src/archive/zip.ts`（新增，13 项测试）**：EOCD 尾定位与 comment 长度校验、单一
+  中央目录遍历、`ZIP_MAX_ENTRIES = 1024`、单盘/非加密/非 ZIP64、method 0/8、解压长度核对。
+- **`cortex-ingestion/src/adapters/structured/docx.ts`（第 9 解码器，8 项测试）**：`word/document.xml`
+  段落块、`w:tab`/`w:br`/`w:cr`、五实体与数字引用、span 按 LF 投影、`labels {role: 'paragraph'}`；
+  `docxAdapter` 注册进第 9 适配器并导出；`test_docx_interop.py` 2 项真实 DOCX 互操作。
+- **证据面**：`cortex-playground` **147 测试 / 12 文件**，13 可执行模块 **100%×4**；`cortex-ingestion`
+  **196 测试 / 22 文件**，全可执行文件 **100%×4**；覆盖率门 **372 文件 × 4 维**（27 exempt，0 ratcheted）；
+  `manual:check` **11 页 / 99 例**；`install-smoke` 7 包 / **1,218 文件 / 5,293 KiB**；导出普查
+  **1,282 孤儿 / 33 组**；`test:tools` **4,652 passed / 50 skipped / 331 subtests**；全仓 `pnpm check`
+  exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

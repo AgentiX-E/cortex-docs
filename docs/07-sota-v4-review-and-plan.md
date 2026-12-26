@@ -4674,3 +4674,37 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   文件 × 4 维（27 exempt）；`manual:check` 11 页 / 97 例；`install-smoke` 7 包 / 1,197 文件 / 5,246 KiB；
   导出普查 1,264 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 76 第 179 轮：记忆卡片 + 双端记忆协同（CRDT）+ `docx` 解码器，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户从单文件静态应用 + 审批服务扩展到带状态型 CRDT 双端同步的记忆卡片），
+  `cortex-ingestion` 内置解码器 8 → 9 并首次拥有纯函数 archive 层（RFC 1951 inflate + ZIP 读取）；
+  SOTA 读数不变。
+- **记忆卡片**：`cards.ts` 以 `{version: 1, replica, cards}` 为副本快照，每卡带 `(counter, replica)` 章与
+  `seen` 版本向量；`putCard` / `forgetCard`（remove-wins 墓碑，重放幂等）、`parseCardReplica*` 逐字段
+  具名错、`mergeCardReplicas` 对一致内容 `joinMeta`，严格支配判侧向，并发冲突按 `delete-wins` /
+  `newer-stamp` / `content-order` 确定性结算，报告 `appliedToLocal` / `appliedToRemote` / `inSync` /
+  `conflicts`；合并对称、幂等、双侧字节一致。`cardsComponent`（不含文本）+ `renderCardsPage`（转义）。
+- **同步协议**：`./node` 增 `openCardFile` 与共享 `writeTextAtomic`；`server.ts` 可选 `cards?: CardStore`，
+  新增 `GET /cards`、`GET /api/cards`、`POST /api/cards`、`POST /api/cards/forget`、
+  `POST /api/cards/sync`（浏览器副本快照 → 服务端合并 → 落盘 → 双侧收敛快照与报告）；缺省无该路由；
+  `tools/playground-server.mjs --cards FILE`；pytest 4 项含跨进程重启后仍在。
+- **解码器**：`archive/inflate.ts` 纯函数 RFC 1951（stored/fixed/dynamic、16 MiB 上限、全部错误具名）；
+  `archive/zip.ts`（EOCD 尾定位、1,024 条上限、method 0/8、ZIP64/多盘/加密具名拒绝）；`docx.ts` 读
+  `word/document.xml`，段落成块、五实体与数字引用、span 按 LF 投影、`labels {role: 'paragraph'}`；
+  `zipfile` 真实 DOCX 互操作 pytest 2 项。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 9 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx）+ SPI 可注入；相对
+  Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍**非 SOTA**，最快路径更新为：
+  PDF → XLSX → Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹（DOCX 本轮已落）。
+- **外部证据**：Shapiro 等 *Conflict-Free Replicated Data Types*（状态型 CRDT join-semilattice 判据）；
+  Parker 等版本向量；remove-wins / tombstone；Kleppmann 等 *Local-first software* 与 *Automerge*；
+  RFC 1951 raw DEFLATE；PKWARE APPNOTE ZIP 结构；ECMA-376 OOXML DOCX；Unstructured / Docling / Tika
+  格式宽度；诚实边界：不是门户 UI 榜单，能力由本仓测试度量。
+- **验收**：`cortex-playground` 147 测试 / 12 文件、13 可执行模块 100×4；`cortex-ingestion` 196 测试 /
+  22 文件、全可执行文件 100×4；`test_playground_server.py` 4 项、`test_docx_interop.py` 2 项；全仓
+  `pnpm check` exit 0；覆盖率门 372 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 99 例；
+  `install-smoke` 7 包 / 1,218 文件 / 5,293 KiB；导出普查 1,282 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
