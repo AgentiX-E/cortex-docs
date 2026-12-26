@@ -4455,7 +4455,7 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 ## 66 第 169 轮：产品侧落地 `cortex-ingestion` 第一片（SPI + 注册表 + 四个解码器 + 锚点 + 物理目录 + CLI），SOTA 位置不变
 
 - **本轮的分配**：按用户指令，本轮以产品侧为主（附件《Cortex 知识与本体管理设计优化和实现推进计划》的
-  第一片），SOTA 轴不派发付费 run（无预算消耗）；`S1` 94.55%、`C1` 5,947、`MR` 90.50% 均未变，仍非
+  第一片），SOTA 轴不派发付费 run（无预算消耗）；`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂）均未变，仍非
   SOTA（Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4；DISO
   0.9656 唯一 SOTA）。
 - **落地**：新建 `packages/cortex-ingestion`（`@agentix-e/cortex-ingestion`）：
@@ -4493,3 +4493,21 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **未做（下一步）**：`cortex-playground`（设计完成、未实现）；`KernelBinding` 执行（声明与存储已通，
   未接 `declareDocuments`/`extractCandidates`）；门 2–6；四级认证与审批链接线；更多适配器。
 - **SOTA 下一步**：沿 R168 结论 —— `MR` 残余差距（读者聚合 + 高秩被裁）离线定价后另立预登记，再按需派发。
+
+## 67 第 170 轮：产品侧内核接线第一片（装配层 + 学习链 + CLI `--learn`），SOTA 位置不变
+
+- **分配**：按用户指令继续以产品侧优先（附件计划 L2-A 起点），SOTA 轴不派发付费 run；读数不变：
+  `S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero 95.60、
+  Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、Recallium GPT-4o 90.2 同读者档；
+  DISO 0.9656 唯一 SOTA）。
+- **落地**：`cortex-ingestion` 装配层（`src/assembly/`）：`declareChunkDocuments`（`declareDocuments`，
+  chunk `{id,text}` 原样）、`assembleLearning`（`extractCandidates` → `declareTypeSpace`/`typeClaims` →
+  `discoverEdges` → `cueProposal` → `admitLearning`，六段具名拒绝）；`config` 全声明式、无内置默认；
+  CLI `--learn config.json` 宿主读文件；README/设计稿 §6.1 同步。
+- **发现**：多词候选在未声明相关 stopword 时会吞 cue 短语（`kind of protease` 成为 typed 键，导致
+  `is a kind of` 边消失）；测试与设计稿记录，展示“声明决定读数”的实证纪律。
+- **验收**：73 测试 / 8 文件、13 文件 100%×4；导出普查 `ingestion-assembly-surface`（5 类型）重建基线
+  1,158 孤儿 / 32 组 `--check` 通过；`install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 1 余项（`compileOntology`、
+  `foldNamedGraphs`）、接地链（`declareIds`/`groundMentions`）、门 2–6、`cortex-playground` 骨架；
+  SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记按需派发。

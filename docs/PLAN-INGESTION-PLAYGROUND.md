@@ -134,7 +134,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
 | E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
-| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 待做 |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R170：门 1 `declareDocuments` + 学习链已接；门 2–6 待做） |
 | E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
 | E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
 
@@ -142,8 +142,43 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 ## 7. 与 SOTA/竞品的关系
 
-- 本轮不改变 LongMemEval 读数：`S1` 94.55%（注册臂未变）、`C1` 5,947；`MR` 90.50%（`Z4B` 后）；
+- 不改变 LongMemEval 读数：`S1` 94.55%（注册臂未变）、`C1` 5,947；`MR` 89.05%（注册臂；`Z4B` 的 90.50% 未采纳）；
   仍非 SOTA（Agent Zero 95.60、Mastra OM 94.87、Recallium 98.4；DISO 0.9656 为唯一 SOTA）。
 - 摄取层的竞争面是「宽」：TencentDB 的 L0–L3 与 Wiki/CodeGraph 资产、TrustGraph 的六类抽取与七类检索；
   Cortex 的差异化仍是「深」：可重放证书、同预算配对门控、双时态与可擦除记忆生命周期。
 - 下一步 SOTA 方向仍以实证为先：`MR` 残余差距（读者聚合 + 高秩被裁）离线定价后另立预登记，再按需派发。
+
+---
+
+## 8. 第 170 轮落地：装配层与学习链（内核接线第一片）
+
+**范围**：附件计划 L2-A 的起点——把 `cortex-ingestion` 的摄取产物真正交给 `cortex-core/ontology` 的
+学习链判定，产出可复现的 `draft` 候选；不新造判定规则，不设内置词汇默认值。
+
+1. **门 1 文档声明**（`packages/cortex-ingestion/src/assembly/documents.ts`）：`declareChunkDocuments(chunks)`
+   把每个 `NormalisedChunk` 按 `{ id, text }` 原样交给 `declareDocuments`，不裁剪、不规范化、不改名——
+   `ingest` 记录的物理锚与 `admitLearning` 复核的 span 指向同一批字符；问题按内核的 `DocumentProblem[]`
+   原样返回。补上 `KernelBinding` 的执行面（此前仅声明与存储）。
+2. **学习链装配**（`src/assembly/learning.ts`）：`assembleLearning(bundle, config)` 按读序六段，
+   首次拒绝即停并具名：
+   `documents`（`declareDocuments`）→ `candidates`（`extractCandidates`）→ `types`（`declareTypeSpace`）→
+   `typing`（`typeClaims`，仅键、由声明 cue 定类型）→ `rules`（`discoverEdges`）→ `admission`
+   （`cueProposal` 零 token 臂或调用方 `proposal` → `admitLearning`）。
+   `config = { candidates, types, rules, proposal? }` 全部是调用方声明：没有内置 stopword 表、类型空间或
+   边规则；缺失即按内核问题拒绝，不做默认猜测。
+3. **一处真实陷阱（由测试记录）**：stopword 表决定多词候选能否吞掉 cue 短语。若未声明 `of`、`kind`，
+   `kind of protease` 会成为以 `ase` 结尾的 typed 多词键；meeting reader 取最长匹配，两个 mention 之间
+   不再是 `is a kind of`，`kinase → protease` 边静默消失。内核两次读数都对，差别在声明——装配测试声明
+   `['is', 'a', 'kind', 'of']` 并写明原因；设计稿 §6.1 同步。
+4. **CLI**：`node tools/cortex-ingest.mjs <uri> --learn config.json`（`config.json` 为
+   `{ candidates, types, rules, proposal? }`）。文件由宿主工具读（包内 `src/` 仍无 `node:*`）；试跑
+   `enzymes.md` → `documents 1、candidates 2、typed 2、terms [kinase:enzyme, protease:enzyme]、
+   subsumption [kinase->protease]、fabricated 0`；声明文件缺失或任一段拒绝 exit 1 并打印具名原因。
+5. **验收面**：`packages/cortex-ingestion` 73 测试 / 8 文件（+11 装配测试）；13 个可执行文件逐文件
+   100%（语句/分支/函数/行）；导出普查新增 `ingestion-assembly-surface`（5 个类型；运行时导出
+   `assembleLearning` 由 CLI `--learn` 调用、`declareChunkDocuments` 由 `learning.ts` 调用）；
+   `install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例（README 新增装配示例）；
+   `test_card_vault_vectors` 计数断言同步 87。
+6. **未做（下一步）**：`compileOntology` / `foldNamedGraphs`（门 1 余项）、门 2–6、接地链
+   （`declareIds` / `groundMentions`）、`cortex-playground` 骨架、LLM 提议器（外部草稿已可通过
+   `proposal` 进入同一门）。

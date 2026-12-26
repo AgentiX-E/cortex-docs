@@ -65225,3 +65225,70 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   → `admitLearning`/`groundMentions`）、门 2–6、`cortex-playground` 骨架（受控组件目录 + 能力地图 +
   只读服务）；下一步（SOTA 轴）：沿 R168 结论对 `MR` 残余（读者聚合 + 高秩被裁）做 0 CNY 离线定价后
   另立预登记，再按需派发。
+
+## §236.370 第 170 轮：产品侧内核接线第一片（`cortex-ingestion` 装配层：`declareChunkDocuments` + `assembleLearning` 六段具名拒绝 + CLI `--learn`），SOTA 位置不变
+
+**一、做了什么**
+
+1. **范围决定**：按用户继续「产品优先、SOTA 轴按需」的路径，本轮落在附件计划 L2-A 的起点：把
+   `cortex-ingestion` 的摄取产物真正交给 `cortex-core/ontology` 学习链判定（此前 `KernelBinding`
+   只声明与存储，没有执行面）。不派发付费 run，不新造任何判定规则。
+2. **门 1 文档声明**（`packages/cortex-ingestion/src/assembly/documents.ts`）：`declareChunkDocuments`
+   把每个 `NormalisedChunk` 按 `{ id, text }` 原样交给 `declareDocuments`，不裁剪、不规范化、不改名，
+   使 `ingest` 记录的物理锚与 `admitLearning` 复核的 span 指向同一批字符；问题以 `DocumentReading`
+   的 `DocumentProblem[]` 原样返回（空文本 `empty-text`、重复 id `duplicate-id` 有测试）。
+3. **学习链装配**（`src/assembly/learning.ts`）：`assembleLearning(bundle, config)` 按读序六段、首次
+   拒绝即停并具名：`documents`（`declareDocuments`）→ `candidates`（`extractCandidates`）→ `types`
+   （`declareTypeSpace`）→ `typing`（`typeClaims`，仅键、由声明 cue 定类型）→ `rules`（`discoverEdges`）
+   → `admission`（`cueProposal` 零 token 臂或调用方 `proposal` → `admitLearning`）。
+   `config = { candidates, types, rules, proposal? }` 全部由调用方声明：无内置 stopword 表、类型空间
+   或边规则；`types`/`proposal` 以 `unknown` 进入内核校验，避免把校验挪到调用点丢掉具名问题。
+4. **一条由测试记录的真实陷阱**：stopword 表决定多词候选能否吞掉 cue 短语。若未声明 `of`/`kind`，
+   `kind of protease` 会成以 `ase` 结尾的 typed 多词键，mention reader 取最长匹配后两 mention 之间不再
+   是 `is a kind of`，`kinase → protease` 边静默消失；内核两次读数都对，差别在声明。装配测试声明
+   `['is','a','kind','of']` 并写明原因；英文设计稿 §6.1 同步。
+5. **CLI**：`node tools/cortex-ingest.mjs <uri> --learn config.json`（`config.json` 即 `{candidates,
+   types, rules, proposal?}`）。文件由宿主工具读（包内 `src/` 仍无 `node:*`）；试跑 `enzymes.md` →
+   `documents 1、candidates 2、typed 2、terms [kinase:enzyme, protease:enzyme]、subsumption
+   [kinase->protease]、relations []、fabricated 0`；声明文件缺失或任一段拒绝均 exit 1 并打印具名原因。
+6. **同步与门禁面**：`src/index.ts` 导出装配 API（`declareChunkDocuments`、`assembleLearning` 及 5 个
+   类型）；导出普查新增 `ingestion-assembly-surface` 分组（5 类型）、重建基线 1,158 孤儿 / 32 组；
+   `test_card_vault_vectors.py` 断言手册示例数 86 → 87；README 新增装配示例（`manual:check` 10 页 /
+   87 例）；英文设计稿状态与 §6 / §6.1 / §10 更新；`cortex-docs` 的 `PLAN-INGESTION-PLAYGROUND.md`
+   §8、`03`、`07` §67、`10` §28 同轮写入；顺带更正上一轮文档里 `MR` 的读数表述（注册臂 89.05%，
+   `Z4B` 的 90.50% 未采纳）。
+   明确未做：`compileOntology` / `foldNamedGraphs`、门 2–6、接地链（`declareIds` / `groundMentions`）、
+   `cortex-playground` 骨架、LLM 提议器（外部草稿可经 `proposal` 进同一门）。
+
+**二、验证**
+
+- `packages/cortex-ingestion`：73 测试 / 8 文件全过（新增 `src/__tests__/assembly.test.ts` 11 项：
+  文档映射与排序、空文本与重复 id 拒绝、端到端学习（term span 逐一从文档切片复读等于 key、`fabricated`
+  为字面 0、`kinase → protease` 子类边）、外部错误 span 被 `span-does-not-reproduce-key` 扣留、
+  非提案 `not-a-proposal`、documents / candidates / types / rules 四段拒绝逐一触发、无 cue 匹配时
+  合法空报告）；13 个可执行文件逐文件 100%（语句/分支/函数/行），`contracts.ts` 与 `index.ts` 为
+  nothing-to-execute。
+- 导出普查：`node tools/export-census.mjs --check` 通过（1,158 已知孤儿 / 32 组；本轮令
+  `cortex-core: CandidateRefusal` 与 `cortex-ingestion: IngestionBundle` 两个旧孤儿获得调用方而从
+  基线消失——`ontology-public-surface` 256 → 255 与 `ingestion-spi-surface` 15 → 14）。
+- 安装冒烟：6 包、1,119 文件、5,088 KiB（+6 文件来自 `dist/assembly`）。
+- `manual:check`：10 页 / 87 例编译通过、3 契约表 93/93 选项；`docs-crosscheck` 82/83（1 skipped，
+  407 文档）；`format` 通过；`test:tools` 4641 passed / 50 skipped / 331 subtests（含
+  `test_card_vault_vectors` 11 passed）。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
+  open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。CI 推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4
+  −3.85；同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：门 1 余项（`compileOntology`、`foldNamedGraphs`）、接地链（`declareIds` /
+  `groundMentions`）、门 2–6、`cortex-playground` 骨架（受控组件目录 + 能力地图 + 只读服务）；下一步
+  （SOTA 轴）：沿 R168 结论对 `MR` 残余（读者聚合 + 高秩被裁）做 0 CNY 离线定价后另立预登记，再按需派发。

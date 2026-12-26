@@ -380,5 +380,20 @@
   `index.ts` nothing-to-execute。导出普查 `ingestion-spi-surface` 债项分组已登记，`--check` 通过。
 - **文档**：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（英文设计）、
   `cortex-docs/docs/PLAN-INGESTION-PLAYGROUND.md`（中文计划）、两仓 README 同步。
-- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 90.50%），仍非 SOTA；本轮刊例 ¥0，累计 guard
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳），仍非 SOTA；本轮刊例 ¥0，累计 guard
   ¥1090.109243。
+
+## 28. 本轮更新（§236.370，第 170 轮）
+
+- **内核接线第一片**：`cortex-ingestion` 新增 `src/assembly/documents.ts`（`declareChunkDocuments` → 门 1
+  `declareDocuments`）与 `src/assembly/learning.ts`（`assembleLearning`：`documents → candidates → types →
+  typing → rules → admission` 六段顺序，具名拒绝）；`config = { candidates, types, rules, proposal? }`
+  全部调用方声明，无内置默认词表/类型/规则。
+- **证据面**：装配测试 11 项（含外部 `proposal` 错误 span 被 `span-does-not-reproduce-key` 扣留；
+  5 段拒绝路径逐一触发；无 cue 匹配时合法产出空报告）；摄取包 73 测试 / 8 文件；13 文件逐文件 100%×4。
+- **CLI**：`tools/cortex-ingest.mjs <uri> --learn config.json`；试跑 `enzymes.md` →
+  `terms [kinase:enzyme, protease:enzyme]`、`subsumption [kinase->protease]`、`fabricated 0`。
+- **门禁**：导出普查 `ingestion-assembly-surface`（5 类型）重建后 `--check` 通过（1,158 孤儿 / 32 组）；
+  `install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例；`docs-crosscheck` 82/83。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

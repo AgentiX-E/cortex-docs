@@ -13046,3 +13046,17 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
 - 代码：`packages/cortex-ingestion`（SPI、注册表、markdown/csv/jsonl/transcript 解码器、锚点、物理目录、
   `ingest`）；CLI `tools/cortex-ingest.mjs`；62 测试、逐文件 100% 覆盖；`tools/install-smoke.mjs`
   `PACKAGES` 与导出普查基线同步。
+
+### 第 170 轮：内核接线第一片（装配层 + 学习链 + CLI `--learn`）
+
+- **落点**：`packages/cortex-ingestion/src/assembly/{documents.ts,learning.ts}`；
+  `tools/cortex-ingest.mjs` 新增 `--learn config.json`；`src/index.ts` 导出。
+- **面**：`declareChunkDocuments`（门 1 `declareDocuments`，chunk `{id,text}` 原样）；`assembleLearning`
+  六段顺序与具名拒绝 `documents | candidates | types | rules | admission`，`config` 全部由调用方声明
+  （无内置 stopword/类型空间/边规则默认值）；admission 默认 `cueProposal` 零 token 臂，外部 `proposal`
+  走同一 `admitLearning`（错误 span 被 `span-does-not-reproduce-key` 扣留）。
+- **测试/覆盖**：摄取包 73 测试 / 8 文件（+11），13 文件逐文件 100%×4；CLI e2e 试跑
+  `terms [kinase:enzyme, protease:enzyme]`、`subsumption [kinase->protease]`、`fabricated 0`。
+- **门禁**：导出普查增 `ingestion-assembly-surface`（5 类型）并重建基线（1,158 孤儿 / 32 组），
+  `--check` 通过；`install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例；`test_card_vault_vectors`
+  断言 87；`docs-crosscheck` 82/83 不变；SOTA 位置不变（刊例 ¥0，累计 guard ¥1090.109243）。
