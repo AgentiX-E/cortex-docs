@@ -489,8 +489,8 @@ IE 1/150、TR 0/127，是一份"产品默认长什么样"的读数，不是治�
 
 | 维度                              | 值                                                                                   | 出处                                |
 | --------------------------------- | ------------------------------------------------------------------------------------ | ----------------------------------- |
-| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->93.3%（**466.25/500**，5,939 token/问，`51813616563` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
-| 已过线的能力                      | KU <!-- reading:S2 -->89.2%、ABS <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->89.5%、TR <!-- reading:S4 -->94.3% | `evidence/longmemeval/categories.json` |
+| 端到端（LongMemEval-S，四次重复均值） | <!-- reading:S1 -->94.5% token/问，`51813616563` 注册配置）    | `evidence/longmemeval/categories.json#pooled` |
+| 已过线的能力                      | KU <!-- reading:S2 -->97.9% <!-- reading:S5 -->100.0%、MR <!-- reading:S3 -->89.0% <!-- reading:S4 -->94.9% | `evidence/longmemeval/categories.json` |
 | 未过线的能力                      | 无（`MR` 4.5 点余量小于该人口的 7.8 点分辨率下限，故仍留 `aim`）                        | 同上                                |
 | 验收判据                          | 18 条（13 gate / 5 aim，其中 1 条 accepted）                                         | `cortex/docs/ACCEPTANCE-MATRIX.md`  |
 | 受控集                            | 17 例，8 家族，三臂 + 8 消融                                                         | `tools/assumption-ablation.mjs`     |
@@ -13014,3 +13014,15 @@ aim 缺口 5 → 3；`release:signal` YES）。`PREREGISTRATION-KU-THINKING`（`
 `bf9a48fc`，`--budget 20`，投影 13.23）。落点：`cortex/docs/PREREGISTRATION-KU-THINKING.md`、
 `cortex/docs/PREREGISTRATION-CORTEX-MEMORY-ARM.md` §13.386、`cortex/docs/COST-AND-ACCURACY.md` §23、
 `04` §236.366、`07` §63。本轮已结算 **¥1.7321**，累计 guard 基数 **¥1063.160543**。
+
+**§236.367 更新（第 167 轮：三路由 thinking 全量 500 × 4 确认落地 + `MR` 计数失败解剖，新增 ¥10.0718）**：
+`51833999963`（head `bf9a48fc`，500×4，判官 pin）对 `51813616563`：pooled **93.25% → 94.55%**（+1.30 点 /
++26 题）、`KU` 89.24% → 97.92%、`MR` 89.46% → 89.05%、`TR` 94.29% → 94.88%、`IE`/`ABS` 平；`C1` 5,939.1 →
+**5,946.7**；500/500 `promptDigest` 相同；题级 pooled 19 上 / 10 下（p = 0.136），`KU` 8 上 / 1 下（p = 0.039）。
+采纳 §13.387：baseline 重录 `51833999963`（accuracy 0.9455 / 5947 / 指纹 `sha256:8eacc6b2…`）、`arm-adoptions`
+三条 `retiredBy` 重定、`S1` 94.5% / `S2` 97.9% / `S3` 89.0% / `S4` 94.9% / `C1` 5947、三件证据重读、
+`manual-run.json` `fenceLine` 1633。MR 解剖（0 CNY）：18 题有失误全为计数/合计型，9 题金标全交付仍错、9 题缺
+24 个金标轮次（秩 144–238）；下一步 `L2` 另批 ≤¥90。落点：`cortex/docs/PREREGISTRATION-CORTEX-MEMORY-ARM.md`
+§13.387、§10.3、`PREREGISTRATION-KU-THINKING.md` §9、`COST-AND-ACCURACY.md` §24、`SOTA-BASELINE.md`、
+`cortex/docs/USER-MANUAL.md`、`cortex-docs/docs/07` §64、`04` §236.367、`10` §25、`evidence/longmemeval/`
+三件。本轮 **¥10.0718**，累计 guard **¥1074.964443**。

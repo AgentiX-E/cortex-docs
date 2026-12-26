@@ -334,3 +334,22 @@
 - **SOTA**：仍非 SOTA；`S1` 93.25% vs Recallium 98.4（Opus 5.5，差 5.15 点）；`MR` 89.46% vs MemCog 92.48；
   `KU` 89.24% vs Recallium GPT-4o 94.9；**DISO 0.9656 唯一 SOTA**。
 - **成本**：本轮已结算 **¥1.7321**；全量确认在途（投影 13.23）；累计 guard 基数 ¥1063.160543。
+
+## 25. 本轮更新（§236.367）
+
+- **三路由 thinking 全量 500 × 4 确认并采纳（¥10.0718）**：`51833999963`（head `bf9a48fc`，500×4）对
+  `51813616563`：pooled **93.25% → 94.55%**（+1.30 点 / +26 题，逐轮 472/476/471/472），题级多数票 472 → 477；
+  `S1` **94.5%**、`S2`（`KU`）**97.9%**（89.24% → 97.92%）、`S3`（`MR`）**89.0%**（89.46% → 89.05%）、
+  `S4`（`TR`）**94.9%**（94.29% → 94.88%）、`S5` 100.0%、`C1` **5,947**（5,939.1 → 5,946.7）；三件证据与基线重读。
+- **机制**：500/500 `promptDigest` 相同、均 `promptChars` 24,912.6；配置差仅 `reader.thinkingRoutes` 与
+  `selfIndex` 计数。题级 pooled 19 上 / 10 下（p = 0.136），`KU` 单格 8 上 / 1 下（p = 0.039）。
+- **采纳**：baseline `51833999963`（accuracy 0.9455 / 5947 / 指纹 `sha256:8eacc6b2…`）；`arm-adoptions` 三条
+  `retiredBy` 重定；`manual-run.json` `fenceLine` 1633；§13.387、`USER-MANUAL`、`SOTA-BASELINE`、
+  `COST-AND-ACCURACY` §24、`LANDSCAPE-CONTROLLED-BOARD` 同步。
+- **MR 解剖（0 CNY）**：18 题有失误、全部计数/合计型；9 题金标全交付仍错；9 题缺 24 个金标轮次（秩 144–238，
+  无 -1）→ 高秩被裁。
+- **SOTA**：仍非 SOTA；`S1` 94.55% vs Agent Zero 95.60（−1.05）/ Mastra OM 94.87（−0.32）/ Recallium 98.4
+  （−3.85）；同读者档 Recallium GPT-4o 90.2 → 领先 4.35 点；`MR` 89.05% vs MemCog 92.48（−3.43）；DISO 0.9656 唯一 SOTA。
+- **产品侧**：`acceptance-check` 47 行同状态（41 pass / 2 accept / 3 aim / 1 unrun），`release:signal` YES；
+  台账 44 行 0 gap；两仓 issues 0 / PR 0；npm 发布冻结、V2 不重派。
+- **成本**：本轮 **¥10.0718**；累计 guard **¥1074.964443**；无在途 run。

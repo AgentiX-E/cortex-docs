@@ -65040,3 +65040,58 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   vs MemCog 92.48（差 3.02）；**DISO 0.9656 唯一 SOTA**。
 - 下一步：等 `51833999963` → 若成立，按 §13.386 重读 `S1`–`S5`、`C1` 与三件证据、重录基线；剩余 aim 为
   `S7`/`S8`/`S17` 与 `C3` unrun。`L2` 另批 ≤¥90；npm 发布冻结、V2 不重派。
+
+## §236.367 第 167 轮：三路由 thinking 全量 500 × 4 确认落地（`S1` 94.55%、`C1` 5,947、`KU` 97.92%；刊例 ¥10.0718；累计 guard ¥1074.964443）
+
+**一、做了什么（确认落地 + 0 CNY 解剖）**
+
+1. **全量确认读数**：run `51833999963`（head `bf9a48fc`，500 × 4，判官 pin `deepseek-chat`，`--budget 20`）
+   对 `51813616563`（`multi-session+temporal`）pooled **93.25% → 94.55%**（1,865 → 1,891/2,000；逐轮
+   `472 / 476 / 471 / 472` 对 `463 / 465 / 470 / 467`，**+1.30 点 / +26 题**）；题级多数票 472 → 477。
+   `KU` 89.24% → **97.92%**（+8.68，+25）、`MR` 89.46% → 89.05%（−0.41，−2）、`TR` 94.29% → 94.88%（+0.59，+3）、
+   `IE` 96.00% 平、`ABS` 100.00% 平；`C1` **5,939.1 → 5,946.7**（+0.13%）。
+2. **机制与增益来源**：500/500 `promptDigest` 相同、平均 `promptChars` 24,912.6 两侧一致；`memoryArmConfig`
+   差仅 `reader.thinkingRoutes` 与 `selfIndex` census 计数。题级 pooled 19 上 / 10 下（McNemar p = 0.136），
+   其中未改读者调用的四能力 11 上 / 9 下（p = 0.82，轮次抽样），`KU` 单格 **8 上 / 1 下，p = 0.039**
+   （多数票 65 → 71）。唯一回退 `41698283`（4 → 3）；5 条稳定错题保持转正（`6a1eabeb`、`852ce960`、
+   `69fee5aa`、`ba61f0b9`、`a2f3aa27` 4/4），`07741c45` 仍 0/4。
+3. **采纳落地（§13.387）**：`tools/arm-config-baseline.json` 重录（run `51833999963`、commit `bf9a48fc`、
+   accuracy 0.9455、`promptTokensPerQuestion` 5,947、指纹 `sha256:8eacc6b2…`，移除 `note`）；
+   `tools/arm-adoptions.json` 三条 `retired` 行 `retiredBy` 重定 `51833999963`；`S1`–`S5`、`C1` 与三件证据
+   （`categories.json` / `cost.json` / `evidence-budget.json`）重读；`ACCEPTANCE-MATRIX.md`（`S1` 94.5%、
+   `S2` 97.9%、`S3` 89.0%、`S4` 94.9%、`S5` 100.0%、`C1` 5,947）、`SOTA-BASELINE.md`、`USER-MANUAL.md`、
+   `COST-AND-ACCURACY.md` §24、`LANDSCAPE-CONTROLLED-BOARD.md` 同步；`manual-run.json` `fenceLine` 1632 → 1633
+   （§6.8 示例字节与 sha256 未动）。
+4. **`MR` 计数失败解剖（0 CNY）**：`MR` 18 道有失误的题**全部是计数/合计/推导型**；9 题金标全交付仍错
+   （读者聚合半），9 题部分缺金标且缺失的 24 个金标轮次秩 144–238（中位 196，无 `-1`，全在 256 池内）——
+   被房间/装配裁掉而非没召回（高秩被裁半）。检索缺席对 `MR` 18 题不成立。
+
+**二、验证**
+
+- `acceptance-check`：47 行 = **41 pass / 2 accept（`R1`、`S11`）/ 3 aim（`S7`/`S8`/`S17`）/ 1 unrun（`C3`）**；
+  gate 29/29；`release:signal` **YES**；`docs:crosscheck` 82/83（1 skipped）；`manual:check` 85 例、93/93
+  option、17 specifier；`acceptance.test.ts` 75 passed；`registered-arm` 系 23 passed；`arm-config-record --check`
+  ok（20 inputs）；`arm-config-guard` 6 工作流一致 / 11 偏离；`prereg-status --check` 31 closed / 0 open；
+  `tools/__tests__` 4640 passed / 50 skipped / 331 subtests（修复 `test_arm_adoptions`：`retiredBy` 随基线
+  重录再定到 `51833999963`）。
+- CI：cortex 头 `bf9a48fc` 的 `Verify` 已 success（`51832884699`），`Benchmark (cortex-memory A/B)`
+  `51833999963` **success**；cortex-docs 头 `f488386` 的 `check-analysis-record` success。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
+  open PR 0（Dependabot 403、code-scanning 404，该仓未启用）。
+
+**三、成本**
+
+- 确认 run 实测全账单（baseline 侧 + feature 侧 + 判官）**¥10.0718**：feature 侧 7.9611 + 判官 0.4006
+  （对照臂 7.5521 + 0.3701）；上限 20，投影 13.23。
+- **本轮刊例 ¥10.0718**；**累计 guard ¥1074.964443**（= 1063.160543 + 第 166 轮 ¥1.7321 + 本轮 ¥10.0718）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行 = 41 pass / 2 accept / 3 aim（`S7`/`S8`/`S17`）/ 1 unrun（`C3`）；`release:signal` YES；台账 44 行
+  = 34 product（10 gated）/ 0 blocked / 10 instrument / 0 gap；npm 发布按指令冻结。
+- SOTA：`S1` 94.55% vs Agent Zero 95.60（−1.05）、Mastra OM 94.87（−0.32）、Maximem 95.6（−1.05）、
+  agentmemory V4 96.2（−1.65）、Recallium 98.4（−3.85）；同读者档 Recallium GPT-4o 90.2 → 领先 4.35 点；
+  `KU` 97.92% 领先同读者档 94.9；`MR` 89.05% vs MemCog 92.48（−3.43）；**DISO 0.9656 唯一 SOTA**；
+  **cortex 仍未 SOTA**。
+- 下一步：`MR` 两半（读者聚合 9 题全金标仍错 / 高秩被裁 24 个金标轮次秩 144–238）→ `L2` 摘要另批 ≤¥90
+  是唯一未动的较大杠杆；本轮不派发，下一轮按解剖选一条预登记后派发。

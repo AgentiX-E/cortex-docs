@@ -1,6 +1,6 @@
 # 预登记：读者在 `knowledge-update` 路由上开启 thinking（`KU`，第 166 轮）
 
-**Status:** decided — run `51830920525`（第 166 轮，2026-12-25）；登记写于派发前。单一变量：`thinking` 从
+**Status:** decided — run `51830920525`（第 166 轮，2026-12-25）；已由 run `51833999963` 全量 500 × 4 确认（第 167 轮，§8）。登记写于派发前。单一变量：`thinking` 从
 `multi-session+temporal` 变为 **`multi-session+temporal+knowledge-update`**，`capability=KU` 的
 72 题 × 4 轮配对；对照为归档注册臂 `51813616563`。英文正本是
 `cortex/docs/PREREGISTRATION-KU-THINKING.md`。
@@ -122,3 +122,24 @@ run **`51830920525`** 于 head `1e5649e5` **success**（72 题 × 4 轮、`capab
   默认值与 §10.3 `readerThinking` 条目移到三路由；`tools/arm-config-baseline.json` 的 `dispatch.thinking`
   随之移动并在 `note` 记录 `memoryArmConfig` 仍描述 `51813616563` 的两路由臂。`S1`–`S5` 与证据文件在
   全量 500 × 4 确认落地前保持 **93.25%** / **5,939** 不动。
+
+## 8. 全量 500 × 4 确认
+
+§7 点名的全量确认已落地：run `51833999963`（head `bf9a48fc`，500 题 × 4 轮，判官 pin `deepseek-chat`，
+`--budget 20`），对照同为 `51813616563`。
+
+| 判据 | 阈值 | 实测 | 判定 |
+| --- | --- | ---: | --- |
+| `S1` pooled | ≥ 91.0% | **94.55%**（1,891/2,000；逐轮 `472 / 476 / 471 / 472`，对照 93.25% / `463 / 465 / 470 / 467`） | pass |
+| `K2` 500 题内 72 道 `KU` | pooled `KU` 差值 ≥ +3.0 题 | **257 → 282 / 288**（89.24% → 97.92%，+8.68 点，+25 题） | pass |
+| `K3` 稳定性 | 6 条稳定错题 ≥ 3 条保持转正 | 5 条保持（`6a1eabeb`、`852ce960`、`69fee5aa`、`ba61f0b9` 4/4；`a2f3aa27` 4/4；`07741c45` 0/4） | pass |
+| `K4` 成本 | prompt ≤ 1.05x；completion ≤ +1,200；feature 侧 ≤ 15 CNY | **5,946.7** prompt token（5,939.1，+0.13%）；**814.0** completion（745.1，+68.9）；feature+判官 **8.36 CNY**（7.92，+0.44） | pass |
+| `K5` 人群 | 500 × 4，全能力 | 500、4、`IE`/`MR`/`KU`/`TR`/`ABS` | pass |
+
+- **机制**：500/500 `promptDigest` 相同，平均 `promptChars` 两侧一致（24,912.6）；`memoryArmConfig` 差仅
+  `reader.thinkingRoutes` 与 `selfIndex` census 计数。
+- **增益来源**：500 题题级变动 19 上 / 10 下（McNemar p = 0.136）；四处未改读者调用的能力 11 上 / 9 下
+  （p = 0.82，轮次抽样），`KU` 单格 **8 上 / 1 下，p = 0.039**（多数票 65 → 71）。唯一回退 `41698283`（4 → 3）。
+- **替换矩阵读数**：`S1` 93.25% → 94.55%、`S2`（`KU`）89.24% → 97.92%、`S3`（`MR`）89.46% → 89.05%、
+  `S4`（`TR`）94.29% → 94.88%、`S5` 100% 不变、`C1` 5,939 → 5,947；三件证据与
+  `tools/arm-config-baseline.json` 从 `51833999963` 重读（§13.387）。
