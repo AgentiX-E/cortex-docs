@@ -65352,7 +65352,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   capability ledger 44 行 0 gap；acceptance 47 行；`prereg-status` 30 断言通过；exit 0。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
   cortex-docs open issues 0 / open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。
-- CI：推送后回填。
+- CI：cortex 头 `a9856919` 的 Push on master、Verify 与 Scheduled 均 success；cortex-docs 头 `78a5948` 的
+  check-analysis-record success。
 
 **三、成本**
 
