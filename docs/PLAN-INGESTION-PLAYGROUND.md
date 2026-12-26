@@ -904,3 +904,86 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 6. **未做（下一步）**：本体推理视图；浏览器端 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；
    路由认证/租户；LLM 提议器与生成式问答；PDF/Parquet/SQL DDL/DSN/Wiki/CodeGraph 解码器；`eml` 非身份
    CTE；问答的词形归并与跨段综合。
+
+---
+
+## 28. 第 181 轮外部调研：PDF 文本层（内容流算子、ToUnicode CMap）与本体推理视图（子类闭包、属性继承）
+
+1. **PDF 文本抽取的权威模型（ISO 32000-1 / PDF 1.7 §9.4、§9.10）**：可抽取文本位于内容流的文本对象
+   `BT … ET` 内，由文本算子绘制：`Tf` 用资源名选择字体与字号（`/Font` 字典的名称 → 字体对象）、
+   `Td`/`TD`/`Tm`/`T*` 定位与换行、`Tj` 显示一个字符串、`TJ` 显示字符串/数字数组（数字为千分之一 em 的
+   水平位移，负值右移；经验阈值把明显大于一个空格的位移视为词间空格）、`'` 与 `"` 先换行再显示字符串。
+   字符串有两种写法：字面量串 `(…)`（反斜杠转义 `\n \r \t \b \f \( \) \\ \ddd` 与行续接）与十六进制串
+   `<…>`（忽略空白、奇数半字节补 0）。内容流里的字符码不是 Unicode：简单字体按单字节编码（无 ToUnicode
+   时以 Latin-1 近似），CID 字体按多字节字形号；`/ToUnicode` CMap（§9.10.3）的 `beginbfchar`（码 →
+   UTF-16BE 目标串）、`beginbfrange`（码区间 → 递增标量或逐项数组）与 `begincodespacerange`（码宽）才是
+   码到 Unicode 的桥。流数据可由 `/Filter /FlateDecode` 等压缩（zlib 包装的 RFC 1951 流）。
+2. **竞品实现参照**：Mozilla pdf.js（`src/core/cmap.js` 解析内嵌 PostScript CMap 与二进制 CMap，
+   `bidi.js` 处理双向文本，字体编码/ToUnicode 还原）；pdfminer.six / PyMuPDF / pypdf / pdfplumber 的实测
+   对比（浅层文本流抽取在毫秒级完成；扫描件（纯位图包装）四家文本量均为 0；跨栏阅读顺序需要几何重排与
+   版面模型）；社区实现在无嵌入 ToUnicode 时以「≥70% 可打印」启发式按 UTF-16BE / latin1 回退，并对
+   bfrange 设上限防病态展开。本轮取最小完备子集：对象扫描（`N G obj … endobj`，含 `/Type /ObjStm`
+   对象流）、FlateDecode（复用既有纯函数 `inflateRaw`）、内容流文本算子
+   （`BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`）、字面量与十六进制串、ToUnicode 的 bfchar / bfrange（标量与数组）
+   / codespacerange、页面树 `/Kids` 顺序（无根时退回对象号）；不做字体程序（CID 字形 → Unicode 的嵌入字体
+   子集）、断词/连字、多栏几何重排、LZW/ASCII85 等其它过滤器与加密；文本层缺失（扫描件）按 `empty` 具名拒绝，
+   加密文档按 `decode-failed` 具名拒绝。
+3. **本体推理的权威语义（W3C RDFS 1.1 §3.4、OWL 2 RL）**：`rdfs:subClassOf` 的传递闭包给出每个类的全部
+   祖先（容忍建模环：环上类互为祖先但不把自身列为自己的祖先，并上报环成员）；属性 `rdfs:domain` 为类或其
+   祖先时该属性对类可用（属性继承；与 `cortex-core` `traverseTyped` 的许可跳转同一规则：domain 必须是类或
+   祖先、对象属性 range 必须是本文档声明的类、datatype 属性不是跳转）；引用未声明类的边表示「模型在此开放」，
+   应上报而非静默丢弃。竞品参照 Protégé / WebProtégé 的分类（Classification）视图：断言层级 vs 推理层级，
+   环与未声明实体的告警面；本轮视图把闭包（每类祖先）、继承（每类可用属性）、告警（环与未声明引用）做成
+   确定性纯函数并传入闭合组件树，不调用外部 reasoner。
+4. **诚实边界**：以上为规范/文献/竞品源码参照，不是排行榜成绩；本轮新的 `pdf` 解码器与 `reasoning` 视图由
+   本仓 vitest 与 Python 互操作测试度量（reportlab 生成真实 PDF，包含 FlateDecode 压缩、多点文本与
+   ToUnicode CMap）。
+
+
+---
+
+## 29. 第 181 轮落地：`pdf` 解码器（第 11 内置格式）+ 本体推理视图（E10 闭合）
+
+1. **`cortex-playground/src/reasoning.ts`（新增，纯模块，100×4，10 项测试）**：契约 `ReasoningClass
+   {id, ancestors, inherited}`、`ReasoningProperty {id, kind, domain, range}`、`OntologyReasoning
+   {id, classes, properties, undeclared, cyclic, links}`；`reasonOntology(document)` 校验（非对象、
+   空白/重复 id、`classes`/`properties`/`subClassOf` 非数组、kind 非 `object`/`datatype`、缺 domain/range
+   均具名抛错）；祖先用带 `seen` 的栈式 DFS 求 `subClassOf` 传递闭包（不含自身，环记入 `cyclic` 并容忍）；
+   属性继承 = `domain` 为类或祖先；`links` = Σ 各类祖先数；`undeclared` 收集 `subClassOf`/`domain`/
+   对象属性 `range` 引用但未声明的类（datatype range 不算）；全部按 `codePointCompare` 排序、与输入
+   顺序无关。
+2. **`cortex-playground/src/reasoning-view.ts` + `portal.ts`（新增/修改，100×4，6 项测试）**：
+   `reasoningComponent` 闭合面板（ontology id、classes/properties/links/undeclared 计数 + `cyclic`(gap)
+   或 `closed`(product) 徽章，不含类名）；`renderReasoningPage` 输出标题、面板、环/未声明告警段、
+   转义的类（祖先链与继承属性）与属性（kind、domain → range）列表，无类时输出 `No classes declared.`；
+   组件被拒抛 `portal refused the reasoning view: ...`。
+3. **`cortex-playground/src/node/server.ts`（修改，+2 项测试 → 22）**：新增 `POST /api/reasoning`，
+   body 非对象 → 400 `a reasoning request must be a JSON object`；`reasonOntology(body.document)` 抛错 →
+   400（原文文案）；成功 200 `{reasoning}`。包入口导出 `reasonOntology`、`reasoningComponent`、
+   `renderReasoningPage` 与三个类型。
+4. **`cortex-ingestion/src/adapters/structured/pdf.ts`（新增，第 11 内置解码器，100×4，32 项测试）**：
+   探测 `%PDF-`（0.9）与 `.pdf` hint/扩展（0.95）；对象扫描 `N G obj … endobj`（流载荷内不解析）、
+   `/Type /ObjStm` 对象流展开（顶层优先，`/N` 头对检查）；页序 = 无 `/Parent` 的最小 `/Pages` 根沿
+   `/Kids` 递归（`seen` 防环），无根退化为 `/Type /Page` 对象号序；`/Contents` 单引用或数组；滤镜链
+   按序应用 `ASCII85Decode`（`z` 零组、`~>` 结束、尾组补 `84`、非法字符/字节具名拒绝）与
+   `FlateDecode`（zlib 头校验后调用本仓 `inflateRaw`），未知滤镜与空链具名拒绝；内容流分词（字面量
+   嵌套括号/转义/八进制/行续接、十六进制串空白与奇数补 0、名称/数字/数组/内联字典/注释跳过）与文本
+   算子状态机（`BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`，`TJ` 数字 ≥200 千分之一 em 输出空格）；`/Resources
+   /Font` 支持内联或间接引用，`/ToUnicode` CMap 解析 `begincodespacerange`/`beginbfchar`/
+   `beginbfrange`（标量与数组目标、每 range 上限 512 展开、多码宽按长度升序、未映射码跳过），无 CMap
+   回退 Latin-1；每页一个 `block` 块（`id: page-N`、`labels {role:'page', page:N}`，span 按 LF 投影），
+   空页跳过，全无文本 `empty 'pdf has no extractable text'`，`/Encrypt` 与结构错误 `decode-failed
+   'pdf: ...'`；注册进 `registry/builtin.ts`（第 11 适配器）并导出 `pdfAdapter`；`test_pdf_interop.py`
+   2 项以 Python `reportlab` 生成真实 PDF（两页 `Alpha report page`/`Beta report page`，ASCII85 + Flate
+   链与 ToUnicode CMap；纯矩形页 `empty`）。
+5. **互操作暴露的缺陷**：reportlab 内容流为 `ASCII85Decode FlateDecode` 链，初版仅单滤镜失败 → 补齐
+   ASCII85 解码器与有序滤镜链（重建 dist 后通过）；对象流夹具缺 `/Filter` 时被误按原文解析 → 测试
+   夹具补显式滤镜；CMap 正则对非法 hex 字面量不匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误。
+6. **文档与门禁**：`cortex` 英文设计稿头部（eleven slices / round 181）/ §4（`pdf` 行 + 段）/ 新增
+   §7.7（推理契约、边界、视图、路由、参照、未做）/ §9 E10 行并闭合 / §10；根 README 与两包 README
+   （+2 可编译示例，`manual:check` 11 页 / 103 例）；`cortex-docs` 本文件、`03`、`04 §236.381`、
+   `07 §78`、`10 §39`；导出普查基线重建 1,291 孤儿 / 33 组（3 个新孤儿 `ReasoningClass`/
+   `ReasoningProperty`/`renderReasoningPage` 记入 playground rationale）。
+7. **未做（下一步）**：浏览器 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；服务鉴权/租户隔离；
+   LLM 提议器与生成式问答；解码器余项 Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹；PDF 字体程序、
+   几何阅读序与更多滤镜；问答词形归并与跨段综合；OWL RL 规则引擎或外部推理器。

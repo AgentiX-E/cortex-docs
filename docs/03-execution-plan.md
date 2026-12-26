@@ -13301,3 +13301,40 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   **210 测试 / 23 文件**、全可执行文件 **100×4**；覆盖率门 **375 文件 × 4 维**（27 exempt）；`manual:check`
   **11 页 / 101 例**；`install-smoke` **7 包 / 1,227 文件 / 5,313 KiB**；导出普查 **1,288 孤儿 / 33 组**；
   全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 181 轮：`pdf` 解码器（第 11 内置格式）+ 本体推理视图（子类闭包、属性继承、E10 闭合）
+
+- **`cortex-playground/src/reasoning.ts`（新增，纯模块，100×4，10 项测试）**：`reasonOntology(document)`
+  校验本体文档（非对象/空白或重复 id/非数组/非法 kind/缺 domain 或 range 具名抛错）；带 `seen` 的栈式
+  DFS 求 `subClassOf` 传递闭包（不含自身，环记入 `cyclic`）；继承属性 = `domain` 为类或祖先；`links` =
+  Σ 各类祖先数；`undeclared` 为 `subClassOf`/`domain`/对象 `range` 引用但未声明的类（datatype range 不算）；
+  全部按 `codePointCompare` 排序、与输入顺序无关。
+- **`cortex-playground/src/reasoning-view.ts` + `portal.ts`（新增/修改，100×4，6 项测试）**：
+  `reasoningComponent` 闭合面板（ontology id、classes/properties/links/undeclared 四计数 + `cyclic` 或
+  `closed` 徽章，不含类名）；`renderReasoningPage` 输出标题、面板、环/未声明告警段、转义的类（祖先链与
+  继承属性）与属性（kind、domain → range），无类时 `No classes declared.`；组件被拒抛
+  `portal refused the reasoning view: ...`。
+- **`cortex-playground/src/node/server.ts`（修改，+2 项测试 → 22）**：`POST /api/reasoning`，请求体
+  `{document}` → `{reasoning}`；非对象 400 `a reasoning request must be a JSON object`，文档被拒 400
+  （原文文案）；包入口导出 `reasonOntology`、`reasoningComponent`、`renderReasoningPage` 与三个类型。
+- **`cortex-ingestion/src/adapters/structured/pdf.ts`（新增，第 11 内置解码器，100×4，32 项测试）**：探测
+  `%PDF-`（0.9）与 `.pdf` hint/扩展（0.95）；对象扫描 `N G obj … endobj` 与 `/Type /ObjStm` 对象流展开
+  （顶层优先）；无 `/Parent` 的最小 `/Pages` 根沿 `/Kids` 递归（`seen` 防环），无根退化为 `/Page` 对象号序；
+  `/Contents` 单引用或数组；滤镜链按序应用 `ASCII85Decode`（`z` 零组、`~>` 终止、尾组补 `84`）与
+  `FlateDecode`（zlib 头校验 + 本仓 `inflateRaw`），未知滤镜/空链具名拒绝；内容流分词（字面量嵌套括号/
+  转义/八进制/行续接、十六进制串、内联字典与注释跳过）与文本算子状态机（`BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`，
+  `TJ` ≥200 千分之一 em 输出空格）；`/Resources /Font` 内联或间接引用，`/ToUnicode` CMap 解析
+  `begincodespacerange`/`beginbfchar`/`beginbfrange`（标量与数组目标、每 range 512 上限、多码宽升序、
+  未映射跳过），无 CMap 回退 Latin-1；每页一个 `block` 块（`id: page-N`、`labels {role:'page', page:N}`），
+  空页跳过，全无文本 `empty 'pdf has no extractable text'`，`/Encrypt` 与结构错误 `decode-failed`；
+  注册进 `registry/builtin.ts` 第 11 适配器并导出 `pdfAdapter`；`tools/__tests__/test_pdf_interop.py` 2 项
+  以 Python `reportlab` 生成真实 PDF（两页 + 纯矩形页）验收。
+- **互操作暴露的缺陷**：reportlab 内容流为 `ASCII85Decode FlateDecode` 链 → 补齐 ASCII85 与有序滤镜链；
+  对象流夹具缺 `/Filter` 被按原文解析 → 夹具补显式滤镜；CMap 正则对非法 hex 不匹配 → 放宽为捕获任意
+  `<...>` 使非法字符落入具名错误。
+- **外部调研**：ISO 32000-1 §9.4/§9.10 文本算子与 ToUnicode CMap、pdf.js/pdfminer.six/PyMuPDF/pypdf/
+  pdfplumber 对比、RDFS 1.1 §3.4 闭包与 Protégé 分类视图；写入 `PLAN-INGESTION-PLAYGROUND.md` §28/§29。
+- **门禁**：`cortex-playground` **182 测试 / 16 文件**、17 可执行模块 **100×4**；`cortex-ingestion`
+  **242 测试 / 24 文件**、全可执行文件 **100×4**；覆盖率门 **378 文件 × 4 维**（27 exempt）；`manual:check`
+  **11 页 / 103 例**；`install-smoke` **7 包 / 1,236 文件 / 5,350 KiB**；导出普查 **1,291 孤儿 / 33 组**；
+  全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

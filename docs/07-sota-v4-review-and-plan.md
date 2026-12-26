@@ -4736,3 +4736,34 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   375 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 101 例；`install-smoke` 7 包 / 1,227 文件 / 5,313 KiB；
   导出普查 1,288 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+
+## 78 第 181 轮：`pdf` 解码器 + 本体推理视图，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户获得本体推理视图与 `POST /api/reasoning` 路由，闭合 E10；
+  `cortex-ingestion` 内置解码器 10 → 11，首个带文档模型的 PDF 解码器落地），SOTA 读数不变。
+- **本体推理视图**：`reasoning.ts`——`subClassOf` 传递闭包（带 `seen` 栈式 DFS，不含自身，环记
+  `cyclic` 并容忍）；属性继承 = `domain` 为类或祖先；`links` = Σ 各类祖先数；`undeclared` 为
+  `subClassOf`/`domain`/对象 `range` 引用但未声明的类（datatype range 不算）；全部 `codePointCompare`
+  排序；`reasoningComponent` 闭合摘要（四计数 + `cyclic`/`closed` 徽章），`renderReasoningPage` 转义类、
+  属性与告警段；`POST /api/reasoning` 200/400 具名。
+- **解码器**：`pdf.ts` 探测 `%PDF-`/`.pdf`；对象扫描与 `/Type /ObjStm` 展开；页树 `/Kids` 递归（`seen`
+  防环，无根退化对象号序）；`/Contents` 滤镜链 `ASCII85Decode` + `FlateDecode`（本仓 `inflateRaw`）；
+  内容流分词与文本算子状态机（`BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`，`TJ` ≥200 空格）；`/ToUnicode` CMap
+  `codespacerange`/`bfchar`/`bfrange`（标量/数组、512 上限、多码宽升序），无 CMap 回退 Latin-1；每页
+  `block` 块（`role: page`），全无文本 `empty`，加密/结构错 `decode-failed`；`test_pdf_interop.py` 2 项
+  reportlab 真实互操作。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 11 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx/pdf）+ SPI 可注入；
+  相对 Unstructured（40+ 扩展名）/ Docling（PDF/DOCX/PPTX/XLSX/HTML + 版面/表格）/ Tika（1000+ 解析器）
+  仍**非 SOTA**，最快路径更新为：Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹（PDF 本轮已落）。
+- **外部证据**：ISO 32000-1 §9.4/§9.10 文本算子与 ToUnicode CMap；pdf.js/pdfminer.six/PyMuPDF/pypdf/
+  pdfplumber 实现参照；W3C RDFS 1.1 §3.4 子类闭包与 domain/range 语义；OWL 2 RL；Protégé 分类视图；
+  诚实边界：不是 PDF 抽取榜单或 OWL 一致性套件，能力由本仓测试与 reportlab 互操作度量。
+- **验收**：`cortex-playground` 182 测试 / 16 文件、17 可执行模块 100×4；`cortex-ingestion` 242 测试 /
+  24 文件、全可执行文件 100×4；`test_pdf_interop.py` 2 项；全仓 `pnpm check` exit 0；覆盖率门
+  378 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 103 例；`install-smoke` 7 包 / 1,236 文件 / 5,350 KiB；
+  导出普查 1,291 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

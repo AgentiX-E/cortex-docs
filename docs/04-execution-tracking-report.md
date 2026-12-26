@@ -66164,3 +66164,97 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `cortex-memory` 卡片关联；门户状态跨刷新持久化与宿主鉴权；更多解码器（PDF 起步）；LLM 提议器
   （provider-agnostic，生成式问答沿用本轮的引用纪律）。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后
   另立预登记按需派发。
+
+
+## §236.381 第 181 轮：本体推理视图（子类闭包、属性继承、`POST /api/reasoning`）+ `pdf` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/reasoning.ts`（新增，纯模块，100×4，10 项测试）**：契约
+   `ReasoningClass {id, ancestors, inherited}`、`ReasoningProperty {id, kind, domain, range}`、
+   `OntologyReasoning {id, classes, properties, undeclared, cyclic, links}`。`reasonOntology(document)`
+   校验非对象、空白/重复 id、`classes`/`properties`/`subClassOf` 非数组、kind 非 `object`/`datatype`、缺
+   domain 或 range 并具名抛错；带 `seen` 的栈式 DFS 求 `subClassOf` 传递闭包（不含自身，环记入
+   `cyclic` 并容忍）；继承属性 = `domain` 为类或祖先；`links` = Σ 各类祖先数；`undeclared` 收集
+   `subClassOf`/`domain`/对象 `range` 引用但未声明的类（datatype range 不算）；全部按 `codePointCompare`
+   排序、与输入顺序无关。
+2. **`packages/cortex-playground/src/reasoning-view.ts`（新增，100×4，6 项测试）与 `portal.ts`（修改）**：
+   `reasoningComponent` 闭合面板（ontology id、classes/properties/links/undeclared 四计数 + `cyclic`(gap)
+   或 `closed`(product) 徽章，不含类名）；`renderReasoningPage` 输出标题、面板、环/未声明告警段、转义的
+   类（祖先链与继承属性）与属性（kind、domain → range），无类时 `No classes declared.`；组件被拒抛
+   `portal refused the reasoning view: ...`；新增 `.pg-classes`/`.pg-properties`/`.pg-class`/`.pg-property`/
+   `.pg-ancestors`/`.pg-inherited`/`.pg-kind`/`.pg-warning` 样式。
+3. **`packages/cortex-playground/src/node/server.ts`（修改，+2 项测试 → 22）**：`POST /api/reasoning`，
+   请求体 `{document}` → `{reasoning}`；body 非对象 400 `a reasoning request must be a JSON object`，
+   `reasonOntology` 抛错 400（原文文案）；成功 200。包入口导出 `reasonOntology`、`reasoningComponent`、
+   `renderReasoningPage` 与 `OntologyReasoning`/`ReasoningClass`/`ReasoningProperty`。
+4. **`packages/cortex-ingestion/src/adapters/structured/pdf.ts`（新增，第 11 内置解码器，100×4，32 项
+   测试）**：探测 `%PDF-`（0.9）与 `.pdf` hint/扩展（0.95）；对象扫描 `N G obj … endobj`（流载荷内不
+   解析）与 `/Type /ObjStm` 对象流展开（顶层优先，`/N` 头对检查）；页序 = 无 `/Parent` 的最小 `/Pages`
+   根沿 `/Kids` 递归（`seen` 防环），无根退化为 `/Page` 对象号序；`/Contents` 单引用或数组；滤镜链按序
+   应用 `ASCII85Decode`（`z` 零组、`~>` 终止、尾组补 `84`、非法字符/字节具名拒绝）与 `FlateDecode`
+   （zlib 头校验后调用本仓 `inflateRaw`），未知滤镜与空链具名拒绝；内容流分词（字面量嵌套括号/转义/
+   八进制/行续接、十六进制串空白与奇数补 0、名称/数字/数组/内联字典/注释跳过）与文本算子状态机
+   （`BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`，`TJ` 数字 ≥200 千分之一 em 输出空格）；`/Resources /Font` 内联或
+   间接引用，`/ToUnicode` CMap 解析 `begincodespacerange`/`beginbfchar`/`beginbfrange`（标量与数组目标、
+   每 range 512 上限、多码宽按长度升序、未映射码跳过），无 CMap 回退 Latin-1；每页一个 `block` 块
+   （`id: page-N`、`labels {role:'page', page:N}`，span 按 LF 投影），空页跳过，全无文本
+   `empty 'pdf has no extractable text'`，`/Encrypt` 与结构错误 `decode-failed`；`registry/builtin.ts`
+   注册第 11 适配器并导出 `pdfAdapter`；`tools/__tests__/test_pdf_interop.py` 2 项以 Python `reportlab`
+   生成真实 PDF（两页 `Alpha report page`/`Beta report page`，ASCII85 + Flate 链与 ToUnicode CMap；
+   纯矩形页 `empty`）验收。
+5. **互操作缺陷修复**：reportlab 的 `ASCII85Decode FlateDecode` 链暴露仅单滤镜实现 → 补齐 ASCII85 与
+   有序滤镜链；对象流夹具缺 `/Filter` 时被按原文解析 → 夹具补显式滤镜；CMap 正则对非法 hex 字面量不
+   匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；lint 捕获 `FONT_REFERENCE` 冗余转义。
+6. **文档**：`cortex` 英文设计稿（头部 eleven slices through round 181、§4 `pdf` 行与新段、新增 §7.7
+   本体推理、§9 E10 行并闭合、§10 Status after round 181）、根 README、两包 README（+2 可编译示例，
+   `manual:check` 103 例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§28 外部调研/
+   §29 落地）、`03`、`04 §236.381`、`07 §78`、`10 §39`；导出普查基线重建 1,291 孤儿 / 33 组（3 个新
+   孤儿 `ReasoningClass`/`ReasoningProperty`/`renderReasoningPage` 记入 rationale）。
+
+**二、验证**
+
+- `cortex-playground`：**182 测试 / 16 文件**（`reasoning.test.ts` 10、`reasoning-view.test.ts` 6 新增、
+  `server.test.ts` 20 → 22；`qa` 9、`qa-view` 5、`cards` 20、`cards-view` 4、`card-store` 5、`queue` 24、
+  `store` 5、`upload` 13、`agui` 16、`approval` 16、`capability-map` 6、`components` 18、`portal` 3），
+  全部 17 个可执行模块 statements/branches/functions/lines **100/100/100/100**；`index.ts` 与
+  `src/node/index.ts` 记 nothing-to-execute；lint / typecheck / build 通过。
+- `cortex-ingestion`：**242 测试 / 24 文件**（`pdf.test.ts` 32 新增），全部可执行文件 **100×4**
+  （31 文件 100.00×4）。
+- `tools/__tests__/test_pdf_interop.py` 2 项通过；`test_xlsx_interop.py` 2 项、`test_docx_interop.py` 2 项、
+  `test_playground_server.py` 4 项通过。
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,090 测试 / 579 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 242/24、eval 4,652/198、memory 2,574/183、playground 182/16）；
+  `test:tools` **4,656 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **378 文件
+  × 4 维**（27 exempt、0 ratcheted；ingestion 31 文件 100.00×4、playground 17 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings:check` 29（8 recomputed / 12 one-shot / 9 input）；`docs:crosscheck` 82/83（1 skipped，407 文档）；
+  `manual:check` **11 页 / 103 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,236 文件 / 5,350 KiB**
+  （ingestion 102 文件 181 KiB、playground 60 文件 121 KiB）；`publish-metadata` 7×13=91 规则 0 red；
+  `ledger:check` 44 行 0 gap；导出普查 **1,291 孤儿 / 33 组**；`entry-guard` all entries hold；`format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
+- CI：cortex 头 `fac11f52` 上位以来的 `Push on master` 与 `Verify` 均成功；本轮提交后再次轮询回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E10 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件
+  交互应用、持久审批队列与 HTTP/SSE 服务、记忆卡片数据模型与双端存储协同（CRDT、remove-wins 墓碑、
+  卡片路由）、抽取式知识问答（`qa.ts` 词频排序 + 句子抽取 + 引用、`qaComponent`/`renderQaPage`、
+  `POST /api/qa`）、本体推理视图（`reasoning.ts` 子类闭包 + 属性继承 + 未声明引用、`reasoningComponent`/
+  `renderReasoningPage`、`POST /api/reasoning`）；仍未做：浏览器 OPFS/IndexedDB 持久绑定与
+  `cortex-memory` 卡片关联、服务鉴权、流恢复（按 AG-UI 断流重跑新 runId）、LLM 提议器（生成式问答）、
+  OWL RL 规则引擎/外部推理器。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 11 种 + SPI，相对
+  Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍非 SOTA，最快路径更新为 **Parquet →
+  SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹**（PDF 本轮已落）。
+- 下一步（产品侧）：浏览器 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；门户状态跨刷新持久化与
+  宿主鉴权；解码器余项（Parquet 起步）；LLM 提议器（provider-agnostic，生成式问答沿用引用纪律）；
+  PDF 字体程序/几何阅读序。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
