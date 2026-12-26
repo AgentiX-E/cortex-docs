@@ -1,9 +1,10 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 175 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
-> `ingest` + 学习链 + 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（139 测试 / 15 文件、
-> 逐文件 100% 覆盖率）；`cortex-playground` 首个可运行切片落地（43 测试 / 4 文件、四模块 100%×4、
-> 组件目录 / 能力地图 / 幂等审批 / 静态门户页，E6 三判据闭合）。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+> 状态：第 176 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **6 个内置解码器**（`csv` / `tsv` /
+> `jsonl` / `markdown` / `transcript` / `html`）+ 锚点 + 物理目录 + `ingest` + 学习链 + 接地链 +
+> **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（149 测试 / 17 文件、逐文件 100% 覆盖率）；
+> `cortex-playground` 落地 **AG-UI run 面**（事件折叠 / 原子 JSON Patch / 审批 interrupt / resume 校验；
+> 59 测试 / 5 文件、五模块 100%×4，E6 三判据闭合）。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
 
@@ -92,14 +93,17 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
    学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
-2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
-3. **`cortex-playground` 其余面**：AG-UI 事件传输与 interrupt 恢复、上传门户、知识问答、本体推理、
-   记忆卡片与双端记忆协同、HITL 审批队列 UI（首片见 §17）。
+2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 6 种：csv/tsv/
+   jsonl/markdown/transcript/html，见 §19）。
+3. **`cortex-playground` 其余面**：AG-UI 事件**传输**（协议层折叠与 resume 校验已在 R176 落地，HTTP/SSE
+   绑定未做）、上传门户、知识问答、本体推理、记忆卡片与双端记忆协同、HITL 审批队列 UI（首片见 §17，
+   run 面见 §19）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
 > （`draft → verified → certified → deprecated`，`ontology/certification.ts`）。六道门 6/6 装配完成。
 > R175 已完成：`cortex-playground` 首片（闭合组件目录 + 能力地图 + 幂等审批 + 静态门户页），E6 三判据闭合。
+> R176 已完成：`cortex-ingestion` 增 `tsv`（与 csv 共用 `createDelimitedAdapter`）与 `html`（最内层块、原始内部标记 + `visibleText`）；`cortex-playground` 增 AG-UI run 面（`foldRun` / `applyJsonPatch` / `approvalInterrupt` / `pauseForApproval` / `validateResume` / `resumeDecision`）。
 
 ---
 
@@ -494,3 +498,92 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 8. **未做（下一步）**：AG-UI 事件传输与 interrupt 恢复、上传门户（接 `cortex-ingestion` 六门读数）、
    知识问答、本体推理视图、记忆卡片与双端存储协同、HITL 审批队列 UI；LLM 提议器；PDF 起步的解码器宽度；
    ERA-SHACL 真实数据对照。
+
+---
+
+## 18. 第 176 轮外部调研：AG-UI interrupt 契约与 Readability 正文提取
+
+1. **AG-UI 1.0 interrupts**（docs.ag-ui.com/concepts/interrupts，本轮检索复核）：
+   - `Interrupt = { id, reason, message?, toolCallId?, responseSchema?, expiresAt?, metadata?,
+     subagentRunId? }`；`reason` 分类：`tool_call`（须带 `toolCallId`）、`input_required`（宜带
+     `responseSchema`）、`confirmation`（自由是/否）、`<framework>:<name>`（自定义）、`core:*`
+     （规范保留）。
+   - `RUN_FINISHED.outcome` 为判别联合：省略（旧生产者，按成功读）/ `{type:"success"}` /
+     `{type:"interrupt", interrupts:[...]}`（非空）；错误只走 `RUN_ERROR`，outcome 无 error 分支。
+   - `resume` 条目：`{interruptId, status:"resolved"|"cancelled", payload?, metadata?}`；拒绝写在
+     `payload` 里（`{approved:false}`），`cancelled` 不带 payload。
+   - **八条契约规则**：① 同一 `threadId`；② `resume[].interruptId` 必须关联上一轮终态的某个
+     interrupt id（`parentRunId` 与中断无关）；③ 单次 `resume` 必须覆盖全部未决 interrupt，不支持
+     部分恢复；④ 有未决 interrupt 的线程，新输入必须带 `resume`，否则 `RUN_ERROR`；⑤ 同
+     `(threadId, interruptId, status, payload)` 重放必须幂等；⑥ 声明 `responseSchema` 时校验 payload，
+     不符发 `RUN_ERROR`；⑦ 超过 `expiresAt` 的 resume 发 `RUN_ERROR`；⑧ 缺失/非法一律 `RUN_ERROR`，
+     不得静默失败。
+   - **中断边界的状态**：发出带 interrupt 的 `RUN_FINISHED` 之前，必须经 `STATE_SNAPSHOT`（与
+     `MESSAGES_SNAPSHOT`）发出恢复所需状态，使「重放式」与「检查点式」恢复可观察行为一致。
+2. **Mozilla Readability / 正文提取**（github.com/mozilla/readability，Apache 2.0；readability-lxml
+   与 trafilatura 的实践笔记）：
+   - 算法核心是**打分选正文容器**：段落分 `1 + 逗号数 + min(长度/100, 3)`、祖先按标签与 class/id
+     关键词加减、`article`/`main` 加权、乘 `(1 − 链接密度)`；清理 `nav`/`aside`/`footer`/`form`/
+     `script`/`style`/隐藏元素；短于阈值不计分（中文按 2 倍字符计）。
+   - 官方安全提示：Readability 输出**不做消毒**，对不可信输入须另配 DOMPurify 与 CSP；这意味着
+     「正文提取」在领域里被承认为语义选择而非解码事实。
+   - 已知坑：中文段落过不了 25 字门槛；隐藏元素只能在活 DOM 判断；短正文/多表格页最高分落进
+     `<td>`；评论区可能被 class 关键词误删。
+3. **边界与取舍**：Readability 属于「哪些块算正文」的**判断**，与 `cortex-ingestion`「解码器不判定
+   语义、不清理值」的原则冲突，因此 **不在解码器内做正文提取**。`html` 解码器的职责止于：忠实切出
+   最内层块、保留原始内部标记作为 `span` 可寻址证据、以 `tag`/`level` 标注标签；`visibleText` 是显式
+   的第二层（去标签、解实体），正文选择留给门户或宿主策略（它能看到标签与文字密度，也能把规则写成
+   可审计的一步）。`script`/`style` 跳过是因为其内容不是读者可见文本，不是内容打分。
+4. **诚实边界**：以上为协议规范与开源实现参照，不是门户 UI 榜单；本轮新增能力由本仓测试度量
+   （`agui.test.ts` 16 项、`html.test.ts` 7 项、`tsv.test.ts` 3 项），不宣称门户交互达外部 SOTA。
+
+---
+
+## 19. 第 176 轮落地：AG-UI run 面 + `tsv` / `html` 解码器
+
+1. **`cortex-playground/src/agui.ts`**（新增，五模块中第 5 个可执行文件，100×4）：
+   - `applyJsonPatch(document, operations)`：RFC 6902 `add`/`replace`/`remove` 原子应用（不修改输入，
+     失败返回首个具名问题），严格数组下标（`-` 仅 `add` 追加）、`~0`/`~1` 指针转义、空指针替换整文档；
+     问题封闭 5 类：`bad-op` / `bad-path` / `not-found` / `bad-index` / `out-of-range`。
+   - `foldRun(events)`：起点必须 `RUN_STARTED`（非空 threadId/runId）；步骤成对且一次一个；
+     `STATE_SNAPSHOT` 整体替换状态、`MESSAGES_SNAPSHOT` 整体替换消息（不合并）；`STATE_DELTA` 走
+     `applyJsonPatch`；终态唯一且必须在最后，`RUN_FINISHED` 须与起点同名；interrupt 终态要求非空且
+     id 唯一的 `interrupts`，并要求此前出现过 `STATE_SNAPSHOT`。问题封闭 8 类：`not-an-array` /
+     `empty-run` / `bad-event` / `run-order` / `step-order` / `bad-patch` / `bad-interrupt` /
+     `after-terminal`，附带事件下标。`interruptsOf(folded)` 取出未决中断（非暂停返回空冻结数组）。
+   - `approvalInterrupt(prompt, {expiresAt?})`：`reason = "cortex:approval"`，`message` 含变更集前 12 位
+     hex 与原因，`metadata.changeSetHash`，`responseSchema = {type:object, properties:{approved:boolean},
+     required:[approved]}`；空 id / 空哈希抛错。`pauseForApproval({threadId, runId, state, prompt,
+     expiresAt?})` 产出 `[RUN_STARTED, STATE_SNAPSHOT, RUN_FINISHED(interrupt)]`，可被 `foldRun` 原样接收。
+   - `validateResume(input, paused, nowIso)`：按八条契约规则逐条校验（同线程、非空 resume、条目形状、
+     id 关联、不重复、`cancelled` 无 payload、`resolved` 必须 `{approved: boolean}`、`expiresAt` 到点或
+     无法解析即过期、全部未决中断须被覆盖），问题封闭 11 类（`not-an-input` / `not-paused` /
+     `wrong-thread` / `missing-resume` / `bad-entry` / `unknown-interrupt` / `duplicate-interrupt` /
+     `unexpected-payload` / `bad-payload` / `expired` / `uncovered-interrupt`）。
+     `resumeDecision(entry)` 把 `approved` 映射为 `approve`/`deny`，`cancelled` 为 `undefined`；协议层
+     不持有签名密钥，调用方再以 `signApproval` + `applyApproval` 落账。
+   - 新增测试 `agui.test.ts` **16 项**（JSON Patch 4、run 折叠 4、审批中断 2、resume 校验 6）。
+2. **`cortex-ingestion` 解码器宽度 4 → 6**：
+   - `src/adapters/structured/delimited.ts`：`parseDelimitedLine(line, delimiter)`、`sniffDelimited(text,
+     delimiter)` 与工厂 `createDelimitedAdapter({formatId, delimiter, extensions})`；`csv.ts` 改为一行
+     声明，`tsv.ts` 新增（`.tsv`/`.tab`，制表符）；行规则、拒绝文案与 `csv` 完全一致，避免双实现漂移。
+   - `src/adapters/text/html.ts`：最内层块元素（h1–h6、p、li、pre、blockquote、figcaption、dt、dd、td、
+     th、caption、summary 与 div/section/article/main/header/footer/nav/aside）经逐字符标签扫描（尊重
+     引号内 `>`）；块内无子块且 `trim` 非空才产出 chunk，`text` 为 span 命中的原始内部标记（保持
+     「text 等于 span 切片」不变量），label 为 `{tag}`（标题加 `level`）；跳过注释/声明/处理指令与
+     `script`/`style` 体；空输入、无块内容、未闭合/错配/未终止标签均以 `empty` 或 `decode-failed`（带
+     标签名或码点位置）拒绝。`visibleText(markup)` 独立导出：去标签/注释、解命名与数字实体、越界/
+     代理区/非有限数字实体原样保留、裸 `<` 保留。
+   - `registry/builtin.ts` 六适配器；`src/index.ts` 导出 `tsvAdapter`、`htmlAdapter`、`visibleText`；
+     `contracts.ts` 的格式注释同步。新增测试 `html.test.ts` 7 项、`tsv.test.ts` 3 项。
+3. **文档**：`cortex` 英文设计稿头部状态、§4 六格式表、新增 §7.2（run 面）、§9/§10 更新；根 README 与两包
+   README 增 AG-UI / 可见文本示例（可编译）；`cortex-docs` 本文件 §3/头部/§18/§19、`03`、`04 §236.376`、
+   `07 §73`、`10 §34`。
+4. **验证面**：`cortex-playground` **59 测试 / 5 文件**（agui 16、approval 16、capability-map 6、
+   components 18、portal 3），五模块 **100×4**；`cortex-ingestion` **149 测试 / 17 文件**（新增 10 项），
+   全部可执行文件 **100×4**；`manual:check` **11 页 / 94 例**、19 个已知说明符；`install-smoke` **7 包 /
+   1,173 文件 / 5,198 KiB**；覆盖率门 **358 文件 × 4 维**（26 exempt，0 ratcheted）；导出普查
+   **1,256 孤儿 / 33 组**；`test:tools` 4,643 passed / 50 skipped / 331 subtests。
+5. **未做（下一步）**：AG-UI 传输（HTTP/SSE）、审批队列 UI、上传门户（接 `cortex-ingestion` 六门读数）、
+   知识问答、本体推理视图、记忆卡片与双端协同；LLM 提议器；PDF 起步的解码器宽度（PDF/DOCX/XLSX/Parquet
+   /SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）；ERA-SHACL 真实数据对照。

@@ -507,3 +507,24 @@
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
 - **CI**：cortex 头 `65f6913c` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `a2c7ec3` 的 `check-analysis-record` success。
+
+## 34. 本轮更新（§236.376，第 176 轮）
+
+- **`cortex-playground/src/agui.ts`（新增）**：`applyJsonPatch`（RFC 6902 `add`/`replace`/`remove`
+  原子应用、严格数组下标、`-` 追加、`~0`/`~1` 转义，5 类问题）；`foldRun`（`RUN_STARTED` 起、
+  步骤成对、`STATE_SNAPSHOT` 整替换、`MESSAGES_SNAPSHOT` 整替换、`STATE_DELTA` 原子、终态唯一且最后、
+  interrupt 非空唯一 id 且须先有快照，8 类问题 + 下标）；`interruptsOf`；`approvalInterrupt`
+  （`cortex:approval`、`responseSchema {approved:boolean}`）；`pauseForApproval`；`validateResume`
+  （同线程 / 非空 / 关联 / 不重复 / cancelled 无 payload / resolved 须 `{approved:boolean}` / 过期 /
+  全覆盖，11 类问题）；`resumeDecision`。
+- **`cortex-ingestion` 解码器 4 → 6**：`delimited.ts` 共享工厂（csv/tsv 一份实现）；`tsv.ts`
+  （`.tsv`/`.tab`）；`html.ts`（最内层块、原始内部标记 `text`、`tag`/`level` 标签、跳过
+  `script`/`style`/注释/声明、未闭合/错配/未终止具名拒绝）并导出 `visibleText`；注册表 6 适配器。
+- **证据面**：`cortex-playground` **59 测试 / 5 文件**（agui 16 新增），五模块 **100%×4**；
+  `cortex-ingestion` **149 测试 / 17 文件**（html 7、tsv 3 新增），逐文件 **100%×4**。
+- **门禁**：`manual:check` **11 页 / 94 例**、19 说明符；`install-smoke` 7 包 / **1,173 文件 /
+  5,198 KiB**；覆盖率门 **358 文件 × 4 维**（26 exempt，0 ratcheted）；导出普查 **1,256 孤儿 / 33 组**；
+  `test:tools` **4,643 passed**；`docs-crosscheck` 82/83（1 skipped）；全仓 `pnpm check` exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。
+- **CI**：推送后回填。

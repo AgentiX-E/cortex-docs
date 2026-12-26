@@ -65718,3 +65718,86 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：AG-UI 事件传输 + interrupt 恢复、上传门户接 `cortex-ingestion` 六门读数、知识问答与
   本体推理视图、记忆卡片与双端存储协同、HITL 审批队列 UI；LLM 提议器；PDF 起步的解码器宽度；
   ERA-SHACL 真实数据对照。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+## §236.376 第 176 轮：AG-UI run 面（折叠 + JSON Patch + interrupt/resume）+ `tsv` / `html` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/agui.ts`（新增）**：AG-UI 1.0 协议层。`applyJsonPatch` 原子应用
+   RFC 6902 `add`/`replace`/`remove`（不改输入、严格数组下标、`-` 仅 add 追加、`~0`/`~1` 转义、空指针
+   替换整文档；问题 5 类：`bad-op` / `bad-path` / `not-found` / `bad-index` / `out-of-range`）。
+   `foldRun` 校验并折叠事件流（`RUN_STARTED` 起且报出 threadId/runId；步骤一次一个成对开闭；
+   `STATE_SNAPSHOT`/`MESSAGES_SNAPSHOT` 整替换不合并；`STATE_DELTA` 原子应用；终态唯一且必须最后并与
+   起点同名；interrupt 终态要求非空且 id 唯一的 `interrupts` 且此前有快照；问题 8 类 + 事件下标）。
+   `interruptsOf` 取未决中断。`approvalInterrupt` 生成 `reason = "cortex:approval"`、含变更集前 12 位
+   hex、`metadata.changeSetHash` 与 `responseSchema {approved:boolean}` 的中断（空 id/哈希抛错）；
+   `pauseForApproval` 产出 `[RUN_STARTED, STATE_SNAPSHOT, RUN_FINISHED(interrupt)]`。
+   `validateResume(input, paused, nowIso)` 落实八条契约规则（同线程、非空 resume、条目形状、id 关联、
+   不重复、`cancelled` 无 payload、`resolved` 须 `{approved:boolean}`、`expiresAt` 到点或不可解析即
+   过期、全覆盖；问题 11 类）；`resumeDecision` 映射为 `approve`/`deny`/`undefined`。协议层不持密钥、
+   不做传输。
+2. **`packages/cortex-ingestion` 解码器 4 → 6**：
+   - `src/adapters/structured/delimited.ts`：`parseDelimitedLine` / `sniffDelimited` /
+     `createDelimitedAdapter({formatId, delimiter, extensions})`，`csv.ts` 改为一行声明，新增 `tsv.ts`
+     （`.tsv`/`.tab`），两格式共用同一行循环与同款具名拒绝。
+   - `src/adapters/text/html.ts`：逐字符标签扫描（尊重引号内 `>`），最内层块（h1–h6 / p / li / pre /
+     blockquote / figcaption / dt / dd / td / th / caption / summary / div / section / article / main /
+     header / footer / nav / aside）产出 chunk，`text` 为 span 命中的原始内部标记（保持「text 等于
+     span 切片」不变量），label `{tag}` 且标题带 `level`；跳过注释、声明、处理指令、`script`/`style`
+     体与裸 `<`；空输入 / 无块内容 / 未闭合 / 错配 / 未终止均具名拒绝。导出 `visibleText(markup)`：
+     去标签与注释、解命名/数字实体，越界/代理区/非有限数字实体与未知命名实体原样保留。
+   - `registry/builtin.ts` 六适配器；`index.ts` 导出 `tsvAdapter` / `htmlAdapter` / `visibleText`；
+     `spi/contracts.ts` 格式清单注释同步。
+3. **外部调研（写入英文设计稿 §7.2 与中文 `PLAN` §18）**：
+   - AG-UI 1.0 interrupts：`Interrupt` 字段（含 `expiresAt` / `responseSchema` / `metadata` /
+     `subagentRunId`）、`reason` 分类（`tool_call` / `input_required` / `confirmation` /
+     `<framework>:<name>` / 保留 `core:*`）、`resume` 条目（`resolved` 内写拒绝、`cancelled` 无 payload）、
+     八条契约规则、中断边界须先 `STATE_SNAPSHOT`/`MESSAGES_SNAPSHOT`。
+   - Mozilla Readability（Apache 2.0）与 readability-lxml / trafilatura 实践：段落分
+     `1 + 逗号数 + min(长度/100,3)`、祖先与 class/id 关键词加减、`(1 − 链接密度)`、噪声区清理、输出不
+     消毒须配 DOMPurify+CSP，及中文门槛/隐藏元素/表格页/评论区四类已知坑。结论：正文选择是判断，
+     不进解码器；`html` 只忠实切块，`visibleText` 显式呈现读者可见文本。
+4. **文档**：`cortex` 英文设计稿头部状态、§4 六格式表与 csv/tsv 共享说明、新增 §7.2、§9/§10 更新；根
+   README 包表；两包 README 新增可编译示例（AG-UI 暂停与 resume、html `visibleText`）；`cortex-docs`
+   的 `PLAN` 头部/§3/§18/§19、`03`、`04 §236.376`、`07 §73`、`10 §34`。
+
+**二、验证**
+
+- `cortex-playground`：**59 测试 / 5 文件**（`agui.test.ts` 16 新增、approval 16、capability-map 6、
+  components 18、portal 3）全过；五模块 statements/branches/functions/lines **100/100/100/100**；
+  `index.ts` 记 nothing-to-execute；lint / typecheck / build 通过。
+- `cortex-ingestion`：**149 测试 / 17 文件**（`html.test.ts` 7、`tsv.test.ts` 3 新增）全过；全部可执行
+  文件 **100/100/100/100**（含新增 `delimited.ts`、`tsv.ts`、`html.ts`）。
+- `manual:check`：**11 页 / 94 例**编译通过（+2）、3 契约表 93/93、19 个已知说明符；
+  `test_card_vault_vectors` 11 passed（断言同步 94 例）。
+- `install-smoke`：**7 包 / 1,173 文件 / 5,198 KiB**（ingestion 78 文件 106 KiB、playground 21 文件
+  44 KiB）；`publish-metadata` 7 包 × 13 规则 = 91 读数 0 red。
+- 覆盖率门：**358 文件 × 4 维通过**（26 exempt、0 ratcheted）；导出普查：**1,256 孤儿 / 33 组**
+  （+34 符号，含 playground 与 ingestion 新增导出与类型）；`ledger:check` 44 行 0 gap。
+- 全仓 `pnpm check`：**exit 0**。`build` / `lint` / `typecheck` 通过；`test:tools` **4,643 passed / 50
+  skipped / 331 subtests**；7 包 vitest **10,874 测试 / 561 文件**（core 2,731/114、ai 514/29、storage
+  195/15、ingestion 149/17、eval 4,652/198、memory 2,574/183、playground 59/5）；`coverage:gate`
+  358 文件 × 4 维（26 exempt、0 ratcheted；ingestion 23 文件 100.00×4、playground 5 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings-census` 29；`docs:crosscheck` 82/83（1 skipped）；`manual:check` 11 页 / 94 例 / 19 说明符；
+  `install-smoke` 7 包 / 1,173 文件 / 5,198 KiB；`format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。E1–E6 全部闭合；门户协议层（run 折叠 / interrupt / resume）落地，但传输
+  （HTTP/SSE）、审批队列 UI、上传门户、问答、推理视图、记忆卡片与双端协同仍未做；内置格式 6 种。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：AG-UI HTTP/SSE 传输 + 审批队列 UI（接 `pauseForApproval`/`validateResume`/审批令牌）、
+  上传门户接 `cortex-ingestion` 六门读数、知识问答与本体推理视图、记忆卡片与双端存储协同；LLM 提议器；
+  PDF 起步的解码器宽度；ERA-SHACL 真实数据对照。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立
+  预登记按需派发。

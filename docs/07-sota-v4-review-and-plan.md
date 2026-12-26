@@ -4605,3 +4605,25 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：AG-UI 事件传输 + 上传门户 +
   问答/推理视图 + 记忆卡片/双端协同 + HITL 审批队列 UI、LLM 提议器、更多解码器；SOTA 轴：`MR` 残余
   0 CNY 离线定价后另立预登记。
+
+## 73 第 176 轮：AG-UI run 面 + `tsv` / `html` 解码器，SOTA 位置不变
+
+- **结论**：产品成熟度提升、SOTA 读数不变。`cortex-playground` 补齐 AG-UI 1.0 的协议层（事件折叠、
+  原子 JSON Patch、interrupt / resume 校验、审批映射），不持密钥不做传输；`cortex-ingestion` 从 4 种
+  扩到 6 种内置格式（csv/tsv 共用一实现；html 忠实块解码 + `visibleText`）。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、
+  Recallium GPT-4o 90.2 同读者档；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 6 种（markdown/csv/tsv/jsonl/transcript/html）+ SPI 可注入；相对 LlamaIndex
+  百余 loader、Unstructured 25+ 格式（含 PDF 版面）仍**非 SOTA**，最快路径不变：PDF → DOCX → XLSX →
+  Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹，每格式过六门读数。
+- **外部证据**：AG-UI 1.0 interrupt 八条契约（同线程 / 关联 / 全覆盖 / 未决阻断 / 幂等 / payload 校验 /
+  过期 / RUN_ERROR）与中断边界快照要求；Readability 打分选正文与「输出不消毒」提示，据此把正文选择
+  留在解码器之外（诚实边界：协议与开源参照非榜单）。
+- **验收**：`cortex-playground` 59 测试 / 5 文件、五模块 100×4；`cortex-ingestion` 149 测试 / 17 文件、
+  逐文件 100×4；覆盖率门 358 文件 × 4 维（26 exempt）；`manual:check` 11 页 / 94 例；`install-smoke`
+  7 包 / 1,173 文件 / 5,198 KiB；导出普查 1,256 孤儿 / 33 组；`test:tools` 4,643 passed；全仓
+  `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：AG-UI HTTP/SSE 传输、审批
+  队列 UI、上传门户、问答/推理视图、记忆卡片与双端协同、LLM 提议器、PDF 起步的格式宽度、ERA-SHACL
+  真实数据对照；SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记。

@@ -13185,3 +13185,26 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   （`approval.test.ts` 二次 apply 返回同一 state 对象）。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；
   本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 176 轮：AG-UI run 面 + `tsv` / `html` 解码器（协议层与格式宽度并行推进）
+
+- **新增 `cortex-playground/src/agui.ts`**（第 5 个可执行模块，100×4）：`applyJsonPatch`（RFC 6902
+  `add`/`replace`/`remove` 原子应用、严格下标、`-` 追加、`~0`/`~1` 转义，问题 5 类）；`foldRun`（起点
+  `RUN_STARTED`、步骤成对、快照整替换、delta 原子应用、终态唯一且最后、interrupt 需非空唯一 id 且先有
+  `STATE_SNAPSHOT`，问题 8 类 + 事件下标）；`interruptsOf`；`approvalInterrupt`（`reason =
+  cortex:approval`、`responseSchema {approved:boolean}`）；`pauseForApproval`；`validateResume`（同线程 /
+  非空 / 关联 / 不重复 / cancelled 无 payload / resolved 须 `{approved:boolean}` / 过期 / 全覆盖，问题 11
+  类）；`resumeDecision`。协议层不持密钥，调用方以 `signApproval` + `applyApproval` 落账。
+- **`cortex-ingestion` 解码器 4 → 6**：新增 `delimited.ts` 共享工厂（`parseDelimitedLine` /
+  `sniffDelimited` / `createDelimitedAdapter`），`csv.ts` 改为声明，新增 `tsv.ts`（`.tsv`/`.tab`）；
+  新增 `html.ts`（最内层块、原始内部标记 `text` 保持 span 不变量、`tag`/`level` 标签、跳过
+  `script`/`style`/注释/声明、未闭合/错配/未终止具名拒绝）并导出 `visibleText`。注册表 6 适配器。
+- **外部调研**：AG-UI 1.0 interrupts 字段、八条契约规则与「中断边界须先快照」；Mozilla Readability
+  打分选正文算法、消毒/CSP 安全提示与已知坑；结论：正文选择属判断，不进解码器。写入
+  `PLAN-INGESTION-PLAYGROUND.md` §18。
+- **测试/覆盖**：`cortex-playground` **59 测试 / 5 文件**（agui 16 新增）、五模块 100×4；
+  `cortex-ingestion` **149 测试 / 17 文件**（html 7、tsv 3 新增）、全部可执行文件 100×4；覆盖率门
+  **358 文件 × 4 维**（26 exempt）；`manual:check` **11 页 / 94 例**（+2 例可编译 README 示例）；
+  `install-smoke` 7 包 / **1,173 文件 / 5,198 KiB**；导出普查 **1,256 孤儿 / 33 组**。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；
+  本轮刊例 ¥0，累计 guard ¥1090.109243。
