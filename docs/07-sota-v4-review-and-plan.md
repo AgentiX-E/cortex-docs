@@ -4762,8 +4762,8 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **外部证据**：ISO 32000-1 §9.4/§9.10 文本算子与 ToUnicode CMap；pdf.js/pdfminer.six/PyMuPDF/pypdf/
   pdfplumber 实现参照；W3C RDFS 1.1 §3.4 子类闭包与 domain/range 语义；OWL 2 RL；Protégé 分类视图；
   诚实边界：不是 PDF 抽取榜单或 OWL 一致性套件，能力由本仓测试与 reportlab 互操作度量。
-- **验收**：`cortex-playground` 182 测试 / 16 文件、17 可执行模块 100×4；`cortex-ingestion` 242 测试 /
+- **验收**：`cortex-playground` 182 测试 / 16 文件、17 可执行模块 100×4；`cortex-ingestion` 243 测试 /
   24 文件、全可执行文件 100×4；`test_pdf_interop.py` 2 项；全仓 `pnpm check` exit 0；覆盖率门
-  378 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 103 例；`install-smoke` 7 包 / 1,236 文件 / 5,350 KiB；
+  378 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 103 例；`install-smoke` 7 包 / 1,236 文件 / 5,351 KiB；
   导出普查 1,291 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

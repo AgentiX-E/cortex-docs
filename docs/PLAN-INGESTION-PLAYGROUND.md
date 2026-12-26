@@ -961,7 +961,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    body 非对象 → 400 `a reasoning request must be a JSON object`；`reasonOntology(body.document)` 抛错 →
    400（原文文案）；成功 200 `{reasoning}`。包入口导出 `reasonOntology`、`reasoningComponent`、
    `renderReasoningPage` 与三个类型。
-4. **`cortex-ingestion/src/adapters/structured/pdf.ts`（新增，第 11 内置解码器，100×4，32 项测试）**：
+4. **`cortex-ingestion/src/adapters/structured/pdf.ts`（新增，第 11 内置解码器，100×4，33 项测试）**：
    探测 `%PDF-`（0.9）与 `.pdf` hint/扩展（0.95）；对象扫描 `N G obj … endobj`（流载荷内不解析）、
    `/Type /ObjStm` 对象流展开（顶层优先，`/N` 头对检查）；页序 = 无 `/Parent` 的最小 `/Pages` 根沿
    `/Kids` 递归（`seen` 防环），无根退化为 `/Type /Page` 对象号序；`/Contents` 单引用或数组；滤镜链
@@ -978,7 +978,10 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    链与 ToUnicode CMap；纯矩形页 `empty`）。
 5. **互操作暴露的缺陷**：reportlab 内容流为 `ASCII85Decode FlateDecode` 链，初版仅单滤镜失败 → 补齐
    ASCII85 解码器与有序滤镜链（重建 dist 后通过）；对象流夹具缺 `/Filter` 时被误按原文解析 → 测试
-   夹具补显式滤镜；CMap 正则对非法 hex 字面量不匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误。
+   夹具补显式滤镜；CMap 正则对非法 hex 字面量不匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；
+   CI CodeQL 报 2 条 `js/polynomial-redos`（`OBJECT_HEAD` 全局正则回溯）→ 改为无正则的线性反向扫描器
+   （`skipWhitespaceBack`/`skipDigitsBack`/`objectHeadBefore` + 词字符边界），新增 1 项 look-alike token
+   测试（`pdf.test.ts` 32 → 33，ingestion 242 → 243）。
 6. **文档与门禁**：`cortex` 英文设计稿头部（eleven slices / round 181）/ §4（`pdf` 行 + 段）/ 新增
    §7.7（推理契约、边界、视图、路由、参照、未做）/ §9 E10 行并闭合 / §10；根 README 与两包 README
    （+2 可编译示例，`manual:check` 11 页 / 103 例）；`cortex-docs` 本文件、`03`、`04 §236.381`、

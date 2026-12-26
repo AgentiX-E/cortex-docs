@@ -66205,7 +66205,10 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
    纯矩形页 `empty`）验收。
 5. **互操作缺陷修复**：reportlab 的 `ASCII85Decode FlateDecode` 链暴露仅单滤镜实现 → 补齐 ASCII85 与
    有序滤镜链；对象流夹具缺 `/Filter` 时被按原文解析 → 夹具补显式滤镜；CMap 正则对非法 hex 字面量不
-   匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；lint 捕获 `FONT_REFERENCE` 冗余转义。
+   匹配 → 放宽为 `<([^<>]*)>` 使非法字符落入具名错误；lint 捕获 `FONT_REFERENCE` 冗余转义；
+   CI CodeQL 2 条 `js/polynomial-redos`（`OBJECT_HEAD` 正则回溯）→ 改为线性反向扫描器
+   （`skipWhitespaceBack`/`skipDigitsBack`/`objectHeadBefore` + 词字符边界），补 look-alike token 测试
+   （`pdf.test.ts` 32 → 33，ingestion 242 → 243，全可执行文件仍 100×4）。
 6. **文档**：`cortex` 英文设计稿（头部 eleven slices through round 181、§4 `pdf` 行与新段、新增 §7.7
    本体推理、§9 E10 行并闭合、§10 Status after round 181）、根 README、两包 README（+2 可编译示例，
    `manual:check` 103 例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§28 外部调研/
@@ -66219,17 +66222,17 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `store` 5、`upload` 13、`agui` 16、`approval` 16、`capability-map` 6、`components` 18、`portal` 3），
   全部 17 个可执行模块 statements/branches/functions/lines **100/100/100/100**；`index.ts` 与
   `src/node/index.ts` 记 nothing-to-execute；lint / typecheck / build 通过。
-- `cortex-ingestion`：**242 测试 / 24 文件**（`pdf.test.ts` 32 新增），全部可执行文件 **100×4**
+- `cortex-ingestion`：**243 测试 / 24 文件**（`pdf.test.ts` 33 新增），全部可执行文件 **100×4**
   （31 文件 100.00×4）。
 - `tools/__tests__/test_pdf_interop.py` 2 项通过；`test_xlsx_interop.py` 2 项、`test_docx_interop.py` 2 项、
   `test_playground_server.py` 4 项通过。
-- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,090 测试 / 579 文件**（core 2,731/114、ai 514/29、
-  storage 195/15、ingestion 242/24、eval 4,652/198、memory 2,574/183、playground 182/16）；
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,091 测试 / 579 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 243/24、eval 4,652/198、memory 2,574/183、playground 182/16）；
   `test:tools` **4,656 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **378 文件
   × 4 维**（27 exempt、0 ratcheted；ingestion 31 文件 100.00×4、playground 17 文件 100.00×4）；
   `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
   `readings:check` 29（8 recomputed / 12 one-shot / 9 input）；`docs:crosscheck` 82/83（1 skipped，407 文档）；
-  `manual:check` **11 页 / 103 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,236 文件 / 5,350 KiB**
+  `manual:check` **11 页 / 103 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,236 文件 / 5,351 KiB**
   （ingestion 102 文件 181 KiB、playground 60 文件 121 KiB）；`publish-metadata` 7×13=91 规则 0 red；
   `ledger:check` 44 行 0 gap；导出普查 **1,291 孤儿 / 33 组**；`entry-guard` all entries hold；`format` 通过。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；

@@ -641,7 +641,7 @@
   转义类、祖先链、继承属性、属性与告警段，无类时 `No classes declared.`，组件被拒具名抛错。
 - **`cortex-playground/src/node/server.ts`（+2 项测试 → 22）**：`POST /api/reasoning`，body 非对象 400
   `a reasoning request must be a JSON object`，文档被拒 400 原文文案，成功 200 `{reasoning}`。
-- **`cortex-ingestion/src/adapters/structured/pdf.ts`（第 11 解码器，32 项测试）**：探测 `%PDF-`/`.pdf`；
+- **`cortex-ingestion/src/adapters/structured/pdf.ts`（第 11 解码器，33 项测试）**：探测 `%PDF-`/`.pdf`；
   对象扫描 + ObjStm 展开（顶层优先）；页树 `/Kids` 递归（`seen` 防环，无根退化对象号序）；`/Contents`
   单引用或数组；滤镜链 `ASCII85Decode`（`z` 零组、`~>`、尾组补 `84`）+ `FlateDecode`（zlib 头 + 本仓
   `inflateRaw`），未知/空链具名拒绝；内容流分词与文本算子 `BT/ET/Tf/Td/TD/Tm/T*/Tj/TJ/'/"`（`TJ` ≥200
@@ -650,8 +650,8 @@
   {role:'page', page:N}`），空页跳过，全空 `empty`，加密/结构错 `decode-failed`；注册并导出
   `pdfAdapter`；`test_pdf_interop.py` 2 项 reportlab 真实互操作。
 - **证据面**：`cortex-playground` **182 测试 / 16 文件**，17 可执行模块 **100%×4**；`cortex-ingestion`
-  **242 测试 / 24 文件**，全可执行文件 **100%×4**；覆盖率门 **378 文件 × 4 维**（27 exempt，0 ratcheted）；
-  `manual:check` **11 页 / 103 例**；`install-smoke` 7 包 / **1,236 文件 / 5,350 KiB**；导出普查
+  **243 测试 / 24 文件**，全可执行文件 **100%×4**；覆盖率门 **378 文件 × 4 维**（27 exempt，0 ratcheted）；
+  `manual:check` **11 页 / 103 例**；`install-smoke` 7 包 / **1,236 文件 / 5,351 KiB**；导出普查
   **1,291 孤儿 / 33 组**；`test:tools` **4,656 passed / 50 skipped / 331 subtests**；全仓 `pnpm check`
   exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
