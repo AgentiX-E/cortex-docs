@@ -65275,8 +65275,10 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - `manual:check`：10 页 / 87 例编译通过、3 契约表 93/93 选项；`docs-crosscheck` 82/83（1 skipped，
   407 文档）；`format` 通过；`test:tools` 4641 passed / 50 skipped / 331 subtests（含
   `test_card_vault_vectors` 11 passed）。
+- CI：cortex 头 `86de8dd6` 的 Verify 与 Push on master 均 success；cortex-docs 头 `42ccfba0` 的
+  check-analysis-record success。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
-  open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。CI 推送后回填。
+  open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。
 
 **三、成本**
 
