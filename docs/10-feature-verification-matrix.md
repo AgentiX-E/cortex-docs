@@ -456,3 +456,30 @@
   `install-smoke` 6 包；全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 32. 本轮更新（§236.374，第 174 轮）
+
+- **内核四级认证**：`packages/cortex-core/src/ontology/certification.ts` —— `CERTIFICATION_TRANSITIONS`
+  穷尽冻结（`draft → verified → certified → deprecated`，`deprecated` 终态，无定义转移 `undefined-transition`）；
+  纯函数无时钟（`at` 随事件），每次尝试含拒绝入 `history`；`verify` 至少一个合法物理锚
+  （64 hex `sourceHash` + `start:end` 且 `end > start`；`malformed-anchor` / `missing-anchor`）；
+  `certify` 需全部门通过 + 有效签名（`gates-open` / `unsigned` / `no-key` / `signature-invalid`）；
+  `deprecate` 需非空 `reason`；签名载荷域标签 `{kind:'certification', id, fingerprint, anchors, gates}`。
+- **内核清单/能力**：manifest 69 → **73** 导出；能力表 121 → **124**（O-122 四级认证阶梯、O-123 先锚点后验证、
+  O-124 先签名证明后认证）；`docs/ONTOLOGY-KERNEL.md` 重生成；`ontology-kernel` 自检与独立性守卫全绿。
+- **门 6 证书**：`CERTIFICATE_BINDINGS` 九项（tenant/workspace/source/document/closure/consistency/shapes/
+  gate/ledger）；`certificateBindingsOf` 逐段 fail-closed（scope→consistency→shapes→gate→ledger）；
+  `sealCertificate` 签 `{version:1, bindings}`（`signEvidence`）；`verifyCertificate(certificate, key, expected?)`
+  独立检查器五种问题（`malformed` / `unsupported-version` / `missing-binding` / `signature-mismatch` /
+  `binding-mismatch`）；`assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`（quorum 必填非负整数）。
+- **CLI**：`--proposal`、`--paired-gate`、`--certification steps.json --key-env VAR`、
+  `--certify evidence.json --key-env VAR`、`--check-certificate certificate.json --key-env VAR [--expect bindings.json]`；
+  密钥只从命名环境变量取、不打印；用法错 exit 2、环境变量未设 exit 1、门读数（含拒绝）exit 0。
+- **证据面**：`certificate.test.ts` 23 项 + 内核 `ontology-certification.test.ts` 17 项；摄取包
+  **139 测试 / 15 文件**逐文件 100%×4；core 114 文件 / 2,731 测试；E4/E5 关闭。
+- **门禁**：导出普查 `ingestion-assembly-surface` 23→35、`ontology-public-surface` 248→258
+  （总数 1,189 / 32 组；exports 2,770、withCaller 1,581）；`manual:check` 10 页 / 91 例；
+  `test_card_vault_vectors` 同步 91；`install-smoke` 6 包；全仓 `pnpm check` exit 0；`docs-crosscheck` 全绿。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。
+- **CI**：推送后回填。

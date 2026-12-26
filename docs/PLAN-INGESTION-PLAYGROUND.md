@@ -1,8 +1,8 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 173 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
-> `ingest` + 学习链 + 接地链 + 门 1/2/3/4/5 装配（116 测试 / 14 文件、19 个可执行文件逐文件 100% 覆盖率）；
-> `cortex-playground` 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+> 状态：第 174 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
+> `ingest` + 学习链 + 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（139 测试 / 15 文件、
+> 逐文件 100% 覆盖率）；`cortex-playground` 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
 
@@ -16,7 +16,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | 决策 | 内容 | R169 状态 |
 |---|---|---|
 | 决策一 | `cortex-ingestion` 是执行主体：解码、锚定、装配、编排；判定函数一律来自 `cortex-core` | **已落地第一片** |
-| 决策二 | 每个候选必须携带物理锚点（来源哈希 + span），否则不得进入 `verified` | 锚点与 span 不变量已落地；认证状态机待接 |
+| 决策二 | 每个候选必须携带物理锚点（来源哈希 + span），否则不得进入 `verified` | 锚点与 span 不变量、四级认证状态机（R174）已落地 |
 | 决策三 | ingestion 不做语义判定；LLM 只能以 `draft` 提议，不得作为门禁 | 契约已写进 SPI；LLM 提议路径未接 |
 | 决策四 | `cortex-playground` 只做门户与人机交互，所有按钮落到只读服务或审批 API | 设计完成，未实现 |
 | 决策五 | 复刻竞品的**宽**（执行主体覆盖面），超越在**深**（可重放证书、同预算配对统计门控、双时态与可擦除生命周期） | 深已由 core 持有；宽=本轮第一片 |
@@ -90,14 +90,13 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
-   学习链 / 接地链 / 门 1–5）已在 R170–R173 全部落地。
-2. **门 6 证书**：`createProposal` / `signEvidence` / `admitPairedGate` / `verifyLedger` 尚未装配；
-   门 1 解析、门 2 一致性、门 3 闭包、门 4 形状、门 5 查询已于 R171–R173 装配完成，各自记
-   `produced`/`refused`。
-3. **四级认证与审批链**：`draft → verified → certified → deprecated`，审批复用
-   `createProposal`/`decide`、`startPublish`/`applyPublishDecision`，令牌用 `signEvidence` 签名并幂等。
-4. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
-5. **`cortex-playground`**：见 §4。
+   学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
+2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
+3. **`cortex-playground`**：见 §4。
+
+> R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
+> `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
+> （`draft → verified → certified → deprecated`，`ontology/certification.ts`）。六道门 6/6 装配完成。
 
 ---
 
@@ -136,8 +135,8 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
 | E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
-| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171 门 1 六项调用全部接线；R172 门 2 一致性 + 门 3 闭包；R173 门 4 形状 `validateShapes` + 门 5 查询 `compileMetric`/`chooseTier`/`planAnswer`/`admitOperation` 装配完成，W3C SHACL Core 98/98 与 SHACL 1.2 173/173 partial+full；门 6 待做） |
-| E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | **R174 pass**（门 1 R171；门 2/3 R172；门 4 SHACL 98/98 + 173/173 与门 5 R173；门 6 R174 `certificate.test.ts` 逐阶段破坏 scope/consistency/shapes/gate/ledger，W3C SHACL Core 读数不变） |
+| E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | **R174 pass**（`certificate.test.ts` 23 tests：改绑定、缺绑定、错 key、版本 2、非对象、期望值不符均具名拒绝；九绑定 `CERTIFICATE_BINDINGS` 逐项核对） |
 | E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
 
 ---
@@ -347,3 +346,73 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 5. **未做（下一步）**：门 6 证书（`createProposal`/`signEvidence`/`admitPairedGate`/`verifyLedger`）、
    四级认证与审批链接线、`cortex-playground` 骨架与上传/读数门户、LLM 提议器、ERA-SHACL 真实数据基准
    对照；SOTA 轴仍沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+---
+
+## 14. 第 174 轮外部调研：收据、透明度日志与知识图谱认证
+
+1. **IETF SCITT**（Signed Statements of Authenticity and Transparency）：以 `COSE_Sign1` 收据（receipt）承载
+   「某主体在某时刻见过某内容」的签名声明，附 Merkle 树包含证明，写入只追加透明度日志，是可离线核验、
+   可组合的溯源原语。工业界可对照实现是 **Microsoft Azure Confidential Ledger** 的签名透明度账本
+   （只追加、可核验包含证明、登记策略）。→ 本仓证书沿其语义：签名载荷经 `canonicalJson` 规范化、
+   HMAC-SHA256 常量时间比对，绑定值取内容地址（`ledger.head`、`fingerprintQuads`、`sha256Hex(canonicalJson)`），
+   但没有照搬外部透明日志服务——密钥由宿主持有，验签不依赖网络。
+2. **RFC 9334 RATS**（Remote ATtestation ProcedureS）：attester / verifier / relying party 三角色，并把
+   **证明证据**与**新鲜性（freshness）**显式分开：不检查新鲜性的 verifier 会接受重放。→ 这正是本仓
+   `applyCertification` 的设计约束：内核纯函数无时钟，`at` 由事件携带，证书绑定 `ledger.head`；
+   新鲜性不由时间戳假装，而由调用方在 `verifyCertificate(..., expected)` 里钉住期望绑定。RATS 提醒的
+   重放风险已记入设计稿 §6.5，不宣称时间戳即新鲜性证明。
+3. **SSKG Hub**（The Web Conference 2025）：用 LLM（Qwen-Max）从 GRI/SASB/TCFD 的 PDF 报告抽三元组，
+   **provenance-first**（文档 ID + 页码 + 原句指纹，落 Neo4j），再经 Expert / Meta-Expert 多角色审核与
+   最终 Certified 裁决。IFRS S2 案例：初抽 **73** 个三元组，专家审阅剔除 **32.88%**，留下 **49** 个进入
+   Certified KG。→ 两条可迁移结论：① 溯源字段必须随每条事实一起存（本仓 `sourceHash` + `span` 与
+   `document` 编译指纹）；② 认证环节必然要「拒绝一部分」——约三分之一的专家剔除率说明证书的价值
+   不在抽得多，而在绑定可核验、拒绝有名字。本仓的确定性门拒绝（`gates-open` / `unsigned` /
+   `malformed-anchor` 等）是这层审核的可重放版本。
+4. **专利landscape（非权威基准）**：CN121981286A（智能体内容溯源 + ZK 推理证明）、CN122550202B
+   （基于知识图谱的 WORM 防篡改）。仅记录产品方向，不作为效果证据。
+5. **诚实边界**：证书一关没有公开权威测评集，本轮的可信度来自「九项绑定逐项变异 + 五阶段逐一破坏」的
+   自洽测试（`certificate.test.ts` 23 tests），不是外部榜单；这一点不包装成 SOTA 读数。
+
+---
+
+## 15. 第 174 轮落地：门 6 证书与四级认证阶梯（六门 6/6）
+
+1. **内核四级认证状态机**（`packages/cortex-core/src/ontology/certification.ts`，约 350 行）：冻结穷尽转移表
+   `CERTIFICATION_TRANSITIONS`（`draft → verified → certified → deprecated`，`deprecated` 终态，
+   无定义转移 → `undefined-transition`）；纯函数、无时钟（`at` 随事件），**每次尝试含拒绝都入 `history`**；
+   `verify` 至少一个合法物理锚（64 位小写 hex `sourceHash` + `span` 形如 `start:end` 且 `end > start`，
+   否则 `malformed-anchor` / `missing-anchor`）；`certify` 需至少一个命名门且全过 + 有效签名，缺项具名
+   `gates-open` / `unsigned` / `no-key` / `signature-invalid`；`deprecate` 需非空 `reason`（`empty-reason`）；
+   签名载荷带域标签 `{kind:'certification', id, fingerprint, anchors, gates}`，与审批令牌载荷不可互用。
+   导出 `startCertification` / `applyCertification` / `attestCertification` / `certificationPayload`。
+2. **内核清单与能力表**：`ONTOLOGY_KERNEL_MANIFEST.exports` 69 → **73**；`ONTOLOGY_CAPABILITIES` 121 → **124**
+   （O-122 四级认证阶梯、O-123 先锚点后验证、O-124 先签名证明后认证）；`docs/ONTOLOGY-KERNEL.md` 能力表重生成，
+   `tools/ontology-kernel.mjs` 的 `REQUIRED` 与 `--self-test`、`ontology-independence.mjs` 全绿；
+   能力台账新增边界组 `ontology-certification-ladder-reached-by-the-release-cli`（三个转移函数的唯一调用方是
+   CLI 门 6 读数），`docs/PRODUCT-CAPABILITY-LEDGER.md` 重生成。
+3. **门 6 装配**（`packages/cortex-ingestion/src/assembly/certificate.ts`，约 430 行）：
+   `CERTIFICATE_BINDINGS = ['tenant','workspace','source','document','closure','consistency','shapes','gate','ledger']`；
+   `certificateBindingsOf` 按 `scope → consistency → shapes → gate → ledger` 逐段 fail-closed 并具名拒绝；
+   通过后九项绑定分别取：`document`=门 1 编译指纹、`closure`=`fingerprintQuads(closureSeed)`、
+   `consistency`/`shapes`/`gate`=`sha256Hex(canonicalJson(outcome))`、`ledger`=`ledger.head`；
+   `sealCertificate` 对 `{version:1, bindings}` 用 `signEvidence` 密封；`verifyCertificate(certificate, key, expected?)`
+   为独立检查器，问题封闭五种（`malformed` / `unsupported-version` / `missing-binding` /
+   `signature-mismatch` / `binding-mismatch`）；并有 `assemblePairedGate`（`readPairs` → `admitPairedGate` 单出口）、
+   `assembleProposal`（编译声明本体取指纹）与 `decideDeclaredProposal`（`policy.quorum` 必填且为非负整数，
+   避免继承内核默认 0 的未守卫发布）。
+4. **CLI 与密钥纪律**：新增 `--proposal`、`--paired-gate`、`--certification steps.json --key-env VAR`、
+   `--certify evidence.json --key-env VAR`、`--check-certificate certificate.json --key-env VAR [--expect bindings.json]`；
+   密钥只在用时从命名环境变量读取，永不打印/写入/回显；门 6 读数缺 `--key-env`、无读数却带 `--key-env`、
+   `--expect` 脱离 `--check-certificate` 均 exit 2；环境变量未设 exit 1；门读数（含拒绝）exit 0。
+5. **端到端读数**：proposal 推进至 `published`；paired gate `accepted p=0.00390625 delta=1`；certification
+   回放 `verify → certify → deprecate` 得 `deprecated`；certify 输出 9 绑定与 `verified:true`；
+   check 正常 true，期望不符报 `binding-mismatch`，篡改/错 key 报 `signature-mismatch`，坏 unit/shapes/gate
+   分别报对应 stage；坏签名回放停在 `verified` 且拒绝 `signature-invalid`。
+6. **验收面**：摄取包 **139 测试 / 15 文件**（+23 `certificate.test.ts`），逐文件 **100%×4**；内核
+   `ontology-certification.test.ts` 17 tests、`certification.ts` 100%×4，core 全量 **114 文件 / 2,731 测试**；
+   `manual:check` 10 页 / **91 例**（新增证书示例）；`test_card_vault_vectors` 同步 91；导出普查
+   `ingestion-assembly-surface` 23 → **35**、`ontology-public-surface` 248 → **258**，总数 1,167 → **1,189 孤儿 / 32 组**
+   （exports 2,733 → 2,770、withCaller 1,566 → 1,581）。
+7. **未做（下一步）**：`cortex-playground` 首个可运行门户（上传 + 读数 + HITL 审批队列，对应 E6）、LLM 提议器、
+   更多解码器（PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）、ERA-SHACL 真实数据对照。

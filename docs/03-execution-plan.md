@@ -13116,3 +13116,38 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   `manual:check` 10 页 / 90 例；`test_card_vault_vectors` 同步 90。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
   累计 guard ¥1090.109243。
+
+### 第 174 轮：门 6 证书与四级认证阶梯（六门 6/6，E4/E5 关闭）
+
+- **落点**：`packages/cortex-core/src/ontology/certification.ts`（新建，四级认证状态机）；
+  `packages/cortex-ingestion/src/assembly/certificate.ts`（新建，门 6 证书装配）；
+  `src/index.ts` 导出 6 函数 + 12 类型；`tools/cortex-ingest.mjs` 新增 `--proposal` / `--paired-gate` /
+  `--certification` / `--certify` / `--check-certificate`（`--key-env VAR`）；README 新增证书示例。
+- **内核四级认证**：冻结穷尽表 `CERTIFICATION_TRANSITIONS`（`draft → verified → certified → deprecated`，
+  终态、无定义转移 `undefined-transition`）；纯函数无时钟（`at` 随事件），每次尝试含拒绝入 `history`；
+  `verify` 需 ≥1 个合法物理锚（64 位 hex `sourceHash` + `start:end` 且 `end > start`，坏锚 `malformed-anchor`
+  / 缺锚 `missing-anchor`）；`certify` 需 ≥1 个命名门全过 + 有效签名（`gates-open` / `unsigned` / `no-key` /
+  `signature-invalid`）；`deprecate` 需非空 `reason`（`empty-reason`）；签名载荷带域标签
+  `{kind:'certification', id, fingerprint, anchors, gates}`。清单 69 → **73** 导出、能力表 121 → **124**
+  （O-122/123/124），`docs/ONTOLOGY-KERNEL.md` 重生成，内核守卫全绿。
+- **门 6 证书**：九项绑定 `CERTIFICATE_BINDINGS`（tenant/workspace/source/document/closure/consistency/
+  shapes/gate/ledger），`certificateBindingsOf` 按 scope→consistency→shapes→gate→ledger 逐段 fail-closed；
+  通过后 `document`=门 1 编译指纹、`closure`=`fingerprintQuads(closureSeed)`、
+  `consistency`/`shapes`/`gate`=`sha256Hex(canonicalJson(outcome))`、`ledger`=`ledger.head`；
+  `sealCertificate` 对 `{version:1, bindings}` 走 `signEvidence`；`verifyCertificate(certificate, key, expected?)`
+  独立检查器，封闭问题五种（`malformed` / `unsupported-version` / `missing-binding` /
+  `signature-mismatch` / `binding-mismatch`）；`assemblePairedGate`、`assembleProposal`、
+  `decideDeclaredProposal`（`policy.quorum` 必填非负整数）。
+- **CLI 密钥纪律**：门 6 读数只从 `--key-env VAR` 指定环境变量取密钥，不打印/不入库；缺 `--key-env` /
+  无读数带 `--key-env` / `--expect` 脱离 `--check-certificate` exit 2；环境变量未设 exit 1；门读数 exit 0。
+- **外部调研**：IETF SCITT（`COSE_Sign1` 收据、Merkle 包含证明、追加式透明日志；对照 Microsoft Azure
+  Confidential Ledger 签名透明度账本）；RFC 9334 RATS（attester/verifier/relying party，证据与新鲜性分离
+  → 本仓 `at` 由事件携带、新鲜性靠 `expected` 绑定）；SSKG Hub（WWW 2025，Qwen-Max 抽 GRI/SASB/TCFD，
+  provenance-first，Expert/Meta-Expert 审核，IFRS S2 案例 73 三元组剔除 **32.88%** → 49 Certified KG）；
+  专利 CN121981286A / CN122550202B 仅记 landscape。写入 `PLAN-INGESTION-PLAYGROUND.md` §14。
+- **测试/覆盖**：摄取包 **139 测试 / 15 文件**（+23 `certificate.test.ts`），逐文件 100%×4；内核
+  `ontology-certification.test.ts` 17 tests、`certification.ts` 100%×4、core **114 文件 / 2,731 测试**；
+  导出普查 `ingestion-assembly-surface` 23→35、`ontology-public-surface` 248→258（总数 1,189 孤儿 / 32 组）；
+  `manual:check` 10 页 / **91 例**；`test_card_vault_vectors` 同步 91；全仓 `pnpm check` exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
+  累计 guard ¥1090.109243。

@@ -65534,3 +65534,104 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：门 6 证书（`createProposal`/`signEvidence`/`admitPairedGate`/`verifyLedger`）、四级认证与
   审批链接线、`cortex-playground` 骨架（上传 + 门 1–5 读数门户 + 能力地图）、LLM 提议器；SOTA 轴：沿 R168
   结论对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+## §236.374 第 174 轮：门 6 证书与四级认证阶梯（六门 6/6，E4/E5 关闭），SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **内核四级认证状态机**（`packages/cortex-core/src/ontology/certification.ts`，新建）：
+   `CERTIFICATION_TRANSITIONS` 为冻结穷尽表（`draft → verified → certified → deprecated`，`deprecated` 终态，
+   无定义转移报 `undefined-transition`）；纯函数、无时钟（`at` 由事件携带），**每次尝试含拒绝都入 `history`**；
+   `verify` 需至少一个合法物理锚（64 位小写 hex `sourceHash` + `span` 形如 `start:end` 且 `end > start`，
+   坏锚 `malformed-anchor`、缺锚 `missing-anchor`）；`certify` 需至少一个命名门且全过 + 有效签名
+   （`gates-open` / `unsigned` / `no-key` / `signature-invalid`）；`deprecate` 需非空 `reason`（`empty-reason`）；
+   签名载荷带域标签 `{kind:'certification', id, fingerprint, anchors, gates}`，与审批令牌载荷不可互用。
+   导出 `startCertification` / `applyCertification` / `attestCertification` / `certificationPayload`。
+2. **内核清单与能力表**：`ONTOLOGY_KERNEL_MANIFEST.exports` 69 → **73**；`ONTOLOGY_CAPABILITIES` 121 → **124**
+   （O-122 四级认证阶梯、O-123 先锚点后验证、O-124 先签名证明后认证）；`docs/ONTOLOGY-KERNEL.md` 能力表重生成；
+   `tools/ontology-kernel.mjs` 的 `REQUIRED` 与 `--self-test`、`ontology-independence.mjs` 全绿。
+3. **门 6 证书装配**（`packages/cortex-ingestion/src/assembly/certificate.ts`，新建）：
+   `CERTIFICATE_BINDINGS = ['tenant','workspace','source','document','closure','consistency','shapes','gate','ledger']`；
+   `certificateBindingsOf` 按 `scope → consistency → shapes → gate → ledger` 逐段 fail-closed 并具名拒绝；
+   通过后 `document`=门 1 编译指纹、`closure`=`fingerprintQuads(closureSeed)`、
+   `consistency`/`shapes`/`gate`=`sha256Hex(canonicalJson(outcome))`、`ledger`=`ledger.head`；
+   `sealCertificate` 对 `{version:1, bindings}` 用 `signEvidence`（HMAC-SHA256 / 规范 JSON / 常量时间）；
+   `verifyCertificate(certificate, key, expected?)` 为独立检查器，封闭问题五种（`malformed` /
+   `unsupported-version` / `missing-binding` / `signature-mismatch` / `binding-mismatch`）；
+   `assemblePairedGate`（`readPairs` → `admitPairedGate` 单出口）、`assembleProposal`（编译声明本体取指纹）、
+   `decideDeclaredProposal`（`policy.quorum` 必填且为非负整数，避免继承内核默认 0 的未守卫发布）。
+4. **CLI**（`tools/cortex-ingest.mjs`）：新增 `--proposal proposal.json`、`--paired-gate pairs.json`、
+   `--certification steps.json --key-env VAR`、`--certify evidence.json --key-env VAR`、
+   `--check-certificate certificate.json --key-env VAR [--expect bindings.json]`。密钥只在用时从命名环境变量读取，
+   永不打印/写入；缺 `--key-env`、无读数带 `--key-env`、`--expect` 脱离 `--check-certificate` 均 exit 2；
+   环境变量未设 exit 1；门读数（含拒绝）exit 0。`--certification` 回放步骤（`certify` 步无签名时现场
+   `attestCertification`）；`--certify` 从 `unit` / `shapes` / `pairs` / `ledger`（或 `ledgerEntries`）组 evidence，
+   密封后立即自检并同时输出证书与 verdict。
+5. **外部调研（本轮联网，写入英文设计稿 §6.5 与中文 `PLAN` §14）**：
+   - IETF SCITT：`COSE_Sign1` 收据、Merkle 包含证明、只追加透明日志；工业对照 Microsoft Azure
+     Confidential Ledger 签名透明度账本（只追加、可核验包含证明、登记策略）。
+   - RFC 9334 RATS：attester / verifier / relying party，证据与新鲜性（freshness）分离，不查新鲜性即受重放
+     → 本仓 `at` 由事件携带、无内核时钟；新鲜性由 `verifyCertificate(..., expected)` 钉绑定，不拿时间戳冒充。
+   - SSKG Hub（The Web Conference 2025）：Qwen-Max 从 GRI/SASB/TCFD PDF 抽三元组，provenance-first
+     （文档 ID + 页码 + 原句指纹，Neo4j），Expert / Meta-Expert 多角色审核至 Certified 裁决；IFRS S2 案例
+     初抽 **73** 三元组、专家剔除 **32.88%**、留有 **49** 个 Certified KG → 认证环节必然拒绝约三分之一，
+     证书价值在绑定可核验与拒绝有名字。
+   - 专利landscape CN121981286A（智能体内容溯源 + ZK 推理证明）、CN122550202B（KG 的 WORM 防篡改）仅记方向，
+     非权威基准；证书一关无公开测评集，本轮以其九绑定变异 / 五阶段破坏的自洽测试为读数（不包装成外部 SOTA）。
+6. **文档**：`cortex` 英文设计稿 §6 表门 6 行 wired、新增 §6.5、§9 E4/E5 关闭记录、§10 Status after round 174；
+   包 README 新增证书示例（`manual:check` 91 例）；`cortex-docs` 的 `PLAN-INGESTION-PLAYGROUND.md` 头部/§0/§3/§6
+   E4·E5/新增 §14（调研）/§15（落地）、`03`、`04 §236.374`、`07 §71`、`10 §32`。
+
+**二、验证**
+
+- 内核：`ontology-certification.test.ts` **17 tests** 全过，`certification.ts` 覆盖率 **100/100/100/100**；
+  `pnpm --filter @agentix-e/cortex-core test` → **114 文件 / 2,731 测试**通过；`ontology-kernel --self-test`、
+  `ontology-independence --check`、`docs` 能力表（124 行）一致。
+- 摄取包：`pnpm --filter @agentix-e/cortex-ingestion build && test` → **15 文件 / 139 测试**全过
+  （+23 `certificate.test.ts`：配对门三例；九绑定与 scope/consistency/shapes/gate/ledger 五类 stage 拒绝；
+  密封冻结与空白拒绝；verdict 正常 / 期望一致与不一致 / 非对象 / 版本 2 / 缺绑定 / 改绑定 / 错 key / 无签名；
+  `assembleProposal` 编译指纹；`decideDeclaredProposal` 全流程与负/小数 quorum 拒绝），逐文件 **100%×4**。
+- 端到端：proposal 推进至 `published`；paired-gate `accepted p=0.00390625 delta=1`；certification 回放
+  `verify → certify → deprecate` 得 `deprecated`；certify 输出 9 绑定与 `verified:true`；check 正常 true、
+  期望不符 `binding-mismatch`、篡改/错 key `signature-mismatch`；坏 unit/shapes/gate 分别报 stage；
+  坏签名回放停在 `verified` 并拒绝 `signature-invalid`；用法错 exit 2、环境变量未设 exit 1。
+- `manual:check`：10 页 / **91 例**编译通过、3 契约表 93/93；`test_card_vault_vectors` 11 passed（断言同步 91）。
+- 导出普查：`node tools/export-census.mjs --check` 通过（**1,189 已知孤儿 / 32 组**）；
+  `ingestion-assembly-surface` 23 → **35**、`ontology-public-surface` 248 → **258**；exports 2,733 → 2,770、
+  withCaller 1,566 → 1,581。
+- 体积：`./ontology` gzip 77,285 → **78,915 B**（+1,630 B，+2.1%，`certification.ts`），根入口
+  62,021 → **62,788 B**（+767 B）；按 `bundle-guard --write` 重算并记录 `tools/bundle-guard-core-baseline.json`，
+  `guard:bundle` PASS；`docs/ONTOLOGY-KERNEL.md` 闭包读数同步为 56 模块 / 163 说明符 / 897,957 B（904 KiB 预算）。
+- 全仓 `pnpm check`（`PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`）exit 0：build / lint / typecheck 通过；
+  `test:tools` **4,641 passed / 50 skipped / 331 subtests**（417.23 s）；shell 守卫 83 片段洁净；
+  `guard:bundle` 通过（基线已重算）；`manual:check` 10 页 / 91 例；`census:check`（1,189 孤儿 / 32 组）；
+  capability ledger 44 行 0 gap（boundary 69 导出）；arm-config-guard 6 workflows 一致；
+  各包 vitest 全绿——cortex-core 114 文件 / 2,731 测试、cortex-ai 29 / 514、cortex-storage 15 / 195、
+  cortex-ingestion 15 / 139、cortex-eval 198 / 4,652、cortex-memory 183 / 2,574；`coverage:gate`
+  **350 文件 × 4 维通过**（25 exempt、0 ratcheted；cortex-ingestion 20 文件 100.00×4）；`assemble-coverage`
+  44 字段 0/0 open；acceptance 47；readings 29；`docs:crosscheck` 82/83（1 skipped，407 文档）；
+  `format` 通过；install-smoke 6 包、**1,143 文件、5,142 KiB**（cortex-ingestion 69 文件 94 KiB）。
+- 本轮同步的跨包守卫：`tools/__tests__/test_ontology_table.py` 行数 121→124、cortex-memory
+  `ontology-gate.test.ts` 能力计数 121→124、`tools/product-capability-declarations.json` 新增边界组
+  `ontology-certification-ladder-reached-by-the-release-cli`（`startCertification` / `applyCertification` /
+  `attestCertification`，唯一调用方是 `tools/cortex-ingest.mjs` 的 `--certification` 读数）并重生成
+  `docs/PRODUCT-CAPABILITY-LEDGER.md`、`tools/bundle-guard-core-baseline.json` 按 `--write` 重算。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。**六道门 6/6 装配完成**（E4、E5 关闭），剩余 E6（`cortex-playground`）、LLM 提议器、
+  更多解码器、真实数据 SHACL 基准对照未做。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：`cortex-playground` 首个可运行门户（文件上传 + 门 1–6 读数展示 + 能力地图 + HITL 审批队列，
+  对应 E6）、LLM 提议器、更多解码器（PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）、
+  ERA-SHACL 真实数据对照；SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。

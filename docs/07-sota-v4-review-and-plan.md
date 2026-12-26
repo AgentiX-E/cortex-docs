@@ -4567,3 +4567,22 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   全仓 `pnpm check` exit 0。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 6 证书、四级认证接线、
   `cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记。
+
+## 71 第 174 轮：门 6 证书与四级认证阶梯装配，SOTA 位置不变
+
+- **分配**：继续产品侧优先（门 6 证书 + 内核四级认证状态机，关闭 E4/E5），SOTA 轴不派发付费 run；读数不变：
+  `S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero 95.60、
+  Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、Recallium GPT-4o 90.2 同读者档；
+  DISO 0.9656 唯一 SOTA）。
+- **落地**：`cortex-core/ontology/certification.ts`（`draft → verified → certified → deprecated`，纯函数、
+  每次尝试入史、签名载荷域标签）；`cortex-ingestion/assembly/certificate.ts`（九项绑定 fail-closed、
+  HMAC 密封、独立检查器五种问题、配对门单出口、提案与 quorum 必填决策）；CLI 五类门 6 读数 + `--key-env`。
+- **外部证据**：IETF SCITT（COSE_Sign1 收据 / Merkle 包含证明 / 透明日志）与 Azure Confidential Ledger；
+  RFC 9334 RATS（证据与新鲜性分离 → `at` 随事件、`expected` 钉绑定）；SSKG Hub（WWW 2025）provenance-first
+  与 IFRS S2 案例 73 → 剔 32.88% → 49 Certified KG；无公开证书基准，诚实记为自洽变异测试而非外部榜单。
+- **验收**：139 测试 / 15 文件、逐文件 100%×4；内核 certification 17 tests、清单 73 导出 / 能力 124 行；
+  导出普查 `ingestion-assembly-surface` 23→35、`ontology-public-surface` 248→258（总数 1,189 / 32 组）；
+  `manual:check` 10 页 / 91 例；`install-smoke` 6 包；全仓 `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：`cortex-playground` 首个可运行门户
+  （上传 + 读数 + 能力地图 + HITL 审批队列，对应 E6）、LLM 提议器、更多解码器；SOTA 轴：`MR` 残余 0 CNY
+  离线定价后另立预登记。
