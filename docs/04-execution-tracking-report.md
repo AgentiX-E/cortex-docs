@@ -65219,7 +65219,7 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 
 - 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
   npm 发布仍按指令冻结。
-- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 90.50% 未变；仍非 SOTA（Agent Zero 95.60 −1.05、Mastra OM 94.87
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 的 90.50% 未采纳）未变；仍非 SOTA（Agent Zero 95.60 −1.05、Mastra OM 94.87
   −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；DISO 0.9656 唯一 SOTA）。
 - 下一步（产品侧）：内核接线（把 `NormalisedChunk` 装配为 `declareDocuments` 的文档 → `extractCandidates`
   → `admitLearning`/`groundMentions`）、门 2–6、`cortex-playground` 骨架（受控组件目录 + 能力地图 +
