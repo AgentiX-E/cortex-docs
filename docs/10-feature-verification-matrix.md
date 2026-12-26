@@ -483,3 +483,27 @@
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
 - **CI**：cortex 头 `16b8d7da` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `3585efc` 的 `check-analysis-record` success。
+
+## 33. 本轮更新（§236.375，第 175 轮）
+
+- **新包 `packages/cortex-playground`**：闭合组件目录 `panel` / `metric` / `badge` / `action`；
+  `validateComponent` 一次收集全部拒绝（10 类封闭：`not-an-object` / `unknown-kind` / `unexpected-prop` /
+  `missing-prop` / `bad-prop-type` / `unsafe-text` / `bad-enum` / `children-not-allowed` / `too-deep` /
+  `too-many-nodes`）；`renderComponent` 失败不产出 HTML，成功输出无脚本 HTML 且插值经 `escapeHtml`。
+- **能力地图**：`capabilityTile` 逐字段复制 `docs/PRODUCT-CAPABILITY-LEDGER.md` 行并派生 `cap-<index>`；
+  `capabilityMapComponent` 组合为 `panel`+`badge`；`capability-map.test.ts` 解析 44 行台账逐 tile 核对
+  相等（E6 判据二）。
+- **审批令牌**：`approval` 域标签 + `signEvidence`（HMAC-SHA256 over canonical JSON）；`verifyApprovalToken`
+  先形状后签名（5 类封闭问题）；`applyApproval` 纯函数返回冻结状态，同摘要重放 `replay:true` 且返回同一
+  state 对象，同 id 异载荷 `conflict`（E6 判据三）。
+- **门户页与工具**：`renderPortalPage` 输出无脚本独立 HTML + 拒绝型 CSP；tile 校验失败拒绝整页；
+  `tools/playground-page.mjs [--out FILE]` 渲染 44 tile 能力地图页，`test_playground_page.py` 2 项。
+- **证据面**：`cortex-playground` **43 测试 / 4 文件**（components 18、capability-map 6、approval 16、
+  portal 3），四模块 **100%×4**；`index.ts` 记 nothing-to-execute；E6 三判据闭合。
+- **门禁**：`install-smoke` 7 包（playground 18 文件 24 KiB）；`manual:check` 11 页 / 92 例；
+  覆盖率门 **354 文件 × 4 维**（26 exempt，0 ratcheted）；导出普查新增 `playground-surface`（34 符号），
+  总数 **1,222 孤儿 / 33 组**（exports 2,811、withCaller 1,589）；`test:tools` **4,643 passed**；
+  全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83（1 skipped）。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。
+- **CI**：推送后回填。

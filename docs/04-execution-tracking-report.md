@@ -65635,3 +65635,77 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：`cortex-playground` 首个可运行门户（文件上传 + 门 1–6 读数展示 + 能力地图 + HITL 审批队列，
   对应 E6）、LLM 提议器、更多解码器（PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）、
   ERA-SHACL 真实数据对照；SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+## §236.375 第 175 轮：`cortex-playground` 首片（组件目录 + 能力地图 + 幂等审批 + 静态门户页），E6 闭合，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **新建包 `packages/cortex-playground`**（依赖仅 `@agentix-e/cortex-core`）：`components.ts`、
+   `capability-map.ts`、`approval.ts`、`portal.ts`、`index.ts` 与 README；`pnpm-lock.yaml` 增 importer 块，
+   `tools/install-smoke.mjs` 包清单 6 → 7。
+2. **闭合组件目录**（`components.ts`）：`panel`（title + 子节点）、`metric`（label/value）、`badge`
+   （text/tone ∈ product｜instrument｜blocked｜gap）、`action`（id/label/enabled），prop 全必填。
+   `validateComponent` 一次收集全部拒绝（封闭 10 类：`not-an-object` / `unknown-kind` /
+   `unexpected-prop` / `missing-prop` / `bad-prop-type` / `unsafe-text` / `bad-enum` /
+   `children-not-allowed` / `too-deep`(4 层) / `too-many-nodes`(64)）；`renderComponent` 失败时不产出
+   HTML，成功时无脚本且每次插值经 `escapeHtml`（& < > " '）。
+3. **能力地图**（`capability-map.ts`）：`capabilityTile` 将 `docs/PRODUCT-CAPABILITY-LEDGER.md` 一行
+   复制为 tile（`id=cap-<index>`、label=capability、state/gated 取状态单元格、checks 取四列 ✓、
+   site 取行尾），未知状态抛错；`capabilityMapComponent` 组合为 `panel`+`badge` 树；
+   `capability-map.test.ts` 解析已提交 **44 行** 台账逐 tile 逐字段核对相等（E6 判据二）。
+4. **审批令牌**（`approval.ts`）：`APPROVAL_KIND="approval"` 域标签；`signApproval` 校验后以
+   `signEvidence` 密封（HMAC-SHA256 over `canonicalJson`）；`verifyApprovalToken` 先形状后签名，问题
+   封闭 5 类（`malformed` / `missing-field` / `bad-decision` / `bad-signature` / `conflict`）；
+   `applyApproval` 纯函数返回冻结 state——同一载荷摘要重放 `replay:true` 且返回同一 state 对象，
+   同 id 异载荷拒绝 `conflict`（E6 判据三）。
+5. **门户页与工具**：`renderPortalPage` 输出独立 `<!doctype html>`，CSP
+   `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`，tile 校验失败
+   抛错拒绝整页；`tools/playground-page.mjs [--out FILE]` 读台账渲染 44 badge 页（缺 `--out` 值 exit 2）；
+   `tools/__tests__/test_playground_page.py` 2 项。
+6. **外部调研（本轮联网，写入英文设计稿 §7.1 与中文 `PLAN` §16）**：
+   - AG-UI 1.0：`RUN_STARTED`/`RUN_FINISHED`(outcome success｜interrupt 非空 interrupts[])/`RUN_ERROR`；
+     `STATE_SNAPSHOT` 整体替换、`STATE_DELTA` RFC 6902、`resume` 数组恢复；状态事件是远程写入，应用
+     渲染前 MUST 校验、生产者 SHOULD NOT 放密钥。
+   - A2UI v0.9.1：JSONL 五消息（surfaceUpdate/dataModelUpdate/beginRendering/deleteSurface/userAction）、
+     扁平邻接表组件缓冲、path/literal 数据绑定、目录白名单、未知组件可上报。
+   - OpenUI Lang：行式赋值、`root` 先行、流式优先（未解析引用非错误）、未知组件作可纠正错误、
+     官方基准省 ≤67% token（对比 JSON）。
+   - MCP Apps（SEP-1865，Final）：`ui://` 资源 + 沙箱 iframe + 默认拒绝 CSP + postMessage 上的 JSON-RPC。
+   - 诚实边界：上述为协议参照非 UI 榜单；E6 判据由本仓测试给出，不宣称门户 UI 达外部 SOTA。
+7. **文档**：`cortex` 英文设计稿 §7 契约改闭合校验、新增 §7.1、§9 E6 闭合、§10 Status after round 175；
+   根 README 包表加 playground；`cortex-docs` 的 `PLAN-INGESTION-PLAYGROUND.md` 头部/§3/§4/§6 E6/新增
+   §16（调研）/§17（落地）、`03`、`04 §236.375`、`07 §72`、`10 §33`。
+
+**二、验证**
+
+- `cortex-playground`：**43 测试 / 4 文件**（components 18、capability-map 6、approval 16、portal 3）全过；
+  四模块 statements/branches/functions/lines **100/100/100/100**；`index.ts` 记 nothing-to-execute；
+  build / lint / typecheck 通过。
+- E6 三判据：`components.test.ts` 拒绝 `script` 组件、`iframe` 渲染、`onclick` 节点字段、`<b>` 文本与
+  空白文本（E6-1）；`capability-map.test.ts` 44 行台账逐 tile 逐字段相等（E6-2）；`approval.test.ts`
+  同一令牌与独立重签同字段令牌二次 apply 均返回 `replay:true` 且同一 state 对象（E6-3）。
+- `manual:check`：**11 页 / 92 例**编译通过、3 契约表 93/93、19 个已知说明符；`test_card_vault_vectors`
+  11 passed（断言同步 11 页 / 92 例）；`test_playground_page` 2 passed。
+- `install-smoke`：**7 包 / 1,161 文件 / 5,166 KiB**（playground 18 文件 24 KiB）。
+- 覆盖率门：**354 文件 × 4 维通过**（26 exempt、0 ratcheted；cortex-playground 4 文件 100.00×4）。
+- 导出普查：新增 `playground-surface` 组 **34 符号**，重建基线 **1,222 已知孤儿 / 33 组**
+  （exports 2,811、withCaller 1,589、referencedLocally 1,019、unreferenced 203）；`--check` 通过。
+- 全仓 `pnpm check` 读数待回填。
+- 告警面：待回填。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。E1–E6 全部闭合（E6 为首片）；剩余门户面（AG-UI 传输、上传、问答、推理视图、
+  记忆卡片、双端协同）、LLM 提议器、更多解码器、真实数据 SHACL 对照未做。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：AG-UI 事件传输 + interrupt 恢复、上传门户接 `cortex-ingestion` 六门读数、知识问答与
+  本体推理视图、记忆卡片与双端存储协同、HITL 审批队列 UI；LLM 提议器；PDF 起步的解码器宽度；
+  ERA-SHACL 真实数据对照。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。

@@ -1,8 +1,9 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 174 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
+> 状态：第 175 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + 4 个内置解码器 + 锚点 + 物理目录 +
 > `ingest` + 学习链 + 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（139 测试 / 15 文件、
-> 逐文件 100% 覆盖率）；`cortex-playground` 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+> 逐文件 100% 覆盖率）；`cortex-playground` 首个可运行切片落地（43 测试 / 4 文件、四模块 100%×4、
+> 组件目录 / 能力地图 / 幂等审批 / 静态门户页，E6 三判据闭合）。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
 
@@ -92,15 +93,17 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
    学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
 2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
-3. **`cortex-playground`**：见 §4。
+3. **`cortex-playground` 其余面**：AG-UI 事件传输与 interrupt 恢复、上传门户、知识问答、本体推理、
+   记忆卡片与双端记忆协同、HITL 审批队列 UI（首片见 §17）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
 > （`draft → verified → certified → deprecated`，`ontology/certification.ts`）。六道门 6/6 装配完成。
+> R175 已完成：`cortex-playground` 首片（闭合组件目录 + 能力地图 + 幂等审批 + 静态门户页），E6 三判据闭合。
 
 ---
 
-## 4. `cortex-playground` 设计（未实现）
+## 4. `cortex-playground` 设计（首片见 §17）
 
 **定位**：面向人的统一工作台，四类职责 —— 提取门户（上传、任务、具名拒绝）、知识问答（逐句证据、
 显式弃答、as-of）、本体推理（闭包、SHACL、层级、桥、四层 diff）、可视化与 HITL（概念图、时间线、
@@ -108,7 +111,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 
 **契约**：
 - 界面每个数值与 scorer/证书输出逐字段相等，前端不做二次计算。
-- 生成式界面限定在受控组件目录内，服务端 `ajv` 校验，注入组件一律拒绝；CSP 与 iframe 权限锁定。
+- 生成式界面限定在闭合组件目录内，服务端 `validateComponent` 校验，注入组件一律拒绝；CSP 与 iframe 权限锁定。
 - 交互走 AG-UI 事件（流式、interrupts、shared state），载荷走 OpenUI Lang / A2UI 形状；MCP 暴露
   12 个只读工具；写操作走独立作用域：幂等键、两步确认、签名审批令牌。
 - 本地优先：浏览器侧存私有行（OPFS/IndexedDB），共享行显式 promote；第二标签页要么拒绝
@@ -137,7 +140,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
 | E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | **R174 pass**（门 1 R171；门 2/3 R172；门 4 SHACL 98/98 + 173/173 与门 5 R173；门 6 R174 `certificate.test.ts` 逐阶段破坏 scope/consistency/shapes/gate/ledger，W3C SHACL Core 读数不变） |
 | E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | **R174 pass**（`certificate.test.ts` 23 tests：改绑定、缺绑定、错 key、版本 2、非对象、期望值不符均具名拒绝；九绑定 `CERTIFICATE_BINDINGS` 逐项核对） |
-| E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
+| E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | **R175 pass（首片）**（`components.test.ts` 断 `script`/`iframe`/`onclick` 注入被拒；`capability-map.test.ts` 读已提交 44 行台账逐字段核对 tile；`approval.test.ts` 同一令牌重放返回同一 state 对象；剩余门户面——上传/问答/推理/卡片/双端协同——尚未实现） |
 
 ---
 
@@ -416,3 +419,78 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    （exports 2,733 → 2,770、withCaller 1,566 → 1,581）。
 7. **未做（下一步）**：`cortex-playground` 首个可运行门户（上传 + 读数 + HITL 审批队列，对应 E6）、LLM 提议器、
    更多解码器（PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）、ERA-SHACL 真实数据对照。
+
+
+---
+
+## 16. 第 175 轮外部调研：AG-UI、A2UI、OpenUI Lang 与 MCP Apps
+
+1. **AG-UI 1.0**（<https://ag-ui.com/concepts/events>、<https://docs.ag-ui.com/spec/1.0/events/state>）：
+   事件驱动的 Agent↔用户协议。生命周期 `RUN_STARTED` → 可选 `STEP_STARTED`/`STEP_FINISHED` →
+   `RUN_FINISHED` 或 `RUN_ERROR`；`RUN_FINISHED` 的 `outcome` 为判别联合：省略（旧生产者）、
+   `{type:"success"}`、或 `{type:"interrupt", interrupts:[...]}`（非空数组表示暂停等人工输入），客户端以
+   新 run 的 `RunAgentInput.resume` 数组逐项恢复。状态采用快照–增量：`STATE_SNAPSHOT` **整体替换**
+   （消费者 MUST 用 snapshot 覆盖、不得合并），`STATE_DELTA` 为 **RFC 6902 JSON Patch**（原子应用），
+   `MESSAGES_SNAPSHOT` 为完整消息集。安全说明原文要点：状态事件是「对应用状态的远程写入」，
+   应用 MUST 在渲染/执行/授权前校验读出的值；生产者 SHOULD NOT 把密钥放进状态。
+   → 本仓映射：`renderPortalPage` 的 CSP `default-src 'none'` 与 `validateComponent` 的闭合校验就是
+   「读状态先校验」的服务端版本；`applyApproval` 的 `replay: true` 对应 `resume` 重投的幂等；AG-UI
+   事件传输与 interrupt 封包留作下一片。
+2. **A2UI v0.9.1**（<https://a2ui.org/>、<https://a2ui.zhcn.dev/guides/renderer-development>）：
+   Google 发起、Apache 2.0 的声明式 Agent→UI 协议，把「安全地跨信任边界发送丰富 UI」定义为：JSONL 消息
+   （`surfaceUpdate` / `dataModelUpdate` / `beginRendering` / `deleteSurface`，客户端到代理为
+   `userAction`），组件以**扁平邻接表** `{id, component}` 数组传输、父引用用 `children.explicitList` /
+   `child`、数据绑定用 `{"path":"/json/pointer"}` 与 `literal*`，渲染器只允许目录内组件、未知组件可
+   上报 `error` 消息；`beginRendering` 显式信号避免半成品闪烁。→ 本仓的扁平 `TreeNode`（`kind`/
+   `props`/`children`）与闭合目录同构，拒绝类型 `unknown-kind` / `unexpected-prop` / `bad-enum` 即 A2UI
+   「catalog 外组件拒绝」的静态化版本。
+3. **OpenUI Lang / thesysdev/openui**：行式赋值语言（`identifier = Expression`，`root = ...` 先行，
+   位置参数按组件 Zod 契约顺序映射，允许前向引用，流式优先：流中未解析引用不是错误，流结束后判合法），
+   组件目录同时生成系统提示词与 JSON schema；官方基准称比等效 JSON 省最多 **67%** token；未知组件 /
+   缺参 / 多参以可纠正错误返回模型。→ 本仓对应：目录即提示词边界；`validateComponent` 一次收集全部
+   拒绝（而非首个错误短路），等价于「一轮反馈修完」的 correctable 语义。
+4. **MCP Apps（SEP-1865，Final）**：`ui://` 资源 + 工具描述 `_meta.ui.resourceUri`，宿主在权限受限的
+   **沙箱 iframe** 中渲染，默认拒绝的 CSP，UI↔宿主经 `postMessage` 上的 JSON-RPC（`ui/initialize` 等）。
+   → 本仓的静态页 `/portal` 与后续 iframe/嵌入面沿用「无脚本、默认拒绝 CSP、资源与数据分离」。
+5. **诚实边界**：以上四者为协议/规范参照，不是门户 UI 的评测榜单；E6 的三条判据由本仓测试给出，
+   本轮不宣称门户 UI 已达外部 SOTA。
+
+---
+
+## 17. 第 175 轮落地：`cortex-playground` 首片（E6 闭合）
+
+1. **新包 `packages/cortex-playground`**（43 测试 / 4 文件，`src/` 四模块逐文件 **100%×4**，`index.ts`
+   记为 nothing-to-execute）：依赖仅 `@agentix-e/cortex-core`（签名/规范 JSON 来自内核本体子路径）。
+2. **闭合组件目录**（`src/components.ts`）：四种组件 `panel`（title + 子节点）、`metric`（label/value）、
+   `badge`（text/tone ∈ product｜instrument｜blocked｜gap）、`action`（id/label/enabled）；所有 prop 必填。
+   `validateComponent` 一次收集全部拒绝，封闭 10 类：`not-an-object` / `unknown-kind` / `unexpected-prop` /
+   `missing-prop` / `bad-prop-type` / `unsafe-text`（值含 `<` `>`）/ `bad-enum` / `children-not-allowed` /
+   `too-deep`（4 层）/ `too-many-nodes`（64 节点）；`renderComponent` 失败时不产出任何 HTML，成功时输出
+   无脚本 HTML 且每次插值经 `escapeHtml`；`renderPortalPage` 生成独立 `<!doctype html>` 页面，
+   CSP `default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`，任一 tile
+   过不了目录校验即抛错拒绝整页（不绕开拒绝继续打印）。
+3. **能力地图即台账投影**（`src/capability-map.ts`）：`capabilityTile` 把
+   `docs/PRODUCT-CAPABILITY-LEDGER.md` 一行复制为一个 tile（`id=cap-<index>`、label=capability、
+   state/gated 取状态单元格、checks 取四列 ✓、site 取行尾）；`capabilityMapComponent` 组合为
+   `panel`+`badge` 树；`capability-map.test.ts` 解析已提交的 **44 行** 台账并逐 tile 逐字段核对相等；
+   未知状态单元格抛错。
+4. **审批令牌幂等**（`src/approval.ts`）：`APPROVAL_KIND = "approval"` 域标签；`signApproval` 校验后以
+   `signEvidence`（HMAC-SHA256 over `canonicalJson`）密封；`verifyApprovalToken` 先形状后签名，问题封闭
+   5 类（`malformed` / `missing-field` / `bad-decision` / `bad-signature` / `conflict`）；
+   `applyApproval(state, token, key)` 返回新冻结 state，同一载荷摘要重放返回 `replay:true` 与原 state
+   对象引用，同 id 不同载荷拒绝 `conflict`；`EMPTY_APPROVAL_STATE` 冻结常驻。
+5. **可运行门户页**：`tools/playground-page.mjs [--out FILE]` 读台账渲染能力地图静态页（44 个 badge）；
+   `tools/__tests__/test_playground_page.py` 2 项（44 badge = 44 行、`--out` 写文件、缺参数 exit 2）。
+6. **工具链接入**：`tools/install-smoke.mjs` 包清单加入 `cortex-playground`；`pnpm-lock.yaml` 增
+   importer 块；`tools/coverage-per-file-baseline.json` 增 `index.ts` nothing-to-execute 豁免；
+   导出普查新增 `playground-surface` 组（34 符号）并重建基线。
+7. **验收面**：摄取包 139 测试 / 15 文件不变、core 114 文件 / 2,731 测试不变；`cortex-playground`
+   **43 测试 / 4 文件**（components 18、capability-map 6、approval 16、portal 3），四模块 **100×4**；
+   `manual:check` **11 页 / 92 例**（第 11 页为 playground README）、19 个已知说明符；
+   `install-smoke` **7 包 / 1,161 文件 / 5,166 KiB**（playground 18 文件 24 KiB）；覆盖率门
+   **354 文件 × 4 维**（26 exempt，0 ratcheted）；导出普查 **1,222 孤儿 / 33 组**
+   （exports 2,811、withCaller 1,589、referencedLocally 1,019、unreferenced 203）；`test:tools`
+   4,641 → **4,643 passed**；全仓 `pnpm check` exit 0。
+8. **未做（下一步）**：AG-UI 事件传输与 interrupt 恢复、上传门户（接 `cortex-ingestion` 六门读数）、
+   知识问答、本体推理视图、记忆卡片与双端存储协同、HITL 审批队列 UI；LLM 提议器；PDF 起步的解码器宽度；
+   ERA-SHACL 真实数据对照。

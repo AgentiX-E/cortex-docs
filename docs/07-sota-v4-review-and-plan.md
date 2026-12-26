@@ -4586,3 +4586,22 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：`cortex-playground` 首个可运行门户
   （上传 + 读数 + 能力地图 + HITL 审批队列，对应 E6）、LLM 提议器、更多解码器；SOTA 轴：`MR` 残余 0 CNY
   离线定价后另立预登记。
+
+## 72 第 175 轮：`cortex-playground` 首片落地（E6 闭合），SOTA 位置不变
+
+- **分配**：继续产品侧优先（门户首片：闭合组件目录 / 能力台账能力地图 / 幂等审批 / 静态页），SOTA 轴不派发
+  付费 run；读数不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、
+  Recallium GPT-4o 90.2 同读者档；DISO 0.9656 唯一 SOTA）。
+- **落地**：新建 `packages/cortex-playground`（4 模块 + 43 测试、100%×4）：`validateComponent` 闭合 10 类
+  拒绝、`renderComponent` 失败无 HTML、`renderPortalPage` 拒绝型 CSP；`capabilityTile` 复制台账 44 行；
+  `applyApproval` 同摘要重放返回同一 state；`tools/playground-page.mjs` 可渲染 44 tile 静态页。
+- **外部证据**：AG-UI 1.0 事件与 interrupt/resume 语义 + 「状态事件须先校验」安全原文；A2UI v0.9.1 JSONL
+  五消息 / 扁平邻接表 / 目录白名单；OpenUI Lang 行式赋值、流式可纠正、≤67% token 省；MCP Apps SEP-1865
+  沙箱 iframe + 默认拒绝 CSP。协议参照非门户榜单，E6 判据由本仓测试给出（诚实边界）。
+- **验收**：`cortex-playground` 43 测试 / 4 文件、四模块 100%×4；覆盖率门 354 文件 × 4 维（26 exempt）；
+  `manual:check` 11 页 / 92 例；`install-smoke` 7 包 / 1,161 文件 / 5,166 KiB；导出普查 `playground-surface`
+  34 符号（总数 1,222 孤儿 / 33 组）；`test:tools` 4,643 passed；全仓 `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：AG-UI 事件传输 + 上传门户 +
+  问答/推理视图 + 记忆卡片/双端协同 + HITL 审批队列 UI、LLM 提议器、更多解码器；SOTA 轴：`MR` 残余
+  0 CNY 离线定价后另立预登记。

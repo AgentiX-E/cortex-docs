@@ -13151,3 +13151,37 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   `manual:check` 10 页 / **91 例**；`test_card_vault_vectors` 同步 91；全仓 `pnpm check` exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；本轮刊例 ¥0，
   累计 guard ¥1090.109243。
+
+### 第 175 轮：`cortex-playground` 首片（闭合组件目录 + 能力地图 + 幂等审批 + 静态门户页，E6 闭合）
+
+- **落点**：新建 `packages/cortex-playground`（`components.ts` / `capability-map.ts` / `approval.ts` /
+  `portal.ts` + `index.ts` + README）；`tools/playground-page.mjs` 读能力台账渲染静态门户页；
+  `tools/__tests__/test_playground_page.py`；`tools/install-smoke.mjs` 包清单 6→7；
+  `pnpm-lock.yaml` 新 importer；`tools/coverage-per-file-baseline.json` 新 `index.ts` 豁免；
+  `tools/rebuild-export-census-baseline.py` 新增 `playground-surface` 组并重建基线。
+- **组件目录**：`panel` / `metric` / `badge` / `action` 四种组件、prop 全必填；`validateComponent`
+  一次收集全部拒绝（`not-an-object` / `unknown-kind` / `unexpected-prop` / `missing-prop` /
+  `bad-prop-type` / `unsafe-text` / `bad-enum` / `children-not-allowed` / `too-deep`(4 层) /
+  `too-many-nodes`(64)）；`renderComponent` 失败不产出 HTML；`escapeHtml` 五字符转义。
+- **能力地图**：`capabilityTile` 逐字段复制 `docs/PRODUCT-CAPABILITY-LEDGER.md` 一行
+  （`cap-<index>`、label、state/gated、四项 ✓、site）；`capabilityMapComponent` 产出 `panel`+`badge` 树；
+  测试解析已提交 44 行台账逐 tile 核对相等。
+- **审批令牌**：`approval` 域标签 + `signEvidence` 密封；`verifyApprovalToken` 先形状后签名；
+  `applyApproval` 纯函数返回冻结状态，同摘要重放 `replay:true` 且返回同一 state 对象，同 id 异载荷
+  `conflict`；`EMPTY_APPROVAL_STATE` 冻结。
+- **门户页**：`renderPortalPage` 输出无脚本独立 HTML，CSP `default-src 'none'; style-src 'unsafe-inline';
+  base-uri 'none'; form-action 'none'`；tile 校验失败拒绝整页。
+- **调研**：AG-UI 1.0 事件 / `STATE_SNAPSHOT` 整体替换 / `STATE_DELTA` RFC 6902 / `RUN_FINISHED`
+  `outcome:{type:"interrupt",interrupts}` + `resume` 恢复 / 状态事件须先校验的原文安全要求；A2UI v0.9.1
+  JSONL 五消息与扁平邻接表 + 目录白名单；OpenUI Lang 行式赋值 / `root` 先行 / 流式可纠正错误 /
+  省 ≤67% token；MCP Apps SEP-1865 `ui://` + 沙箱 iframe + 默认拒绝 CSP + postMessage JSON-RPC。
+  写入 `PLAN-INGESTION-PLAYGROUND.md` §16。
+- **测试/覆盖**：`cortex-playground` 43 测试 / 4 文件、四模块 100%×4；覆盖率门 354 文件 × 4 维
+  （26 exempt）；`manual:check` 11 页 / 92 例；`install-smoke` 7 包 1,161 文件 5,166 KiB；
+  导出普查 `playground-surface` 34 符号（总数 1,222 孤儿 / 33 组；exports 2,811、withCaller 1,589）；
+  `test:tools` 4,641 → 4,643；全仓 `pnpm check` exit 0。
+- **E6 三判据**：注入组件被拒（`components.test.ts`：`script` 组件、`onclick` 字段、`<b>` 文本、`iframe`
+  渲染均具名拒绝）；能力地图 tile 等于台账行（`capability-map.test.ts` 44 行逐字段）；审批令牌重放幂等
+  （`approval.test.ts` 二次 apply 返回同一 state 对象）。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；
+  本轮刊例 ¥0，累计 guard ¥1090.109243。
