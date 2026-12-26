@@ -150,3 +150,11 @@ term recall / number recall，不引入第二个裁判模型。
   - **Z4-E-d**：同次构建测试覆盖 11 个擦除表面与 `forget()` 后 held=0（`disclosure-erasure.test.ts`
     第十/十一表面与 `index-reuse.test.ts`），**成立**。
   - **结论**：`Z4 = fail`；产品默认路径保持抽取式；本轮按指令触顶/失败即停、不重派、不事后改判。
+
+## 7. 第 168 轮重派（Z4B）
+
+用户 2026-12-26 批准「L2 派发按需执行」。重派不沿用本文件的旧配对（旧处理 run 审计失败且配置已从
+两路由 / 48,460 房间迁到三路由 / 35,000 房间），另立
+`PREREGISTRATION-Z4B-LAZY-L2.md`：对照复用已付注册基线 `51833999963`，处理只跑一个
+`CORTEX_MEMORY_L2_SUMMARIES=model` run，预算硬上限 `CORTEX_SPEND_CAP_CNY=25`（published 口径）。
+本文件的 `Z4 = fail` 判定与 `47ee50a0` 修复记录不变。

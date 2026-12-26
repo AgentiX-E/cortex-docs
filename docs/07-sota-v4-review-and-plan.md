@@ -4414,3 +4414,30 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    未动的较大杠杆（含排序侧，可同时压这两半）；③`npm` 发布按指令冻结、V2 不重派、已关轴不重派
    （supersede / anchor-window / session-text / readerSearch / idf / I8 / room / S7 rerank）。本轮不再
    派发（确认已消耗预算）；下一轮按 ① 选一条预登记后派发。
+
+## 65 第 168 轮：`Z4B` lazy L2 合法重派预登记（对照复用注册基线 `51833999963`）
+
+1. **授权与口径**：用户 2026-12-26 批准「L2 派发按需执行」。旧 `Z4`（§52、§155 轮记录）因处理 run
+   审计 `budget` 失败（场景导航块未从 `multi-session` 房间扣减，`121` 题超 48,460）与 guard 合计
+   105.47 > 90 判 fail；房间扣减修复 `47ee50a0` 之后从未有合法读数。本轮按**当前注册配置**（三路由
+   thinking、`multi-session` 35,000 / 其余 24,000、`resolution=layered`、`relevanceSignal=self-index`）
+   重派一个处理 run，对照复用已付注册基线 `51833999963`（`S1` 94.55%、`C1` 5,947、`MR` 89.05%）。
+2. **预登记**：`cortex-docs/docs/PREREGISTRATION-Z4B-LAZY-L2.md`（派发前写死）。唯一臂变量
+   `CORTEX_MEMORY_L2_SUMMARIES=model`（`off` 为注册值），判官 pin `deepseek-chat`（声明偏离
+   `['judge','l2Summaries']`），`--budget 25`，运行期硬上限 `CORTEX_SPEND_CAP_CNY=25`（published
+   0.2/2/3 口径，结算后删除）；L2 参数全部取默认（`blockChars=6000`、`lineChars=160`、
+   `concurrency=4`、transcript 12,000 / turn 1,500 / completion 240、quota `maxCalls=13000` /
+   `maxCostCny=90`），`multi-session` 证据房间因扣减为 **28,998**（35,000−6,000−2）。
+3. **旧 `Z4` 配对的 0 CNY 重算（只作先验，不合法）**：`51604695468` 93.25%（1,865/2,000）→
+   `51613965703` 94.40%（1,888/2,000）：+1.15pp（+23）；`MR` 89.67% → 92.56%（+2.89，+14）、
+   `KU` +1.04、`TR` +0.79、`IE` +0.33、`ABS` 0；题级 17 上 / 5 下（p = 0.0169）；处理 run L2 census
+   5,599 次摘要、reused 16,797、dropped 5,576。仅作方向先验（审计失败、旧房间/旧路由），不作预测靶。
+4. **判据**：Z4B-a 合法（run success、379 题非 multi-session `promptDigest` 与对照逐题相同、配置差
+   仅 `l2Summaries` 与 census、审计 `budget` 通过）；Z4B-b 处理增量 guard ≤ ¥90；Z4B-c pooled 非劣
+   ≥ 93.55%；Z4B-d 采纳门槛 delta > 0 且题级 McNemar p < 0.05 **且** `C1 ≤ 6,000`（预计 L2 臂 C1
+   ~6,900–7,000，超 6,000；精度过但成本超则只记权衡、另登记）；Z4B-e 契约测试（75 个 L2 测试与
+   11 表面擦除/隔离）。
+5. **预估**：摘要调用 ~3,800（3,500–4,400，旧 5,599 × 28,998/42,458）；published 全 run **¥16–18**，
+   guard 2/8 **¥48–56**；硬上限 published 25（对应 guard ~74）。
+6. **派发**：cortex 头 `9e87a97e`（CI Verify 已绿；`bf9a48fc..9e87a97e` 产品代码同字节），
+   派发后回填结果于本节。**本轮暂 0 CNY**。
