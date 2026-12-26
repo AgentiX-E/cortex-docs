@@ -65953,8 +65953,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `format` 通过。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
   cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
-- CI：cortex 头 `PENDING` 的 `Push on master` 与 `Verify`、cortex-docs 头的 `check-analysis-record`
-  以推送后实际结果回填。
+- CI：cortex 头 `75c01aeb` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `ed0d2db6` 的
+  `check-analysis-record` success。
 
 **三、成本**
 
