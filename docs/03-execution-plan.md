@@ -13038,3 +13038,11 @@ aim 缺口 5 → 3；`release:signal` YES）。`PREREGISTRATION-KU-THINKING`（`
 published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落点：
 `cortex-docs/docs/PREREGISTRATION-Z4B-LAZY-L2.md` §8、`07` §65、`04` §236.368、`10` §26、
 `cortex/docs/DESIGN-LAYERED-MEMORY.md`、`evidence/z4b-lazy-l2/`。
+
+### 第 169 轮：摄取层第一片（`cortex-ingestion`）与门户设计
+
+- 计划与状态：`cortex-docs/docs/PLAN-INGESTION-PLAYGROUND.md`；英文设计：
+  `cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+- 代码：`packages/cortex-ingestion`（SPI、注册表、markdown/csv/jsonl/transcript 解码器、锚点、物理目录、
+  `ingest`）；CLI `tools/cortex-ingest.mjs`；62 测试、逐文件 100% 覆盖；`tools/install-smoke.mjs`
+  `PACKAGES` 与导出普查基线同步。

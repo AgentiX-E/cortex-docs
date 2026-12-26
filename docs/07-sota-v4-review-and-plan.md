@@ -4451,3 +4451,45 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
    83.6%、completion 1,018.5/题/轮、calls 6,954；70 次截断。判据：Z4B-a/b/c/e pass，**Z4B-d fail**
    （p = 0.85、`C1` > 6,000）→ **Z4B 合法但未采纳**，产品默认保持 `l2Summaries=off`，该轴关闭不重派。
    **本轮刊例 ¥15.1448；累计 guard 基数 ¥1090.109243**（= 1074.964443 + 15.1448）。
+
+## 66 第 169 轮：产品侧落地 `cortex-ingestion` 第一片（SPI + 注册表 + 四个解码器 + 锚点 + 物理目录 + CLI），SOTA 位置不变
+
+- **本轮的分配**：按用户指令，本轮以产品侧为主（附件《Cortex 知识与本体管理设计优化和实现推进计划》的
+  第一片），SOTA 轴不派发付费 run（无预算消耗）；`S1` 94.55%、`C1` 5,947、`MR` 90.50% 均未变，仍非
+  SOTA（Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4；DISO
+  0.9656 唯一 SOTA）。
+- **落地**：新建 `packages/cortex-ingestion`（`@agentix-e/cortex-ingestion`）：
+  - **SPI**（`src/spi/contracts.ts`，15 个类型）：`SourceRef`/`SourceHint`/`SourceBlob`/`SourceConnector`、
+    `FormatDetector`、`Decoder`（只产 `NormalisedChunk`：span/文本/cells/labels，不做语义判定）、
+    `DecodeContext`、`PhysicalAnchor`、`KernelBinding`、`KnowledgeCategory`、`Capability`、
+    `AdapterCapabilityRow`、`RegistryOutcome`、`TelemetrySink`、`IngestionPorts`。
+  - **拒绝词表（封闭 11 项）**：`empty`、`no-detector`、`signature-mismatch`、`invalid-entry`、
+    `duplicate-format`、`ambiguous-format`、`unknown-format`、`decode-failed`、`duplicate-chunk-id`、
+    `span-text-mismatch`、`read-failed`；数据问题一律具名拒绝，不抛异常。
+  - **注册表**（`src/registry/`）：`register`（重复键 `duplicate-format`）、`override`（缺失
+    `unknown-format`）、`resolve(formatId, version?)`（多版本未指定 `ambiguous-format`，不猜最新）、
+    `detectors()`、`capabilities()` 稳定排序；宿主适配器与内置同路径。
+  - **四个内置解码器**：`markdown`（标题分节 + `preamble`）、`csv`（表头块 + 逐行 cells；字段数不符不补齐、
+    未闭合引号拒绝）、`jsonl`（逐对象行；嵌套值 JSON 文本；非法行/非对象按行号拒绝）、`transcript`
+    （逐轮，封闭角色词表 `user|assistant|system|tool`）。探测取最高置信，并列取先注册（`csv` 0.7 /
+    `jsonl` 0.7 / `markdown` 0.6 或 0.95 hint / `transcript` 0.75）。
+  - **锚点**（`src/anchors/`）：`sourceHash(bytes)=sha256Hex(hexOf(bytes))`（hex 单射，字节内容摘要，不给
+    core 导出面新增符号）；`anchorFor` 生成 `{sourceHash, graph, file?, span:"start:end"}`；
+    `checkSpanText` 强制 `span.end - span.start === codePointLength(text)`，`ingest` 拒绝违反者。
+  - **物理目录**（`src/catalog/catalog.ts`）：列 kind（`empty`/`numeric`/`boolean`/`date`/`text`）、
+    nulls、distinct、有序统计（数值/日期/布尔）、Top-3；混类回落 `text`，不做语义推断。
+  - **编排**（`src/ingest.ts`）：`readSource`（唯一 I/O，异常 `read-failed`）→ 空字节 `empty` → 哈希 →
+    注入或内置注册表 → 探测 → 解析 → 解码 → 查重与 span 校验 → 行块建表目录 → telemetry（`probe`/
+    `decode`/`refusal`）→ `{ok:true,bundle}`（可带块级拒绝）或 `{ok:false,refusals}`。
+  - **CLI**：`node tools/cortex-ingest.mjs <uri> --tenant T --workspace W [--format hint]`；工具是宿主
+    （提供 `readSource`），`src/` 不引入 `node:*`（`tools/cortex-ingest.mjs` 是 `ingest` 的产品调用方）。
+- **验收面**：`packages/cortex-ingestion` 62 个测试（7 个测试文件），可执行文件逐文件
+  100%（语句/分支/函数/行）；`contracts.ts` 与 `index.ts` 为 nothing-to-execute。`tools/install-smoke.mjs`
+  `PACKAGES` 已加入 `cortex-ingestion`；导出普查新增 `ingestion-spi-surface` 债项分组（15 个 SPI 类型，
+  运行时导出全部有调用方），基线重建后 `--check` 通过。
+- **文档**：英文设计稿 `cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（边界、SPI、解码器表、锚点不变量、
+  六道门映射、playground 契约、明确不复刻、E1–E6 门槛）；中文计划与本轮状态
+  `cortex-docs/docs/PLAN-INGESTION-PLAYGROUND.md`；两份 README 同步。
+- **未做（下一步）**：`cortex-playground`（设计完成、未实现）；`KernelBinding` 执行（声明与存储已通，
+  未接 `declareDocuments`/`extractCandidates`）；门 2–6；四级认证与审批链接线；更多适配器。
+- **SOTA 下一步**：沿 R168 结论 —— `MR` 残余差距（读者聚合 + 高秩被裁）离线定价后另立预登记，再按需派发。

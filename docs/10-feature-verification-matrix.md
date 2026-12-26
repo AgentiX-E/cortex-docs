@@ -369,3 +369,16 @@
   `l2Summaries=off`，该轴关闭不重派。
 - 成本：published **¥15.1448**（对照 10.0718）；guard 2/8 **¥51.0307**；累计 guard 基数
   **¥1090.109243**。SOTA 位置不变（`S1` 94.55%，仍非 SOTA；DISO 0.9656 唯一 SOTA）。
+
+## 27. 本轮更新（§236.369，第 169 轮）
+
+- **产品侧新增包**：`@agentix-e/cortex-ingestion`（`packages/cortex-ingestion`）—— SPI 15 类型 + 封闭
+  11 项拒绝词表 + 注册表（register/override/resolve/detectors/capabilities）+ 4 个内置解码器
+  （markdown/csv/jsonl/transcript）+ 物理锚点（`sourceHash`、`anchorFor`、`checkSpanText`）+ 物理目录
+  （`profileTable`）+ `ingest`；CLI `tools/cortex-ingest.mjs` 试跑通过。
+- **测试/覆盖**：新包 62 测试 / 7 文件；可执行文件逐文件 100%（语句/分支/函数/行）；`contracts.ts`、
+  `index.ts` nothing-to-execute。导出普查 `ingestion-spi-surface` 债项分组已登记，`--check` 通过。
+- **文档**：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（英文设计）、
+  `cortex-docs/docs/PLAN-INGESTION-PLAYGROUND.md`（中文计划）、两仓 README 同步。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 90.50%），仍非 SOTA；本轮刊例 ¥0，累计 guard
+  ¥1090.109243。

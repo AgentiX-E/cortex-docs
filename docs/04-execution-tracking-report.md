@@ -65161,3 +65161,65 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步：`Z4B` 关闭 lazy L2 `model` 在同形态下的价值（+0.05 点、`C1` 6,976、+¥5.07）；剩余可动杠杆为
   `MR` 两半（读者聚合 / 高秩被裁）与 `C1` 成本轴，`L2` 若再碰须新形态（例如只在 `MR` 路由、更小块的
   另登记）且先离线定价。
+
+## §236.369 第 169 轮：产品侧落地 `cortex-ingestion` 第一片（SPI + 注册表 + 四解码器 + 锚点 + 目录 + CLI），SOTA 位置不变
+
+**一、做了什么**
+
+1. **范围决定**：用户本轮要求「继续冲击 SOTA 同时按附件文档扩展产品侧能力（`cortex-ingestion`、
+   `cortex-playground`）」。SOTA 轴无新预算消耗（不派发付费 run），本轮全部工作落在产品侧：把附件
+   《Cortex 知识与本体管理设计优化和实现推进计划》的摄取层第一片做成可运行、可测试、可门禁的包，并
+   把「判定在内核、执行在摄取、门户只读」的边界写进英文设计稿与中文计划。
+2. **新包 `packages/cortex-ingestion`（`@agentix-e/cortex-ingestion`）**：
+   - `src/spi/contracts.ts`：15 个 SPI 类型（`SourceRef`/`SourceHint`/`SourceBlob`/`SourceConnector`、
+     `FormatDetector`、`Decoder`、`DecodeContext`、`NormalisedChunk`、`PhysicalAnchor`、`KernelBinding`、
+     `KnowledgeCategory`、`Capability`、`AdapterCapabilityRow`、`RegistryOutcome`、`TelemetrySink`、
+     `IngestionPorts`）与封闭的 11 项拒绝词表。
+   - `src/registry/`：`createRegistry`（`register` 重复键 `duplicate-format`；`override` 缺失
+     `unknown-format`；`resolve(formatId, version?)` 多版本未指定 `ambiguous-format`；`detectors()` /
+     `capabilities()` 稳定排序）、`createBuiltinRegistry`（四个内置适配器走同一校验）。
+   - `src/adapters/`：`markdown`（标题分节 + `preamble`）、`csv`（表头块 + 逐行 cells；字段数不符不补齐、
+     未闭合引号拒绝）、`jsonl`（逐对象行；嵌套值 JSON 文本；null→空串）、`transcript`（逐轮、封闭角色
+     词表）；探测取最高置信，并列取先注册。
+   - `src/anchors/anchor.ts`：`sourceHash(bytes)=sha256Hex(hexOf(bytes))`、`anchorFor`（`span:"start:end"`）、
+     `checkSpanText`（`span.end - span.start === codePointLength(text)`）。
+   - `src/catalog/catalog.ts`：`profileTable`（kind/nulls/distinct/有序统计/Top-3，混类回落 `text`）。
+   - `src/text/codepoints.ts`：码点长度、切片、逐行区间（含 CRLF 处理）。
+   - `src/ingest.ts`：`ingest`（`readSource` 唯一 I/O；空字节、无检测器、解析失败、解码空、重复块 id、
+     span 不符、写表拒绝等全部具名返回；`ok:true` 允许块级拒绝）；telemetry 三类事件。
+3. **CLI**：`tools/cortex-ingest.mjs <uri> --tenant T --workspace W [--format hint]`，工具扮演宿主提供
+   `readSource`（包内 `src/` 不引 `node:*`）；试跑 `orders.csv` 输出 `formatId=csv`、3 块、3 锚点、
+   `table=[amount,id]`。
+4. **门禁面接线**：`tools/install-smoke.mjs` 的 `PACKAGES` 加入 `cortex-ingestion`；导出普查新增
+   `ingestion-spi-surface` 分组（15 个 SPI 类型；运行时导出均有调用方：`ingest` ← CLI 工具、解码器 ←
+   `builtin.ts`、锚点/目录 ← `ingest.ts`、`createRegistry` ← `builtin.ts`），`rebuild-export-census-baseline.py`
+   同步分类与说明，基线重建后 `--check` 通过（1,155 个已知孤儿、31 组）。
+5. **文档**：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（英文：五条决策、边界表、SPI、解码器表、
+   锚点/目录、六道门映射、playground 契约与非目标、明确不复刻清单、E1–E6 验收门槛与本轮状态）；
+   `cortex/README.md` 包表新增一行；`cortex-docs/docs/PLAN-INGESTION-PLAYGROUND.md`（中文计划与状态）。
+6. **明确未做**：`cortex-playground`（设计完成、代码未起）；`KernelBinding` 执行接线；门 2–6；四级认证与
+   审批链；PDF/DOCX/XLSX/Parquet 等更多适配器。
+
+**二、验证**
+
+- `packages/cortex-ingestion`：62 个测试 / 7 个测试文件全过；覆盖率可执行文件逐文件 100%
+  （语句/分支/函数/行），`contracts.ts`（纯类型）与 `index.ts`（纯 barrel）为 0/0 的 nothing-to-execute。
+- 导出普查：`node tools/export-census.mjs --check` 通过（无基线外新增孤儿）。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0；cortex-docs open issues 0 /
+  open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。
+- 本地门禁（与 `pnpm check` 同一组脚本逐项实跑）：build / lint / typecheck 通过；`test:tools` 4641 passed / 50 skipped / 331 subtests（`test_card_vault_vectors` 11 passed，10 页 / 86 例）；各包 vitest 全绿——cortex-core 113 文件 / 2714 测试、cortex-ai 29 / 514、cortex-storage 15 / 195、cortex-ingestion 7 / 62、cortex-eval 198 / 4652、cortex-memory 183 / 2574；`coverage-per-file` 通过（340 文件 × 4 维、25 exempt、0 ratcheted；cortex-ingestion 11 文件 100%×4）；`acceptance-check` 47 行不变；`docs-crosscheck` 82/83、1 skipped、407 文档；`format` 通过；`release:signal` YES；`prereg-status` 通过。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 90.50% 未变；仍非 SOTA（Agent Zero 95.60 −1.05、Mastra OM 94.87
+  −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：内核接线（把 `NormalisedChunk` 装配为 `declareDocuments` 的文档 → `extractCandidates`
+  → `admitLearning`/`groundMentions`）、门 2–6、`cortex-playground` 骨架（受控组件目录 + 能力地图 +
+  只读服务）；下一步（SOTA 轴）：沿 R168 结论对 `MR` 残余（读者聚合 + 高秩被裁）做 0 CNY 离线定价后
+  另立预登记，再按需派发。

@@ -1,0 +1,149 @@
+# Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
+
+> 状态：第 169 轮落地第一片 —— `@agentix-e/cortex-ingestion` 包（SPI + 注册表 + 4 个内置解码器 +
+> 物理锚点 + 物理目录 + `ingest` + CLI），62 个测试、可执行文件逐文件 100% 覆盖率；`cortex-playground`
+> 仅完成设计，首片待下一轮。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+
+---
+
+## 0. 结论
+
+Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖本体学习/编译、知识与记忆生命周期、
+双时态、矛盾裁决、审批与证书），而是**判定算法不可达**：真实数据以 CSV/JSONL/Markdown/会话转录等形式
+存在，中间缺少「解码 → 锚定 → 装配 → 门控」的执行主体。本轮把这一层以独立包落地，并把门户定为
+**只读展示 + HITL 审批**，不承担任何判定。
+
+| 决策 | 内容 | R169 状态 |
+|---|---|---|
+| 决策一 | `cortex-ingestion` 是执行主体：解码、锚定、装配、编排；判定函数一律来自 `cortex-core` | **已落地第一片** |
+| 决策二 | 每个候选必须携带物理锚点（来源哈希 + span），否则不得进入 `verified` | 锚点与 span 不变量已落地；认证状态机待接 |
+| 决策三 | ingestion 不做语义判定；LLM 只能以 `draft` 提议，不得作为门禁 | 契约已写进 SPI；LLM 提议路径未接 |
+| 决策四 | `cortex-playground` 只做门户与人机交互，所有按钮落到只读服务或审批 API | 设计完成，未实现 |
+| 决策五 | 复刻竞品的**宽**（执行主体覆盖面），超越在**深**（可重放证书、同预算配对统计门控、双时态与可擦除生命周期） | 深已由 core 持有；宽=本轮第一片 |
+
+**立项条件（沿用）**：服务多源异构开放问题，或已出现重复 schema 探索、错误 join、口径不一致、
+越界取数中的至少两项；单源稳定场景只需轻量语义清单。
+
+---
+
+## 1. 边界
+
+| 层 | 负责 | 不负责 |
+|---|---|---|
+| `cortex-ingestion` | 字节→带 span 的规整块；锚点；列画像；装配；门 1–2 的装配件；编排 | 语义裁决、记账存储、prompt、网络 |
+| `cortex-core/ontology` | 候选/类型/边/准入/接地/目录/模型/指标/防火墙/RL/SHACL/审批/证书 | 解码、I/O、时钟 |
+| `cortex-core` 根 | 原子/单元/事实/边/假设/修订/矛盾/双时态/巩固/triage/credit | 任何与格式相关的东西 |
+| `cortex-playground` | 上传、任务、证据化问答、推理视图、记忆时间线、卡片审批、能力地图 | 任何判定；任何非 scorer/证书 产生的数字 |
+
+依赖单向：`playground → ingestion → core`，下层不得反向引用上层。
+
+---
+
+## 2. R169 已落地（`packages/cortex-ingestion`）
+
+**SPI（`src/spi/contracts.ts`，15 个类型）**：`SourceRef` / `SourceHint` / `SourceBlob` /
+`SourceConnector`、`FormatDetector`、`Decoder`、`DecodeContext`、`NormalisedChunk`、
+`PhysicalAnchor`、`KernelBinding`、`KnowledgeCategory`、`Capability`、`AdapterCapabilityRow`、
+`RegistryOutcome`、`TelemetrySink`、`IngestionPorts`。
+
+**拒绝词表（封闭 11 项）**：`empty`、`no-detector`、`signature-mismatch`、`invalid-entry`、
+`duplicate-format`、`ambiguous-format`、`unknown-format`、`decode-failed`、`duplicate-chunk-id`、
+`span-text-mismatch`、`read-failed`。数据问题一律返回具名拒绝，不抛异常。
+
+**注册表（`src/registry/`）**：`register`（重复键 → `duplicate-format`）、`override`（不存在 →
+`unknown-format`）、`resolve(formatId, version?)`（多版本未指定 → `ambiguous-format` 不猜最新）、
+`detectors()`、`capabilities()`（按 formatId→version 稳定排序）。宿主自定义适配器与内置适配器走同一条
+校验与装配路径。
+
+**四个内置解码器**：
+
+| 格式 | 块单位 | cells | 拒绝 |
+|---|---|---|---|
+| `markdown` | 标题分节（首个标题前保留为 `preamble`） | — | 空白文档 |
+| `csv` | 表头块 + 逐行 | 列名→值 | 未闭合引号；字段数与表头不符的行（不补齐） |
+| `jsonl` | 逐对象行 | 标量；嵌套取 JSON 文本；null→空串 | 非法 JSON 行；非对象行（按行号） |
+| `transcript` | 逐轮 | — | 非封闭角色词表的行 |
+
+**锚点与不变量（`src/anchors/`）**：`sourceHash(bytes) = sha256Hex(hexOf(bytes))`（hex 单射，故为字节内容
+摘要，不必给 core 的导出面新增符号）；`anchorFor` 生成 `{sourceHash, graph, file?, span:"start:end"}`；
+`checkSpanText` 强制 `span.end - span.start === codePointLength(text)`，`ingest` 在边界处拒绝违反者。
+
+**物理目录（`src/catalog/`）**：`profileTable` 给出列 kind（`empty`/`numeric`/`boolean`/`date`/`text`）、
+空值数、去重数、有序统计（仅数值/日期/布尔）、Top-3；混类列保守回落 `text`，不做任何语义推断。
+
+**编排（`src/ingest.ts`）**：`readSource`（唯一 I/O，异常→`read-failed`）→ 空字节拒绝 → 哈希 → 注入或内置
+注册表 → 全检测器探测取最高置信（并列取先注册）→ 解析 → 解码 → 逐块查重与 span 校验 → 行块存在时建表
+目录 → telemetry（`probe`/`decode`/`refusal`）→ `{ok:true,bundle}` 或 `{ok:false,refusals}`。
+`ok:true` 允许携带块级拒绝（一行坏数据不否决整表）；`ok:false` 表示无块存活。
+
+**CLI（`tools/cortex-ingest.mjs`）**：`node tools/cortex-ingest.mjs <uri> --tenant T --workspace W
+[--format hint]`，工具是宿主（提供 `readSource`），包内 `src/` 不引入 `node:*`。
+
+**门禁面**：62 个测试（7 个测试文件）；可执行文件逐文件 100% 语句/分支/函数/行；导出普查新增
+`ingestion-spi-surface` 债项分组（15 个 SPI 类型；运行时导出全部有调用方：`ingest` ← CLI 工具、
+解码器 ← `registry/builtin.ts`、锚点/目录 ← `ingest.ts`、`createRegistry` ← `registry/builtin.ts`）；
+`tools/install-smoke.mjs` 的 `PACKAGES` 已加入 `cortex-ingestion`。
+
+---
+
+## 3. 尚未实现（按依赖顺序）
+
+1. **内核接线**：`KernelBinding` 已声明并存储但未执行 —— 下一步把块装配成 `declareDocuments` 的
+   `SourceDocument[]`，再进 `extractCandidates` / `admitLearning` / `groundMentions`。
+2. **门 2–6**：门 1（解析）只有解码 + span 校验；门 2 一致性、门 3 闭包、门 4 形状、门 5 查询、
+   门 6 证书各自独立可启停，并记录 `produced`/`refused`。
+3. **四级认证与审批链**：`draft → verified → certified → deprecated`，审批复用
+   `createProposal`/`decide`、`startPublish`/`applyPublishDecision`，令牌用 `signEvidence` 签名并幂等。
+4. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹。
+5. **`cortex-playground`**：见 §4。
+
+---
+
+## 4. `cortex-playground` 设计（未实现）
+
+**定位**：面向人的统一工作台，四类职责 —— 提取门户（上传、任务、具名拒绝）、知识问答（逐句证据、
+显式弃答、as-of）、本体推理（闭包、SHACL、层级、桥、四层 diff）、可视化与 HITL（概念图、时间线、
+计划看板、卡片审批队列）。
+
+**契约**：
+- 界面每个数值与 scorer/证书输出逐字段相等，前端不做二次计算。
+- 生成式界面限定在受控组件目录内，服务端 `ajv` 校验，注入组件一律拒绝；CSP 与 iframe 权限锁定。
+- 交互走 AG-UI 事件（流式、interrupts、shared state），载荷走 OpenUI Lang / A2UI 形状；MCP 暴露
+  12 个只读工具；写操作走独立作用域：幂等键、两步确认、签名审批令牌。
+- 本地优先：浏览器侧存私有行（OPFS/IndexedDB），共享行显式 promote；第二标签页要么拒绝
+  （`BrowserStorageBusy`）要么显式降级。
+- 把「拒绝剧场」做成卖点：用户能亲手制造错误（无锚点事实、越权操作、重复 id），必须看到具名拒绝
+  而非静默降级。
+
+**非目标**：门户不认证、不评分、不遮盖 `blocked`/`gap` 状态。
+
+---
+
+## 5. 明确不复刻
+
+竞品产品外壳（四子系统、九类客户端适配器、部署编排）；`Skill` 治理实体；把 TrustGraph 本体 JSON 当
+内部真值（内部仍是 RDF/SHACL/双时态，其格式只出现在交换边界）；通用 SQL/`list_tables` 工具面；把 LLM
+相关性打分当门禁；三路 RAG 一次性全量（先摄取，检索按工作负载接）。
+
+---
+
+## 6. 验收门槛
+
+| 门槛 | 判据 | 状态 |
+|---|---|---|
+| E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
+| E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
+| E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 待做 |
+| E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
+| E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
+
+---
+
+## 7. 与 SOTA/竞品的关系
+
+- 本轮不改变 LongMemEval 读数：`S1` 94.55%（注册臂未变）、`C1` 5,947；`MR` 90.50%（`Z4B` 后）；
+  仍非 SOTA（Agent Zero 95.60、Mastra OM 94.87、Recallium 98.4；DISO 0.9656 为唯一 SOTA）。
+- 摄取层的竞争面是「宽」：TencentDB 的 L0–L3 与 Wiki/CodeGraph 资产、TrustGraph 的六类抽取与七类检索；
+  Cortex 的差异化仍是「深」：可重放证书、同预算配对门控、双时态与可擦除记忆生命周期。
+- 下一步 SOTA 方向仍以实证为先：`MR` 残余差距（读者聚合 + 高秩被裁）离线定价后另立预登记，再按需派发。
