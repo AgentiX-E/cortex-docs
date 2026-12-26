@@ -66237,9 +66237,13 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `manual:check` **11 页 / 103 例** / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,236 文件 / 5,351 KiB**
   （ingestion 102 文件 181 KiB、playground 60 文件 121 KiB）；`publish-metadata` 7×13=91 规则 0 red；
   `ledger:check` 44 行 0 gap；导出普查 **1,291 孤儿 / 33 组**；`entry-guard` all entries hold；`format` 通过。
-- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
-  cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
-- CI：cortex 头 `fac11f52` 上位以来的 `Push on master` 与 `Verify` 均成功；本轮提交后再次轮询回填。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0（本轮 CI 新开 2 条 CodeQL
+  `js/polynomial-redos` 告警 #50/#51（`pdf.ts` 的 `OBJECT_HEAD` 全局正则回溯）→ 已改为线性反向扫描器修复，
+  告警状态 `fixed`，重扫后 open 0）/ secret-scanning 0；cortex-docs open issues 0 / open PR 0（后三接口
+  403/404，与往轮一致）。
+- CI：cortex 头 `2ecd2450` 的 `Push on master`、`Verify` 与 Graph Update 均 success；cortex-docs 头
+  `8e23c7fe` 的 `check-analysis-record` success（本轮首发 `a9ab9250` 的 Verify 因 runner 未装 reportlab 失败，
+  声明 `tools/requirements-dev.txt` 后 `2ecd2450` 全绿）。
 
 **三、成本**
 
