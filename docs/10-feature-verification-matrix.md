@@ -397,3 +397,23 @@
   `install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例；`docs-crosscheck` 82/83。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 29. 本轮更新（§236.371，第 171 轮）
+
+- **门 1 完成**：`compileDeclaredOntology`（`compileOntology`：每类 shape、属性按 `domain` 归属、顺序无关
+  指纹）与 `foldDeclaredQuads`（`foldNamedGraphs`：`policy` 必填，`refuse` 遇命名图具名拒绝；图分量键
+  `@default`/`I<urn:…>`，重复三元组塌缩但 `counts` 保留）。
+- **接地链**：`assembleGrounding(declaration, mentions)`（`declareIds` → `groundMentions`，拒绝段
+  `ids`（`IdProblem[]`）/`mentions`（`not-a-list`））；`termMentions(report)` 取已接纳词项 `form` 为表面，
+  index 对齐 `report.terms`，`fabricated` 为字面 0，歧义标签扣留并列出全部候选。
+- **证据面**：`gate-one.test.ts` 6 项 + `grounding.test.ts` 8 项；摄取包 **87 测试 / 10 文件**；
+  15 个可执行文件逐文件 100%×4。
+- **CLI**：`--ontology` / `--fold [--policy]` / `--ground`（依赖 `--learn`）；宿主读声明文件，
+  用法错误 exit 2、宿主错误与内核拒绝 exit 1；e2e 试跑 grounded 2/2、fabricated 0、shapes 2、
+  refuse 具名。
+- **门禁**：导出普查 `ingestion-assembly-surface` 5→9、`ontology-public-surface` 255→251
+  （`FoldPolicy`/`FoldReading`/`GraphQuad`/`foldNamedGraphs` 获得调用方），总数 1,158 / 32 组不变；
+  `install-smoke` 6 包 1,125 文件 5,095 KiB；`manual:check` 10 页 / 88 例；全仓 `pnpm check` exit 0；
+  `docs-crosscheck` 82/83。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

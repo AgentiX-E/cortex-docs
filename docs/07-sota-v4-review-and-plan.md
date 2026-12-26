@@ -4511,3 +4511,22 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 1 余项（`compileOntology`、
   `foldNamedGraphs`）、接地链（`declareIds`/`groundMentions`）、门 2–6、`cortex-playground` 骨架；
   SOTA 轴：`MR` 残余 0 CNY 离线定价后另立预登记按需派发。
+
+## 68 第 171 轮：产品侧门 1 完成 + 接地链，SOTA 位置不变
+
+- **分配**：继续产品侧优先（附件计划门 1 余项 + 接地链），SOTA 轴不派发付费 run；读数不变：
+  `S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero 95.60、
+  Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、Recallium GPT-4o 90.2 同读者档；
+  DISO 0.9656 唯一 SOTA）。
+- **落地**：`cortex-ingestion` 新增 `assembly/ontology.ts`（`compileDeclaredOntology` →
+  `compileOntology`；`foldDeclaredQuads` → `foldNamedGraphs`，`policy` 必填）与
+  `assembly/grounding.ts`（`assembleGrounding`：`declareIds` → `groundMentions`，拒绝段 `ids | mentions`；
+  `termMentions`：已接纳词项 `form` 表面，index 对齐；`fabricated` 字面 0）；门 1 六项调用全部接线。
+- **外部证据**：SPIRES（Caufield et al., 2024）标识符接地 98/100（GPT-3.5-turbo，GO）vs 直接提示 3/100；
+  AbstentionBench（Kirichenko et al., 2025）表明弃答仍是未解问题——支撑闭合词表 + 扣留具名。
+- **验收**：87 测试 / 10 文件、15 文件 100%×4；导出普查 `ingestion-assembly-surface` 5→9、
+  `ontology-public-surface` 255→251；`manual:check` 10 页 / 88 例；`install-smoke` 6 包 1,125 文件；
+  全仓 `pnpm check` exit 0。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**；下一步产品侧：门 2–3（一致性 + 闭包）、
+  门 4 SHACL、门 5–6、四级认证接线、`cortex-playground` 骨架；SOTA 轴：`MR` 残余 0 CNY 离线定价后
+  另立预登记按需派发。

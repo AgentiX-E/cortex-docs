@@ -134,7 +134,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 | E1 SPI 一致性 | 内置与宿主适配器走同一路径；每种畸形输入有具名拒绝 | **R169 pass**（单测覆盖 11 个拒绝原因） |
 | E2 锚点不变量 | 每块满足 span 长度=码点数；等字节同哈希、翻一位异哈希 | **R169 pass** |
 | E3 边界 | `src/` 无时钟/套接字/`node:*`；`entry-guard` 绿 | **R169 pass** |
-| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R170：门 1 `declareDocuments` + 学习链已接；门 2–6 待做） |
+| E4 六道门 | 六门独立可跑，每条拒绝原因被故意破坏的门禁测试观测到 | 进行中（R171：门 1 六项调用全部接线 `declareDocuments` / `compileOntology` / `foldNamedGraphs` 完成；门 2–6 待做） |
 | E5 证书 | 变异证书被独立检查器拒绝；九项 scope 绑定核对 | 待做（core 已具备函数） |
 | E6 门户 | 注入组件被拒；能力地图数值等于台账行；审批令牌重放幂等 | 待做 |
 
@@ -182,3 +182,46 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 6. **未做（下一步）**：`compileOntology` / `foldNamedGraphs`（门 1 余项）、门 2–6、接地链
    （`declareIds` / `groundMentions`）、`cortex-playground` 骨架、LLM 提议器（外部草稿已可通过
    `proposal` 进入同一门）。
+
+---
+
+## 9. 第 171 轮落地：门 1 完成与接地链（`declareIds` / `groundMentions`）
+
+**范围**：附件计划门 1 的余下两项内核调用，以及 SPIRES / 本体管理所需的接地链；仍只做装配与宿主，
+不新造判定规则、不设默认策略。
+
+1. **门 1 声明侧**（`packages/cortex-ingestion/src/assembly/ontology.ts`）：
+   - `compileDeclaredOntology(document)` → `compileOntology`：每类一个 class shape，属性按 `domain`
+     归属（`domain` 指向文档外类的属性不产出 shape），指纹对输入顺序不敏感、覆盖 OWL + SHACL 投影；
+     不在装配层做第二份运行时校验，内核投影是模型的唯一权威。
+   - `foldDeclaredQuads(quads, policy)` → `foldNamedGraphs`：`policy` 为**必填**参数（内核默认
+     `default-graph`，装配层不重复该默认——避免宿主静默折叠命名图，正是 `refuse` 要暴露的失败）。
+     图分量以规范 term key 报告（`@default`、`I<urn:…>`）；两图相同三元组塌缩为一条，`counts` 保留
+     两图计数。
+2. **接地链**（`src/assembly/grounding.ts`）：
+   - `assembleGrounding(declaration, mentions)`：`declareIds` → `groundMentions`，首拒即停并具名：
+     `ids` 携带内核 `IdProblem[]`（重复标识/空标签是坏词表，不是未知词），`mentions` 携带 `not-a-list`。
+   - `termMentions(report)`：取已接纳词项的 `form`（语料实际拼写，不是折叠后的 `key`）作为mention 表面；
+     报告 `index` 与 `report.terms` 下标一致，表面逐字节返回。`fabricated` 为内核字面 `0`；歧义标签
+     扣留并列出全部候选标识，不猜测。
+3. **CLI**：`node tools/cortex-ingest.mjs <uri> --ontology doc.json --fold quads.json [--policy P]
+   --learn config.json --ground ids.json`。声明文件一律由宿主工具读取（`src/` 仍无 `node:*`）；
+   `--ground` 依赖 `--learn`（只用已接纳词项作为证据）；`--policy` 白名单 `default-graph | refuse`；
+   用法错误 exit 2，词表/接地拒绝或声明不可读 exit 1。试跑 `enzymes.md` + ids 三词表 →
+   `terms [kinase:enzyme, protease:enzyme]`、`grounded [kinase->urn:enzyme:kinase,
+   protease->urn:enzyme:protease]`、`fabricated 0`；`--ontology` → 2 classes / 2 properties / 2 shapes；
+   `--fold` → `graphs ['@default','I<urn:inferred>']`；`--policy refuse` →
+   `refused:true, reason "non-default named graph present"`。
+4. **验收面**：`packages/cortex-ingestion` **87 测试 / 10 文件**（+6 `gate-one.test.ts`、+8 `grounding.test.ts`）；
+   15 个可执行文件逐文件 **100%×4**；导出普查：`ingestion-assembly-surface` 5 → 9 类型，
+   `ontology-public-surface` 255 → 251（`FoldPolicy`/`FoldReading`/`GraphQuad`/`foldNamedGraphs` 获得调用方），
+   总数 1,158 孤儿 / 32 组不变；`manual:check` 10 页 / **88 例**（README 新增接地与门 1 声明示例）；
+   `test_card_vault_vectors` 断言语义同步 88；`install-smoke` 6 包 1,125 文件 5,095 KiB；
+   全仓 `pnpm check` exit 0；`docs-crosscheck` 82/83；`format` 通过。
+5. **外部证据（接地读数）**：SPIRES（Caufield et al., 2024，arXiv:2304.02711）在同前提（闭合词表 +
+   标识符精确率 + fabricated=0）下报告 GO 100 词 GPT-3.5-turbo **98/100**、GPT-4-turbo 97/100，
+   直接提示仅 3/100；EMAPA 100/100、MONDO 97/100。AbstentionBench（Kirichenko et al., 2025，
+   arXiv:2506.09038）表明现代 LLM 的弃答仍未被解决——支撑「扣留并具名原因」而非猜测的设计。
+6. **未做（下一步）**：门 2（一致性：`checkFact`/`checkEdge`/`buildKnowledgeUnit`/`licensedEdgeTypes`）、
+   门 3（闭包：`materializeRl`/`diffDocuments`/`fingerprintQuads`）、门 4 SHACL（`validateShapes`）、
+   门 5 查询、门 6 证书与四级认证接线、`cortex-playground` 骨架、LLM 提议器。

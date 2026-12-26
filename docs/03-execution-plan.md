@@ -13060,3 +13060,19 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
 - **门禁**：导出普查增 `ingestion-assembly-surface`（5 类型）并重建基线（1,158 孤儿 / 32 组），
   `--check` 通过；`install-smoke` 6 包 1,119 文件；`manual:check` 10 页 / 87 例；`test_card_vault_vectors`
   断言 87；`docs-crosscheck` 82/83 不变；SOTA 位置不变（刊例 ¥0，累计 guard ¥1090.109243）。
+
+### 第 171 轮：门 1 完成 + 接地链（`compileOntology` / `foldNamedGraphs` / `declareIds` / `groundMentions`）
+
+- **落点**：`packages/cortex-ingestion/src/assembly/{ontology.ts,grounding.ts}`；`src/index.ts` 导出；
+  `tools/cortex-ingest.mjs` 新增 `--ontology` / `--fold` / `--policy` / `--ground`。
+- **面**：`compileDeclaredOntology`（每类 shape、属性按 `domain` 归属、顺序无关指纹）；
+  `foldDeclaredQuads(quads, policy)`（policy 必填；图分量 `@default`/`I<urn:…>`；重复三元组塌缩、计数保留）；
+  `assembleGrounding`（`declareIds` → `groundMentions`，具名拒绝 `ids | mentions`）；
+  `termMentions`（已接纳词项 `form` 作为表面，index 对齐 `report.terms`，`fabricated` 字面 0）。
+- **测试/覆盖**：摄取包 **87 测试 / 10 文件**（+14），15 文件逐文件 100%×4；导出普查
+  `ingestion-assembly-surface` 5→9、`ontology-public-surface` 255→251（总数 1,158 / 32 组不变）；
+  `install-smoke` 6 包 1,125 文件 5,095 KiB；`manual:check` 10 页 / 88 例。
+- **门禁**：全仓 `pnpm check` exit 0（build/lint/typecheck、`test:tools` 4641 passed / 50 skipped /
+  331 subtests、各包 vitest 全绿、`coverage:gate` 344 文件×4 通过、`docs-crosscheck` 82/83、`format` 通过）。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；刊例 ¥0，
+  累计 guard ¥1090.109243。

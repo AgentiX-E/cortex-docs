@@ -65294,3 +65294,79 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：门 1 余项（`compileOntology`、`foldNamedGraphs`）、接地链（`declareIds` /
   `groundMentions`）、门 2–6、`cortex-playground` 骨架（受控组件目录 + 能力地图 + 只读服务）；下一步
   （SOTA 轴）：沿 R168 结论对 `MR` 残余（读者聚合 + 高秩被裁）做 0 CNY 离线定价后另立预登记，再按需派发。
+
+## §236.371 第 171 轮：门 1 完成与接地链（`compileDeclaredOntology` / `foldDeclaredQuads` / `assembleGrounding` / `termMentions`），SOTA 位置不变
+
+**一、做了什么**
+
+1. **范围决定**：按上轮计划与用户「产品优先、SOTA 轴按需」的路径，本轮收尾附件计划门 1 的两项余留
+   内核调用，并落地接地链（`declareIds` / `groundMentions`）；不派发付费 run，不新造判定规则。
+2. **门 1 声明侧**（`packages/cortex-ingestion/src/assembly/ontology.ts`）：
+   - `compileDeclaredOntology(document)` 把调用方声明的 `OntologyDocument` 原样交给 `compileOntology`：
+     每类一个 class shape，属性按 `domain` 归属（指向文档外类的属性不产出 shape），指纹覆盖 OWL + SHACL
+     投影且与输入顺序无关；装配层不新增第二份运行时校验（内核投影是模型唯一权威）。
+   - `foldDeclaredQuads(quads, policy)` 把宿主持有的图四元组交给 `foldNamedGraphs`；`policy` 为必填，
+     不重复内核 `default-graph` 默认——避免宿主静默折叠命名图（正是 `refuse` 要暴露的失败）。图分量按
+     规范 term key 报告（`@default`、`I<urn:…>`）；两图相同三元组塌缩为一条，`counts` 保留两图计数。
+3. **接地链**（`src/assembly/grounding.ts`）：
+   - `assembleGrounding(declaration, mentions)`：`declareIds` → `groundMentions`，首拒即停并具名——
+     `ids` 携带内核 `IdProblem[]`（重复标识/空标签是坏词表，不是未知词），`mentions` 携带 `not-a-list`。
+   - `termMentions(report)`：把 `LearningReport` 已接纳词项的 `form`（语料实际拼写，非折叠后 `key`）作为
+     mention 表面，`index` 与 `report.terms` 下标一致、表面逐字节返回；`fabricated` 为内核字面 `0`；
+     歧义标签扣留并列出全部候选标识。
+4. **CLI**（`tools/cortex-ingest.mjs`）：新增 `--ontology doc.json`、`--fold quads.json [--policy P]`、
+   `--ground ids.json`（依赖 `--learn`，只用已接纳词项为证据）；声明文件均由宿主工具读取（包内 `src/`
+   仍无 `node:*`）；`--policy` 白名单 `default-graph | refuse`；用法错误 exit 2，内核拒绝或声明不可读
+   exit 1。试跑 `enzymes.md` + 三词 ids → `terms [kinase:enzyme, protease:enzyme]`、`grounded
+   [kinase->urn:enzyme:kinase, protease->urn:enzyme:protease]`、`fabricated 0`；`--ontology` → 2 classes /
+   2 properties / 2 shapes；`--fold` → `graphs ['@default','I<urn:inferred>']`；`--policy refuse` →
+   `refused:true, reason "non-default named graph present"`；`{}` 作为 ontology/quads 或非法 ids 均以具名
+   错误 exit 1。
+5. **外部调研（本轮联网）**：SPIRES（Caufield et al., 2024，arXiv:2304.02711）在同一前提（闭合词表 +
+   标识符精确率 + fabricated = 0）报告 GO 100 词 GPT-3.5-turbo 98/100、GPT-4-turbo 97/100，直接提示仅
+   3/100；EMAPA 100/100、MONDO 97/100。AbstentionBench（Kirichenko et al., 2025，arXiv:2506.09038）
+   表明弃答仍是未解问题——支撑「扣留并具名原因」而非猜测的设计。写入英文设计稿 §6.2 与中文计划 §9。
+6. **文档与门禁面**：`cortex` 英文设计稿状态/§6 门 1 行/新增 §6.2/§10、README 新增接地与门 1 声明示例；
+   `cortex-docs` 的 `PLAN-INGESTION-PLAYGROUND.md` §6 验收表 + §9、`03`、`04 §236.371`、`07 §68`、`10 §29`。
+   明确未做：门 2–6、四级认证与审批链接线、`cortex-playground` 骨架、LLM 提议器。
+
+**二、验证**
+
+- `packages/cortex-ingestion`：**87 测试 / 10 文件**全过（新增 `gate-one.test.ts` 6 项：shape 生成与
+  孤儿 domain、顺序无关指纹、折叠 provenance / 重复塌缩、refuse 具名、全默认 refuse 同读；`grounding.test.ts`
+  8 项：label/alias/proposed 接地且表面逐字节保留、unknown-label / unknown-identifier / ambiguous-label /
+  not-a-mention 扣留且 fabricated 0、label-mismatch、ids 非列表与坏条目、mentions 非列表、词表指纹
+  顺序无关、学习链 → `termMentions` → 接地的整链）；15 个可执行文件逐文件 100%（语句/分支/函数/行），
+  `contracts.ts` 与 `index.ts` 为 nothing-to-execute。
+- 导出普查：`node tools/export-census.mjs --check` 通过（1,158 已知孤儿 / 32 组）；`ingestion-assembly-surface`
+  5 → 9 类型（+`GroundingStage` / `GroundingRefusal` / `GroundingAssembly` / `GroundingOutcome`），
+  `ontology-public-surface` 255 → 251（`FoldPolicy` / `FoldReading` / `GraphQuad` / `foldNamedGraphs`
+  因获得调用方离开）；四个运行时函数均由 `tools/cortex-ingest.mjs` 调用。
+- `manual:check`：10 页 / **88 例**编译通过、3 契约表 93/93 选项；`test_card_vault_vectors` 11 passed
+  （计数断言同步 88）；`docs-crosscheck` 82/83（1 skipped，407 文档）；`format` 通过。
+- 安装冒烟：6 包、**1,125 文件、5,095 KiB**。
+- 全仓 `pnpm check`：build / lint / typecheck 通过；`test:tools` **4641 passed / 50 skipped / 331 subtests**
+  （pytest 431.60 s）；shell 守卫 83 片段洁净；各包 vitest 全绿——cortex-core 113 文件 / 2,714 测试、
+  cortex-ai 29 / 514、cortex-storage 15 / 195、cortex-ingestion 10 / 87、cortex-eval 198 / 4,652、
+  cortex-memory 183 / 2,574；`coverage:gate` 344 文件 × 4 维通过（25 exempt、0 ratcheted）；
+  capability ledger 44 行 0 gap；acceptance 47 行；`prereg-status` 30 断言通过；exit 0。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（其 Dependabot/code-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变（41 pass / 2 accept / 3 aim / 1 unrun）；`release:signal` YES；台账 44 行 0 gap；
+  npm 发布仍按指令冻结。门 1 六项调用（`declareDocuments` / `compileOntology` / `foldNamedGraphs`）全部
+  接线完成。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4
+  −3.85；同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：门 2 一致性（`checkFact` / `checkEdge` / `buildKnowledgeUnit` / `licensedEdgeTypes`）
+  与门 3 闭包（`materializeRl` / `diffDocuments` / `fingerprintQuads`）；随后门 4 SHACL、门 5 查询、
+  门 6 证书、四级认证接线；`cortex-playground` 骨架。下一步（SOTA 轴）：沿 R168 结论对 `MR` 残余
+  （读者聚合 + 高秩被裁）做 0 CNY 离线定价后另立预登记，再按需派发。
