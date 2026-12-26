@@ -4646,3 +4646,31 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   `manual:check` 11 页 / 95 例；`install-smoke` 7 包 / 1,176 文件 / 5,205 KiB；导出普查 1,263 孤儿 / 33 组；
   `test:tools` 4,646 passed；全仓 `pnpm check` exit 0。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 75 第 178 轮：持久审批队列 + HTTP/SSE 门户服务 + `xml` / `eml`，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户从单文件静态应用走到可运行 HTTP/SSE 服务与持久审批队列），
+  `cortex-ingestion` 内置解码器 6 → 8；SOTA 读数不变。
+- **门户传输**：`@agentix-e/cortex-playground/node` 子路径（根入口保持可移植，`entry-guard` 以 control
+  守卫）提供 `openQueueFile` / `createPlaygroundHandler` / `startPlaygroundServer`；六条路由覆盖门户页、
+  能力 tiles、上传读数、队列读取、审批暂停（先落盘后 SSE）与决策恢复（校验 → 冲突/过期映射 →
+  落盘 → AG-UI 事件流）；1 MiB 体积上限、原子写（tmp + rename）、坏文件具名 500；`tools/playground-server.mjs`
+  可独立运行。
+- **解码器**：`xml`（XML 1.0 良构边界，叶元素块、span 精确切片、`labels {tag, path}`、具名拒绝；
+  无 DTD/外部实体）与 `eml`（RFC 5322 折叠头、一层 multipart、身份 CTE、具名拒绝）；共享
+  `src/text/markup.ts` 扫描函数。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 8 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml）+ SPI 可注入；相对
+  Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍**非 SOTA**，最快路径不变：
+  PDF → DOCX → XLSX → Parquet → SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹。
+- **外部证据**：AG-UI 1.0 HTTP+SSE 绑定（POST + `text/event-stream`、单事件 `data:`、无流恢复）；
+  LangGraph / durable execution 持久 HITL（按 thread 检查点、恢复从头重跑、副作用须幂等）；
+  Unstructured / Docling / Tika 格式宽度；XML 1.0 与 RFC 5322/2046/2045 边界；诚实边界：不是门户
+  UI 榜单，能力由本仓测试度量。
+- **验收**：`cortex-playground` 114 测试 / 9 文件、九模块 100×4；`cortex-ingestion` 162 测试 / 19 文件、
+  全可执行文件 100×4；`test_playground_server.py` 3 项跨进程；全仓 `pnpm check` exit 0；覆盖率门 365
+  文件 × 4 维（27 exempt）；`manual:check` 11 页 / 97 例；`install-smoke` 7 包 / 1,197 文件 / 5,246 KiB；
+  导出普查 1,264 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

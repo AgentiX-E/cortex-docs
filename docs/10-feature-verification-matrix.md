@@ -548,3 +548,31 @@
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计
   guard **¥1090.109243**。
 - **CI**：cortex 头 `0237e062` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `e3e96f5` 的 `check-analysis-record` success。
+
+## 36. 本轮更新（§236.378，第 178 轮）
+
+- **`cortex-playground/src/queue.ts`（新增，24 项测试）**：纯审批队列状态机——`enqueueApproval`
+  七字段校验与重复 id 拒绝；`resolveApproval` 同向重放 `replay: true`（同一对象不追加记录）、反向
+  `decision-conflict`、pending 经 `signApproval` + `applyApproval` 真实应用、失败 `approval-conflict`；
+  `parseQueue` / `serialiseQueue` 逐条目与 `state.applied` 记录具名校验；`pendingApprovals`。
+- **`cortex-playground/src/node/`（新增）**：`store.ts`（`openQueueFile`：缺文件空队列、坏文件具名错、
+  tmp + rename 原子写、建父目录，5 项测试）；`server.ts`（`createPlaygroundHandler` /
+  `startPlaygroundServer`、`MAX_BODY_BYTES` 1 MiB、`resumeRefusalStatus` 过期 410 其余 400，13 项测试）；
+  `index.ts` barrel（nothing-to-execute）。
+- **门户 HTTP/SSE 面**：`GET /`、`GET /api/capabilities`、`POST /api/upload?name=`、`GET /api/approvals`、
+  `POST /api/approvals`（先落盘后 SSE 暂停流）、`POST /api/approvals/:id/decisions`（决策体校验 →
+  `validateResume` → `resolveApproval` → 落盘 → `RUN_STARTED`/steps/`STATE_SNAPSHOT`/`RUN_FINISHED`）；
+  404/400/409/410/413/500 具名映射；`./node` 子路径导出；`entry-guard` 新 control 入口。
+- **`tools/playground-server.mjs`（新增）**：`--port`/`--queue` 参数解析（非法 exit 2），读 44 行台账
+  出 tiles，`CORTEX_APPROVAL_KEY` 或演示密钥，SIGINT/SIGTERM 关闭；`test_playground_server.py` 3 项
+  跨进程（暂停 → 重启 → 决策 → 重放）。
+- **`cortex-ingestion` 解码器 6 → 8**：`xml.ts`（XML 1.0 良构、叶元素块与 span 切片、`labels {tag, path}`、
+  具名拒绝、无 DTD/外部实体，6 项测试）；`eml.ts`（RFC 5322 折叠头、一层 multipart、身份 CTE、具名
+  拒绝，7 项测试）；共享 `src/text/markup.ts`；`builtin.ts` 注册八适配器；导出 `xmlAdapter` / `emlAdapter`。
+- **证据面**：`cortex-playground` **114 测试 / 9 文件**，九模块 **100%×4**；`cortex-ingestion` **162 测试
+  / 19 文件**，全可执行文件 **100%×4**；覆盖率门 **365 文件 × 4 维**（27 exempt，0 ratcheted）；
+  `manual:check` **11 页 / 97 例**；`install-smoke` 7 包 / **1,197 文件 / 5,246 KiB**；导出普查
+  **1,264 孤儿 / 33 组**；`test:tools` **4,649 passed / 50 skipped / 331 subtests**；全仓 `pnpm check`
+  exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

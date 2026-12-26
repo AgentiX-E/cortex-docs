@@ -65878,3 +65878,101 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：AG-UI HTTP/SSE 传输 + 审批队列持久化；知识问答与本体推理视图；记忆卡片与双端存储协同
   （OPFS/IndexedDB 接 `cortex-memory`）；PDF/DOCX/XLSX 解码器宽度；LLM 提议器；ERA-SHACL 真实数据对照。
   SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+## §236.378 第 178 轮：持久审批队列 + HTTP/SSE 门户服务 + `xml` / `eml` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/queue.ts`（新增，第 7 个可执行模块，100×4，24 项测试）**：
+   纯审批队列状态机。`enqueueApproval(queue, request)` 校验 7 个必填字段（`interruptId`/`threadId`/
+   `runId`/`changeSetHash` 64 位小写 hex/`reason`/`openedAt`/可选 `expiresAt` ISO 时刻），意外字段、
+   重复 id 均具名拒绝（`missing-field`/`bad-field`/`duplicate-interrupt`）。`resolveApproval(queue,
+   request, key)` 对已解决同向决策返回 `replay: true`（同一 `queue` 对象，不追加记录），反向返回
+   `decision-conflict`，pending 则 `signApproval` → `applyApproval` 真实应用，失败报
+   `approval-conflict`（取首问题 detail），成功置 `status: resolved` + `decision` + `resolvedAt`。
+   `serialiseQueue` 稳定 JSON + 换行；`parseQueue` 逐条目/逐 `state.applied` 记录具名校验（坏 JSON、
+   错版本、重复 id、pending 却带决策、resolved 缺决策/时刻等）。`pendingApprovals` 过滤 pending。
+2. **`packages/cortex-playground/src/node/store.ts`（新增，100×4，5 项测试）**：`openQueueFile(file)`
+   返回 `QueueStore`（`read`：文件不存在得空队列，否则 `parseQueue`，坏文件具名抛错；
+   `write`：建父目录，写 `<file>.tmp` 后 `renameSync` 同文件系统原子替换）。
+3. **`packages/cortex-playground/src/node/server.ts`（新增，100×4，13 项测试）**：
+   `createPlaygroundHandler(options)` / `startPlaygroundServer(options)` 真实 `node:http` 服务：
+   - 路由：`GET /`（门户页）、`GET /api/capabilities`（tiles）、`POST /api/upload?name=`
+     （`readUpload` 读数）、`GET /api/approvals`（`{entries}`）、`POST /api/approvals`（入队 →
+     `pauseForApproval` → SSE 暂停事件流，先落盘再响应）、`POST /api/approvals/:id/decisions`
+     （校验决策体 → `validateResume` 过期 410 / 非法 400 → `resolveApproval` 冲突 409 → 落盘 →
+     SSE 恢复事件：`RUN_STARTED` → `STEP_STARTED/FINISHED record-approval` → `STATE_SNAPSHOT`
+     `{changeSetHash, approvalId, decision, replay, applied}` → `RUN_FINISHED success`）。
+   - 错误面：未知路由 404、体超 `MAX_BODY_BYTES` 1 MiB 为 413（继续排空再报）、坏 JSON 400、
+     非对象 / 决策非 approve|deny / actor 或 reason 非非空字符串均 400、坏百分号编码 400、未知 id
+     404、坏队列文件 500。`resumeRefusalStatus(kind)` 纯函数：`expired → 410`，其余 400。
+   - `startPlaygroundServer` 默认 `127.0.0.1:0`，返回 `{url, port, close}`（`closeAllConnections` →
+     `server.close`），端口占用 EADDRINUSE 如实 reject。
+4. **`src/node/index.ts`（barrel，100×4 记 nothing-to-execute）** 与 `package.json` 新导出
+   `./node` 子路径；根入口 `src/index.ts` 增导队列七个函数与八类型，保持可移植（不触 `node:*`）。
+   `tools/entry-guard.mjs` 新增 `packages/cortex-playground` 计划：根入口 portable、
+   `src/node/index.ts` control 期望 `node:http`。
+5. **`tools/playground-server.mjs`（新增）**：`node tools/playground-server.mjs [--port N] [--queue FILE]`
+   读 44 行台账经 `capabilityTiles`，默认队列 `.cortex-playground/queue.json`（已入 `.gitignore`），
+   签名密钥取 `CORTEX_APPROVAL_KEY`（缺省仅演示密钥并在启动行声明），`SIGINT`/`SIGTERM` 优雅关闭；
+   非法参数 exit 2 并打印 usage。`tools/__tests__/test_playground_server.py` 3 项跨进程验证：
+   真实 socket 能力读数、暂停 SSE、**进程重启后队列仍在**、决策 SSE 五事件与
+   `STATE_SNAPSHOT` 精确值（`replay: false, applied: 1`）、重放 `replay: true`、默认队列路径与坏参数。
+6. **`packages/cortex-ingestion` 解码器 6 → 8**：新增共享 `src/text/markup.ts`
+   （`codePointIndex` / `findTagEnd`，自 `html.ts` 抽出，html 改从它导入）；新增
+   `xml.ts`（XML 1.0 良构边界：单根、闭合匹配、注释/CDATA/PI/声明与内部 DTD 子集、属性引号跳过；
+   叶子元素为块、`text` 为 span 精确切片、`labels {tag, path}`；根外文本、多根、未终止结构、错配闭合
+   具名拒绝；不做属性/实体/命名空间解析，不输出混合内容、不做 DTD/外部实体以避免 XXE）与
+   `eml.ts`（RFC 5322 折叠头与重复头合并、`headers` 块 + 文本/HTML 部分块、一层 `multipart/*`
+   含 preamble/epilogue 与可带引号 boundary、仅身份 CTE `7bit/8bit/binary/缺省`，quoted-printable /
+   base64 与非文本部分具名拒绝并带 part 序号与全局行号）；注册进 `builtin.ts` 八适配器，`index.ts`
+   导出 `xmlAdapter` / `emlAdapter`。
+7. **文档**：`cortex` 英文设计稿 §4（八格式）/ §7.3 / 新增 §7.4（持久队列与 HTTP/SSE 服务、路由、
+   SSE 帧、错误面、未做）/ §9（E7 行并闭合）/ §10（Status after round 178）、根 README、两包 README
+   （+2 可编译示例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（头部/§3/§22 外部调研 /
+   §23 落地）、`03`、`04 §236.378`、`07 §75`、`10 §36`。
+
+**二、验证**
+
+- `cortex-playground`：**114 测试 / 9 文件**（`queue.test.ts` 24、`store.test.ts` 5、`server.test.ts`
+  13 新增；`upload` 13、`agui` 16、`approval` 16、`capability-map` 6、`components` 18、`portal` 3），
+  全部九模块 statements/branches/functions/lines **100/100/100/100**；`index.ts` 与 `src/node/index.ts`
+  记 nothing-to-execute；lint / typecheck / build 通过。
+- `cortex-ingestion`：**162 测试 / 19 文件**（`xml.test.ts` 6、`eml.test.ts` 7 新增），全部可执行
+  文件 **100×4**。
+- `tools/__tests__/test_playground_server.py` 3 项通过（跨进程暂停 → 重启 → 决策 → 重放）。
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **10,942 测试 / 566 文件**（core 2,731/114、ai
+  514/29、storage 195/15、ingestion 162/19、eval 4,652/198、memory 2,574/183、playground 114/9）；
+  `test:tools` **4,649 passed / 50 skipped / 331 subtests**；`coverage:gate` **365 文件 × 4 维**
+  （27 exempt、0 ratcheted；ingestion 26 文件 100.00×4、playground 9 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings:check` 29；`docs:crosscheck` 82/83（1 skipped，407 文档）；`manual:check` **11 页 / 97 例**
+  / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,197 文件 / 5,246 KiB**（ingestion 87 文件
+  121 KiB、playground 36 文件 77 KiB）；`publish-metadata` 7×13=91 规则 0 red；`ledger:check` 44 行
+  0 gap；导出普查 **1,264 孤儿 / 33 组**；`entry-guard` all entries hold（含新 control 入口）；
+  `format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
+  cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
+- CI：cortex 头 `PENDING` 的 `Push on master` 与 `Verify`、cortex-docs 头的 `check-analysis-record`
+  以推送后实际结果回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E7 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件
+  交互应用、持久审批队列与 HTTP/SSE 服务（`./node` 子路径 + 可运行 `playground-server.mjs`）；
+  仍未做：知识问答、本体推理视图、记忆卡片与双端存储协同、门户状态跨刷新持久化、服务鉴权、
+  流恢复（按 AG-UI 断流重跑新 runId）、LLM 提议器。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 8 种 + SPI，相对
+  Unstructured / Docling / Tika 仍非 SOTA，最快路径不变（PDF → DOCX → XLSX → Parquet → SQL DDL → DSN →
+  Wiki → CodeGraph → 计划轨迹）。
+- 下一步（产品侧）：知识问答与本体推理视图（读 `cortex-core` 查询/推理面，闭合组件）；记忆卡片与双端
+  存储协同（浏览器 OPFS/IndexedDB + 远程 `cortex-storage`）；门户状态跨刷新持久化与宿主鉴权；更多
+  解码器（PDF/DOCX/XLSX 起步）；LLM 提议器（provider-agnostic）。SOTA 轴：沿 R168 对 `MR` 残余做
+  0 CNY 离线定价后另立预登记按需派发。

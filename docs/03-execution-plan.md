@@ -13227,3 +13227,23 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   exempt）；`manual:check` **11 页 / 95 例** / 19 说明符；`install-smoke` **7 包 / 1,176 文件 / 5,205 KiB**
   （playground 24 文件 51 KiB）；导出普查 **1,263 孤儿 / 33 组**。SOTA 位置不变；本轮刊例 ¥0，累计 guard
   ¥1090.109243。
+
+### 第 178 轮：持久审批队列 + HTTP/SSE 门户服务 + `xml` / `eml` 解码器
+
+- **`cortex-playground/src/queue.ts`（新增，第 7 个可执行模块，100×4，24 项测试）**：纯审批队列状态机
+  （入队七字段校验、重复 id 拒绝、同向重放 `replay: true`、反向冲突、`signApproval` + `applyApproval`
+  真实应用、逐条目/逐 `applied` 记录具名校验）。
+- **`cortex-playground/src/node/`（新增，100×4）**：`store.ts`（`openQueueFile`：缺文件空队列、坏文件
+  具名错、tmp + rename 原子写、建父目录，5 项）；`server.ts`（`createPlaygroundHandler` /
+  `startPlaygroundServer`、六路由、1 MiB 上限、过期 410 / 冲突 409 / 坏体 400、SSE 逐事件 `data:`，
+  13 项）；`index.ts` barrel 记 nothing-to-execute；`./node` 子路径导出，`entry-guard` 增 control 入口。
+- **`tools/playground-server.mjs`（新增）** 与 `test_playground_server.py` 3 项（跨进程暂停 → 重启 →
+  决策 → 重放；默认队列 `.cortex-playground/queue.json` 入 `.gitignore`）。
+- **`cortex-ingestion` 解码器 6 → 8**：`xml.ts`（6 项）与 `eml.ts`（7 项），共享 `src/text/markup.ts`；
+  两解码器均保持 `text = span 切片`、具名拒绝、无 I/O/时钟/网络。
+- **外部调研**：AG-UI 1.0 HTTP+SSE 绑定、LangGraph 持久 HITL、Unstructured/Docling/Tika 格式宽度、
+  XML 1.0 与 RFC 5322/2046/2045 边界；写入 `PLAN-INGESTION-PLAYGROUND.md` §22/§23。
+- **门禁**：`cortex-playground` **114 测试 / 9 文件**、九模块 **100×4**；`cortex-ingestion` **162 测试
+  / 19 文件**、全可执行文件 **100×4**；覆盖率门 **365 文件 × 4 维**（27 exempt）；`manual:check`
+  **11 页 / 97 例**；`install-smoke` **7 包 / 1,197 文件 / 5,246 KiB**；导出普查 **1,264 孤儿 / 33 组**；
+  全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

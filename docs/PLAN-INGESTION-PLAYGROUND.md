@@ -1,11 +1,11 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 177 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **6 个内置解码器**（`csv` / `tsv` /
-> `jsonl` / `markdown` / `transcript` / `html`）+ 锚点 + 物理目录 + `ingest` + 学习链 + 接地链 +
-> **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（149 测试 / 17 文件、逐文件 100% 覆盖率）；
-> `cortex-playground` 落地 **上传读数面**（`readUpload` / `uploadComponent` / `renderUploadPage`）与
-> **单文件交互式门户应用**（`tools/playground-app.mjs`：能力地图 + 页内上传解码 + 审批卡暂停/恢复/幂等落账，
-> CSP 以脚本 SHA-256 哈希钉死；72 测试 / 6 文件、六模块 100%×4，E6 三判据闭合）。
+> 状态：第 178 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **8 个内置解码器**（`csv` / `tsv` /
+> `jsonl` / `markdown` / `transcript` / `html` / `xml` / `eml`）+ 锚点 + 物理目录 + `ingest` + 学习链 +
+> 接地链 + **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（162 测试 / 19 文件、逐文件 100% 覆盖率）；
+> `cortex-playground` 落地 **持久审批队列**（`queue.ts` 纯转移 + `./node` 原子文件存储）、**HTTP/SSE 门户服务**
+> （能力地图 / 上传读数 / 审批暂停与恢复路由，AG-UI SSE 帧）与 `tools/playground-server.mjs`（114 测试 / 9 文件、
+> 九模块 100%×4，E6 闭合 + 新增并闭合 E7 传输门）。
 > 英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
@@ -95,11 +95,11 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 1. **LLM 提议器路径**：外部 draft 已经可以作为 `proposal` 进 `admitLearning` 同一道门（R170）；还缺
    「宿主用模型生成 draft → 绑定物理锚点 → 进同一门」的提议器适配。内核接线（`declareDocuments` /
    学习链 / 接地链 / 门 1–6）已在 R170–R174 全部落地。
-2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 6 种：csv/tsv/
-   jsonl/markdown/transcript/html，见 §19）。
-3. **`cortex-playground` 其余面**：AG-UI 事件**传输**（协议层折叠与 resume 校验已在 R176 落地，HTTP/SSE
-   绑定未做）、知识问答、本体推理、记忆卡片与双端记忆协同、审批队列持久化与 HITL 会话（队列表格 UI 未做；
-   单文件应用已含上传卡与审批卡，见 §21）。
+2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 8 种：csv/tsv/
+   jsonl/markdown/transcript/html/xml/eml，见 §19 / §23）。
+3. **`cortex-playground` 其余面**：知识问答与本体推理视图、记忆卡片与双端记忆协同（OPFS/IndexedDB 接
+   `cortex-memory`）、浏览器端审批队列持久化与双端同步、路由认证/租户；HTTP/SSE 传输与持久审批队列已在
+   R178 落地（`./node` 子路径 + `tools/playground-server.mjs`，见 §23）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
@@ -107,6 +107,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 > R175 已完成：`cortex-playground` 首片（闭合组件目录 + 能力地图 + 幂等审批 + 静态门户页），E6 三判据闭合。
 > R176 已完成：`cortex-ingestion` 增 `tsv`（与 csv 共用 `createDelimitedAdapter`）与 `html`（最内层块、原始内部标记 + `visibleText`）；`cortex-playground` 增 AG-UI run 面（`foldRun` / `applyJsonPatch` / `approvalInterrupt` / `pauseForApproval` / `validateResume` / `resumeDecision`）。
 > R177 已完成：`cortex-playground` 增上传读数面（`readUpload` / `uploadComponent` / `renderUploadPage`、依赖 `cortex-ingestion`）与单文件交互式应用 `tools/playground-app.mjs`（哈希钉死 CSP、页内解码上传、审批卡暂停/恢复/重放幂等）。
+> R178 已完成：`cortex-playground` 增持久审批队列（`queue.ts`）与 `./node` 子路径（`store.ts` 原子落盘、`server.ts` HTTP/SSE 路由与 `startPlaygroundServer`），新增 `tools/playground-server.mjs`；`cortex-ingestion` 增 `xml` 与 `eml` 解码器及共享 `text/markup.ts`；E7 传输门闭合。
 
 ---
 
@@ -651,3 +652,96 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 6. **未做（下一步）**：AG-UI HTTP/SSE 传输与审批队列持久化；知识问答与本体推理视图；记忆卡片与双端存储
    协同（OPFS/IndexedDB 接 `cortex-memory`）；`cortex-playground` 的 PDF/DOCX/XLSX 解码器宽度；LLM 提议器；
    ERA-SHACL 真实数据对照。
+
+---
+
+## 22. 第 178 轮外部调研：AG-UI HTTP+SSE 绑定、持久 HITL 审批与摄取格式宽度
+
+1. **AG-UI 1.0 HTTP + Server-Sent Events 绑定**（docs.ag-ui.com/spec/1.0/basic/transports/http-sse 与 draft transports）：
+   - 请求：`POST` 到 agent 端点，body 为单个 `RunAgentInput` JSON（UTF-8，`Content-Type: application/json`），
+     客户端带 `Accept: text/event-stream`。
+   - 响应：`200` + `Content-Type: text/event-stream`；每个 SSE 事件的 `data` 载荷恰好是**一个**协议事件
+     JSON 对象（绝不多个、绝不碎片）；多行 `data:` 按 SSE 规则拼接；生产者以 LF（`
+`）分帧。
+   - 消费者必须忽略 `event:` / `id:` / `retry:` 字段并容忍 `: keep-alive` 注释；一次 POST 一个请求；生产者
+     可在最后一个 run 的终态事件后关闭响应体；响应可因回放线程历史携带多个 run。
+   - 错误：run 开始前的拒绝（坏 JSON、校验失败、鉴权失败）是 HTTP 错误状态、无事件流；流打开后的失败走流内
+     `RUN_ERROR`，消费者不得从 `200` 推断成功。
+   - **无流恢复**：绑定不使用 SSE `Last-Event-ID`；断流即截断，重跑是新 run、新 `runId`，由消费者的输入携带
+     其保留的状态。
+2. **持久 HITL 审批模式**（LangGraph interrupts 与 durable execution 文档）：
+   - `interrupt()` 在节点内挂起执行，检查点按 `thread_id` 保存图状态；恢复用同线程 `Command(resume=…)`；
+     恢复时**节点从头重跑**（不是从 `interrupt()` 那一行继续），因此副作用必须幂等或包进可恢复任务。
+   - 持久执行指南：工作流中断/故障后从检查点重放，非确定性与副作用包进任务并靠幂等键避免重复。
+   - 映射到本仓：队列文件即检查点，`interruptId` 即线程指针，重复决策是 `replay` 而非第二条记录；
+     「先落盘再发响应」保证崩溃后的重试是重放而非二次落账。
+3. **摄取竞品格式宽度（第 2 / 11 条对比基线）**：
+   - Unstructured Pipelines（docs.unstructured.io/platform/supported-file-types）：按扩展名 40+（abw/bmp/csv/
+     dbf/dif/doc/docx/eml/epub/heic/html/md/msg/odt/org/pdf/png/ppt/pptx/rst/rtf/tif/xls/xlsx/xml 等；音视频
+     另列于 SaaS Multimedia）。
+   - Docling（docling.ai/formats、supported_formats.md）：PDF、DOCX/DOC、PPTX/PPT、XLSX/XLS、Markdown、
+     HTML/XHTML、AsciiDoc、LaTeX、EPUB、CSV、图片、EML/MSG、WebVTT、iCalendar、音频/视频（ASR 扩展）、
+     领域 XML（JATS/USPTO/XBRL）等。
+   - Apache Tika 为 1,000+ 解析器级覆盖（媒体与文档全家桶）；本仓内置 8 种零依赖解码器 + SPI 注入；
+     诚实结论：**宽度仍非 SOTA**；最快路径仍为 PDF 起步（§3 列表：PDF → DOCX → XLSX → Parquet → SQL DDL →
+     DSN → Wiki → CodeGraph → 计划轨迹）。
+4. **XML / EML 规范边界**：XML 1.0 良构性（单一根、匹配标签、注释 `<!-- -->`、CDATA `<![CDATA[ ]]>`、处理
+   指令 `<? ?>`、`<!DOCTYPE>` 内部子集）——本轮只做**元素结构与标记终止**校验，不解析属性/实体/命名空间、
+   不展开混合内容文本、不做 DTD/外部实体访问（同时避免 XXE）；RFC 5322 头部折叠（续行以空白开头）；
+   RFC 2046 multipart boundary（preamble、`--boundary`、`--boundary--`、epilogue）；RFC 2045 CTE：仅身份
+   编码（7bit/8bit/binary/缺省）解码，quoted-printable/base64 以具名拒绝声明，保持 `text = span 切片` 不变量。
+5. **诚实边界**：以上为协议/规范与竞品文档参照，非榜单成绩；新增能力由本仓测试度量（本轮新增 55 项 vitest
+   测试 + `queue.test.ts` / `store.test.ts` / `server.test.ts` / `xml.test.ts` / `eml.test.ts` 与 3 项 pytest）。
+
+---
+
+## 23. 第 178 轮落地：持久审批队列 + HTTP/SSE 门户服务 + `xml` / `eml` 解码器
+
+1. **`cortex-playground/src/queue.ts`（新增，第 7 个可执行模块，100×4，24 项测试）**：
+   - 冻结 `ApprovalQueue`（`version: 1`、`entries`、`state`）+ `emptyQueue` + `pendingApprovals`。
+   - `enqueueApproval(queue, ask)`：校验必填非空字段、`changeSetHash` 64 位小写 hex、`expiresAt` 可解析为
+     时刻、`interruptId` 唯一；追加冻结 pending 条目；问题 `missing-field` / `bad-field` /
+     `duplicate-interrupt`。
+   - `resolveApproval(queue, resolution, key)`：校验 → `signApproval` → `applyApproval` → 条目转 `resolved`
+     并记 `decision` / `resolvedAt`；同决策重放返回 `replay: true` 且**同一 queue 对象**；反向决策
+     `decision-conflict`；既有 applied 记录载荷不同 `approval-conflict`。
+   - `parseQueue` / `serialiseQueue`：坏版本/坏条目/坏状态记录按索引具名抛错（不把损坏文件读成空队列）。
+2. **`cortex-playground/src/node/`（`./node` 子路径，第 8–9 个可执行模块，100×4）**：
+   - `store.ts`：`openQueueFile(path)` 缺文件读为空队列；写入走 `<file>.tmp` + `renameSync` 原子替换；创建
+     父目录；5 项测试。
+   - `server.ts`：`createPlaygroundHandler({tiles, approvalKey, store, now?})` 与
+     `startPlaygroundServer(options)`（默认端口 0 / 127.0.0.1，返回 `{url, port, close}`）。路由：`GET /`
+     （能力地图页）、`GET /api/capabilities`、`POST /api/upload?name=`（`readUpload` 读数）、
+     `GET /api/approvals`、`POST /api/approvals`（入队 + 落盘 + `pauseForApproval` 三事件 SSE）、
+     `POST /api/approvals/:id/decisions`（pending 先 `validateResume`，过期 410；`resolveApproval` 封签落账后
+     发新 run SSE：`RUN_STARTED` / `STEP_STARTED` / `STEP_FINISHED` / `STATE_SNAPSHOT{decision,replay,applied}`
+     / `RUN_FINISHED(success)`，`runId = <runId>-resume`；resolved 条目跳过过期门以保重放幂等，反向决策 409）。
+     SSE 帧 `data: <json>
+
+`、LF 分帧；请求体上限 `MAX_BODY_BYTES`（1 MiB → 413）；坏 JSON/字段 → 400 JSON
+     无流；队列文件损坏 → 500；导出 `resumeRefusalStatus(kind)`（expired→410，其余→400）。13 项测试。
+   - `index.ts` barrel；`package.json` 增 `./node` exports；根入口保持可移植（`tools/entry-guard.mjs` 新增
+     `packages/cortex-playground` 计划：根 `src/index.ts` portable、`src/node/index.ts` 为 control 期望
+     `node:http`）。
+3. **`tools/playground-server.mjs`（新增）**：`node tools/playground-server.mjs [--port N] [--queue FILE]`：
+   读台账 44 行 → `capabilityTiles`；默认队列 `.cortex-playground/queue.json`（`.gitignore` 已列）；签名密钥取
+   `CORTEX_APPROVAL_KEY`（缺省为横幅明示的演示密钥）；打印 `playground listening on http://127.0.0.1:PORT`，
+   处理 SIGINT/SIGTERM；参数错误 exit 2。`tools/__tests__/test_playground_server.py` 3 项：真实监听 socket
+   上校验 44 tiles、SSE 事件、**进程重启后队列仍在并可决策/重放**、默认队列路径位于 cwd 下、坏参数 exit 2。
+4. **`cortex-ingestion` 解码器 6 → 8（全部 100×4）**：
+   - `src/text/markup.ts`：抽出 `codePointIndex` / `findTagEnd` 供 `html` 与 `xml` 共用（html.ts 改为导入）。
+   - `src/adapters/structured/xml.ts`：`.xml` 扩展 0.95、`<?xml` 探测 0.85；叶子元素成 `block` 块（原始内部
+     文本保持 span 不变量），标签 `{tag, path}`（如 `catalog/book/title`）；单一根、匹配闭合、终止注释/
+     CDATA/PI/声明（含内部 DTD 子集引号处理）；根外文本/多根/未闭合/错配/未终止/非法标记均具名拒绝；
+     CDATA 文本保留在块文本内（证据可重读）；不解析属性/实体/命名空间，不输出混合内容松散文本，不做外部实体。
+   - `src/adapters/structured/eml.ts`：`.eml` 扩展 0.95、内容探测「≥2 个已知 RFC 5322 头」0.78；头部折叠与
+     重复头合并（`, `）；`headers` 块（`role: headers`）+ 每个 `text/plain` / `text/html` 部分一块
+     （`role: body` + `contentType`，multipart 加 `part`）；multipart 一层（引号/裸 boundary、preamble/epilogue
+     忽略）；仅身份 CTE（7bit/8bit/binary/缺省），quoted-printable/base64、非文本部分、缺/错 boundary、坏头行
+     均具名拒绝（带 part 序号与全局行号）；XML 6 项、EML 7 项。
+5. **文档与门禁**：`cortex` 英文设计稿 §4 / §7.3 / §7.4 / §9（新增 E7）/ §10、根 README、两个包 README
+   （+2 可编译示例）；`cortex-docs` 本文件、`03`、`04 §236.378`、`07 §75`、`10 §36`；`test_card_vault_vectors`
+   示例数 97；覆盖率基线 exempt 增 `cortex-playground/src/node/index.ts`（barrel，nothing-to-execute）；导出普查
+   基线重建 1,264 孤儿 / 33 组。
+6. **未做（下一步）**：知识问答与本体推理视图；记忆卡片与双端存储协同（OPFS/IndexedDB 接 `cortex-memory`）；
+   浏览器端队列持久化与双端同步；路由认证/租户隔离；PDF 起步的解码器宽度；LLM 提议器；ERA-SHACL 真实数据对照。
