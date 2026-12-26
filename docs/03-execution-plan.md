@@ -13208,3 +13208,22 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   `install-smoke` 7 包 / **1,173 文件 / 5,198 KiB**；导出普查 **1,256 孤儿 / 33 组**。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；`Z4B` 90.50% 未采纳）；
   本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 177 轮：上传读数面 + 单文件交互式门户应用（哈希钉死 CSP）
+
+- **`cortex-playground/src/upload.ts`（新增，第 6 个可执行模块，100×4，13 项测试）**：
+  `readUpload(fileName, bytes)` 走 `cortex-ingestion` 的 `ingest`（内置 6 解码器）产出扁平读数
+  （格式/版本/源哈希/块与锚点计数/块类型计数/表摘要与列类型计数/拒绝）；`uploadComponent(reading)` 只
+  用计数、内置格式 id 与封闭词表原因（块文本永不进树），`renderUploadPage` 复用拒绝型 CSP 与
+  `PORTAL_STYLE`。`cortex-playground` 新增对 `cortex-ingestion` 的 workspace 依赖与锁文件 importer。
+- **`tools/playground-app.mjs`（新增）**：单文件交互式门户应用——台账 44 徽章地图（服务端预渲染）+ 上传卡
+  （`file.arrayBuffer()` 页内解码）+ 审批卡（`pauseForApproval → foldRun → validateResume →
+  resumeDecision → signApproval → applyApproval ×2`，显示 `replay: true`）。脚本为包编译产物经 esbuild
+  打浏览器 IIFE（约 38 KB），CSP `script-src 'sha256-<digest>'` 哈希钉死、`default-src 'none'` 无网络权限。
+- **外部调研**：CSP 哈希源规则（精确文本、base64、空白计入、静态构建期哈希）与 File API / OPFS 本地优先
+  隐私论证；写入 `PLAN-INGESTION-PLAYGROUND.md` §20。`test_playground_app.py` 3 项含假 DOM 中真实执行打包
+  脚本（上传出 Extraction 面板、Approve/Deny 出 decision 且 replay: true）。
+- **门禁**：`cortex-playground` **72 测试 / 6 文件**、六模块 **100×4**；覆盖率门 **359 文件 × 4 维**（26
+  exempt）；`manual:check` **11 页 / 95 例** / 19 说明符；`install-smoke` **7 包 / 1,176 文件 / 5,205 KiB**
+  （playground 24 文件 51 KiB）；导出普查 **1,263 孤儿 / 33 组**。SOTA 位置不变；本轮刊例 ¥0，累计 guard
+  ¥1090.109243。

@@ -65802,3 +65802,78 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   上传门户接 `cortex-ingestion` 六门读数、知识问答与本体推理视图、记忆卡片与双端存储协同；LLM 提议器；
   PDF 起步的解码器宽度；ERA-SHACL 真实数据对照。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立
   预登记按需派发。
+
+## §236.377 第 177 轮：上传读数面 + 单文件交互式门户应用（哈希钉死 CSP），SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/upload.ts`（新增，第 6 个可执行模块，100×4，13 项测试）**：
+   `readUpload(fileName, bytes)` 把字节交给 `cortex-ingestion` 的 `ingest`（内置 6 解码器，
+   `readSource` 端口返回字节）。`ok` 结果为扁平读数：`formatId` / `formatVersion` / `sourceHash` /
+   `chunks` / `anchors` / `kinds`（块类型计数，按 SPI 顺序）/ 可选 `table`（`rows`、`columns`、
+   `columnKinds` 按目录顺序）/ `refusals`；失败结果为 `{ ok:false, fileName, refusals }`。空文件名或
+   非 `Uint8Array` 抛错；数据层失败一律是读数不是异常。`uploadComponent(reading)` 产出闭合组件树：
+   度量 `format`/`chunks`/`anchors`/`table rows`/`table columns`，徽章 `block ×1`、`numeric column ×2`、
+   `refused: decode-failed`、`no refusals`——**块文本永不进树**，只出现计数、内置格式 id 与封闭词表原因，
+   所以上传内容无法变成标记。`renderUploadPage(reading)`（`portal.ts`）复用同一 `PORTAL_STYLE` 与拒绝型
+   CSP，对手写读数拒绝渲染并抛错；文件名在标题与 `.pg-file` 中经 `escapeHtml`。
+2. **依赖接入**：`cortex-playground` 新增 `@agentix-e/cortex-ingestion` workspace 依赖
+   （`package.json`、`tsconfig.json` references、`pnpm-lock.yaml` importer、`node_modules` 符号链接）；
+   `index.ts` 导出 `PORTAL_STYLE` / `renderUploadPage` / `readUpload` / `uploadComponent` 与六个类型。
+3. **`tools/playground-app.mjs`（新增）**：`node tools/playground-app.mjs [--out FILE]` 构建单文件
+   交互式门户应用：能力地图由台账 44 行经 `capabilityTiles` + `renderComponent` 预渲染（无脚本也能读）；
+   上传卡用 `input type=file` + `file.arrayBuffer()` 在页内跑 `readUpload` 并写入 `#upload-result`；
+   审批卡 Approve/Deny 按钮跑 `pauseForApproval → foldRun → validateResume → resumeDecision →
+   signApproval → applyApproval` 两次并显示 `decision: approve|deny` 与 `replay: true`。客户端脚本为
+   包编译模块经 esbuild 打浏览器 IIFE（minify、无 `node:`、约 38 KB、内联），CSP
+   `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-<digest>'; base-uri 'none';
+   form-action 'none'`；页面无任何网络权限；演示密钥为页内字面量且页面明示部署应在宿主签名；工具拒绝含
+   `</script` 的包。
+4. **外部调研（写入英文设计稿 §7.3 与中文 `PLAN` §20）**：CSP 哈希源规则（摘要覆盖标签间精确 UTF-8
+   文本、空白计入、base64 非 hex、sha256/384/512、哈希存在时 `'unsafe-inline'` 被忽略、静态内联适合构建期
+   哈希且必须对最终压缩字节计算）；File API（FileList、`File.arrayBuffer()`、OPFS/File System Access）与
+   本地解码的隐私论证（pprmnt 例：文件不出机器；本页以 `default-src 'none'` 无 `connect-src` 做成结构约束）；
+   `File.type` 只是提示，格式判定仍走检测器置信度。
+5. **文档**：`cortex` 英文设计稿头部 / §7.3 / §9 / §10、根 README、playground README（+1 可编译示例）、
+   `test_card_vault_vectors` 示例数 95；`cortex-docs` 的 `PLAN` 头部/§3/§20/§21、`03`、`04 §236.377`、
+   `07 §74`、`10 §35`。
+
+**二、验证**
+
+- `cortex-playground`：**72 测试 / 6 文件**（`upload.test.ts` 13 新增、`agui.test.ts` 16、`approval.test.ts`
+  16、`capability-map.test.ts` 6、`components.test.ts` 18、`portal.test.ts` 3）全过；六模块
+  statements/branches/functions/lines **100/100/100/100**；`index.ts` 记 nothing-to-execute；lint /
+  typecheck / build 通过。
+- `tools/__tests__/test_playground_app.py`：3 项通过——CSP 的 `script-src 'sha256-…'` 等于脚本
+  base64(SHA-256)、44 徽章、无 `src=`/`href=`、脚本无 `node:`；`vm` + 假 DOM 真实执行打包脚本（上传
+  markdown 出 `Extraction` 面板含 `markdown`/`chunks`/`notes.md`；Approve/Deny 出对应 decision 且
+  `replay: true`）；`--out` 缺值 exit 2。
+- `manual:check`：**11 页 / 95 例**编译通过、3 契约表 93/93、19 说明符；`test_card_vault_vectors` 11 passed。
+- `install-smoke`：**7 包 / 1,176 文件 / 5,205 KiB**（playground 24 文件 51 KiB）；`publish-metadata`
+  7 包 × 13 规则 0 red；`ledger:check` 44 行 0 gap；导出普查 **1,263 孤儿 / 33 组**；`bundle-guard` PASS。
+- 全仓 `pnpm check`：**exit 0**。`build` / `lint` / `typecheck` 通过；`test:tools` **4,646 passed / 50
+  skipped / 331 subtests**；7 包 vitest **10,887 测试 / 562 文件**（core 2,731/114、ai 514/29、storage
+  195/15、ingestion 149/17、eval 4,652/198、memory 2,574/183、playground 72/6）；`coverage:gate`
+  **359 文件 × 4 维**（26 exempt、0 ratcheted；playground 6 文件 100.00×4、ingestion 23 文件 100.00×4）；
+  `assemble-coverage` 44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 47 行；
+  `readings-census` 29；`docs:crosscheck` 82/83（1 skipped）；`manual:check` 11 页 / 95 例 / 19 说明符；
+  `install-smoke` 7 包 / 1,176 文件 / 5,205 KiB；`format` 通过。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；cortex-docs
+  open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
+- CI：推送后回填。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E6 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面与单文件交互应用；
+  仍未做：AG-UI HTTP/SSE 传输与审批队列持久化、知识问答、本体推理视图、记忆卡片与双端存储协同。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。
+- 下一步（产品侧）：AG-UI HTTP/SSE 传输 + 审批队列持久化；知识问答与本体推理视图；记忆卡片与双端存储协同
+  （OPFS/IndexedDB 接 `cortex-memory`）；PDF/DOCX/XLSX 解码器宽度；LLM 提议器；ERA-SHACL 真实数据对照。
+  SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。

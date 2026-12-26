@@ -528,3 +528,23 @@
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
 - **CI**：cortex 头 `cf702eb1` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `96c63f4` 的 `check-analysis-record` success。
+
+## 35. 本轮更新（§236.377，第 177 轮）
+
+- **`cortex-playground/src/upload.ts`（新增）**：`readUpload(fileName, bytes)` 走 `ingest` 内置 6 解码器
+  返回扁平读数（格式/版本/源哈希/块与锚点计数/块类型计数/表摘要与列类型计数/拒绝）；`uploadComponent`
+  只用计数、内置格式 id 与封闭词表原因（块文本永不进树）；`renderUploadPage`（`portal.ts`）复用
+  `PORTAL_STYLE` 与拒绝型 CSP、对手写读数拒绝渲染并抛错。
+- **依赖与导出**：`cortex-playground` 新增 `@agentix-e/cortex-ingestion` workspace 依赖（package.json、
+  tsconfig references、pnpm-lock importer）；导出 `PORTAL_STYLE` / `renderUploadPage` / `readUpload` /
+  `uploadComponent` 与六类型。
+- **`tools/playground-app.mjs`（新增）**：单文件应用——44 徽章地图（预渲染）+ 上传卡（页内
+  `file.arrayBuffer()` 解码）+ 审批卡（暂停/恢复/决策/幂等重放）；esbuild 浏览器 IIFE 约 38 KB；CSP
+  `script-src 'sha256-<digest>'`、`default-src 'none'`。
+- **证据面**：`cortex-playground` **72 测试 / 6 文件**（`upload.test.ts` 13 新增），六模块 **100%×4**；
+  `test_playground_app.py` 3 项（含假 DOM 真实执行打包脚本）；`manual:check` **11 页 / 95 例**；覆盖率门
+  **359 文件 × 4 维**（26 exempt，0 ratcheted）；导出普查 **1,263 孤儿 / 33 组**；`install-smoke` 7 包 /
+  **1,176 文件 / 5,205 KiB**；`test:tools` **4,646 passed**；全仓 `pnpm check` exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计
+  guard **¥1090.109243**。
+- **CI**：推送后回填。

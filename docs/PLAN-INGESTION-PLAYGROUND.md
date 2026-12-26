@@ -1,10 +1,12 @@
 # Cortex 摄取与门户（cortex-ingestion / cortex-playground）设计与推进计划
 
-> 状态：第 176 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **6 个内置解码器**（`csv` / `tsv` /
+> 状态：第 177 轮 —— `@agentix-e/cortex-ingestion` 已落地 SPI + **6 个内置解码器**（`csv` / `tsv` /
 > `jsonl` / `markdown` / `transcript` / `html`）+ 锚点 + 物理目录 + `ingest` + 学习链 + 接地链 +
 > **六道门全部装配（6/6）** + 证书九绑定 + 四级认证阶梯（149 测试 / 17 文件、逐文件 100% 覆盖率）；
-> `cortex-playground` 落地 **AG-UI run 面**（事件折叠 / 原子 JSON Patch / 审批 interrupt / resume 校验；
-> 59 测试 / 5 文件、五模块 100%×4，E6 三判据闭合）。英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
+> `cortex-playground` 落地 **上传读数面**（`readUpload` / `uploadComponent` / `renderUploadPage`）与
+> **单文件交互式门户应用**（`tools/playground-app.mjs`：能力地图 + 页内上传解码 + 审批卡暂停/恢复/幂等落账，
+> CSP 以脚本 SHA-256 哈希钉死；72 测试 / 6 文件、六模块 100%×4，E6 三判据闭合）。
+> 英文设计稿：`cortex/docs/DESIGN-INGESTION-AND-PLAYGROUND.md`。
 
 ---
 
@@ -96,14 +98,15 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 2. **更多适配器**：PDF/DOCX/XLSX/Parquet/SQL DDL/DSN/Wiki/CodeGraph/计划轨迹（已内置 6 种：csv/tsv/
    jsonl/markdown/transcript/html，见 §19）。
 3. **`cortex-playground` 其余面**：AG-UI 事件**传输**（协议层折叠与 resume 校验已在 R176 落地，HTTP/SSE
-   绑定未做）、上传门户、知识问答、本体推理、记忆卡片与双端记忆协同、HITL 审批队列 UI（首片见 §17，
-   run 面见 §19）。
+   绑定未做）、知识问答、本体推理、记忆卡片与双端记忆协同、审批队列持久化与 HITL 会话（队列表格 UI 未做；
+   单文件应用已含上传卡与审批卡，见 §21）。
 
 > R174 已完成：门 6 证书（`certificateBindingsOf` / `sealCertificate` / `verifyCertificate` /
 > `assemblePairedGate` / `assembleProposal` / `decideDeclaredProposal`）与内核四级认证状态机
 > （`draft → verified → certified → deprecated`，`ontology/certification.ts`）。六道门 6/6 装配完成。
 > R175 已完成：`cortex-playground` 首片（闭合组件目录 + 能力地图 + 幂等审批 + 静态门户页），E6 三判据闭合。
 > R176 已完成：`cortex-ingestion` 增 `tsv`（与 csv 共用 `createDelimitedAdapter`）与 `html`（最内层块、原始内部标记 + `visibleText`）；`cortex-playground` 增 AG-UI run 面（`foldRun` / `applyJsonPatch` / `approvalInterrupt` / `pauseForApproval` / `validateResume` / `resumeDecision`）。
+> R177 已完成：`cortex-playground` 增上传读数面（`readUpload` / `uploadComponent` / `renderUploadPage`、依赖 `cortex-ingestion`）与单文件交互式应用 `tools/playground-app.mjs`（哈希钉死 CSP、页内解码上传、审批卡暂停/恢复/重放幂等）。
 
 ---
 
@@ -587,3 +590,64 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 5. **未做（下一步）**：AG-UI 传输（HTTP/SSE）、审批队列 UI、上传门户（接 `cortex-ingestion` 六门读数）、
    知识问答、本体推理视图、记忆卡片与双端协同；LLM 提议器；PDF 起步的解码器宽度（PDF/DOCX/XLSX/Parquet
    /SQL DDL/DSN/Wiki/CodeGraph/计划轨迹）；ERA-SHACL 真实数据对照。
+
+---
+
+## 20. 第 177 轮外部调研：CSP 哈希源与浏览器本地解码
+
+1. **CSP 哈希源规则**（content-security-policy.com/hash、centralcsp.com 哈希与 nonce 文档）：
+   - 摘要覆盖 `<script>` 与 `</script>` 之间的**精确 UTF-8 文本**（不含标签、不含尾随换行），**空白与换行
+     都计入**，值用 **base64**（不是 hex）；算法 `sha256`/`sha384`/`sha512`，写作 `'sha256-…'` 带单引号。
+   - 同一指令里出现哈希或 nonce 时 `'unsafe-inline'` 被忽略；`'unsafe-hashes'` 会放宽到内联事件处理器与
+     `style=` 属性，属风险用法，不用。
+   - **静态内联代码适合构建期哈希**（无需逐响应 nonce，静态托管与缓存页均有效），且必须对**最终压缩后
+     的字节**计算——任何重排版都会使哈希失效。这正是本轮由构建工具在嵌入的同时吐出摘要的原因。
+   - 外部脚本的哈希要与 `integrity`（SRI）配合才生效，与本页的内联场景不同。
+2. **浏览器文件读取与本地优先**（MDN File API、File System Access API / OPFS、pprmnt 案例）：
+   - `<input type="file">` 给出 `FileList`；`File.name`（仅文件名）、`size`、`type`；读取用
+     `File.arrayBuffer()` / `text()` / `stream()`；OPFS 提供源私有的持久化句柄（可在 Worker 中同步访问），
+     Chrome 另有 `showOpenFilePicker` 等扩展。
+   - 本地解码的隐私论证（pprmnt：浏览器内转码、文件不出机器）：本页把这条论证做成结构约束——CSP 的
+     `default-src 'none'` 不提供任何 `connect-src`/`form-action`，页面没有任何把文件送出去的通路。
+   - 已知界限：File API 的 `type` 只是提示、不可信，格式判定仍走 `cortex-ingestion` 的检测器置信度
+     （扩展名 `.95`、内容探测 `.6–.8`），与 Node 路径同一条 `ingest`。
+3. **诚实边界**：以上是安全规范与平台 API 参照，不是门户 UI 榜单；本轮新增能力由本仓测试度量
+   （`upload.test.ts` 13 项、`test_playground_app.py` 3 项，含在假 DOM 中真实执行打包后的脚本）。
+
+---
+
+## 21. 第 177 轮落地：上传读数面 + 单文件交互式门户应用
+
+1. **`cortex-playground/src/upload.ts`**（新增第 6 个可执行模块，100×4，13 项测试）：
+   - `readUpload(fileName, bytes)`：把字节交给 `cortex-ingestion` 的 `ingest`（内置注册表、`readSource`
+     端口返回字节）。`ok` 结果为扁平读数：`formatId` / `formatVersion` / `sourceHash` / `chunks` /
+     `anchors` / `kinds`（块类型计数，按 SPI 顺序）/ 可选 `table`（`rows`、`columns`、`columnKinds` 按目录
+     顺序）/ `refusals`；失败结果为 `{ ok:false, fileName, refusals }`。空文件名或非 `Uint8Array` 抛错；
+     数据层失败一律是读数，不是异常。
+   - `uploadComponent(reading)`：闭合组件树（度量 `format`/`chunks`/`anchors`/`table rows`/`table columns`，
+     徽章 `block ×1`、`numeric column ×2`、`refused: decode-failed`、`no refusals`）。**块文本永不进树**：
+     只出现计数、内置格式 id 与封闭词表的拒绝原因，所以上传文件的内容无法变成标记。
+   - `renderUploadPage(reading)`（在 `portal.ts`，复用同一 CSS `PORTAL_STYLE` 与同一拒绝型 CSP）：拒绝对
+     手写读数渲染并抛错；文件名在标题与 `.pg-file` 中经 `escapeHtml`。
+2. **`cortex-playground` 接入 `cortex-ingestion`**：`package.json` workspace 依赖、`tsconfig.json` references、
+   `pnpm-lock.yaml` importer、`node_modules` 符号链接；`index.ts` 导出 `readUpload` / `uploadComponent` /
+   `renderUploadPage` / `PORTAL_STYLE` 与六个类型。
+3. **`tools/playground-app.mjs`**（新增）：`node tools/playground-app.mjs [--out FILE]` 产出单文件应用：
+   - 能力地图由台账经 `capabilityTiles` + `renderComponent(capabilityMapComponent)` 服务端预渲染（44 徽章，
+     无脚本也能读）；样式用 `PORTAL_STYLE` 再追加应用段。
+   - 客户端脚本源 = 包的已编译模块经 esbuild 打浏览器 IIFE（minify、无 `node:` 说明符、约 38 KB、内联）；
+     CSP = `default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-<base64 摘要>'; base-uri
+     'none'; form-action 'none'`；工具拒绝含 `</script` 的包。
+   - 上传卡：`input type=file` → `file.arrayBuffer()` → `readUpload` → `renderComponent(uploadComponent)`
+     写入 `#upload-result`；审批卡：Approve/Deny 按钮跑 `pauseForApproval` → `foldRun` →
+     `validateResume` → `resumeDecision` → `signApproval` → `applyApproval` 两次，显示
+     `decision: approve|deny` 与 `replay: true`。页面明示演示密钥在页内，部署应在宿主签名。
+4. **测试**：`tools/__tests__/test_playground_app.py` 3 项——校验 CSP 哈希等于脚本 base64(SHA-256)、44 徽章、
+   无 `src=`/`href=`、脚本无 `node:`；用 `vm` + 假 DOM 真实执行打包脚本（上传 markdown 出 `Extraction` 面板；
+   Approve/Deny 各出对应 decision 且 `replay: true`）；`--out` 缺值 exit 2。
+5. **文档与门禁**：`cortex` 英文设计稿头部 / §7.3 / §9 / §10、根 README、playground README（+1 可编译示例）、
+   导出普查基线重建 1,263 孤儿 / 33 组、`test_card_vault_vectors` 示例数 95；`cortex-docs` 本文件、`03`、
+   `04 §236.377`、`07 §74`、`10 §35`。
+6. **未做（下一步）**：AG-UI HTTP/SSE 传输与审批队列持久化；知识问答与本体推理视图；记忆卡片与双端存储
+   协同（OPFS/IndexedDB 接 `cortex-memory`）；`cortex-playground` 的 PDF/DOCX/XLSX 解码器宽度；LLM 提议器；
+   ERA-SHACL 真实数据对照。
