@@ -65783,7 +65783,8 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `install-smoke` 7 包 / 1,173 文件 / 5,198 KiB；`format` 通过。
 - 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0 / secret-scanning 0；
   cortex-docs open issues 0 / open PR 0（Dependabot/code-scanning/secret-scanning 接口 403/404，与往轮一致）。
-- CI：推送后回填。
+- CI：cortex 头 `cf702eb1` 的 `Push on master` 与 `Verify` 均 success；cortex-docs 头 `96c63f4` 的
+  `check-analysis-record` success。
 
 **三、成本**
 
