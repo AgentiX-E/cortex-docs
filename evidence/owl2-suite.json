@@ -1,0 +1,91 @@
+{
+  "byKind": {
+    "conclusion": {
+      "knownDefects": 1,
+      "parsedNoReference": 3,
+      "passed": 14,
+      "total": 18,
+      "withReference": 15
+    },
+    "nonconclusion": {
+      "knownDefects": 1,
+      "parsedNoReference": 0,
+      "passed": 1,
+      "total": 2,
+      "withReference": 2
+    },
+    "premise": {
+      "knownDefects": 5,
+      "parsedNoReference": 23,
+      "passed": 55,
+      "total": 83,
+      "withReference": 60
+    }
+  },
+  "decoder": "owl-functional",
+  "failed": 0,
+  "failures": {},
+  "knownSuiteDefects": {
+    "cases": [
+      {
+        "detail": "rdfXmlPremiseOntology embeds an unescaped rdf:XMLLiteral that rdflib cannot parse",
+        "key": "FS2RDF-2Dliterals-2Dar/premise",
+        "reason": "reference-parse-error"
+      },
+      {
+        "detail": "rdfXmlNonConclusionOntology adds Declaration(Class(:Man)) absent from fsNonConclusionOntology",
+        "key": "New-2DFeature-2DKeys-2D007/nonconclusion",
+        "reason": "known-suite-defect"
+      },
+      {
+        "detail": "rdfXmlPremiseOntology omits SubClassOf(:Man :Person) stated by fsPremiseOntology",
+        "key": "New-2DFeature-2DKeys-2D007/premise",
+        "reason": "known-suite-defect"
+      },
+      {
+        "detail": "rdfXmlConclusionOntology omits Declaration(ObjectProperty(:hasAunt)) stated by fsConclusionOntology",
+        "key": "New-2DFeature-2DObjectPropertyChain-2D001/conclusion",
+        "reason": "known-suite-defect"
+      },
+      {
+        "detail": "rdfXmlPremiseOntology states owl:differentFrom with its two individuals in reverse order",
+        "key": "New-2DFeature-2DObjectQCR-2D001/premise",
+        "reason": "known-suite-defect"
+      },
+      {
+        "detail": "rdfXmlPremiseOntology list terminator is rdf-syntax-ns# instead of rdf-syntax-ns#nil",
+        "key": "New-2DFeature-2DRational-2D002/premise",
+        "reason": "known-suite-defect"
+      },
+      {
+        "detail": "rdfXmlPremiseOntology list terminator is rdf-syntax-ns# instead of rdf-syntax-ns#nil",
+        "key": "New-2DFeature-2DRational-2D003/premise",
+        "reason": "known-suite-defect"
+      }
+    ],
+    "count": 7
+  },
+  "normalisation": [
+    "rdf:type rdf:List assertions dropped from both graphs (OWL API serialization artifact)",
+    "owl:distinctMembers on owl:AllDifferent rewritten to owl:members before comparing"
+  ],
+  "parseOnly": {
+    "decoded": 103,
+    "refused": 0,
+    "total": 26
+  },
+  "passed": 70,
+  "reference": "https://www.w3.org/2009/11/owl-test/",
+  "scope": {
+    "compared": 77,
+    "kinds": [
+      "premise",
+      "conclusion",
+      "nonconclusion"
+    ],
+    "ontologyLiterals": 103,
+    "parseOnly": 26
+  },
+  "source": "w3c/owl2-test OWL 2 test suite manifest (all.rdf)",
+  "total": 77
+}
