@@ -711,3 +711,29 @@
   `pnpm check` 各门禁通过。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 42. 本轮更新（§236.384，第 184 轮）
+
+- **`packages/cortex-export`（新建，99 测试 / 7 文件，100×4）**：`model.ts` 20 个 `EXPORT_FORMATS`（turtle/ntriples/
+  nquads/trig/rdfxml/jsonld/owl-functional/owl-xml/manchester/skos/shacl/sparql-json/sparql-xml/sparql-csv/
+  sparql-tsv/csv/tsv/okf/obo/obo-graphs-json）、8 类输入、`ExportError` 五码；`catalog.ts` 目录（媒体类型/扩展名/
+  输入 kind/变体/profile）；`formats/*` 11 文件 20 导出器 + `prefixes`/`terms`/`guards`/`xml`；`exportKnowledge`/
+  `exportMetadata`/`negotiate`/`parseAccept`；根 barrel 登记为 nothing-to-execute。
+- **`cortex-ingestion` 第 14 格式 `turtle`（`turtle.ts` 约 620 行，100×4，12 测试）**：码点 tokenizer + 子集解析、
+  每 triple 一个 `symbol` chunk（labels `subject`/`predicate`/`object`/`objectKind`/可选 `objectDatatype`/
+  `objectLanguage`）、单句失败恢复、具名拒绝；`builtin.ts` 第 14 位 + `index.ts` 导出 `turtleAdapter`；
+  包 310 测试 / 27 文件、全可执行文件 100×4。
+- **`cortex-playground`（扩展，100×4，211 测试 / 17 文件）**：`capabilityGraph(tiles)`（`cx:Capability` + `rdf:type`/
+  `rdfs:label`/`cx:state`/`cx:gated`/`cx:d1`–`cx:d4`/`cx:site`）；`GET /api/export`（`?format=`/`Accept`/`?variant=`，
+  响应头四个，未知格式/非 graph 格式/未知变体 400、无匹配 Accept 406）；`node/index.ts` 重导出；`server.test.ts`
+  4 项新测试；README 路由与示例。
+- **外部互验**：`tools/__tests__/test_export_interop.py` 13 项（rdflib 7.6 图同构 4 语法、Dataset TriG/N-Quads、
+  JSON/XML/CSV/TSV 结果解析、PyYAML OKF、obonet OBO、Turtle 导出→`turtleAdapter` 往返同构、元数据与协商）；
+  `tools/requirements-dev.txt` 加 `obonet>=1.4,<2`。
+- **证据面**：覆盖率门 **401 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**；
+  `install-smoke` **8 包 / 1,311 文件 / 5,506 KiB**；`entry-guard` `cortex-export` 便携 20 文件 / 109,507 B；
+  导出普查 **1,345 孤儿 / 34 组**（新 `export-surface` 48 个 + `capabilityGraph`，`BlankNode` 移出）；8 包 vitest
+  **11,286 测试 / 590 文件**；`test:tools` **4,677 passed / 50 skipped / 331 subtests**；`format` 与全仓
+  `pnpm check` 各门禁通过。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
+  **¥1090.109243**。

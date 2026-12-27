@@ -13413,3 +13413,38 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   `CardVaultLock`/`WebLockManagerLike`/`webLockPort`，无移除）；7 包 vitest **11,171 测试 / 582 文件**；
   `test:tools` **4,664 passed / 50 skipped / 331 subtests**；全仓 `pnpm check` 各门禁通过；SOTA 位置不变；
   本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 184 轮：`cortex-export` 新包（20 格式 + 内容协商）+ `turtle` 解码器（第 14 内置格式）+ 门户导出路由
+
+- **`packages/cortex-export`（新建，`@agentix-e/cortex-export` v0.1.0，99 测试 / 7 文件，100×4）**：
+  `model.ts` 20 个 `EXPORT_FORMATS`、8 类 `InputKind`（`graph`/`table`/`select`/`ask`/`skos`/`shacl`/`okf`/`obo`）、
+  `ExportError` 五码（`unsupported-format`/`unknown-variant`/`input-mismatch`/`invalid-input`/`unsupported-term`）；
+  `catalog.ts` 20 行目录（媒体类型/扩展名/输入 kind/变体/profile；SKOS/SHACL 共用 `text/turtle` 以 RFC 6906
+  `profile` 区分；`turtle`/`trig` 有 `compact`/`full`，`jsonld` 为 `expanded`）；`formats/*` 11 文件 20 导出器：
+  RDF 1.1 Turtle/N-Triples/N-Quads/TriG/RDF-XML/JSON-LD 1.1 expanded、OWL 2 Functional/XML/Manchester（共享
+  `OwlModel`：本体/imports/声明/subClassOf/equivalentClass/disjointWith/属性特征/domain/range/注解/个体类型，
+  IRI 全写）、SKOS、SHACL、SPARQL 结果 JSON/XML/CSV/TSV（语言字面量仅 `xml:lang`、`xsd:string` 省 `datatype`）、
+  CSV/TSV、OKF v0.3（`index.md` + `concepts/<slug>.md` frontmatter `type` 必填）、OBO 1.4（`[Term]`/`[Typedef]`）
+  与 OBO Graphs basic JSON；`export.ts` `EXPORTERS`/`exportKnowledge`/`exportMetadata`；`negotiate.ts`
+  `parseAccept`/`negotiate`（kind 过滤 → profile → q → 特异性 → 目录顺序 tie-break，无匹配 `undefined`）。
+- **`cortex-ingestion` 第 14 内置解码器 `turtle`（`src/adapters/structured/turtle.ts`，约 620 行，100×4，12 项测试）**：
+  码点 tokenizer + 递归下降子集：`@prefix`/`@base`/`PREFIX`/`BASE`、IRIREF 转义、PNAME_LN/默认前缀、`a`、`;`/`,`/`.`、
+  空白节点标签、空 `[]`、短字符串、语言标签、`^^` datatype、数字（`xsd:integer|decimal|double`）/布尔；每条 triple
+  一个 `symbol` chunk，labels 带 `subject/predicate/object/objectKind`（`iri|blank|literal`）与可选
+  `objectDatatype`/`objectLanguage`，span 按首条/`;` 后/`,` 后三种规则、text 为码点切片；单句失败 `decode-failed
+  'turtle: …'` 并跳至 `.` 后续解，tokenizer 失败整源拒绝；长串、属性列表、集合、字面量主语、未知前缀、相对
+  IRI 无 base 等具名拒绝。注册进 `builtin.ts` 第 14 位并导出 `turtleAdapter`。
+- **`cortex-playground` 导出路由（扩展，100×4，211 测试 / 17 文件）**：依赖新增 `@agentix-e/cortex-export`；
+  `capabilityGraph(tiles)` 投影 `cx:Capability`（`rdf:type`/`rdfs:label`/`cx:state`/`cx:gated`/`cx:d1`–`cx:d4`/`cx:site`）；
+  `GET /api/export` 支持 `?format=`、`Accept`（缺省视 `*/*`，协商 `kind:'graph'`）、`?variant=`，响应头
+  `content-type`/`content-disposition`/`x-cortex-export-format`/`x-cortex-export-variant`，未知格式/非 graph 格式/
+  未知变体 400、无匹配 `Accept` 406；`node/index.ts` 重导出 `capabilityGraph`；`server.test.ts` 新增 4 项。
+- **互操作验收**：`tools/__tests__/test_export_interop.py` 13 项（rdflib 7.6 图同构 4 语法、TriG/N-Quads 数据集、
+  SPARQL JSON/XML/CSV/TSV 结果解析、PyYAML 读 OKF frontmatter、obonet 读 OBO、Turtle 导出经 `turtleAdapter`
+  回读同构、元数据与协商）；`tools/requirements-dev.txt` 加 `obonet>=1.4,<2`。
+- **门禁**：`install-smoke` **8 包 / 1,311 文件 / 5,506 KiB**；`entry-guard` 新增 `cortex-export/src/index.ts`
+  便携条目（20 文件 / 109,507 B）；导出普查重建 **1,345 孤儿 / 34 组**（新组 `export-surface` 48 个 + 1 个
+  `capabilityGraph`，`cortex-core: BlankNode` 移出）；覆盖率基线加 export barrel 豁免（28 exempt），
+  **401 文件 × 4 维**；`manual:check` **12 页 / 110 例**；8 包 vitest **11,286 测试 / 590 文件**；
+  `test:tools` **4,677 passed / 50 skipped / 331 subtests**；`format` 全过；全仓 `pnpm check` 各门禁通过；
+  SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

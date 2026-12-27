@@ -66492,3 +66492,83 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   （provider-agnostic，生成式问答沿用引用纪律）；SQL 余项（ALTER/DROP/SELECT/CTAS）；Parquet 嵌套/REPEATED/
   Data Page V2/INT96/更多 codec 与 `parquet-testing` 坏样本。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价
   后另立预登记按需派发。
+
+## §236.384 第 184 轮：`cortex-export` 新包（20 格式 + 内容协商）+ `turtle` 解码器（第 14 内置格式）+ 门户导出路由，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-export`（新建，99 测试 / 7 文件，全可执行文件 100×4）**：`package.json`（`@agentix-e/cortex-export`
+   v0.1.0，依赖仅 `@agentix-e/cortex-core: workspace:*`，exports `.` → dist）；`src/model.ts`：`EXPORT_FORMATS`
+   20 个（`turtle`/`ntriples`/`nquads`/`trig`/`rdfxml`/`jsonld`/`owl-functional`/`owl-xml`/`manchester`/`skos`/
+   `shacl`/`sparql-json`/`sparql-xml`/`sparql-csv`/`sparql-tsv`/`csv`/`tsv`/`okf`/`obo`/`obo-graphs-json`）、
+   `InputKind`（graph/table/select/ask/skos/shacl/okf/obo）、`GraphInput`/`TableInput`/`SelectInput`/`AskInput`/
+   `SkosInput`/`ShaclInput`/`OkfInput`/`OboInput`、`ExportArtifact`/`ExportFormatInfo`/`ExportOptions`/`ExportError`
+   （`unsupported-format`/`unknown-variant`/`input-mismatch`/`invalid-input`/`unsupported-term`）；`src/catalog.ts`
+   20 行目录（SKOS/SHACL 共用 `text/turtle`，profile 分别为 `skos/core#` 与 `shacl#`；turtle/trig `compact`/`full`；
+   jsonld `expanded`）；`src/formats/*` 11 文件 20 导出器（RDF 1.1 六语法、OWL 2 三语法共享 `OwlModel`、SKOS、SHACL、
+   SPARQL 结果四格式、CSV/TSV、OKF v0.3、OBO 1.4 与 OBO Graphs basic JSON）；`src/export.ts` `EXPORTERS`/
+   `exportKnowledge`/`exportMetadata`；`src/negotiate.ts` `parseAccept`/`negotiate`（kind 过滤、profile、q、特异性、
+   目录顺序 tie-break、无匹配返回 `undefined`）；`src/index.ts` 出桶；README 与 `docs/DESIGN-EXPORT.md`。
+2. **`cortex-ingestion` 第 14 内置解码器 `turtle`（`src/adapters/structured/turtle.ts` 约 620 行，100×4，12 项测试）**：
+   格式 `turtle` / 版本 `1` / 扩展名 `.ttl`、`.turtle`；探测空 `emptyProbe`、hint/扩展 0.95、`looksLikeTurtle` 0.85、
+   否则 mismatch；码点 tokenizer（注释、IRIREF + `\u`/`\U` 转义校验、PNAME_LN 与默认前缀、短字符串、语言标签、`^^`、
+   数字→`xsd:integer|decimal|double`、布尔、`@prefix`/`@base`/`PREFIX`/`BASE`、`_:` 空白节点标签、标点）；解析
+   `@prefix`/`PREFIX`/`@base`/`BASE`、`resolveIri`（绝对 IRI；相对按最后一个 `/` 简单前缀拼接；`#` 替换片段；`/abs`
+   与无 base 拒绝）、`;` 谓词列表（容忍空/尾随 `;`）、`,` 对象列表、空 `[]` 匿名节点；每条 triple 一个 `symbol`
+   chunk，labels `subject`/`predicate`/`object`/`objectKind`（iri|blank|literal）/可选 `objectDatatype`/
+   `objectLanguage`，span 首条 `subject..object`、`;` 后 `predicate..object`、`,` 后 `predicate..object`，`text` 为
+   `sliceCodePoints`；单句失败 `decode-failed 'turtle: …'` 并跳终止 `.` 续解；tokenizer 失败整源拒绝；无 triple
+   `empty`；长串、属性列表、集合、字面量主语、未知前缀等具名拒绝；注册进 `builtin.ts` 第 14 位、`index.ts` 导出
+   `turtleAdapter`、`spi/contracts.ts` 注释补 `turtle`、`index.test.ts` 断言 barrel。
+3. **`cortex-playground`（扩展，100×4，211 测试 / 17 文件）**：`package.json` 加 `@agentix-e/cortex-export:
+   workspace:*`（`pnpm-lock.yaml` 更新）；`src/node/server.ts` 新增 `capabilityGraph(tiles)`（每个 tile 一个
+   `cx:Capability`，`rdf:type`/`rdfs:label`/`cx:state`/`cx:gated`/`cx:d1`–`cx:d4`/`cx:site`，`rdfs` 前缀为命名空间
+   `http://www.w3.org/2000/01/rdf-schema#`）与 `GET /api/export`（`?format=` 或 `Accept ?? '*/*'` 协商 `kind:'graph'`，
+   `?variant=` 校验；响应头 `content-type`/`content-disposition: inline; filename="…"`/`x-cortex-export-format`/
+   `x-cortex-export-variant`；未知格式/非 graph 格式 400、未知变体 400、无匹配 Accept 406 均为具名 problem）；
+   `src/node/index.ts` 重导出 `capabilityGraph`；`server.test.ts` 追加 4 项（默认协商、显式 format+variant+q 值、
+   四类拒绝、原始 `node:http` 无 Accept 头）；README 路由与示例。
+4. **互操作验收 `tools/__tests__/test_export_interop.py`（13 项）**：Node 驱动 dist 产出七类工件；rdflib 7.6
+   `Graph.parse` + `isomorphic`（Turtle/N-Triples/RDF-XML/JSON-LD）、`Dataset.parse`（TriG/N-Quads 默认图 + g1/g2）、
+   SPARQL JSON/XML/CSV/TSV 结果解析（SELECT 4 行×6 变量含未绑定/datatype/lang，ASK false）、PyYAML 读 OKF
+   frontmatter（`okf_version:"0.3"`、bundle 元数据、概念 `type`、index 链接）、obonet 1.4 `read_obo`（GO:0000001 /
+   GO:0000002、is_a / part_of、obsolete typedef）、Turtle 导出经 `turtleAdapter` 回读重建图与 rdflib 解析同构、
+   `exportMetadata()` 20 行与 `negotiate`；`tools/requirements-dev.txt` 追加 `obonet>=1.4,<2`。
+5. **门禁与文档**：`tools/install-smoke.mjs` PACKAGES +`cortex-export`；`tools/entry-guard.mjs` PLAN 加
+   `packages/cortex-export` 便携条目；`tools/rebuild-export-census-baseline.py` 加 `export-surface` 组（RATIONALE 48
+   个名字、GROUP_ORDER、category 前缀分支）并补 `ingestion-spi-surface`/`playground-surface` round 184 句，重建
+   `tools/export-census-baseline.json`；`tools/coverage-per-file-baseline.json` 加 `cortex-export/src/index.ts`
+   exemption；`tools/__tests__/test_card_vault_vectors.py` 断言 12 页 / 110 例；`coverage-annotations.test.ts` 包清单
+   九包；`cortex` README/包 README/`docs/DESIGN-EXPORT.md`/`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` 更新；
+   `cortex-docs` 本 PLAN §38 与 `03`/`04`/`07`/`10`。
+
+**二、验证**
+
+- `cortex-export` **99 测试 / 7 文件**，`All files 100/100/100/100`；`cortex-ingestion` **310 测试 / 27 文件**、
+  `cortex-playground` **211 测试 / 17 文件**，均 100×4；`cortex-core` **2,731 测试 / 114 文件**（含
+  `coverage-annotations.test.ts`）；八包 vitest 合计 **11,286 测试 / 590 文件**全过。
+- `tools/__tests__/test_export_interop.py` 13 项通过；`test_card_vault_vectors.py` 11 项通过；
+  `test_rebuild_census_baseline.py` 16 项通过；`entry-guard --self-test` 与 `--package packages/cortex-export` 通过；
+  `install-smoke` **8 包 / 1,311 文件 / 5,506 KiB**（cortex-export 63 文件 81 KiB）无 FAIL。
+- `coverage:gate` **401 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**（3 表 93/93）；
+  `census:check` **1,345 孤儿 / 34 组**无新增；`docs:crosscheck` 82/83（1 跳过）；`readings:check` 30 条；
+  `ledger:check` 44 行 0 gap；`format` 通过；`test:tools` **4,677 passed / 50 skipped / 331 subtests**。
+
+**三、偏差与诚实边界**
+
+- OKF 未输出 `log.md`，信任信号仅写 `sources`，未写 `verified`/`status`。
+- SPARQL JSON/XML 语言字面量仅 `xml:lang`、`xsd:string` 省略 `datatype`；OBO 仅 basic 图模型，typedef obsolete 写
+  `is_obsolete: true` / OBO Graphs `owl:deprecated`；OBO 限定符、alt id、xref 未处理。
+- Turtle 解码器 `@base` 为简单前缀替换（非完整 RFC 3986）；长串、属性列表、集合按名拒绝；跨文档空白节点身份、
+  语言标签规范化与数据类型合法性留给 `cortex-core`。
+- `capabilityGraph` 的 `rdfs` 前缀修正为命名空间（初版写成完整 `rdfs:label` IRI），`node/index.ts` 公开重导出；
+  `cortex-export` 未跑 W3C/JSON-LD/OWL 官方套件（13 项外部解析器互验代替）。
+
+**四、SOTA 与下一步**
+
+- SOTA 读数不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂），仍非 SOTA（Agent Zero 95.60、Mastra OM 94.87、
+  Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档 Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- 下一步：`cortex-ingestion` 本体格式解码器逐个落地（N-Triples/N-Quads/TriG → RDF/XML → JSON-LD → OWL/OBO/SKOS/
+  SHACL/SPARQL 结果/OKF）与 DSN/Wiki/CodeGraph/计划轨迹；`cortex-export` 接入 W3C 官方测试套件、JSON-LD compacting、
+  OWL 完整结构映射、OKF 信任信号、OBO expressive/YAML；门户导出视图与下载 UI；本轮刊例 **¥0**，累计 guard
+  **¥1090.109243**。

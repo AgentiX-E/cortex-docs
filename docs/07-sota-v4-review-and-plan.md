@@ -4833,3 +4833,35 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   （27 exempt）；`manual:check` 11 页 / 107 例；`install-smoke` 7 包 / 1,245 文件 / 5,405 KiB；导出普查
   1,297 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 81 第 184 轮：`cortex-export` 新包（20 格式）+ `turtle` 解码器 + 门户导出路由，SOTA 位置不变
+
+- **结论**：产品成熟度提升——新增独立导出层 `cortex-export`（20 格式、目录、RFC 9110/6906 内容协商），
+  `cortex-ingestion` 内置格式 13 → 14（`turtle`），门户新增 `GET /api/export` 能力图导出；SOTA 读数不变。
+- **导出层**：`@agentix-e/cortex-export` 纯函数零运行时依赖（仅 `cortex-core/ontology`）：RDF 1.1 Turtle/N-Triples/
+  N-Quads/TriG/RDF-XML/JSON-LD 1.1 expanded、OWL 2 Functional/OWL-XML/Manchester（共享 `OwlModel` 子集，IRI 全写）、
+  SKOS/SHACL（Turtle + RFC 6906 profile）、SPARQL 1.1 结果 JSON/XML/CSV/TSV、CSV/TSV、OKF v0.3、OBO 1.4 +
+  OBO Graphs basic JSON；`negotiate` 按 kind→profile→q→特异性→目录顺序选择；`ExportError` 五码。
+- **解码器**：`turtle.ts` 按码点 tokenizer 的 Turtle 1.1 子集，每条 triple 一个 `symbol` chunk，labels 带
+  `subject`/`predicate`/`object`/`objectKind` 与类型/语言；单句失败按 `.` 恢复；长串、属性列表、集合、字面量主语
+  具名拒绝；`turtle.test.ts` 12 项。
+- **门户与互验**：`capabilityGraph` 将 44 个能力 tile 投为 RDF 图，`GET /api/export` 通过 `cortex-export` 输出并
+  协商；`test_export_interop.py` 用 rdflib（图同构/数据集/SPARQL 结果解析）、PyYAML（OKF）、obonet（OBO）与
+  Turtle 往返互验 13 项。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero
+  95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档 Recallium GPT-4o 90.2；
+  DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：`cortex-ingestion` 内置 **14** 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx/pdf/
+  parquet/sql/turtle）+ SPI 可注入；`cortex-export` 20 种导出格式。相对 Unstructured（40+）/ Docling / Tika
+  （1000+ 解析器）与 Apache Jena / RDF4J / rdflib 生态仍**非 SOTA**；最快路径：本体解码器逐个落地（N-Triples/
+  N-Quads/TriG → RDF/XML → JSON-LD → OWL/OBO/SKOS/SHACL/SPARQL 结果/OKF）→ DSN → Wiki → CodeGraph → 计划轨迹；
+  导出侧 W3C/JSON-LD/OWL 官方套件接入与 JSON-LD compact、OWL 完整结构映射。
+- **外部证据**：W3C RDF 1.1 Turtle/N-Triples/N-Quads/TriG/RDF-XML、JSON-LD 1.1、SPARQL 1.1 Query Results 四格式、
+  OWL 2 Functional/XML/Manchester、RFC 9110 `Accept`、RFC 6906 `profile`、OKF v0.3、OBO Flat File 1.4 与 OBO
+  Graphs（geneontology/obographs）、rdflib 7.6、obonet 1.4；诚实边界：未跑 W3C 官方套件，验收为 99 项单测 +
+  13 项外部解析器互验（rdflib 同构/Dataset/结果解析器、PyYAML、obonet）。
+- **验收**：`cortex-export` 99 测试 / 7 文件、100×4；`cortex-ingestion` 310 测试 / 27 文件、100×4；`cortex-playground`
+  211 测试 / 17 文件、100×4；`test_export_interop.py` 13 项；全仓 `pnpm check` 各门禁通过；覆盖率门 401 文件 ×
+  4 维（28 exempt）；`manual:check` 12 页 / 110 例；`install-smoke` 8 包 / 1,311 文件 / 5,506 KiB；导出普查
+  1,345 孤儿 / 34 组；8 包 vitest 11,286 测试 / 590 文件；`test:tools` 4,677 passed / 50 skipped / 331 subtests。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
