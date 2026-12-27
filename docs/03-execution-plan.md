@@ -13497,3 +13497,14 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
 - **文档**：`cortex` 新增 `docs/DESIGN-CORTEX-IO.md`，两份旧设计文档加第 186 轮状态说明，根 README 包表合并，`packages/cortex-io/README.md` 合并两包手册（703 行、110 例不变），`cortex-playground/README.md` 更新；`cortex-docs` 五处同步。
 - **自研 vs npm**：运行时依赖仍仅 `@agentix-e/cortex-core`；rdflib/PyYAML/obonet/W3C 套件仅作开发期 oracle。
 - **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 187 轮：Turtle/TriG 语法完备与自研 RDF/XML 解码器（W3C RDF 1.1 套件 993/993）
+
+- **A1 Turtle/TriG**：`turtle.ts` 补齐 Turtle 1.1 全语法——长字符串（`"""`/`'''`）、属性列表 `[ predicateObjectList ]`、集合 `( … )`、完整 `PN_CHARS`/`PN_LOCAL_ESC`/`%XX`、数字扫描、RFC 3986 base 解析；TriG 继承同一语法并拒绝 `GRAPH [ … ] { }`；`rdf-turtle` 313/313、`rdf-trig` 357/357。
+- **A2 RDF/XML**：新建自研 `rdfxml.ts`（自研 XML 树 + RDF/XML 1.1 求值：node/property element、属性属性、`rdf:about/ID/nodeID`、`parseType` Resource/Collection/Literal、`rdf:li`、具体化、禁止名单、`xml:base`/`xml:lang` 作用域）与 `rdfxmlAdapter`（第 19 个内置格式）；`rdf-xml` 166/166。
+- **共享模块**：新建 `src/ingestion/text/iri.ts`（RFC 3986 §5.2 引用解析，仅导出 `isAbsoluteIri`/`resolveIriReference`），Turtle/TriG/RDF-XML 复用。
+- **套件读数**：W3C RDF 1.1 五语法套件 **993/993**（turtle 313、n-triples 70、n-quads 87、trig 357、rdf-xml 166）；导出回环 2,452/2,484（0 failed）；证据文件更新；`test_w3c_rdf.py` 10 tests 通过。
+- **门禁**：`cortex-io` **471 测试 / 38 文件**、57 个门禁文件逐文件 **100×4**；全仓 7 包 **11,363 测试 / 595 文件**；`coverage:gate` **406 文件 × 4 维（29 exempt、0 ratcheted）**；导出普查 **1,353 孤儿 / 34 组**（0 新孤儿）；`install-smoke` **7 包 / 1,326 文件 / 5,588 KiB**（`cortex-io` 186 文件 396 KiB）；`manual:check` 11 页 / 110 例 / 3 表（93/93）/ 22 specifier；`docs:crosscheck` 82/83（1 skipped）；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **过程缺陷**：覆盖率驱动的分支删除导致标签尾随空白回归（W3C 套件暴露 37 用例失败）→ 恢复分支并补单测；ESLint 组合字符类告警 → 范围表 NCName 扫描器（无豁免）。
+- **竞品/自研**：输入 19（通用 13 + 图/本体 6）、输出 21；对比 Jena/RDF4J/rdflib 仍选自研 RDF/XML（码点 span、具名拒绝、零新增运行时依赖）；rdflib/W3C 套件仅作开发期 oracle。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮刊例 **¥0**，累计 guard **¥1090.109243**。

@@ -777,3 +777,11 @@
 - **验证**：`cortex-io` 447 测试 / 37 文件、逐文件 100×4；全仓 7 包 11,339 测试 / 594 文件；`coverage:gate` 404 文件 × 4 维（29 exempt、0 ratcheted）；`manual:check` 11 页 / 110 例 / 3 表 / 22 specifier；`install-smoke` 7 包 1,320 文件 5,555 KiB；导出普查 1,353 孤儿 / 34 组；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
 - **格式覆盖**：输入 18（通用 13 + 图/本体 5：turtle/ntriples/nquads/trig/obo）；输出 21；模板 24 项输入目标已实现 5 项、仍缺 19 项（RDF/XML、RDFa、JSON-LD、OWL Functional/XML、OBO Graphs 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）。
 - **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮 ¥0，累计 ¥1090.109243。
+
+## 45. 本轮更新（§236.387，第 187 轮）
+
+- **解码器完备**：`turtle`/`trig` 升至 Turtle/TriG 1.1 全语法（长字符串、属性列表、集合、Unicode `PN_CHARS`/`PN_LOCAL_ESC`/`%XX`、RFC 3986 base 解析、数字扫描）；新增自研 `rdfxml` 解码器（`rdfxmlAdapter`，第 19 个内置格式；XML 树 + RDF/XML 1.1 求值：node/property element、属性属性、`rdf:about/ID/nodeID`、`parseType` Resource/Collection/Literal、`rdf:li`、具体化、禁止名单、`xml:base`/`xml:lang` 作用域）；共享 `src/ingestion/text/iri.ts`。
+- **权威验收**：W3C RDF 1.1 五语法套件 **993/993**（turtle 313/313、n-triples 70/70、n-quads 87/87、trig 357/357、rdf-xml 166/166）；导出回环 2,452/2,484（0 failed）；`evidence/w3c-rdf-suite.json` 与 `test_w3c_rdf.py` 同步（10 passed）。
+- **验证**：`cortex-io` 471 测试 / 38 文件、57 个受门禁文件逐文件 100×4；全仓 7 包 11,363 测试 / 595 文件；`coverage:gate` 406 文件 × 4 维（29 exempt、0 ratcheted）；`install-smoke` 7 包 1,326 文件 5,588 KiB（`cortex-io` 186 文件 396 KiB）；导出普查 1,353 孤儿 / 34 组（0 新）；`manual:check` 11 页 / 110 例 / 3 表 / 22 specifier；`docs:crosscheck` 82/83；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **格式覆盖（第 11 条）**：输入 19（通用 13 + 图/本体 6：turtle/ntriples/nquads/trig/rdfxml/obo），输出 21；模板 24 项输入已实现 6 项、仍缺 18 项（JSON-LD、RDFa、OWL Functional/XML、OBO Graphs JSON/YAML 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮 ¥0，累计 ¥1090.109243。

@@ -4910,3 +4910,11 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **测试**：`cortex-io` 447 测试 / 37 文件（340 + 107）、逐文件 100×4；全仓 11,339 测试 / 594 文件（总数不变）。
 - **竞品与 SOTA**：Jena / RDF4J 输入语法面仍更宽；我方差异在码点 span 锚定、闭词表具名拒绝与 span/text 不变式；W3C 套件读数保持解码 676/827、导出回环 2,452/2,484、0 failed。SOTA 位置不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴仍是 DISO `R+` micro F1 0.9656。本轮 ¥0（累计 ¥1090.109243），无新实验。
 - **下一步**：按第 41 节路线，先补 Turtle/TriG 语法完备（长串、属性列表、集合、base、prefixed 字符集），再补 RDF/XML、OBO Graphs 输入、OKF 输入等（每项接入 `w3c-rdf-suite.py` 或互操作 oracle 验收）；门户侧继续推进上传转换 UI 与鉴权。
+
+## 84 第 187 轮：RDF 1.1 五语法套件 993/993，SOTA 位置不变
+
+- **产品/工程**：按第 186 轮计划的 A1+A2 完成——Turtle/TriG 全语法（长字符串、属性列表、集合、Unicode prefixed names、RFC 3986 base、数字扫描）+ 自研 RDF/XML 解码器（自研 XML 树 + RDF/XML 1.1 求值，注册为 `rdfxmlAdapter` 第 19 个内置格式）+ 共享 `text/iri.ts`。输入 19 格式（通用 13 + 图/本体 6）、输出 21 格式。
+- **权威验收**：W3C `w3c/rdf-tests` RDF 1.1 五语法套件 **993/993**（`rdf-turtle` 313、`rdf-n-triples` 70、`rdf-n-quads` 87、`rdf-trig` 357、`rdf-xml` 166）；导出回环 414×6 = 2,452/2,484（0 failed）；证据文件与 `test_w3c_rdf.py` 同步。过程中 W3C 套件捕获一次覆盖率驱动删分支导致的尾随空白回归（37 例），已修复并补测。
+- **测试与门禁**：`cortex-io` 471 测试 / 38 文件、57 个门禁文件逐文件 100×4；全仓 7 包 11,363 测试 / 595 文件；`coverage:gate` 406 文件 × 4 维（29 exempt、0 ratcheted）；导出普查 1,353 孤儿 / 34 组（0 新）；`install-smoke` 7 包 1,326 文件 5,588 KiB；`manual:check` 11 页 110 例；`docs:crosscheck` 82/83；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **竞品与 SOTA**：Apache Jena / Eclipse RDF4J / rdflib 的 RDF 1.1 五语法面已被追平；我方差异仍为码点 span 锚定、闭词表具名拒绝、span/text 不变式与逐文件覆盖率门。仍不引入 npm 解析器（运行时依赖仅 `@agentix-e/cortex-core`）。SOTA 位置不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴 DISO `R+` micro F1 0.9656；本轮 ¥0（累计 ¥1090.109243），无新实验。
+- **下一步**：JSON-LD 1.1 输入（JSON-LD 官方测试集）、OWL Functional/XML 输入（OWL 2 测试集）、RDFa 输入；门户上传转换 UI、鉴权与多租户；随后向 SKOS/SHACL/SPARQL 结果/OBO Graphs/OKF/DSN/Wiki/CodeGraph/计划轨迹扩展。
