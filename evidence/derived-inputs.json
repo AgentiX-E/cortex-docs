@@ -1,0 +1,140 @@
+{
+  "crossShape": {
+    "otlpMatchesJsonlSpans": true,
+    "spans": 4
+  },
+  "decoders": [
+    "codegraph",
+    "agent-trace"
+  ],
+  "fixtures": {
+    "agent-trace-sample.jsonl": {
+      "chars": 1689,
+      "chunks": 4,
+      "detection": {
+        "byFileName": "agent-trace",
+        "confidence": 0.96,
+        "detected": "agent-trace",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          },
+          {
+            "confidence": 0.7,
+            "formatId": "jsonl"
+          }
+        ]
+      },
+      "formatId": "agent-trace",
+      "kinds": {
+        "row": 4
+      },
+      "readback": {
+        "cellsMatched": 4,
+        "expectedSpans": 4,
+        "header": true,
+        "isomorphic": true,
+        "spansMatched": 4
+      },
+      "refusals": 0,
+      "spanContractViolations": []
+    },
+    "agent-trace-sample.otlp.json": {
+      "chars": 5882,
+      "chunks": 5,
+      "detection": {
+        "byFileName": "agent-trace",
+        "confidence": 0.93,
+        "detected": "agent-trace",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "formatId": "agent-trace",
+      "kinds": {
+        "block": 1,
+        "row": 4
+      },
+      "readback": {
+        "cellsMatched": 4,
+        "contentOmitted": 2,
+        "durationMs": "1.04",
+        "expectedSpans": 4,
+        "header": true,
+        "isomorphic": true,
+        "provenance": {
+          "scope": "cortex-demo-agent",
+          "scopeVersion": "1.0.0",
+          "service": "cortex-agent-demo"
+        },
+        "spansMatched": 4
+      },
+      "refusals": 0,
+      "spanContractViolations": []
+    },
+    "codegraph-sample.json": {
+      "chars": 5449,
+      "chunks": 20,
+      "detection": {
+        "byFileName": "codegraph",
+        "confidence": 0.93,
+        "detected": "codegraph",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "formatId": "codegraph",
+      "kinds": {
+        "block": 1,
+        "symbol": 19
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 19,
+        "edgesByKind": {
+          "calls": 4,
+          "contains": 5,
+          "imports": 3
+        },
+        "edgesMatched": 12,
+        "expectedEdges": 12,
+        "expectedNodes": 7,
+        "header": true,
+        "isomorphic": true,
+        "nodesMatched": 7,
+        "provenance": {
+          "generatedBy": "@colbymchenry/codegraph@1.6.7",
+          "repo": "cortex-codegraph-fixture",
+          "revision": "8dd6a80"
+        }
+      },
+      "refusals": 0,
+      "spanContractViolations": []
+    }
+  },
+  "invariants": [
+    "every chunk id is unique",
+    "every chunk text equals the code-point slice its span names",
+    "codegraph node/edge labels reconstruct the source envelope exactly and header labels equal the envelope header",
+    "agent-trace span labels and cells equal an independent parse of the OTLP JSON and of the JSONL projection",
+    "the highest-confidence probe (ties by registration order) picks the expected format"
+  ],
+  "knownLimits": [
+    "no official conformance suite exists for either format; third-party fixtures plus structural read-back replace a suite",
+    "fixtures depend on the producers recorded in each readback provenance block"
+  ],
+  "source": "tools/fixtures/derived: third-party generated fixtures",
+  "totals": {
+    "chunks": 29,
+    "fixtures": 3,
+    "isomorphic": true,
+    "refusals": 0,
+    "spanContractViolations": 0
+  }
+}

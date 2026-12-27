@@ -1,6 +1,6 @@
 # 为什么 Cortex 要导入 CodeGraph 与 Agent 行为轨迹：含义、必要性、契约与边界
 
-> 本文回答用户第 3 条问题「为什么需要支持导入 CodeGraph 和行为轨迹，以及它们代表的含义」，作为 `PLAN-INGESTION-PLAYGROUND.md` 第 49 节的展开分析，并同步为 `cortex` 仓库的英文设计文档 `docs/DESIGN-CODEGRAPH-AND-AGENT-TRACES.md`。文中所有实现状态以本轮（R191）结束时的代码为准：两者在模板 24 项输入格式中列为待办（已实现 11 项、仍缺 13 项），本轮**只定语义与契约，不写代码**。
+> 本文回答用户第 3 条问题「为什么需要支持导入 CodeGraph 和行为轨迹，以及它们代表的含义」，作为 `PLAN-INGESTION-PLAYGROUND.md` 第 49 节的展开分析，并同步为 `cortex` 仓库的英文设计文档 `docs/DESIGN-CODEGRAPH-AND-AGENT-TRACES.md`。文中实现状态以 R192 结束时的代码为准：两者已于 R192 作为第 28、29 个内置格式 `codegraph` 与 `agent-trace` 落地，模板 24 项输入格式已实现 12 项、仍缺 12 项。
 
 ## 1. 一句话回答
 
@@ -8,16 +8,17 @@
 - **Agent 行为轨迹导入的是「智能体自己的动态经验记忆」**：一次运行从用户请求、规划、模型调用、工具调用、检索到最终结果的**带时间、因果、状态与费用的 span 树**，是「目标—动作—观察—结果—代价」的结构化情节。它让 Cortex 能回答「上次遇到类似问题是怎么做的」「哪一步失败了、为什么」「哪条工具用法有效」这类情节（episodic）与程序（procedural）记忆问题，并支撑复盘、评测归因与技能沉淀。
 - 两者都不是普通的「文件语法格式」，而是**派生知识（derived knowledge）**：它们的价值不在字符文本，而在实体/关系/时序结构。所以导入它们不是「再多一个文本解码器」，而是把外部分析器/运行时可观测性的**结构事实**接入记忆层，并保留可核验的源位置与证据链。
 
-## 2. 先厘清前提：Cortex 现有 25 个输入格式是什么
+## 2. 先厘清前提：Cortex 现有 29 个输入格式是什么
 
-截至 R191，`cortex-io` 的 25 个内置输入格式绝大多数是**载体语法**——描述「信息如何写成字符」：
+截至 R192，`cortex-io` 的 29 个内置输入格式绝大多数是**载体语法**——描述「信息如何写成字符」：
 
 - 通用文档与数据：CSV/TSV/JSON/YAML/TOML/XML/INI/ENV/Markdown/HTML/日志/SQL DDL 等；
-- 图与本体：`turtle`/`ntriples`/`nquads`/`trig`/`rdfxml`/`jsonld`/`rdfa`/`obo` + SPARQL 结果四格式（`srx`/`srj`/`sparql-csv`/`sparql-tsv`）；本轮新增 `owl-functional` 与 `owl-xml` 两个 OWL 2 语法。
+- 图与本体：`turtle`/`ntriples`/`nquads`/`trig`/`rdfxml`/`jsonld`/`rdfa`/`obo`/`owl-functional`/`owl-xml` + SPARQL 结果四格式（`srx`/`srj`/`sparql-csv`/`sparql-tsv`）；
+- 派生输入：R192 新增 `codegraph`（中立代码图信封 v1）与 `agent-trace`（OTel GenAI OTLP JSON / 中立信封 v1 / 扁平 JSONL）。
 
 这些格式解码后产出统一契约的 chunk（`block`/`row`/`symbol` 等），带 `span`、标签，满足 `text === span` 不变式与闭词表具名拒绝。它们回答的是「**文档里写了什么**」。
 
-模板 24 项输入格式的最后两项——**CodeGraph** 与 **行为轨迹（计划轨迹/Agent 轨迹）**——不在 W3C 标准体系内，它们是**工具产物的交换形态**：一个是静态分析器输出的代码图，一个是运行时/评测框架输出的执行记录。它们回答的是「**代码怎么连**」与「**过程怎么走**」。
+模板 24 项输入格式的最后两项——**CodeGraph** 与 **行为轨迹（计划轨迹/Agent 轨迹）**——不在 W3C 标准体系内，它们是**工具产物的交换形态**：一个是静态分析器输出的代码图，一个是运行时/评测框架输出的执行记录。它们回答的是「**代码怎么连**」与「**过程怎么走**」。R192 已按第 7 节契约将两者落地为 `codegraph`/`agent-trace` 解码器，验收采用第三方真实工具夹具 + 结构同构读回。
 
 ## 3. CodeGraph：它是什么、怎么产生、为什么值得作为知识源导入
 
@@ -130,15 +131,15 @@ CodeGraph（代码知识图谱）的通用数据模型是一张**带位置的有
 1. **没有 W3C 级权威一致性套件**。OWL 2、RDF 1.1、JSON-LD、RDFa、SPARQL 结果都有官方测试集可作外部 oracle（本仓已用它们验收）；CodeGraph 与轨迹没有等价物，且字段因工具而异。我们必须先定义**中立信封**并选 2–3 个主流导出做适配，验收方式改为：用第三方工具/框架真实生成导出物作黄金夹具，做**结构同构读回**（与 OWL 用 OWL API 的 RDF/XML 对照同思路），并逐文件 100×4、无 mock。
 2. **属于派生知识，依赖上游解析器与运行时**。它们不自带完整语义，必须先有工具生成图/轨迹；而文档与本体格式可直接从原始文本解析。
 3. **隐私与安全面更大**。代码图可能含私有仓库结构，轨迹可能含密钥与用户数据；需要先建立「默认最小化、显式内容开关、可擦除」的边界——这比纯语法解码器需要更慎重的设计。
-4. 因此排序是：先把有权威套件的语法面补齐（R191 已到 OWL 2 双语法，输入 27 格式），再落地这两个「结构/经验」输入；它们价值高但需要契约先行，故不赶工写死成某一厂商格式。
+4. 因此排序是：先把有权威套件的语法面补齐（R191 已到 OWL 2 双语法，输入 27 格式），再落地这两个「结构/经验」输入（R192 已落地，输入 29 格式）；它们价值高但需要契约先行，故不赶工写死成某一厂商格式。
 
-## 7. 下一步（契约先行的落地方案）
+## 7. 落地方案与 R192 实施状态（契约先行）
 
-1. **先写 schema 规范**（英文设计文档）：`codegraph` 信封 v1 与 `agent-trace` 信封 v1（字段、必需/可选、枚举 kind、置信度、拒绝码前缀、span/位置契约），并冻结测试向量。
-2. **CodeGraph 输入**（`codegraph`）：中立 JSON 信封适配器 + 一个真实导出适配（如 `codegraph-rs` 的 SQLite 导出 / SCIP JSON）；黄金夹具由第三方工具生成；节点/边各一个 chunk，稳定 ID 与 revision 标签；未知 edge kind 保留原文。
-3. **行为轨迹输入**（`agent-trace`）：OTLP JSON 与扁平 JSONL 两个入口适配到同一信封；默认元数据级内容，正文内容需显式开关并清洗；`traceId:spanId` 幂等。
-4. **门户**：`/api/formats` 与 `/studio` 清单自动反映 27→29 个格式；上传/转换为无脚本表单，保持严格 CSP。
-5. **验收**：结构同构读回 + 真实工具夹具 + 逐文件 100×4；两仓文档同步（中文分析 + 英文设计）。
+1. **schema 规范**（已完成，R191）：`codegraph` 信封 v1 与 `agent-trace` 信封 v1（字段、必需/可选、枚举 kind、置信度、拒绝码前缀、span/位置契约），英文设计见 `cortex/docs/DESIGN-CODEGRAPH-AND-AGENT-TRACES.md`。
+2. **CodeGraph 输入**（已完成，R192）：`src/ingestion/derived/codegraph.ts` + `adapters/structured/codegraph.ts` 读中立 JSON 信封 v1——头部 `block` + 每个节点/边一个锚定 `symbol` chunk（`text === slice`），标签含 `graphElement`/`symbolId`/`qualifiedName`/`kind`/位置/签名/文档或边端点/`resolution`/`confidence`/`resolvedBy`/`callSite*` 与 `repo`/`revision`；文档级缺陷 `codegraph:` 具名拒绝，坏节点/边逐单元拒绝，空源 `empty`。`tools/codegraph-export.py` 从真实 `@colbymchenry/codegraph@1.6.7` SQLite 索引导出信封（夹具即由此生成）；其余工具的导出适配（如 SCIP JSON）是可选的后续扩展，冻结信封即接缝。
+3. **行为轨迹输入**（已完成，R192）：`src/ingestion/derived/trace.ts` + `adapters/structured/agent-trace.ts` 读 OTLP JSON（`resourceSpans[].scopeSpans[].spans[]`）、中立信封 v1 与扁平 JSONL——span 为 `row` chunk（`cells`: `ordinal`/`traceId`/`spanId`/`parentSpanId`/`operation`/`status`/`durationMs`），JSON 文档另有 `trace-header` `block` 汇总 span/错误/孤儿/时长/token 与 `contentOmitted`；父 span 缺失标 `orphan=true`；正文类属性（`gen_ai.input.messages`/`gen_ai.tool.call.arguments`/`input.value` 等）**绝不进入 labels/cells**，只计数；全部单元 `contentLevel=metadata` 且原文仍由 chunk span 锚定。**显式正文开关尚未提供**——元数据级是当前唯一且默认模式。
+4. **门户**（已完成，R192）：`/api/formats` 与 `/studio` 清单直接读注册表，自动为 29 个格式（`codegraph` 能力 `span-addressable`/`qualified-names`，`agent-trace` 能力 `span-addressable`/`stable-row-id`）；上传/转换保持无脚本严格 CSP。
+5. **验收**（已完成，R192）：`tools/derived-inputs-suite.py` 解码三个第三方夹具（`@colbymchenry/codegraph@1.6.7` 导出 + OpenTelemetry JS SDK `JsonTraceSerializer` 产出的 OTLP JSON + 其 JSONL 投影）并做结构同构读回：**3 夹具、29 chunks、0 refusals、0 span 契约违例、isomorphic**（OTLP 与 JSONL 的 span labels 完全一致，OTLP 夹具 2 个内容属性被省略并计数、时长 1.04 ms）；证据 `evidence/derived-inputs.json`，`tools/__tests__/test_derived_inputs.py` 17 tests 锁定；5 个新生产文件逐文件 100×4；两仓文档同步。
 
 ## 8. 风险与边界
 
