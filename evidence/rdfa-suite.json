@@ -1,0 +1,139 @@
+{
+  "askFallback": {
+    "cases": [
+      {
+        "id": "rdfa1.1-lite/html5/0281",
+        "reason": "expected .ttl contains the invalid Turtle token <<http://.../html5/0284.html>>"
+      },
+      {
+        "id": "rdfa1.1-lite/html5/0282",
+        "reason": "expected .ttl contains the invalid Turtle token <<http://.../html5/0282.html>>"
+      },
+      {
+        "id": "rdfa1.1-lite/xhtml5/0281",
+        "reason": "expected .ttl names rdfa1.1/xhtml5/0281.xhtml instead of rdfa1.1-lite/xhtml5/0281.xhtml"
+      },
+      {
+        "id": "rdfa1.1-lite/xhtml5/0282",
+        "reason": "expected .ttl names rdfa1.1/xhtml5/0282.xhtml instead of rdfa1.1-lite/xhtml5/0282.xhtml"
+      },
+      {
+        "id": "rdfa1.1/html5-invalid/0280",
+        "reason": "expected .ttl hard-codes a blank-node subject; the ASK query only requires an existential rdf:value statement, while the decoder states the document IRI"
+      },
+      {
+        "id": "rdfa1.1/xhtml5-invalid/0280",
+        "reason": "expected .ttl hard-codes a blank-node subject; the ASK query only requires an existential rdf:value statement, while the decoder states the document IRI"
+      }
+    ],
+    "passed": 6
+  },
+  "byHost": {
+    "html4": {
+      "failed": 0,
+      "passed": 197,
+      "total": 197
+    },
+    "html5": {
+      "failed": 0,
+      "passed": 220,
+      "total": 220
+    },
+    "html5-invalid": {
+      "failed": 1,
+      "passed": 33,
+      "total": 34
+    },
+    "svg": {
+      "failed": 0,
+      "passed": 37,
+      "total": 37
+    },
+    "xhtml1": {
+      "failed": 0,
+      "passed": 219,
+      "total": 219
+    },
+    "xhtml5": {
+      "failed": 0,
+      "passed": 229,
+      "total": 229
+    },
+    "xhtml5-invalid": {
+      "failed": 1,
+      "passed": 26,
+      "total": 27
+    },
+    "xml": {
+      "failed": 0,
+      "passed": 156,
+      "total": 156
+    }
+  },
+  "byVersion": {
+    "rdfa1.1": {
+      "failed": 2,
+      "passed": 903,
+      "total": 905
+    },
+    "rdfa1.1-lite": {
+      "failed": 0,
+      "passed": 187,
+      "total": 187
+    },
+    "rdfa1.1-role": {
+      "failed": 0,
+      "passed": 27,
+      "total": 27
+    }
+  },
+  "direct": {
+    "failed": 8,
+    "passed": 1111
+  },
+  "failed": 2,
+  "failures": {
+    "graph-diff": {
+      "count": 2,
+      "samples": [
+        "rdfa1.1/html5-invalid/0295",
+        "rdfa1.1/xhtml5-invalid/0295"
+      ]
+    }
+  },
+  "knownLimitations": [
+    {
+      "detail": "expected graph follows the html5lib HTML5 tree-construction over invalid markup; the .sparql is the vacuous ASK WHERE {?s ?p ?o}",
+      "id": "rdfa1.1/html5-invalid/0295",
+      "reason": "graph-diff"
+    },
+    {
+      "detail": "expected graph follows the html5lib HTML5 tree-construction over invalid markup; the .sparql is the vacuous ASK WHERE {?s ?p ?o}",
+      "id": "rdfa1.1/xhtml5-invalid/0295",
+      "reason": "graph-diff"
+    }
+  ],
+  "passed": 1117,
+  "reference": "https://github.com/rdfa/rdfa.github.io/tree/main/test-suite/test-cases",
+  "scope": {
+    "excluded": {
+      "queryParams": {
+        "rdfagraph=processor": 20,
+        "vocab_expansion=true": 18
+      },
+      "versions": {
+        "rdfa1.0": 323,
+        "rdfa1.1-proc": 29,
+        "rdfa1.1-vocab": 36
+      }
+    },
+    "instances": 1157,
+    "versions": [
+      "rdfa1.1",
+      "rdfa1.1-lite",
+      "rdfa1.1-role"
+    ]
+  },
+  "source": "w3c/rdfa.github.io RDFa 1.1 test suite",
+  "total": 1119
+}
