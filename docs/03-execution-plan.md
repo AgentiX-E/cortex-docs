@@ -13479,6 +13479,9 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   超时（run `52073786735`）；`countCallers` 的平方级整词正则匹配与每包重复准备改为 token 索引 +
   files 数组 WeakMap 记忆化（非 ASCII 名称保留 pattern 回退），单次 census 29 s → 5.6 s，census 门
   测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项；`cortex-core` 2,733 测试。
+- **安全告警复核**：推送后 CodeQL 新增告警 #52 `js/polynomial-redos`（`turtle.ts` 的 `base.replace(/#.*$/, '')`，
+  全 `#` 的 base 呈多项式复杂度），改为 `indexOf('#')` 切片并在 `turtle.test.ts` 补 `<#frag>` 断言；本地 ingestion
+  340 测试 / 100×4、typecheck、lint、`docs:crosscheck` 通过，告警随下一次 CodeQL 分析关闭。
 - **证据面**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
   `cortex-playground` 224 测试 / 18 文件、100×4；覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；
   `manual:check` **12 页 / 110 例**；`install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**；导出普查

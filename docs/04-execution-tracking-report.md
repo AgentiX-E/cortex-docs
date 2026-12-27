@@ -66605,6 +66605,9 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   超时（run `52073786735`）；`countCallers` 的平方级整词匹配与每包重复准备改为 token→文件索引 + 同一
   files 列表 WeakMap 记忆化（非 `[A-Za-z0-9_$]` 名称保留 pattern 回退），单次 census 29 s → 5.6 s、
   census 门测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项；`cortex-core` 114 文件 / 2,733 测试。
+- **安全告警复核**：推送后 CodeQL 新增告警 #52 `js/polynomial-redos`（`turtle.ts` 的 `base.replace(/#.*$/, '')`，
+  全 `#` 的 base 呈多项式复杂度），改为 `indexOf('#')` 切片并在 `turtle.test.ts` 补 `<#frag>` 断言；本地 ingestion
+  340 测试 / 100×4 通过，告警随下一次 CodeQL 分析关闭。
 - **证据面**：覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**；
   `install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**（export 63 文件 89 KiB、ingestion 117 文件 267 KiB、
   playground 66 文件 142 KiB）；导出普查 **1,353 孤儿 / 34 组**；8 包 vitest **11,339 测试 / 594 文件**；

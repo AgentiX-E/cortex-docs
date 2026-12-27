@@ -4894,6 +4894,9 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **CI 回归修复**：首推 `Verify library` 失败于 census 门测试 30 s 超时（run `52073786735`）；
   `countCallers` 改为 token→文件索引 + files 列表 WeakMap 记忆化准备，单次 census 29 s → 5.6 s，
   census 门测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项（`cortex-core` 2,733 测试）。
+- **安全告警复核**：推送后 CodeQL 新增告警 #52 `js/polynomial-redos`（`turtle.ts` 的 `base.replace(/#.*$/, '')`，
+  全 `#` 的 base 呈多项式复杂度），改为 `indexOf('#')` 切片（线性时间、结果等价）并在 `turtle.test.ts` 补 `<#frag>`
+  断言；本地 ingestion 340 测试 / 100×4、typecheck、lint、`docs:crosscheck` 通过，告警随下一次 CodeQL 分析关闭。
 - **验收**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
   `cortex-playground` 224 测试 / 18 文件、100×4；`test_w3c_rdf.py` 10 项；`test_export_interop.py` 15 项；全仓
   `pnpm check` 各门禁通过；覆盖率门 404 文件 × 4 维（28 exempt）；`manual:check` 12 页 / 110 例；`install-smoke`

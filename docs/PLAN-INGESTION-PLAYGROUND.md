@@ -1464,4 +1464,8 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    行号漂移、`census:check` 仍 1,353 孤儿 / 34 组；census 门测试文件 24 项在 CI 上耗时 365 s（优化前；优化后本地 77 s）；新增
    `export-census.test.ts` 2 项（重复测量复用准备、Unicode 名称回退）；`cortex-core` 114 文件 / 2,733
    测试；8 包 vitest 11,339 测试 / 594 文件；`install-smoke` 5,549 KiB（core 1,252 KiB）。
+   - **安全告警复核**：推送后 CodeQL 新增告警 #52 `js/polynomial-redos`（`turtle.ts` 的
+     `base.replace(/#.*$/, '')`，全 `#` 的 base 上呈多项式复杂度），改为 `indexOf('#')` 切片（线性时间、结果等价）并在
+     `turtle.test.ts` 补 `<#frag>`（无 `#` 片段的 base）断言；本地 ingestion 340 测试 / 100×4、typecheck、lint、
+     `docs:crosscheck` 通过，告警随下一次 CodeQL 分析关闭。
 9. **仍未做**：Turtle/TriG 完整语法（长串、属性列表、集合、base 解析）；RDF/XML、RDFa、JSON-LD、OWL Functional/XML、SKOS、SHACL、SPARQL 结果、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OBO Graphs 输入解码器；OKF 解码器；DSN/Wiki/CodeGraph/计划轨迹；JSON-LD compacting、OWL 完整结构映射；门户带脚本的工作台 UI 与上传转换界面。
