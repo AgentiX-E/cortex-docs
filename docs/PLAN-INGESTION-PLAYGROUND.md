@@ -1374,3 +1374,85 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    - 门户 `capabilityGraph` 的 `rdfs` 前缀在实现中曾误写为 `rdfs:label` 完整 IRI，已修正为命名空间 `http://www.w3.org/2000/01/rdf-schema#`（Turtle 输出使用 `rdfs:label`）；`src/node/index.ts` 公开重导出 `capabilityGraph`。
    - `cortex-export` 未跑 W3C RDF 1.1/JSON-LD 1.1/SPARQL 1.1/OWL 2 官方测试套件，验收为 99 项单测 + 13 项外部解析器互验；JSON-LD 只写 expanded 形式；OWL 三语法不表达 Restrictions/Union/Intersection/property chain。
 7. **仍未做**：`cortex-ingestion` 其余本体/知识格式解码器（N-Triples、N-Quads、TriG、RDF/XML、RDFa、JSON-LD、OWL Functional/XML、OBO Flat File 与 OBO Graphs、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、Topic Maps XTM、RuleML、BioPAX）、DSN、Wiki、CodeGraph、计划轨迹、OKF 解码器；`cortex-export` 的 W3C 套件、JSON-LD compacting、OWL 完整结构映射、OKF 信任信号、OBO expressive/YAML、RDF 1.2 triple-term；门户的导出视图/格式选择 UI 与文件下载；云端/远程数据源契约。
+
+---
+
+## 39. 第 185 轮外部调研：RDF 1.1 行式与图块语法、OBO Flat File 1.4、OKF v0.3 信任信号与 W3C rdf-tests 套件
+
+1. **W3C RDF 1.1 语法族（N-Triples / N-Quads / TriG）**：
+   - **N-Triples 1.1**（W3C Recommendation 2014-02-25，`application/n-triples`）：文档是三元组行序列，`ntriplesDoc ::= triple? (EOL triple)* EOL?`；注释以 `#` 到行尾；`triple ::= subject predicate object '.'`；subject 为 IRIREF 或 BLANK_NODE_LABEL，predicate 只能是 IRIREF，object 为 IRIREF / BLANK_NODE_LABEL / literal；literal 为 `STRING_LITERAL_QUOTE` 加可选 `@LANGTAG` 或 `^^IRIREF`；`ECHAR` 为 `\t \b \n \r \f \" \' \\`，`UCHAR` 为 `\uXXXX` / `\UXXXXXXXX`（IRI 与字面量均允许）；IRIREF 必须是绝对 IRI（没有 base 相对解析），禁止字符为控制字符、空格及 `<>"{}|^`\`。没有前缀、没有 `a`、没有数字/布尔简写——`true` 不是字面量。规范提供 70 项测试（41  positif / 29 negative）。
+   - **N-Quads 1.1**（`application/n-quads`）：N-Triples 加第四项 graph label（IRIREF 或 BLANK_NODE_LABEL），位于 object 与 `.` 之间；空行与注释合法；同一空白节点标签在文档内同一指称。规范提供 87 项测试（53 positive / 34 negative）。
+   - **TriG 1.1**（`application/trig`）：Turtle 的语法加上图块。`trigDoc ::= (directive | block)*`；`block ::= triplesOrGraph | wrappedGraph | triples2 | 'GRAPH' labelOrSubject wrappedGraph`；`wrappedGraph ::= '{' triplesBlock? '}'`；`labelOrSubject ::= iri | BlankNode`；无 label 的 `{ ... }` 与 `GRAPH { ... }` 落在默认图；图块内 `triplesBlock` 的最后一条三元组可省略终止 `.`。`GRAPH` 关键字不区分大小写（TriG 规范 §2.1，与 SPARQL 一致）。图块之间共享同一份前缀/基础指令与空白节点标签作用域；命名图标签不能是字面量。规范提供 357 项测试（143 eval / 99 positive / 115 negative）。
+   - **实现参考（竞品/库）**：rdflib 7.6（`n3.py` 的 N-Triples/N-Quads 行解析器与 `trig.py` 的 TriG 图块解析器）、Apache Jena RIOT（`LangNTriples`/`LangNQuads`/`LangTriG` 的 tokenizer 与流式解析）、RDF4J Rio（`NTriplesParser`/`NQuadsParser`/`TriGParser`）、N3.js（纯 JS 流式 `Lexer` + `StreamParser`，覆盖 Turtle/TriG/N-Triples/N-Quads）、Oxigraph。共同结构：**行式语法（NT/NQ）每行独立、错误定位到行；TriG 复用 Turtle tokenizer 加 `{`/`}`/`GRAPH` 三个 token**。本仓 turtle 解码器已有按码点 tokenizer 与 `parseStatement`，因此 TriG 只需要在同一文件中加 `{`/`}`/`GRAPH` 与图块分支；N-Triples/N-Quads 用独立行扫描器（不共享 Turtle 的前缀表，因为空表 + 无简写语义不同，混用会把 `true` 误读为布尔）。
+2. **OBO Flat File 1.4**（OBO Foundry `obo-syntax.html`，文件扩展名 `.obo`）：
+   - 头部是 `tag: value` 行（`format-version: 1.2` 或 `1.4`、`data-version`、`ontology`、`default-namespace` 等）；随后是空行分隔的帧（stanza），以 `[Term]`、`[Typedef]`、`[Instance]` 开头；每个帧内是 `tag: value` 列表。`!` 开始注释直到行尾（引号内除外）；转义 `\"`、`\\` 等。
+   - 关键 tag：`id`（必需）、`name`、`namespace`、`def "text" [xref1, xref2]`、`synonym "text" SCOPE [TYPE] [xref list]`（SCOPE 为 `EXACT`/`BROAD`/`NARROW`/`RELATED`）、`is_a: ID ! name`、`relationship: rel_type ID ! name`、`is_obsolete: true`、`alt_id`、`xref`、`subset`、`property_value`、`replaced_by`、`consider`。
+   - 参考实现：obonet（Python，`read_obo` 用 networkx 建图，`obo_parser.py` 先按 stanza 正则拆分，再用 `parse_tag` 解析 tag/value；其 `is_obsolete` 映射为 `builtins:obsolete`）、Owlready2/ROBOT 的 OBO↔OWL 映射。本仓实现按「一帧 = 一个 `symbol` chunk」输出：`labels { role: 'term'|'typedef'|'instance', id, name?, namespace?, isA?（逗号连接）, relationships?（`type target` 逗号连接）, synonyms?（分号连接）, obsolete? }`，`cells` 保留除核心外每个 tag 的原始值（首个/合并），span 覆盖帧首 `[Term]` 到帧末非空行；未知 stanza 名、缺 `id`、重复 `id`、未闭合引号、无 `:` 的行均具名 `decode-failed 'obo: …'`。边界：不解释 `property_value` 语义、不做 OWL 映射、不读 `[Instance]` 的嵌套细节（按同名通用帧处理）。
+3. **OBO Graphs YAML**：OBO Graphs（geneontology/obographs）规范文件明确 JSON/YAML 两种载体；YAML 是 JSON 超集。基本层 schema：`graphs[]` 的 `nodes[] { id, lbl, type: CLASS|PROPERTY|INDIVIDUAL, meta }`、`edges[] { subj, pred, obj }`、`meta { basicPropertyValues: [{pred, val}], definition, xrefs, synonyms, subsets, version, deprecated }`。本仓 R184 已写 JSON 基本层；本轮加 `obo-graphs-yaml`（同一值树经 block 风格 YAML 渲染：2 空格缩进、`- ` 列表、JSON 双引号字符串标量、数字/布尔原样、空集合 `[]`/`{}`，PyYAML 可 `safe_load` 回同一结构）。
+4. **OKF v0.3 信任信号（§5/§8/§9）**：
+   - `sources`：条目是 mapping，`resource` 必填（可跟随 URL 或 bundle 内路径或 scope descriptor），可选 `id`（用于 Markdown 脚注归因）、`title`、`author`、`usage_count`、`last_modified`；`usage_window: {from, to}` 是 `sources` 的兄弟键。R184 写出的 `sources: ["url"]` 字符串列表**不符合规范条目形状**，本轮改为映射并用 `resource` 键。
+   - `generated: {by, at?}`（`by` 必填，actor 约定 `<producer>/<version>` 或 `<scheme>:<id>`）；`verified` 单项或列表，每个事件 `by` 与 `at` 必填；`status: draft|stable|deprecated`；`superseded_by`（path field，仅 deprecated 有意义）；`stale_after`（绝对时刻，RFC 3339 date-time 或 date-only）；概念级可选 `resource`（规范 URI）。
+   - `log.md`：保留文件、**无 frontmatter**、按日期分组最新在前（`## YYYY-MM-DD`）、`* **Update**: …` 条目。`index.md` 根文件保留 `okf_version: "0.3"` 与 bundle 元数据。
+   - 本轮把上述字段加入 `OkfConcept`/`OkfInput`（保持可选，向后兼容旧调用——字符串 `sources` 不再接受，测试与互验同步升级），并支持可选 `log` 数组生成 `log.md`。
+5. **W3C rdf-tests 权威套件**（`github.com/w3c/rdf-tests`，双许可 W3C Test Suite License / W3C 3-clause BSD）：
+   - 目录 `rdf/rdf11/` 下五个 manifests：`rdf-turtle` 313 项（145 `TestTurtleEval` / 74 PositiveSyntax / 94 NegativeSyntax）、`rdf-n-triples` 70（41/29）、`rdf-n-quads` 87（53/34）、`rdf-trig` 357（143/99/115）、`rdf-xml` 173（126/40）；每项在 `manifest.ttl` 以 `mf:entries` 列表列出，`mf:action` 指向输入文件、eval 的 `mf:result` 指向期望 `.nt`、`mf:assumedTestBase` 给出解析基准 IRI（RFC 3986 §5.1.3：每个文件的 base 是它的检索 IRI）。
+   - 这是「业界权威测试集」的直接来源。本轮引入一个**读数脚本/测试**：下载/缓存该套件到临时目录（失败时 skip 并具名标注），用本仓的 ingestion 解码器跑 Turtle/N-Triples/N-Quads/TriG 的 positive/negative/eval 用例，并用 `cortex-export` 对五个套件的 eval 期望图做 round-trip（`rdflib` 读期望 `.nt` → 本仓导出 6 种 RDF 语法 → `rdflib` 再解析 → 图同构）。如实记录通过率，不宣称全量合规；把失败簇归入下一轮修复清单。
+6. **竞品与产品参照（门户转换能力）**：Open WebUI / AnythingLLM / Dify 的知识库上传流程都是「上传文件 → 解析 → 切块/结构化 → 可问答/可导出」；本仓门户已有 `/api/upload`（摄入读数）与 `/api/export`（能力图导出），缺**上传到导出的端到端转换**。本轮在 `cortex-playground` 加 `src/transfer.ts`（`NormalisedChunk[] → ExportInput`：row chunks → `TableInput`；带 `subject/predicate/object/objectKind` 的 symbol chunks → `GraphInput`，保留 TriG 的 `graph` 标签为 `NamedGraph`）与 `POST /api/convert`（上传字节 → ingest → 转换 → export 协商/显式 format+variant，返回 `content-type`、`content-disposition` 与 `x-cortex-export-*` 头），并在门户首页列出能力图的导出链接，使门户成为「上传→知识→导出」闭环。
+
+---
+
+## 40. 第 185 轮计划：四个 RDF/OBO 解码器（18 内置格式）+ `obo-graphs-yaml` 与 OKF 信任信号 + 门户 `POST /api/convert` + W3C 套件读数
+
+1. **`cortex-ingestion` 新格式（第 15–18 个，18 内置）**：
+   - `src/adapters/structured/rdf.ts`：`ntriplesAdapter` 与 `nquadsAdapter`（共享码点行扫描器：IRIREF 含 `\u`/`\U`、空白节点标签、双引号字面量 + `@lang`/`^^IRIREF`、`#` 注释、行级恢复；N-Quads 可选 graph label；拒绝面：相对 IRI、单引号/长串、缺 `.`、非法字符、行内多余项、N-Triples 出现第 4 项、未闭合字面量、坏转义）。`symbol` chunk，labels `{ subject, predicate, object, objectKind, objectDatatype?, objectLanguage?, graph?, graphKind? }`，span 为该行首个 term 起到 `.`；id `triple-<n>`；逐行 `decode-failed 'ntriples: … at line N'` 不隐藏后续行；空文件 `empty`。
+   - `src/adapters/structured/turtle.ts`（扩展）：`trigAdapter` 共用 tokenizer/解析器——tokenizer 增加 `{`/`}` 与大小写不敏感 `GRAPH`；`parseStatement` 增加「可省略末尾 `.`」模式；TriG 顶层解析指令、默认图 triple、`GRAPH? label? { … }` 图块（支持空块、嵌套空白节点标签与匿名节点、图块内单条语句省略点）；三元组 labels 增加 `graph`（具名图 IRI 或 `_:label`）与 `graphKind`；块级/语句级失败具名拒绝并恢复；探测：`.trig`/hint 0.95，内容含 `{` 且像 TriG 图块 0.90（高于 turtle 的 0.85）。
+   - `src/adapters/structured/obo.ts`：OBO Flat File 1.4 解码器（帧 `[Term]`/`[Typedef]`/`[Instance]`、header、`!` 注释、引号内注释不截断、`\"`/`\\` 反转义、`id`/`name`/`namespace`/`def`/`synonym`/`is_a`/`relationship`/`is_obsolete` 解析；header 产出 `block` chunk `header`，每帧一个 `symbol` chunk 带 labels 与 cells；未知 stanza、缺/重复 id、未闭合引号、无冒号行、空 stanza 具名拒绝）。
+   - 注册 `registry/builtin.ts`（第 15–18 位）、`src/index.ts` 导出四个 adapter、`spi/contracts.ts` 注释、两包 README。
+2. **`cortex-export`**：
+   - 第 21 格式 `obo-graphs-yaml`（`application/yaml`，扩展 `.yaml`，input `obo`，YAML block 渲染器 `yamlFromJson`，与 `obo-graphs-json` 共用同一值树）。
+   - `OkfConcept`：`sources?: OkfSource[]`（`resource` 必填 + 可选 `id`/`title`/`author`/`usageCount`/`lastModified`）、`resource?`、`usageWindow?`、`generated?`、`verified?`、`status?`、`supersededBy?`、`staleAfter?`；`OkfInput.bundle.log?`；OKF 导出器输出这些字段并生成可选 `log.md`；校验：空 `resource`/`by`/`at`/非法 `status`/非法 `date`/非法时间戳/不安全 `supersededBy`/空 log 条目具名 `invalid-input`。
+   - 测试：`documents.test.ts` 扩 OKF/YAML 用例；`rdf.test.ts`/`vocab.test.ts` 保持；`registry.test.ts` 更新 21 格式计数；互验 `test_export_interop.py` 升级（PyYAML 读 OKF 新字段、OBO Graphs YAML vs JSON 等值、rdflib 读新导出）。
+3. **`cortex-playground`**：
+   - `src/transfer.ts`：`toExportInput(chunks)`（全 row 且带 cells → `TableInput`；全 symbol 且带三元组 labels → `GraphInput`，含 `graph` 的分到 `NamedGraph`）；`convertUpload(fileName, bytes)`（ingest → `{ ok: true, input }` 或具名拒绝 `{ ok: false, refusals }` / `not-representable`）；导出进 `index.ts`/`node/index.ts`。
+   - `src/node/server.ts`：`POST /api/convert`（`?name=` 必填、`?format=`/`?variant=` 或 `Accept` 协商；响应头 `content-type`/`content-disposition`/`x-cortex-export-format`/`x-cortex-export-variant`；400 缺名/坏格式/坏变体/kind 不符、406 协商失败、422 摄入拒绝或不可转换）；`renderPortalPage` 加能力图导出链接区（CSP 不变，链接为顶层导航）。
+   - 测试：`transfer.test.ts`（新，覆盖全分支）+ `server.test.ts` 新增 convert 路由与协商/拒绝用例 + `portal.test.ts` 导出链接断言；README 路由与示例。
+4. **W3C rdf-tests 读数（`tools/__tests__/test_w3c_rdf.py` 或等价）**：
+   - 尝试定位/下载套件（环境变量 `W3C_RDF_TESTS` 或 `/tmp/rdf-tests-main` 或 tarball 下载；无网络则 `pytest.skip` 具名说明）。
+   - 用 `cortex-ingestion` 的 `ntriples`/`nquads`/`turtle`/`trig` 解码器跑各自 suite 的 positive/negative/eval 用例（批处理 Node 脚本），把 eval 输出重建为图与期望 `.nt` 比对同构；用 `cortex-export` 对五个 suite 的 eval 期望图做 6 种 RDF 语法 round-trip（`rdflib` 独立解析）。
+   - 结果以 JSON 读数写入 `cortex-docs/evidence/w3c-rdf-suite.json` 并在文档中汇报通过率与失败簇；断言仅作防回归下限（记录当时通过率，不冒充全量合规）。
+5. **门禁、文档、提交**：
+   - 更新 `tools/install-smoke.mjs` PACKAGES 不变、`entry-guard`（若导出符号变化）、`rebuild-export-census-baseline.py`（新导出符号 rationale）、`coverage-per-file-baseline.json`（若需豁免）、`manual-examples.mjs` 读数、`test_card_vault_vectors.py` 页/例计数（若变）。
+   - `cortex` 英文文档：`README.md`、`packages/cortex-ingestion/README.md`、`packages/cortex-export/README.md`、`packages/cortex-playground/README.md`、`docs/DESIGN-EXPORT.md`、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（`## 11. Status after round 185`）；`cortex-docs` 本文件 §41 落地记录、`03`/`04`/`07`/`10` 追加第 185 轮。
+6. **未做（下一轮候选）**：其余本体解码器（RDF/XML、JSON-LD、RDFa、OWL Functional/XML、Manchester、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX）；OKF 解码器；DSN/Wiki/CodeGraph/计划轨迹；W3C 全量合规（含 Turtle 长串/集合/属性列表与 TriG 完整语法）；门户工作台 UI（带脚本的交互页）；OBO Graphs expressive 层；JSON-LD compacting。
+
+---
+
+## 41. 第 185 轮落地记录：四个 RDF/OBO 解码器（18 内置格式）+ `obo-graphs-yaml` 与 OKF 信任信号 + 门户 `POST /api/convert` + W3C 套件读数
+
+1. **`cortex-ingestion` 新解码器（第 15–18 个，18 内置格式，340 测试 / 30 文件，100×4）**：
+   - `src/adapters/structured/rdf.ts`：`ntriplesAdapter`/`nquadsAdapter` 共享码点行扫描器——IRIREF 含 `\u`/`\U` 转义且解码后字符检查（`<` `>` `"` `{` `}` `|` `^` `` ` `` 与 C0 控制字符），空白节点标签允许内部 `.`（尾随 `.` 作为语句终止符），项间空白可选（W3C `minimal_whitespace`），字面量 + `@lang`/`^^IRIREF`，`#` 注释；N-Quads 可选第四项图标签（`<iri>` 或 `_:label`），N-Triples 出现第四项具名拒绝；每行一个 `symbol` chunk（id `triple-N`，labels `subject`/`predicate`/`object`/`objectKind`/可选 `objectDatatype`/`objectLanguage`/`graph`/`graphKind`），坏行 `decode-failed 'ntriples|nquads: … at line N'` 不隐藏其他行，空文档 `empty`；`rdf.test.ts` 11 项。
+   - `src/adapters/structured/turtle.ts`（扩展）：`trigAdapter` 共用 tokenizer/解析器——`GRAPH` 关键字大小写不敏感且必须带显式标签（`GRAPH { … }` 按规范负例拒绝），支持 `GRAPH label { … }`、`label { … }`、`[] { … }` 匿名图块与具名/空白节点图标签，块内末语句可省 `.`、尾随 `;` 合法，未闭合块在 `{` 码点具名拒绝；`turtle`/`trig` 的 SPARQL `PREFIX`/`BASE` 大小写不敏感、prefixed name 支持内部 `.`/`:`、空白节点标签支持内部 `.`、`-` 开头 local 按码点拒绝、IRI 转义解码字符检查、`ref.uri` 为绝对 IRI 时作为初始 base；三元组 labels 增加 `graph`/`graphKind`；`turtle.test.ts` 15 项、`trig.test.ts` 8 项。
+   - `src/adapters/structured/obo.ts`：OBO Flat File 1.4 解码器——header 产出 `block` chunk `header`（labels `ontology?`/`formatVersion?`/`dataVersion?`），每个 `[Term]`/`[Typedef]`/`[Instance]` 帧一个 `symbol` chunk（id `<role>-<id>`，labels `role`/`id`/`name?`/`namespace?`/`definition?`/`synonyms?`/`isA?`/`relationships?`/`obsolete?`，`cells` 保留所有 tag 原文合并），`!` 注释（引号外）、`\"`/`\\` 反转义；未知 stanza、缺/重复 `id`、未闭合引号、非引号 `def`/`synonym`、无目标 `relationship`、无冒号行具名拒绝 `obo: … at line N`；`obo.test.ts` 8 项。
+   - 注册 `registry/builtin.ts` 第 15–18 位、`index.ts` 导出 `ntriplesAdapter`/`nquadsAdapter`/`trigAdapter`/`oboAdapter`、`spi/contracts.ts` 注释同步；四适配器走同一 `createRegistry` 校验与碰撞规则。
+2. **`cortex-export`（107 测试 / 7 文件，100×4，21 格式）**：
+   - 第 21 格式 `obo-graphs-yaml`（`application/yaml`，`.yaml`，input `obo`，`standard`），`yamlFromJson` block 渲染器与 `obo-graphs-json` 共用同一值树。
+   - 空白节点图名：`terms.ts` 新增 `graphLabelTerm`，N-Quads 写 `_:label`、TriG 写 `_:label { … }`（此前误写成 `<_:b1>`）；XML 转义新增 `\r → &#13;`（XML 1.0 §2.11 行尾规范化）。
+   - OKF v0.3 完整信任信号：`sources` 改为 `{ resource, id?, title?, author?, usageCount?, lastModified? }[]` 映射列表，新增 `usage_window`、`generated`、`verified`、`status`、`superseded_by`、`stale_after`，以及可选的 `log` 数组生成 `log.md`（无 frontmatter，`## YYYY-MM-DD` 最新在前）；非法 status/时间戳/空 `by`/不安全 `supersededBy` 具名 `invalid-input`。
+   - 测试：`rdf.test.ts` 加 `\r` 转义、空白图名 TriG/N-Quads 与非法标签；`documents.test.ts` 加 OKF 信任字段、`log.md`、OBO Graphs YAML；`registry.test.ts` 更新 21 格式。
+3. **`cortex-playground`（224 测试 / 18 文件，100×4）**：
+   - 新建 `src/transfer.ts`：`toExportInput(chunks)`（全 row 带 cells → `TableInput`；全 symbol 带 `subject`/`predicate`/`object` 标签 → `GraphInput`，空白节点与类型/语言字面量重建为核心 `Term`，`graph` 标签保留为具名图；其他形状 `not-representable`）、`convertUpload(fileName, bytes)`（ingest → `{ ok: true, formatId, kind, sourceHash, input }` 或 `{ ok: false, refusals }`；空名/非 `Uint8Array` 抛错）；`index.ts` 导出；`transfer.test.ts` 8 项。
+   - `server.ts` 新增 `POST /api/convert?name=`：`?format=`/`Accept` 协商（缺 `Accept` 按 `*/*`）、`?variant=`，响应头 `content-type`/`content-disposition: inline; filename="converted.<ext>"`/`x-cortex-export-format`/`x-cortex-export-variant`/`x-cortex-export-source`；缺名/未知格式/输入 kind 不符/未知变体 400、摄入或 `not-representable` 拒绝 422、`Accept` 无匹配 406。
+   - `portal.ts` 页面新增 `<nav class="pg-export">`（每个 graph 输入格式一条 `/api/export?format=…` 链接）；`server.test.ts` 33 项（新增缺失 `Accept` 的 convert 用例）、`portal.test.ts` 3 项。
+4. **W3C RDF 1.1 套件读数（`cortex/tools/w3c-rdf-suite.py` + `tools/__tests__/test_w3c_rdf.py`，证据 `cortex-docs/evidence/w3c-rdf-suite.json`）**：
+   - 定位/下载 `w3c/rdf-tests`（显式路径 → `W3C_RDF_TESTS` → `/tmp/rdf-tests-main` → fixtures → 缓存 → tarball 下载；无网络时 pytest `skip` 具名）；`read_manifest` 按 `Eval`/`PositiveSyntax`/`NegativeSyntax` 分类、id 用 URI fragment 去重、另存 `mf:name`；Node 驱动调用四个解码器与 `convertUpload`→`exportKnowledge` 六种 RDF 语法；rdflib 7.6 `isomorphic`/`Dataset` 比对（默认图、IRI 具名图按名、空白节点具名图 canonical 多重集）。
+   - 解码读数：共 **676/827**——`rdf-n-triples` **70/70**（41 positive / 29 negative）、`rdf-n-quads` **87/87**（53/34）、`rdf-turtle` **239/313**（positive 58/74、negative 94/94、eval 87/145）、`rdf-trig` **280/357**（positive 74/99、negative 115/115、eval 91/143）。四个套件 negative 全部通过（turtle 94/94、trig 115/115、nt 29/29、nq 34/34）。
+   - Turtle 主要失败簇：`only an empty [] blank node is supported`（属性列表，positive 6 / eval 10）、`long strings are not supported`（5/18）、`unexpected character "…"`（prefixed name 字符集/转义/百分号，5/11）、`collections are not supported`（0/10）、`expected a subject`（0/4）、`absolute-path IRI`（0/3）、`unexpected word`（0/1）、`graph-diff`（0/1）；TriG 另有匿名/属性列表与 `GRAPH` 关键字形态。
+   - 导出 round-trip：414 个 eval 期望文件 × 6 语法——`turtle`/`ntriples`/`nquads`/`trig`/`jsonld` 各 **413 passed / 1 refused**（`rdf-xml:rdfms-rdf-names-use-test-001` 空图），**0 failed**；`rdfxml` **387 passed / 27 refused**（8 个 IRI 非 NCName、18 个 C0 控制字符、1 个空图），**0 failed**；合计 **2452/2484**。
+5. **互操作验收**：`tools/__tests__/test_export_interop.py` 15 项（新增 OBO Graphs YAML 与 JSON 等值、`log.md` 与 OKF 信任字段、空白节点图名、四种解码器回读往返）。
+6. **门禁与基线**：`install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**（export 63 文件 89 KiB、ingestion 117 文件 267 KiB、playground 66 文件 142 KiB）；`coverage:gate` **404 文件 × 4 维**（28 exempt、0 ratcheted）；导出普查 **1,353 孤儿 / 34 组**（8 个新孤儿：`OkfGenerated`/`OkfStatus`/`OkfUsageWindow`/`OkfVerification`/`oboGraphsYaml`/`ConvertReading`/`ConvertRefusal`/`toExportInput`）；`manual:check` **12 页 / 110 例**；`docs:crosscheck` **82/83（1 skipped）**；`pnpm check` exit 0。
+7. **偏差与诚实边界**：
+   - W3C 套件是读数而非合规声明：Turtle/TriG 仍缺长字符串、`[ … ]` 属性列表、集合 `( … )`、完整 RFC 3986 base 解析与完整 prefixed-name 字符集；RDF/XML、RDFa、JSON-LD、OWL 等语法无权威套件读数。
+   - `rdfxml` 导出拒绝 27 个期望图属于语法不可表示（非 NCName 的 IRI 不能写成 XML 元素名、C0 控制字符在 XML 1.0 不允许、空图无可写三元组）；这些是规范边界而非解码/编码缺陷。
+   - 套件不随仓库分发，读数可在有网络时重跑；无套件时 pytest 跳过而不是冒充通过。
+   - `cortex-playground` 的 convert 不做跨格式二次转换、不做表→图提升、不做批量与浏览器端转换。
+8. **仍未做**：Turtle/TriG 完整语法（长串、属性列表、集合、base 解析）；RDF/XML、RDFa、JSON-LD、OWL Functional/XML、SKOS、SHACL、SPARQL 结果、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OBO Graphs 输入解码器；OKF 解码器；DSN/Wiki/CodeGraph/计划轨迹；JSON-LD compacting、OWL 完整结构映射；门户带脚本的工作台 UI 与上传转换界面。

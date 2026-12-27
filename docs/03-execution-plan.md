@@ -13448,3 +13448,35 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   **401 文件 × 4 维**；`manual:check` **12 页 / 110 例**；8 包 vitest **11,286 测试 / 590 文件**；
   `test:tools` **4,677 passed / 50 skipped / 331 subtests**；`format` 全过；全仓 `pnpm check` 各门禁通过；
   SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 185 轮：四个 RDF/OBO 解码器（18 内置格式）+ `obo-graphs-yaml` 与 OKF 信任信号 + 门户 `POST /api/convert` + W3C 套件读数
+
+- **`cortex-ingestion` 第 15–18 内置解码器（340 测试 / 30 文件，100×4）**：`ntriples`/`nquads`（共享码点
+  行扫描器：空白可选、空白节点内部点、转义解码字符检查、N-Quads 图标签 `graph`/`graphKind`；坏行按
+  `at line N` 具名拒绝且不隐藏后续行；`rdf.test.ts` 11 项）；`turtle` 扩展（大小写不敏感 SPARQL 指令、
+  prefixed name 内部 `.`/`:`、空白节点内部点、`ref.uri` 作为初始 base、IRI 转义检查、块内尾随 `;`；
+  `turtle.test.ts` 15 项）；`trig`（`GRAPH label { … }`、`label { … }`、`[] { … }` 块，`GRAPH { … }`
+  按规范拒绝，块内末语句可省 `.`；`trig.test.ts` 8 项）；`obo`（OBO Flat File 1.4：header `block` +
+  每 `[Term]`/`[Typedef]`/`[Instance]` 帧一个 `symbol`，labels 提升 `isA`/`relationships`/`obsolete` 等，
+  `cells` 保留全部 tag 原文；`obo.test.ts` 8 项）。四适配器注册进 `builtin.ts` 第 15–18 位并导出。
+- **`cortex-export`（107 测试 / 7 文件，100×4，21 格式）**：新增 `obo-graphs-yaml`（block 风格 YAML 渲染、
+  `application/yaml`）；空白节点图名在 N-Quads 写 `_:label`、TriG 写 `_:label { … }`；XML 转义补
+  `\r → &#13;`；OKF v0.3 完整信任信号（`sources` 映射列表、`usage_window`、`generated`、`verified`、
+  `status`、`superseded_by`、`stale_after`）与可选 `log.md`。
+- **`cortex-playground`（224 测试 / 18 文件，100×4）**：`src/transfer.ts`（`toExportInput` 把 row chunks →
+  `TableInput`、带三元组 labels 的 symbol chunks → `GraphInput` 并保留具名图；`convertUpload` 复用
+  `ingest`，不可表示 `not-representable`）；`POST /api/convert?name=`（`?format=`/`Accept` 协商、`?variant=`，
+  响应头 `x-cortex-export-format`/`x-cortex-export-variant`/`x-cortex-export-source`，400/406/422 具名）；
+  `renderPortalPage` 新增 `<nav class="pg-export">` 导出链接区。
+- **W3C RDF 1.1 套件读数**：`tools/w3c-rdf-suite.py` + `tools/__tests__/test_w3c_rdf.py`（10 项），证据
+  `evidence/w3c-rdf-suite.json`；解码 676/827（N-Triples 70/70、N-Quads 87/87、Turtle 239/313、TriG 280/357，
+  四套件负例全过）；导出 round-trip 414 文件 × 6 语法 —— 五格式各 413 passed / 1 refused / 0 failed，
+  RDF/XML 387 passed / 27 refused / 0 failed，合计 2452/2484。失败簇归为 Turtle 长串、属性列表、集合、
+  prefixed-name 字符集与 base 解析，如实记录不宣称全量合规。
+- **互验**：`test_export_interop.py` 15 项（新增 OBO Graphs YAML、OKF 信任字段与 `log.md`、空白节点图名、
+  四种解码器回读）。
+- **证据面**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
+  `cortex-playground` 224 测试 / 18 文件、100×4；覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；
+  `manual:check` **12 页 / 110 例**；`install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**；导出普查
+  **1,353 孤儿 / 34 组**；8 包 vitest **11,337 测试 / 594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；全仓
+  `pnpm check` 各门禁通过；SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

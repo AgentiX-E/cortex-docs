@@ -4865,3 +4865,35 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   4 维（28 exempt）；`manual:check` 12 页 / 110 例；`install-smoke` 8 包 / 1,311 文件 / 5,506 KiB；导出普查
   1,345 孤儿 / 34 组；8 包 vitest 11,286 测试 / 590 文件；`test:tools` 4,677 passed / 50 skipped / 331 subtests。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 82 第 185 轮：四个 RDF/OBO 解码器（18 内置格式）+ `obo-graphs-yaml` 与 OKF 信任信号 + 门户 `POST /api/convert` + W3C 套件读数，SOTA 位置不变
+
+- **结论**：产品成熟度提升——`cortex-ingestion` 内置格式 14 → 18（`ntriples`/`nquads`/`trig`/`obo`），
+  `cortex-export` 导出格式 20 → 21（`obo-graphs-yaml` + OKF 完整信任信号 + 空白节点图名 + XML CR），
+  门户新增 `POST /api/convert` 上传→导出闭环；首次接入 W3C RDF 1.1 权威套件读数（解码 676/827、导出
+  round-trip 2452/2484、0 failed），SOTA 读数不变。
+- **解码器**：`ntriples`/`nquads` 共享行扫描器（空白可选、空白节点内部点、转义字符检查、图标签），
+  `turtle` 修正大小写不敏感指令/内部点/`ref.uri` base/IRI 转义，`trig` 加图块三种形态并拒绝 `GRAPH { … }`，
+  `obo` 读取 OBO 1.4 帧与 header；四套件 negative 全部通过（turtle 94/94、trig 115/115、nt 29/29、nq 34/34）。
+- **导出**：`obo-graphs-yaml` 与 JSON 共用值树；空白节点图名按语法写 `_:label`/`_:label { … }`；XML 写出
+  `&#13;`；OKF v0.3 写出 `sources` 映射、`usage_window`、`generated`、`verified`、`status`、`superseded_by`、
+  `stale_after` 与可选 `log.md`。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA（Agent Zero
+  95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档 Recallium GPT-4o 90.2；
+  DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：`cortex-ingestion` 内置 **18** 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx/pdf/
+  parquet/sql/turtle/ntriples/nquads/trig/obo）+ SPI 可注入；`cortex-export` 21 种。相对 Unstructured（40+）/
+  Docling / Tika（1000+ 解析器）与 Jena/RDF4J/rdflib 生态仍**非 SOTA**；最快路径：补齐 Turtle/TriG 完整语法
+  （长串、属性列表、集合、base 解析）→ RDF/XML 解码器 → JSON-LD/OWL/SKOS/SHACL/SPARQL 结果/OKF → DSN → Wiki →
+  CodeGraph → 计划轨迹。
+- **外部证据**：W3C RDF 1.1 N-Triples/N-Quads/Turtle/TriG 规范与 W3C rdf-tests 套件、OBO Flat File 1.4、
+  OBO Graphs（JSON/YAML）、OKF v0.3 信任信号（§5/§8/§9）、RFC 9110 `Accept`、rdflib 7.6、PyYAML、obonet 1.4；
+  诚实边界：W3C 读数来自可重跑的 `tools/w3c-rdf-suite.py`（套件不随仓分发，无套件时 pytest skip）；Turtle 长串/
+  属性列表/集合、prefixed-name 字符集与完整 RFC 3986 base 解析仍为缺口；RDF/XML 的 27 个拒绝属语法不可表示
+  （非 NCName IRI、C0 控制字符、空图）。
+- **验收**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
+  `cortex-playground` 224 测试 / 18 文件、100×4；`test_w3c_rdf.py` 10 项；`test_export_interop.py` 15 项；全仓
+  `pnpm check` 各门禁通过；覆盖率门 404 文件 × 4 维（28 exempt）；`manual:check` 12 页 / 110 例；`install-smoke`
+  8 包 / 1,320 文件 / 5,547 KiB；导出普查 1,353 孤儿 / 34 组；8 包 vitest 11,337 测试 / 594 文件；
+  `test:tools` 4,690 passed / 50 skipped / 331 subtests。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

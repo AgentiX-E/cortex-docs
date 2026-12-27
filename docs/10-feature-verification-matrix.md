@@ -737,3 +737,29 @@
   `pnpm check` 各门禁通过。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
   **¥1090.109243**。
+
+## 43. 本轮更新（§236.385，第 185 轮）
+
+- **`cortex-ingestion`（340 测试 / 30 文件，100×4，18 内置格式）**：新增 `ntriples`/`nquads`（行式 RDF 1.1，
+  空白可选、空白节点内部点、IRI 转义字符检查、N-Quads 图标签、逐行具名拒绝）、`trig`（`GRAPH label { … }`/
+  `label { … }`/`[] { … }` 图块，`GRAPH { … }` 拒绝）、`obo`（OBO Flat File 1.4 header + 帧，labels/cells，
+  具名拒绝）；`turtle` 支持大小写不敏感 SPARQL 指令、内部 `.`/`:` 的 prefixed name、空白节点内部点、
+  `ref.uri` 初始 base 与 IRI 转义检查；`builtin.ts` 第 15–18 位、`index.ts` 导出四适配器；测试
+  `rdf.test.ts` 11 / `turtle.test.ts` 15 / `trig.test.ts` 8 / `obo.test.ts` 8。
+- **`cortex-export`（107 测试 / 7 文件，100×4，21 格式）**：新增 `obo-graphs-yaml`；N-Quads/TriG 空白节点图名；
+  XML `\r → &#13;`；OKF v0.3 完整信任信号（`sources` 映射、`usage_window`、`generated`、`verified`、`status`、
+  `superseded_by`、`stale_after`）与可选 `log.md`。
+- **`cortex-playground`（224 测试 / 18 文件，100×4）**：`src/transfer.ts`（`convertUpload`/`toExportInput`，
+  表/图输入映射与 `not-representable`）；`POST /api/convert?name=`（`?format=`/`Accept` 协商、`?variant=`，
+  五个响应头、400/406/422）；`renderPortalPage` 的 `<nav class="pg-export">` 导出链接区；`server.test.ts`
+  33 项、`transfer.test.ts` 8 项、`portal.test.ts` 3 项。
+- **W3C 套件读数**：`tools/w3c-rdf-suite.py` + `tools/__tests__/test_w3c_rdf.py`（10 项）+ 证据
+  `evidence/w3c-rdf-suite.json`；解码 676/827（nt 70/70、nq 87/87、turtle 239/313、trig 280/357，负例全过）；
+  导出 414×6：五格式 413/1 refused/0 failed、rdfxml 387/27 refused/0 failed，合计 2452/2484；Turtle 失败簇为
+  长串、属性列表、集合、prefixed-name 字符集、base 解析。
+- **互验**：`test_export_interop.py` 15 项（OBO Graphs YAML、OKF 信任与 `log.md`、空白节点图名、四解码器回读）。
+- **证据面**：覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**；
+  `install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**；导出普查 **1,353 孤儿 / 34 组**；8 包 vitest **11,337 测试 /
+  594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；`format` 与全仓 `pnpm check` 各门禁通过。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
+  **¥1090.109243**。

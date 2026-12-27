@@ -66572,3 +66572,38 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   SHACL/SPARQL 结果/OKF）与 DSN/Wiki/CodeGraph/计划轨迹；`cortex-export` 接入 W3C 官方测试套件、JSON-LD compacting、
   OWL 完整结构映射、OKF 信任信号、OBO expressive/YAML；门户导出视图与下载 UI；本轮刊例 **¥0**，累计 guard
   **¥1090.109243**。
+
+## §236.385 第 185 轮：四个 RDF/OBO 解码器（18 内置格式）+ `obo-graphs-yaml` 与 OKF 信任信号 + 门户 `POST /api/convert` + W3C 套件读数，SOTA 位置不变
+
+- **结论**：产品成熟度提升——`cortex-ingestion` 内置格式 14 → 18（`ntriples`/`nquads`/`trig`/`obo`），
+  `cortex-export` 20 → 21 格式（`obo-graphs-yaml`、OKF 完整信任信号、空白节点图名、XML `&#13;`），门户新增
+  `POST /api/convert` 上传→导出闭环；首次落 W3C RDF 1.1 套件读数（解码 676/827、导出 round-trip 2452/2484、
+  0 failed）。SOTA 位置不变。
+- **`cortex-ingestion`（340 测试 / 30 文件，100×4）**：`rdf.ts` 的 `ntriples`/`nquads` 行扫描器（空白可选、
+  空白节点内部点、转义解码字符检查、N-Quads 图标签 `graph`/`graphKind`，坏行 `at line N` 不隐藏后续行）；
+  `turtle.ts` 扩展（大小写不敏感 SPARQL 指令、prefixed name 内部 `.`/`:`、空白节点内部点、`ref.uri` 初始
+  base、IRI 转义检查、块内尾随 `;`）并新增 `trig`（三种图块形态、拒绝 `GRAPH { … }`、末语句点可省）；
+  `obo.ts`（OBO 1.4 header `block` + 帧 `symbol`，labels 提升 `isA`/`relationships`/`obsolete` 等，cells 保留
+  原值）；四适配器注册第 15–18 位并导出；`rdf.test.ts` 11、`turtle.test.ts` 15、`trig.test.ts` 8、`obo.test.ts` 8。
+- **`cortex-export`（107 测试 / 7 文件，100×4）**：`obo-graphs-yaml`（`application/yaml`，block 渲染与 JSON
+  共用值树）；`graphLabelTerm` 使 N-Quads 写 `_:label`、TriG 写 `_:label { … }`；`xmlEscape` 补 `\r → &#13;`；
+  OKF v0.3 `sources` 映射列表、`usage_window`、`generated`、`verified`、`status`、`superseded_by`、`stale_after`
+  与可选 `log.md`。
+- **`cortex-playground`（224 测试 / 18 文件，100×4）**：`src/transfer.ts`（`toExportInput`：row→`TableInput`、
+  三元组 symbol→`GraphInput` 并保留具名图；`convertUpload` 复用 `ingest`，不可表示 `not-representable`）；
+  `POST /api/convert?name=`（`?format=`/`Accept` 协商、`?variant=`，响应头 `content-type`/`content-disposition`/
+  `x-cortex-export-format`/`x-cortex-export-variant`/`x-cortex-export-source`，400/406/422）；`renderPortalPage`
+  的 `<nav class="pg-export">` 导出链接；`server.test.ts` 33 项、`transfer.test.ts` 8 项、`portal.test.ts` 3 项。
+- **W3C 套件读数**：`tools/w3c-rdf-suite.py`、`tools/__tests__/test_w3c_rdf.py`（10 项）、
+  `cortex-docs/evidence/w3c-rdf-suite.json`；解码 676/827（N-Triples 70/70、N-Quads 87/87、Turtle 239/313、
+  TriG 280/357，四套件 negative 全过）；导出 414 文件 × 6 语法：turtle/ntriples/nquads/trig/jsonld 各 413
+  passed / 1 refused / 0 failed，rdfxml 387 passed / 27 refused / 0 failed，合计 2452/2484；失败簇为 Turtle
+  长串、属性列表、集合、prefixed-name 字符集与 base 解析。
+- **互验**：`test_export_interop.py` 15 项（新增 OBO Graphs YAML 等值、OKF 信任与 `log.md`、空白节点图名、
+  四解码器回读）。
+- **证据面**：覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**；
+  `install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**（export 63 文件 89 KiB、ingestion 117 文件 267 KiB、
+  playground 66 文件 142 KiB）；导出普查 **1,353 孤儿 / 34 组**；8 包 vitest **11,337 测试 / 594 文件**；
+  `test:tools` **4,690 passed / 50 skipped / 331 subtests**；`docs:crosscheck` 82/83（1 skipped）；`format` 与全仓 `pnpm check` 各门禁通过。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
+  **¥1090.109243**。

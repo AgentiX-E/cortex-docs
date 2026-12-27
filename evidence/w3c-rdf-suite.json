@@ -1,0 +1,516 @@
+{
+  "decoding": {
+    "rdf-n-quads": {
+      "emptyAsValidSyntax": 3,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 0,
+        "total": 0
+      },
+      "format": "nquads",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 34,
+        "total": 34
+      },
+      "passed": 87,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 53,
+        "total": 53
+      },
+      "total": 87
+    },
+    "rdf-n-triples": {
+      "emptyAsValidSyntax": 3,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 0,
+        "total": 0
+      },
+      "format": "ntriples",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 29,
+        "total": 29
+      },
+      "passed": 70,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 41,
+        "total": 41
+      },
+      "total": 70
+    },
+    "rdf-trig": {
+      "emptyAsValidSyntax": 10,
+      "eval": {
+        "failed": 52,
+        "failures": {
+          "dataset-diff": {
+            "count": 1,
+            "samples": [
+              "IRI-resolution-08"
+            ]
+          },
+          "decode-failed: trig: absolute-path IRI \"\u2026\" is not supported": {
+            "count": 3,
+            "samples": [
+              "IRI-resolution-01",
+              "IRI-resolution-02",
+              "IRI-resolution-07"
+            ]
+          },
+          "decode-failed: trig: collections are not supported | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 7,
+            "samples": [
+              "collection_object",
+              "empty_collection",
+              "nested_collection",
+              "first",
+              "last"
+            ]
+          },
+          "decode-failed: trig: expected a subject | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 1,
+            "samples": [
+              "collection_subject"
+            ]
+          },
+          "decode-failed: trig: long strings are not supported": {
+            "count": 18,
+            "samples": [
+              "LITERAL_LONG1",
+              "LITERAL_LONG1_with_UTF8_boundaries",
+              "LITERAL_LONG1_with_1_squote",
+              "LITERAL_LONG1_with_2_squotes",
+              "LITERAL_LONG2"
+            ]
+          },
+          "decode-failed: trig: only an empty [] blank node is supported": {
+            "count": 2,
+            "samples": [
+              "blankNodePropertyList_as_object_containing_objectList",
+              "blankNodePropertyList_as_object_containing_objectList_of_two_objects"
+            ]
+          },
+          "decode-failed: trig: only an empty [] blank node is supported | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 8,
+            "samples": [
+              "sole_blankNodePropertyList",
+              "blankNodePropertyList_as_subject",
+              "blankNodePropertyList_as_object",
+              "blankNodePropertyList_with_multiple_triples",
+              "nested_blankNodePropertyLists"
+            ]
+          },
+          "decode-failed: trig: unexpected character \"\u2026\"": {
+            "count": 11,
+            "samples": [
+              "prefix_with_non_leading_extras",
+              "reserved_escaped_localName",
+              "percent_escaped_localName",
+              "localName_with_assigned_nfc_bmp_PN_CHARS_BASE_character_boundaries",
+              "localName_with_assigned_nfc_PN_CHARS_BASE_character_boundaries"
+            ]
+          },
+          "decode-failed: trig: unexpected word \"\u2026\"": {
+            "count": 1,
+            "samples": [
+              "prefix_with_PN_CHARS_BASE_character_boundaries"
+            ]
+          }
+        },
+        "passed": 91,
+        "total": 143
+      },
+      "format": "trig",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 115,
+        "total": 115
+      },
+      "passed": 280,
+      "positive": {
+        "failed": 25,
+        "failures": {
+          "decode-failed: trig: collections are not supported | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 2,
+            "samples": [
+              "trig-syntax-lists-01",
+              "trig-syntax-lists-02"
+            ]
+          },
+          "decode-failed: trig: expected a subject": {
+            "count": 1,
+            "samples": [
+              "trig-turtle-06"
+            ]
+          },
+          "decode-failed: trig: expected a subject | decode-failed: trig: only an empty [] blank node is supported | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 1,
+            "samples": [
+              "trig-syntax-minimal-whitespace-01"
+            ]
+          },
+          "decode-failed: trig: expected a subject | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 3,
+            "samples": [
+              "trig-syntax-lists-03",
+              "trig-syntax-lists-04",
+              "trig-syntax-lists-05"
+            ]
+          },
+          "decode-failed: trig: long strings are not supported": {
+            "count": 5,
+            "samples": [
+              "trig-syntax-string-07",
+              "trig-syntax-string-08",
+              "trig-syntax-string-09",
+              "trig-syntax-string-10",
+              "trig-syntax-string-11"
+            ]
+          },
+          "decode-failed: trig: only an empty [] blank node is supported": {
+            "count": 2,
+            "samples": [
+              "trig-turtle-03",
+              "trig-turtle-05"
+            ]
+          },
+          "decode-failed: trig: only an empty [] blank node is supported | decode-failed: trig: unexpected \"\u2026\"": {
+            "count": 6,
+            "samples": [
+              "trig-syntax-bnode-03",
+              "trig-syntax-bnode-04",
+              "trig-syntax-bnode-05",
+              "trig-syntax-bnode-08",
+              "trig-syntax-bnode-09"
+            ]
+          },
+          "decode-failed: trig: unexpected character \"\u2026\"": {
+            "count": 5,
+            "samples": [
+              "trig-syntax-prefix-04",
+              "trig-syntax-prefix-09",
+              "trig-syntax-pname-esc-01",
+              "trig-syntax-pname-esc-02",
+              "trig-syntax-pname-esc-03"
+            ]
+          }
+        },
+        "passed": 74,
+        "total": 99
+      },
+      "total": 357
+    },
+    "rdf-turtle": {
+      "emptyAsValidSyntax": 7,
+      "eval": {
+        "failed": 58,
+        "failures": {
+          "decode-failed: turtle: absolute-path IRI \"\u2026\" is not supported": {
+            "count": 3,
+            "samples": [
+              "IRI-resolution-01",
+              "IRI-resolution-02",
+              "IRI-resolution-07"
+            ]
+          },
+          "decode-failed: turtle: collections are not supported": {
+            "count": 10,
+            "samples": [
+              "collection_object",
+              "empty_collection",
+              "nested_collection",
+              "first",
+              "last"
+            ]
+          },
+          "decode-failed: turtle: expected a subject": {
+            "count": 4,
+            "samples": [
+              "collection_subject",
+              "turtle-eval-lists-03",
+              "turtle-eval-lists-04",
+              "turtle-eval-lists-05"
+            ]
+          },
+          "decode-failed: turtle: long strings are not supported": {
+            "count": 18,
+            "samples": [
+              "LITERAL_LONG1",
+              "LITERAL_LONG1_with_UTF8_boundaries",
+              "LITERAL_LONG1_with_1_squote",
+              "LITERAL_LONG1_with_2_squotes",
+              "LITERAL_LONG2"
+            ]
+          },
+          "decode-failed: turtle: only an empty [] blank node is supported": {
+            "count": 10,
+            "samples": [
+              "sole_blankNodePropertyList",
+              "blankNodePropertyList_as_subject",
+              "blankNodePropertyList_as_object",
+              "blankNodePropertyList_as_object_containing_objectList",
+              "blankNodePropertyList_as_object_containing_objectList_of_two_objects"
+            ]
+          },
+          "decode-failed: turtle: unexpected character \"\u2026\"": {
+            "count": 11,
+            "samples": [
+              "prefix_with_non_leading_extras",
+              "reserved_escaped_localName",
+              "percent_escaped_localName",
+              "localName_with_assigned_nfc_bmp_PN_CHARS_BASE_character_boundaries",
+              "localName_with_assigned_nfc_PN_CHARS_BASE_character_boundaries"
+            ]
+          },
+          "decode-failed: turtle: unexpected word \"\u2026\"": {
+            "count": 1,
+            "samples": [
+              "prefix_with_PN_CHARS_BASE_character_boundaries"
+            ]
+          },
+          "graph-diff": {
+            "count": 1,
+            "samples": [
+              "IRI-resolution-08"
+            ]
+          }
+        },
+        "passed": 87,
+        "total": 145
+      },
+      "format": "turtle",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 94,
+        "total": 94
+      },
+      "passed": 239,
+      "positive": {
+        "failed": 16,
+        "failures": {
+          "decode-failed: turtle: long strings are not supported": {
+            "count": 5,
+            "samples": [
+              "turtle-syntax-string-07",
+              "turtle-syntax-string-08",
+              "turtle-syntax-string-09",
+              "turtle-syntax-string-10",
+              "turtle-syntax-string-11"
+            ]
+          },
+          "decode-failed: turtle: only an empty [] blank node is supported": {
+            "count": 6,
+            "samples": [
+              "turtle-syntax-bnode-03",
+              "turtle-syntax-bnode-04",
+              "turtle-syntax-bnode-05",
+              "turtle-syntax-bnode-08",
+              "turtle-syntax-bnode-09"
+            ]
+          },
+          "decode-failed: turtle: unexpected character \"\u2026\"": {
+            "count": 5,
+            "samples": [
+              "turtle-syntax-prefix-04",
+              "turtle-syntax-prefix-09",
+              "turtle-syntax-pname-esc-01",
+              "turtle-syntax-pname-esc-02",
+              "turtle-syntax-pname-esc-03"
+            ]
+          }
+        },
+        "passed": 58,
+        "total": 74
+      },
+      "total": 313
+    }
+  },
+  "export": {
+    "byFormat": {
+      "jsonld": {
+        "failed": 0,
+        "passed": 413,
+        "refused": 1,
+        "total": 414
+      },
+      "nquads": {
+        "failed": 0,
+        "passed": 413,
+        "refused": 1,
+        "total": 414
+      },
+      "ntriples": {
+        "failed": 0,
+        "passed": 413,
+        "refused": 1,
+        "total": 414
+      },
+      "rdfxml": {
+        "failed": 0,
+        "passed": 387,
+        "refused": 27,
+        "total": 414
+      },
+      "trig": {
+        "failed": 0,
+        "passed": 413,
+        "refused": 1,
+        "total": 414
+      },
+      "turtle": {
+        "failed": 0,
+        "passed": 413,
+        "refused": 1,
+        "total": 414
+      }
+    },
+    "bySuite": {
+      "rdf-trig": {
+        "formats": {
+          "jsonld": "ok",
+          "nquads": "ok",
+          "ntriples": "ok",
+          "rdfxml": "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name",
+          "trig": "ok",
+          "turtle": "ok"
+        },
+        "total": 143
+      },
+      "rdf-turtle": {
+        "formats": {
+          "jsonld": "ok",
+          "nquads": "ok",
+          "ntriples": "ok",
+          "rdfxml": "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name",
+          "trig": "ok",
+          "turtle": "ok"
+        },
+        "total": 145
+      },
+      "rdf-xml": {
+        "formats": {
+          "jsonld": "ok",
+          "nquads": "ok",
+          "ntriples": "ok",
+          "rdfxml": "ok",
+          "trig": "ok",
+          "turtle": "ok"
+        },
+        "total": 126
+      }
+    },
+    "cases": 414,
+    "failures": {
+      "jsonld": {
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        }
+      },
+      "nquads": {
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        }
+      },
+      "ntriples": {
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        }
+      },
+      "rdfxml": {
+        "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name": {
+          "count": 8,
+          "samples": [
+            "rdf-turtle:IRI-resolution-01",
+            "rdf-turtle:IRI-resolution-02",
+            "rdf-turtle:IRI-resolution-07",
+            "rdf-turtle:IRI-resolution-08",
+            "rdf-trig:IRI-resolution-01"
+          ]
+        },
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        },
+        "refused: text contains U+0000, which XML 1.0 cannot carry": {
+          "count": 10,
+          "samples": [
+            "rdf-turtle:LITERAL1_ascii_boundaries",
+            "rdf-turtle:LITERAL1_all_controls",
+            "rdf-turtle:LITERAL_LONG1_ascii_boundaries",
+            "rdf-turtle:LITERAL2_ascii_boundaries",
+            "rdf-turtle:LITERAL_LONG2_ascii_boundaries"
+          ]
+        },
+        "refused: text contains U+0008, which XML 1.0 cannot carry": {
+          "count": 4,
+          "samples": [
+            "rdf-turtle:literal_with_BACKSPACE",
+            "rdf-turtle:literal_with_escaped_BACKSPACE",
+            "rdf-trig:literal_with_BACKSPACE",
+            "rdf-trig:literal_with_escaped_BACKSPACE"
+          ]
+        },
+        "refused: text contains U+000C, which XML 1.0 cannot carry": {
+          "count": 4,
+          "samples": [
+            "rdf-turtle:literal_with_FORM_FEED",
+            "rdf-turtle:literal_with_escaped_FORM_FEED",
+            "rdf-trig:literal_with_FORM_FEED",
+            "rdf-trig:literal_with_escaped_FORM_FEED"
+          ]
+        }
+      },
+      "trig": {
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        }
+      },
+      "turtle": {
+        "refused: empty: ntriples source has no triples": {
+          "count": 1,
+          "samples": [
+            "rdf-xml:rdfms-rdf-names-use-test-001"
+          ]
+        }
+      }
+    }
+  },
+  "reference": "https://github.com/w3c/rdf-tests/tree/main/rdf/rdf11",
+  "source": "w3c/rdf-tests rdf/rdf11",
+  "totals": {
+    "decode": {
+      "cases": 827,
+      "passed": 676
+    },
+    "export": {
+      "cases": 2484,
+      "passed": 2452
+    }
+  }
+}
