@@ -66267,3 +66267,110 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 - 下一步（产品侧）：浏览器 OPFS/IndexedDB 持久绑定与 `cortex-memory` 卡片关联；门户状态跨刷新持久化与
   宿主鉴权；解码器余项（Parquet 起步）；LLM 提议器（provider-agnostic，生成式问答沿用引用纪律）；
   PDF 字体程序/几何阅读序。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记按需派发。
+
+## §236.382 第 182 轮：浏览器卡片仓库（E11 闭合）+ `parquet` 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/card-vault.ts`（新增，纯模块，100×4，18 项测试）**：契约
+   `CARD_VAULT_TABLE = 'playground'`、`CardVaultBackend {get<T>(table,key), put(table,key,value)}`、
+   `CardVaultOptions {backend, replica, now?, table?}`、`CardVault {replica, read, put, forget, sync}`、
+   `openCardVault(options)`。行键 `cards:<replica>`，存储值为 `serialiseCardReplica` 规范文本；`read` 缺失 →
+   `emptyCardReplica(replica)`，非文本 → `stored card replica is not text (got …)`，不可解析 →
+   `stored card replica is unreadable: …`，异名 → `stored card replica is named "X", this vault is "Y"`；选项
+   拒绝 `openCardVault needs a backend with get and put` / `openCardVault needs a non-blank table name` /
+   `openCardVault needs a clock function`（replica 名复用 `emptyCardReplica` 规则）；`put/forget/sync` 走
+   `cards.ts` 纯函数，拒绝与 replay 不调用 `put`；`sync` 远端坏入参抛 `a card sync needs a card replica: …`
+   不写本地；Promise 链串行同页读改写（20 并发 put 全落盘、`failPutTimes:1` 后队列恢复、排队 read 看见先前
+   write）。
+2. **`packages/cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（新增，真实 Chromium，17 项
+   命名检查）**：esbuild 打包 built 入口（`openCardVault` from `dist/index.js`、`openBrowserStorage` from
+   `cortex-storage/dist/browser/opfs.js`），同一 origin 的 http 服务同时服务页面、bundle 与
+   `createPlaygroundHandler` 的 `/api/*`、`/cards` 路由（队列/卡片文件落在临时目录，服务器卡片副本名
+   `server`）。两阶段两进程共用 profile：写阶段 `openBrowserStorage({tiers:['idb'], idbDatabaseName:
+   'cortex-playground-cards-probe'})` 经 vault 写 `note-a`/`note-b` 并忘 `note-b`（断言副本 1 active +
+   1 tombstone 且文本被清空）；关闭浏览器；读阶段新进程重开断言 `tier: idb`、文本与墓碑仍在，`POST /api/cards`
+   加 `server-note`，`vault.sync` 合并（报告 `appliedToLocal` 含 `note-a`/`note-b`、`appliedToRemote` 空、
+   `inSync` 含 `server-note`），`POST /api/cards/sync` 推送后断言 client/server 卡数组一致、本地回读==服务器
+   返回、服务器文件==收敛结果、`/cards` 页含 `browser note alpha`/`server note` 与 `pg-card-forgotten`；报告
+   写 `test/browser/cards-run.json`（`CORTEX_RESULTS_CARDS` 可重定向）；`playground/package.json` 加
+   `test:browser`，根 `test:browser` 串联 storage → memory → playground；`verify.yml` browser 作业加
+   `CORTEX_RESULTS_CARDS: /tmp/fresh-cards-run.json`。
+3. **`packages/cortex-ingestion/src/adapters/structured/parquet.ts`（新增，第 12 内置解码器，100×4，28 项
+   测试）**：探测空 → `empty`、`.parquet` hint/扩展 0.95、`PAR1` 头尾（≥12 字节）0.9、其余 mismatch；
+   Thrift Compact 读取器（varint ≤10 字节、zigzag、binary 长度、`skipValue` 覆盖 bool/byte/i16/i32/i64/double/
+   binary/list/set/struct 含 long-form 字段头与 bool list，未知 type 具名拒绝；footer 上限 64 MiB、重叠/截断
+   具名拒绝）；`FileMetaData` 取 schema/numRows/rowGroups；扁平 schema 校验（根 child 数与叶数一致、无列、
+   空名、group/REPEATED/无 repetition/INT96/未知物理类型具名拒绝）；列 chunk 校验（外部 filePath、无
+   metadata、path 不等于列名、schema 与 chunk 物理类型不一致、numValues 与行数不符、起始偏移越界）；页读取
+   从 `dictionaryPageOffset >= 0 ? dictionaryPageOffset : dataPageOffset` 顺序推进，`INDEX_PAGE` 跳过、
+   `DATA_PAGE_V2` 具名拒绝、`DICTIONARY_PAGE` 仅 PLAIN、`DATA_PAGE` 需 header 且 numValues>0、compressedSize
+   越界拒绝；可选列定义层（`definitionLevelEncoding` 必须 RLE、4 字节 LE 长度、越界拒绝、hybrid bitWidth 1，
+   level 0 → `null`）；值解码 `PLAIN`（BOOLEAN LSB bit-pack、INT32/INT64/FLOAT/DOUBLE LE、BYTE_ARRAY 4 字节
+   长度前缀、FIXED_LEN、边界检查）与 `RLE_DICTIONARY`/`PLAIN_DICTIONARY`（无字典页/空页/bitWidth>32/索引
+   越界具名拒绝）；hybrid（RLE run 与 bit-packed group、header 截断/zero run/值越界/流短/group 越界、按
+   count 截断并忽略 padding）；压缩 `UNCOMPRESSED`（长度核对）、自实现 `SNAPPY`（varint 长度 + literal 与
+   copy1/2/4，含长度/输出/输入/offset=0/越前/越界/最终长度拒绝）、`GZIP`（`<18` 长度、魔数、CM=8、flags
+   extra/name/comment/hcrc 解析与头越界、`inflateRaw` 失败、ISIZE 与 expected/inflated 长度核对），其余 codec
+   具名拒绝；每行一个 `row` chunk（`id: row-N`、`cells` 列名→文本含 `null`、`text` 为 `name=value` TAB
+   拼接、`labels {role:'row'}`、span 按 LF 投影），0 行 `empty 'parquet has no rows'`，结构错
+   `decode-failed 'parquet: …'`；注册进 `registry/builtin.ts` 第 12 适配器、根入口导出 `parquetAdapter`、
+   `spi/contracts.ts` FormatId 注释补 `parquet`。
+4. **互操作验收**：`tools/__tests__/test_parquet_interop.py` 4 项（pyarrow 四列 `id/score/name/flag` 含 null：
+   `compression='none'` + `use_dictionary=False` 的 PLAIN；`compression='snappy'` + `use_dictionary=['name']`；
+   `row_group_size=2` 五行 + `compression='gzip'`；去掉末尾 4 字节 → exit 1 + `decode-failed
+   'parquet: missing the PAR1 header or footer magic'`），文本行断言经短 node 脚本直连 `parquetAdapter.decoder`
+   核对，summary 断言 `table` 为排序后列名（CLI 该字段是排序集合）；`pyarrow>=18,<30` 声明进
+   `tools/requirements-dev.txt`（本地 26.0.0，4 passed）。
+5. **实现期修掉的缺陷**：`parquet.test.ts` 首轮 4 处夹具/断言错（定义层用全 1 RLE 而期望中间 null、字典页缺
+   首字节 bit-width 使索引解码错位、gzip 小页 FIXED(1) 载荷语义错误改用单字节 ASCII `A`/`B`、超声明值用例
+   载荷长度不足）；未知 footer 字段的 set 夹具声明 3 元素只给 2 值导致后续字段错位（`0x25,3,4`）；负
+   zigzag 分支未覆盖（补 `numRows: -5`）；`server.test.ts` 两处审批测试依赖墙上时钟且硬编码
+   `expiresAt: 2026-12-27T00:00:00Z`，沙箱时钟跨过该时刻后合法决定被判 410 → 注入固定时钟
+   `2026-12-26T12:00:00Z`（去掉时间炸弹）。
+6. **文档**：`cortex` 英文设计稿（头部 twelve slices through round 182、§4 `parquet` 行与新段、新增 §7.8
+   浏览器卡片仓库与探查、§9 E11 行并闭合、§10 Status after round 182）、根 README、两包 README（+2 可编译
+   示例，`manual:check` 105 例）；`cortex-docs` 本文件、`PLAN-INGESTION-PLAYGROUND.md`（§30 外部调研/§31
+   计划/§32 落地）、`03`、`04 §236.382`、`07 §79`、`10 §40`；导出普查基线重建 1,294 孤儿 / 33 组（5 个新
+   孤儿 `CARD_VAULT_TABLE`/`CardVault`/`CardVaultBackend`/`CardVaultOptions`/`openCardVault` 记入
+   `playground-surface`，`CardWriteOutcome`/`MergeOutcome` 因被 `card-vault.ts` 引用离开孤儿表）。
+
+**二、验证**
+
+- `cortex-playground`：**200 测试 / 17 文件**（`card-vault.test.ts` 18 新增；`server.test.ts` 22 不变但两处
+  审批测试注入固定时钟），18 可执行模块 statements/branches/functions/lines **100/100/100/100**；`index.ts`
+  与 `src/node/index.ts` 记 nothing-to-execute；真实 Chromium 探查 17/17（`cards-run.json`）；lint / typecheck
+  / build 通过。
+- `cortex-ingestion`：**271 测试 / 25 文件**（`parquet.test.ts` 28 新增），32 文件 100.00×4。
+- `tools/__tests__/test_parquet_interop.py` 4 项通过；其余既有互操作/门户 pytest 保持通过。
+- 全仓 `pnpm check`：**exit 0**。7 包 vitest **11,137 测试 / 581 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 271/25、eval 4,652/198、memory 2,574/183、playground 200/17）；
+  `test:tools` **4,660 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **380 文件 × 4 维**
+  （27 exempt、0 ratcheted；ingestion 32 文件 100.00×4、playground 18 文件 100.00×4）；`assemble-coverage`
+  44 字段（38 forwarded / 6 explained / 0 open）；`acceptance-check` 通过；`readings:check` 29（8 recomputed
+  / 12 one-shot / 9 input）；`docs:crosscheck` 82/83（1 skipped，407 文档）；`manual:check` **11 页 / 105 例**
+  / 3 契约表 93/93 / 20 说明符；`install-smoke` **7 包 / 1,242 文件 / 5,382 KiB**（ingestion 105 文件 206 KiB、
+  playground 63 文件 128 KiB）；`ledger:check` 44 行 0 gap；导出普查 **1,294 孤儿 / 33 组**；`entry-guard`
+  all entries hold；`format` 通过。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E11 闭合。
+  门户现有：闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件交互
+  应用、持久审批队列与 HTTP/SSE 服务、记忆卡片 CRDT 与双端同步（卡片路由）、浏览器持久卡片仓库
+  （IndexedDB 跨重启 + 服务器同步的真实 Chromium 证据）、抽取式知识问答、本体推理视图；仍未做：跨标签页
+  锁/跨设备传输、加密静态存储、卡与 `cortex-memory` 记录关联、服务鉴权/租户隔离、断流恢复、LLM 提议器、
+  OWL RL 规则引擎/外部推理器。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 12 种 + SPI，相对
+  Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍非 SOTA，最快路径更新为 **SQL DDL → DSN →
+  Wiki → CodeGraph → 计划轨迹**（Parquet 本轮已落）。
+- 下一步（产品侧）：SQL DDL 解码器（格式宽度余项中成本最低）；门户跨标签页锁与卡片-记忆关联；服务鉴权
+  与断流恢复；LLM 提议器（provider-agnostic，生成式问答沿用引用纪律）；Parquet 嵌套/REPEATED/Data Page V2/
+  INT96/更多 codec 与 `parquet-testing` 坏样本。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记
+  按需派发。

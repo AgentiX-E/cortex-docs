@@ -4767,3 +4767,37 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   378 文件 × 4 维（27 exempt）；`manual:check` 11 页 / 103 例；`install-smoke` 7 包 / 1,236 文件 / 5,351 KiB；
   导出普查 1,291 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+
+## 79 第 182 轮：浏览器卡片仓库（E11）+ `parquet` 解码器，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户获得浏览器端持久卡片仓库与真实 Chromium 跨重启/双端同步证据，闭合 E11；
+  `cortex-ingestion` 内置解码器 11 → 12，Parquet 落地），SOTA 读数不变。
+- **浏览器卡片仓库**：`card-vault.ts` 把 `cards.ts` 的副本快照绑定到结构化 `{get, put}` 异步端口，
+  一行一副本（表 `playground` / 键 `cards:<replica>`，值为规范文本），缺失→空副本、非文本/不可解析/异名→
+  具名拒绝；`put/forget/sync` 走既有纯函数、拒绝/replay 不写；选项逐项具名；Promise 链串行同页读改写。
+  `cards-probe.mjs` 用 esbuild 打包 built 入口，在同一 origin 起页面与 `createPlaygroundHandler` 路由，两进程
+  共用 IndexedDB profile：写两卡忘一卡 → 关闭 → 重开读回文本与墓碑 → 服务器加卡 → `vault.sync` →
+  `POST /api/cards/sync` 推送 → 双端/文件/本地回读一致，`/cards` 页转义渲染；17 项命名检查，报告
+  `test/browser/cards-run.json`；`pnpm test:browser` 串联并接入 CI browser 作业。
+- **解码器**：`parquet.ts`——`PAR1` 头尾、Thrift Compact footer（64 MiB 上限、未知字段跳 type）、扁平 schema
+  （7 物理类型；拒嵌套/REPEATED/INT96）、row group/column chunk 校验、`DICTIONARY_PAGE`(PLAIN) + `DATA_PAGE` V1
+  （跳过 INDEX、拒 V2）、`PLAIN`/`RLE_DICTIONARY`/`PLAIN_DICTIONARY`、定义层 RLE hybrid、`UNCOMPRESSED`/
+  自实现 `SNAPPY`/`GZIP`（头校验 + 包内 inflate + ISIZE）；每行一个 `row` 块（`cells` + `name=value` TAB 文本）；
+  `test_parquet_interop.py` 4 项 pyarrow 真实文件（PLAIN 含 null、SNAPPY+字典含 null、GZIP 多 row group、
+  截断 footer 具名拒绝）。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 12 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx/pdf/parquet）+ SPI 可注入；
+  相对 Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍**非 SOTA**，最快路径更新为：
+  SQL DDL → DSN → Wiki → CodeGraph → 计划轨迹（Parquet 本轮已落，成本最低的余项是 SQL DDL）。
+- **外部证据**：Apache Parquet 格式规范（`parquet.thrift`、Encodings、`apache/parquet-testing` 数据/坏样本）与
+  parquet.js/hyparquet/Arrow C++ reader 对照；W3C IndexedDB 3.0、WHATWG File System + Web Locks、WPT IndexedDB
+  套件、PouchDB/Automerge/Fireproof/Actual local-first 实践；诚实边界：未跑 parquet-testing 全套或 WPT，
+  验收为本仓单测 + pyarrow 真实文件 + Chromium 探查。
+- **验收**：`cortex-playground` 200 测试 / 17 文件、18 可执行模块 100×4；`cortex-ingestion` 271 测试 / 25 文件、
+  全可执行文件 100×4；`test_parquet_interop.py` 4 项；全仓 `pnpm check` exit 0；覆盖率门 380 文件 × 4 维
+  （27 exempt）；`manual:check` 11 页 / 105 例；`install-smoke` 7 包 / 1,242 文件 / 5,382 KiB；导出普查
+  1,294 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

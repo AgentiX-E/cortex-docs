@@ -656,3 +656,30 @@
   exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+
+## 40. 本轮更新（§236.382，第 182 轮）
+
+- **`cortex-playground/src/card-vault.ts`（新增，100×4，18 项测试）**：`CARD_VAULT_TABLE = 'playground'`、
+  `CardVaultBackend = { get<T>(table,key), put(table,key,value) }`、`CardVaultOptions {backend, replica, now?, table?}`、
+  `CardVault {replica, read, put, forget, sync}`、`openCardVault(options)`；行键 `cards:<replica>`、值为
+  `serialiseCardReplica` 文本；缺失→空副本，非文本/不可解析/异名→具名拒绝；`put/forget/sync` 复用 `cards.ts`
+  纯函数，拒绝与 replay 不写；选项逐项具名校验；Promise 链串行化同页并发操作，失败不卡链、排队 read 看见先前写。
+- **`cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（新增，真实 Chromium，17 项检查）**：
+  esbuild 打包 built 入口，同 origin 服务页面 + bundle + `createPlaygroundHandler` 路由；两进程共用 profile 两阶段：
+  IndexedDB 写两张卡/忘一张 → 关闭浏览器 → 新进程读回文本与墓碑 → 服务器 `POST /api/cards` 加卡 → `vault.sync`
+  合并 → `POST /api/cards/sync` 推送 → 断言双端、服务器文件与本地回读一致，`/cards` 页含两文本与
+  `pg-card-forgotten`；结果写 `test/browser/cards-run.json`；`pnpm test:browser` 串联并纳入 CI browser 作业
+  （`CORTEX_RESULTS_CARDS` 隔离）。
+- **`cortex-ingestion/src/adapters/structured/parquet.ts`（第 12 内置解码器，100×4，28 项测试）**：Parquet 扁平
+  schema + Thrift Compact footer + Data Page V1 + `PLAIN`/`RLE_DICTIONARY`/`PLAIN_DICTIONARY` + 定义层 RLE
+  hybrid + `UNCOMPRESSED`/自实现 `SNAPPY`/`GZIP`；每行一个 `row` 块（`cells` + `name=value` TAB 文本），0 行
+  `empty`，结构错 `decode-failed 'parquet: …'`；注册并导出 `parquetAdapter`；`tools/__tests__/test_parquet_interop.py`
+  4 项 pyarrow 真实互操作（PLAIN 含 null、SNAPPY+字典含 null、GZIP 多 row group、截断 footer 具名拒绝），
+  `pyarrow>=18,<30` 声明进 `tools/requirements-dev.txt`。
+- **证据面**：`cortex-playground` **200 测试 / 17 文件**，18 可执行模块 **100%×4**；`cortex-ingestion` **271 测试 /
+  25 文件**，全可执行文件 **100%×4**；覆盖率门 **380 文件 × 4 维**（27 exempt，0 ratcheted）；`manual:check`
+  **11 页 / 105 例**；`install-smoke` 7 包 / **1,242 文件 / 5,382 KiB**；导出普查 **1,294 孤儿 / 33 组**；
+  `test:tools` **4,660 passed / 50 skipped / 331 subtests**；全仓 `pnpm check` exit 0。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

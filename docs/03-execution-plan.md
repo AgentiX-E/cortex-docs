@@ -13338,3 +13338,40 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   **243 测试 / 24 文件**、全可执行文件 **100×4**；覆盖率门 **378 文件 × 4 维**（27 exempt）；`manual:check`
   **11 页 / 103 例**；`install-smoke` **7 包 / 1,236 文件 / 5,351 KiB**；导出普查 **1,291 孤儿 / 33 组**；
   全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 182 轮：浏览器卡片仓库（E11 闭合）+ `parquet` 解码器（第 12 内置格式）
+
+- **`cortex-playground/src/card-vault.ts`（新增，纯模块，100×4，18 项测试）**：`openCardVault({ backend, replica, now?, table? })`
+  绑定 `{ get<T>(table,key), put(table,key,value) }` 端口（`Storage` 结构满足，不依赖 `cortex-storage` 包）；
+  行键 `cards:<replica>`，默认表 `CARD_VAULT_TABLE = 'playground'`，值为 `serialiseCardReplica` 的规范文本；
+  `read` 缺失→空副本、非文本/不可解析/异名→具名拒绝；`put`/`forget`/`sync` 走既有 `putCard`/`forgetCard`/
+  `mergeCardReplicas`，失败与 replay 不写；选项逐项具名校验；Promise 链串行化同页读改写（20 并发 put 全落盘、
+  失败不卡链、排队 read 看见先前 write）。
+- **`cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（新增，真实 Chromium，17 项命名检查）**：
+  esbuild 打包 built `dist`（playground `openCardVault` + storage `openBrowserStorage`），同一 origin 上服务页面、
+  bundle 与 `createPlaygroundHandler` 路由；两阶段两进程共用 profile：写阶段经 IndexedDB 写两张卡、忘一张
+  （断言墓碑清空），关闭浏览器；读阶段重开读回文本与墓碑，经 `POST /api/cards` 加服务器卡，`vault.sync` 合并、
+  `POST /api/cards/sync` 推送，断言双端/服务器文件一致、本地回读一致、`/cards` 页含卡片文本与
+  `pg-card-forgotten`；报告 `test/browser/cards-run.json`；`pnpm test:browser` 串联 playground，CI browser 作业加
+  `CORTEX_RESULTS_CARDS` 隔离。
+- **`cortex-ingestion/src/adapters/structured/parquet.ts`（新增，第 12 内置解码器，100×4，28 项测试）**：`PAR1`
+  头尾 + Thrift Compact footer（64 MiB 上限、未知字段按 compact type 跳过）；扁平 schema（7 种物理类型，拒 group/
+  REPEATED/INT96/未知类型/空名/子数不符）；row group 与列 chunk 校验（外部文件/无 metadata/path/类型变化/
+  numValues/偏移/页越界）；页支持 `DICTIONARY_PAGE`（PLAIN）、`DATA_PAGE` V1、跳过 `INDEX_PAGE`、拒 V2；
+  `PLAIN` 全类型、`RLE_DICTIONARY`/`PLAIN_DICTIONARY`（首字节 bit-width + hybrid）、可选列定义层（4 字节长度
+  前缀 + hybrid bitWidth 1）；压缩 `UNCOMPRESSED`、自实现 `SNAPPY`（literal/copy1/2/4）、`GZIP`（头校验 +
+  包内 `inflateRaw` + ISIZE）；每行一个 `row` 块（`id: row-N`、`cells`、`text` 为 `name=value` TAB 连接、`labels
+  {role:'row'}`、span 按 LF 投影），0 行 `empty`，错误 `decode-failed 'parquet: …'`；注册第 12 适配器并导出
+  `parquetAdapter`。
+- **互操作验收**：`tools/__tests__/test_parquet_interop.py` 4 项（pyarrow：无压缩 PLAIN 四列含 null、SNAPPY +
+  字典含 null、`row_group_size=2` + GZIP 多 row group、去掉尾部 4 字节 → `decode-failed 'parquet: missing the
+  PAR1 header or footer magic'`），`pyarrow>=18,<30` 声明进 `tools/requirements-dev.txt`；实现期修掉测试夹具
+  bit-pack/bit-width/set 长度/固定列载荷 4 类错误，并修掉 `server.test.ts` 两处依赖墙上时钟的审批测试（注入
+  固定时钟，去掉过期时间炸弹）。
+- **外部调研**：Apache Parquet 规范（`parquet.thrift`、Encodings、`parquet-testing` data/bad_data）、
+  parquet.js/hyparquet/Arrow C++ reader 对照；W3C IndexedDB 3.0、WHATWG File System + Web Locks、WPT IndexedDB、
+  PouchDB/Automerge/Fireproof/Actual local-first 实践；写入 `PLAN-INGESTION-PLAYGROUND.md` §30/§31/§32。
+- **门禁**：`cortex-playground` **200 测试 / 17 文件**、18 可执行模块 **100×4**；`cortex-ingestion`
+  **271 测试 / 25 文件**、全可执行文件 **100×4**；覆盖率门 **380 文件 × 4 维**（27 exempt、0 ratcheted）；
+  `manual:check` **11 页 / 105 例**；`install-smoke` **7 包 / 1,242 文件 / 5,382 KiB**；导出普查 **1,294 孤儿 /
+  33 组**；全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
