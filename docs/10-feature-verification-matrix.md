@@ -785,3 +785,11 @@
 - **验证**：`cortex-io` 471 测试 / 38 文件、57 个受门禁文件逐文件 100×4；全仓 7 包 11,363 测试 / 595 文件；`coverage:gate` 406 文件 × 4 维（29 exempt、0 ratcheted）；`install-smoke` 7 包 1,326 文件 5,588 KiB（`cortex-io` 186 文件 396 KiB）；导出普查 1,353 孤儿 / 34 组（0 新）；`manual:check` 11 页 / 110 例 / 3 表 / 22 specifier；`docs:crosscheck` 82/83；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
 - **格式覆盖（第 11 条）**：输入 19（通用 13 + 图/本体 6：turtle/ntriples/nquads/trig/rdfxml/obo），输出 21；模板 24 项输入已实现 6 项、仍缺 18 项（JSON-LD、RDFa、OWL Functional/XML、OBO Graphs JSON/YAML 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）。
 - **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮 ¥0，累计 ¥1090.109243。
+
+## 46. 本轮更新（§236.388，第 188 轮）
+
+- **解码器完备**：新增自研 `jsonld` 解码器（第 20 个内置格式，`jsonldAdapter` + `decodeJsonLd`）：JSON-LD 1.1 上下文处理（本地/远程/`@import`/`@protected`/scoped、1.0/1.1 双模式）、扩展（全容器映射、`@reverse` 含 double-reversed、`@nest`/`@included`/`@json`/值对象形状）、RDF 反糖（`@list` 集合链、空白节点发行器、`i18n-datatype`/`compound-literal`、`@json` RFC 8785、1.1 良构过滤、generalized RDF）；共享带位置 RFC 8259 读取器 `src/ingestion/text/json.ts`，quad 的 span 锚定到承载它的 JSON 成员。
+- **权威验收**：W3C `w3c/json-ld-api` `toRdf` 套件 **468/468**（positive 346、negative 106 按 `expectErrorCode` 精确匹配、syntax 16）；`tools/w3c-jsonld-suite.py`、`evidence/w3c-jsonld-suite.json` 与 `test_w3c_jsonld.py`（12 passed）同步；RDF 1.1 五语法 993/993 与导出回环 2,452/2,484 不变。
+- **验证**：`cortex-io` 590 测试 / 44 文件、67 个受门禁文件逐文件 ≥95×4（包均值 99.89/99.58/100.00/99.91）；全仓 7 包 11,482 测试 / 601 文件；`coverage:gate` 412 文件 × 4 维（29 exempt、0 ratcheted）；`install-smoke` 7 包 1,344 文件 5,657 KiB（`cortex-io` 204 文件 465 KiB）；导出普查 1,361 孤儿 / 34 组（0 新）；`manual:check` 11 页 / 110 例 / 3 表 / 22 specifier；`docs:crosscheck` 82/83；`test:tools` 4,703 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **格式覆盖（第 11 条）**：输入 20（通用 13 + 图/本体 7：turtle/ntriples/nquads/trig/rdfxml/jsonld/obo），输出 21；模板 24 项输入已实现 7 项、仍缺 17 项（RDFa、OWL Functional/XML、OBO Graphs JSON/YAML 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮 ¥0，累计 ¥1090.109243。

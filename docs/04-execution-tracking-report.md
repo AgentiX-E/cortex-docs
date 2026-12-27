@@ -66647,3 +66647,25 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 **五、竞品与自研 vs npm**：输入 19 格式（通用 13 + 图/本体 6）/ 输出 21 格式；补齐 RDF/XML 后 RDF 1.1 五语法全覆盖，对标 Jena/RDF4J/rdflib 不再缺语法。仍保持运行时依赖仅 `@agentix-e/cortex-core`：npm RDF/XML 解析器输出 RDFJS quads 且偏移不可逆，无法满足码点 span 锚定与闭词表具名拒绝、逐文件覆盖率门。rdflib/W3C `rdf-tests` 仅开发期 oracle。
 
 **六、仍未做与下一步（第 8 条）**：模板 24 项输入已实现 6 项、缺 18 项（JSON-LD、RDFa、OWL Functional/XML、OBO Graphs JSON/YAML 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）；下一轮按第 41 节路线优先 JSON-LD 输入（用 W3C JSON-LD 测试集 + JSON-LD 1.1 API 语义）与 OWL Functional/XML 输入（用 OWL 2 测试集），并行推进门户上传转换 UI 与鉴权。
+
+## §236.388 第 188 轮：自研 JSON-LD 1.1 输入解码器（W3C json-ld-api toRdf 套件 468/468）
+
+**零、结论先行**：本轮按第 187 轮路线完成 **JSON-LD 1.1 输入解码器**（第 20 个内置格式 `jsonld`，W3C `w3c/json-ld-api` `toRdf` 套件 **468/468**：346 positive、106 negative、16 syntax）。自研 `src/ingestion/jsonld/` 四文件（`types`/`context`/`expand`/`tordf`，约 2,340 行）+ `adapters/structured/jsonld.ts`（231 行）+ 共享带位置 RFC 8259 读取器 `src/ingestion/text/json.ts`（274 行）；`jsonldAdapter` 注册紧接 `rdfxml`，导出 `decodeJsonLd` 及六项选项。全仓门禁通过：`cortex-io` **590 测试 / 44 文件**、67 个门禁源文件逐文件 **≥95×4**（包均值 99.89/99.58/100.00/99.91）；全仓 7 包 **11,482 测试 / 601 文件**；`coverage:gate` 412 文件 × 4 维（29 exempt、0 ratcheted）；`install-smoke` 7 包 / 1,344 文件 / 5,657 KiB（`cortex-io` 204 文件 465 KiB）；导出普查 1,361 孤儿 / 34 组（0 新）；`manual:check` 11 页 / 110 例 / 3 表（93/93）/ 22 specifier；`docs:crosscheck` 82/83（1 skipped）；`test:tools` 4,703 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。SOTA 位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴）；本轮刊例 **¥0**，累计 guard **¥1090.109243**。
+
+**一、上下文处理（`context.ts`）**：本地/远程（经注入式 `documents` 端口与缓存）/`@import`（仅 1.1，导入文档恰一个上下文）/`@protected`（重定义需相同映射或 null 解除）/属性与类型 scoped context；`@base`/`@vocab`/`@language`/`@direction`/`@version`/`@propagate`；1.0 与 1.1 双模式（同形 IRI 校验仅 1.1；1.0 前缀条件放宽；`@direction`/`@propagate`/`@import` 在 1.0 报 `invalid context entry`；`@list` 内嵌 `@list` 仅 1.0 拒绝）；词项三态（`undefined`/`null`/string），`@prefix` 校验与空映射；远程文档缺失 `@context` 才报 `invalid remote context`，数组递归展开。
+
+**二、扩展与反糖（`expand.ts` / `tordf.ts`）**：全部容器映射（`@list`/`@set`/`@index`/`@id`/`@type`/`@graph`/`@language`/`@direction`）、`@reverse`（含反向词项嵌在 `@reverse` 容器内的 double-reversed 特例）、`@nest`（携带词项作用域上下文）、`@included`、`@json`（RFC 8785 规范化字面量）、`@value`/`@type`/`@language`/`@index`/`@direction` 值对象形状校验；顶层单 `@graph` 归一为数组。反糖：`@list` 集合链（`rdf:first`/`rdf:rest`/`rdf:nil`）、共享空白节点发行器、`i18n-datatype` 与 `compound-literal` 两种 `@direction`、`@type` 空白节点重命名、1.1 良构 IRI / 语言标签 / 数据类型过滤、相对 IRI 丢弃、`produceGeneralizedRdf` 开关。
+
+**三、适配器与位置契约**：`decodeJsonLd` 把每个 quad 投影为 `symbol` chunk，`span` 为其 JSON 成员位置，`text` 为对应码点切片；标签 `subject`/`predicate`/`object`/`objectKind` 加可选 `objectDatatype`/`objectLanguage`/`graph`；空图 `empty`，畸形文档 `decode-failed` detail 前缀 `jsonld: <code>: <message>`。新增 6 个测试文件 119 用例（`json-text` 8、`jsonld-types` 6、`jsonld-context` 40、`jsonld-expand` 35、`jsonld-tordf` 16、`jsonld` 14）。
+
+**四、过程缺陷（审计记录）**：
+1. 覆盖率迭代中删除了 `@reverse` 分支的 double-reversed 处理（规范 Expand §5.1.2.4）→ 套件 `#te043`（"Using reverse properties inside a @reverse-container"）由过转败（467/468）→ 恢复并补单测，读数回到 468/468 且证据重写。与第 187 轮尾随空白事件同型：W3C 套件是防止覆盖率驱动删分支的外部 oracle。
+2. 值对象字面量 `datatype` 收窄为必有 `string`（`RDF_LANGSTRING` 删除、`labelsOf` 无语言时才写 `objectDatatype`）；`isWellFormedIri` 首行简化。
+3. 1.0/1.1 差异与远程上下文语义修正（不解包任意对象 `@context`、数组递归、缺 `@context` 判定、值对象 `@type` 数组拒绝）。
+4. 覆盖率补齐重写 `addValue`（不可达 else）与 `sameMapping`（12 个 `&&` 分支）；`ResolvedEntry` 类型修正；新测试 strict typecheck 收窄（`label.predicate?.endsWith(...)`）；eslint 三处（未用常量、type-only import、prefer-const）与 prettier 格式化修正。
+
+**五、证据与文档**：`tools/w3c-jsonld-suite.py`（496 行）+ `tools/__tests__/test_w3c_jsonld.py`（12 tests）+ `cortex-docs/evidence/w3c-jsonld-suite.json`（468/468，含 `optionCounts`）。`cortex` 根 README、`DESIGN-CORTEX-IO.md`、`DESIGN-INGESTION-AND-PLAYGROUND.md`（§4/§12）、`packages/cortex-io/README.md` 全部英文更新；`cortex-docs` 五处同步。
+
+**六、竞品与自研 vs npm**：输入 20 格式（通用 13 + 图/本体 7）/ 输出 21 格式。对比 jsonld.js、pyld、Apache Jena、Eclipse RDF4J、rdflib：自研保留成员级 span 与 `text === span` 不变式、规范错误码作为拒绝 detail 前缀、远程上下文经注入端口（离线可测）、不新增运行时依赖（仍仅 `@agentix-e/cortex-core`）。npm/rdflib 仅开发期 oracle。
+
+**七、仍未做与下一步（第 8 条）**：模板 24 项输入已实现 7 项、缺 17 项（RDFa、OWL Functional/XML、OBO Graphs JSON/YAML 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）；下一轮优先 OWL 2 Functional/XML 输入（OWL 2 测试集）或 RDFa 输入（W3C RDFa 测试集），门户侧并行推进上传转换 UI 完善与鉴权/多租户。

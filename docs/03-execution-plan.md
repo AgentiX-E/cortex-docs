@@ -13508,3 +13508,13 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
 - **过程缺陷**：覆盖率驱动的分支删除导致标签尾随空白回归（W3C 套件暴露 37 用例失败）→ 恢复分支并补单测；ESLint 组合字符类告警 → 范围表 NCName 扫描器（无豁免）。
 - **竞品/自研**：输入 19（通用 13 + 图/本体 6）、输出 21；对比 Jena/RDF4J/rdflib 仍选自研 RDF/XML（码点 span、具名拒绝、零新增运行时依赖）；rdflib/W3C 套件仅作开发期 oracle。
 - **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮刊例 **¥0**，累计 guard **¥1090.109243**。
+
+### 第 188 轮：自研 JSON-LD 1.1 输入解码器（W3C json-ld-api toRdf 套件 468/468）
+
+- **JSON-LD 解码器（第 20 个内置格式）**：新建 `src/ingestion/jsonld/`（`types.ts` 156 行、`context.ts` 943 行、`expand.ts` 773 行、`tordf.ts` 467 行）与 `adapters/structured/jsonld.ts`（231 行）——上下文处理（本地/远程/`@import`/`@protected`/scoped、1.0 与 1.1 双模式）、规范化扩展（全容器映射、`@reverse` 含 double-reversed 特例、`@nest`/`@included`/`@json`/值对象形状）、RDF 反糖（`@list` 集合链、空白节点发行器、`i18n-datatype`/`compound-literal`、`@json` RFC 8785 规范化、1.1 良构 IRI/语言标签过滤、generalized RDF 开关）；`jsonldAdapter` 注册紧接 `rdfxml`，导出 `decodeJsonLd` 及选项。
+- **共享带位置 JSON 读取**：新建 `src/ingestion/text/json.ts`（274 行，RFC 8259 + UTF-16 成员位置），quad 的 `span` 锚定到承载它的成员，`text === sliceCodePoints` 不变式成立；标签 `subject/predicate/object/objectKind` + 可选 `objectDatatype`/`objectLanguage`/`graph`。
+- **权威套件**：`tools/w3c-jsonld-suite.py`（496 行）驱动 `w3c/json-ld-api` `toRdf-manifest.jsonld` **468/468**（346 positive、106 negative 按 `expectErrorCode` 精确匹配、16 syntax），`produceGeneralizedRdf` 用自研 N-Quads 解析 + 空白节点同构比较；证据 `cortex-docs/evidence/w3c-jsonld-suite.json`；`tools/__tests__/test_w3c_jsonld.py` 12 tests 通过。
+- **过程缺陷**：覆盖率驱动删除 `@reverse` 的 double-reversed 分支 → 套件 `#te043` 由过转败（467/468）→ 恢复并补单测回到 468/468；值对象 `datatype` 收窄为必有 `string`；1.0/1.1 差异（同形 IRI 仅 1.1、1.0 前缀放宽、`@direction`/`@propagate`/`@import` 1.0 拒绝、`@list` 嵌套仅 1.0 拒绝、值对象 `@type` 数组拒绝）；`processContext` 不解包、远程上下文数组递归；`sameMapping` 重写消 12 个 `&&` 分支、`addValue` 重写消不可达分支。
+- **门禁**：`cortex-io` **590 测试 / 44 文件**、67 个门禁文件逐文件 **≥95×4**（包均值 99.89/99.58/100.00/99.91），新增 6 个测试文件 119 用例；全仓 7 包 **11,482 测试 / 601 文件**；`coverage:gate` **412 文件 × 4 维（29 exempt、0 ratcheted）**；导出普查 **1,361 孤儿 / 34 组**（0 新）；`install-smoke` **7 包 / 1,344 文件 / 5,657 KiB**（`cortex-io` 204 文件 465 KiB）；`entry-guard` 预算 638/509 KiB；`manual:check` 11 页 / 110 例 / 3 表（93/93）/ 22 specifier；`docs:crosscheck` 82/83（1 skipped）；`test:tools` 4,703 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **竞品/自研**：输入 20（通用 13 + 图/本体 7）、输出 21；对比 jsonld.js / Jena / RDF4J / rdflib / pyld，自研保留成员级 span、闭词表错误码与注入式远程上下文端口，零新增运行时依赖；`rdflib`/W3C 测试集仅开发期 oracle。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；DISO `R+` 0.9656 唯一 SOTA 轴），仍非 SOTA；本轮刊例 **¥0**，累计 guard **¥1090.109243**。

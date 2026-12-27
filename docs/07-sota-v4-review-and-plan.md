@@ -4918,3 +4918,11 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **测试与门禁**：`cortex-io` 471 测试 / 38 文件、57 个门禁文件逐文件 100×4；全仓 7 包 11,363 测试 / 595 文件；`coverage:gate` 406 文件 × 4 维（29 exempt、0 ratcheted）；导出普查 1,353 孤儿 / 34 组（0 新）；`install-smoke` 7 包 1,326 文件 5,588 KiB；`manual:check` 11 页 110 例；`docs:crosscheck` 82/83；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
 - **竞品与 SOTA**：Apache Jena / Eclipse RDF4J / rdflib 的 RDF 1.1 五语法面已被追平；我方差异仍为码点 span 锚定、闭词表具名拒绝、span/text 不变式与逐文件覆盖率门。仍不引入 npm 解析器（运行时依赖仅 `@agentix-e/cortex-core`）。SOTA 位置不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴 DISO `R+` micro F1 0.9656；本轮 ¥0（累计 ¥1090.109243），无新实验。
 - **下一步**：JSON-LD 1.1 输入（JSON-LD 官方测试集）、OWL Functional/XML 输入（OWL 2 测试集）、RDFa 输入；门户上传转换 UI、鉴权与多租户；随后向 SKOS/SHACL/SPARQL 结果/OBO Graphs/OKF/DSN/Wiki/CodeGraph/计划轨迹扩展。
+
+## 85 第 188 轮：JSON-LD 1.1 输入套件 468/468，SOTA 位置不变
+
+- **产品/工程**：新增第 20 个内置输入格式 `jsonld`——自研 JSON-LD 1.1 上下文处理、扩展、节点图与 RDF 反糖（`src/ingestion/jsonld/{types,context,expand,tordf}.ts` + `adapters/structured/jsonld.ts`），复用新建的带位置 RFC 8259 读取器 `src/ingestion/text/json.ts`，每个 quad 的 `span` 锚定承载它的 JSON 成员；`jsonldAdapter` 注册紧接 `rdfxml`，导出 `decodeJsonLd` 及六项选项。输入 20 格式（通用 13 + 图/本体 7）、输出 21 格式。
+- **权威验收**：W3C `w3c/json-ld-api` `toRdf` 套件 **468/468**（346 positive、106 negative 按 `expectErrorCode` 精确匹配、16 syntax）；`tools/w3c-jsonld-suite.py` + `test_w3c_jsonld.py`（12 tests）+ 证据 `evidence/w3c-jsonld-suite.json`；RDF 1.1 五语法 993/993 与导出回环 2,452/2,484 不变。过程缺陷：覆盖率驱动删除 `@reverse` double-reversed 分支被套件 `#te043` 捕获（467/468）→ 恢复分支并补单测回到 468/468。
+- **测试与门禁**：`cortex-io` 590 测试 / 44 文件、67 个门禁文件逐文件 ≥95×4（包均值 99.89/99.58/100.00/99.91）；全仓 7 包 11,482 测试 / 601 文件；`coverage:gate` 412 文件 × 4 维（29 exempt、0 ratcheted）；导出普查 1,361 孤儿 / 34 组（0 新）；`install-smoke` 7 包 1,344 文件 5,657 KiB；`manual:check` 11 页 110 例；`docs:crosscheck` 82/83；`test:tools` 4,703 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **竞品与 SOTA**：jsonld.js / pyld / Apache Jena / RDF4J / rdflib 的 JSON-LD 1.1 输入面已追平；我方差异仍为成员级码点 span 锚定、闭词表拒绝码、注入式远程上下文端口（离线可测）与逐文件覆盖率门，零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴 DISO `R+` micro F1 0.9656；本轮 ¥0（累计 ¥1090.109243），无新实验。
+- **下一步**：OWL 2 Functional/XML 输入（OWL 2 测试集）或 RDFa 输入（W3C RDFa 测试集）；门户上传转换 UI 完善、鉴权与多租户；随后 SKOS/SHACL/SPARQL 结果/OBO Graphs/OKF/DSN/Wiki/CodeGraph/计划轨迹。
