@@ -1449,10 +1449,19 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    - Turtle 主要失败簇：`only an empty [] blank node is supported`（属性列表，positive 6 / eval 10）、`long strings are not supported`（5/18）、`unexpected character "…"`（prefixed name 字符集/转义/百分号，5/11）、`collections are not supported`（0/10）、`expected a subject`（0/4）、`absolute-path IRI`（0/3）、`unexpected word`（0/1）、`graph-diff`（0/1）；TriG 另有匿名/属性列表与 `GRAPH` 关键字形态。
    - 导出 round-trip：414 个 eval 期望文件 × 6 语法——`turtle`/`ntriples`/`nquads`/`trig`/`jsonld` 各 **413 passed / 1 refused**（`rdf-xml:rdfms-rdf-names-use-test-001` 空图），**0 failed**；`rdfxml` **387 passed / 27 refused**（8 个 IRI 非 NCName、18 个 C0 控制字符、1 个空图），**0 failed**；合计 **2452/2484**。
 5. **互操作验收**：`tools/__tests__/test_export_interop.py` 15 项（新增 OBO Graphs YAML 与 JSON 等值、`log.md` 与 OKF 信任字段、空白节点图名、四种解码器回读往返）。
-6. **门禁与基线**：`install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**（export 63 文件 89 KiB、ingestion 117 文件 267 KiB、playground 66 文件 142 KiB）；`coverage:gate` **404 文件 × 4 维**（28 exempt、0 ratcheted）；导出普查 **1,353 孤儿 / 34 组**（8 个新孤儿：`OkfGenerated`/`OkfStatus`/`OkfUsageWindow`/`OkfVerification`/`oboGraphsYaml`/`ConvertReading`/`ConvertRefusal`/`toExportInput`）；`manual:check` **12 页 / 110 例**；`docs:crosscheck` **82/83（1 skipped）**；`pnpm check` exit 0。
+6. **门禁与基线**：`install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**（export 63 文件 89 KiB、ingestion 117 文件 267 KiB、playground 66 文件 142 KiB）；`coverage:gate` **404 文件 × 4 维**（28 exempt、0 ratcheted）；导出普查 **1,353 孤儿 / 34 组**（8 个新孤儿：`OkfGenerated`/`OkfStatus`/`OkfUsageWindow`/`OkfVerification`/`oboGraphsYaml`/`ConvertReading`/`ConvertRefusal`/`toExportInput`）；`manual:check` **12 页 / 110 例**；`docs:crosscheck` **82/83（1 skipped）**；`pnpm check` exit 0。
 7. **偏差与诚实边界**：
    - W3C 套件是读数而非合规声明：Turtle/TriG 仍缺长字符串、`[ … ]` 属性列表、集合 `( … )`、完整 RFC 3986 base 解析与完整 prefixed-name 字符集；RDF/XML、RDFa、JSON-LD、OWL 等语法无权威套件读数。
    - `rdfxml` 导出拒绝 27 个期望图属于语法不可表示（非 NCName 的 IRI 不能写成 XML 元素名、C0 控制字符在 XML 1.0 不允许、空图无可写三元组）；这些是规范边界而非解码/编码缺陷。
    - 套件不随仓库分发，读数可在有网络时重跑；无套件时 pytest 跳过而不是冒充通过。
    - `cortex-playground` 的 convert 不做跨格式二次转换、不做表→图提升、不做批量与浏览器端转换。
-8. **仍未做**：Turtle/TriG 完整语法（长串、属性列表、集合、base 解析）；RDF/XML、RDFa、JSON-LD、OWL Functional/XML、SKOS、SHACL、SPARQL 结果、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OBO Graphs 输入解码器；OKF 解码器；DSN/Wiki/CodeGraph/计划轨迹；JSON-LD compacting、OWL 完整结构映射；门户带脚本的工作台 UI 与上传转换界面。
+8. **CI 回归修复（round 185 第 2 个提交）**：首次推送的 `Verify library` 失败于
+   `packages/cortex-core/src/__tests__/export-census-gate.test.ts` 首个 census 子进程 30 s 超时（run
+   `52073786735`）。根因：`countCallers` 对每个符号用全新整词正则扫全部文件（约 3,000 符号 × 500 文件），
+   且 CLI 对 8 个包各重复一次 strip/import 闭包/索引准备；单次 census 本地 29 s、CI 越过 30 s。
+   `cortex-core/src/export-census.ts` 改为按文件一次建 token→文件索引并按同一 files 列表身份 WeakMap
+   记忆化准备（非 `[A-Za-z0-9_$]` 字符的符号名保留 pattern 回退），单次 census 29 s → 5.6 s、输出仅声明
+   行号漂移、`census:check` 仍 1,353 孤儿 / 34 组；census 门测试文件 24 项在 CI 上耗时 365 s（优化前；优化后本地 77 s）；新增
+   `export-census.test.ts` 2 项（重复测量复用准备、Unicode 名称回退）；`cortex-core` 114 文件 / 2,733
+   测试；8 包 vitest 11,339 测试 / 594 文件；`install-smoke` 5,549 KiB（core 1,252 KiB）。
+9. **仍未做**：Turtle/TriG 完整语法（长串、属性列表、集合、base 解析）；RDF/XML、RDFa、JSON-LD、OWL Functional/XML、SKOS、SHACL、SPARQL 结果、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OBO Graphs 输入解码器；OKF 解码器；DSN/Wiki/CodeGraph/计划轨迹；JSON-LD compacting、OWL 完整结构映射；门户带脚本的工作台 UI 与上传转换界面。

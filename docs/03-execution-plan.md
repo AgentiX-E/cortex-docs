@@ -13475,8 +13475,12 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   prefixed-name 字符集与 base 解析，如实记录不宣称全量合规。
 - **互验**：`test_export_interop.py` 15 项（新增 OBO Graphs YAML、OKF 信任字段与 `log.md`、空白节点图名、
   四种解码器回读）。
+- **CI 回归修复**：首推 `Verify library` 失败于 `export-census-gate.test.ts` 首个 census 子进程 30 s
+  超时（run `52073786735`）；`countCallers` 的平方级整词正则匹配与每包重复准备改为 token 索引 +
+  files 数组 WeakMap 记忆化（非 ASCII 名称保留 pattern 回退），单次 census 29 s → 5.6 s，census 门
+  测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项；`cortex-core` 2,733 测试。
 - **证据面**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
   `cortex-playground` 224 测试 / 18 文件、100×4；覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；
-  `manual:check` **12 页 / 110 例**；`install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**；导出普查
-  **1,353 孤儿 / 34 组**；8 包 vitest **11,337 测试 / 594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；全仓
+  `manual:check` **12 页 / 110 例**；`install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**；导出普查
+  **1,353 孤儿 / 34 组**；8 包 vitest **11,339 测试 / 594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；全仓
   `pnpm check` 各门禁通过；SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。

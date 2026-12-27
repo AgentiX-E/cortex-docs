@@ -4891,9 +4891,12 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   诚实边界：W3C 读数来自可重跑的 `tools/w3c-rdf-suite.py`（套件不随仓分发，无套件时 pytest skip）；Turtle 长串/
   属性列表/集合、prefixed-name 字符集与完整 RFC 3986 base 解析仍为缺口；RDF/XML 的 27 个拒绝属语法不可表示
   （非 NCName IRI、C0 控制字符、空图）。
+- **CI 回归修复**：首推 `Verify library` 失败于 census 门测试 30 s 超时（run `52073786735`）；
+  `countCallers` 改为 token→文件索引 + files 列表 WeakMap 记忆化准备，单次 census 29 s → 5.6 s，
+  census 门测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项（`cortex-core` 2,733 测试）。
 - **验收**：`cortex-export` 107 测试 / 7 文件、100×4；`cortex-ingestion` 340 测试 / 30 文件、100×4；
   `cortex-playground` 224 测试 / 18 文件、100×4；`test_w3c_rdf.py` 10 项；`test_export_interop.py` 15 项；全仓
   `pnpm check` 各门禁通过；覆盖率门 404 文件 × 4 维（28 exempt）；`manual:check` 12 页 / 110 例；`install-smoke`
-  8 包 / 1,320 文件 / 5,547 KiB；导出普查 1,353 孤儿 / 34 组；8 包 vitest 11,337 测试 / 594 文件；
+  8 包 / 1,320 文件 / 5,549 KiB；导出普查 1,353 孤儿 / 34 组；8 包 vitest 11,339 测试 / 594 文件；
   `test:tools` 4,690 passed / 50 skipped / 331 subtests。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

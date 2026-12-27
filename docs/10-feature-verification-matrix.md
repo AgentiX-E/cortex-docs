@@ -758,8 +758,11 @@
   导出 414×6：五格式 413/1 refused/0 failed、rdfxml 387/27 refused/0 failed，合计 2452/2484；Turtle 失败簇为
   长串、属性列表、集合、prefixed-name 字符集、base 解析。
 - **互验**：`test_export_interop.py` 15 项（OBO Graphs YAML、OKF 信任与 `log.md`、空白节点图名、四解码器回读）。
+- **CI 回归修复**：首推 `Verify library` 失败于 `export-census-gate.test.ts` 30 s 超时（run `52073786735`）；
+  `countCallers` 改为 token 索引 + files 列表 WeakMap 记忆化准备，单次 census 29 s → 5.6 s、census
+  门测试在 CI 上 365 s（优化前；本地优化后 77 s）；新增 `export-census.test.ts` 2 项；`cortex-core` 114 文件 / 2,733 测试。
 - **证据面**：覆盖率门 **404 文件 × 4 维**（28 exempt、0 ratcheted）；`manual:check` **12 页 / 110 例**；
-  `install-smoke` **8 包 / 1,320 文件 / 5,547 KiB**；导出普查 **1,353 孤儿 / 34 组**；8 包 vitest **11,337 测试 /
+  `install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**；导出普查 **1,353 孤儿 / 34 组**；8 包 vitest **11,339 测试 /
   594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；`format` 与全仓 `pnpm check` 各门禁通过。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
   **¥1090.109243**。
