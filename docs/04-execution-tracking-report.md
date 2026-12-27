@@ -62007,6 +62007,19 @@ OAEI `ra1`、LLMs4OL Task A/B、SHACL 1.0/1.2 173/173、OWL 2 RL 78/78、规模�
 
 **二、判定与后续**：按 §5.1 关闭常数宽度轴（`MR` ≤ +1）；`PREREGISTRATION-TURN-WIDTH.md` 已写入 §8 Outcome 并把状态改为 `decided`（不采纳）。下一步候选是 §5.1 点名的分配器（per-question widths），不是另一个常数；预登记台账从 24 closed / 3 open 变为 **25 closed / 2 open**（余 `SELF-INDEX-REGISTERED`、`ASSUMPTION-LEDGER`），`prereg-status.mjs --check` 输出 `GATE PASS`。DISO 发布读数保持 **0.9535**（+0.0835 vs LogMapLLM 0.870），能力台账 44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap，验收矩阵 46 条（`P1` unrun）。
 
+- CI 首发与修复：cortex 首发 `a85b08b9` 的 Verify 在 `pnpm test:tools` 4 项失败——
+  `test_parquet_interop.py` 3 项因 CI 安装的 pyarrow 版本默认写 Data Page V2（本地 26.0.0 默认 V1）→
+  测试显式 `data_page_version="1.0"` 锁定写端；`test_readings_census.py` 1 项因新增
+  `packages/cortex-playground/test/browser/cards-run.json` 未登记且 `docs/COMMITTED-READINGS.md` 未
+  重生成 → 登记为 `recomputed`（`browser` in `verify.yml`），给 `cards-probe.mjs` 增加 `--check`
+  只读比较模式（检查名/顺序/结果与重启、收敛标记），verify.yml browser 作业新增比较步骤并把
+  `/tmp/fresh-cards-run.json` 纳入 artifact，`pnpm readings:write` 重生成 30 条读数；
+  cortex-docs 首发 `f36b5940` check-analysis-record success；修复后 cortex `67687125` 的
+  `Verify`（含 library / browser / browser-firefox / postgres 四作业）、`Push on master` 与
+  Graph Update 全部 success。
+- 告警面：cortex open issues 0 / open PR 0 / Dependabot 0 / code-scanning 0（复扫后）/
+  secret-scanning 0；cortex-docs open issues 0 / open PR 0（后三接口 403/404，与往轮一致）。
+
 **三、成本**：run `50853748071` 实际 **¥16.714613**（`llmUsage`：5,361 calls、29,396,566 prompt tokens、28,335,120 cache hit、2,974,899 completion；按 deepseek-chat 0.2/2/3 CNY per M 计）；两侧账单 baseline 8.051341 / feature 8.100732 CNY，比率 1.006135。三次失败派发（`50800518041`、`50815989679`、`50833114456`）投影合计 ¥51.48 仍待确认。累计已确认 **¥322.935764**。
 
 **四、六问回写（§236.313）**：① 完备性：能力台账 **44 行 = 32 product（10 gated）/ 2 blocked / 10 instrument / 0 gap**；验收矩阵 46 条（`P1` unrun）；DISO 发布读数 **0.9535**。② 竞品：DISO Task 1 公开表不变，cortex **0.9535 居首（+0.0835 vs LogMapLLM 0.870）**。③ 新证据：`width` 配对在真实全量 500×4 上干净执行（F3/F4/F5 全过、F2 过），但 `MR` 仅 +0.5 题（首遍 −1），截断带是难题标记而非错误原因；`resolution=layered` 下金标带宽度列不可读，sweep 的 94.16% 以旧 102-`MR` 臂拟合。④ 成本：本次 **¥16.714613**，累计已确认 **¥322.935764**（另三次失败投影 ¥51.48 待确认）。⑤ 位置与差距：DISO Task 1 `R+` micro F1 **0.9535**（SOTA）；LME-S 93.45% vs Recallium 98.41%；MR 84.30%（制品 89.26%）vs MemCog 92.48%；L4 仪器 SH 84.50% / MH 50.75% vs 论文最佳 54% / ≤28%；整体可发布信号=**否**。⑥ 下一步：per-question width 分配器先 ¥0 离线评估；`SELF-INDEX-REGISTERED` 与 `ASSUMPTION-LEDGER` 逐项决定；DISO 更窄精度规则与个体→属性通道（先 ¥0 离线）；强模型差距；`supersede` 修复；六集重排候选；真实 npm 发布（用户执行）。

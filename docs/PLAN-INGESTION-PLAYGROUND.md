@@ -1204,8 +1204,14 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    `decode-failed 'parquet: missing the PAR1 header or footer magic'`。第一项按 CLI summary 核对
    `table` 为排序后的列名（CLI 的 `table` 字段是排序集合，不是 schema 序），文本断言通过直连
    `parquetAdapter.decoder` 的短 node 脚本打印 chunk 文本逐行核对。`pyarrow>=18,<30` 已声明进
-   `tools/requirements-dev.txt`（本地 26.0.0 实跑 4 passed）。`verify.yml` 的 Node 作业在
-   `pnpm test:tools` 之前已有 pip 安装 dev requirements，无需额外步骤。
+   `tools/requirements-dev.txt`（本地 26.0.0 实跑 4 passed）；所有 `write_table` 显式
+   `data_page_version='1.0'`（CI 安装的 pyarrow 默认写 Data Page V2 曾致 3 项互操作失败，锁定写端后
+   跨版本稳定）。`verify.yml` 的 Node 作业在 `pnpm test:tools` 之前已有 pip 安装 dev requirements，
+   无需额外步骤。`test/browser/cards-run.json` 登记进 `tools/committed-readings.json` 为 `recomputed`
+   （job `browser`），`cards-probe.mjs` 增加 `--check --committed --fresh` 只读比较模式（比较检查
+   名/顺序/结果与 `survivesRestart`/`converged`，不比临时 origin 端口与 bundle 字节数），verify.yml
+   browser 作业新增比较步骤并把 `/tmp/fresh-cards-run.json` 纳入 artifact，`docs/COMMITTED-READINGS.md`
+   重生成后 30 条（12 one-shot / 9 recomputed / 9 input）。
 5. **门禁读数（第 182 轮落地后）**：`cortex-playground` 200 tests / 17 files（`card-vault.test.ts`
    18 新增；`server.test.ts` 两处依赖墙上时钟的审批测试改为注入 `2026-12-26T12:00:00Z` 时钟——
    原硬编码 `expiresAt: 2026-12-27T00:00:00Z` 在沙箱时钟跨过该时刻后把合法决定判成 410，属时间炸弹
