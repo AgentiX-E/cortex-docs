@@ -66614,3 +66614,17 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   `test:tools` **4,690 passed / 50 skipped / 331 subtests**；`docs:crosscheck` 82/83（1 skipped）；`format` 与全仓 `pnpm check` 各门禁通过。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
   **¥1090.109243**。
+
+## §236.386 第 186 轮：`cortex-ingestion` + `cortex-export` 合并为 `cortex-io`（7 包，契约不变）
+
+**零、结论先行**：本轮完成交换层合并——新建 `packages/cortex-io`（`src/ingestion/` 18 个解码器 + SPI/registry/assembly；`src/export/` 21 个导出格式 + 协商；根 barrel 与 `./ingestion`、`./export` 三个出口），彻底删除 `packages/cortex-ingestion` 与 `packages/cortex-export`，工作区由 8 包变 7 包；公开符号与 SPI/导出契约不变，调用方只改 specifier。全仓门禁通过：`cortex-io` **447 测试 / 37 文件、逐文件 100×4**；总计 **11,339 测试 / 594 文件**（总数不变）；`coverage:gate` **404 文件 × 4 维（29 exempt、0 ratcheted）**；`install-smoke` **7 包 / 1,320 文件 / 5,555 KiB**（`cortex-io` 180 文件 364 KiB）；`manual:check` **11 页 / 110 例 / 3 张契约表（93/93）/ 22 specifier**；导出普查 **1,353 孤儿 / 34 组**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；`docs:crosscheck` 82/83（1 skipped）；`publish-metadata` 7 包 × 13 规则 91 条全绿；`pnpm check` exit 0。SOTA 位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴 DISO `R+` micro F1 0.9656）；本轮刊例 **¥0**，累计 guard **¥1090.109243**。
+
+**一、合并细节**： `src/ingestion/` 与 `src/export/` 保留原有相对导入与测试；`package.json` 名称 `@agentix-e/cortex-io`、描述 200 字符以内、`exports` 增加 `./ingestion` 与 `./export`；`cortex-playground` 的 `package.json` 依赖与 `tsconfig.json` 引用收敛为一个；代码/测试内错误信息由 `cortex-export` 改为 `cortex-io` 并同步断言。
+
+**二、工具与基线**：`entry-guard` 守护三入口且均 portable（根 462,066 B = 451 KiB → 预算 487 KiB；ingestion 340,116 B = 332 KiB → 预算 358 KiB；export 121,086 B 默认 300 KiB；均按 1.08 余量规则记录）；`install-smoke` 列表 7 包；`cortex-ingest.mjs`、`w3c-rdf-suite.py`、`test_export_interop.py`、`test_parquet_interop.py`、`test_sql_interop.py` 导入 `packages/cortex-io/dist/index.js`；`rebuild-export-census-baseline.py` 分组映射改为 `cortex-io/src/export/`、`cortex-io/src/ingestion/assembly/`、`cortex-io/src/ingestion/`；覆盖率基线重键两包文件并新增 `cortex-io/src/index.ts` 的 `nothing-to-execute` 豁免，旧两包入口豁免改键为 `cortex-io/src/export/index.ts`、`cortex-io/src/ingestion/index.ts`、`cortex-io/src/ingestion/spi/contracts.ts`；`test_card_vault_vectors.py` 页数断言 12 → 11（示例数仍 110）；`core` 的覆盖注解扫描包清单 9 → 7（`cortex-io`）。
+
+**三、文档**：`cortex` 新增 `docs/DESIGN-CORTEX-IO.md`（合并理由、布局、SPI、18/21 格式、自研 vs npm、门禁）；`DESIGN-INGESTION-AND-PLAYGROUND.md` 与 `DESIGN-EXPORT.md` 顶部状态指向合并；根 `README.md` 两行包表合并为一行；`packages/cortex-io/README.md` 合并两包手册（703 行，原 110 个示例全部保留并通过 `manual:check`）；`packages/cortex-playground/README.md` 与 `tsconfig` 同步；`docs/USER-MANUAL.md` 无需改动（不引用旧包名）。`cortex-docs` 五处文档（本文件、`PLAN-INGESTION-PLAYGROUND.md` §42、`03-execution-plan.md`、`07-sota-v4-review-and-plan.md`、`10-feature-verification-matrix.md`）同步。
+
+**四、竞品与决定**：运行时依赖仍只有 `@agentix-e/cortex-core`，自研全部编解码器；rdflib 7.6 / PyYAML / obonet / W3C `rdf-tests` 仅作开发期 oracle。Jena / RDF4J 输入语法面更宽，本包差异为码点 span 锚定、闭词表具名拒绝、span/text 不变式与逐文件覆盖率门；不以格式数宣称 SOTA。
+
+**五、仍未做与下一步**：模板 24 项输入缺 19 项；Turtle/TriG 长串/属性列表/集合/base/prefixed 字符集；门户鉴权、多租户、带脚本工作台 UI、表→图提升与批量转换。下一轮优先 Turtle/TriG 语法完备与 RDF/XML 输入（接入 `w3c-rdf-suite.py` 出读数），并行推进门户上传转换界面。

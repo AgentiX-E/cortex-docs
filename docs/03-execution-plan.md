@@ -13487,3 +13487,13 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   `manual:check` **12 页 / 110 例**；`install-smoke` **8 包 / 1,320 文件 / 5,549 KiB**；导出普查
   **1,353 孤儿 / 34 组**；8 包 vitest **11,339 测试 / 594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；全仓
   `pnpm check` 各门禁通过；SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 186 轮：cortex-ingestion + cortex-export 合并为 cortex-io
+
+- **结构合并**：新建 `packages/cortex-io`（`src/ingestion/` + `src/export/` + 根 barrel；导出 root / `./ingestion` / `./export` 三个入口），彻底删除 `packages/cortex-ingestion` 与 `packages/cortex-export`，工作区 8 包 → 7 包；公开符号与 SPI/导出契约不变，调用方只改 specifier。
+- **适配**：`cortex-playground` 依赖收敛为一个 `@agentix-e/cortex-io`；`entry-guard` 守护三个入口（根 451 KiB → 预算 487 KiB、ingestion 332 KiB → 预算 358 KiB、export 默认 300 KiB）；`install-smoke` 7 包 1,320 文件 5,555 KiB（`cortex-io` 180 文件 364 KiB）；`publish-metadata` 91 条全绿；`w3c-rdf-suite.py`、`cortex-ingest.mjs`、互操作与套件测试路径迁移；`rebuild-export-census-baseline.py` 分组映射迁移。
+- **基线**：覆盖率基线重键两包目录并豁免新根 barrel（`nothing-to-execute`），门 **404 文件 × 4 维（29 exempt、0 ratcheted）**；导出普查基线重建，**1,353 孤儿 / 34 组** 不变。
+- **证据面**：`cortex-io` 447 测试 / 37 文件、逐文件 100×4；全仓 7 包 11,339 测试 / 594 文件；`manual:check` 11 页 / 110 例 / 3 张契约表 / 22 specifier；`docs:crosscheck` 82/83（1 skipped）；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **文档**：`cortex` 新增 `docs/DESIGN-CORTEX-IO.md`，两份旧设计文档加第 186 轮状态说明，根 README 包表合并，`packages/cortex-io/README.md` 合并两包手册（703 行、110 例不变），`cortex-playground/README.md` 更新；`cortex-docs` 五处同步。
+- **自研 vs npm**：运行时依赖仍仅 `@agentix-e/cortex-core`；rdflib/PyYAML/obonet/W3C 套件仅作开发期 oracle。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 ¥0，累计 guard ¥1090.109243。

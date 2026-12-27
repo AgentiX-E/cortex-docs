@@ -4903,3 +4903,10 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   8 包 / 1,320 文件 / 5,549 KiB；导出普查 1,353 孤儿 / 34 组；8 包 vitest 11,339 测试 / 594 文件；
   `test:tools` 4,690 passed / 50 skipped / 331 subtests。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 83 第 186 轮：交换层合并为 `cortex-io`，SOTA 位置不变
+
+- **产品/工程**：`cortex-ingestion` + `cortex-export` 合并为 `packages/cortex-io`（`src/ingestion/`、`src/export/`、根 barrel，root 与 `./ingestion`、`./export` 出口），两旧包彻底删除；工作区 7 包；公开契约不变，唯一变化是 import specifier。下游与工具（playground、entry-guard、install-smoke、publish-metadata、w3c-rdf-suite、互操作/套件测试、census/coverage 基线）全部适配；覆盖率门 404 文件 × 4 维（29 exempt）、`install-smoke` 7 包 1,320 文件 5,555 KiB、`manual:check` 11 页 110 例、`test:tools` 4,690 passed / 50 skipped / 331 subtests、`pnpm check` exit 0。
+- **测试**：`cortex-io` 447 测试 / 37 文件（340 + 107）、逐文件 100×4；全仓 11,339 测试 / 594 文件（总数不变）。
+- **竞品与 SOTA**：Jena / RDF4J 输入语法面仍更宽；我方差异在码点 span 锚定、闭词表具名拒绝与 span/text 不变式；W3C 套件读数保持解码 676/827、导出回环 2,452/2,484、0 failed。SOTA 位置不变：`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂；唯一 SOTA 轴仍是 DISO `R+` micro F1 0.9656。本轮 ¥0（累计 ¥1090.109243），无新实验。
+- **下一步**：按第 41 节路线，先补 Turtle/TriG 语法完备（长串、属性列表、集合、base、prefixed 字符集），再补 RDF/XML、OBO Graphs 输入、OKF 输入等（每项接入 `w3c-rdf-suite.py` 或互操作 oracle 验收）；门户侧继续推进上传转换 UI 与鉴权。

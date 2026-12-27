@@ -769,3 +769,11 @@
   594 文件**；`test:tools` **4,690 passed / 50 skipped / 331 subtests**；`format` 与全仓 `pnpm check` 各门禁通过。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，累计 guard
   **¥1090.109243**。
+
+## 44. 本轮更新（§236.386，第 186 轮）
+
+- **子包合并**：`cortex-ingestion`（18 个内置解码器 + SPI/registry/assembly）与 `cortex-export`（21 个导出格式 + 协商）合并为 `packages/cortex-io`；根 barrel 重导出两方向，`./ingestion` 与 `./export` 子路径可选；两旧包彻底删除，工作区 7 包。
+- **契约与接口**：SPI（`FormatId`/`Capability`/`SourceRef`/`Span`/`NormalisedChunk`/`ProbeResult`/闭词表 `Refusal` 11 项/`Decoder`）与导出 API（`exportKnowledge`/`exportMetadata`/`negotiate`/`ExportError` 5 codes）不变；`cortex-playground` 单一依赖 `@agentix-e/cortex-io`。
+- **验证**：`cortex-io` 447 测试 / 37 文件、逐文件 100×4；全仓 7 包 11,339 测试 / 594 文件；`coverage:gate` 404 文件 × 4 维（29 exempt、0 ratcheted）；`manual:check` 11 页 / 110 例 / 3 表 / 22 specifier；`install-smoke` 7 包 1,320 文件 5,555 KiB；导出普查 1,353 孤儿 / 34 组；`test:tools` 4,690 passed / 50 skipped / 331 subtests；`pnpm check` exit 0。
+- **格式覆盖**：输入 18（通用 13 + 图/本体 5：turtle/ntriples/nquads/trig/obo）；输出 21；模板 24 项输入目标已实现 5 项、仍缺 19 项（RDF/XML、RDFa、JSON-LD、OWL Functional/XML、OBO Graphs 输入、SKOS、SHACL、SPARQL 结果四格式、RIF/SWRL、R2RML、Common Logic/KIF、XTM、RuleML、BioPAX、OKF、DSN、Wiki、CodeGraph、计划轨迹）。
+- **SOTA/成本**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮 ¥0，累计 ¥1090.109243。
