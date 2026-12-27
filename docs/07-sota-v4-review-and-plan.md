@@ -4801,3 +4801,35 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
   （27 exempt）；`manual:check` 11 页 / 105 例；`install-smoke` 7 包 / 1,242 文件 / 5,382 KiB；导出普查
   1,294 孤儿 / 33 组。
 - **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。
+
+## 80 第 183 轮：跨标签页卡片仓库锁（E12）+ `sql` 解码器，SOTA 位置不变
+
+- **结论**：产品成熟度提升（门户卡片仓库补齐跨标签页写互斥并用真实 Chromium 双标签页消融证明丢更新/不丢
+  更新对照，闭合 E12；`cortex-ingestion` 内置解码器 12 → 13，SQL DDL 落地），SOTA 读数不变。
+- **跨标签页锁**：`card-vault.ts` 新增 `CardVaultLock`、`WebLockManagerLike`、`webLockPort(manager)`（非
+  manager 具名拒绝，exclusive 模式）与 `CardVaultOptions.lock?`（非函数具名拒绝）；锁名
+  `cortex-card-vault:<table>:<replica>`，每个队列任务（含 `read`）都在锁内运行，锁拒绝只 settle 调用方不
+  毒化队列，无 `lock` 时与 R182 逐字节一致。`cards-probe.mjs` 第三次 launch 用 CDP 开两个标签页共享同库，
+  `BroadcastChannel` 屏障（隐藏页定时器节流）驱动消融：无锁并发写只剩 1 张、有锁两张都在、锁下 forget 与
+  put 并发保墓碑与新卡；报告 22 项检查、`serialised: true`，`--check` 比较 `serialised`。
+- **解码器**：`sql.ts`——按码点 tokenizer（注释/单引号串/`""`/`` `` ``/`]]` 双写转义、未终止按码点具名拒绝）、
+  顶层 `;` 切句逐句独立、`CREATE TABLE`（列名→声明原文 cells、PK/UNIQUE/FK/CHECK/KEY/INDEX/CONSTRAINT 收集、
+  REFERENCES 规范化）、`CREATE VIEW` / `INDEX` / `TYPE … AS ENUM`、`COMMENT ON`（`block`）；不支持/畸形语句
+  具名拒绝且不隐藏其他语句；`test_sql_interop.py` 4 项以 Python `sqlite3` 真实执行 DDL 并核对表/列/索引/视图
+  名与解码器输出。
+- **SOTA 读数**：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）；仍非 SOTA
+  （Agent Zero 95.60、Mastra OM 94.87、Maximem 95.6、agentmemory V4 96.2、Recallium 98.4、同读者档
+  Recallium GPT-4o 90.2；DISO 0.9656 唯一 SOTA）。
+- **格式宽度**：内置 13 种（markdown/csv/tsv/jsonl/transcript/html/xml/eml/docx/xlsx/pdf/parquet/sql）+ SPI
+  可注入；相对 Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍**非 SOTA**，最快路径更新为：
+  DSN → Wiki → CodeGraph → 计划轨迹（SQL DDL 本轮已落）。
+- **外部证据**：PostgreSQL `CREATE TABLE` 产生式、sqlparser-rs（DataFusion）`Statement::CreateTable` /
+  `ColumnDef` / `ColumnOption` / `Dialect`、sqlglot、JSQLParser/Druid `CreateTable`；W3C Web Locks API
+  （`request(name, options, callback)` 回调 settle 自动释放、同源排队、exclusive/shared、ifAvailable/steal/
+  signal/query）、Dexie 跨事务无 CAS 静默丢更新、PouchDB/Automerge/Fireproof、WPT `web-locks/`（仅对照不冒充）；
+  诚实边界：未跑 WPT、未跑 sqlparser-rs 方言测试集，验收为本仓单测 + SQLite 真实执行 + Chromium 双标签页附查。
+- **验收**：`cortex-playground` 207 测试 / 17 文件、全可执行模块 100×4；`cortex-ingestion` 298 测试 / 26 文件、
+  全可执行文件 100×4；`test_sql_interop.py` 4 项；全仓 `pnpm check` 各门禁通过；覆盖率门 381 文件 × 4 维
+  （27 exempt）；`manual:check` 11 页 / 107 例；`install-smoke` 7 包 / 1,245 文件 / 5,405 KiB；导出普查
+  1,297 孤儿 / 33 组。
+- **成本**：本轮刊例 **¥0**；累计 guard **¥1090.109243**。

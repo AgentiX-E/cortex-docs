@@ -683,3 +683,31 @@
   `test:tools` **4,660 passed / 50 skipped / 331 subtests**；全仓 `pnpm check` exit 0。
 - **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
   累计 guard **¥1090.109243**。
+
+## 41. 本轮更新（§236.383，第 183 轮）
+
+- **`cortex-playground/src/card-vault.ts`（扩展，100×4，25 项测试）**：新增 `CardVaultLock = <T>(name, task) =>
+  Promise<T>`、`WebLockManagerLike`、`webLockPort(manager)`（非 manager/无 request 具名抛错，exclusive
+  `request(name, { mode: 'exclusive' }, task)`）与 `CardVaultOptions.lock?`（非函数 → `openCardVault needs a
+  lock function`）；锁名 `cortex-card-vault:<table>:<replica>`，每个队列任务（含 `read`）在锁内运行；无 `lock`
+  时与 R182 逐字节一致；锁拒绝只 settle 调用方、不毒化队列。导出 `webLockPort` 与两类型进 `index.ts`。
+- **`cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（扩展，真实 Chromium，22 项检查）**：
+  第三次 launch 经 CDP `/json/new` 开两个标签页共享同一 IndexedDB 库；`BroadcastChannel` 消息屏障替代延迟
+  （隐藏标签页 `setTimeout` 被节流）；`unlocked` 并发写只剩 1 张（丢失更新实证）、`locked`（`webLockPort(
+  navigator.locks)`）两张都在、锁下 `forget` 与 `put` 并发保墓碑与新卡；5 项新检查、`phases.crossTab`、
+  `summary.serialised: true`，`--check` 比较 `serialised`；`cards-run.json` 重生成（22/22）。
+- **`cortex-ingestion/src/adapters/structured/sql.ts`（第 13 内置解码器，100×4，27 项测试）**：格式 `sql` /
+  v1 / `.sql`、`.ddl`；按码点 tokenizer（`--`/`/* */` 注释、单引号串 `''`、`"…"`/`` `…` ``/`[…]` 双写转义、
+  未终止按码点具名拒绝）；顶层 `;` 切句逐句独立；`CREATE TABLE`（`symbol`、列名→声明原文 cells、
+  PK/UNIQUE/FK/CHECK/KEY/INDEX/CONSTRAINT、`references`/`indexes`）、`CREATE VIEW`/`INDEX`/`TYPE … AS ENUM`、
+  `COMMENT ON`（`block`）；不支持/畸形语句具名拒绝且不隐藏其他语句；注册并导出 `sqlAdapter`；
+  `tools/__tests__/test_sql_interop.py` 4 项：Python `sqlite3` 真实执行 DDL 并核对表/列/索引/视图名与解码器
+  输出、含 `COMMENT ON` 文件 7 chunks/7 anchors/0 refusals、`INSERT` 具名拒绝不隐藏前表、缺 `KEY` 的 `PRIMARY`
+  拒绝 exit 1。
+- **证据面**：`cortex-playground` **207 测试 / 17 文件**，全可执行模块 **100%×4**；`cortex-ingestion` **298 测试 /
+  26 文件**，全可执行文件 **100%×4**；覆盖率门 **381 文件 × 4 维**（27 exempt，0 ratcheted）；`manual:check`
+  **11 页 / 107 例**；`install-smoke` 7 包 / **1,245 文件 / 5,405 KiB**；导出普查 **1,297 孤儿 / 33 组**；
+  7 包 vitest **11,171 测试 / 582 文件**；`test:tools` **4,664 passed / 50 skipped / 331 subtests**；全仓
+  `pnpm check` 各门禁通过。
+- **SOTA**：位置不变（`S1` 94.55%、`C1` 5,947、`MR` 89.05% 注册臂），仍非 SOTA；本轮刊例 **¥0**，
+  累计 guard **¥1090.109243**。

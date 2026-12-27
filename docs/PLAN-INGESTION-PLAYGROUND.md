@@ -1227,3 +1227,90 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    余项（ZSTD/LZ4/BROTLI 等 codec、嵌套 schema、REPEATED、DELTA_* 编码、Data Page V2、INT96、
    加密/统计信息、parquet-testing 坏样本全套、BOOLEAN RLE 值编码）；OPFS 档浏览器探查；SQL DDL /
    DSN / Wiki / CodeGraph / 计划轨迹解码器。
+
+---
+
+## 33. 第 183 轮外部调研：SQL DDL 解码器（第 13 格式）与跨标签页卡片仓库锁（E12）
+
+1. **SQL DDL 解析（语法面与竞品实现）**：
+   - **语法来源**：PostgreSQL `CREATE TABLE` 文档的完整产生式是
+     `CREATE [ [ GLOBAL | LOCAL ] { TEMPORARY | TEMP } | UNLOGGED ] TABLE [ IF NOT EXISTS ] name ( [ { column_name data_type [ DEFAULT ... ] [ column_constraint ... ] | table_constraint | LIKE parent ... } [, ...] ] )`，
+     列约束为 `NOT NULL / NULL / CHECK / DEFAULT / GENERATED / UNIQUE / PRIMARY KEY / REFERENCES / IDENTITY`，
+     表约束为 `CHECK / UNIQUE / PRIMARY KEY / EXCLUDE / FOREIGN KEY`；MySQL 额外有内联 `KEY idx (col)`、`COMMENT '...'`、`AUTO_INCREMENT`、表尾 `ENGINE=...`；SQLite 的类型名是任意标识符序列（affinity 规则）。标准 SQL 标识符可用双引号（转义 `""`），MySQL 用反引号，SQL Server 用 `[...]`（转义 `]]`）；字符串单引号、`''` 转义；注释为 `--` 行注释与 `/* */` 块注释。
+   - **sqlparser-rs（Apache DataFusion 使用的 Rust 解析器）**：`Lexer → Token → Parser → Statement`；`Statement::CreateTable { name, columns: Vec<ColumnDef>, constraints, ... }`，`ColumnDef { name, data_type, options: Vec<ColumnOptionDef> }`，`ColumnOption` 枚举覆盖 `NotNull / Null / Default / Unique / ForeignKey / Check / PrimaryKey / ...`；通过 `Dialect`（`GenericDialect` / `AnsiDialect` / `PostgreSqlDialect` / `MySqlDialect`…）控制引号与保留字。要点是**token 来源位置 + 声明项列表**：列定义与表约束是同一层的两种项，这正是分块的天然边界。
+   - **sqlglot（tobymao，Python）**：`parse_one(sql, read=dialect)` 把 DDL 也解析成 expression 树，支持 transpile/optimizer；**JSQLParser（Java）/ Druid SQL parser** 的 `CreateTable` 持有 `TableElementList`，元素恰是 `ColumnDefinition` 与 `TableConstraint` 两类。三者共同验证了「一个 CREATE TABLE = 列定义列表 + 表约束列表」这一结构判断。
+   - **自研 vs 引入 npm 的取舍**：候选有 `node-sql-parser`（多方言、依赖较重、AST 不可控且分支无法被本仓 100% 覆盖门度量）、`sql-parser-cst`（保留 CST）。本仓全部解码器均零运行时依赖、按 100% statements/branches/functions/lines 验收；DDL 作为知识提取只需要表名/列名/类型/约束/注释等结构，不需要表达式求值与转译。因此**自研 tokenizer + 递归下降子集**：token 带精确码点位置（保证 span 重读不变量），未知语句/不支持的 CREATE 形态**具名拒绝**（`decode-failed 'sql: ...'`）而不是猜测。诚实边界：不是 SQL 处理器——不读 `ALTER` / `INSERT` / `SELECT`（具名拒绝）、不读 `CREATE TABLE ... AS` / `LIKE`、不解析 CHECK 表达式内部、不展开 `GENERATED` 表达式。
+   - **权威测试方法与资产**：SQLite 的 `sqlite3`（Python 标准库）可 `executescript` 真实执行 DDL 并用 `PRAGMA table_info` / `sqlite_master` 读回表与列，作为**生产者边界的互验**（与 `test_parquet_interop.py` 用 pyarrow 写真实文件同构）；参考是 PostgreSQL 文档、sqlparser-rs 的 `sqlparser_common.rs` 方言用例与 JSQLParser 的 `CreateTable` 测试。
+2. **跨标签页写串行化（Web Locks API 与竞品实践）**：
+   - **W3C Web Locks API**：`navigator.locks.request(name, options, callback)` 在获得锁后调用回调，回调返回的 Promise settle 时**自动释放**；同源内的其它标签页/worker/iframe 对同名锁排队；`mode` 可 `exclusive`（默认）或 `shared`；另有 `ifAvailable`（不等待，拿不到给 `null`）、`steal`、`signal`（AbortSignal 超时/中止）；`query()` 可观测 held/pending；持锁标签页关闭时锁自动释放。锁只作用于同源。本仓 `cortex-storage` 的 `writer-claim` 已用 `ifAvailable: true` 做「谁是 origin 写者」的**声明式选举**（不需要等待）；卡片仓库要解决的是「同一行读改写」的**阻塞式互斥**——对象不同：不是选主，而是把 `get → merge → put` 串成一个不可交错的临界区。
+   - **竞品/实践结论**：Dexie.js 依赖 IndexedDB 事务（同事务内对象存储互斥），但跨 `get()`/`put()` 两次事务没有 CAS/版本戳，多标签页并发写会**静默丢更新**（社区结论：无隐式版本戳、无 CAS、`onversionchange` 只通知 schema 变更）；Dexie 4 的 liveQuery 通过跨 tab 通知解决**读新鲜度**，不解决**写互斥**；PouchDB 用整份文档的版本树与冲突记录做复制层；Automerge/Fireproof 用 CRDT 合并而非锁；MDN 文档示例本身用 `navigator.locks.request` 做跨 tab 的 leader election / 资源串行化。本仓 `cards.ts` 已具备可交换、幂等的合并（版本向量 + `{counter, replica}` 戳 + delete-wins），所以锁只需要保护「读 → 写」这一个临界区，而不需要改变合并协议——这使「同页 Promise 链 + 跨页 Web Lock」两层串行化语义正交。
+   - **设计边界**：`CardVaultOptions.lock?: CardVaultLock`（`(name, task) => Promise<T>`），`webLockPort(manager)` 把 `navigator.locks` 适配为 `mode:'exclusive'` 的端口；锁名 `cortex-card-vault:<table>:<replica>`（不与 `cortex:writer:` 冲突）。无 `lock` 选项时行为与第 182 轮逐字节一致（向后兼容）；提供时整个读改写（含 `sync`）在锁内运行，抛出时锁自动释放、页面 Promise 链继续。精确约束：`webLockPort` 对 `manager.request` 的存在性具名校验；不提供超时/`steal`（不等待即放弃会重新引入丢更新，`steal` 会抢占正在写者）。
+   - **权威测试与消融**：WPT `web-locks/` 套件是本 API 的浏览器一致性标准（acquire / mode-exclusive / held / query / signal 等约 384 个 subtest，稳定测试近全绿），本仓不冒充 WPT 成绩；验收用真实 Chromium **两个标签页**（同 profile 同 origin、共用一个 IndexedDB 库）的对照实验：**无锁**并发写 → 两者都读到旧快照导致其中一张卡丢失（丢失更新的实证），**有锁**并发写 → 两张卡都在；再加入锁下 `forget` 与 `put` 并发 → 墓碑与新卡并存。这是对 E11 的消融验证，也把“跨标签页锁未声明”的边界闭合为 E12。
+3. **为什么这样切（R183）**：格式宽度继续走最便宜余项——SQL DDL（`.sql`/`.ddl`）；产品侧把 E11 遗留的跨标签页边界做成可度量的锁端口并用两标签页消融实验证明它有效，比再加一个页面更能提升「双端记忆存储协同」的成熟度。
+
+---
+
+## 34. 第 183 轮计划
+
+1. **`cortex-playground/src/card-vault.ts`（扩展，保持 100×4）**：
+   - 新增类型与导出：`CardVaultLock = <T>(name: string, task: () => Promise<T>) => Promise<T>`、
+     `WebLockManagerLike = { request(name: string, options: { readonly mode: 'exclusive' }, callback: () => Promise<unknown>): Promise<unknown> }`、
+     `webLockPort(manager: unknown): CardVaultLock`（校验 `request` 是函数，否则抛
+     `webLockPort needs a lock manager with request`）；`CardVaultOptions.lock?: CardVaultLock`。
+   - 选项校验：`lock` 提供但不是函数 → `openCardVault needs a lock function`。
+   - 锁名 `cortex-card-vault:${table}:${replica}`；`queue` 的每个任务在 `lock` 内执行（先拿锁再执行，页面链与跨页锁两层串行；失败只 settle 调用方）；不传 `lock` 时完全沿用原行为。
+   - 导出 `webLockPort` 进 `index.ts`（类型 `CardVaultLock`、`WebLockManagerLike` 同步导出）。
+2. **`card-vault.test.ts`（新增约 8 项，覆盖新增分支）**：`webLockPort` 校验 manager（null/缺 request）、传 `mode:'exclusive'` 与锁名、原样返回任务结果、任务抛错透传；`openCardVault` 拒绝非函数 lock；带 lock 的 put/forget/sync 都在锁内并先读后写；锁释放后页面链继续；锁名随 table 变体；失败后下个任务仍拿到锁。
+3. **真实 Chromium 双标签页消融探查（扩展 `test/browser/cards-probe.mjs` + `cards-page.html`）**：
+   - 新增第三阶段 `crossTab`（第三次 launch，两个 CDP target 同 profile/origin）：两页都
+     `openBrowserStorage({ tiers: ['idb'], idbDatabaseName: DB, onSecondTab: 'allow' })` 并各自打开
+     `replica: 'tabs'` 的 vault。
+   - **无锁对照**：两页用带延迟的 backend（`get`/`put` 各延迟若干毫秒）并发 `put('race-a')`/`put('race-b')`；
+     两页都读完才写 → 最终副本恰剩 1 张卡（丢失更新实证）。
+   - **有锁**：两页以 `webLockPort(navigator.locks)` 并发 `put('lock-a')`/`put('lock-b')` → 两张都在；
+     再并发 `forget('lock-a')`（页 1）与 `put('lock-c')`（页 2）→ 墓碑 `lock-a` 与 `lock-c` 并存，活跃卡数正确。
+   - 记录并断言第二页 `writer.acquired === false`（同库共享，非写者声明）、每页锁名为
+     `cortex-card-vault:playground:tabs`；`summary.serialised` 写入报告；`--check` 比较新增
+     `serialised` 标记；重新生成 `cards-run.json`。
+4. **`cortex-ingestion/src/adapters/structured/sql.ts`（新增，第 13 个内置解码器，100×4）**：
+   - 格式 `sql`，版本 `1`，扩展名 `.sql` / `.ddl`；探测：空 → `empty`；hint/扩展 → 0.95；跳过前导空白与注释后首个词为 `CREATE`（大小写不敏感）→ 0.85；否则 mismatch。
+   - tokenizer：word（含 `_`/`$`/非 ASCII）、quoted identifier（`"…"`/`` `…` ``/`[…]`，双写转义）、单引号串（`''` 转义）、number、punct（`( ) , ; .`）与其它单字符；`--` 行注释、`/* */` 块注释；未终止的串/标识符/块注释 → `decode-failed 'sql: unterminated ... at code point N'`。
+   - 语句切分：顶层 `;` 分割；每句 span 为首 token 起点到分号（含）或末 token 终点；`text` 为原文切片。
+   - 支持语句：
+     - `CREATE [OR REPLACE] [TEMP|TEMPORARY] TABLE [IF NOT EXISTS] [schema.]name ( … ) [表尾选项忽略]`：
+       项分两类——列定义（列名 + 类型原文 + 约束扫描）与表约束（`[CONSTRAINT n] PRIMARY KEY (cols)` / `UNIQUE (cols)` / `FOREIGN KEY (cols) REFERENCES t (cols)` / `CHECK (…)` / MySQL `KEY|INDEX name (cols)`）。
+       `kind:'symbol'`，`id: table-<label>`（重复名加序号），`labels {role:'table', name, columns, ...(schema/temporary/primaryKey/unique/references/indexes)}`，
+       `cells` 为列名 → 列声明原文（trim 后的切片）。
+     - `CREATE [OR REPLACE] [TEMP|TEMPORARY] VIEW [IF NOT EXISTS] [schema.]name [(cols)] AS <query>`：
+       `role:'view'`，`cells {name, ...(columns), query}`。
+     - `CREATE [UNIQUE] INDEX [CONCURRENTLY] [IF NOT EXISTS] name ON [schema.]table (cols) [WHERE …]`：
+       `role:'index'`，`cells {name, table, columns, unique}`。
+     - `CREATE TYPE [schema.]name AS ENUM ('a', …)`：`role:'enum'`，`cells {name, values}`。
+     - `COMMENT ON TABLE|COLUMN|VIEW|INDEX <target> IS 'text'`：`kind:'block'`，`role:'comment'`，`cells {target, comment}`。
+   - 拒绝（`decode-failed 'sql: …'`，逐句收集，不中断其它合法语句）：未知/不支持语句（`unsupported statement "INSERT" at code point N`）、`CREATE TABLE … AS`/`LIKE`、无列清单、无列、列无类型、重复列名、括号不平衡、`CREATE TABLE/VIEW/INDEX/TYPE` 缺名/缺子句、`COMMENT ... IS NULL` 等；空文件 / 只有分号 → `empty 'sql source has no statements'`。
+5. **互操作验收 `tools/__tests__/test_sql_interop.py`**：用 Python 标准库 `sqlite3` 执行同一份 DDL（表、约束、索引、视图、注释），用 `sqlite_master` / `PRAGMA table_info` 核对表/列/索引/视图与解码器输出的 `cells` 表列集合一致；再对含非 DDL 语句的文件断言 `decode-failed` 具名拒绝与 exit 1。
+6. **文档与门禁**：`cortex` 英文设计稿（头部 thirteen slices / round 183、§4 `sql` 行与段、§7.8 补跨标签页锁、§9 E12 行并闭合、§10 读数）、README 与两包 README（编译示例，`manual:check` 例数）、普查重建、`pnpm check` exit 0；`cortex-docs` 本文件 §33/§34 + 落地记录、`03`/`04`/`07`/`10`；`cards-run.json` 重生成并同步读数登记；CI 全绿、告警复核。
+7. **未做（下一步）**：SQL DDL 余项（`ALTER TABLE`、`CREATE TABLE AS`、分区表、函数/触发器/过程、MySQL 全量语法、方言差异表）；跨设备传输/加密静态存储/服务鉴权；卡与 `cortex-memory` 记录关联；DSN/Wiki/CodeGraph/计划轨迹解码器；Parquet 嵌套/REPEATED/Data Page V2/INT96/更多 codec；LLM 提议器。
+
+---
+
+## 35. 第 183 轮落地记录
+
+1. **`cortex-ingestion` 第 13 个内置解码器 `sql`（`src/adapters/structured/sql.ts`，约 830 行，100×4）**：
+   - `sqlAdapter` 注册进 `builtin.ts`（第 13 位）、`index.ts` 导出、`spi/contracts.ts` 的格式注释补齐；格式 `sql` / 版本 `1` / 扩展名 `.sql`、`.ddl`；探测：空 → `emptyProbe`；hint 或扩展 → 0.95；tokenize 成功且首 token 为词 `CREATE`（大小写不敏感）→ 0.85；其余 mismatch。
+   - tokenizer 按码点切分：空白、`--` 行注释、`/* */` 块注释（未闭合 → `unterminated block comment at code point N`）、word（`[A-Za-z_$]` 起，`[A-Za-z0-9_$]` 或 >0x7f 续）、number、punct `( ) , ; .`、单引号串（`''` 转义，未闭合 → `unterminated string literal at code point N`）、三种引用标识符 `"…"` / `` `…` `` / `[…]`（双写闭合字符转义，含 `]]`；未闭合 → `unterminated quoted identifier at code point N`）。
+   - 语句按顶层 `;` 切分，`span` 为首 token 起点到分号（含）或末 token 终点，`text` 为原文切片；空 / 仅分号 / 仅注释 → `empty 'sql source has no statements'`。
+   - `CREATE [OR REPLACE] [TEMP|TEMPORARY] TABLE [IF NOT EXISTS] [schema.]name ( … )` → `symbol`，`id: table-<qualified>`（重名 `-2`/`-3`），`labels { role:'table', name, columns, schema?, temporary?, primaryKey?, unique?, references?, indexes? }`，`cells` 列名→列声明原文；列类型取到首个约束关键字（`COLUMN_CONSTRAINT` 集合）；表约束 `PRIMARY KEY` / `UNIQUE [KEY|INDEX] [name]` / `FOREIGN KEY [name] … REFERENCES` / `CHECK (…)` / MySQL `KEY|INDEX [name]`；`REFERENCES` 记 `col -> t(cols)`，`KEY`/`INDEX` 记 `name(cols)` 或 `cols`；列级 `REFERENCES t`（可无列清单）也收集；表尾 `ENGINE=…` 忽略。
+   - `CREATE VIEW … AS <query>`（`role:'view'`，可选列清单）、`CREATE [UNIQUE] INDEX [CONCURRENTLY] … ON table (cols) [WHERE]`（`role:'index'`，`cells {name, table, columns, unique}`）、`CREATE TYPE … AS ENUM (…)`（`role:'enum'`，`cells {name, values}`）、`COMMENT ON TABLE|COLUMN|VIEW|INDEX <target> IS '<text>'`（`kind:'block'`，`role:'comment'`，`labels.target` 如 `table:app.users`、`column:app.users.email`，`cells {target, comment}`，`''` 反转义）。
+   - 具名拒绝（均 `decode-failed 'sql: …'`，逐句 try/catch，不隐藏同文件后续合法语句）：`unsupported statement "<HEAD>" at code point N`、`CREATE TABLE needs a name at code point …`、`CREATE TABLE "t" has no column list` / `declares no columns` / `has a column definition starting with "…"` / `column "x" in table "t" has no type` / `declares column "x" twice`、`uses AS|LIKE, which this decoder does not read`、`has PRIMARY without KEY` / `FOREIGN without KEY` / `has a foreign key without REFERENCES` / `has a CONSTRAINT with no name` / `has an unsupported constraint starting with "…"`、`readParenItems` 的 `needs a parenthesised list` / `has an empty item` / `has a trailing comma` / `has unbalanced parentheses`、VIEW 的 `has no AS clause` / `empty query`、INDEX 的 `has no ON clause` / `the table of index "ix" needs a name…` / `the column list of index "ix" needs a parenthesised list`、TYPE 的 `uses a form other than AS ENUM…` / `needs a parenthesised list` / `has an enum value that is not a string literal` / `has an empty enum`、COMMENT 的 `needs ON after COMMENT` / `COMMENT ON <X> is not read` / `COMMENT ON COLUMN "x" names no table` / `has no IS clause` / `has no comment string` / `IS NULL is not read` / `needs a string literal`、`CREATE OR expects REPLACE`、`CREATE UNIQUE is only read before INDEX`、`unsupported statement "CREATE <OBJ>"`、单独 `CREATE` → `unsupported statement "CREATE nothing"`。
+2. **`cortex-playground` 跨标签页锁端口（`card-vault.ts` 约 230 行，100×4）**：
+   - 新增导出 `CardVaultLock = <T>(name: string, task: () => Promise<T>) => Promise<T>`、`WebLockManagerLike`、`webLockPort(manager: unknown): CardVaultLock`（非 manager / 无 request → `webLockPort needs a lock manager with request`；内部 `locks.request(name, { mode: 'exclusive' }, task)`）；`CardVaultOptions.lock?: CardVaultLock`（提供但非函数 → `openCardVault needs a lock function`）。
+   - 锁名 `cortex-card-vault:${table}:${replica}`；队列任务 `gated = () => (lock === undefined ? body() : lock(lockName, body))`，`run = tail.then(gated, gated)`；无 `lock` 时行为与 R182 逐字节一致；锁拒绝只 settle 调用方、不毒化队列；`read` 也走同一队列与锁。
+   - `index.ts` 导出 `webLockPort` 与类型；头部导语加 "with an optional cross-tab lock"。
+3. **真实 Chromium 双标签页消融（`cards-probe.mjs` + `cards-page.html`，22 项检查全过）**：
+   - 偏差（如实记录）：① 首版用带 `setTimeout` 延迟的 backend 制造交错，但在同一 Chromium 的隐藏标签页里定时器被节流，两页实际完全串行（`locked` 出现 4 张），改为 `BroadcastChannel('cortex-cards-probe')` 消息屏障（`arrive`、`holding`/`requesting`），`waitFor` 5s 超时并拒绝（附 seen inbox）；② 快照读 op 不经屏障 backend（直接用 `opened.storage`）；③ 每页在 `put` 后还有一次锁内 `read`，因此 `lockNames.length === 4`（原计划按 2 估算）；④ 两页共享同库时第二页 `writer.acquired === false`（原计划断言两页 writer 一真一假，实现为 `(first.acquired===true) !== (second.acquired===true)`）。
+   - 读数：`cards-run.json` `summary {checks:22, passed:22, failed:0, survivesRestart:true, converged:true, serialised:true}`；无锁并发后副本只剩 `race-a`（丢失 `race-b` 之一），有锁后 active 为 `['lock-a','lock-b','race-a']`，锁下 forget/put 并发后 active `['lock-b','lock-c','race-a']`、deleted `['lock-a']` 文本 `''`；两页 tier 均 `idb`；报告新增 `phases.crossTab`，`--check` 比较 `serialised`。
+   - 第五项新检查名：`two tabs share the IndexedDB tier with one origin claim between them`、`two unlocked tabs lose one of two concurrent writes`、`the lock port names the vault row in both tabs and the unlocked path takes no lock`、`with the web lock both concurrent writes survive`、`a locked forget and a locked put keep both the tombstone and the new card`。
+4. **测试与互验**：`cortex-ingestion` 298 tests / 26 files（`sql.test.ts` 27 新增，100×4）；`cortex-playground` 207 tests / 17 files（`card-vault.test.ts` 25，新增 7 项覆盖 `webLockPort` 拒绝/传参/透传、锁名随 table/replica 变化、有锁/无锁双仓库丢更新对照、锁拒绝后队列存活、锁内同步 read）；`tools/__tests__/test_sql_interop.py` 4 项通过（SQLite `executescript` + `sqlite_master` / `PRAGMA table_info` 与解码器输出比对；含 `COMMENT ON` 的 CLI 摄入 7 chunks / 7 anchors / 0 refusals；`INSERT` 被具名拒绝且不隐藏前表；缺 `KEY` 的 `PRIMARY` 拒绝 exit 1）。
+5. **门禁读数（第 183 轮落地后）**：`manual:check` 11 pages / 107 examples（+2：sql 示例、带锁 vault 示例）；`census:check` 1,297 orphans / 33 groups（新增 `CardVaultLock`、`WebLockManagerLike`、`webLockPort` 记入 `playground-surface`，无移除）；`install-smoke` 7 packages / 1,245 files / 5,405 KiB（ingestion 108 files 226 KiB，playground 63 files 131 KiB）；`coverage:gate` 381 files / 27 exempt / 0 ratcheted；`docs:crosscheck` 82/83 标记（1 跳过）；`readings:check` 30 条；`ledger:check` 44 行 0 gap；`format` 全过；`pnpm check` 待 CI 确认。
+6. **仍未做**：SQL DDL 余项（`ALTER` / `DROP` / `CREATE TABLE AS` / 分区表 / 函数触发器等 `CREATE` 形态 / `SELECT` / PL 体）；跨设备传输、静态加密、锁超时/`steal`/`query`、服务鉴权；卡与 `cortex-memory` 记录关联；DSN / Wiki / CodeGraph / 计划轨迹解码器；Parquet 嵌套/REPEATED/Data Page V2/INT96/更多 codec；LLM 提议器与生成式问答。

@@ -66387,3 +66387,108 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
   与断流恢复；LLM 提议器（provider-agnostic，生成式问答沿用引用纪律）；Parquet 嵌套/REPEATED/Data Page V2/
   INT96/更多 codec 与 `parquet-testing` 坏样本。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价后另立预登记
   按需派发。
+
+---
+
+## §236.383 第 183 轮：跨标签页卡片仓库锁（E12 闭合）+ `sql` DDL 解码器，SOTA 位置不变
+
+**一、本轮完成内容**
+
+1. **`packages/cortex-playground/src/card-vault.ts`（扩展，100×4，25 项测试）**：新增
+   `CardVaultLock = <T>(name: string, task: () => Promise<T>) => Promise<T>`、`WebLockManagerLike { request(name,
+   { readonly mode: 'exclusive' }, callback): Promise<unknown> }`、`webLockPort(manager: unknown): CardVaultLock`
+   与 `CardVaultOptions.lock?: CardVaultLock`；`webLockPort` 对 null/undefined/字符串/数字/空对象/非函数 request
+   抛 `webLockPort needs a lock manager with request`，以 `{ mode: 'exclusive' }` 调 `manager.request(name,
+   options, task)` 并原样返回结果、任务抛错透传；`openCardVault` 对非函数 `lock` 抛 `openCardVault needs a lock
+   function`；锁名 `cortex-card-vault:${table}:${replica}`；队列任务 `gated = () => (lock === undefined ? body()
+   : lock(lockName, body))`、`run = tail.then(gated, gated)`；无 `lock` 时行为与 R182 逐字节一致；锁拒绝只
+   settle 调用方、不毒化队列（下一 put 仍成功）；`read` 同链同锁。`index.ts` 导出 `webLockPort` 与两类型，
+   头部导语加 "with an optional cross-tab lock"。
+2. **`packages/cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（扩展，真实 Chromium，22 项
+   检查）**：bundle 入口加 `webLockPort`；新增 `openTab`（CDP `/json/new`）与第三次 launch 的 `crossTab` 阶段：
+   同一 Chromium 两个标签页、同一 IndexedDB 库（`onSecondTab: 'allow'`）、同一 `replica: 'tabs'`；页面内
+   `BroadcastChannel('cortex-cards-probe')` 作屏障（隐藏标签页 `setTimeout` 被节流到约 1s，不能依赖延迟；`waitFor`
+   5s 超时并拒绝、附 seen inbox）；`unlocked`：race-a vs race-b 无锁并发写 → 最终副本只剩 1 张（丢失更新实证）；
+   `locked`：`webLockPort(navigator.locks)` 下 lock-a vs lock-b 并发 → 两张都在；`forget`：锁下 forget lock-a
+   与 put lock-c 并发 → 墓碑与新卡并存；5 项新检查：`two tabs share the IndexedDB tier with one origin claim
+   between them`、`two unlocked tabs lose one of two concurrent writes`、`the lock port names the vault row in both
+   tabs and the unlocked path takes no lock`、`with the web lock both concurrent writes survive`、`a locked forget
+   and a locked put keep both the tombstone and the new card`；`summary.serialised` 写进报告，`--check` 比较
+   `serialised`；报告新增 `phases.crossTab`，note 改为三次 launch；`cards-run.json` 重生成
+   （`{checks:22, passed:22, failed:0, survivesRestart:true, converged:true, serialised:true}`）。
+3. **`packages/cortex-ingestion/src/adapters/structured/sql.ts`（新增，第 13 内置解码器，约 830 行，100×4，27
+   项测试）**：格式 `sql` / 版本 `1` / 扩展名 `.sql`、`.ddl`；探测空 `emptyProbe`、hint/扩展 0.95、
+   `looksLikeDdl`（tokenize 成功且首 token 词 `CREATE`，大小写不敏感）0.85、否则 mismatch；按码点 tokenizer
+   （空白；`--` 行注释与 `/* */` 块注释，未闭合 `unterminated block comment at code point N`；单引号串 `''`
+   转义，未闭合 `unterminated string literal at code point N`；`"…"`/`` `…` ``/`[…]` 引用标识符双写闭合字符转义
+   含 `]]`，未闭合 `unterminated quoted identifier at code point N`；word、number、punct `( ) , ; .`、`]`、
+   其它）；顶层 `;` 切句（末句无分号以末 token 结束），`span` 首 token 起点到分号终点/末 token 终点，`text`
+   为码点切片；空/仅分号/仅注释 → `empty 'sql source has no statements'`；每句 try/catch 收集
+   `decode-failed 'sql: <message>'`、不中断后续语句；`CREATE [OR REPLACE] [TEMP|TEMPORARY] TABLE [IF NOT
+   EXISTS] [schema.]name (…)`（`symbol`、`id: table-<qualified>` 重名 `-2/-3`、`labels {role:'table', name,
+   columns, schema?, temporary?, primaryKey?, unique?, references?, indexes?}`、`cells` 列名→列声明原文；列类型
+   到首个约束关键字 `COLUMN_CONSTRAINT`；表约束 `[CONSTRAINT n] PRIMARY KEY / UNIQUE [KEY|INDEX] [name] /
+   FOREIGN KEY [name] (…) REFERENCES / CHECK (…) / KEY|INDEX [name]`，`references` 记 `col -> t(cols)`、
+   `indexes` 记 `name(cols)` 或 `cols`；列级 `REFERENCES t[(cols)]` 也收集；表尾 `ENGINE=…` 忽略）；
+   `CREATE VIEW … AS <query>`（`role:'view'`、可选列清单）；`CREATE [UNIQUE] INDEX [CONCURRENTLY] [IF NOT
+   EXISTS] [schema.]name ON [schema.]table (cols) [WHERE]`（`role:'index'`、`cells {name, table, columns,
+   unique}`）；`CREATE TYPE [schema.]name AS ENUM ('a', …)`（`role:'enum'`、`cells {name, values}`）；`COMMENT ON
+   TABLE|COLUMN|VIEW|INDEX <target> IS '<text>'`（`block`、`role:'comment'`、`labels.target` 如
+   `column:app.users.email`、`cells {target, comment}`、`''` 反转义）；具名拒绝覆盖 unsupported statement
+   （`INSERT`/`SELECT`/`DROP`/`CREATE FUNCTION`/单独 `CREATE` → `CREATE nothing`）、缺名/缺列清单/无列/无类型/
+   重复列/`AS|LIKE`、`PRIMARY`/`FOREIGN` 缺 `KEY`、CONSTRAINT 无名、未知约束、括号空项/尾逗号/不平衡/缺括号、
+   VIEW 缺 AS/空查询、INDEX 缺 ON/缺表/缺列清单、TYPE 非 AS ENUM/缺括号/非字符串值/空 enum、COMMENT 缺 ON/未知
+   对象/COLUMN 缺表/缺 IS/缺串/`IS NULL`/非串、`CREATE OR` 缺 REPLACE、`CREATE UNIQUE` 仅 INDEX 前、未知
+   `CREATE <OBJ>`；注册进 `registry/builtin.ts`（第 13 位）并导出 `sqlAdapter`，`spi/contracts.ts` FormatId
+   注释补 `sql`。
+4. **互操作验收**：`tools/__tests__/test_sql_interop.py` 4 项：`sqlite3.connect(':memory:').executescript`
+   执行含 `orgs`/`users`（`CONSTRAINT users_pk PRIMARY KEY (id)`、`UNIQUE (org_id, email)`、`CHECK (score >= 0)`、
+   列级 `REFERENCES orgs(id)`）、`CREATE UNIQUE INDEX users_email_idx`、`CREATE VIEW active_users` 的 schema，
+   用 `sqlite_master` 对象名、`PRAGMA table_info` 列与解码器输出（id/kind/labels/cells/text 切片）逐项比对；
+   含 enum 与两条 `COMMENT ON` 的文件经 CLI 摄入 7 chunks / 7 anchors / 0 refusals；`INSERT` 被具名拒绝
+   （`sql: unsupported statement "INSERT" at code point 28`）且同文件表仍出（code 0）；`PRIMARY (a)` 缺 `KEY`
+   → exit 1 且 summary 只有 `{ok: false, refusals: [...]}`。实现期修掉：`node -e` 的 `--` 选项分隔、chunks
+   实际 7 非 6、全拒绝时 CLI 只输出 `{ok, refusals}` 且 exit 1。
+5. **文档与普查**：`cortex` 英文设计稿（头部 thirteen slices through round 183、新增 Round 183 行、§4 `sql` 行
+   与段、§7.8 跨标签页锁与双标签页消融/外部引用/边界、§9 E12 行与闭合段、§10 Status after round 183）、根
+   README、两包 README（+2 可编译示例，`manual:check` 107 例）；`cortex-docs` 本文件、`PLAN-INGESTION-
+   PLAYGROUND.md`（§33 外部调研/§34 计划/§35 落地）、`03`、`07 §80`、`10 §41`；导出普查基线重建 1,297 孤儿 /
+   33 组（新增 `CardVaultLock`/`WebLockManagerLike`/`webLockPort` 记入 `playground-surface`，无移除）。
+
+**二、验证**
+
+- `cortex-playground`：**207 测试 / 17 文件**（`card-vault.test.ts` 25），全可执行模块
+  statements/branches/functions/lines **100/100/100/100**；真实 Chromium 探查 22/22、`--check` 自比
+  `serialised: true`。
+- `cortex-ingestion`：**298 测试 / 26 文件**（`sql.test.ts` 27 新增），`sql.ts` **100×4**；`tools/__tests__/
+  test_sql_interop.py` 4 项通过。
+- 全仓 `pnpm check` 各门禁通过（该次运行仅最后一步 `format` 因 `sql.test.ts` 未按 prettier 排版而失败，已
+  `prettier --write` 修复并复跑通过）；7 包 vitest **11,171 测试 / 582 文件**（core 2,731/114、ai 514/29、
+  storage 195/15、ingestion 298/26、eval 4,652/198、memory 2,574/183、playground 207/17）；`test:tools`
+  **4,664 passed / 50 skipped / 1 warning / 331 subtests**；`coverage:gate` **381 文件 × 4 维**（27 exempt、
+  0 ratcheted；ingestion 33 文件 100.00×4、playground 18 文件 100.00×4）；`manual:check` **11 页 / 107 例**；
+  `install-smoke` **7 包 / 1,245 文件 / 5,405 KiB**（ingestion 108 文件 226 KiB、playground 63 文件 131 KiB）；
+  `census:check` **1,297 孤儿 / 33 组**；`docs:crosscheck` 82/83（1 skipped，407 文档）；`readings:check` 30
+  （9 recomputed / 12 one-shot / 9 input）；`ledger:check` 44 行 0 gap；`format` 通过。
+
+**三、成本**
+
+- 本轮无付费派发：**本轮刊例 ¥0**；**累计 guard 基数 ¥1090.109243**（无变动）。
+
+**四、位置与下一步**
+
+- 矩阵 47 行状态不变；`release:signal` YES；台账 44 行 0 gap；npm 发布仍按指令冻结。E1–E12 闭合。门户现有：
+  闭合组件目录、能力地图（静态页 + 应用）、审批令牌、AG-UI run 面、上传读数面、单文件交互应用、持久审批队列
+  与 HTTP/SSE 服务、记忆卡片 CRDT 与双端同步（卡片路由）、浏览器持久卡片仓库（IndexedDB 跨重启 + 服务器同步
+  + 跨标签页 Web Lock 的真实 Chromium 证据）、抽取式知识问答、本体推理视图；仍未做：跨设备传输、加密静态
+  存储、锁超时/`steal`/`query`、卡与 `cortex-memory` 记录关联、服务鉴权/租户隔离、断流恢复、LLM 提议器、
+  OWL RL 规则引擎/外部推理器。
+- SOTA：`S1` 94.55%、`C1` 5,947、`MR` 89.05%（注册臂；`Z4B` 90.50% 未采纳）未变；仍非 SOTA（Agent Zero
+  95.60 −1.05、Mastra OM 94.87 −0.32、Maximem 95.6 −1.05、agentmemory V4 96.2 −1.65、Recallium 98.4 −3.85；
+  同读者档 Recallium GPT-4o 90.2 领先 4.35；DISO 0.9656 唯一 SOTA）。格式宽度：内置 **13 种** + SPI，相对
+  Unstructured（40+ 扩展名）/ Docling / Tika（1000+ 解析器）仍非 SOTA，最快路径更新为 **DSN → Wiki →
+  CodeGraph → 计划轨迹**（SQL DDL 本轮已落）。
+- 下一步（产品侧）：DSN 解码器（格式宽度余项中成本最低）；门户卡片-记忆关联与服务鉴权、断流恢复；LLM 提议器
+  （provider-agnostic，生成式问答沿用引用纪律）；SQL 余项（ALTER/DROP/SELECT/CTAS）；Parquet 嵌套/REPEATED/
+  Data Page V2/INT96/更多 codec 与 `parquet-testing` 坏样本。SOTA 轴：沿 R168 对 `MR` 残余做 0 CNY 离线定价
+  后另立预登记按需派发。

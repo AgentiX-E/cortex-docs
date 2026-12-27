@@ -13375,3 +13375,41 @@ published ¥15.1448、guard ¥51.0307；累计 guard 基数 ¥1090.109243。落�
   **271 测试 / 25 文件**、全可执行文件 **100×4**；覆盖率门 **380 文件 × 4 维**（27 exempt、0 ratcheted）；
   `manual:check` **11 页 / 105 例**；`install-smoke` **7 包 / 1,242 文件 / 5,382 KiB**；导出普查 **1,294 孤儿 /
   33 组**；全仓 `pnpm check` exit 0。SOTA 位置不变；本轮刊例 ¥0，累计 guard ¥1090.109243。
+
+### 第 183 轮：跨标签页卡片仓库锁（E12 闭合）+ `sql` DDL 解码器（第 13 内置格式）
+
+- **`cortex-playground/src/card-vault.ts`（扩展，100×4，25 项测试）**：新增 `CardVaultLock = <T>(name,
+  task) => Promise<T>`、`WebLockManagerLike`、`webLockPort(manager)`（非 manager/无 request 具名抛
+  `webLockPort needs a lock manager with request`；以 `{ mode: 'exclusive' }` 调 `request`，回调 settle 即释放）；
+  `CardVaultOptions.lock?`（提供但非函数 → `openCardVault needs a lock function`）；锁名
+  `cortex-card-vault:<table>:<replica>`；每个队列任务 `gated = () => lock === undefined ? body() : lock(lockName, body)`、
+  `run = tail.then(gated, gated)`；无 lock 行为与 R182 逐字节一致；锁拒绝只 settle 调用方、不毒化队列；`read`
+  同链同锁。`index.ts` 导出 `webLockPort` 与两类型。
+- **`cortex-playground/test/browser/cards-probe.mjs` + `cards-page.html`（扩展，真实 Chromium，22 项检查）**：
+  新增第三次 launch + `openTab`（CDP `/json/new`）在同一 Chromium 打开两个标签页共享同 IndexedDB 库；以
+  `BroadcastChannel('cortex-cards-probe')` 消息屏障替代延迟（隐藏标签页定时器被节流，首版延迟 backend 两页
+  完全串行）；`crossTab` 依次跑 unlocked（race-a vs race-b，无锁只剩 1 张）、locked（`webLockPort(navigator.locks)`，
+  lock-a 与 lock-b 都在）、forget（锁下 forget lock-a vs put lock-c，墓碑与新卡并存）；新增 5 项检查；报告
+  `cards-run.json` 加 `phases.crossTab` 与 `summary.serialised: true`；`--check` 比较 `serialised`；bundle 入口加
+  `webLockPort`。
+- **`cortex-ingestion/src/adapters/structured/sql.ts`（新增，第 13 内置解码器，100×4，27 项测试）**：格式 `sql` /
+  版本 `1` / `.sql`、`.ddl`；探测空 `empty`、hint/扩展 0.95、首词 `CREATE` 0.85；按码点 tokenizer（word/数字/
+  punct/`--` 与 `/* */` 注释/单引号串 `''`/`"…"`、`` `…` ``、`[…]` 三种引用标识符双写转义；未终止均具名按码点拒绝）；
+  顶层 `;` 切句，逐句独立 try/catch；`CREATE TABLE`（列定义 + 表约束：PK/UNIQUE/FK/CHECK/KEY/INDEX/CONSTRAINT，
+  `references`、`indexes` 标签，列名→声明原文 cells）、`CREATE VIEW`、`CREATE [UNIQUE] INDEX`、`CREATE TYPE … AS
+  ENUM`、`COMMENT ON TABLE|COLUMN|VIEW|INDEX`（`block`）；不支持/畸形语句具名拒绝（`sql: …`）；注册进
+  `builtin.ts`（第 13 位）并导出 `sqlAdapter`。
+- **互操作验收**：`tools/__tests__/test_sql_interop.py` 4 项：同一份 DDL（表/约束/索引/视图）经 Python `sqlite3`
+  `executescript` 后以 `sqlite_master`/`PRAGMA table_info` 核对表名列名索引视图名与解码器 `cells`/`labels` 一致；
+  含 enum 与两条 `COMMENT ON` 的 CLI 摄入 7 chunks / 7 anchors / 0 refusals；`INSERT` 具名拒绝且不隐藏前表
+  （exit 0）；缺 `KEY` 的 `PRIMARY` → exit 1 且 summary 只有 `{ok: false, refusals}`。
+- **调研与取舍**：PostgreSQL `CREATE TABLE` 产生式、sqlparser-rs（DataFusion）`Statement::CreateTable` /
+  `ColumnDef` / `ColumnOption` / `Dialect`、sqlglot、JSQLParser/Druid；W3C Web Locks API（`request` 回调 settle
+  自动释放、同源排队、exclusive/shared、ifAvailable/steal/signal/query）、Dexie 跨事务无 CAS 静默丢更新、PouchDB/
+  Automerge/Fireproof；WPT `web-locks/` 仅作对照不冒充；写入 `PLAN-INGESTION-PLAYGROUND.md` §33/§34/§35。
+- **门禁**：`cortex-playground` **207 测试 / 17 文件**、全可执行模块 **100×4**；`cortex-ingestion` **298 测试 /
+  26 文件**、全可执行文件 **100×4**；覆盖率门 **381 文件 × 4 维**（27 exempt、0 ratcheted）；`manual:check`
+  **11 页 / 107 例**；`install-smoke` **7 包 / 1,245 文件 / 5,405 KiB**；导出普查 **1,297 孤儿 / 33 组**（新增
+  `CardVaultLock`/`WebLockManagerLike`/`webLockPort`，无移除）；7 包 vitest **11,171 测试 / 582 文件**；
+  `test:tools` **4,664 passed / 50 skipped / 331 subtests**；全仓 `pnpm check` 各门禁通过；SOTA 位置不变；
+  本轮刊例 ¥0，累计 guard ¥1090.109243。
