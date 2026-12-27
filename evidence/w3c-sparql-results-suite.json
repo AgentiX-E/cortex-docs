@@ -1,0 +1,31 @@
+{
+  "byFormat": {
+    "csv": {
+      "passed": 4,
+      "total": 4
+    },
+    "srj": {
+      "passed": 55,
+      "total": 55
+    },
+    "srx": {
+      "passed": 465,
+      "total": 465
+    },
+    "tsv": {
+      "passed": 3,
+      "total": 3
+    }
+  },
+  "failures": [],
+  "passed": 527,
+  "rdflib": {
+    "agreed": 472,
+    "checked": 472,
+    "diverged": [],
+    "skipped": 51
+  },
+  "reference": "https://github.com/w3c/rdf-tests/tree/main/sparql",
+  "source": "w3c/rdf-tests sparql results",
+  "total": 527
+}
