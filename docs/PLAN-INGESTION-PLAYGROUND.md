@@ -1850,8 +1850,37 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **结果（第 199 轮完成）**：
 
 - **规格核验**：XTM 2.0 的 `id` 必填与 `#fragment` 引用、2.1 四类身份与 `subjectIdentifierRef`/`subjectLocatorRef`/`reifier` 元素、`variant` scope 严格超集、`resourceData` datatype 缺省/`xsd:anyURI` 解析/`xsd:anyType` 拒绝、item identifier 跨类冲突与同类合并、等价语句折叠、`reifier` 折叠后唯一、`mergeMap` 仅记 href 全部落地；XTM 1.0 声明归属 `xml`（该 decoder 对无叶子 XML 返回 `empty`）。
-- **`cortex-io`（第 37 个内置格式 `xtm`）**：`src/ingestion/topicmaps/xtm.ts` + `adapters/structured/xtm.ts`（`FORMAT_ID 'xtm'`、`VERSION '1'`、`EXTENSIONS ['.xtm']`、`looksLikeXtm` 整值命名空间匹配 + `topicMap` 根；hint 0.97 / 内容 0.96），注册第 37 位；新增 `xtm.test.ts` 33 tests（`okf.test.ts`/`rif.test.ts`/`swrl.test.ts` 格式计数 36→37）；两模块 100×4；`cortex-io` 108 源文件 / **1,004 tests / 71 文件**，包均值 **99.93/99.74/100.00/99.95**。
+- **`cortex-io`（第 37 个内置格式 `xtm`）**：`src/ingestion/topicmaps/xtm.ts` + `adapters/structured/xtm.ts`（`FORMAT_ID 'xtm'`、`VERSION '1'`、`EXTENSIONS ['.xtm']`、`looksLikeXtm` 整值命名空间匹配 + `topicMap` 根；hint 0.97 / 内容 0.96），注册第 37 位；新增 `xtm.test.ts` 33 tests（`okf.test.ts`/`rif.test.ts`/`swrl.test.ts` 格式计数 36→37）；两模块 100×4；`cortex-io` 108 源文件 / **1,004 tests / 71 文件**，包均值 **99.93/99.75/100.00/99.95**。
 - **权威套件**：`tools/fixtures/xtm/` 176 文件（161 valid / 13 invalid / 2 probes），176/176 sha256 匹配；**161 有效文档解码出 146 topics、46 associations（57 names、24 variants、25 occurrences、74 roles、36 subject identifiers、11 subject locators、32 item identities、13 merge maps）**，0 span/id/order/label 违例，161/161 与独立 ElementTree oracle 相等，13/13 invalid 按名拒绝，检测 name 149 / content 161 / winner 161，82 个非 XTM 探针 0 误称；8 个 `test_xtm_suite.py` tests。
 - **门户**：`xtmOf`/`readXtm`/`xtmComponent`/`renderXtmPage`/`renderXtmFormPage` 与 `GET/POST /xtm`、`POST /api/xtm?name=`；主题图卡（文档 item identities/merge maps）、主题卡（id、身份、类型、name+variants、occurrences）、association 卡（types/scope/roles 为 `types → player`）、拒绝列表与空态；`cortex-playground` 395 tests / 35 文件（+20 tests、+2 文件），`xtm.ts`/`xtm-view.ts` 及改动模块 100×4，包均值 **99.93/99.82/100.00/100.00**。
 - **门禁**：全仓 7 包 **12,067 tests / 645 文件**（+53 tests、+3 文件）；`coverage:gate` **470 文件 × 4 维（29 exempt、0 ratcheted）**；导出普查 **3,447 导出 / 2,025 有调用方 / 1,422 孤儿 / 34 组**；`entry-guard` 预算 **1,216 / 1,087 / 329 KiB**（实测 1,153,786 B / 108 文件、1,031,857 B / 87 文件、312,479 B / 32 文件）；`manual:check` 11 页 / 111 例 / 3 表（93/93）；`docs:crosscheck` 82/83（1 skipped，411 文档）；`test:tools` 4,856 passed / 50 skipped / 331 subtests；`install-smoke` 7 包 1,518 文件 / 6,145 KiB（cortex-io 327/838、cortex-playground 117/256）；整条 `pnpm check` exit 0。成本本轮 **¥0**，累计 **¥1090.109243**。
 
+
+## 60. 第 200 轮计划（并行两条线：Common Logic (CLIF/KIF) 输入（第 38 个内置格式，ISO/IEC 24707）+ 门户 Common Logic 检视页与格式/门户验收行）
+
+**研究结论（动手前核验）**：
+
+- **权威规格**：ISO/IEC 24707 Common Logic（CLIF 与 KIF 两种具体语法）。顶层形式 `cl-text`（可选名称、正文）、`cl-module`（模块名、正文）、`cl-imports`（文档级与模块级，仅记录不抓取）、`cl-comment` 与裸句子；CLIF 公式运算符 `and`/`or`/`not`/`if`/`iff`/`forall`/`exists`/`=`，KIF 拼写 `=>`/`<=>`；变量 `?x`、量化器带类型绑定 `(x Class)`、名字原子、字符串（含 raw string）、整数、函数应用与零元原子；`;` 行注释与 `/* */` 块注释。ISO/IEC 24707 无公开官方 conformance 测试套件。
+- **语料**：`gruninger/colore`（社区一阶本体库，CC-BY-SA-4.0，全树 3,118 个 `.clif`，HEAD `82f6b3fb`），取 132 个 `.clif` 为语料（128 有效、4 作者笔误部分拒绝共 8 条具名拒绝、2 括号不平衡整文档拒绝），另加 `cases/kif_rules.kif` 与 `cases/clif_module.clif` 两个构造夹具与 2 个探针（`probes/plain.txt`、`probes/lisp.txt`）。
+- **竞品**：Common Logic / CLIF/KIF 的参考实现与工具链（如 `cl-tools`、COLORE/CommonLogic 社区工具、KIF 相关 Lisp 侧解析）、通用 S-expression/Lisp 解析器（`sexpdata` 等）：均以整文档 Lisp 形式或定理证明输入为目标，无句子级码点 span chunk、无 `text === span` 不变式、无逐句具名拒绝并保留其余句子的契约；npm 无成熟 Common Logic 解析器。零新增运行时依赖，Python 独立 S-expression/formula oracle 仅作开发期验收。
+- **设计要点**：`ingestion/clauses/common-logic.ts` 位置化分词与递归下降，`ClifFailure.at` 保留真实码点；CLIF 标记优先于 KIF 判方言；单句失败拒绝并保留其余句子，顶层/`cl-text`/`cl-module` 结构错误整文档拒绝。`adapters/structured/clif.ts` 发射 `text` block、`module-N` block、每句一个 `sentence-N` symbol（按 span 排序），JSON `clifFormula` 类型化公式树；`.clif`/`.kif` hint 0.97、内容 0.96。
+- **门户**：`clifOf`/`readClif`/`clifComponent`/`renderClifPage`/`renderClifFormPage`、`GET`/`POST /clif`、`POST /api/clif?name=`、studio 导航；公式以 S-expression 打印。
+- **验收矩阵**：新增 `F1`（内置输入格式数，运行时从 registry 计算）与 `U1`（playground GET 门户页 200 数，临时端口实测），不得手填。
+
+**计划**（并行两条线）：
+
+1. **CLIF/KIF 读取器（`cortex-io` `src/ingestion/clauses/common-logic.ts`）**：`looksLikeClif`/`readClif(text, syntax?)`、三态读取结果、方言检测、公式/项/绑定类型、变量收集、`cl-text`/`cl-module`/`cl-imports`/`cl-comment` 解析、单句具名拒绝含码点、文档级 fatal；单测 `clif.test.ts` 26 tests，两文件 100×4。
+2. **CLIF 适配器与注册（`adapters/structured/clif.ts`，第 38 个内置格式 `clif`）**：hint 0.97、内容 0.96；`text` block、`module-N` block、`sentence-N` symbol；标签 `clifElement`/`clifSyntax`/`clifName?`/`clifImports?`/`clifModule?`/`clifIndex`/`clifFormula`/`clifVariables?`；注册第 38 位；格式计数测试 37→38；导出与 SPI 契约更新。
+3. **夹具与套件（`tools/fixtures/clif/` 136 文件、`tools/clif-suite.py` → `cortex-docs/evidence/clif.json`、`tools/__tests__/test_clif_suite.py` 11 tests）**：COLORE 132 文件 + 2 构造用例 + 2 探针；独立 Python S-expression/formula oracle；chunk 契约、检测矩阵（含 80 个非 CLIF 探针 0 误称）、sha256 136/136；披露无 ISO 官方套件与上游语料缺陷。
+4. **门户 CLIF 检视（`cortex-playground`）**：`src/clif.ts`、`src/clif-view.ts`、`portal.ts`、`studio.ts`、`node/server.ts`、`index.ts` 导出与测试（`clif.test.ts` 8、`clif-view.test.ts` 8、studio/server 4）。
+5. **格式/门户验收行**：`acceptance.ts` 增加 `formats`/`portal` 两种动态来源及 `F1`/`U1` 两行；`tools/portal-coverage.mjs` 与 `tools/surface-coverage.mjs` 接入 `acceptance-check.mjs` 与 `docs-crosscheck.mjs`；验收单测、`docs/ACCEPTANCE-MATRIX.md` 同步。
+6. **文档与门禁**：cortex（README、DESIGN-CORTEX-IO、DESIGN-INGESTION-AND-PLAYGROUND、两包 README）与 cortex-docs（本节结果、执行报告 §236.400、竞品附录 AJ、SOTA §97、验证矩阵 §58、evidence）；导出普查基线、`pnpm check` 全链、提交推送（Lambertyan）、Actions 轮询、issues/PR/security 复核、`release-signal`、最终汇报。
+
+**结果（第 200 轮完成）**：
+
+- **规格与方言**：CLIF 运算符 `and`/`or`/`not`/`if`/`iff`/`forall`/`exists`/`=` 与 KIF `=>`/`<=>` 同一公式树；`?x` 变量、typed binding、字符串 raw string、整数、函数应用、零元原子、`;` 与 `/* */` 注释全部落地；检测先 CLIF 标记后 KIF 标记；每句失败含真实码点，结构性顶层错误整文档拒绝。
+- **`cortex-io`（第 38 个内置格式 `clif`）**：`clauses/common-logic.ts` + `adapters/structured/clif.ts`，`clif.test.ts` 26 tests，两模块 100×4；格式计数 37→38；`cortex-io` 110 源文件 / 1,030 tests / 72 文件（包均值 99.93/99.75/100.00/99.95）。
+- **权威套件**：`tools/fixtures/clif/` 136 文件（132 解码自 132 COLORE 子集 + 2 用例、2 invalid、2 探针），136/136 sha256；132 解码文档 **496 句**、8 条具名拒绝（4 个 partial 保留其余句）、2 文档拒绝、**132/132 与独立 Python oracle 相等**、6/6 拒绝文件匹配、0 span/id/order/label 违例、name/content 各 132、`clif` 胜出 132、0/80 非 CLIF 误称；tokens 见执行报告与 evidence。`test_clif_suite.py` 11 tests。
+- **门户**：`clifOf`/`readClif`/`clifComponent`/`renderClifPage`/`renderClifFormPage`、`GET/POST /clif`、`POST /api/clif?name=`；`cortex-playground` 415 tests / 37 文件（包均值 99.94/99.83/100.00/100.00）；新两模块 100×4。
+- **验收矩阵**：新增 `F1`（=38）与 `U1`（=11）两行；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun；`docs-crosscheck` 84/85（1 skipped，411 文档）。
+- **门禁**：全仓 7 包 **12,113 tests / 648 文件**；`coverage:gate` 474 文件 × 4 维；导出普查 1,432 孤儿 / 34 组；`entry-guard` 1,184,963 B / 110 文件、1,063,034 B / 89 文件、335,680 B / 34 文件在既有预算内；`pnpm check` exit 0。
