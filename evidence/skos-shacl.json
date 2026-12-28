@@ -1,0 +1,329 @@
+{
+ "generatedBy": "tools/skos-shacl-suite.py",
+ "shacl": {
+  "core": {
+   "chunks": 355,
+   "detectedShapes": 99,
+   "empty": 22,
+   "emptyAfterDetection": 0,
+   "emptyDetectionFiles": [],
+   "files": 121,
+   "mismatches": [],
+   "missedShapes": [],
+   "parsed": 121,
+   "rdflib": {
+    "matched": true,
+    "mismatchList": [],
+    "mismatches": 0,
+    "shapes": 176,
+    "shapesCompared": 176,
+    "skipped": 0,
+    "valuesCompared": 328
+   },
+   "readback": true,
+   "shapesMatched": 355,
+   "statementMatch": 121,
+   "statementMismatch": 0,
+   "statementMismatches": [],
+   "unparsed": 0,
+   "unparsedFiles": [],
+   "violations": 0,
+   "withShapes": 99
+  },
+  "core12": {
+   "chunks": 524,
+   "detectedShapes": 164,
+   "empty": 23,
+   "emptyAfterDetection": 0,
+   "emptyDetectionFiles": [],
+   "files": 197,
+   "mismatches": [],
+   "missedShapes": [],
+   "parsed": 187,
+   "rdflib": {
+    "matched": true,
+    "mismatchList": [],
+    "mismatches": 0,
+    "shapes": 301,
+    "shapesCompared": 301,
+    "skipped": 0,
+    "valuesCompared": 553
+   },
+   "readback": true,
+   "shapesMatched": 524,
+   "statementMatch": 187,
+   "statementMismatch": 0,
+   "statementMismatches": [],
+   "unparsed": 10,
+   "unparsedFiles": [
+    "misc/deactivated-003.ttl",
+    "misc/message-002.ttl",
+    "misc/message-003.ttl",
+    "misc/severity-003.ttl",
+    "misc/severity-006.ttl",
+    "property/nodeKind-002.ttl",
+    "property/reifierShape-001.ttl",
+    "property/reifierShape-002.ttl",
+    "property/reifierShape-003.ttl",
+    "property/uniqueLang-003.ttl"
+   ],
+   "violations": 0,
+   "withShapes": 164
+  }
+ },
+ "skos": {
+  "fixtures": [
+   {
+    "bytes": 2708,
+    "chunks": 12,
+    "collections": 4,
+    "concepts": 7,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 12,
+    "file": "tools/fixtures/skos/groups.ttl",
+    "key": "groups.ttl",
+    "matched": 12,
+    "mismatches": [],
+    "rdflibStatements": 62,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 1,
+    "sha256": "7822daad39e44b90d565303b9e5ddb667757bbffb55267a1013833a64d1a93b7",
+    "statementMatch": true,
+    "statements": 62,
+    "uniqueStatements": 62,
+    "violations": []
+   },
+   {
+    "bytes": 1437,
+    "chunks": 4,
+    "collections": 0,
+    "concepts": 4,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 4,
+    "file": "tools/fixtures/skos/mapping.ttl",
+    "key": "mapping.ttl",
+    "matched": 4,
+    "mismatches": [],
+    "rdflibStatements": 13,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 0,
+    "sha256": "3cf81d3aefe2f1d0c42d8a81a92d0817a4041582811f16efa4a936c51fcd4bd2",
+    "statementMatch": true,
+    "statements": 13,
+    "uniqueStatements": 13,
+    "violations": []
+   },
+   {
+    "bytes": 1613,
+    "chunks": 6,
+    "collections": 0,
+    "concepts": 3,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 6,
+    "file": "tools/fixtures/skos/multiple-schemes.ttl",
+    "key": "multiple-schemes.ttl",
+    "matched": 6,
+    "mismatches": [],
+    "rdflibStatements": 21,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 3,
+    "sha256": "e5d708fdeecb127c25b652e184b2c4227fcbac1766a27f6d7ff780be3fdbc013",
+    "statementMatch": true,
+    "statements": 21,
+    "uniqueStatements": 21,
+    "violations": []
+   },
+   {
+    "bytes": 1516,
+    "chunks": 4,
+    "collections": 0,
+    "concepts": 3,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 4,
+    "file": "tools/fixtures/skos/nolang.ttl",
+    "key": "nolang.ttl",
+    "matched": 4,
+    "mismatches": [],
+    "rdflibStatements": 22,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 1,
+    "sha256": "38b0e2a454ff32a87808be861bbab5ca68daad2f32dcaf07d9622716d5f2d513",
+    "statementMatch": true,
+    "statements": 22,
+    "uniqueStatements": 22,
+    "violations": []
+   },
+   {
+    "bytes": 5589,
+    "chunks": 20,
+    "collections": 0,
+    "concepts": 19,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 20,
+    "file": "tools/fixtures/skos/test-hierarchy.ttl",
+    "key": "test-hierarchy.ttl",
+    "matched": 20,
+    "mismatches": [],
+    "rdflibStatements": 152,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 1,
+    "sha256": "fb50d5989191cbf38ef54561e62e9f78fb6f39f5690b410e3d16e5ddcbcfd311",
+    "statementMatch": true,
+    "statements": 152,
+    "uniqueStatements": 152,
+    "violations": []
+   },
+   {
+    "bytes": 6037,
+    "chunks": 19,
+    "collections": 0,
+    "concepts": 18,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 19,
+    "file": "tools/fixtures/skos/test.ttl",
+    "key": "test.ttl",
+    "matched": 19,
+    "mismatches": [],
+    "rdflibStatements": 159,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 1,
+    "sha256": "34b64965dd70e6aefce7e4ce848552f41da41c65b6bf9a7f1825d6f20df94d92",
+    "statementMatch": true,
+    "statements": 159,
+    "uniqueStatements": 159,
+    "violations": []
+   },
+   {
+    "bytes": 1596,
+    "chunks": 2,
+    "collections": 0,
+    "concepts": 2,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 2,
+    "file": "tools/fixtures/skos/xl.ttl",
+    "key": "xl.ttl",
+    "matched": 2,
+    "mismatches": [],
+    "rdflibStatements": 25,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 0,
+    "sha256": "fa48fcd38de70a0b6d1c1ba3c74cd3cf8e015793aa14641c6dbed4735e9104bf",
+    "statementMatch": true,
+    "statements": 25,
+    "uniqueStatements": 25,
+    "violations": []
+   },
+   {
+    "bytes": 355567,
+    "chunks": 284,
+    "collections": 1,
+    "concepts": 280,
+    "detection": {
+     "confidence": 0.96,
+     "runnersUp": [
+      {
+       "confidence": 0.95,
+       "formatId": "turtle"
+      }
+     ],
+     "winner": "skos"
+    },
+    "expected": 284,
+    "file": "tools/fixtures/skos/yso.ttl",
+    "key": "yso.ttl",
+    "matched": 284,
+    "mismatches": [],
+    "rdflibStatements": 14087,
+    "readback": true,
+    "refusals": 0,
+    "schemes": 3,
+    "sha256": "a248095a20692350896490b64757067d6775d95fea896563ad545f225b146aa2",
+    "statementMatch": true,
+    "statements": 14087,
+    "uniqueStatements": 14087,
+    "violations": []
+   }
+  ],
+  "totals": {
+   "chunks": 351,
+   "collections": 5,
+   "concepts": 336,
+   "detected": 8,
+   "fixtures": 8,
+   "readback": true,
+   "schemes": 10,
+   "statementMatch": true,
+   "violations": 0
+  }
+ }
+}
