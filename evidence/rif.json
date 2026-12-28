@@ -1,0 +1,8415 @@
+{
+ "generatedBy": "tools/rif-suite.py",
+ "source": {
+  "name": "W3C RIF Working Group Test Cases (Core v1.22)",
+  "url": "https://www.w3.org/2005/rules/test/repository/zips/Core_v1.22.zip",
+  "document": "https://www.w3.org/2005/rules/test/repository/",
+  "specification": "RIF Core Dialect (W3C Recommendation 2013-02-05)",
+  "license": "W3C Document License",
+  "version": "1.22",
+  "archiveSha256": "421e80f2e2671e4ee95bf0f9c424d0fd83955f5cecf67fb9104422eeb9f3887a",
+  "archiveBytes": 172866,
+  "retrieved": "2026-12-28"
+ },
+ "decoder": "rif",
+ "detectorOrder": [
+  "agent-trace-detector",
+  "codegraph-detector",
+  "csv-detector",
+  "docx-detector",
+  "eml-detector",
+  "html-detector",
+  "jsonl-detector",
+  "jsonld-detector",
+  "markdown-detector",
+  "nquads-detector",
+  "ntriples-detector",
+  "obo-detector",
+  "obo-graphs-detector",
+  "okf-detector",
+  "owl-functional-detector",
+  "owl-xml-detector",
+  "parquet-detector",
+  "pdf-detector",
+  "r2rml-detector",
+  "rdfa-detector",
+  "rdfxml-detector",
+  "rif-detector",
+  "shacl-detector",
+  "skos-detector",
+  "sparql-csv-detector",
+  "sparql-tsv-detector",
+  "sql-detector",
+  "srj-detector",
+  "srx-detector",
+  "transcript-detector",
+  "trig-detector",
+  "tsv-detector",
+  "turtle-detector",
+  "xlsx-detector",
+  "xml-detector"
+ ],
+ "fixtures": {
+  "total": 245,
+  "kinds": {
+   "xml": 80,
+   "presentation": 80,
+   "metadata": 46,
+   "import": 38,
+   "version": 1
+  }
+ },
+ "xml": [
+  {
+   "path": "Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-import001.rif",
+   "bytes": 1907,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-input.rif",
+   "bytes": 1571,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/Multiple_Context_Error/Multiple_Context_Error-import001.rif"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-input.rif",
+   "bytes": 1618,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-import001",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-input.rif",
+   "bytes": 663,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-import001",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-input.rif",
+   "bytes": 619,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-input.rif",
+   "bytes": 619,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-input.rif",
+   "bytes": 904,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    },
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import002",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-nonconclusion.rif",
+   "bytes": 503,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-premise.rif",
+   "bytes": 666,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-nonconclusion.rif",
+   "bytes": 503,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-premise.rif",
+   "bytes": 666,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-nonconclusion.rif",
+   "bytes": 698,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-premise.rif",
+   "bytes": 1021,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-nonconclusion.rif",
+   "bytes": 608,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-premise.rif",
+   "bytes": 1711,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/Non-Annotation_Entailment/Non-Annotation_Entailment-import001",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-nonconclusion.rif",
+   "bytes": 533,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-premise.rif",
+   "bytes": 599,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_SubClass/RDF_Combination_SubClass-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness/Core_NonSafeness-input.rif",
+   "bytes": 2070,
+   "negative": true,
+   "expectedRefusal": "not safe",
+   "refusedAsExpected": true,
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 is not safe: variable ?y is not bound in the condition"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness_2/Core_NonSafeness_2-input.rif",
+   "bytes": 2627,
+   "negative": true,
+   "expectedRefusal": "not safe",
+   "refusedAsExpected": true,
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 is not safe: variable ?x is not bound in the condition"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/No_free_variables/No_free_variables-input.rif",
+   "bytes": 1646,
+   "negative": true,
+   "expectedRefusal": "free variable ?price",
+   "refusedAsExpected": true,
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 has a free variable ?price"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-premise.rif",
+   "bytes": 2572,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-premise.rif",
+   "bytes": 3567,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-premise.rif",
+   "bytes": 26016,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-premise.rif",
+   "bytes": 47933,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-premise.rif",
+   "bytes": 11029,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-premise.rif",
+   "bytes": 33270,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-premise.rif",
+   "bytes": 70560,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-premise.rif",
+   "bytes": 2937,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-premise.rif",
+   "bytes": 2908,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-conclusion.rif",
+   "bytes": 424,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-premise.rif",
+   "bytes": 4668,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-conclusion.rif",
+   "bytes": 511,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-premise.rif",
+   "bytes": 2125,
+   "imports": [],
+   "sentences": 2,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2-conclusion.rif",
+   "bytes": 511,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2-premise.rif",
+   "bytes": 2917,
+   "imports": [],
+   "sentences": 2,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract-conclusion.rif",
+   "bytes": 619,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract-premise.rif",
+   "bytes": 9013,
+   "imports": [],
+   "sentences": 4,
+   "chunks": 4,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Factorial_Forward_Chaining/Factorial_Forward_Chaining-conclusion.rif",
+   "bytes": 566,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Factorial_Forward_Chaining/Factorial_Forward_Chaining-premise.rif",
+   "bytes": 4502,
+   "imports": [],
+   "sentences": 2,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frame_slots_are_independent/Frame_slots_are_independent-conclusion.rif",
+   "bytes": 582,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frame_slots_are_independent/Frame_slots_are_independent-premise.rif",
+   "bytes": 924,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frames/Frames-conclusion.rif",
+   "bytes": 758,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frames/Frames-premise.rif",
+   "bytes": 3049,
+   "imports": [],
+   "sentences": 3,
+   "chunks": 3,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Guards_and_subtypes/Guards_and_subtypes-conclusion.rif",
+   "bytes": 861,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Guards_and_subtypes/Guards_and_subtypes-premise.rif",
+   "bytes": 2122,
+   "imports": [],
+   "sentences": 2,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-conclusion.rif",
+   "bytes": 703,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-premise.rif",
+   "bytes": 2513,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/IRI_from_RDF_Literal/IRI_from_RDF_Literal-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-conclusion.rif",
+   "bytes": 652,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-premise.rif",
+   "bytes": 4444,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-import001.rdf",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-conclusion.rif",
+   "bytes": 473,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-premise.rif",
+   "bytes": 1132,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-import001",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-conclusion.rif",
+   "bytes": 473,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-premise.rif",
+   "bytes": 1087,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-import001",
+     "profile": "http://www.w3.org/ns/entailment/OWL-Direct"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Positional_Arguments/Positional_Arguments-conclusion.rif",
+   "bytes": 570,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Positional_Arguments/Positional_Arguments-premise.rif",
+   "bytes": 2648,
+   "imports": [],
+   "sentences": 3,
+   "chunks": 3,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-conclusion.rif",
+   "bytes": 725,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-premise.rif",
+   "bytes": 1766,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-import001",
+     "profile": "http://www.w3.org/ns/entailment/RDF"
+    }
+   ],
+   "sentences": 1,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-conclusion.rif",
+   "bytes": 582,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-premise.rif",
+   "bytes": 627,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-conclusion.rif",
+   "bytes": 587,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-premise.rif",
+   "bytes": 627,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-conclusion.rif",
+   "bytes": 591,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-premise.rif",
+   "bytes": 627,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-conclusion.rif",
+   "bytes": 580,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-premise.rif",
+   "bytes": 627,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-premise.rif",
+   "bytes": 657,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-import001",
+     "profile": "http://www.w3.org/ns/entailment/Simple"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-conclusion.rif",
+   "bytes": 533,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-premise.rif",
+   "bytes": 601,
+   "imports": [
+    {
+     "location": "http://www.w3.org/2005/rules/test/repository/tc/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-import001",
+     "profile": "http://www.w3.org/ns/entailment/RDFS"
+    }
+   ],
+   "sentences": 0,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness/Core_Safeness-input.rif",
+   "bytes": 2125,
+   "imports": [],
+   "sentences": 2,
+   "chunks": 2,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_2/Core_Safeness_2-input.rif",
+   "bytes": 2195,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_3/Core_Safeness_3-input.rif",
+   "bytes": 2096,
+   "imports": [],
+   "sentences": 1,
+   "chunks": 1,
+   "labelsEqual": true,
+   "directivesEqual": true,
+   "idsSequential": true,
+   "syntaxLabel": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rdfxml-detector",
+      "formatId": "rdfxml",
+      "confidence": 0.9
+     },
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     },
+     {
+      "id": "xml-detector",
+      "formatId": "xml",
+      "confidence": 0.85
+     }
+    ]
+   }
+  }
+ ],
+ "presentation": [
+  {
+   "path": "Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-import001.rifps",
+   "bytes": 260,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-input.rifps",
+   "bytes": 332,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-input.rifps",
+   "bytes": 341,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-input.rifps",
+   "bytes": 216,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-input.rifps",
+   "bytes": 195,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-input.rifps",
+   "bytes": 195,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-input.rifps",
+   "bytes": 382,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-nonconclusion.rifps",
+   "bytes": 39,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-premise.rifps",
+   "bytes": 61,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-nonconclusion.rifps",
+   "bytes": 27,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-premise.rifps",
+   "bytes": 49,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-nonconclusion.rifps",
+   "bytes": 21,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-premise.rifps",
+   "bytes": 100,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-nonconclusion.rifps",
+   "bytes": 44,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-premise.rifps",
+   "bytes": 350,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-nonconclusion.rifps",
+   "bytes": 11,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": false,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-premise.rifps",
+   "bytes": 175,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness/Core_NonSafeness-input.rifps",
+   "bytes": 259,
+   "negative": true,
+   "expectedRefusal": "not safe",
+   "refusedAsExpected": true,
+   "chunks": 1,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 is not safe: variable ?y is not bound in the condition"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness_2/Core_NonSafeness_2-input.rifps",
+   "bytes": 257,
+   "negative": true,
+   "expectedRefusal": "not safe",
+   "refusedAsExpected": true,
+   "chunks": 1,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 is not safe: variable ?x is not bound in the condition"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/No_free_variables/No_free_variables-input.rifps",
+   "bytes": 198,
+   "negative": true,
+   "expectedRefusal": "free variable ?price",
+   "refusedAsExpected": true,
+   "chunks": 1,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "rif: rule 1 has a free variable ?price"
+    }
+   ],
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-premise.rifps",
+   "bytes": 535,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-premise.rifps",
+   "bytes": 637,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-premise.rifps",
+   "bytes": 1259,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-premise.rifps",
+   "bytes": 4788,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-premise.rifps",
+   "bytes": 1425,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-premise.rifps",
+   "bytes": 3480,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": false,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   },
+   "upstreamQuirk": "two string constants are double-encoded in the XML distribution (bÃ©bÃ© where the Presentation Syntax has bébé)"
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-premise.rifps",
+   "bytes": 9815,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": false,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   },
+   "upstreamQuirk": "five decimal lexical forms (12.5, 2.3, 1.5, -2.5, 2.1) are typed &xs;integer in the XML distribution while the Presentation Syntax writes decimal literals, which RIF-DTB maps to xs:decimal"
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-premise.rifps",
+   "bytes": 519,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-premise.rifps",
+   "bytes": 459,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-premise.rifps",
+   "bytes": 648,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-premise.rifps",
+   "bytes": 218,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 2,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2-premise.rifps",
+   "bytes": 370,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 2,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract-conclusion.rifps",
+   "bytes": 108,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract-premise.rifps",
+   "bytes": 1714,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 4,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Factorial_Forward_Chaining/Factorial_Forward_Chaining-conclusion.rifps",
+   "bytes": 19,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Factorial_Forward_Chaining/Factorial_Forward_Chaining-premise.rifps",
+   "bytes": 526,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 2,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frame_slots_are_independent/Frame_slots_are_independent-conclusion.rifps",
+   "bytes": 13,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frame_slots_are_independent/Frame_slots_are_independent-premise.rifps",
+   "bytes": 101,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frames/Frames-conclusion.rifps",
+   "bytes": 55,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frames/Frames-premise.rifps",
+   "bytes": 364,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 3,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Guards_and_subtypes/Guards_and_subtypes-conclusion.rifps",
+   "bytes": 41,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Guards_and_subtypes/Guards_and_subtypes-premise.rifps",
+   "bytes": 324,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 2,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-conclusion.rifps",
+   "bytes": 67,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"foaf\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-premise.rifps",
+   "bytes": 514,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-conclusion.rifps",
+   "bytes": 37,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ba\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-premise.rifps",
+   "bytes": 843,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-premise.rifps",
+   "bytes": 440,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-conclusion.rifps",
+   "bytes": 7,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-premise.rifps",
+   "bytes": 330,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Positional_Arguments/Positional_Arguments-conclusion.rifps",
+   "bytes": 26,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": true,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "composedSpanViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Positional_Arguments/Positional_Arguments-premise.rifps",
+   "bytes": 299,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 3,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-conclusion.rifps",
+   "bytes": 114,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-premise.rifps",
+   "bytes": 392,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-conclusion.rifps",
+   "bytes": 72,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-premise.rifps",
+   "bytes": 203,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-conclusion.rifps",
+   "bytes": 75,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-premise.rifps",
+   "bytes": 203,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-conclusion.rifps",
+   "bytes": 90,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-premise.rifps",
+   "bytes": 203,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-conclusion.rifps",
+   "bytes": 68,
+   "document": false,
+   "fragment": true,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-premise.rifps",
+   "bytes": 203,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-premise.rifps",
+   "bytes": 233,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-conclusion.rifps",
+   "bytes": 11,
+   "document": false,
+   "fragment": true,
+   "directFailure": "rif: undeclared prefix \"ex\"",
+   "mended": false,
+   "detection": {
+    "byContent": false,
+    "contentConfidence": null,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-premise.rifps",
+   "bytes": 177,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 0,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness/Core_Safeness-input.rifps",
+   "bytes": 230,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 2,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_2/Core_Safeness_2-input.rifps",
+   "bytes": 141,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_3/Core_Safeness_3-input.rifps",
+   "bytes": 235,
+   "document": true,
+   "fragment": false,
+   "directFailure": null,
+   "mended": false,
+   "sentences": 1,
+   "sentencesEqual": true,
+   "directivesEqual": true,
+   "spanContractViolations": 0,
+   "detection": {
+    "byContent": true,
+    "contentConfidence": 0.96,
+    "byName": true,
+    "nameConfidence": 0.97,
+    "byRifxmlExtension": true,
+    "byFormatHint": true,
+    "noHint": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.96
+     }
+    ],
+    "fileName": [
+     {
+      "id": "rif-detector",
+      "formatId": "rif",
+      "confidence": 0.97
+     }
+    ]
+   }
+  }
+ ],
+ "nonRif": [
+  {
+   "path": "Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "path": "Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import002.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import002.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "path": "Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Constant/Local_Constant.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness/Core_NonSafeness.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/Core_NonSafeness_2/Core_NonSafeness_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/NegativeSyntaxTest/No_free_variables/No_free_variables.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_List/Builtins_List.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_String/Builtins_String.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Factorial_Forward_Chaining/Factorial_Forward_Chaining.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frame_slots_are_independent/Frame_slots_are_independent.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Frames/Frames.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Guards_and_subtypes/Guards_and_subtypes.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "ntriples-detector",
+     "formatId": "ntriples",
+     "confidence": 0.85
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/IRI_from_RDF_Literal/IRI_from_RDF_Literal.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-import001.owl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_1/OWL_Combination_Vocabulary_Separation_Inconsistency_1.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/Positional_Arguments/Positional_Arguments.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "ntriples-detector",
+     "formatId": "ntriples",
+     "confidence": 0.85
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Blank_Node/RDF_Combination_Blank_Node.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "ntriples-detector",
+     "formatId": "ntriples",
+     "confidence": 0.85
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "ntriples-detector",
+     "formatId": "ntriples",
+     "confidence": 0.85
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_2/RDF_Combination_Constant_Equivalence_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "ntriples-detector",
+     "formatId": "ntriples",
+     "confidence": 0.85
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_4/RDF_Combination_Constant_Equivalence_4.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-import001.rdf",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2-import001.ttl",
+   "kind": "import",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveEntailmentTest/RDF_Combination_SubClass_2/RDF_Combination_SubClass_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "rdfxml-detector",
+     "formatId": "rdfxml",
+     "confidence": 0.9
+    },
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness/Core_Safeness.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_2/Core_Safeness_2.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "Approved/PositiveSyntaxTest/Core_Safeness_3/Core_Safeness_3.xml",
+   "kind": "metadata",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "path": "VERSION.txt",
+   "kind": "version",
+   "byName": false,
+   "byContent": false,
+   "claimedByRif": false,
+   "noHint": []
+  }
+ ],
+ "synthetic": [
+  {
+   "name": "metadataXml",
+   "fileName": "case.xml",
+   "bytes": 252,
+   "byContent": false,
+   "contentConfidence": null,
+   "byName": false,
+   "claimedByRif": false,
+   "noHint": [
+    {
+     "id": "xml-detector",
+     "formatId": "xml",
+     "confidence": 0.85
+    }
+   ]
+  },
+  {
+   "name": "foreignDocumentXml",
+   "fileName": "other.xml",
+   "bytes": 57,
+   "byContent": false,
+   "contentConfidence": null,
+   "byName": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "name": "plainPsFragment",
+   "fileName": "fragment.txt",
+   "bytes": 25,
+   "byContent": false,
+   "contentConfidence": null,
+   "byName": false,
+   "claimedByRif": false,
+   "noHint": []
+  },
+  {
+   "name": "plainText",
+   "fileName": "notes.txt",
+   "bytes": 11,
+   "byContent": false,
+   "contentConfidence": null,
+   "byName": false,
+   "claimedByRif": false,
+   "noHint": []
+  }
+ ],
+ "positive": [
+  {
+   "name": "commentedPresentation",
+   "fileName": "rules.txt",
+   "bytes": 59,
+   "byContent": true,
+   "contentConfidence": 0.96,
+   "byName": true,
+   "noHint": [
+    {
+     "id": "rif-detector",
+     "formatId": "rif",
+     "confidence": 0.96
+    }
+   ]
+  },
+  {
+   "name": "bareXmlFormulaRoot",
+   "fileName": "atom.rif",
+   "bytes": 139,
+   "byContent": true,
+   "contentConfidence": 0.96,
+   "byName": true,
+   "noHint": [
+    {
+     "id": "rif-detector",
+     "formatId": "rif",
+     "confidence": 0.96
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "fixtures": 245,
+  "sha256Matches": 245,
+  "xmlFiles": 80,
+  "presentationFiles": 80,
+  "xmlDecoded": 77,
+  "xmlImportOnly": 11,
+  "xmlRefusedNegative": 3,
+  "xmlBareRoots": 33,
+  "xmlSentenceChunks": 78,
+  "xmlSentencesEqual": 77,
+  "xmlItemsEqual": 77,
+  "xmlSpanViolations": 0,
+  "presentationDocuments": 47,
+  "presentationFragments": 33,
+  "presentationDecoded": 54,
+  "presentationMended": 21,
+  "presentationMendedEqual": 21,
+  "presentationUndeclared": 2,
+  "presentationRefusedNegative": 3,
+  "presentationDirectiveChecks": 65,
+  "presentationDirectiveMismatches": 0,
+  "presentationSpanViolations": 0,
+  "negativeCases": 3,
+  "negativeRefusedBothSyntaxes": 3,
+  "quirkMismatches": 0,
+  "upstreamQuirkFiles": 2,
+  "contentDetected": 127,
+  "contentDetectedDocuments": 124,
+  "contentDetectedFragments": 3,
+  "nameHintDetected": 160,
+  "rifxmlExtensionDetected": 160,
+  "formatHintDetected": 160,
+  "nonRifClaims": 0,
+  "syntheticClaims": 0,
+  "positiveProbeDetected": 2,
+  "positiveProbeMismatches": 0,
+  "refusals": 29
+ },
+ "tokens": {
+  "constants": 1044,
+  "variables": 81,
+  "lists": 37,
+  "calls": 132,
+  "atoms": 66,
+  "externalFormulas": 167,
+  "frames": 33,
+  "equalities": 97,
+  "members": 2,
+  "conjunctions": 18,
+  "disjunctions": 0,
+  "implications": 0,
+  "quantifiedFormulas": 0,
+  "rules": 30,
+  "facts": 48,
+  "quantifiedSentences": 20
+ },
+ "invariants": [
+  "every fixture file matches the manifest sha256",
+  "every RIF/XML document projects to the same canonical sentences as the independent ElementTree oracle, or is an import-only document, or is a negative syntax input refused by name",
+  "every Presentation Syntax document projects to the same canonical sentences as the sibling RIF/XML oracle (documented upstream quirks aside) and carries the reg-ex projected directives",
+  "every bare Presentation fragment is read in the sibling premise directive scope and matches the RIF/XML conclusion oracle, or is refused with undeclared prefix when no sibling declares it",
+  "every decoded document satisfies the chunk contract (unique ids, in-bounds code-point spans whose slice is the chunk text, ascending spans)",
+  "the three NegativeSyntaxTest inputs are refused by name with no sentence chunk in both concrete syntaxes",
+  "import-only documents decode to one directives chunk carrying their imports and no sentence",
+  "every .rif and .rifps corpus file is detected as rif by hint at 0.97 and every content-addressable document at 0.96",
+  "no metadata, import graph, VERSION.txt or negative probe is claimed by the rif detector, while a commented Presentation document and a bare RIF/XML formula root are detected by content at 0.96"
+ ],
+ "knownLimits": [
+  "the reader projects RIF Core documents; it does not execute rules, resolve Import locations or compare entailment",
+  "RIF-BLD, RIF-PRD and RIF-FLD documents outside the Core test corpus are outside the format scope",
+  "a bare Presentation fragment does not inherit a prefix scope from a caller: the suite composes it with the sibling premise directives as the W3C harness does",
+  "the two upstream XML authoring quirks (Builtins_Time lexical decimal typed xs:integer, Builtins_String double-encoded characters) are reported by name and not normalised",
+  "the oracle uses Python ElementTree at development time; the runtime dependency set is unchanged",
+  "the official archive is a 2010-generated revision of the 2013 Core Recommendation test suite (Core v1.22)"
+ ]
+}
