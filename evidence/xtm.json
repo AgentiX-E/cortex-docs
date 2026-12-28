@@ -1,0 +1,2642 @@
+{
+ "totals": {
+  "fixtures": 176,
+  "valid": 161,
+  "invalid": 13,
+  "probes": 2,
+  "sha256Matches": 176,
+  "decodedFiles": 161,
+  "receivedTopics": 146,
+  "receivedAssociations": 46,
+  "refusals": 13,
+  "oracleChecks": 161,
+  "oracleEqual": 161,
+  "oracleMismatches": 0,
+  "refusalChecks": 13,
+  "refusalMatches": 13,
+  "spanViolations": 0,
+  "idViolations": 0,
+  "orderViolations": 0,
+  "labelViolations": 0,
+  "nameDetected": 149,
+  "contentDetected": 161,
+  "winnerXtm": 161,
+  "winnerMismatches": 0,
+  "nonXtmClaims": 0,
+  "nonXtmProbeCount": 82
+ },
+ "tokens": {
+  "topics": 146,
+  "associations": 46,
+  "names": 57,
+  "variants": 24,
+  "occurrences": 25,
+  "roles": 74,
+  "subjectIdentifiers": 36,
+  "subjectLocators": 11,
+  "itemIdentities": 32,
+  "mergeMaps": 13
+ },
+ "records": [
+  {
+   "path": "xtm2/in/association-binary-duplicate.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-binary.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-iid.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-iid2.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-iid3.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-reified.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-reified2.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-reified3.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-reified4.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-duplicate-role.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-instanceof-duplicate.xtm",
+   "chunks": 6,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-instanceof-scope.xtm",
+   "chunks": 5,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-scope.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association-ternary.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/association.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/empty.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-association.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-fragment.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-name.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-occurrence.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-role.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-tm.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid-variant.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/itemid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid-with-association.xtm",
+   "chunks": 5,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid-with-names.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid-with-occurrences.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid-with-types.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid-with-variants.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-itemid.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-subjid.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-subjloc.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/merge-three-way.xtm",
+   "chunks": 4,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-itemid.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-itemid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-loop.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-loop.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-merge.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-merge.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-ontopia-issue-28-2.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-ontopia-issue-28-2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-ontopia-issue-28.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-ontopia-issue-28.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-tm-reifier.sub",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap-tm-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/mergemap.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-merge.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-reified.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-reified2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-reified3.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate-reified4.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-escaping.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-scope-duplicate-merged.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-scope-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-scope-multiple.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-scope.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-type-after-bad.xtm",
+   "chunks": 4,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-type-after.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-type-before.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-type-scope.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-type.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name-unicode.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/name.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-datatype-unknown.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-duplicate-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-duplicate-iid2.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-duplicate-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-resourcedata-uri-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-resourcedata-uri.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-resourceref-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-resourceref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-scope-duplicate-merged.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-scope-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence-scope.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/occurrence.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-iid2.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-reified.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-reified2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-reified3.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-duplicate-reified4.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/role-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-escaping.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-escaping2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-fragment.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid-sameas-itemid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjloc-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjloc-fragment.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjloc-multiple.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjloc-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/subjloc.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/tm-reifier.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/topic-type-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/topic-type.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/topic.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-datatype-unknown.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-duplicate-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-duplicate-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-duplicate-reifier2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-inherit.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-reifier.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-resourcedata-uri.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-resourceref-relative.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-resourceref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-scope-duplicate.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant-scope-multiple.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/in/variant.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/association-reifier-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/association-reifier-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/association-reifier-element-topicref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-ontopia-issue-28-2.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-ontopia-issue-28-2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-ontopia-issue-28.sub",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-ontopia-issue-28.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-tm-reifier-element-sid.sub",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-tm-reifier-element-slo.sub",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-tm-reifier-element-topicref.sub",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/mergemap-tm-reifier-element.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/name-reifier-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/name-reifier-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/name-reifier-element-topicref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/occurrence-reifier-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/occurrence-reifier-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/occurrence-reifier-element-topicref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/role-reifier-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/role-reifier-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/role-reifier-element-topicref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/tm-reifier-element-sid.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/tm-reifier-element-slo.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/tm-reifier-element-topicref.xtm",
+   "chunks": 1,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/tmapix-writer-omit-default-name-type-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/tmapix-writer-omit-default-name-type-name.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-merge-sid-eq-iid.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-merge-sid-eq-iid2.xtm",
+   "chunks": 3,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-no-id-iid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-no-id-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-no-id-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-multiple-elements.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-multiple-elements2.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-multiple-elements3.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topic-type-multiple-elements4.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/topicref-no-fragment-id.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/variant-reifier-element-sid.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/variant-reifier-element-slo.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/variant-reifier-element-topicref.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/in/xtm-issue-2857.xtm",
+   "chunks": 2,
+   "refusals": [],
+   "failure": null,
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/id-invalid.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: id \"2topic\" is not an XML ID"
+   ],
+   "failure": "xtm: id \"2topic\" is not an XML ID",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/itemid-collision.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: item identifier \"http://example.org/#crash\" is shared by a topic map and a topic"
+   ],
+   "failure": "xtm: item identifier \"http://example.org/#crash\" is shared by a topic map and a topic",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/no-version.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: topicMap needs a version attribute"
+   ],
+   "failure": "xtm: topicMap needs a version attribute",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/reifier-collision.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: reifier \"https://example.org/xtm/xtm2/invalid/reifier-collision.xtm#reifier\" reifies more than one construct"
+   ],
+   "failure": "xtm: reifier \"https://example.org/xtm/xtm2/invalid/reifier-collision.xtm#reifier\" reifies more than one construct",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/reifier-elem-in-2.0.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: reifier element is an XTM 2.1 feature"
+   ],
+   "failure": "xtm: reifier element is an XTM 2.1 feature",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/role-duplicate-reified.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: reifier \"https://example.org/xtm/xtm2/invalid/role-duplicate-reified.xtm#reifier1\" reifies more than one construct"
+   ],
+   "failure": "xtm: reifier \"https://example.org/xtm/xtm2/invalid/role-duplicate-reified.xtm#reifier1\" reifies more than one construct",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/subjid-ref-in-2.0.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: subjectIdentifierRef is an XTM 2.1 feature"
+   ],
+   "failure": "xtm: subjectIdentifierRef is an XTM 2.1 feature",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/subjloc-ref-in-2.0.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: subjectLocatorRef is an XTM 2.1 feature"
+   ],
+   "failure": "xtm: subjectLocatorRef is an XTM 2.1 feature",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/topic-no-id.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: topic needs an id attribute in XTM 2.0"
+   ],
+   "failure": "xtm: topic needs an id attribute in XTM 2.0",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/topicref-no-fragment-id.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: topicRef href \"scopingtopic\" needs a fragment identifier in XTM 2.0"
+   ],
+   "failure": "xtm: topicRef href \"scopingtopic\" needs a fragment identifier in XTM 2.0",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm2/invalid/variant-missing-scope-duplicate.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: variant scope must be a strict superset of its name scope"
+   ],
+   "failure": "xtm: variant scope must be a strict superset of its name scope",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/invalid/reifier-el-and-attr.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: a construct carries both a reifier attribute and a reifier element"
+   ],
+   "failure": "xtm: a construct carries both a reifier attribute and a reifier element",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "xtm21/invalid/topic-no-identity.xtm",
+   "chunks": 0,
+   "refusals": [
+    "xtm: topic has no identity"
+   ],
+   "failure": "xtm: topic has no identity",
+   "detected": true,
+   "fileNameHint": true,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "probes/plain.txt",
+   "chunks": 0,
+   "refusals": [
+    "xtm: xml: text outside the root element at offset 0"
+   ],
+   "failure": "xtm: xml: text outside the root element at offset 0",
+   "detected": false,
+   "fileNameHint": false,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  },
+  {
+   "path": "probes/xtm10.xml",
+   "chunks": 0,
+   "refusals": [
+    "xtm: element <topicMap> is not in the XTM namespace"
+   ],
+   "failure": "xtm: element <topicMap> is not in the XTM namespace",
+   "detected": false,
+   "fileNameHint": false,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   }
+  }
+ ],
+ "expectedRefusals": {
+  "xtm2/invalid/id-invalid.xtm": "id \"2topic\" is not an XML ID",
+  "xtm2/invalid/itemid-collision.xtm": "item identifier \"http://example.org/#crash\" is shared by a topic map and a topic",
+  "xtm2/invalid/no-version.xtm": "topicMap needs a version attribute",
+  "xtm2/invalid/reifier-collision.xtm": "reifies more than one construct",
+  "xtm2/invalid/reifier-elem-in-2.0.xtm": "reifier element is an XTM 2.1 feature",
+  "xtm2/invalid/role-duplicate-reified.xtm": "reifies more than one construct",
+  "xtm2/invalid/subjid-ref-in-2.0.xtm": "subjectIdentifierRef is an XTM 2.1 feature",
+  "xtm2/invalid/subjloc-ref-in-2.0.xtm": "subjectLocatorRef is an XTM 2.1 feature",
+  "xtm2/invalid/topic-no-id.xtm": "topic needs an id attribute in XTM 2.0",
+  "xtm2/invalid/topicref-no-fragment-id.xtm": "needs a fragment identifier in XTM 2.0",
+  "xtm2/invalid/variant-missing-scope-duplicate.xtm": "variant scope must be a strict superset of its name scope",
+  "xtm21/invalid/reifier-el-and-attr.xtm": "a construct carries both a reifier attribute and a reifier element",
+  "xtm21/invalid/topic-no-identity.xtm": "topic has no identity"
+ },
+ "nonXtmSample": [
+  "probes/plain.txt",
+  "probes/xtm10.xml",
+  "rif/Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-import001.rif",
+  "rif/Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error-input.rif",
+  "rif/Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error.xml",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-import001.rdf",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-import001.ttl",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula-input.rif",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Formula/OWL_Combination_Invalid_DL_Formula.xml",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-import001.rdf",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import-input.rif",
+  "rif/Approved/ImportRejectionTest/OWL_Combination_Invalid_DL_Import/OWL_Combination_Invalid_DL_Import.xml",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-import001.rdf",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-import001.ttl",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1-input.rif",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_1/RDF_Combination_Invalid_Constant_1.xml",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001.rdf",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001.ttl",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-input.rif",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2.xml",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import001.rdf",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-import002.rdf",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1-input.rif",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Profiles_1/RDF_Combination_Invalid_Profiles_1.xml",
+  "rif/Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-nonconclusion.rif",
+  "rif/Approved/NegativeEntailmentTest/Local_Constant/Local_Constant-premise.rif",
+  "rif/Approved/NegativeEntailmentTest/Local_Constant/Local_Constant.xml",
+  "rif/Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-nonconclusion.rif",
+  "rif/Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-premise.rif",
+  "rif/Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate.xml",
+  "rif/Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-nonconclusion.rif",
+  "rif/Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists-premise.rif",
+  "rif/Approved/NegativeEntailmentTest/NestedListsAreNotFlatLists/NestedListsAreNotFlatLists.xml",
+  "rif/Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-import001.rdf",
+  "rif/Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-import001.ttl",
+  "rif/Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-nonconclusion.rif",
+  "rif/Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment-premise.rif",
+  "rif/Approved/NegativeEntailmentTest/Non-Annotation_Entailment/Non-Annotation_Entailment.xml",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-import001.rdf",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-import001.ttl",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-nonconclusion.rif",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-premise.rif",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass.xml",
+  "rif/Approved/NegativeSyntaxTest/Core_NonSafeness/Core_NonSafeness-input.rif",
+  "rif/Approved/NegativeSyntaxTest/Core_NonSafeness/Core_NonSafeness.xml",
+  "rif/Approved/NegativeSyntaxTest/Core_NonSafeness_2/Core_NonSafeness_2-input.rif",
+  "rif/Approved/NegativeSyntaxTest/Core_NonSafeness_2/Core_NonSafeness_2.xml",
+  "rif/Approved/NegativeSyntaxTest/No_free_variables/No_free_variables-input.rif",
+  "rif/Approved/NegativeSyntaxTest/No_free_variables/No_free_variables.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Binary/Builtins_Binary.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_List/Builtins_List-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_List/Builtins_List.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_PlainLiteral/Builtins_PlainLiteral.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_String/Builtins_String-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_String/Builtins_String.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_XMLLiteral/Builtins_XMLLiteral.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_anyURI/Builtins_anyURI.xml",
+  "rif/Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean.xml",
+  "rif/Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/Chaining_strategy_numeric-add_1/Chaining_strategy_numeric-add_1.xml",
+  "rif/Approved/PositiveEntailmentTest/Chaining_strategy_numeric-subtract_2/Chaining_strategy_numeric-subtract_2-conclusion.rif"
+ ],
+ "knownLimits": [
+  "The reader is the XTM syntax layer with the data-model constraints; it does not implement the TMDM merge/clustering algorithm or compare CXTM canonical output.",
+  "mergeMap hrefs are recorded, not loaded: an external merge document is a separate source.",
+  "resourceData with datatype xsd:anyType (embedded XML) is refused by name.",
+  "XTM 1.0 (ISO 13250:2000, namespace .../xtm/1.0/) is a different syntax and is not read.",
+  "The heuer/cxtm suite is a community XTM input/refusal corpus, not a W3C conformance suite."
+ ]
+}
