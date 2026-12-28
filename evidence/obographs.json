@@ -1,0 +1,517 @@
+{
+  "decoders": [
+    "obo-graphs"
+  ],
+  "exporter": {
+    "edgeCount": 2,
+    "edgesHaveNoSubjKey": true,
+    "edgesUseSubKey": true,
+    "nodeCount": 3,
+    "roundtripChunks": 6,
+    "roundtripJsonMatchesYaml": true,
+    "roundtripRefusals": 0,
+    "roundtripUnitsMatchExpected": true,
+    "yamlMatchesJson": true
+  },
+  "fixtures": {
+    "abox.json": {
+      "bytes": 7996,
+      "chars": 7996,
+      "chunks": 47,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 46
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 47,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 47,
+        "unitsMatched": 47
+      },
+      "refusals": 0,
+      "sha256": "e8b8219c3de6c11260716d8f996c0e8d21cc46db2e60d01f1a4d8d1dcb23efe6",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "abox.yaml": {
+      "bytes": 6675,
+      "chars": 6675,
+      "chunks": 47,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 46
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 47,
+        "unitsMatched": 47
+      },
+      "refusals": 0,
+      "sha256": "712206c548186f7b6c1b18721a2d83d3f718f0fcccc7f513e64a401e9f055606",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "basic.json": {
+      "bytes": 2724,
+      "chars": 2724,
+      "chunks": 15,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 14
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 15,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 15,
+        "unitsMatched": 15
+      },
+      "refusals": 0,
+      "sha256": "82252007e8759b317e70ea07bedca87dd58a2f702578e378ff7cbd786e128e68",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "basic.yaml": {
+      "bytes": 2142,
+      "chars": 2142,
+      "chunks": 15,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 14
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 15,
+        "unitsMatched": 15
+      },
+      "refusals": 0,
+      "sha256": "0e106c567e2662a94f0d75011443c0c051c81f4069ed38588cc3dfd275faad39",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "equivNodeSetTest.json": {
+      "bytes": 10602,
+      "chars": 10602,
+      "chunks": 25,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 24
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 25,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 25,
+        "unitsMatched": 25
+      },
+      "refusals": 0,
+      "sha256": "43598a0c5b59bb2a6ba80826a45398aa562e842c61787d3946c98ec448e0ff27",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "equivNodeSetTest.yaml": {
+      "bytes": 8433,
+      "chars": 8433,
+      "chunks": 25,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 24
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 25,
+        "unitsMatched": 25
+      },
+      "refusals": 0,
+      "sha256": "6cfce6f717dba0c415e73e895d7703665237f1b8591c00023dc3e0f8817ed73d",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "logicalDefinitionTest.json": {
+      "bytes": 3093,
+      "chars": 3093,
+      "chunks": 15,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 14
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 15,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 15,
+        "unitsMatched": 15
+      },
+      "refusals": 0,
+      "sha256": "68b8b591bcff90c7b7b3ffeff1921ceb1ce1c8a6ba71fb20f701224c1c504fa6",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "logicalDefinitionTest.yaml": {
+      "bytes": 2453,
+      "chars": 2453,
+      "chunks": 15,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 14
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 15,
+        "unitsMatched": 15
+      },
+      "refusals": 0,
+      "sha256": "e1770c06f2adf5b0507b2569fe8bf6651861b554c868b34c45cb763e013e90ce",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "nucleus.json": {
+      "bytes": 23545,
+      "chars": 23545,
+      "chunks": 64,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 63
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 64,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 64,
+        "unitsMatched": 64
+      },
+      "refusals": 0,
+      "sha256": "bc1f344639c6c7b29cf8f52fd4ad8eb5acbdddf133ecdcc708232e61a4dba442",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "nucleus.yaml": {
+      "bytes": 20645,
+      "chars": 20645,
+      "chunks": 64,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 63
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 64,
+        "unitsMatched": 64
+      },
+      "refusals": 0,
+      "sha256": "b3de78dcb4c4fb472b29de69dc8e94c00e73bc4e51bd4f8d52c0f6a3ec023825",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "obsoletion_example.json": {
+      "bytes": 2616,
+      "chars": 2616,
+      "chunks": 11,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 10
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 11,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 11,
+        "unitsMatched": 11
+      },
+      "refusals": 0,
+      "sha256": "e1fe8e0f1c50aa6e9a35cc48266c4f9bf3a7f1e223bfda9181f4d3ec7b2b9c48",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "obsoletion_example.yaml": {
+      "bytes": 2034,
+      "chars": 2034,
+      "chunks": 11,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 10
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 11,
+        "unitsMatched": 11
+      },
+      "refusals": 0,
+      "sha256": "14e072515af995ffeac219d5880317e9c085a6192f6086e7e119fed7a0eab2b3",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    },
+    "ro.json": {
+      "bytes": 657836,
+      "chars": 657758,
+      "chunks": 1361,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": [
+          {
+            "confidence": 0.9,
+            "formatId": "trig"
+          }
+        ]
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 1360
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": 1361,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 1361,
+        "unitsMatched": 1361
+      },
+      "refusals": 0,
+      "sha256": "a0ade9c57557d3796750cdb8ca8908c6a82084c1eb0d1dfae03b646e5a38a2db",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "json"
+    },
+    "ro.yaml": {
+      "bytes": 569437,
+      "chars": 569359,
+      "chunks": 1361,
+      "detection": {
+        "byFileName": "obo-graphs",
+        "confidence": 0.94,
+        "detected": "obo-graphs",
+        "runnersUp": []
+      },
+      "kinds": {
+        "block": 1,
+        "symbol": 1360
+      },
+      "readback": {
+        "anchorsParseAsSourceObjects": null,
+        "isomorphic": true,
+        "labelsEqual": true,
+        "unitsExpected": 1361,
+        "unitsMatched": 1361
+      },
+      "refusals": 0,
+      "sha256": "c7d9784612e2071e3ecb978674a00b5d34b6d412dc0260bcfd748922ef9541d6",
+      "sha256Matches": true,
+      "spanContractViolations": [],
+      "syntax": "yaml"
+    }
+  },
+  "generatedBy": "tools/obographs-suite.py",
+  "invariants": [
+    "every chunk id is unique and every chunk text equals the code-point slice its span names",
+    "every graph, node and edge chunk carries the labels projected from the independently parsed source",
+    "each JSON/YAML pair decodes to the same label sequence",
+    "JSON chunks parse back to the exact source objects",
+    "the highest-confidence probe (ties by registration order) picks obo-graphs for every fixture",
+    "the exporters write the edge subject as sub, and the two exported documents decode to the same labels"
+  ],
+  "knownLimits": [
+    "no official OBO Graphs conformance suite exists; the reference examples plus independent projection replace one",
+    "the advanced axiom sections (logicalDefinitionAxioms, domainRangeAxioms, propertyChainAxioms, equivalentNodesSets) stay in the anchored text and are not given labels",
+    "hp.json/hp.yaml (44 MB) was validated out of tree and is not committed"
+  ],
+  "pairs": {
+    "abox": {
+      "files": [
+        "abox.json",
+        "abox.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 47
+    },
+    "basic": {
+      "files": [
+        "basic.json",
+        "basic.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 15
+    },
+    "equivNodeSetTest": {
+      "files": [
+        "equivNodeSetTest.json",
+        "equivNodeSetTest.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 25
+    },
+    "logicalDefinitionTest": {
+      "files": [
+        "logicalDefinitionTest.json",
+        "logicalDefinitionTest.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 15
+    },
+    "nucleus": {
+      "files": [
+        "nucleus.json",
+        "nucleus.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 64
+    },
+    "obsoletion_example": {
+      "files": [
+        "obsoletion_example.json",
+        "obsoletion_example.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 11
+    },
+    "ro": {
+      "files": [
+        "ro.json",
+        "ro.yaml"
+      ],
+      "labelsEqual": true,
+      "units": 1361
+    }
+  },
+  "source": "tools/fixtures/obographs: geneontology/obographs examples at commit 4cbeffa235f850a1f6df3bbe5c37ee631dea93b4 (BSD-3-Clause)",
+  "totals": {
+    "anchoredJsonObjects": 1538,
+    "chunks": 3076,
+    "detectedAsOboGraphs": 14,
+    "exporterEdgesUseSub": true,
+    "fixtures": 14,
+    "isomorphic": 14,
+    "pairs": 7,
+    "pairsEqual": 7,
+    "refusals": 0,
+    "sha256Matches": 14,
+    "spanContractViolations": 0
+  }
+}
