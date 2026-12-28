@@ -1,0 +1,5818 @@
+{
+ "generatedBy": "tools/r2rml-suite.py",
+ "source": {
+  "name": "W3C RDB2RDF Working Group R2RML and Direct Mapping Test Cases",
+  "url": "https://dvcs.w3.org/hg/rdb2rdf-tests/raw-file/default/",
+  "document": "https://www.w3.org/TR/rdb2rdf-test-cases/",
+  "specification": "R2RML: RDB to RDF Mapping Language (W3C Recommendation 2012-09-27)",
+  "license": "W3C Document License",
+  "retrieved": "2026-12-28"
+ },
+ "decoder": "r2rml",
+ "detectorOrder": [
+  "agent-trace-detector",
+  "codegraph-detector",
+  "csv-detector",
+  "docx-detector",
+  "eml-detector",
+  "html-detector",
+  "jsonl-detector",
+  "jsonld-detector",
+  "markdown-detector",
+  "nquads-detector",
+  "ntriples-detector",
+  "obo-detector",
+  "obo-graphs-detector",
+  "okf-detector",
+  "owl-functional-detector",
+  "owl-xml-detector",
+  "parquet-detector",
+  "pdf-detector",
+  "r2rml-detector",
+  "rdfa-detector",
+  "rdfxml-detector",
+  "shacl-detector",
+  "skos-detector",
+  "sparql-csv-detector",
+  "sparql-tsv-detector",
+  "sql-detector",
+  "srj-detector",
+  "srx-detector",
+  "transcript-detector",
+  "trig-detector",
+  "tsv-detector",
+  "turtle-detector",
+  "xlsx-detector",
+  "xml-detector"
+ ],
+ "fixtures": {
+  "total": 189,
+  "kinds": {
+   "sql": 26,
+   "direct": 24,
+   "manifest": 26,
+   "expected": 50,
+   "mapping": 63
+  }
+ },
+ "documents": [
+  {
+   "path": "D000-1table1column0rows/r2rml.ttl",
+   "bytes": 505,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D001-1table1column1row/r2rmla.ttl",
+   "bytes": 517,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D001-1table1column1row/r2rmlb.ttl",
+   "bytes": 527,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmla.ttl",
+   "bytes": 687,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlb.ttl",
+   "bytes": 532,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlc.ttl",
+   "bytes": 523,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmld.ttl",
+   "bytes": 765,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmle.ttl",
+   "bytes": 525,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlf.ttl",
+   "bytes": 677,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlg.ttl",
+   "bytes": 609,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlh.ttl",
+   "bytes": 751,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmli.ttl",
+   "bytes": 764,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D002-1table2columns1row/r2rmlj.ttl",
+   "bytes": 690,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D003-1table3columns1row/r2rmla.ttl",
+   "bytes": 767,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "unknown SQL version",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: triples map http://example.com/base/TriplesMap1 states an unknown SQL version \"http://www.w3.org/ns/r2rml#SQL1979\""
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D003-1table3columns1row/r2rmlb.ttl",
+   "bytes": 720,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D003-1table3columns1row/r2rmlc.ttl",
+   "bytes": 571,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 2,
+    "columns": 0,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D004-1table2columns1row/r2rmla.ttl",
+   "bytes": 905,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 2,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 2,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D004-1table2columns1row/r2rmlb.ttl",
+   "bytes": 668,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "cannot be a literal",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: subject map of http://example.com/base/TriplesMap1 cannot be a literal"
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D005-1table3columns3rows2duplicates/r2rmla.ttl",
+   "bytes": 572,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D005-1table3columns3rows2duplicates/r2rmlb.ttl",
+   "bytes": 860,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 3,
+    "constants": 3
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D006-1table1primarykey1column1row/r2rmla.ttl",
+   "bytes": 605,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 0,
+    "columns": 0,
+    "constants": 4
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmla.ttl",
+   "bytes": 563,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 0,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmlb.ttl",
+   "bytes": 725,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 4
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmlc.ttl",
+   "bytes": 747,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 2,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmld.ttl",
+   "bytes": 900,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 4,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 6
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmle.ttl",
+   "bytes": 733,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 3
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmlf.ttl",
+   "bytes": 788,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 5
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmlg.ttl",
+   "bytes": 726,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 4
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/r2rmlh.ttl",
+   "bytes": 762,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "graph name must be an IRI",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: graph map _:anon3 states Literal, but a graph name must be an IRI"
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D008-1table1compositeprimarykey3columns1row/r2rmla.ttl",
+   "bytes": 1021,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 4,
+    "referencingObjects": 0,
+    "graphMaps": 1,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 2,
+    "columns": 3,
+    "constants": 5
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D008-1table1compositeprimarykey3columns1row/r2rmlb.ttl",
+   "bytes": 1312,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 5,
+    "referencingObjects": 1,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 2,
+    "columns": 2,
+    "constants": 7
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D008-1table1compositeprimarykey3columns1row/r2rmlc.ttl",
+   "bytes": 608,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/r2rmla.ttl",
+   "bytes": 1151,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 1,
+    "graphMaps": 0,
+    "joins": 1,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 2,
+    "columns": 2,
+    "constants": 3
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/r2rmlb.ttl",
+   "bytes": 1519,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 1,
+    "graphMaps": 2,
+    "joins": 1,
+    "classes": 2,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 2,
+    "columns": 2,
+    "constants": 7
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/r2rmlc.ttl",
+   "bytes": 661,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/r2rmld.ttl",
+   "bytes": 789,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 1,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D010-1table1primarykey3colums3rows/r2rmla.ttl",
+   "bytes": 492,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D010-1table1primarykey3colums3rows/r2rmlb.ttl",
+   "bytes": 508,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D010-1table1primarykey3colums3rows/r2rmlc.ttl",
+   "bytes": 558,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 2,
+    "columns": 0,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D011-M2MRelations/r2rmla.ttl",
+   "bytes": 1694,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 6,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 1,
+    "templates": 3,
+    "columns": 5,
+    "constants": 6
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D011-M2MRelations/r2rmlb.ttl",
+   "bytes": 1325,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 3,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 3,
+    "predicateObjectMaps": 5,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 3,
+    "templates": 4,
+    "columns": 4,
+    "constants": 5
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/r2rmla.ttl",
+   "bytes": 740,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 2,
+    "columns": 1,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/r2rmlb.ttl",
+   "bytes": 946,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 3,
+    "columns": 1,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/r2rmlc.ttl",
+   "bytes": 614,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "has no subject map",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: triples map http://example.com/base/TriplesMap1 has no subject map"
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/r2rmld.ttl",
+   "bytes": 615,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "more than one subject map",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: triples map http://example.com/base/TriplesMap1 states more than one subject map"
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/r2rmle.ttl",
+   "bytes": 1583,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 8,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 2,
+    "templates": 2,
+    "columns": 6,
+    "constants": 10
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D013-1table1primarykey3columns2rows1nullvalue/r2rmla.ttl",
+   "bytes": 617,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/r2rmla.ttl",
+   "bytes": 698,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/r2rmlb.ttl",
+   "bytes": 3279,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 14,
+    "referencingObjects": 1,
+    "graphMaps": 0,
+    "joins": 1,
+    "classes": 0,
+    "sqlQueries": 2,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 14,
+    "constants": 15
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/r2rmlc.ttl",
+   "bytes": 3030,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 14,
+    "referencingObjects": 1,
+    "graphMaps": 0,
+    "joins": 1,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 1,
+    "templates": 5,
+    "columns": 9,
+    "constants": 15
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/r2rmld.ttl",
+   "bytes": 852,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 2,
+    "columns": 0,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D015-1table3columns1composityeprimarykey3rows2languages/r2rmla.ttl",
+   "bytes": 1113,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 2,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 2,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 2,
+    "tableNames": 0,
+    "templates": 2,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D015-1table3columns1composityeprimarykey3rows2languages/r2rmlb.ttl",
+   "bytes": 1160,
+   "sha256Matches": true,
+   "negative": "refused",
+   "expectedRefusal": "invalid language tag",
+   "chunks": 0,
+   "refusals": [
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: term map _:anon4 states an invalid language tag \"english\""
+    },
+    {
+     "reason": "decode-failed",
+     "detail": "r2rml: term map _:anon8 states an invalid language tag \"spanish\""
+    }
+   ],
+   "refusedAsExpected": true,
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmla.ttl",
+   "bytes": 1051,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 5,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 4,
+    "constants": 6
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmlb.ttl",
+   "bytes": 806,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 4
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmlc.ttl",
+   "bytes": 823,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 3,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 4
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmld.ttl",
+   "bytes": 684,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 1,
+    "constants": 3
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmle.ttl",
+   "bytes": 699,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 2,
+    "columns": 0,
+    "constants": 3
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D018-1table1primarykey2columns3rows/r2rmla.ttl",
+   "bytes": 675,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 2,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 1,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 2,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D019-1table1primarykey3columns3rows/r2rmla.ttl",
+   "bytes": 694,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 1,
+    "tableNames": 0,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D019-1table1primarykey3columns3rows/r2rmlb.ttl",
+   "bytes": 483,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 0,
+    "columns": 2,
+    "constants": 1
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D020-1table1column5rows/r2rmla.ttl",
+   "bytes": 556,
+   "sha256Matches": true,
+   "negative": null,
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 1,
+    "columns": 0,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  },
+  {
+   "path": "D020-1table1column5rows/r2rmlb.ttl",
+   "bytes": 552,
+   "sha256Matches": true,
+   "negative": "document",
+   "chunks": 1,
+   "refusals": [],
+   "spanContractViolations": 0,
+   "labelsEqual": true,
+   "idsSequential": true,
+   "counts": {
+    "triplesMaps": 1,
+    "predicateObjectMaps": 1,
+    "referencingObjects": 0,
+    "graphMaps": 0,
+    "joins": 0,
+    "classes": 0,
+    "sqlQueries": 0,
+    "tableNames": 1,
+    "templates": 0,
+    "columns": 1,
+    "constants": 2
+   },
+   "detection": {
+    "noHint": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.85
+     }
+    ],
+    "fileName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.96
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlName": [
+     {
+      "id": "r2rml-detector",
+      "formatId": "r2rml",
+      "confidence": 0.97
+     },
+     {
+      "id": "turtle-detector",
+      "formatId": "turtle",
+      "confidence": 0.95
+     }
+    ],
+    "r2rmlByContent": true,
+    "r2rmlByHint": true,
+    "contentConfidence": 0.96,
+    "hintConfidence": 0.97,
+    "runnerUp": "turtle",
+    "runnerUpConfidence": 0.85
+   }
+  }
+ ],
+ "nonMapping": [
+  {
+   "path": "D000-1table1column0rows/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "markdown-detector",
+     "formatId": "markdown",
+     "confidence": 0.6
+    }
+   ],
+   "fileName": [
+    {
+     "id": "markdown-detector",
+     "formatId": "markdown",
+     "confidence": 0.6
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D000-1table1column0rows/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D001-1table1column1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D001-1table1column1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D002-1table2columns1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D002-1table2columns1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D003-1table3columns1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D003-1table3columns1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D004-1table2columns1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D004-1table2columns1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D005-1table3columns3rows2duplicates/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D005-1table3columns3rows2duplicates/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D006-1table1primarykey1column1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D006-1table1primarykey1column1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D007-1table1primarykey2columns1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D008-1table1compositeprimarykey3columns1row/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D008-1table1compositeprimarykey3columns1row/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D009-2tables1primarykey1foreignkey/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D010-1table1primarykey3colums3rows/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D010-1table1primarykey3colums3rows/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D011-M2MRelations/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D011-M2MRelations/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D012-2tables2duplicates0nulls/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D013-1table1primarykey3columns2rows1nullvalue/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D013-1table1primarykey3columns2rows1nullvalue/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D014-3tables1primarykey1foreignkey/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D015-1table3columns1composityeprimarykey3rows2languages/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D015-1table3columns1composityeprimarykey3rows2languages/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D017-I18NnoSpecialChars/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D017-I18NnoSpecialChars/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D018-1table1primarykey2columns3rows/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D018-1table1primarykey2columns3rows/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D019-1table1primarykey3columns3rows/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D020-1table1column5rows/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D021-2tables2primarykeys1foreignkeyReferencesAllNulls/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D021-2tables2primarykeys1foreignkeyReferencesAllNulls/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D022-2tables1primarykey1foreignkeyReferencesNoPrimaryKey/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D022-2tables1primarykey1foreignkeyReferencesNoPrimaryKey/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D023-2tables2primarykeys2foreignkeysReferencesToNon-primarykeys/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D023-2tables2primarykeys2foreignkeysReferencesToNon-primarykeys/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D024-2tables2primarykeys1foreignkeyToARowWithSomeNulls/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D024-2tables2primarykeys1foreignkeyToARowWithSomeNulls/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D025-3tables3primarykeys3foreignkeys/directGraph.ttl",
+   "kind": "direct",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "path": "D025-3tables3primarykeys3foreignkeys/manifest.ttl",
+   "kind": "manifest",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileName": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  }
+ ],
+ "synthetic": [
+  {
+   "name": "plainTurtle",
+   "fileName": "plain.ttl",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileNameProbe": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "name": "namespaceOnlyInComment",
+   "fileName": "comment.ttl",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileNameProbe": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "name": "unrelatedTerm",
+   "fileName": "oracle.ttl",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileNameProbe": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "name": "termInLiteral",
+   "fileName": "literal.ttl",
+   "noHint": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileNameProbe": [
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.95
+    }
+   ],
+   "claimedByR2rml": false
+  },
+  {
+   "name": "trigGraphBlock",
+   "fileName": "block.trig",
+   "noHint": [
+    {
+     "id": "trig-detector",
+     "formatId": "trig",
+     "confidence": 0.9
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "fileNameProbe": [
+    {
+     "id": "trig-detector",
+     "formatId": "trig",
+     "confidence": 0.95
+    },
+    {
+     "id": "turtle-detector",
+     "formatId": "turtle",
+     "confidence": 0.85
+    }
+   ],
+   "claimedByR2rml": false
+  }
+ ],
+ "materialisation": {
+  "cases": [
+   {
+    "path": "D000-1table1column0rows/r2rml.ttl",
+    "expected": "D000-1table1column0rows/mapped.nq",
+    "expectedCount": 0,
+    "actualCount": 0,
+    "status": "matched"
+   },
+   {
+    "path": "D001-1table1column1row/r2rmla.ttl",
+    "expected": "D001-1table1column1row/mappeda.nq",
+    "expectedCount": 1,
+    "actualCount": 1,
+    "status": "matched"
+   },
+   {
+    "path": "D001-1table1column1row/r2rmlb.ttl",
+    "expected": "D001-1table1column1row/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "TriplesMap1: blank-node term maps are not lifted"
+    ]
+   },
+   {
+    "path": "D002-1table2columns1row/r2rmla.ttl",
+    "expected": "D002-1table2columns1row/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D002-1table2columns1row/r2rmlb.ttl",
+    "expected": "D002-1table2columns1row/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D002-1table2columns1row/r2rmld.ttl",
+    "expected": "D002-1table2columns1row/mappedd.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D002-1table2columns1row/r2rmli.ttl",
+    "expected": "D002-1table2columns1row/mappedi.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D002-1table2columns1row/r2rmlj.ttl",
+    "expected": "D002-1table2columns1row/mappedj.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D003-1table3columns1row/r2rmlb.ttl",
+    "expected": "D003-1table3columns1row/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D003-1table3columns1row/r2rmlc.ttl",
+    "expected": "D003-1table3columns1row/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D004-1table2columns1row/r2rmla.ttl",
+    "expected": "D004-1table2columns1row/mappeda.nq",
+    "expectedCount": 4,
+    "actualCount": 4,
+    "status": "matched"
+   },
+   {
+    "path": "D005-1table3columns3rows2duplicates/r2rmla.ttl",
+    "expected": "D005-1table3columns3rows2duplicates/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D005-1table3columns3rows2duplicates/r2rmlb.ttl",
+    "expected": "D005-1table3columns3rows2duplicates/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D006-1table1primarykey1column1row/r2rmla.ttl",
+    "expected": "D006-1table1primarykey1column1row/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "TriplesMap1: graph maps are not lifted"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmla.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmlb.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmlc.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmld.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappedd.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmle.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappede.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmlf.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappedf.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D007-1table1primarykey2columns1row/r2rmlg.ttl",
+    "expected": "D007-1table1primarykey2columns1row/mappedg.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D008-1table1compositeprimarykey3columns1row/r2rmla.ttl",
+    "expected": "D008-1table1compositeprimarykey3columns1row/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D008-1table1compositeprimarykey3columns1row/r2rmlb.ttl",
+    "expected": "D008-1table1compositeprimarykey3columns1row/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D008-1table1compositeprimarykey3columns1row/r2rmlc.ttl",
+    "expected": "D008-1table1compositeprimarykey3columns1row/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D009-2tables1primarykey1foreignkey/r2rmla.ttl",
+    "expected": "D009-2tables1primarykey1foreignkey/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D009-2tables1primarykey1foreignkey/r2rmlb.ttl",
+    "expected": "D009-2tables1primarykey1foreignkey/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D009-2tables1primarykey1foreignkey/r2rmlc.ttl",
+    "expected": "D009-2tables1primarykey1foreignkey/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D009-2tables1primarykey1foreignkey/r2rmld.ttl",
+    "expected": "D009-2tables1primarykey1foreignkey/mappedd.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D010-1table1primarykey3colums3rows/r2rmla.ttl",
+    "expected": "D010-1table1primarykey3colums3rows/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D010-1table1primarykey3colums3rows/r2rmlb.ttl",
+    "expected": "D010-1table1primarykey3colums3rows/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D010-1table1primarykey3colums3rows/r2rmlc.ttl",
+    "expected": "D010-1table1primarykey3colums3rows/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D011-M2MRelations/r2rmla.ttl",
+    "expected": "D011-M2MRelations/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D011-M2MRelations/r2rmlb.ttl",
+    "expected": "D011-M2MRelations/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D012-2tables2duplicates0nulls/r2rmla.ttl",
+    "expected": "D012-2tables2duplicates0nulls/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D012-2tables2duplicates0nulls/r2rmlb.ttl",
+    "expected": "D012-2tables2duplicates0nulls/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D012-2tables2duplicates0nulls/r2rmle.ttl",
+    "expected": "D012-2tables2duplicates0nulls/mappede.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D013-1table1primarykey3columns2rows1nullvalue/r2rmla.ttl",
+    "expected": "D013-1table1primarykey3columns2rows1nullvalue/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D014-3tables1primarykey1foreignkey/r2rmla.ttl",
+    "expected": "D014-3tables1primarykey1foreignkey/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D014-3tables1primarykey1foreignkey/r2rmlb.ttl",
+    "expected": "D014-3tables1primarykey1foreignkey/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D014-3tables1primarykey1foreignkey/r2rmlc.ttl",
+    "expected": "D014-3tables1primarykey1foreignkey/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D014-3tables1primarykey1foreignkey/r2rmld.ttl",
+    "expected": "D014-3tables1primarykey1foreignkey/mappedd.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D015-1table3columns1composityeprimarykey3rows2languages/r2rmla.ttl",
+    "expected": "D015-1table3columns1composityeprimarykey3rows2languages/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "TriplesMap1: sqlQuery is not lifted",
+     "TriplesMap2: sqlQuery is not lifted"
+    ]
+   },
+   {
+    "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmla.ttl",
+    "expected": "D016-1table1primarykey10columns3rowsSQLdatatypes/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmlb.ttl",
+    "expected": "D016-1table1primarykey10columns3rowsSQLdatatypes/mappedb.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmlc.ttl",
+    "expected": "D016-1table1primarykey10columns3rowsSQLdatatypes/mappedc.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmld.ttl",
+    "expected": "D016-1table1primarykey10columns3rowsSQLdatatypes/mappedd.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D016-1table1primarykey10columns3rowsSQLdatatypes/r2rmle.ttl",
+    "expected": "D016-1table1primarykey10columns3rowsSQLdatatypes/mappede.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D018-1table1primarykey2columns3rows/r2rmla.ttl",
+    "expected": "D018-1table1primarykey2columns3rows/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D019-1table1primarykey3columns3rows/r2rmla.ttl",
+    "expected": "D019-1table1primarykey3columns3rows/mappeda.nq",
+    "status": "skipped",
+    "reasons": [
+     "database has non-character columns"
+    ]
+   },
+   {
+    "path": "D020-1table1column5rows/r2rmla.ttl",
+    "expected": "D020-1table1column5rows/mappeda.nq",
+    "expectedCount": 5,
+    "actualCount": 5,
+    "status": "matched"
+   }
+  ],
+  "skipReasons": {
+   "blank-node term maps are not lifted": 1,
+   "database has non-character columns": 43,
+   "graph maps are not lifted": 1,
+   "sqlQuery is not lifted": 2
+  }
+ },
+ "totals": {
+  "fixtures": 189,
+  "mappingDocuments": 63,
+  "refusedDocuments": 6,
+  "negativeDocumentCases": 7,
+  "documentsWithMaps": 57,
+  "triplesMaps": 69,
+  "predicateObjectMaps": 139,
+  "referencingObjects": 5,
+  "graphMaps": 8,
+  "joins": 4,
+  "classes": 12,
+  "sqlQueries": 17,
+  "tableNames": 52,
+  "templates": 71,
+  "columns": 111,
+  "constants": 171,
+  "chunks": 69,
+  "refusals": 7,
+  "spanContractViolations": 0,
+  "isomorphic": 57,
+  "labelsEqual": 57,
+  "conceptsDetectedR2rmlByContent": 63,
+  "conceptsDetectedR2rmlByHint": 63,
+  "sha256Matches": 189,
+  "nonMappingR2rmlClaims": 0,
+  "syntheticR2rmlClaims": 0,
+  "materialisationCases": 50,
+  "materialisationMatched": 4,
+  "materialisationSkipped": 46,
+  "materialisationMismatched": 0,
+  "materialisationErrored": 0
+ },
+ "invariants": [
+  "every fixture file matches the manifest sha256",
+  "the six structurally invalid negative mappings are refused by name and produce no chunk",
+  "the seven schema, SQL or data-level negative mappings are well-formed documents and decode with their oracle labels",
+  "every decoded mapping document returns no refusal and satisfies the span contract (unique ids, in-bounds spans, text is the code-point slice, ascending spans)",
+  "every decoded mapping document projects its triple maps in sequential ids matching the oracle count",
+  "every triple map labels equal the independent rdflib projection",
+  "every mapping document is detected as r2rml at 0.96 by content and 0.97 by .r2rml.ttl name, with turtle as runner-up",
+  "no manifest.ttl or directGraph.ttl file is claimed by the r2rml detector",
+  "no synthetic probe is claimed by the r2rml detector",
+  "the character-column official mappings without sqlQuery, graph, reference or blank-node features materialise to exactly the official expected triples; the rest are skipped with their reason"
+ ],
+ "knownLimits": [
+  "the reader projects mapping documents; it does not execute SQL or materialise graphs inside cortex-io",
+  "RML (logical sources over CSV, JSON and XML) is outside the format: only the R2RML vocabulary is read",
+  "repeated predicates, objects, graphs and classes are deduplicated and sorted; statement order is not kept",
+  "a referencing object map is read as written; join semantics are applied only by the portal materialiser",
+  "the oracle uses rdflib at development time; the runtime dependency set is unchanged",
+  "the official suite is the W3C Working Group Note snapshot (26 databases, 189 files); the mercurial default branch carries no immutable release tag"
+ ]
+}
