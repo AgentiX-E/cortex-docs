@@ -7332,3 +7332,11 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **批量校验报告的 SHACL 实践**：SHACL Core 规范只定义单 `sh:ValidationReport`（`sh:conforms`、`sh:result` 列表），没有多文件概念；常见实现（pySHACL、Jena `shacl validate`）每次调用产出一份报告，批处理由调用方逐份保存。本仓的合并报告选择**在标准报告上叠加扩展谓词**（`cortex:dataFile` 标注来源）而不是发明新的报告类，这样：任何只读 SHACL 核心谓词的下游仍得到一份合法报告（`sh:conforms` 为全量结论、`sh:result` 为全量违规），需要归因的读者多读一条谓词即可。空白节点重标号（`f0-`/`f1-`）对应 RDF 图的「独立文件合并必须重命名空白节点」规则（RDF 1.1 Concepts §3.5 / 图合并）；测试钉住相同违规的两文件不塌成一条。
 - **自研 vs npm**：发布候选冻结不引 `npm pack` 之外的新依赖（`pnpm pack` + `tar` + `node:crypto` 即可）；批量校验合并报告复用 `cortex-core/ontology` 的 `reportQuads` 与 `cortex-io` 的 `exportKnowledge`，不引第三方 SHACL 报告库。
 - **验收**：`tools/__tests__/test_release_candidate.py` 4 例 + `--self-test` 12 断言；`validation.test.ts` 25（+5，含 `cortex:dataFile`、conforms 全真、相同违规不塌、`shapes-refused`/`no-validated-file`/坏格式、三元组项空白重标号）；`validation-routes.test.ts` 15（+3）；`validation-view.test.ts` 4 处手写批对象补 `report`。
+
+
+## 附录 AY（2026-12-30）：嵌入式 SPARQL 引擎与终态宿主 provider 的竞品对照（§236.415）
+
+- **SPARQL 引擎三选一**：Oxigraph 0.5.14（Rust/WASM 绑定、1 个包 0 依赖、本地 8.6 MB、Node 22 实测 `load`/`query` 可用、支持 RDF 1.2 语法）胜出作为 playground 嵌入式引擎；Comunica `@comunica/query-sparql@5.6.2` 纯 JS 但依赖树与包体显著更大；Jena ARQ/RDF4J 留在评估侧作为差分 oracle（同一 `QueryPort` 契约可由子进程实现），不进产品运行时。`rdf-validate-shacl@0.7.0` 以 SHACL 1.0 为主，不含 cortex 已实现的 SHACL 1.2 Core 组件，不采用。
+- **契约位置**：`QueryPort` 在 `cortex-core/ontology` 为零依赖类型契约，引擎绑定放 `cortex-playground/src/node/sparql-engine.ts`，浏览器入口不含 oxigraph（entry-guard 验证）；这是「core 抽象契约 + 宿主可换后端」的首个落地实例。
+- **Hosted provider**：竞品（Mem0/Letta 等）内置云/本地模型接线作为产品默认；cortex-playground 纠正为终态宿主：依赖 `cortex-ai`，`createDefaultProposer(env)` 从 `DEEPSEEK_API_KEY` 默认构造，同时保留注入与 `env: {}` 固定空路径测试；`POST /api/ask` 多轮问答复用引用核验/提议簿纪律，避免「推给宿主」的产品缺口。
+- **SHACL 1.2 oracle 口径**：Jena 149/173、pySHACL 127/157 是对比数值；套件期望报告上 cortex 173/173 full，分歧例（`misc/severity-004`、`node/uniqueValuesFor-001`）均证明是 oracle 滞后，不再是 cortex 缺口；后续 SHACL-SPARQL/AF 才需 `QueryPort`/`RulePort` 接入并新增差分验收。

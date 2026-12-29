@@ -5141,3 +5141,8 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **测试与门禁**：`cortex-playground` **740 tests / 68 文件**（`validation.ts`/`server.ts`/`studio.ts` 100×4；`validation.test.ts` 25、`validation-routes.test.ts` 15）；导出普查 **3,714 / 2,198 / 1,516 / 34 组**（+2 导出 +2 调用方，无新孤儿，基线重建 totals 与行号）；`entry-guard` playground 根 54 文件 582,658 B ≤ 592 KiB、`./node` 62 文件 669,323 B；其余门禁见 `04` §236.414；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：无新增 SOTA 轴；SOTA 位置不变：`S1` 94.55%（vs Maximem Synap 95.6%）、`MR` 89.05%（vs MemCog 92.48%）、`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656；仍非 SOTA。本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R215 发布收尾（`release.yml` 所需 NPM_TOKEN 由人给；或 0.1.0 发布候选的 chrome 复核）；或 SHACL 1.2 语言差距跟进（`sh:condition`/`sh:severity` 等）；或多次编辑历史（immutable revisions）；或批量校验报告 ZIP 归档（复用 `zipStore`）。
+
+
+## 112 第 215 轮：QueryPort 落地、Oxigraph 工作台、终态宿主 provider 与多轮问答（SOTA 位置不变）
+
+本轮完成内核 `QueryPort` 契约与 playground 终端宿主能力：`oxigraph@0.5.14` 嵌入式绑定（`/sparql`、`/api/sparql`、拒绝码 `syntax/unsupported/limit`）、默认 DeepSeek proposer（`DEEPSEEK_API_KEY`）+ 多轮 `/api/ask`、批量校验 `format=zip`；SHACL 1.2 口径更正为「cortex 173/173 full，oracle 对比数值是滞后」。读数：playground 754 tests / 69 files（sparql-engine 99.16/97.14/100/100、providers 100×4），全仓 12,537/685，census 3,729/2,213/1,516，entry-guard 根 589,072 B / `./node` 697,964 B，发布候选证据重发匹配，成本 ¥0 / 累计 ¥1090.109243。SOTA 差距不变：`S1` 94.55% vs Maximem Synap 95.6%，`MR` 89.05% vs MemCog 92.48%，`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656。下一步：SHACL-SPARQL/AF 经 `QueryPort` 接线、逐文件流式进度、open-ui 组件、MR/S1 复刻消融（Synap/MemCog 源码）。

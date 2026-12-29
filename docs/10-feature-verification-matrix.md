@@ -1059,3 +1059,16 @@
 - **测试与门禁**：`cortex-playground` **740 tests / 68 文件**（`validation.ts`/`server.ts`/`studio.ts` 100×4；`portal.ts` 99.46/99.31/98.87/99.41）；`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变；全仓 **12,523 tests / 684 文件**；`coverage:gate` 507 文件 × 4 维（playground 62 文件 99.90/99.80/99.78/99.93）；导出普查 **3,714 / 2,198 / 1,516 / 34 组**（+2/+2/+0，无新孤儿，基线重建）；`entry-guard` playground 根 54 文件 582,658 B ≤ 592 KiB、`./node` 62 文件 669,323 B；`install-smoke` 7 包 1,629 文件 / 6,476 KiB（playground 195 / 477 KiB）；`docs:crosscheck` 84/85（1 skipped、413 文档）；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：发布产物可复现性对照 Reproducible Builds/SLSA（内容摘要 vs 容器字节），批量报告对照 SHACL 核心单报告语义（见 `05` 附录 AX）。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R215 SHACL 1.2 语言差距跟进；或多次编辑历史；或批量校验报告 ZIP 归档；或 0.1.0 发布候选 CI 复核。
+
+
+## 73 第 215 轮：QueryPort / Oxigraph 工作台 / 默认 provider / 多轮问答 / 批量校验 ZIP
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| 内核 `QueryPort` 契约（type-only） | `packages/cortex-core/src/ontology/query-port.ts`、ontology 导出 | 已落地（无新依赖） |
+| 嵌入式 SPARQL 工作台 | `src/node/sparql-engine.ts`、`GET/POST /sparql`、`POST /api/sparql`、`sparql.test.ts` 13 例 | 已落地（oxigraph 0.5.14，node 入口） |
+| 终态宿主默认 provider | `src/node/providers.ts`、`createDefaultProposer(env)`、loopback HTTP 集成测试 | 已落地 |
+| 多轮问答 | `POST /api/ask`、`history` 透传、`proposalOf` 引用核验 | 已落地 |
+| 批量校验 ZIP 归档 | `mergedValidationArchiveOf`、`format=zip`、`validation-routes.test.ts` | 已落地 |
+| SHACL 1.2 口径 | `docs/SHACL-CONFORMANCE.md`「Oracle agreement is not conformance」 | 已更正（173/173 full） |
+| 仍缺 | 逐文件流式进度、open-ui 组件、SHACL-SPARQL/AF 接线 | 下一轮 |

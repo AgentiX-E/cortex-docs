@@ -2222,3 +2222,14 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 1. **发布候选冻结（`tools/release-candidate.mjs`）**：`SCHEMA = 'cortex-release-candidate/1'`、`PACKAGES` 七包序；`packFacts` 用 `pnpm pack` 打包后解包、按路径排序、逐文件 sha256（`package.json` 先 `canonicalJson` 键排序）得 `digest` + `files` + `unpackedBytes`；`buildCandidate` 汇总信号三子句；`compareCandidate` 比对 `schema/candidate/artifacts(version,files,unpackedBytes,digest)` 并要求 frozen 与当前信号均 publishable，忽略 `generated/node/packageManager`；CLI `--emit`/`--check`/`--json`/`--self-test`（12 条断言，含 `canonicalJson` 键序）。证据 `cortex-docs/evidence/release-candidate-0.1.0.json`，测试 `tools/__tests__/test_release_candidate.py`（4 例：自测、证据形状与 7 包清单、`--check` 接受、篡改 digest 的漂移检测）。
 2. **批量校验合并报告（`src/validation.ts`）**：`BatchValidationFile` ok 分支增 `report: ValidationReport`（kernel 原始报告）；`mergedValidationReportOf(reading, format)`（`turtle`/`jsonld`，未知格式抛 `mergedValidationReportOf needs format turtle or jsonld`），每文件 `reportQuads` → 前缀重标号 → 合并到顶层 `sh:ValidationReport`，`sh:result` 重挂顶层并加 `cortex:dataFile`；`relabelTerm` 处理 `blank`/`triple`（三元组项递归）；`POST /batch-validate` 读 `format` 字段（`turtle`/`jsonld` 下载、`json` 下载 `{batchValidation}`、空渲染页面、其它 400 `format must be "json", "turtle" or "jsonld"`；422 `batch validation report refused: …`）；studio 表单加 `format` select；`src/index.ts` 导出 `mergedValidationReportOf` 与类型 `MergedValidationReportExport`（在 server 显式标注引用避免新孤儿）。
 3. **门禁与同步**：`validation.ts`/`server.ts`/`studio.ts` 保持 100×4；导出普查 3,714 / 2,198 / 1,516（+2/+2/+0，基线重建 totals 与行号位移）；`entry-guard` 根 54 文件 582,658 B ≤ 592 KiB、`./node` 62 文件 669,323 B；`pnpm check` 全绿；`release:signal` 与候选清单同步；cortex 文档（`docs/RELEASE-CANDIDATE.md` 新建、`docs/README.md`、`docs/RELEASE.md`、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §7.35/§7.39/§34、`packages/cortex-playground/README.md`、`README.md`）与 cortex-docs 六文件同步；Lambertyan 英文提交、Git Data API 推送、Actions 与告警复核；成本 **¥0**。
+
+
+## 75. 第 215 轮计划（内核 QueryPort 契约 + playground 终态宿主接入 Oxigraph / DeepSeek / 多轮问答 / 批量校验 ZIP）
+
+**研究结论**：
+1. SHACL 1.2 Core 套件权威期望报告与 cortex 完全同判（173/173 full）；Jena 149/173、pySHACL 127/157 是 oracle 版本滞后而不是 cortex 缺口（`severity-004`、`uniqueValuesFor-001` 两例已核实）。因此本轮不把「1.2 缺口」当代码缺陷修，而是把口径纠正写进文档。
+2. 查询执行必须在契约层落位：`cortex-core/ontology/query-port.ts` 定义同步 `QueryPort`（select/ask/construct + 具名 `syntax/unsupported/limit` 拒绝）；引擎绑定放在宿主侧，`cortex-playground` 作为终态宿主引入 `oxigraph@0.5.14`（单包、0 传递依赖、WASM，实测 Node 22 可加载查询），而不污染 core/io 与浏览器入口。
+3. 终态宿主自带 provider：`cortex-ai` 已有 OpenAI 兼容客户端，playground 直接依赖它，`createDefaultProposer(env)` 从 `DEEPSEEK_API_KEY`/`DEEPSEEK_MODEL`/`DEEPSEEK_BASE_URL` 构建默认 proposer；新增 `POST /api/ask` 多轮问答（history 透传、引用核验复用 `proposalOf`）。
+4. 批量校验补 ZIP 归档：复用 `zipStore`（store-only、字节确定），`format=zip` 产出 `batch-validation-report.zip`（ttl/jsonld/json 三成员）。
+
+**步骤**：① core 端口 + ontology 导出；② playground `node/sparql-engine.ts`（QueryPort 绑定、`/sparql` 页面、`/api/sparql`）；③ `node/providers.ts` + `/api/ask` + 默认 proposer 接线；④ validation ZIP + 路由/表单/测试；⑤ 两仓文档、导出普查基线重建、发布候选证据重发、`pnpm check` 与 CI 复核。
