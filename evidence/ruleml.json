@@ -1,0 +1,513 @@
+{
+ "totals": {
+  "fixtures": 14,
+  "valid": 10,
+  "probes": 4,
+  "sha256Matches": 14,
+  "decodedFiles": 10,
+  "blocks": 14,
+  "formulas": 41,
+  "refusals": 7,
+  "oracleChecks": 10,
+  "oracleEqual": 10,
+  "oracleMismatches": 0,
+  "spanViolations": 0,
+  "idViolations": 0,
+  "orderViolations": 0,
+  "labelViolations": 0,
+  "contentDetected": 10,
+  "fileNameWinner": 10,
+  "winnerMismatches": 0,
+  "hintDetected": 10,
+  "nonRulemlClaims": 0,
+  "nonRulemlProbeCount": 104
+ },
+ "tokens": {
+  "documents": 10,
+  "officialFiles": 8,
+  "constructedFiles": 2,
+  "officialChunks": 33,
+  "constructedChunks": 22,
+  "blocks": 14,
+  "formulas": 41,
+  "variables": 46,
+  "refusals": 7,
+  "formulaKinds": 10
+ },
+ "records": [
+  {
+   "path": "official/own.ruleml",
+   "role": "official",
+   "chunks": 5,
+   "blocks": 1,
+   "formulas": 4,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/datalog.ruleml",
+   "role": "official",
+   "chunks": 1,
+   "blocks": 1,
+   "formulas": 0,
+   "refusals": 1,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/exists.ruleml",
+   "role": "official",
+   "chunks": 2,
+   "blocks": 1,
+   "formulas": 1,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/functional.ruleml",
+   "role": "official",
+   "chunks": 10,
+   "blocks": 1,
+   "formulas": 9,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/folog.ruleml",
+   "role": "official",
+   "chunks": 6,
+   "blocks": 1,
+   "formulas": 5,
+   "refusals": 1,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/nafdatalog.ruleml",
+   "role": "official",
+   "chunks": 5,
+   "blocks": 1,
+   "formulas": 4,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/evenodd.ruleml",
+   "role": "official",
+   "chunks": 2,
+   "blocks": 1,
+   "formulas": 1,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "official/swrl-built-ins.ruleml",
+   "role": "official",
+   "chunks": 2,
+   "blocks": 1,
+   "formulas": 1,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "constructed/canonical.ruleml",
+   "role": "constructed",
+   "chunks": 19,
+   "blocks": 5,
+   "formulas": 14,
+   "refusals": 0,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "constructed/partial.ruleml",
+   "role": "constructed",
+   "chunks": 3,
+   "blocks": 1,
+   "formulas": 2,
+   "refusals": 5,
+   "contentDetected": true,
+   "fileNameWinner": "ruleml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "probes/legacy-091.xml",
+   "role": "probe",
+   "chunks": 0,
+   "blocks": 0,
+   "formulas": 0,
+   "refusals": 0,
+   "contentDetected": false,
+   "fileNameWinner": "xml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "probes/swrl-fragment.xml",
+   "role": "probe",
+   "chunks": 0,
+   "blocks": 0,
+   "formulas": 0,
+   "refusals": 0,
+   "contentDetected": false,
+   "fileNameWinner": "swrl",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "probes/other-root.xml",
+   "role": "probe",
+   "chunks": 0,
+   "blocks": 0,
+   "formulas": 0,
+   "refusals": 0,
+   "contentDetected": false,
+   "fileNameWinner": "xml",
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  },
+  {
+   "path": "probes/plain.txt",
+   "role": "probe",
+   "chunks": 0,
+   "blocks": 0,
+   "formulas": 0,
+   "refusals": 0,
+   "contentDetected": false,
+   "fileNameWinner": null,
+   "violations": {
+    "span": 0,
+    "ids": 0,
+    "order": 0,
+    "labels": 0
+   },
+   "oracleEqual": true
+  }
+ ],
+ "manifest": {
+  "source": "https://github.com/RuleML/deliberation-ruleml",
+  "upstream": {
+   "repo": "RuleML/deliberation-ruleml",
+   "branch": "1.03",
+   "commit": "aba0edfff41f98231879cdc2a161fa6112ecaba0",
+   "path": "exa",
+   "license": "RuleML Specification License, Version 1.0 (RSL1.0)",
+   "licenseNote": "The repository has no standalone LICENSE file or GitHub license metadata; the XSD/XSLT headers carry the RSL1.0 notice.",
+   "officialFiles": 8
+  },
+  "files": [
+   {
+    "path": "official/own.ruleml",
+    "role": "official",
+    "bytes": 4425,
+    "sha256": "a8e20b5c554114b867d475b426e436757b6350ffc52fcbd1f99103b815c6881a",
+    "upstreamPath": "exa/Datalog/own.ruleml"
+   },
+   {
+    "path": "official/datalog.ruleml",
+    "role": "official",
+    "bytes": 2751,
+    "sha256": "3fee9aaa0dcdca33062dab110ef449c9e08fa114c1144121b579697c03f6d649",
+    "upstreamPath": "exa/Datalog/datalog.ruleml"
+   },
+   {
+    "path": "official/exists.ruleml",
+    "role": "official",
+    "bytes": 978,
+    "sha256": "41fe89a373c4e66f638f1f99575f133dddd7531f040e2f2339b05d53161ea3dd",
+    "upstreamPath": "exa/Datalog/exists.ruleml"
+   },
+   {
+    "path": "official/functional.ruleml",
+    "role": "official",
+    "bytes": 3594,
+    "sha256": "93e5d961e4aff60404ac4c7907f33a2292380e9aea09534faee5639d5de97a15",
+    "upstreamPath": "exa/Hornlog/hornlogeq/functional.ruleml"
+   },
+   {
+    "path": "official/folog.ruleml",
+    "role": "official",
+    "bytes": 4629,
+    "sha256": "ceeaa6adef1a3112714a2cf91143dcc37f33f9e2baf25e714607b190c34e5ba4",
+    "upstreamPath": "exa/Folog/folog.ruleml"
+   },
+   {
+    "path": "official/nafdatalog.ruleml",
+    "role": "official",
+    "bytes": 2505,
+    "sha256": "8ffe745d8e3ab85c8b8d53dc9d3df57874151c0af0c73acccb0790e3c210b262",
+    "upstreamPath": "exa/NegationDatalog/nafdatalog/nafdatalog.ruleml"
+   },
+   {
+    "path": "official/evenodd.ruleml",
+    "role": "official",
+    "bytes": 824,
+    "sha256": "d446265ad9e858f80544ca288d3626a771f2ce4de4359ae5e2b69fea1f382642",
+    "upstreamPath": "exa/DatalogPlus/evenodd.ruleml"
+   },
+   {
+    "path": "official/swrl-built-ins.ruleml",
+    "role": "official",
+    "bytes": 1010,
+    "sha256": "129280baf0c1ba9630e594f6b5edd212b1406cc10dbc5b65c82a3147ac0598f0",
+    "upstreamPath": "exa/Datalog/swrl-built-ins.ruleml"
+   },
+   {
+    "path": "constructed/canonical.ruleml",
+    "role": "constructed",
+    "bytes": 2221,
+    "sha256": "3f0f3f05c241f341957f6ffcc5a42ca406e4d63a70e83fa6a118592411b398fb"
+   },
+   {
+    "path": "constructed/partial.ruleml",
+    "role": "constructed",
+    "bytes": 469,
+    "sha256": "3d0c3e4a6f8c1be6f4e22258ca1c922872fde30dee0c1755395b510335b6468e"
+   },
+   {
+    "path": "probes/legacy-091.xml",
+    "role": "probe",
+    "bytes": 154,
+    "sha256": "df8cf078ff96af84ae37b890aa2f60bfc84280e3b2266cb377ab51e326d696bb"
+   },
+   {
+    "path": "probes/swrl-fragment.xml",
+    "role": "probe",
+    "bytes": 206,
+    "sha256": "682ac87734c6377aa2d30fc7a9b8686738255dc4817d017c15875979a6e6201a"
+   },
+   {
+    "path": "probes/other-root.xml",
+    "role": "probe",
+    "bytes": 110,
+    "sha256": "4f353e554c0276f6956829e6d00cbf08046bc00bfdad55fade4abfcb938e83d8"
+   },
+   {
+    "path": "probes/plain.txt",
+    "role": "probe",
+    "bytes": 31,
+    "sha256": "a7253790dff252c395d4face32fff5ccbc15e52730e62292cd6cdbea2f78e7f4"
+   }
+  ],
+  "valid": [
+   "official/own.ruleml",
+   "official/datalog.ruleml",
+   "official/exists.ruleml",
+   "official/functional.ruleml",
+   "official/folog.ruleml",
+   "official/nafdatalog.ruleml",
+   "official/evenodd.ruleml",
+   "official/swrl-built-ins.ruleml",
+   "constructed/canonical.ruleml",
+   "constructed/partial.ruleml"
+  ],
+  "probes": [
+   "probes/legacy-091.xml",
+   "probes/swrl-fragment.xml",
+   "probes/other-root.xml",
+   "probes/plain.txt"
+  ]
+ },
+ "nonRulemlSample": [
+  "biopax/probes/comment-only.ttl",
+  "biopax/validator/testAcyclicComplexRule.owl",
+  "biopax/validator/testSharedUnificationXrefRule.owl",
+  "clif/colore/ontologies__bipartite_incidence__pseudo_complete.clif",
+  "clif/colore/ontologies__cooking__visual.clif",
+  "clif/colore/ontologies__incidence_geometry__consistency__ig_2d_lin_nontrivial.clif",
+  "clif/colore/ontologies__mereology__strong_lub_mereology.clif",
+  "clif/colore/ontologies__multidim_mereotopology_omt__consistency__omt_down_plp_lin_complex.clif",
+  "clif/colore/ontologies__ordered_geometry__semilinear_exlog.clif",
+  "clif/colore/ontologies__owltime_instants__owltime_instants.clif",
+  "clif/colore/ontologies__subposet__lrw.clif",
+  "clif/probes/plain.txt",
+  "okf/open-knowledge-format/bundles/acme_retail/attesters/index.md",
+  "okf/open-knowledge-format/bundles/acme_retail/tables/index.md",
+  "okf/open-knowledge-format/bundles/crypto_bitcoin/tables/transactions.md",
+  "okf/open-knowledge-format/bundles/stackoverflow/datasets/index.md",
+  "okf/open-knowledge-format/bundles/stackoverflow/tables/comments.md",
+  "okf/reference-bundle/computations/revenue-fiscal-year.md",
+  "r2rml/D001-1table1column1row/manifest.ttl",
+  "r2rml/D002-1table2columns1row/r2rmld.ttl",
+  "r2rml/D004-1table2columns1row/create.sql",
+  "r2rml/D006-1table1primarykey1column1row/mappeda.nq",
+  "r2rml/D007-1table1primarykey2columns1row/r2rmld.ttl",
+  "r2rml/D009-2tables1primarykey1foreignkey/manifest.ttl",
+  "r2rml/D010-1table1primarykey3colums3rows/r2rmla.ttl",
+  "r2rml/D012-2tables2duplicates0nulls/r2rmla.ttl",
+  "r2rml/D014-3tables1primarykey1foreignkey/mappedc.nq",
+  "r2rml/D016-1table1primarykey10columns3rowsSQLdatatypes/mappedb.nq",
+  "r2rml/D018-1table1primarykey2columns3rows/mappeda.nq",
+  "r2rml/D022-2tables1primarykey1foreignkeyReferencesNoPrimaryKey/directGraph.ttl",
+  "rif/Approved/ImportRejectionTest/Multiple_Context_Error/Multiple_Context_Error.xml",
+  "rif/Approved/ImportRejectionTest/RDF_Combination_Invalid_Constant_2/RDF_Combination_Invalid_Constant_2-import001.ttl",
+  "rif/Approved/NegativeEntailmentTest/Local_Predicate/Local_Predicate-nonconclusion.rifps",
+  "rif/Approved/NegativeEntailmentTest/RDF_Combination_SubClass/RDF_Combination_SubClass-import001.rdf",
+  "rif/Approved/PositiveEntailmentTest/Builtin_literal-not-identical/Builtin_literal-not-identical-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Numeric/Builtins_Numeric-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/Builtins_Time/Builtins_Time-conclusion.rifps",
+  "rif/Approved/PositiveEntailmentTest/Builtins_boolean/Builtins_boolean-premise.rif",
+  "rif/Approved/PositiveEntailmentTest/EBusiness_Contract/EBusiness_Contract-premise.rifps",
+  "rif/Approved/PositiveEntailmentTest/Frames/Frames-premise.rifps",
+  "rif/Approved/PositiveEntailmentTest/Modeling_Brain_Anatomy/Modeling_Brain_Anatomy-import001.owl",
+  "rif/Approved/PositiveEntailmentTest/OWL_Combination_Vocabulary_Separation_Inconsistency_2/OWL_Combination_Vocabulary_Separation_Inconsistency_2-import001.ttl",
+  "rif/Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_1/RDF_Combination_Constant_Equivalence_1-conclusion.rif",
+  "rif/Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_3/RDF_Combination_Constant_Equivalence_3-conclusion.rifps",
+  "rif/Approved/PositiveEntailmentTest/RDF_Combination_Constant_Equivalence_Graph_Entailment/RDF_Combination_Constant_Equivalence_Graph_Entailment-premise.rifps",
+  "rif/Approved/PositiveSyntaxTest/Core_Safeness_3/Core_Safeness_3-input.rif",
+  "shacl-core/nt/node/and-002.nt",
+  "shacl-core/nt/node/maxInclusive-001.nt",
+  "shacl-core/nt/node/qualified-001.nt",
+  "shacl-core/nt/path/path-sequence-duplicate-001.nt",
+  "shacl-core/nt/property/disjoint-001.nt",
+  "shacl-core/nt/property/minExclusive-001.nt",
+  "shacl-core/nt/property/uniqueLang-001.nt",
+  "shacl-core/source/complex/manifest.ttl",
+  "shacl-core/source/node/class-003.ttl",
+  "shacl-core/source/node/minInclusive-002.ttl",
+  "shacl-core/source/node/xone-duplicate-shapes.ttl",
+  "shacl-core/source/path/path-unused-001-shapes.ttl",
+  "shacl-core/source/property/in-001.ttl",
+  "shacl-core/source/property/node-001.ttl",
+  "shacl-core/source/property/uniqueLang-002.ttl",
+  "shacl12-core/nt/complex/shacl-shacl.nt",
+  "shacl12-core/nt/misc/deactivated-003.nt",
+  "shacl12-core/nt/node/class-003.nt",
+  "shacl12-core/nt/node/in-004.nt",
+  "shacl12-core/nt/node/nodeKind-001.nt",
+  "shacl12-core/nt/node/uniqueValuesFor-003.nt",
+  "shacl12-core/nt/path/path-inverse-001.nt",
+  "shacl12-core/nt/property/closed-001.nt",
+  "shacl12-core/nt/property/languageIn-001.nt",
+  "shacl12-core/nt/property/minExclusive-001.nt",
+  "shacl12-core/nt/property/qualifiedMaxCount-001.nt",
+  "shacl12-core/nt/property/uniqueLang-002.nt",
+  "shacl12-core/nt/targets/targetSubjectsOf-002.nt",
+  "shacl12-core/source/misc/condition-004.ttl",
+  "shacl12-core/source/misc/message-003.ttl",
+  "shacl12-core/source/node/closed-005.ttl",
+  "shacl12-core/source/node/maxLength-001.ttl",
+  "shacl12-core/source/node/pattern-001.ttl",
+  "shacl12-core/source/node/xone-002.ttl",
+  "shacl12-core/source/path/path-sequence-003.ttl",
+  "shacl12-core/source/property/datatype-004.ttl",
+  "shacl12-core/source/property/lessThanOrEquals-002.ttl",
+  "shacl12-core/source/property/node-001.ttl",
+  "shacl12-core/source/property/reifierShape-002.ttl",
+  "shacl12-core/source/targets/multipleTargets-001.ttl",
+  "shacl12-core/source/validation-reports/shared-data.ttl",
+  "swrl/cases/empty-head.swrlx",
+  "swrl/probes/comment.swrlx",
+  "xtm/xtm2/in/association-duplicate-iid2.xtm",
+  "xtm/xtm2/in/itemid-duplicate.xtm",
+  "xtm/xtm2/in/merge-subjloc.xtm",
+  "xtm/xtm2/in/mergemap.xtm",
+  "xtm/xtm2/in/name-type-before.xtm",
+  "xtm/xtm2/in/occurrence-scope-duplicate-merged.xtm",
+  "xtm/xtm2/in/subjid-sameas-itemid.xtm",
+  "xtm/xtm2/in/variant-duplicate.xtm",
+  "xtm/xtm2/invalid/subjloc-ref-in-2.0.xtm",
+  "xtm/xtm21/in/name-reifier-element-sid.xtm",
+  "xtm/xtm21/in/topic-no-id-iid.xtm"
+ ],
+ "failureDetails": [],
+ "knownLimits": [
+  "Deliberation RuleML publishes XSD/RelaxNG grammars and example documents, not a single official conformance test suite; the corpus is eight examples from the RuleML/deliberation-ruleml 1.03 branch.",
+  "The upstream repository has no standalone LICENSE file or GitHub license metadata; its XSD/XSLT headers carry the RuleML Specification License 1.0 notice, reproduced in tools/fixtures/ruleml/LICENSE.txt.",
+  "Only the core formula grammar is claimed (Atom/And/Or/Implies/Equivalent/Forall/Exists/Neg/Naf/Equal over Var/Ind/Data/Skolem/repo/resl/Expr); annotations and extensions such as meta, oid, degree, Reify, Subsumes and Abduce are refused by name.",
+  "A formula that uses an unsupported extension is refused while the other formulas of the document still decode; two official examples exercise this partial path.",
+  "Legacy RuleML 0.91 (the namespace used by SWRL XML ruleml:imp) is not claimed; only the 1.0-family namespace http://ruleml.org/spec is detected.",
+  "The reader does not fetch external DTDs or schemas; internal DTD entities are expanded from the document itself, as in the official swrl-built-ins example.",
+  "XML documents must be well-formed; a malformed document, a wrong root or a wrong root namespace is refused as a whole."
+ ]
+}

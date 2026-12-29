@@ -917,3 +917,13 @@
 - **竞品与 SOTA**：对比 BioPAX Validator/Paxtools（语义校验/升级，无码点 span/chunk 契约）、通用 RDF 库（Jena/RDF4J/rdflib，无实体投影与 Level 2 映射）、通路工具；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：RuleML 或 DSN/Wiki 输入；门户服务端 SVG 三视图、通用 chunk 检视与鉴权切片并行。
 
+## 60 第 202 轮：Deliberation RuleML XML 输入（第 40 个内置格式）+ 门户 RuleML 规则检视 + 格式/门户验收行
+
+- **格式覆盖**：输入 **40**（通用 13 + 图/本体/派生/规则 23：turtle/ntriples/nquads/trig/rdfxml/jsonld/rdfa/obo/obo-graphs/owl-functional/owl-xml/codegraph/agent-trace/shacl/skos/r2rml/okf/rif/swrl/xtm/clif/biopax/ruleml + SPARQL 结果 4：srx/srj/sparql-csv/sparql-tsv），输出 21；模板 24 项输入已实现 **22 项**、仍缺 **2 项**（DSN、Wiki）。
+- **RuleML**：`rules/ruleml.ts` + `adapters/structured/ruleml.ts`；前缀感知命名空间、canonical 公式树（10 种构造子 + 6 种 term 变体）、变量收集（量词绑定先于 body、repo/resl 内层、Expr args+slots）、注解/扩展（meta/oid/degree/Reify/Subsumes/Abduce）与语法破损按名拒绝并保留其余公式、文档级整拒、仅展开文档内 DTD 实体；block `act-N`/`performative-N`（kind block）+ formula `formula-N`（kind symbol，按 span 排序），标签 `rulemlElement`/`rulemlIndex`/`rulemlKind`/`rulemlPerformative`/`rulemlFormula`(JSON) + 可选 `rulemlVariables`/`rulemlMapClosure`/`rulemlActIndex`/`rulemlName`；`.ruleml` hint 0.97、内容 0.96；注册第 40 位。
+- **权威验收**：14 文件（8 个 `RuleML/deliberation-ruleml` 1.03 示例 + 2 构造 + 4 探针，sha256 14/14）→ 10 有效文件 14 blocks / 41 formulas / 7 具名拒绝（46 变量、10 种公式构造子）、0 span/id/order/label 违例、10/10 与独立 `ElementTree` oracle 相等、内容检测 10、文件名胜出 10、hint 10、0/104 非 RuleML 误称；`test_ruleml_suite.py` 8 tests；`evidence/ruleml.json`。已知限制：无单一官方一致性套件、上游无独立 LICENSE（XSD/XSLT 头 RSL1.0，已在 `LICENSE.txt` 披露）、仅核心文法、官方 `datalog`/`folog` 走部分解码路径、0.91（SWRL XML）不宣称、不抓外部 DTD/schema、XML 必须良构。
+- **门户**：`rulemlOf`/`readRuleml`/`rulemlComponent`/`renderRulemlPage`/`renderRulemlFormPage`、`GET/POST /ruleml`、`POST /api/ruleml?name=`、studio 导航与 `/api/formats` 40 项；公式卡（kind · performative、name/mapClosure/act、变量、S-表达式）、拒绝列表与空态；仍未提供推理机/证明器、规则执行、公式编辑、鉴权/多租户。
+- **验收行**：`F1` 阈值 40（内置输入格式，gate，运行时 registry 计算）与 `U1` 阈值 13（门户 GET 200 页，gate，临时端口实测）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-io` 114 源文件 / 1,069 tests / 74 文件（均值 99.94/99.76/100.00/99.95），`cortex-playground` 454 tests / 41 文件（均值 99.94/99.85/100.00/100.00）；全仓 7 包 12,191 tests / 654 文件；`coverage:gate` 482 文件 × 4 维；导出普查 1,466 孤儿 / 34 组；`entry-guard` 1,237,437 B / 114 文件、1,115,508 B / 93 文件、376,437 B / 38 文件；`install-smoke` 1,554 文件 / 6,246 KiB；`pnpm check` exit 0。
+- **竞品与 SOTA**：对比 RuleML.org / deliberation-ruleml 官方 XSD/XSLT 与示例、通用规则引擎（Drools/jDatalog）、通用 XML 解析库；npm 检索 `ruleml` 0 包，零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：DSN / Wiki 输入；门户服务端 SVG 三视图、通用 chunk 检视与鉴权切片并行。
