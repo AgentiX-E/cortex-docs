@@ -1017,3 +1017,14 @@
 - **测试与门禁**：`cortex-playground` 676 tests / 67 文件（`proposal.test.ts` 24、`proposal-routes.test.ts` 17、`auth.test.ts` 15、`limits.test.ts` 6；`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts` 100×4），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,459 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,694 导出 / 2,176 有调用方 / 1,518 孤儿 / 34 组；`entry-guard` playground 根 53 文件 539,681 B ≤ 531 KiB、`./node` 61 文件 613,994 B；`install-smoke` 7 包 1,626 文件 / 6,440 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对比 OWASP ASVS、NIST SP 800-53 AC-5、Grafana/Superset/JupyterHub、LangGraph 审阅编辑、GitHub suggest changes、nginx/Envoy/Redis 限流；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R211 批量转换/校验切片、AG-UI 决定事件携带 amendment、Step 1 结构化枚举契约离线核对。
+
+## 69 第 211 轮：批量转换 + 批量校验切片
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **批量转换**：`batchConvert(files, format, { variant?, tenant? })` 逐文件 `convertUpload` + `exportKnowledge`；逐文件拒绝与 `input-kind`（表对图）具名拒绝；`converted`/`refused`/`bytes` 汇总；空批/超 12/未知格式/未知变体抛错；`BatchConvertFile`/`BatchConvertReading`/`batchConvertComponent`；页面 `<details>` 预览 2,000 字符截断。
+- **批量校验**：`foldGraph` 共享、`runBatchValidation`/`validationBatchOf`/`readValidationBatch`；shapes 一次解码读取、数据逐个解码；数据级拒绝保留为条目、shapes 级失败整批拒绝；每文件 `conforms`/`results`/排序 `focusCensus` 与汇总 `conformed`/`refused`/`results`；`batchValidationComponent`。
+- **路由与页面**：`GET`/`POST /batch-convert`、`GET`/`POST /batch-validate`、`POST /api/batch-convert`（`{ batchConvert }`）、`POST /api/batch-validate`（`{ batchValidation }`）；studio 与 `/batch` 页链接；具名 400（缺失/未知格式、未知变体、缺文件名、重复 shapes、缺 shapes、无 data、超 12 data、非 multipart）。
+- **验收行**：`U1` 阈值 22（22/22 页 200），`F1` 阈值 42 不变；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 705 tests / 67 文件（`batch.ts`/`validation.ts`/`validation-view.ts`/`studio.ts`/`server.ts` 100×4），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,488 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,707 导出 / 2,190 有调用方 / 1,517 孤儿 / 34 组；`entry-guard` playground 根 53 文件 562,384 B ≤ 592 KiB、`./node` 61 文件 642,234 B；`install-smoke` 7 包 1,626 文件 / 6,454 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 Jena `riot`/`shacl` CLI、RDF4J `rdfconv`、`pandoc`、`csvkit`、pySHACL；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R212 发布候选冻结与浏览器轴验收、AG-UI 决定事件携带 amendment、批量 zip 归档评估、Step 1 结构化枚举契约离线核对。

@@ -7288,3 +7288,11 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **跨进程限流**：nginx `limit_req`（共享内存 zone）、Envoy local/global rate limit、Redis 固定/滑动窗口均依赖共享存储或代理解；本仓不内置共享后端，只给宿主注入端口 `PlaygroundServerOptions.limiter`（`RateLimiter`），由宿主接入共享实现时实现跨进程同一预算，进程内 `limits` 行为不变。
 - **验收方式**：`proposal.test.ts` 24、`proposal-routes.test.ts` 17、`auth.test.ts` 15、`limits.test.ts` 6；`U1` 20/20、`F1` 42；新模块 100×4（`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts`）。
 - **自研 vs npm**：不引 RBAC 库或 Redis 客户端（门户无运行时依赖、无状态文件存储）；作用域是闭集 union 与一个路径判定，编辑是纯转移，限流器端口是一行函数类型。
+
+## 附录 AU（2026-12-29）：批量转换与批量校验竞品实务（§236.411）
+
+- **批量转换**：Apache Jena `riot --output=…` 与 RDF4J `rdfconv` 是「目录 → 单一 RDF 语法」的参考实现；`pandoc`（多文件 → 单一目标格式）与 `csvkit`（批处理表格）是文档/表格侧的同形 CLI；DataFire / 外部转换服务把「一次提交多文件、逐文件返回结果或错误」作为 API 约定。本仓 `batchConvert` 沿用 `convertUpload` + `exportKnowledge` 的同一条单文件路径，一次解析并校验格式/变体，逐文件回传产物或具名拒绝（`input-kind` 明确表转图的不匹配），不引入归档依赖：页面 `<details>` 截断预览（2,000 字符）+ JSON 全文。
+- **批量校验**：W3C SHACL 的典型工作流是「一套 shapes 图 + 目录数据」；pySHACL 与 Jena `shacl` CLI 都接受多个数据文件并对每个文件分别给出 conforms/报告。本仓 `readValidationBatch` 把 shapes 解码读取一次、逐数据文件解码；`runBatchValidation` 与单文件 `validationRun` 共享 `foldGraph` 语义（`shapes-not-a-graph` / `data-not-a-graph`），数据级失败保留为条目而不是整批失败；`validationBatchOf` 为纯函数供手造输入测试（与 `validationOf` 同构）。
+- **不做 zip/报告合并的原因**：zip 归档要么引入 `archiver`/`jszip` 依赖要么手写 store 方法；合并多份 SHACL 报告为一张图需定义命名图与空白节点重标号，容易把逐文件结论混成一张含糊报告。门户保持零依赖，逐文件预览 + JSON 全文是当前最小正确形状。
+- **验收方式**：`batch.test.ts` 9、`batch-view.test.ts` 8、`batch-routes.test.ts` 8、`validation.test.ts` 19、`validation-view.test.ts` 10、`validation-routes.test.ts` 12；`U1` 22/22、`F1` 42；新代码 100×4（`batch.ts`/`validation.ts`/`validation-view.ts`/`studio.ts`/`server.ts`）。
+- **自研 vs npm**：不引 zip/归档库与 RDF 转换库；转换与校验复用既有 `convertUpload`、`exportKnowledge`、`foldGraph`、`validateShapes`，批量层只是循环、汇总与具名拒绝。

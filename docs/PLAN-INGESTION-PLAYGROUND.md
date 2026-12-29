@@ -2134,3 +2134,25 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **作用域**：`decide` 落地，决定路由 403 具名 `the credential lacks the "decide" scope`；`GET /proposals` 仍只读，无 `decide` 时页面显示 `Recording a decision needs the "decide" scope.` 不渲染决定表单；`decide` 不蕴含 `write`。
 - **审阅-编辑**：表单与 JSON 两路编辑、部分编辑（仅 answer 或仅 citations）、同内容编辑视为无编辑、重复编辑重放、另答冲突、解析器对 `offered`/`amendment` 的 13 类新具名错误；卡片写生效文本与 `amended` 标签，队列 `changeSetHash` 仍为原提议摘要。
 - **测试与门禁**：`cortex-playground` **676 tests / 67 文件**（`proposal.test.ts` 15→24、`proposal-routes.test.ts` 11→17、`auth.test.ts` +1、`limits.test.ts` +1；`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts` 100×4）；全仓 **12,459 tests / 683 文件**；`U1`=20、`F1`=42；矩阵 49 行 43/3/2/1；导出普查 3,694 导出 / 2,176 有调用方 / 1,518 孤儿 / 34 组；`entry-guard` playground 根 53 文件 539,681 B ≤ 531 KiB、`./node` 61 文件 613,994 B；`install-smoke` 7 包 1,626 文件 / 6,440 KiB（playground 192 / 441 KiB）；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 71. 第 211 轮计划（批量转换 + 批量校验：门户批量切片）
+
+**研究结论（动手前核验）**：
+
+- **批量转换**：Jena `riot --output`、RDF4J `rdfconv`、`pandoc`、`csvkit`、DataFire 这类 CLI/服务都把「一个目录 → 一个目标格式」当作一等操作；本仓 R206 的 `/batch` 只回答「哪些文件能解码」，`/convert` 一次只转一个文件，目录场景要在页面上重复提交 N 次。门户的正确形状是复用同一条 `convertUpload` + `exportKnowledge` 路径，逐文件给出产物或具名拒绝，并在一次请求内给出汇总与字节数；页面用 `<details>` 展示带截断说明的预览，JSON 路由返回全文。`batchConvert` 逐文件复用同一格式与变体（一次解析、一次校验），文件转成表而目标要图时给 `input-kind` 具名拒绝而不是猜测。
+- **批量校验**：W3C SHACL 的常见工作流是「一套 shapes + 目录数据」，pySHACL、Jena `shacl` CLI 都支持多数据输入；本仓 `/validate` 只接受一对文件。`readValidationBatch` 把 shapes 图解码并读取一次，每个数据文件各自解码，`runBatchValidation` 复用与 `validationRun` 相同的 `foldGraph`（`shapes-not-a-graph` / `data-not-a-graph` 语义不变）；数据级失败保留为一条拒绝项而不是整批失败，shapes 级失败才整批失败。纯函数 `validationBatchOf` 让手造输入可测 fold 分支（与 `validationOf` 同一位置）。
+- **为什么不做 zip 打包 / 合并报告**：zip 需引入归档依赖或手写归档器，违背门户零依赖原则；把多份 SHACL 报告合并为一张图需要定义命名图与空白节点重标号语义，易把「每文件独立结论」混成一张含糊报告。本轮页面给出逐文件产物（截断预览）与 JSON 全文，报告合并与归档留待后续轮次。
+- **为什么不做 AG-UI resume amendment**：把 `answer`/`citations` 塞进 AG-UI 的 `resume` payload 既要扩 `APPROVAL_RESPONSE_SCHEMA` 又要与提议簿的 `amendment` 语义对齐，属于协议面改动，推迟到批量切片落地之后。
+
+**计划**：
+
+1. **批量转换**（`src/batch.ts`）：`batchConvert(files, format, { variant?, tenant? })` 复用 `convertUpload` + `exportKnowledge`，一次校验格式/变体（未知格式、未声明变体、空批、超 `MAX_BATCH_FILES` 抛错），逐文件返回 `BatchConvertFile`（产物文本/扩展名/媒体类型/变体/源与目标格式/字节数，或转换器拒绝）与 `input-kind` 拒绝；汇总 `converted`/`refused`/`bytes`；`batchConvertComponent` 闭合摘要（`file N: 源 → 目标` 徽章）。
+2. **批量校验**（`src/validation.ts`、`src/validation-view.ts`）：抽出 `foldGraph` 供 `validationRun` 与批量复用；`runBatchValidation` + `validationBatchOf`（纯） + `readValidationBatch`（解码，shapes 一次、数据逐个，数据级拒绝保留、shapes 级拒绝整批失败）；`BatchValidationFile`/`BatchValidationReading` 汇总 `conformed`/`refused`/`results`、每文件排序 `focusCensus`；`batchValidationComponent`。
+3. **页面与路由**（`src/portal.ts`、`src/studio.ts`、`src/node/server.ts`）：`renderBatchConvertPage`（`MAX_CONVERT_PREVIEW = 2000` 截断预览）/`renderBatchValidationPage`；`renderBatchConvertFormPage`（`format` 选择来自 `exportMetadata()`）/`renderBatchValidationFormPage`；studio 导航与 `/batch` 页均加链接；`readBatchConvertForm`/`readBatchValidationForm` 具名 400；路由 `GET`/`POST /batch-convert`、`GET`/`POST /batch-validate`、`POST /api/batch-convert`、`POST /api/batch-validate`。
+4. **验收与门禁**：补测至新模块 100×4；`U1` 20→22（`/batch-convert`、`/batch-validate` 加入 `tools/portal-coverage.mjs`），`F1`=42 不变；普查基线记 1 个新孤儿（`validationBatchOf`）；`entry-guard` 按 1.08 规则重定 592 KiB；`install-smoke`/`coverage:gate`/`pnpm check`/`release:signal`；两仓文档同步；Lambertyan 提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 211 轮完成）**：
+
+- **批量转换**：`batchConvert`/`batchConvertComponent` 落地，`converted`/`refused`/`bytes` 汇总、`input-kind` 拒绝、空批/超限/未知格式/未知变体抛错；页面每文件预览 2,000 字符截断并注明；JSON 路由返回全文。
+- **批量校验**：`foldGraph` 共享、`runBatchValidation`/`validationBatchOf`/`readValidationBatch` 落地；shapes 一次解码读取，数据级拒绝保留为条目，shapes 级失败整批拒绝；每文件 `conforms`/`results`/排序 `focusCensus` 与汇总 `conformed`/`refused`/`results`。
+- **测试与门禁**：`cortex-playground` **705 tests / 67 文件**（`batch.test.ts` +5、`batch-view.test.ts` +4、`batch-routes.test.ts` +4、`validation.test.ts` +6、`validation-view.test.ts` +6、`validation-routes.test.ts` +5；`batch.ts`/`validation.ts`/`validation-view.ts`/`studio.ts`/`server.ts` 100×4）；全仓 **12,488 tests / 683 文件**；`U1`=22（22/22 页 200）、`F1`=42；矩阵 49 行 43/3/2/1；导出普查 3,707 导出 / 2,190 有调用方 / 1,517 孤儿 / 34 组；`entry-guard` playground 根 53 文件 562,384 B ≤ 592 KiB、`./node` 61 文件 642,234 B；`install-smoke` 7 包 1,626 文件 / 6,454 KiB（playground 192 / 455 KiB）；成本本轮 **¥0**，累计 **¥1090.109243**。
