@@ -67397,3 +67397,34 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 **十、playground「应提供 vs 已提供」（第 12 条）**：应提供——可下载的机器可读校验报告（RDF）、多租户数据互不可见（卡片与审批队列）、全部门户页不脚本化、双端记忆与 HITL。已提供——`reportQuads` + `format=turtle`/`jsonld` 附件（`validation-report.ttl` / `validation-report.jsonld`）、`x-cortex-export-format`、422 具名拒绝、表单 `Answer` 四选、`tenantFile`/`forTenant`/跨租户 404。仍未提供——按路由细粒度权限、限流跨进程共享与按路由权重、批量转换/校验、图交互与编辑、轨迹正文 opt-in、LLM 提议端口/HITL 提议、RDF/XML 或 N-Quads 报告导出、报告历史持久化。
 
 **十一、仍未做与下一步（第 8 条）**：本轮补的是门户成熟度（租户级存储 + RDF 报告导出）与 E0 离线分析。剩余：确定性计数/聚合守卫离线回放（针对 19 题 MR 失败）→ 预注册付费臂；批量转换/校验、图交互与编辑、轨迹正文 opt-in、LLM 提议端口/HITL/AG-UI。成本本轮 **¥0**，累计 **¥1090.109243**。SOTA 量化差距不变：`S1` 94.55% vs Maximem Synap 95.6%、`MR` 89.05% vs MemCog 92.48%、`C1` 5,947（≤6,000），DISO `R+` 0.9656 唯一 SOTA 轴，仍非 SOTA。下一轮建议 **R208**：确定性计数/聚合守卫的离线回放与预注册、门户图交互编辑切片、LLM 提议端口/HITL 提议。
+
+## §236.408 第 208 轮：门户无状态图编辑器（编号行删除 + N-Triples 追加 + 规范 diff + Turtle 下载）+ E0 方向复核纠偏
+
+**结论**：门户新增无脚本、无服务端状态的知识图编辑器——上传 RDF 图后按编号行勾选删除、按 N-Triples 行追加，输出规范集合差（before/after/unchanged/removed/added）与结果图载体，可继续编辑或下载 Turtle；`GET/POST /graph-edit`、`POST /api/graph-edit`、`U1` 18→19。同时按规则 9 复核 E0：`mr-plan-refuted.md` 已证伪确定性计数/聚合守卫（COUNT −14、SUM −28），更正上一轮 E0 分析，付费臂预算不投给被证伪方向。零新增运行时依赖，零 LLM 成本；`F1`=42 不变，矩阵 49 行 43/3/2/1。
+
+**一、研究结论**：无脚本门户的编辑能力必须把数据随表单往返；`canonicalQuads` + `quadKey` 集合差给出确定性 diff，`parseNTriples`（kernel 已导出，带行号错误）作为新增语法避免 `@prefix` 跨请求状态；编辑器只做三元组增删，不做空白节点重标号与命名图选择。
+
+**二、图编辑模块（`src/graph-edit.ts`，100×4）**：`MAX_GRAPH_ROWS = 200`；`GraphEditUpload`/`GraphEditInput`/`GraphEdits`/`GraphEditTriple`/`GraphEditRow`/`GraphEditReading`；`applyEdits` 校验 1-based 行号（非整数或越界 → `row-out-of-range`，detail `row N is outside 1..M`）、`parseNTriples` 解析新增（坏行 → `add-triple-invalid`，detail 带 `line N`）、`canonicalQuads` 规范化前后并集、`quadKey` 集合差得 `removed`/`added`/`unchanged`、`serializeNTriples` 产出 `resultText`；`graphEditOf` 折叠 chunks（非图 → `graph-not-a-graph`）；`graphEditTextOf` 解析载体（坏文本 → `graph-invalid`）；`readGraphEdit` 用七语法 `RDF_REGISTRY` 解码上传（拒绝 detail 带文件名），空白名/非 `Uint8Array` 抛错；`graphEditComponent` 闭合摘要（format/before/after/removed/added/unchanged + `edited`/`no change` + `no refusals`/拒绝徽章，不含三元组文本）。
+
+**三、页面与路由**：`renderGraphEditPage`（摘要、Removed/Added 列表、编号行复选框 `name="remove"`、`add` 文本域、隐藏 `graph` 载体、`Answer` 选择 `html`/`turtle`、200 行截断说明、空图提示、全部转义）、`renderGraphEditFormPage`、studio 导航 `/graph-edit`；`readGraphEditForm` 六类具名 400（非 multipart、重复 `file`、缺文件名、既无 `file` 又无 `graph`、`remove` 非正整数、未知 `format`），忽略未知字段；`POST /graph-edit` `format=turtle` 经 `exportKnowledge` 输出 `graph-edit.ttl`（`text/turtle`、附件头、`x-cortex-export-format`），拒绝 422；`POST /api/graph-edit` 返回 `{ edit }`。
+
+**四、E0 复核纠偏**：`ANALYSIS-E0-MR-RERANK-OFFLINE.md` 第 3 节改写：确定性计数/聚合守卫已被 `mr-plan-refuted.md` 逐题模拟证伪（COUNT −14、SUM −28；模型 Step 2 去重与算术正确，错在 Step 1 语义枚举），不再预注册、不花预算；若要再投 MR，候选须针对 Step 1 枚举完整性且先离线核对可解析性。
+
+**五、测试与验收**：`graph-edit.test.ts` 13 tests（上传+删行+追加、无变化、重复三元组不计变更、越界/非整数行、坏 N-Triples、解码拒绝、抛错、非图 chunks、载体编辑与坏载体、组件 metrics/badges/无文本、常量）；`graph-edit-routes.test.ts` 9 tests（表单与导航、上传后编辑器页与转义、载体 diff 页、Turtle 附件、拒绝页与 422、JSON API 文件与载体两路、六类 400、空图提示）。`cortex-playground` **630 tests / 64 文件**（`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00）；全仓 7 包 **12,413 tests / 680 文件**；`coverage:gate` **504 文件 × 4 维**；导出普查 **3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组**（`termText` 退役，新增 `GraphEditInput`、`GraphEditUpload`、`graphEditOf`）；`entry-guard` playground 根 52 文件 **504,125 B ≤ 531 KiB**（按 1.08 规则重定）、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB（playground 186 / 407 KiB）；`U1`=19（19/19 页 200）、`F1`=42；矩阵 49 行 43/3/2/1；`release:signal` 与 `pnpm check` 收口。
+
+**六、过程缺陷（审计记录）**：
+1. `graphEditComponent` 首版在 ok 分支外循环 `reading.refusals`，类型检查报属性不存在 → 拒绝徽章移入 else 分支，ok 分支加 `no refusals`。
+2. 路由测试两处断言错：Removed 列表本就含被删三元组，改为断言结果行编号；`text/turtle` 无 charset，改断言。
+3. 覆盖缺口：`server.ts` 的 `part.name === 'remove'` 无未知字段分支、`form.graph ?? ''` 兜底分支未覆盖 → 表单类型改 `graph: string` 并加未知字段与 API 载体测试，100×4。
+4. 入口预算超限（504,125 B > 487 KiB）→ 按 1.08 规则重定 531 KiB 并记录测量值。
+5. 导出普查 3 新孤儿 → JSON 与脚本 rationale 同步追加 `Update (round 208)` 后重建（1,503 孤儿 / 34 组）。
+6. 上一轮 E0 分析误把被证伪的确定性计数列为候选 → 本轮更正文档，未付费。
+7. 无用户纠偏。
+
+**七、文档与同步**：cortex 同步 `README.md`、`packages/cortex-playground/README.md`（Graph editor 节）、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md`（路由表 3 行 + §7.32 + §28）、`tools/entry-guard.mjs` 预算注释；cortex-docs 同步本节、`PLAN-INGESTION-PLAYGROUND.md` §68、`05-competitor-analysis.md` 附录 AR、`07-sota-v4-review-and-plan.md` §105、`10-feature-verification-matrix.md` §66、`ANALYSIS-E0-MR-RERANK-OFFLINE.md` 纠偏；英文、署名 Lambertyan，密钥不入库。
+
+**八、竞品与自研 vs npm（第 11 条）**：格式覆盖不变（输入 42 / 输出 21 / 模板 24/24）。图编辑对照 Protégé（桌面本体编辑，OWL 级）、TopBraid Composer/EDG（服务端三元组编辑、版本化）、Apache Jena Fuseki（SPARQL Update）、Stardog（事务图编辑）、Oxigraph（RDF 存储 SPARQL Update）：均需服务端存储或脚本客户端；本仓无脚本单页 + N-Triples 载体 + 纯函数 diff，零新增运行时依赖（解析/序列化/规范化全部复用 kernel 既有导出）。
+
+**九、playground「应提供 vs 已提供」（第 12 条）**：应提供——全量知识提取门户、知识图检视与编辑、本体推理、可视化、双端记忆与 HITL。已提供——42 格式检视与通用 chunk、三幅 SVG、SHACL 校验与 RDF 报告下载、批量上传、鉴权/作用域/租户/限流、租户级卡片与队列隔离、**无状态图编辑器（编号行删除 + N-Triples 追加 + 规范 diff + Turtle 下载）**。仍未提供——按路由细粒度权限、跨进程限流、批量转换/校验、命名图/空白节点重标号编辑、撤销历史与持久化、轨迹正文 opt-in、LLM 提议端口/HITL 提议。
+
+**十、仍未做与下一步（第 8 条）**：本轮补的是门户编辑能力与 E0 纠偏。成本本轮 **¥0**，累计 **¥1090.109243**。SOTA 量化差距不变：`S1` 94.55% vs Maximem Synap 95.6%、`MR` 89.05% vs MemCog 92.48%、`C1` 5,947（≤6,000），DISO `R+` 0.9656 唯一 SOTA 轴，仍非 SOTA。下一轮建议 **R209**：批量转换/校验切片、LLM 提议端口（host-injectable，无 provider 锁定的纯端口）与 HITL 提议页、或针对 Step 1 语义枚举的结构化枚举契约离线核对。

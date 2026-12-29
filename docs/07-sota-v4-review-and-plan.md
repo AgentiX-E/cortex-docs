@@ -5089,3 +5089,11 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **E0 离线 ¥0 MR 重排分析**：确认读数（同 sha `101fd7ac`，2 重复，k=128）overall pooled Δ 8.75（bar 5，`S6` pass）、MR 确认 Δ 3 / 首次 Δ 0.5、pooled 1.75、spread 2.5（`S7` fail，`rowVerdict: fail`，`agreement.decision` 未采纳）；MR 失败机制（run `44017278305`，4 重复）102/121 正确，19 失败 = under 8 / over 6 / decline 4 / other 1，其中 15 题计数形态、15 题 `goldOverlap` 全量（4 题 most）、16 题 4 次全错。结论：瓶颈是读后聚合而非排序，不付费跑更多重排重复；付费臂（≤¥50、C1≤6,000、两次失败即停）预注册给确定性计数/聚合守卫，先离线回放。见 `docs/ANALYSIS-E0-MR-RERANK-OFFLINE.md`。
 - **竞品与 SOTA**：报告序列化对照 Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL、pySHACL；租户隔离对照 JupyterHub/Grafana/Superset/Metabase；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%（vs Maximem Synap 95.6%）、`MR` 89.05%（vs MemCog 92.48%）、`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656；仍非 SOTA。本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R208 确定性计数/聚合守卫离线回放与付费臂预注册、门户图交互编辑切片、LLM 提议端口/HITL 提议。
+
+## 105 第 208 轮：门户无状态图编辑器 + E0 方向复核纠偏，SOTA 位置不变
+
+- **产品/工程**：新增 `src/graph-edit.ts`（`MAX_GRAPH_ROWS = 200`、`graphEditOf`/`graphEditTextOf`/`readGraphEdit`、`graphEditComponent`，100×4）：七语法解码 → `canonicalQuads` → 1-based 行删除校验 → `parseNTriples` 追加 → `quadKey` 集合差（before/after/unchanged/removed/added）+ N-Triples 载体 `resultText`；页面 `renderGraphEditPage`/`renderGraphEditFormPage`、路由 `GET/POST /graph-edit`、`POST /api/graph-edit`、`format=turtle` 附件 `graph-edit.ttl`（422 拒绝）、六类具名 400；studio 导航。`U1` 18→19（19/19 页 200），`F1`=42，矩阵 49 行 43/3/2/1。
+- **测试与门禁**：`cortex-playground` 630 tests / 64 文件（22 新 tests；`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00）；`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变；全仓 7 包 12,413 tests / 680 文件；`coverage:gate` 504 文件 × 4 维；导出普查 3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组（`termText` 退役）；`entry-guard` playground 根 52 文件 504,125 B ≤ 531 KiB（1.08 重定）、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB；`release:signal` publishable YES；`pnpm check` exit 0。
+- **E0 纠偏**：复核 `mr-plan-refuted.md`——朴素确定性计数/聚合已被证伪（COUNT −14、SUM −28），上一轮 E0 分析误列为候选，本轮更正并保留预算（不付费）；残余 MR 失败是 Step 1 语义枚举，需结构化枚举契约而非代码重算。
+- **竞品与 SOTA**：图编辑对照 Protégé、TopBraid、Jena Fuseki、Stardog、Oxigraph；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%（vs Maximem Synap 95.6%）、`MR` 89.05%（vs MemCog 92.48%）、`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656；仍非 SOTA。本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R209 批量转换/校验切片、LLM 提议端口（host-injectable 纯端口）与 HITL 提议页、或 Step 1 结构化枚举契约离线核对。

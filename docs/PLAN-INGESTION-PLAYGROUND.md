@@ -2069,3 +2069,24 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **租户级存储隔离**：`tenantFile` + `forTenant`，卡片与审批队列按租户分文件，跨租户决定 404（`tenant-isolation.test.ts`）。
 - **E0 离线分析**：重排确认 `rowVerdict: fail`（MR pooled Δ 1.75、spread 2.5，未采纳）；MR 失败 19 题中 15 题金标全量在上下文、15 题计数形态（under 8/over 6/decline 4/other 1）→ 不付费，付费臂预注册给确定性计数/聚合守卫（≤¥50、C1≤6,000、两次失败即停）。
 - **测试与门禁**：`cortex-core` 2,740 tests / 115 文件（`report-rdf.ts` 100×4）；`cortex-playground` 608 tests / 62 文件（16 新 tests 含 core 7；包均值 100.00/99.95/100.00/100.00）；`cortex-io` 1,108 tests / 76 文件不变；全仓 7 包 12,391 tests / 678 文件；`coverage:gate` 503 文件 × 4 维；导出普查 3,646 导出 / 2,145 有调用方 / 1,501 孤儿 / 34 组；`entry-guard` playground 根 51 文件 488,079 B ≤ 487 KiB、`./node` 58 文件 542,305 B；`install-smoke` 7 包 1,617 文件 / 6,393 KiB；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 68. 第 208 轮计划（门户无状态图编辑器 + E0 方向复核与纠偏）
+
+**研究结论（动手前核验）**：
+
+- **图编辑先例**：本仓门户无脚本（拒绝型 CSP、无外部资源），因此编辑器不能依赖浏览器端状态。JupyterLab/Protégé/TopBraid 的图编辑器都依赖脚本与持久化会话；本仓沿用 R203–R207 的「表单携带数据」模式：把图以 N-Triples 放在隐藏字段 `graph` 里往返，页面给出编号行的复选框与 `add` 文本域，服务端只做纯函数变换（`canonicalQuads` 规范化、`parseNTriples` 解析新增、`quadKey` 集合差求 diff），任何一步都可离线重放、字节确定。
+- **N-Triples 作为新增语法**：kernel 已导出 `parseNTriples`/`serializeNTriples`（规范排序、跳过空行与注释、`NTriplesError` 带行号），它也是 Turtle 的严格子集；把新增行限定为 N-Triples，避免 `@prefix` 跨请求状态与 Turtle 语法的歧义，坏行给出 `add-triple-invalid` 具名拒绝而不是静默空解析。
+- **E0 方向复核（规则 9）**：`mr-plan-refuted.md` 已对「确定性计数/聚合守卫」做逐题模拟并证伪（COUNT −14、SUM −28）；上一轮 E0 分析把它列为候选是误读，本轮先在 `ANALYSIS-E0-MR-RERANK-OFFLINE.md` 更正，付费臂预算不投给被证伪方向。
+
+**计划**：
+
+1. **图编辑模块**（`src/graph-edit.ts`）：`MAX_GRAPH_ROWS = 200`、`graphEditOf`/`graphEditTextOf`/`readGraphEdit`、`graphEditComponent`、类型 `GraphEditUpload`/`GraphEditInput`/`GraphEdits`/`GraphEditTriple`/`GraphEditRow`/`GraphEditReading`；拒绝 `graph-not-a-graph`、`row-out-of-range`、`add-triple-invalid`、`graph-invalid`。
+2. **页面与路由**：`renderGraphEditPage`（摘要、Removed/Added 列表、编号行复选框、`add` 文本域、隐藏 `graph` 载体、`format` 选择）、`renderGraphEditFormPage`、studio 导航；`GET/POST /graph-edit`、`POST /api/graph-edit`；`format=turtle` 附件 `graph-edit.ttl`（422 拒绝）；表单读取器六类具名 400。
+3. **验收与门禁**：`tools/portal-coverage.mjs` 加 `/graph-edit`，`U1` 18→19；导出普查基线记 3 个新孤儿（`termText` 退役）；`entry-guard` 预算按 1.08 规则重定 531 KiB；`pnpm check`/`release:signal`；文档同步；提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 208 轮完成）**：
+
+- **无状态图编辑器**：`readGraphEdit` 解码七种 RDF 语法上传 → `canonicalQuads` → 校验 1-based `remove` 行 → `parseNTriples` 解析 `add` → 输出 `{ tenant, fileName, formatId, before, after, unchanged, removed, added, rows, resultText }`；`graphEditTextOf` 处理页面回传的 N-Triples 载体；`graphEditComponent` 闭合摘要（不含三元组文本）。
+- **页面与路由**：`renderGraphEditPage`（编号行复选框 + `add` + 隐藏 `graph` + `Answer` 四选两项）、`renderGraphEditFormPage`、studio 导航 `/graph-edit`；`GET/POST /graph-edit`、`POST /api/graph-edit`（`{ edit }`）；`format=turtle` → `graph-edit.ttl`（`text/turtle`、附件头、`x-cortex-export-format`），拒绝 422；六类具名 400。
+- **E0 纠偏**：`ANALYSIS-E0-MR-RERANK-OFFLINE.md` 记录确定性计数/聚合已被 `mr-plan-refuted.md` 证伪（COUNT −14、SUM −28），不预注册、不付费；残余是 Step 1 语义枚举。
+- **测试与门禁**：`cortex-playground` **630 tests / 64 文件**（新 `graph-edit.test.ts` 13 + `graph-edit-routes.test.ts` 9；`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00）；`cortex-core` 2,740 tests / 115 文件（不变）；`cortex-io` 1,108 tests / 76 文件（不变）；全仓 7 包 **12,413 tests / 680 文件**；`coverage:gate` **504 文件 × 4 维**；导出普查 3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组（`termText` 退役）；`entry-guard` playground 根 52 文件 504,125 B ≤ 531 KiB、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB（playground 186 / 407 KiB）；`U1` 19/19 页 200、`F1` 42；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。

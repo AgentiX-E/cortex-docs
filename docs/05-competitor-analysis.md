@@ -7264,3 +7264,10 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **租户隔离**：**JupyterHub**（每用户独立 server 进程 + token）、**Grafana**（org 级隔离、`X-Org-Id`/Basic Auth）、**Apache Superset**（数据库级行过滤）、**Metabase**（用户组 + 数据权限）均依赖服务端数据库或 IdP；本仓门户是单进程 + JSON 文件，`tenantFile(file, tenant)` 以 `${file}.${base64url(tenant)}.json` 单射映射实现文件级隔离，`QueueStore`/`CardStore` 的 `forTenant` 复用既有原子写与读写器，不引入数据库、租户列或 IdP。
 - **验收方式**：`ontology-report-rdf.test.ts` 7 tests（含真实 `validateShapes` 报告经 N-Triples 读回、七种 path 往返、11 例非法路径、非 term key）；`validation.test.ts` +4、`validation-routes.test.ts` +1（Turtle/JSON-LD 内容与附件头、422 拒绝）；`tenant-isolation.test.ts` 2（两凭据卡片与队列隔离、跨租户决定 404）；`store.test.ts`/`card-store.test.ts` 各 +1（`forTenant` 路径）。
 - **自研 vs npm**：不引入 RDF 序列化库（本仓 `cortex-io` 导出适配器即权威、且报告图必须由 kernel 生成），不引入租户存储/IdP 库（无脚本单进程门户）；零新增运行时依赖。
+
+## 附录 AR（2026-12-29）：无状态图编辑器竞品实务（§236.408）
+
+- **图编辑先例**：**Protégé**（桌面 OWL 本体编辑器，实体/属性/个体表单，依赖桌面会话与文件存储）、**TopBraid Composer / EDG**（服务端图编辑 + 版本/工作流）、**Apache Jena Fuseki**（SPARQL Update 端点）、**Stardog**（事务级图编辑与版本）、**Oxigraph**（RDF 存储 + SPARQL Update）。共性：编辑需要服务端存储事务或脚本客户端；本仓门户无脚本且不持久化，改用「隐藏 N-Triples 载体 + 表单往返」实现无状态组合编辑，服务端只做纯函数变换（`canonicalQuads`、`parseNTriples`、`quadKey` 集合差），零新增依赖。
+- **语法选择**：新增行限定 N-Triples（Turtle 严格子集，kernel `parseNTriples` 已导出且带行号错误），避免 `@prefix` 跨请求状态；坏行 `add-triple-invalid`、越界行 `row-out-of-range`、非图 `graph-not-a-graph`、坏载体 `graph-invalid` 均为具名拒绝。
+- **验收方式**：`graph-edit.test.ts` 13 + `graph-edit-routes.test.ts` 9（含 `<script>` 转义、隐藏载体、Turtle 附件头与内容、422、六类 400、JSON API 两路）；`tools/portal-coverage.mjs` 加 `/graph-edit` 使 `U1` 19/19。
+- **自研 vs npm**：不引入 RDF 存储/SPARQL Update 服务或编辑器库；解析、规范化、序列化复用 kernel 既有导出，零新增运行时依赖。

@@ -985,3 +985,14 @@
 - **测试与门禁**：`cortex-core` 2,740 tests / 115 文件（`report-rdf.ts` 100×4，新 7 tests），`cortex-playground` 608 tests / 62 文件（包均值 100.00/99.95/100.00/100.00；新改模块 100×4），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,391 tests / 678 文件；`coverage:gate` 503 文件 × 4 维；导出普查 3,646 导出 / 2,145 有调用方 / 1,501 孤儿 / 34 组；`entry-guard` playground 根 51 文件 488,079 B ≤ 487 KiB、`./node` 58 文件 542,305 B；`install-smoke` 7 包 1,617 文件 / 6,393 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对比 Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL、pySHACL（报告序列化）与 JupyterHub/Grafana/Superset/Metabase（租户隔离）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R208 确定性计数/聚合守卫离线回放与预注册、门户图交互编辑、LLM 提议端口/HITL。
+
+## 66 第 208 轮：门户无状态图编辑器（编号行删除 + N-Triples 追加 + 规范 diff + Turtle 下载）+ E0 纠偏
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **图编辑模块**：`src/graph-edit.ts`（`MAX_GRAPH_ROWS = 200`、`graphEditOf`、`graphEditTextOf`、`readGraphEdit`、`graphEditComponent`）：七语法解码、`canonicalQuads`、1-based `remove` 行校验（`row-out-of-range`）、`parseNTriples` 追加（`add-triple-invalid`）、`quadKey` 集合差、N-Triples 载体 `resultText`、非图 `graph-not-a-graph`、坏载体 `graph-invalid`。
+- **页面与路由**：`renderGraphEditPage`（摘要、Removed/Added、编号行复选框、`add` 文本域、隐藏 `graph`、`Answer` 两项、200 行截断说明、全转义）、`renderGraphEditFormPage`、studio 导航；`GET/POST /graph-edit`、`POST /api/graph-edit`（`{ edit }`）、`format=turtle` → `graph-edit.ttl`（附件头 + `x-cortex-export-format`，拒绝 422）、六类具名 400。
+- **E0 纠偏**：`ANALYSIS-E0-MR-RERANK-OFFLINE.md` 记录确定性计数/聚合已被 `mr-plan-refuted.md` 证伪（COUNT −14、SUM −28），不预注册、不付费；残余是 Step 1 语义枚举。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 18→19（`/graph-edit` 200，19/19）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 630 tests / 64 文件（22 新 tests；`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,413 tests / 680 文件；`coverage:gate` 504 文件 × 4 维；导出普查 3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组；`entry-guard` playground 根 52 文件 504,125 B ≤ 531 KiB、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 Protégé、TopBraid、Jena Fuseki、Stardog、Oxigraph（图编辑）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R209 批量转换/校验、LLM 提议端口与 HITL 提议页、Step 1 结构化枚举契约离线核对。
