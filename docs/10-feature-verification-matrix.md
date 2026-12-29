@@ -970,7 +970,7 @@
 - **请求限流**：`limits.ts`（`createRateLimiter` 固定窗口、构造期校验、`retryAfterSeconds = max(1, ceil(剩余/1000))`）；`PlaygroundServerOptions.limits` → 全路由 429 + `Retry-After` + `{ error: 'rate limit exceeded' }`；key = user 或 `anonymous`。
 - **报告下载**：`POST /validate` multipart `format=json` → `application/json` + `Content-Disposition: attachment; filename="validation-report.json"` 的 `{ validation }`；表单页 `Answer` 下拉。
 - **验收行**：`F1` 阈值 42（不变），`U1` 阈值 17→18（`/batch` 200）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
-- **测试与门禁**：`cortex-playground` 599 tests / 61 文件（26 新 tests；新/改模块 100×4；gated 均值 99.96/99.88/100.00/100.00，57 文件），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,375 tests / 676 文件；`coverage:gate` 501 文件 × 4 维；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；`pnpm check` exit 0；`release:signal` publishable YES（31/31 gates、9/9 product-face、5 aim misses 0）。
+- **测试与门禁**：`cortex-playground` 599 tests / 61 文件（29 新 tests；新/改模块 100×4；gated 均值 99.96/99.88/100.00/100.00，57 文件），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,375 tests / 676 文件；`coverage:gate` 501 文件 × 4 维；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；`pnpm check` exit 0；`release:signal` publishable YES（31/31 gates、9/9 product-face、5 aim misses 0）。
 - **竞品与 SOTA**：对比 JupyterHub/Grafana/Superset/Metabase（多租户/角色）、Unstructured/Docling（批处理）、OWASP API4:2023/nginx/npm 限流包（否决→自研）、Zazuko/SHACL Play!/TopBraid（报告下载）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R207 租户级卡片/队列隔离 + kernel 侧 SHACL 报告 RDF 序列化器（报告 Turtle/JSON-LD 导出）+ 并行 E0 离线 MR 重排分析。
 
@@ -996,3 +996,13 @@
 - **测试与门禁**：`cortex-playground` 630 tests / 64 文件（22 新 tests；`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,413 tests / 680 文件；`coverage:gate` 504 文件 × 4 维；导出普查 3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组；`entry-guard` playground 根 52 文件 504,125 B ≤ 531 KiB、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对比 Protégé、TopBraid、Jena Fuseki、Stardog、Oxigraph（图编辑）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R209 批量转换/校验、LLM 提议端口与 HITL 提议页、Step 1 结构化枚举契约离线核对。
+
+## 67 第 209 轮：host 注入提议端口 + 引用核验提议簿 + HITL 批准/拒绝页
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **提议模块**：`src/proposal.ts`（`LlmProposer` 端口；`proposalOf` 的 `bad-reply`/`uncited`/`unknown-citation`；`proposalId`/`proposalDigest`；`decideProposal`/`decideProposalBook` replay/`decision-conflict`/`unknown-proposal`；`proposalCard`；`putProposal` 的 `duplicate-id`；`parseProposalBook` 18 类具名错误含派生 id；`proposalComponent` 闭合摘要）。
+- **存储与路由**：`openProposalFile`（租户分文件）；`GET`/`POST /proposals`、`POST /proposals/<id>/decisions`、`GET`/`POST /api/proposals`、`POST /api/proposals/<id>/decisions`；`POST /proposals` 开 `interruptId`=提议 id 的审批问，决定先算齐三项转移再落盘；503/502/422/409/404/400 具名。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 19→20（`/proposals` 200，20/20）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 659 tests / 67 文件（新 `proposal.test.ts` 15 + `proposal-routes.test.ts` 11 + `proposal-store.test.ts` 3，`proposal.ts`/`proposal-store.ts`/`server.ts` 100×4，gated 包均值 99.89/99.75/99.77/99.92，61 文件），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,442 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,689 导出 / 2,173 有调用方 / 1,516 孤儿 / 34 组；`entry-guard` playground 根 53 文件 526,573 B ≤ 531 KiB、`./node` 61 文件 597,578 B；`install-smoke` 7 包 1,626 文件 / 6,428 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 LangGraph、Vercel AI SDK、OpenAI Agents SDK、AG-UI、MCP elicitation（HITL 提议/决定）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R210 按路由细粒度权限与跨进程限流、批量转换/校验、HITL 审阅-编辑、Step 1 结构化枚举契约离线核对。

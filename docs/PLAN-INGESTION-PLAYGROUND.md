@@ -2044,7 +2044,7 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **批量上传**：`GET/POST /batch`、`POST /api/batch`，`MAX_BATCH_FILES = 12`，四种具名 400 + 非 multipart 400；页面摘要 + 每文件行（转义文件名、格式徽章、chunks/anchors、表形状、拒绝列表）。
 - **请求限流**：`PlaygroundServerOptions.limits?` 固定窗口，429 + `Retry-After` + `{ error: 'rate limit exceeded' }`；有 gate 按 user、无 gate 按 `anonymous`。
 - **校验报告下载**：`format=json` 返回 `Content-Disposition: attachment; filename="validation-report.json"` 的 `{ validation }`；表单页 `Answer` 下拉。
-- **测试与门禁**：`cortex-playground` **599 tests / 61 文件**（26 新 tests；`tenant.ts`/`batch.ts`/`limits.ts`/`auth.ts`/`server.ts` 等全部 100×4；gated 包均值 99.96/99.88/100.00/100.00，57 文件）；全仓 7 包 **12,375 tests / 676 文件**；`coverage:gate` **501 文件 × 4 维**；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；验收 `U1`=18、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
+- **测试与门禁**：`cortex-playground` **599 tests / 61 文件**（29 新 tests；`tenant.ts`/`batch.ts`/`limits.ts`/`auth.ts`/`server.ts` 等全部 100×4；gated 包均值 99.96/99.88/100.00/100.00，57 文件）；全仓 7 包 **12,375 tests / 676 文件**；`coverage:gate` **501 文件 × 4 维**；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；验收 `U1`=18、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
 
 ## 67. 第 207 轮计划（租户级卡片/审批队列隔离 + kernel 侧 SHACL 报告 RDF 序列化器 + E0 离线 ¥0 MR 重排分析）
 
@@ -2090,3 +2090,24 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **页面与路由**：`renderGraphEditPage`（编号行复选框 + `add` + 隐藏 `graph` + `Answer` 四选两项）、`renderGraphEditFormPage`、studio 导航 `/graph-edit`；`GET/POST /graph-edit`、`POST /api/graph-edit`（`{ edit }`）；`format=turtle` → `graph-edit.ttl`（`text/turtle`、附件头、`x-cortex-export-format`），拒绝 422；六类具名 400。
 - **E0 纠偏**：`ANALYSIS-E0-MR-RERANK-OFFLINE.md` 记录确定性计数/聚合已被 `mr-plan-refuted.md` 证伪（COUNT −14、SUM −28），不预注册、不付费；残余是 Step 1 语义枚举。
 - **测试与门禁**：`cortex-playground` **630 tests / 64 文件**（新 `graph-edit.test.ts` 13 + `graph-edit-routes.test.ts` 9；`graph-edit.ts`/`server.ts` 100×4；包均值 100.00/99.95/100.00/100.00）；`cortex-core` 2,740 tests / 115 文件（不变）；`cortex-io` 1,108 tests / 76 文件（不变）；全仓 7 包 **12,413 tests / 680 文件**；`coverage:gate` **504 文件 × 4 维**；导出普查 3,659 导出 / 2,156 有调用方 / 1,503 孤儿 / 34 组（`termText` 退役）；`entry-guard` playground 根 52 文件 504,125 B ≤ 531 KiB、`./node` 59 文件 562,424 B；`install-smoke` 7 包 1,620 文件 / 6,406 KiB（playground 186 / 407 KiB）；`U1` 19/19 页 200、`F1` 42；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 69. 第 209 轮计划（host 注入 LLM 提议端口 + 引用核验提议簿 + 人工批准/拒绝页）
+
+**研究结论（动手前核验）**：
+
+- **HITL 先例**：**LangGraph** 的 `interrupt()` 在人审批节点暂停图，靠 checkpointer 持久化状态后再用 `Command(resume=…)` 恢复（四种模式：批准/拒绝、审阅编辑状态、审阅工具调用、收集输入）；**Vercel AI SDK** 用工具的 `needsApproval: true` 让调用进入 `approval-requested` 状态，前端 `addToolApprovalResponse({ id, approved })` 后服务端才执行；**AG-UI** 的 interrupt/resume 事件本仓 R204–R206 已实现并在 `POST /api/approvals` 使用。共性：**「提议」与「决定」分离成两个可持久化的值，决定幂等可重放**。本仓沿同一形状但不引 SDK：端口是一个纯函数类型 `LlmProposer`，由宿主注入 server options；提议是值（`Proposal`），决定是纯转移（`decideProposal`），队列用既有 `enqueueApproval`/`resolveApproval` 记录。
+- **引用核验先例**：带引用的问答系统（Perplexity、Bing Chat 式）把「模型自报引用」当作可伪造输入；本仓把校验放在门户侧：`proposalOf` 只接受在「实际交给提议者的 passage id」集合内的引用（`unknown-citation` 拒绝），无引用拒绝为 `uncited`，空/非串答复拒绝为 `bad-reply`。
+- **为什么不引 SDK**：本仓无 SDK 依赖、无 provider 锁定（读者层 DeepSeek 由宿主注入），端口是一行函数类型；引入 LangGraph/AI SDK 会绑定运行时与前端框架，与本仓「无脚本门户 + host-injectable 端口」相悖。零新增运行时依赖。
+
+**计划**：
+
+1. **提议模块**（`packages/cortex-playground/src/proposal.ts`）：`LlmProposer`/`ProposalRequest`/`ProposalReply` 端口类型；`proposalId`/`proposalDigest`；`proposalOf`（引用核验、去重、内容寻址 id）；`decideProposal`/`decideProposalBook`（replay / conflict）；`proposalCard`（批准后写入的记忆卡片）；`putProposal`；`serialiseProposalBook`/`parseProposalBook`（派生 id 校验）；`proposalComponent` 闭合摘要。
+2. **存储**：`src/node/proposal-store.ts` 的 `openProposalFile`（租户分文件，复用 `tenantFile`/`writeTextAtomic`）。
+3. **门户与路由**：`renderProposalsPage`；server options 加 `proposals`/`proposer`；`GET`/`POST /proposals`、`POST /proposals/<id>/decisions`、`GET`/`POST /api/proposals`、`POST /api/proposals/<id>/decisions`；studio 导航 `/proposals`；表单读取器全部具名 400；503（无 proposer）、422（上传/无命中/答复被拒）、502（proposer 抛错）、409（id 冲突、队列拒绝、卡片拒绝）、404（未知提议）。
+4. **验收与门禁**：`tools/portal-coverage.mjs` 加 `/proposals` 并配置提议存储，`U1` 19→20；`docs/ACCEPTANCE-MATRIX.md` 同步；导出普查基线记 15 个新孤儿；`entry-guard`/`install-smoke`/`coverage:gate`/`pnpm check`/`release:signal`；文档同步；提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 209 轮完成）**：
+
+- **提议模块**：`proposalOf` 三类具名拒绝（`bad-reply`/`uncited`/`unknown-citation`）；`proposalId` 由 question+answer 的 canonical JSON 摘要派生 16 hex；`decideProposal`/`decideProposalBook` 同向 replay、反向 `decision-conflict`；`proposalCard` 写 `Q: …\nA: …` + `proposal`/`cited:<id>` 标签；`parseProposalBook` 校验派生 id；`proposalComponent` 计数 + 每提议一徽章、不含文本。
+- **路由与页面**：`POST /proposals` 上传→`readChunks`→位置 id passage→`askKnowledge` 排序→只把命中交给 proposer→`proposalOf`→`putProposal`→`enqueueApproval`（interruptId=提议 id、changeSetHash=`proposalDigest`）；决定先算齐三项转移再写（提议、队列、批准时的卡片）；`GET /proposals` 无 proposer 时显示说明、有则显示提问表单。
+- **测试与门禁**：`cortex-playground` **659 tests / 67 文件**（新 `proposal.test.ts` 15 + `proposal-routes.test.ts` 11 + `proposal-store.test.ts` 3；`proposal.ts`/`proposal-store.ts`/`server.ts` 100×4）；全仓 7 包 **12,442 tests / 683 文件**；`U1`=20（20/20 页 200）、`F1`=42；矩阵 49 行 43/3/2/1；成本本轮 **¥0**，累计 **¥1090.109243**。

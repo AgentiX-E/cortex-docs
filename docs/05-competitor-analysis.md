@@ -7271,3 +7271,12 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **语法选择**：新增行限定 N-Triples（Turtle 严格子集，kernel `parseNTriples` 已导出且带行号错误），避免 `@prefix` 跨请求状态；坏行 `add-triple-invalid`、越界行 `row-out-of-range`、非图 `graph-not-a-graph`、坏载体 `graph-invalid` 均为具名拒绝。
 - **验收方式**：`graph-edit.test.ts` 13 + `graph-edit-routes.test.ts` 9（含 `<script>` 转义、隐藏载体、Turtle 附件头与内容、422、六类 400、JSON API 两路）；`tools/portal-coverage.mjs` 加 `/graph-edit` 使 `U1` 19/19。
 - **自研 vs npm**：不引入 RDF 存储/SPARQL Update 服务或编辑器库；解析、规范化、序列化复用 kernel 既有导出，零新增运行时依赖。
+
+## 附录 AS（2026-12-29）：HITL 提议与人工决定的竞品实务（§236.409）
+
+- **LangGraph HITL**（`interrupt()` + checkpointer + `Command(resume=…)`）：在节点内动态暂停、状态持久化、四种模式（批准/拒绝、审阅编辑状态、审阅工具调用、收集输入）；需要 LangGraph 运行时与持久 checkpointer。本仓以 `enqueueApproval`/`resolveApproval` 的纯转移 + JSON 文件充当持久层，决定通过既有 AG-UI interrupt/resume 事件输出。
+- **Vercel AI SDK**（工具 `needsApproval: true`，前端 `addToolApprovalResponse({ id, approved })`）：把审批嵌在工具调用周期内，绑定 React/`useChat` 前端；本仓页面无脚本，用表单提交 `decision`/`actor`。
+- **OpenAI Agents SDK**（工具 `require_approval`）与 **MCP elicitation**：同为工具/服务器发起的审批中断，依赖各自 SDK 运行时。**AG-UI** interrupt/resume 本仓已实现（R204–R206）。
+- **引用核验**：带引用问答的产品把模型自报引用视为可伪造输入；本仓 `proposalOf` 只接受实际交给提议者的 passage id（`unknown-citation`），无引用拒绝（`uncited`），使提议簿里的引用不可伪造。
+- **验收方式**：`proposal.test.ts` 15 + `proposal-routes.test.ts` 11；`tools/portal-coverage.mjs` 加 `/proposals` 使 `U1` 20/20。
+- **自研 vs npm**：不引 LangGraph / AI SDK / Agents SDK（会引入运行时与框架绑定、与无脚本门户及 provider-agnostic 约束相悖）；端口为一行函数类型，零新增运行时依赖。
