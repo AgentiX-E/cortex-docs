@@ -7296,3 +7296,11 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **不做 zip/报告合并的原因**：zip 归档要么引入 `archiver`/`jszip` 依赖要么手写 store 方法；合并多份 SHACL 报告为一张图需定义命名图与空白节点重标号，容易把逐文件结论混成一张含糊报告。门户保持零依赖，逐文件预览 + JSON 全文是当前最小正确形状。
 - **验收方式**：`batch.test.ts` 9、`batch-view.test.ts` 8、`batch-routes.test.ts` 8、`validation.test.ts` 20、`validation-view.test.ts` 13、`validation-routes.test.ts` 12；`U1` 22/22、`F1` 42；新代码 100×4（`batch.ts`/`validation.ts`/`validation-view.ts`/`studio.ts`/`server.ts`）。
 - **自研 vs npm**：不引 zip/归档库与 RDF 转换库；转换与校验复用既有 `convertUpload`、`exportKnowledge`、`foldGraph`、`validateShapes`，批量层只是循环、汇总与具名拒绝。
+
+## 附录 AV（2026-12-29）：AG-UI approve-with-edits 与提议过期竞品实务（§236.412）
+
+- **AG-UI 1.0 Interrupts**：被中断的 run 以 `RUN_FINISHED { outcome: { type: "interrupt", interrupts: [{ id, reason, message?, responseSchema?, expiresAt?, metadata?, subagentRunId? }] } }` 结束；resume 条目 `{ interruptId, status: "resolved" | "cancelled", payload?, metadata? }`。契约要点：同 thread、interruptId 必须来自被中断 run、必须覆盖全部 open interrupt（不允许部分 resume）、有未决 interrupt 时新输入必须带 resume、同 `(threadId, interruptId, status, payload)` 幂等、payload 须匹配 `responseSchema`、过期产生 RunError、错误经 RunError 不静默。approve-with-edits 的拒绝写在 payload 内（`approved: false`），编辑与批准同 payload；本仓据此把 `amendment` 定为 `APPROVAL_RESPONSE_SCHEMA` 的可选封闭对象（`answer`/`citations`），denial 带编辑具名拒绝，旧 payload 与事件字节不变。
+- **LangGraph HITL**：`interrupt()` + `Command(resume=...)`，恢复值 `{"type":"accept"}` / `{"type":"edit","args":{...}}` / `{"type":"response",...}`；`human_review` 动作 `continue` / `update` / `feedback`。批准并编辑内容是恢复载荷的一等形状，内容语义（`offered` 集合、`uncited`）由业务簿校验，与本仓协议层/提议簿分层一致。
+- **审批过期**：ASK 携带 `expiresAt`，逾期由 `validateResume` 拒绝；提议簿以同一 instant 判定 `expired`，已决定重放不受限、未决逾期 410，页面显示 `Expires at …` 与过期说明并撤表单 —— 与 GitHub 审批过期、AG-UI interrupt `expiresAt` 的语义同向。
+- **验收方式**：`agui.test.ts` 19、`proposal.test.ts` 29、`proposal-routes.test.ts` 24；`U1` 22/22、`F1` 42；`agui.ts`/`proposal.ts`/`server.ts` 100×4。
+- **自研 vs npm**：不引 JSON Schema 校验库（`readAmendment` 是手写闭集校验，错误文本可与协议错误对齐）；不引日期库（`Date.parse` 足够，拒绝 NaN 即拒）。

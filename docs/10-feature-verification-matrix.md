@@ -1028,3 +1028,14 @@
 - **测试与门禁**：`cortex-playground` 705 tests / 67 文件（`batch.ts`/`validation.ts`/`validation-view.ts`/`studio.ts`/`server.ts` 100×4），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,488 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,707 导出 / 2,190 有调用方 / 1,517 孤儿 / 34 组；`entry-guard` playground 根 53 文件 562,384 B ≤ 592 KiB、`./node` 61 文件 642,234 B；`install-smoke` 7 包 1,626 文件 / 6,455 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对比 Jena `riot`/`shacl` CLI、RDF4J `rdfconv`、`pandoc`、`csvkit`、pySHACL；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R212 发布候选冻结与浏览器轴验收、AG-UI 决定事件携带 amendment、批量 zip 归档评估、Step 1 结构化枚举契约离线核对。
+
+## 70 第 212 轮：AG-UI approve-with-edits amendment + 提议过期语义
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **协议层**：`ResumeAmendment`（`answer?`/`citations?`）、`resumeAmendment`、`APPROVAL_RESPONSE_SCHEMA` 可选 `amendment`（`additionalProperties: false`、不在 `required`）；`readAmendment` 六类形状错误 → `bad-amendment`；denial 带编辑 → `bad-amendment`（`a denial cannot carry an amendment`）。
+- **提议过期**：`Proposal.expiresAt`、`PROPOSAL_BOOK_VERSION` 3、`expired`；`proposalOf` 拒不可解析 instant；`decideProposal` 逾期拒、已决重放仍可；`putProposal` 以 `withoutExpiry` 比较、重放保留首次 instant；`parseProposal` 校验字段。
+- **服务器与页面**：`proposalTtlMs`（正有限，构造时校验）同时盖 `proposalOf` 与 `enqueueApproval`；`decide` 的 `expired`→410；`GET /proposals` 显示 `Expires at …` / `— expired` 并在过期后撤掉决定表单；`/api/approvals/<id>/decisions` 对提议绑定条目以 `validateResume` 校验（410/400 `resume refused: <kind>: <detail>`）并委托 `decide`，`STATE_SNAPSHOT` 回显 `amendment`，非绑定带编辑 409。
+- **验收行**：`U1` 阈值 22（22/22 页 200）、`F1` 阈值 42（42/42 输入格式）不变；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 721 tests / 67 文件（`agui.ts`/`proposal.ts`/`server.ts` 100×4；`portal.ts` 99.46/99.31/98.87/99.41），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,504 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,709 导出 / 2,193 有调用方 / 1,516 孤儿 / 34 组；`entry-guard` playground 根 53 文件 569,465 B ≤ 592 KiB、`./node` 61 文件 652,820 B；`install-smoke` 7 包 1,626 文件 / 6,463 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 AG-UI 1.0 Interrupts、LangGraph HITL、GitHub 审批过期；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R213 发布候选冻结与浏览器轴验收、批量 zip 归档评估、多次编辑历史、Step 1 结构化枚举契约离线核对。
