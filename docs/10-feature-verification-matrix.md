@@ -951,3 +951,13 @@
 - **测试与门禁**：`cortex-playground` 542 tests / 52 文件（50 新 tests；六新模块 100×4；均值 99.96/99.87/100.00/100.00），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,318 tests / 667 文件；`coverage:gate` 496 文件 × 4 维；导出普查 3,603 导出 / 2,115 有调用方 / 1,488 孤儿 / 34 组；`entry-guard` playground 根 48 文件 462,678 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,350 KiB；`pnpm check` exit 0。
 - **竞品与 SOTA**：对照 Skosmos、Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL、SHACL Dashboard；npm 布局包四款实测否决，零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R205 通用 chunk 检视 + 鉴权/多租户；R206 收口；E0 离线 MR 重排分析 + 预注册付费臂。
+
+## 63 第 205 轮：门户通用 chunk 检视器 + 可选 HTTP Basic 路由鉴权
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **通用 chunk 检视**：`chunks.ts`（`readChunks` 全注册表 ingest、`ChunkRow` 排序 labels/cells、`previewChunkText` 码点截断、`chunksComponent` 闭合树、`MAX_CHUNK_ROWS = 200`、`CHUNK_TEXT_PREVIEW = 160`）；`renderChunksPage`（行 id/kind/span/预览/labels/cells、全部转义、200 行声明、拒绝/空/部分拒绝三态）、`renderChunksFormPage`、`GET/POST /chunks`、`POST /api/chunks?name=`（空白名 400）、studio 导航。
+- **路由鉴权**：`node/auth.ts`（`authorizePortal` SHA-256 + `timingSafeEqual` 全量比较、`portalChallenge` realm 清理、`assertPortalBinding` 仅回环无 `auth`、`DEFAULT_PORTAL_REALM`）；`PlaygroundServerOptions.auth?` 全路由 401 + `WWW-Authenticate` + `{ error: 'authentication required' }`；`startPlaygroundServer` 绑定前断言。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 16→17（`/chunks` 200）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 573 tests / 56 文件（31 新 tests；两新模块 100×4；均值 99.96/99.88/100.00/100.00），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,349 tests / 671 文件；`coverage:gate` 498 文件 × 4 维；导出普查 3,621 导出 / 2,129 有调用方 / 1,492 孤儿 / 34 组；`entry-guard` playground 根 49 文件 473,625 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,351 KiB；`pnpm check` exit 0。
+- **竞品与 SOTA**：对比 Unstructured、Docling、Tika、LangChain/LlamaIndex、RDF/JS、N3.js 与 OWASP/Jupyter/Grafana 鉴权模式、npm basic-auth 系包；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R206 多租户/作用域、批量上传/限额、报告导出；E0 离线 MR 重排分析 + 预注册付费臂。

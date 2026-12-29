@@ -1997,3 +1997,25 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **测试**：`cortex-playground` 542 tests / 52 文件（新 7 测试文件 + 两视图测试扩展，50 新 tests；六个新模块 100×4）；全仓 7 包 12,318 tests / 667 文件；`cortex-io` 不变（118 源文件 / 1,108 tests / 76 文件）。
 - **验收矩阵**：`U1`=16（16/16 页 200），`F1`=42；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
 - **门禁**：`coverage:gate` 496 文件 × 4 维；导出普查 3,603 导出 / 2,115 有调用方 / 1,488 孤儿 / 34 组；`entry-guard` playground 根 48 文件 462,678 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,350 KiB；`manual:check` 11 页 / 111 例 / 3 表；`docs:crosscheck` 84/85（1 skipped，411 文档）；整条 `pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 65. 第 205 轮计划（门户通用 chunk 检视器 + 可选 HTTP Basic 路由鉴权 + 门户验收行）
+
+**研究结论（动手前核验）**：
+
+- **通用 chunk 检视的先例**：**Unstructured**（`unstructured` / `unstructured-js-client`）的 `partition` 输出带 `metadata.page_number`/`coordinates`/`element_id` 的元素，是最接近的竞品形态，但它是服务端 API + 元素模型（Title/NarrativeText/Table 等），不是码点 span + `text === span` 的统一 chunk 契约；**Docling**（IBM DoclingDocument）给出 `prov`/`bbox` 结构元素，聚焦 PDF/DOCX；**Apache Tika** 输出 XHTML/纯文本；**LangChain / LlamaIndex** 的 chunk 是应用级切分（`page_content` + metadata），与源文档位置解耦；RDF 侧 RDF/JS、N3.js 解析器给四元组而非逐块码点 span；`file-type`/`chardet` 只做检测。本仓 42 个内置格式共用一套 `NormalisedChunk { id, kind, span, text, cells?, labels? }` 契约，一页即可检视任意格式，这是竞品没有的统一面。
+- **鉴权先例**：OWASP 对 HTTP Basic 的建议是仅经 TLS、恒定时间比较、`401` 带 `WWW-Authenticate`；Jupyter Server 用 token + 表单 XSRF；Grafana 支持 Basic Auth 与 auth proxy。无脚本门户的表单提交只能由浏览器自动附带凭据，HTTP Basic 是唯一无需脚本或查询串令牌的机制（查询串会进历史/代理日志/`Referer`）。npm `basic-auth@2.0.1`、`express-basic-auth@1.2.1`、`http-auth@4.2.0` 是 Express 中间件或仅解析头，不提供恒定时间比较与「非回环无鉴权拒绝绑定」规则，自研约 60 行（`node:crypto` 已在 `./node` 入口使用），零新增运行时依赖。
+- **设计要点**：chunk 检视器只投影 `cortex-io` 已发出的 chunk（不重写任何解码器）；labels/cells 在读入时按 key 排序，`previewChunkText` 按码点截断（不拆代理对）；页面 200 行上限并声明截断；chunk 文本只经 `escapeHtml` 输出、不进组件树。鉴权：`auth?: PortalAuth` 为可选门，所有路由统一 401；`startPlaygroundServer` 对非 `127.0.0.1`/`::1`/`localhost` 且无 `auth` 的主机在监听前抛错。
+
+**计划**：
+
+1. **chunks 模块**（`cortex-playground/src/chunks.ts`）：`readChunks`（全注册表 ingest，`{ ok, formatId, formatVersion, sourceHash, anchors, chunks, refusals }`）、`previewChunkText`、`chunksComponent`、`MAX_CHUNK_ROWS = 200`、`CHUNK_TEXT_PREVIEW = 160`；`chunks.test.ts`。
+2. **页面与路由**：`renderChunksPage`（摘要 + 每行 id/kind/span/预览/labels/cells + 截断与三态）、`renderChunksFormPage`、`GET/POST /chunks`、`POST /api/chunks?name=`、studio 导航 `/chunks`；`chunks-view.test.ts`、`chunks-routes.test.ts`；`index.ts` 导出。
+3. **鉴权模块**（`src/node/auth.ts`）：`PortalCredential`/`PortalAuth`/`DEFAULT_PORTAL_REALM`、`authorizePortal`（Basic 解析、SHA-256 + `timingSafeEqual` 全量比较）、`portalChallenge`（realm 清理 + UTF-8）、`assertPortalBinding`；`server.ts` 选项 `auth?`、全部路由前置 401、`startPlaygroundServer` 绑定校验；`node/index.ts` 导出；`auth.test.ts`。
+4. **验收行与门禁**：`tools/portal-coverage.mjs` 加 `/chunks`，`U1` 16→17；导出普查基线记 4 个新孤儿；`entry-guard` 校验；`docs:crosscheck`、`pnpm check` 全链。
+5. **文档与同步**：cortex README / playground README / DESIGN-INGESTION-AND-PLAYGROUND（路由表 + §7.24/7.25 + §25）；cortex-docs 本节、执行报告 §236.405、竞品附录 AO、SOTA §102、验证矩阵 §63；提交推送、Actions 复核、告警复核、`release:signal`。
+
+**结果（第 205 轮完成）**：
+
+- **通用 chunk 检视器**：任何 42 内置格式一个页面看全部 chunk（id/kind/span/文本预览/labels/cells）；排序在读入层完成；`MAX_CHUNK_ROWS = 200` 截断声明；拒绝/空/部分拒绝三态；路由 `GET/POST /chunks`、`POST /api/chunks?name=`（空白名 400）；studio 导航。
+- **可选 HTTP Basic 鉴权**：`auth?: PortalAuth` 时全部路由前置 401 + `WWW-Authenticate: Basic realm="…", charset="UTF-8"`；常数时间摘要比较、不区分未知用户与错密码；非回环主机无 `auth` 拒绝绑定；loopback 默认仍开放。
+- **测试与门禁**：`cortex-playground` 573 tests / 56 文件（31 新 tests；新 `chunks.ts`、`node/auth.ts` 100×4；包均值 99.96/99.88/100.00/100.00，54 文件）；全仓 7 包 12,349 tests / 671 文件；`coverage:gate` 498 文件 × 4 维；导出普查 3,621 导出 / 2,129 有调用方 / 1,492 孤儿 / 34 组；`entry-guard` playground 根 49 文件 473,625 B ≤ 487 KiB、`./node` 54 文件 515,080 B；`install-smoke` 7 包 1,596 文件 / 6,351 KiB；验收 `U1`=17、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
