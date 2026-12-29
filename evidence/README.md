@@ -15,6 +15,7 @@
 | `longmemeval/scripts/` | 分析脚本（Python / Node），读取下载的产物 | 脚本注释写明它读什么、算什么 |
 | `longmemeval/40088479628/` | **一次调用里同时测两个系统**的产物（`reference-pipeline` 43.40% 对 `cortex-memory` 80.80%，McNemar p=1.694e-33） | 复核"81.0% 与 44.2% 是两个系统"这一结论的唯一物证；`README.md` 说明它为什么存在、删了哪两个字段 |
 | `tokenizer/` | 多语分词契约独立复验（2026-12-24，0 CNY）：三分词器 R@1/R@10/MRR、真实 `planEvidenceRoom`/`SearchIndex` 可达性、英文等价探针 | 脚本 + `results.json` + `README.md`；支撑 `docs/PLAN-TENCENTDB-AGENT-MEMORY-ADOPTION.md` §3.1 |
+| `competitor-acceptance.json` | 竞品全量套件交叉验收（2026-12-29，0 CNY）：W3C RDF 1.1 五语法 993 用例与 SHACL Core 1.0（98）/1.2（173）夹具，对 Apache Jena 6.4.0、Eclipse RDF4J 5.3.3、rdflib 7.6.0、pySHACL 0.40.2 逐案判定 | 由 `cortex/tools/competitor-acceptance.py` 生成；`cortex/tools/__tests__/test_competitor_acceptance.py` 断言分母与一致数（`CORTEX_COMPETITOR_LIVE=1` 可复跑）；支撑 `docs/04` §236.413 与 `docs/PLAN-INGESTION-PLAYGROUND.md` §73 |
 
 POC 的代码与结果**不在这里**，在 `poc/`（代码）与 `poc/results/`（数字）。
 

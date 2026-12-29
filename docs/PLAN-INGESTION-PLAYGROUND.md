@@ -2179,3 +2179,30 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **提议簿**：`expiresAt`、`expired`、`PROPOSAL_BOOK_VERSION` 3、`withoutExpiry` 重放比较落地；已决定提议重放不受过期限制，逾期决定被拒。
 - **页面与路由**：`proposalTtlMs` 同时盖在提议与 ask；页面显示过期并撤表单；`/api/approvals/<id>/decisions` 对提议绑定条目委托 `decide` 并回显 `amendment`，非绑定条目带编辑 409。
 - **测试与门禁**：`cortex-playground` **721 tests / 67 文件**（`agui.test.ts` +3、`proposal.test.ts` +6、`proposal-routes.test.ts` +7；`agui.ts`/`proposal.ts`/`server.ts` 100×4；`portal.ts` 99.46/99.31/98.87/99.41）；全仓 **12,504 tests / 683 文件**；`coverage:gate` 506 文件 × 4 维（playground 61 文件 stat 99.90 / bran 99.80 / func 99.78 / line 99.92）；`U1`=22、`F1`=42、矩阵 49 行 43/3/2/1；导出普查 3,709 导出 / 2,193 有调用方 / 1,516 孤儿 / 34 组；`entry-guard` playground 根 53 文件 569,465 B ≤ 592 KiB、`./node` 61 文件 652,820 B；`install-smoke` 7 包 1,626 文件 / 6,463 KiB（playground 192 / 464 KiB）；`docs:crosscheck` 84/85（1 skipped、412 文档）；`pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 73. 第 213 轮计划（cortex-io 竞品全量套件交叉验收：Jena/RDF4J/rdflib/pySHACL + 批量转换 ZIP 归档）
+
+**研究结论（动手前核验）**：
+
+- **W3C RDF 1.1 测试套件**（`rdf-tests`，五语法 manifest）：Turtle 313、N-Triples 70、N-Quads 87、TriG 357、RDF/XML 166，共 **993 用例**，按 `mf:positiveEntailmentTest`（正例）、`mf:NegativeEntailmentTest`（负例）、`mf:PositiveEntailmentTest` 伴 eval 期望（eval 例按「可解码」口径判定）划分；用例与源文件路径由 manifest 的 `mf:action`/`mf:result` 给出。本仓 `tools/w3c-rdf-suite.py` 已用同一语料，因此缓存与定位逻辑复用。
+- **SHACL 测试套件**（`data-shapes`）：Core 1.0 **98 例**、1.2 **173 例**；manifest 以 `shacl-test#dataGraph` / `shacl-test#shapesGraph` 指向数据图与形状图（不少用例自包含，`qualified-001` 等分离为 `-data.ttl`/`-shapes.ttl`）。1.2 语料使用 RDF 1.2 的 triple-term Turtle 语法（`{| … |}`），rdflib 无法解析，解析路径改用夹具 `nt/<id>.nt` 文本正则定位图 IRI。
+- **四家竞品的行为特征（逐一实测）**：
+  - **Apache Jena 6.4.0**（JDK 21，RIOT + `ShaclValidator`）：`ErrorHandlerFactory.errorHandlerStd` 下 Turtle 307/313、TriG 348/357、RDF/XML 157/166、N-Triples 66/70、N-Quads 82/87；负例偏宽松（接受 `turtle-syntax-bad-uri-escape-01..04`、`struct-08`、`struct-11`、RDF/XML `rdfms-*-error*` 等），严格误差处理器会把带 U+FFFD 的合法前缀用例与部分 RDF/XML eval 例误判为错，故统一取标准处理器；SHACL Core 1.0 98/98、1.2 149/173。
+  - **Eclipse RDF4J 5.3.3**（Rio）：N-Triples 70/70、N-Quads 87/87、RDF/XML 166/166 与套件零分歧；Turtle 297/313、TriG 340/357 的负例偏宽松。
+  - **rdflib 7.6.0**：最宽松（Turtle 274/313、TriG 309/357、N-Triples 60/70、N-Quads 78/87，RDF/XML 166/166），但对合法正例 N-Triples `minimal_whitespace`（`<http://example/p><http://example/o>.`）报 `Invalid line` —— 正/eval 桶唯一分歧。
+  - **pySHACL 0.40.2**（`advanced=False`、`inference=None`）：Core 1.0 **98/98**；1.2 仅比较 157（16 例对 RDF 1.2 新特性拒绝表态，记 `declined`），其中 127 一致、30 分歧（`sh:condition`、`sh:severity`、`maxListLength`、`memberShape`、`rootClass`、`subsetOf`、`deactivated` 等）。
+- **cortex 侧判定口径**：`cortex-io` 对正例/负例的判定取各语法的解码 refusal 列表；`all(r == 'empty')` 为接受，其余为拒绝；套件期望 = `kind != 'negative'`；**cortex 与套件自身期望 993/993 一致**。`declined`（oracle 未表态）不计入分歧。
+- **ZIP 自研 vs npm**：`jszip`/`archiver`/`yazl` 是通用压缩库（deflate 实现与大量无关 API）；门户路线是零运行时依赖，且导出的文本本受请求体上限约束，store（method 0）归档器手写约 130 行即可被 `unzip`、Python `zipfile`、常见解压库读出；字节确定性（固定 DOS 时间戳 1980-01-01、UTF-8 标志位 0x0800、CRC-32 表、调用方顺序）可被测试直接钉住。故不引依赖，归档做成「下载而不是页面」。
+
+**计划**：
+
+1. **竞品验收工具**（`tools/competitor-acceptance.py`、`tools/competitor-oracle/{JenaOracle,RioOracle}.java`、`tools/__tests__/test_competitor_acceptance.py`）：四 oracle 可用性探测与版本读取；W3C 语料与 SHACL 夹具定位；RDF 五语法逐案判定 + 行协议批处理 JVM（`<id>\t<format>\t<path>\t<base>`，SHACL job 以 `base` 作 shapes 路径）；`agreement()` 统计 `compared/agree/disagree/declined/byKind/suiteCaseCount/suiteAgree/samples`；证据写 `cortex-docs/evidence/competitor-acceptance.json`；测试 5 例无环境 + 1 例 `CORTEX_COMPETITOR_LIVE=1` 实跑比对。
+2. **产品切片（批量转换 ZIP 归档）**：`src/zip.ts` 的 `zipStore(entries)`（store-only、CRC-32、固定时间戳、UTF-8 名、具名上限）；`src/batch.ts` 的 `batchConvertArchive(reading)`（只收 `ok` 文件、去目录部分、换导出自带扩展名、重名 `-2`/`-3`、全拒抛错）；`index.ts` 导出；`server.ts` 的 `archive` 表单字段、`wantsArchive`（query 优先、非 `zip` 400）、`sendBatchArchive`（200 + `application/zip` + `batch-<format>.zip` + 格式/变体头、全拒 422）；`studio.ts` 表单复选框；`zip.test.ts`/`batch.test.ts`/`batch-routes.test.ts`/`batch-view.test.ts`。
+3. **门禁与同步**：新文件 100×4 覆盖；导出普查无新孤儿；`entry-guard` 连续通过；`install-smoke`、`acceptance:check`、`docs:crosscheck`、`pnpm check` 全绿；两仓文档（cortex 三文件 + cortex-docs 五文件 + evidence README）；Lambertyan 署名英文提交、GitHub Git Data API 推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 213 轮完成）**：
+
+- **竞品全量验收**：`tools/competitor-acceptance.py` + `tools/competitor-oracle/{JenaOracle,RioOracle}.java` + `tools/__tests__/test_competitor_acceptance.py` 落地；证据 `evidence/competitor-acceptance.json` 固化四 oracle 版本、993 例 RDF 与 98/173 例 SHACL 读数；cortex 与套件期望 **993/993 一致**；默认 5 passed 1 skipped、`CORTEX_COMPETITOR_LIVE=1` 6 passed。读数表与性格分析见 `05-competitor-analysis.md` 附录 AW 与本节研究结论。
+- **批量 ZIP 归档**：`src/zip.ts`（`zipStore`、`ArchiveEntry`）、`src/batch.ts`（`batchConvertArchive`、`memberStem`）、`src/index.ts` 导出、`src/node/server.ts`（`archive` 字段、`wantsArchive`、`sendBatchArchive`、两条路由）、`src/studio.ts`（复选框）落地；`zip.test.ts` 4、`batch.test.ts` 9→12、`batch-routes.test.ts` 24→28、`batch-view.test.ts` 8（+1 断言）。
+- **测试与门禁**：`cortex-playground` **732 tests / 68 文件**（`zip.ts`/`batch.ts`/`server.ts`/`studio.ts` 100×4；`portal.ts` 99.46/99.31/98.87/99.41）；全仓 **12,515 tests / 684 文件**；`coverage:gate` 507 文件 × 4 维（playground 62 文件）；`U1`=22、`F1`=42、矩阵 49 行 43/3/2/1；导出普查 **3,712 导出 / 2,196 有调用方 / 1,516 孤儿 / 34 组**（无新孤儿，基线仅 totals 与行号位移）；`entry-guard` playground 根 54 文件 576,558 B ≤ 592 KiB、`./node` 62 文件 661,637 B；`install-smoke` 7 包 1,629 文件 / 6,470 KiB（playground 195 / 471 KiB）；`docs:crosscheck` 84/85（1 skipped、412 文档）；`pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。
+- **遗留缺陷记录**：`ZipEntry` 与 `cortex-io` 同名导致 census 基线误判 → 改名 `ArchiveEntry`；`census` 基线 totals 未随导出数更新导致 `cortex-core` `export-census-gate` 2 例失败 → 重建。

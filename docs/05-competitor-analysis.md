@@ -7304,3 +7304,24 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **审批过期**：ASK 携带 `expiresAt`，逾期由 `validateResume` 拒绝；提议簿以同一 instant 判定 `expired`，已决定重放不受限、未决逾期 410，页面显示 `Expires at …` 与过期说明并撤表单 —— 与 GitHub 审批过期、AG-UI interrupt `expiresAt` 的语义同向。
 - **验收方式**：`agui.test.ts` 19、`proposal.test.ts` 29、`proposal-routes.test.ts` 24；`U1` 22/22、`F1` 42；`agui.ts`/`proposal.ts`/`server.ts` 100×4。
 - **自研 vs npm**：不引 JSON Schema 校验库（`readAmendment` 是手写闭集校验，错误文本可与协议错误对齐）；不引日期库（`Date.parse` 足够，拒绝 NaN 即拒）。
+
+## 附录 AW（2026-12-29）：Jena / RDF4J / rdflib / pySHACL 全量套件对照与批量 ZIP 归档（§236.413）
+
+- **验收对象与语料**：W3C RDF 1.1 测试套件五语法 manifest（Turtle 313、N-Triples 70、N-Quads 87、TriG 357、RDF/XML 166，共 993 例）与 SHACL Core 1.0（98）/1.2（173）夹具；四 oracle 为 Apache Jena 6.4.0（JDK 21，RIOT + `ShaclValidator`）、Eclipse RDF4J 5.3.3（Rio）、rdflib 7.6.0、pySHACL 0.40.2（`advanced=False`、`inference=None`）。证据：`cortex-docs/evidence/competitor-acceptance.json`。
+- **一致数（oracle 与套件期望一致 / 参与比较数）**：
+
+| 套件 | 用例 | cortex 与套件 | rdflib | Jena | RDF4J |
+|---|---|---|---|---|---|
+| rdf-turtle | 313 | 313/313 | 274/313 | 307/313 | 297/313 |
+| rdf-n-triples | 70 | 70/70 | 60/70 | 66/70 | 70/70 |
+| rdf-n-quads | 87 | 87/87 | 78/87 | 82/87 | 87/87 |
+| rdf-trig | 357 | 357/357 | 309/357 | 348/357 | 340/357 |
+| rdf-xml | 166 | 166/166 | 166/166 | 157/166 | 166/166 |
+| **合计** | **993** | **993/993** | **887/993** | **960/993** | **960/993** |
+| shacl-core 1.0 | 98 | — | — | 98/98 | pySHACL 98/98 |
+| shacl-core 1.2 | 173 | — | — | 149/173 | pySHACL 127/157（16 declined） |
+
+- **性格分析**：三家 RDF 解析器与套件的分歧几乎全在**负例**：竞品比套件更宽松，接受了套件判非法的文档（rdflib 对 `turtle-syntax-bad-uri-*`/`numeric-escape-*`/`bnode-*`；Jena 对 `turtle-syntax-bad-uri-escape-01..04`、`struct-08/11`、RDF/XML `rdfms-*-error*`；RDF4J 的 Turtle/TriG 负例）。正/eval 桶仅 rdflib 拒绝合法 N-Triples `minimal_whitespace` 一处；Jena 在 `errorHandlerStrictNoLogging` 下会误报带 U+FFFD 的前缀边界正例与部分 RDF/XML eval 例，标准处理器下 eval 全一致。SHACL 1.0 两家全 98/98；1.2 的分歧簇在 RDF 1.2 新特性（`sh:condition`/`sh:severity`/`maxListLength`/`memberShape`/`rootClass`/`subsetOf`/`deactivated`），是**语言版本差**而非解码行为差。结论：`cortex-io` 在套件发言处与套件完全同判；竞品可作为宽松上界的 oracle，不能反向作为严格度基准。
+- **批量 ZIP 竞品实务**：ZIP 生态主流为 deflate 压缩（`jszip`、`archiver`、`yazl`、Python `zipfile` 默认 `ZIP_DEFLATED`）；store-only 归档被 `unzip`/`zipfile`/Node 解压库按 method 0 直接读出，且可复现构建（固定时间戳、固定顺序、固定标志位）是 CI 工件归档的常见做法。本仓归档只含导出文本、体积受请求体上限约束、门户零运行时依赖，手写 store 归档器（`zipStore`，~130 行）优于引入压缩库：字节确定可钉、无攻击面、零依赖。
+- **验收方式**：`tools/__tests__/test_competitor_acceptance.py` 6 例（5 例无环境 + 1 例 `CORTEX_COMPETITOR_LIVE=1`）；`zip.test.ts` 4 例、`batch.test.ts` +3、`batch-routes.test.ts` +4、`batch-view.test.ts` +1 断言；`zip.ts`/`batch.ts`/`server.ts`/`studio.ts` 100×4。
+- **自研 vs npm**：不引 `jszip`/`archiver`/`yazl`（只写不读、只需 store）；不引额外 RDF SHACL 校验库（oracle 仅在开发期以 JDK/venv 形式运行，不进运行时依赖）。

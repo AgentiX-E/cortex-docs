@@ -1,0 +1,1337 @@
+{
+ "generated": "2026-12-29",
+ "oracles": {
+  "rdflib": {
+   "available": true,
+   "version": "7.6.0"
+  },
+  "pyshacl": {
+   "available": true,
+   "version": "0.40.2"
+  },
+  "jena": {
+   "available": true,
+   "home": "/tmp/apache-jena-6.4.0",
+   "version": "6.4.0",
+   "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS"
+  },
+  "rdf4j": {
+   "available": true,
+   "jars": "/tmp/rdf4j-jars",
+   "version": "5.3.3"
+  }
+ },
+ "rdf": {
+  "source": "/tmp/cortex-w3c-rdf-tests",
+  "suites": {
+   "rdf-turtle": {
+    "format": "turtle",
+    "cases": 313,
+    "cortexAccepted": 219,
+    "cortexSuiteAgree": 313,
+    "oracles": {
+     "rdflib": {
+      "compared": 313,
+      "agree": 274,
+      "disagree": 39,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 145,
+        "agree": 145
+       },
+       "negative": {
+        "compared": 94,
+        "agree": 55
+       },
+       "positive": {
+        "compared": 74,
+        "agree": 74
+       }
+      },
+      "suiteCaseCount": 313,
+      "suiteAgree": 274,
+      "samples": [
+       {
+        "id": "turtle-syntax-bad-LITERAL2_with_langtag_and_datatype",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-struct-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-struct-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 313,
+      "agree": 307,
+      "disagree": 6,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 145,
+        "agree": 145
+       },
+       "negative": {
+        "compared": 94,
+        "agree": 88
+       },
+       "positive": {
+        "compared": 74,
+        "agree": 74
+       }
+      },
+      "suiteCaseCount": 313,
+      "suiteAgree": 307,
+      "samples": [
+       {
+        "id": "turtle-syntax-bad-uri-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-uri-escape-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-struct-08",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-struct-11",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 313,
+      "agree": 297,
+      "disagree": 16,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 145,
+        "agree": 145
+       },
+       "negative": {
+        "compared": 94,
+        "agree": 78
+       },
+       "positive": {
+        "compared": 74,
+        "agree": 74
+       }
+      },
+      "suiteCaseCount": 313,
+      "suiteAgree": 297,
+      "samples": [
+       {
+        "id": "turtle-syntax-bad-bnode-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-06",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-07",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-08",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-09",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-numeric-escape-10",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "turtle-syntax-bad-esc-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "rdf-n-triples": {
+    "format": "ntriples",
+    "cases": 70,
+    "cortexAccepted": 41,
+    "cortexSuiteAgree": 70,
+    "oracles": {
+     "rdflib": {
+      "compared": 70,
+      "agree": 60,
+      "disagree": 10,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 40
+       },
+       "negative": {
+        "compared": 29,
+        "agree": 20
+       }
+      },
+      "suiteCaseCount": 70,
+      "suiteAgree": 60,
+      "samples": [
+       {
+        "id": "nt-syntax-bad-uri-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-bnode-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-bnode-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "minimal_whitespace",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: <http://example/p><http://example/o>."
+       }
+      ]
+     },
+     "jena": {
+      "compared": 70,
+      "agree": 66,
+      "disagree": 4,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 41
+       },
+       "negative": {
+        "compared": 29,
+        "agree": 25
+       }
+      },
+      "suiteCaseCount": 70,
+      "suiteAgree": 66,
+      "samples": [
+       {
+        "id": "nt-syntax-bad-uri-06",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-07",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-08",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-09",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 70,
+      "agree": 70,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 41
+       },
+       "negative": {
+        "compared": 29,
+        "agree": 29
+       }
+      },
+      "suiteCaseCount": 70,
+      "suiteAgree": 70,
+      "samples": []
+     }
+    }
+   },
+   "rdf-n-quads": {
+    "format": "nquads",
+    "cases": 87,
+    "cortexAccepted": 53,
+    "cortexSuiteAgree": 87,
+    "oracles": {
+     "rdflib": {
+      "compared": 87,
+      "agree": 78,
+      "disagree": 9,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 53,
+        "agree": 53
+       },
+       "negative": {
+        "compared": 34,
+        "agree": 25
+       }
+      },
+      "suiteCaseCount": 87,
+      "suiteAgree": 78,
+      "samples": [
+       {
+        "id": "nt-syntax-bad-uri-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-bnode-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-bnode-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-esc-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 87,
+      "agree": 82,
+      "disagree": 5,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 53,
+        "agree": 53
+       },
+       "negative": {
+        "compared": 34,
+        "agree": 29
+       }
+      },
+      "suiteCaseCount": 87,
+      "suiteAgree": 82,
+      "samples": [
+       {
+        "id": "nq-syntax-bad-uri-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-06",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-07",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-08",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-syntax-bad-uri-09",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 87,
+      "agree": 87,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 53,
+        "agree": 53
+       },
+       "negative": {
+        "compared": 34,
+        "agree": 34
+       }
+      },
+      "suiteCaseCount": 87,
+      "suiteAgree": 87,
+      "samples": []
+     }
+    }
+   },
+   "rdf-trig": {
+    "format": "trig",
+    "cases": 357,
+    "cortexAccepted": 242,
+    "cortexSuiteAgree": 357,
+    "oracles": {
+     "rdflib": {
+      "compared": 357,
+      "agree": 309,
+      "disagree": 48,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 143,
+        "agree": 143
+       },
+       "negative": {
+        "compared": 115,
+        "agree": 67
+       },
+       "positive": {
+        "compared": 99,
+        "agree": 99
+       }
+      },
+      "suiteCaseCount": 357,
+      "suiteAgree": 309,
+      "samples": [
+       {
+        "id": "trig-syntax-bad-base-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-base-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-prefix-06",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-prefix-07",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-LITERAL2_with_langtag_and_datatype",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 357,
+      "agree": 348,
+      "disagree": 9,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 143,
+        "agree": 143
+       },
+       "negative": {
+        "compared": 115,
+        "agree": 106
+       },
+       "positive": {
+        "compared": 99,
+        "agree": 99
+       }
+      },
+      "suiteCaseCount": 357,
+      "suiteAgree": 348,
+      "samples": [
+       {
+        "id": "trig-syntax-bad-uri-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-escape-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-uri-escape-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-list-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-list-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-list-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-list-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-graph-bad-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 357,
+      "agree": 340,
+      "disagree": 17,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 143,
+        "agree": 143
+       },
+       "negative": {
+        "compared": 115,
+        "agree": 98
+       },
+       "positive": {
+        "compared": 99,
+        "agree": 99
+       }
+      },
+      "suiteCaseCount": 357,
+      "suiteAgree": 340,
+      "samples": [
+       {
+        "id": "trig-syntax-bad-bnode-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-n3-extras-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-01",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-02",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-03",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-04",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-05",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-06",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-07",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-08",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-09",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig-syntax-bad-numeric-escape-10",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "rdf-xml": {
+    "format": "rdfxml",
+    "cases": 166,
+    "cortexAccepted": 126,
+    "cortexSuiteAgree": 166,
+    "oracles": {
+     "rdflib": {
+      "compared": 166,
+      "agree": 166,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 126,
+        "agree": 126
+       },
+       "negative": {
+        "compared": 40,
+        "agree": 40
+       }
+      },
+      "suiteCaseCount": 166,
+      "suiteAgree": 166,
+      "samples": []
+     },
+     "jena": {
+      "compared": 166,
+      "agree": 157,
+      "disagree": 9,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 126,
+        "agree": 126
+       },
+       "negative": {
+        "compared": 40,
+        "agree": 31
+       }
+      },
+      "suiteCaseCount": 166,
+      "suiteAgree": 157,
+      "samples": [
+       {
+        "id": "rdfms-difference-between-ID-and-about-error1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-rdf-id-error001",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-rdf-id-error002",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-rdf-id-error003",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-rdf-id-error004",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-rdf-id-error005",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-syntax-incomplete-error001",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-syntax-incomplete-error002",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "rdfms-syntax-incomplete-error003",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 166,
+      "agree": 166,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "eval": {
+        "compared": 126,
+        "agree": 126
+       },
+       "negative": {
+        "compared": 40,
+        "agree": 40
+       }
+      },
+      "suiteCaseCount": 166,
+      "suiteAgree": 166,
+      "samples": []
+     }
+    }
+   }
+  }
+ },
+ "shacl": {
+  "core": {
+   "snapshot": "f8f2489a46b1",
+   "fixtureFiles": 121,
+   "cases": 98,
+   "cortexConforms": 4,
+   "oracles": {
+    "pyshacl": {
+     "compared": 98,
+     "agree": 98,
+     "disagree": 0,
+     "declined": 0,
+     "byKind": {
+      "case": {
+       "compared": 98,
+       "agree": 98
+      }
+     },
+     "suiteCaseCount": 0,
+     "suiteAgree": 0,
+     "samples": []
+    },
+    "jena": {
+     "compared": 98,
+     "agree": 98,
+     "disagree": 0,
+     "declined": 0,
+     "byKind": {
+      "case": {
+       "compared": 98,
+       "agree": 98
+      }
+     },
+     "suiteCaseCount": 0,
+     "suiteAgree": 0,
+     "samples": []
+    }
+   }
+  },
+  "core12": {
+   "snapshot": "6c5ff0401783",
+   "fixtureFiles": 197,
+   "cases": 173,
+   "cortexConforms": 9,
+   "oracles": {
+    "pyshacl": {
+     "compared": 157,
+     "agree": 127,
+     "disagree": 30,
+     "declined": 16,
+     "byKind": {
+      "case": {
+       "compared": 157,
+       "agree": 127
+      }
+     },
+     "suiteCaseCount": 0,
+     "suiteAgree": 0,
+     "samples": [
+      {
+       "id": "misc/condition-008",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "misc/severity-004",
+       "kind": "",
+       "cortex": true,
+       "oracle": false,
+       "detail": ""
+      },
+      {
+       "id": "misc/severity-005",
+       "kind": "",
+       "cortex": true,
+       "oracle": false,
+       "detail": ""
+      },
+      {
+       "id": "node/in-003",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/maxListLength-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/memberShape-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/minLength-002",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/minListLength-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/rootClass-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/subsetOf-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueMembers-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      }
+     ]
+    },
+    "jena": {
+     "compared": 173,
+     "agree": 149,
+     "disagree": 24,
+     "declined": 0,
+     "byKind": {
+      "case": {
+       "compared": 173,
+       "agree": 149
+      }
+     },
+     "suiteCaseCount": 0,
+     "suiteAgree": 0,
+     "samples": [
+      {
+       "id": "misc/condition-008",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "misc/deactivated-003",
+       "kind": "",
+       "cortex": true,
+       "oracle": false,
+       "detail": "conforms=false"
+      },
+      {
+       "id": "misc/severity-004",
+       "kind": "",
+       "cortex": true,
+       "oracle": false,
+       "detail": "conforms=false"
+      },
+      {
+       "id": "misc/severity-005",
+       "kind": "",
+       "cortex": true,
+       "oracle": false,
+       "detail": "conforms=false"
+      },
+      {
+       "id": "node/rootClass-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/subsetOf-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-002",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-003",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-005",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "node/uniqueValuesFor-006",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      },
+      {
+       "id": "property/reifierShape-001",
+       "kind": "",
+       "cortex": false,
+       "oracle": true,
+       "detail": ""
+      }
+     ]
+    }
+   }
+  }
+ }
+}
