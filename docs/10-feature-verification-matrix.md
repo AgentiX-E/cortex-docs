@@ -1006,3 +1006,14 @@
 - **测试与门禁**：`cortex-playground` 659 tests / 67 文件（新 `proposal.test.ts` 15 + `proposal-routes.test.ts` 11 + `proposal-store.test.ts` 3，`proposal.ts`/`proposal-store.ts`/`server.ts` 100×4，gated 包均值 99.89/99.75/99.77/99.92，61 文件），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,442 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,689 导出 / 2,173 有调用方 / 1,516 孤儿 / 34 组；`entry-guard` playground 根 53 文件 526,573 B ≤ 531 KiB、`./node` 61 文件 597,578 B；`install-smoke` 7 包 1,626 文件 / 6,428 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对比 LangGraph、Vercel AI SDK、OpenAI Agents SDK、AG-UI、MCP elicitation（HITL 提议/决定）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R210 按路由细粒度权限与跨进程限流、批量转换/校验、HITL 审阅-编辑、Step 1 结构化枚举契约离线核对。
+
+## 68 第 210 轮：决定作用域 + 审阅-编辑后批准 + 宿主注入限流端口
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **决定作用域**：`PortalScope = 'read' | 'write' | 'decide'`（默认三作用域）；`/api/approvals/<id>/decisions`、`/proposals/<id>/decisions`、`/api/proposals/<id>/decisions` 需 `decide`，缺则 403 `the credential lacks the "decide" scope`；`GET /proposals` 对无 `decide` 的只读凭据显示说明而非表单。
+- **审阅-编辑后批准**：`Proposal.offered` 与版本 2；`decideProposal(..., edit?)` 的 `bad-field`/`uncited`/`unknown-citation`/deny 带编辑拒绝；`amendment { answer, citations, editedBy, editedAt, digest }`；`effectiveAnswer`/`effectiveCitations`；卡片写生效文本 + `amended`；`amended` 计数；`parseProposalBook` 13 类新具名错误；表单预填 `answer`/`citations` 与 JSON `answer`/`citations`。
+- **限流端口**：`PlaygroundServerOptions.limiter` 替换 `limits` 构造的进程内限流器。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 20（不变，20/20 页 200）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 676 tests / 67 文件（`proposal.test.ts` 24、`proposal-routes.test.ts` 17、`auth.test.ts` 15、`limits.test.ts` 6；`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts` 100×4），`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变，全仓 7 包 12,459 tests / 683 文件；`coverage:gate` 506 文件 × 4 维；导出普查 3,694 导出 / 2,176 有调用方 / 1,518 孤儿 / 34 组；`entry-guard` playground 根 53 文件 539,681 B ≤ 531 KiB、`./node` 61 文件 613,994 B；`install-smoke` 7 包 1,626 文件 / 6,440 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 OWASP ASVS、NIST SP 800-53 AC-5、Grafana/Superset/JupyterHub、LangGraph 审阅编辑、GitHub suggest changes、nginx/Envoy/Redis 限流；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R211 批量转换/校验切片、AG-UI 决定事件携带 amendment、Step 1 结构化枚举契约离线核对。

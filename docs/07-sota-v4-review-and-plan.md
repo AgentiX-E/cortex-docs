@@ -5104,3 +5104,10 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 - **测试与门禁**：`cortex-playground` 659 tests / 67 文件（29 新 tests；`proposal.ts`/`proposal-store.ts`/`server.ts` 100×4）；`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变；全仓 7 包 12,442 tests / 683 文件；导出普查 3,689 导出 / 2,173 有调用方 / 1,516 孤儿 / 34 组；`entry-guard` playground 根 53 文件 526,573 B ≤ 531 KiB、`./node` 61 文件 597,578 B；`install-smoke` 7 包 1,626 文件 / 6,428 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
 - **竞品与 SOTA**：对照 LangGraph `interrupt()`+checkpointer、Vercel AI SDK `needsApproval`、OpenAI Agents SDK `require_approval`、AG-UI interrupt/resume、MCP elicitation；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%（vs Maximem Synap 95.6%）、`MR` 89.05%（vs MemCog 92.48%）、`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656；仍非 SOTA。本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R210 按路由细粒度权限 + 跨进程限流；或批量转换/校验；或 HITL 审阅-编辑批准；或 Step 1 结构化枚举契约离线核对。
+
+## 107 第 210 轮：决定作用域 + 审阅-编辑后批准 + 宿主注入限流端口，SOTA 位置不变
+
+- **产品/工程**：`PortalScope` 新增 `decide`（三条决定路由只认 `decide`，页面按权限显示/隐藏决定表单）；`Proposal.offered`（提议簿版本 2）与 `decideProposal(..., edit?)` 记录不可变 `amendment`（`amendmentDigest`、`effectiveAnswer`/`effectiveCitations`、卡片 `amended` 标签与生效文本、`amended` 计数、重放须同生效内容）；`PlaygroundServerOptions.limiter` 注入端口替换进程内限流器。`U1`=20、`F1`=42，矩阵 49 行 43/3/2/1。
+- **测试与门禁**：`cortex-playground` 676 tests / 67 文件（`proposal.test.ts` 15→24、`proposal-routes.test.ts` 11→17、`auth.test.ts` +1、`limits.test.ts` +1；`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts` 100×4）；`cortex-core` 2,740/115、`cortex-io` 1,108/76 不变；全仓 7 包 12,459 tests / 683 文件；导出普查 3,694 导出 / 2,176 有调用方 / 1,518 孤儿 / 34 组；`entry-guard` playground 根 53 文件 539,681 B ≤ 531 KiB、`./node` 61 文件 613,994 B；`install-smoke` 7 包 1,626 文件 / 6,440 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对照 OWASP ASVS、NIST SP 800-53 AC-5、Grafana/Superset/JupyterHub 权限模型、LangGraph 审阅编辑、GitHub suggest changes、nginx/Envoy/Redis 限流；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%（vs Maximem Synap 95.6%）、`MR` 89.05%（vs MemCog 92.48%）、`C1` 5,947；唯一 SOTA 轴 DISO `R+` 0.9656；仍非 SOTA。本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R211 批量转换/校验切片；或 AG-UI 决定事件携带 amendment；或 Step 1 结构化枚举契约离线核对。

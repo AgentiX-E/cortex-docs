@@ -7280,3 +7280,11 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **引用核验**：带引用问答的产品把模型自报引用视为可伪造输入；本仓 `proposalOf` 只接受实际交给提议者的 passage id（`unknown-citation`），无引用拒绝（`uncited`），使提议簿里的引用不可伪造。
 - **验收方式**：`proposal.test.ts` 15 + `proposal-routes.test.ts` 11；`tools/portal-coverage.mjs` 加 `/proposals` 使 `U1` 20/20。
 - **自研 vs npm**：不引 LangGraph / AI SDK / Agents SDK（会引入运行时与框架绑定、与无脚本门户及 provider-agnostic 约束相悖）；端口为一行函数类型，零新增运行时依赖。
+
+## 附录 AT（2026-12-29）：决定作用域、审阅-编辑后批准与跨进程限流竞品实务（§236.410）
+
+- **审批权分离**：OWASP ASVS 授权条目与 NIST SP 800-53 AC-5（Separation of Duties）要求审批独立于提交；Grafana 的 org role（Viewer/Editor/Admin）与 API key scopes、Superset 的 RBAC、JupyterHub 的 OAuth scopes 都把「可写」与「可审批/管理」分开。本仓以 `decide` 作用域只覆盖三条决定路由（审批队列决定、提议页决定、提议 API 决定），`write` 不再蕴含批准权，默认无 scopes 的凭据仍含三作用域以保持开发门户与既有配置兼容。
+- **审阅-编辑后批准**：LangGraph HITL 的「审阅编辑状态」模式、GitHub 的 suggest changes + approve、文档评审的 track changes 都把编辑作为决定的附件并保留原文；本仓 `decideProposal(..., edit?)` 原子地记录 `amendment`（编辑者、时间、`amendmentDigest`），引用仍须来自 `offered` 证据集，提议 id 与队列 `changeSetHash` 保持原提议摘要不变。
+- **跨进程限流**：nginx `limit_req`（共享内存 zone）、Envoy local/global rate limit、Redis 固定/滑动窗口均依赖共享存储或代理解；本仓不内置共享后端，只给宿主注入端口 `PlaygroundServerOptions.limiter`（`RateLimiter`），由宿主接入共享实现时实现跨进程同一预算，进程内 `limits` 行为不变。
+- **验收方式**：`proposal.test.ts` 24、`proposal-routes.test.ts` 17、`auth.test.ts` 15、`limits.test.ts` 6；`U1` 20/20、`F1` 42；新模块 100×4（`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts`）。
+- **自研 vs npm**：不引 RBAC 库或 Redis 客户端（门户无运行时依赖、无状态文件存储）；作用域是闭集 union 与一个路径判定，编辑是纯转移，限流器端口是一行函数类型。

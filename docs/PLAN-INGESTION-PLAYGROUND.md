@@ -2111,3 +2111,26 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **提议模块**：`proposalOf` 三类具名拒绝（`bad-reply`/`uncited`/`unknown-citation`）；`proposalId` 由 question+answer 的 canonical JSON 摘要派生 16 hex；`decideProposal`/`decideProposalBook` 同向 replay、反向 `decision-conflict`；`proposalCard` 写 `Q: …\nA: …` + `proposal`/`cited:<id>` 标签；`parseProposalBook` 校验派生 id；`proposalComponent` 计数 + 每提议一徽章、不含文本。
 - **路由与页面**：`POST /proposals` 上传→`readChunks`→位置 id passage→`askKnowledge` 排序→只把命中交给 proposer→`proposalOf`→`putProposal`→`enqueueApproval`（interruptId=提议 id、changeSetHash=`proposalDigest`）；决定先算齐三项转移再写（提议、队列、批准时的卡片）；`GET /proposals` 无 proposer 时显示说明、有则显示提问表单。
 - **测试与门禁**：`cortex-playground` **659 tests / 67 文件**（新 `proposal.test.ts` 15 + `proposal-routes.test.ts` 11 + `proposal-store.test.ts` 3；`proposal.ts`/`proposal-store.ts`/`server.ts` 100×4）；全仓 7 包 **12,442 tests / 683 文件**；`U1`=20（20/20 页 200）、`F1`=42；矩阵 49 行 43/3/2/1；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 70. 第 210 轮计划（决定作用域 + 审阅-编辑后批准 + 宿主注入限流端口）
+
+**研究结论（动手前核验）**：
+
+- **审批权与上传权分离**：NIST SP 800-53 AC-5（Separation of Duties）与 OWASP ASVS 的授权条目把「审批/复核」视为独立于「提交/写入」的权限；Grafana、Superset、JupyterHub 的角色/权限模型同样把编辑与审批拆开。本仓 R206 的 `read`/`write` 二分让能上传的凭据自动能批准提议，违背分离职责；新增 `decide` 作用域，只覆盖三条决定路由（`POST /api/approvals/<id>/decisions`、`POST /proposals/<id>/decisions`、`POST /api/proposals/<id>/decisions`），不带 scopes 的凭据默认仍含全部三个。
+- **审阅-编辑后批准**：LangGraph HITL 的「审阅编辑状态」模式、GitHub「suggest changes + approve」与文档评审的 track-changes 形状一致——编辑是决定的附件，须记录编辑者、时间与摘要并保留原文。本仓把编辑放进决定转移（原子），不引入「已编辑未决定」中间态；引用仍须落在 `offered` 证据集内（`proposalOf` 保存 `offered`，提议簿版本 1→2）；提议 id 与 `proposalDigest`（队列 `changeSetHash` 所签的「被问的变更集」）保持原值，编辑另记 `amendment.digest`；重放须重复同一生效内容，另行答复为 `decision-conflict`。
+- **跨进程限流**：单进程固定窗口在多进程部署下各自计数；门户不内建共享后端，给 server options 增加宿主注入端口 `limiter: RateLimiter`（与 `LlmProposer` 同一注入原则），由宿主接 Redis / 共享存储；零依赖。
+- **为什么不做批量转换/校验**：按规则 7 优先治理与 HITL 深度（发布前的权限闭环与规则 12 的审阅-编辑体验），批量切片需要独立的路由与页面族，推迟。
+
+**计划**：
+
+1. **作用域**（`src/node/auth.ts`）：`PortalScope` 增 `decide`；`DEFAULT_PORTAL_SCOPES` 为 `['read','write','decide']`；server 按路径判定路由所需作用域（决定路由需 `decide`，其余非 GET 需 `write`）。
+2. **提议编辑**（`src/proposal.ts`）：`Proposal.offered`、`ProposalAmendment`、`ProposalEdit`、`amendmentDigest`、`effectiveAnswer`/`effectiveCitations`；`decideProposal(..., edit?)` 校验编辑形状（`bad-field`）、非空引用（`uncited`）、引用属 `offered`（`unknown-citation`）、拒绝带编辑的 deny（`bad-field`）；`proposalCard` 用生效文本并加 `amended` 标签；`proposalComponent` 加 `amended` 计数；`PROPOSAL_BOOK_VERSION` 1→2，`parseProposalBook` 校验 `offered` 与 `amendment`（仅 approved、摘要、重复引用、与原文相同拒绝）。
+3. **页面与路由**（`src/portal.ts`、`src/node/server.ts`）：`renderProposalsPage(book, hasProposer, canDecide = true)` 按 `decide` 权限显示表单或说明；表单预填 `answer` 文本域与 `citations` 输入，读回后建 edit；JSON 端点读取 `answer`/`citations`；`decide` 把 `bad-field` 映 400、未知 404、其余 409。
+4. **限流端口**：`PlaygroundServerOptions.limiter` 替换 `limits` 构造的进程内限流器。
+5. **验收与门禁**：补测 `proposal.test.ts`/`proposal-routes.test.ts`/`auth.test.ts`/`limits.test.ts` 至新模块 100×4；`U1`=20、`F1`=42 不变；普查基线记 3 个新孤儿；`entry-guard`/`install-smoke`/`coverage:gate`/`pnpm check`/`release:signal`；两仓文档同步；Lambertyan 提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 210 轮完成）**：
+
+- **作用域**：`decide` 落地，决定路由 403 具名 `the credential lacks the "decide" scope`；`GET /proposals` 仍只读，无 `decide` 时页面显示 `Recording a decision needs the "decide" scope.` 不渲染决定表单；`decide` 不蕴含 `write`。
+- **审阅-编辑**：表单与 JSON 两路编辑、部分编辑（仅 answer 或仅 citations）、同内容编辑视为无编辑、重复编辑重放、另答冲突、解析器对 `offered`/`amendment` 的 13 类新具名错误；卡片写生效文本与 `amended` 标签，队列 `changeSetHash` 仍为原提议摘要。
+- **测试与门禁**：`cortex-playground` **676 tests / 67 文件**（`proposal.test.ts` 15→24、`proposal-routes.test.ts` 11→17、`auth.test.ts` +1、`limits.test.ts` +1；`proposal.ts`/`server.ts`/`auth.ts`/`limits.ts` 100×4）；全仓 **12,459 tests / 683 文件**；`U1`=20、`F1`=42；矩阵 49 行 43/3/2/1；导出普查 3,694 导出 / 2,176 有调用方 / 1,518 孤儿 / 34 组；`entry-guard` playground 根 53 文件 539,681 B ≤ 531 KiB、`./node` 61 文件 613,994 B；`install-smoke` 7 包 1,626 文件 / 6,440 KiB（playground 192 / 441 KiB）；成本本轮 **¥0**，累计 **¥1090.109243**。
