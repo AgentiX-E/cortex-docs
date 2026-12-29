@@ -1969,3 +1969,31 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **门户**：`wikitextOf`/`readWikitext`/`wikitextComponent`/`renderWikitextPage`/`renderWikitextFormPage`、`dsnOf`/`readDsn`/`dsnComponent`/`renderDsnPage`/`renderDsnFormPage`、6 条路由与 studio 导航；`cortex-playground` 492 tests / 45 文件（包均值 99.95/99.86/100.00/100.00），新四模块 100×4；DSN 密钥在 HTML 显示 `present (withheld)`、JSON 省略 value。
 - **验收矩阵**：`F1`=42、`U1`=15；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
 - **门禁**：全仓 7 包 12,268 tests / 660 文件；`coverage:gate` 490 文件 × 4 维；导出普查 3,577 导出 / 2,100 有调用方 / 1,477 孤儿 / 34 组；`entry-guard` 1,288,135 B / 118 文件（1,356 KiB）、1,166,206 B / 97 文件（1,176 KiB）、411,255 B / 42 文件（playground 根预算 433 KiB）；`install-smoke` 7 包 1,578 文件 / 6,303 KiB；`manual:check` 11 页 / 111 例 / 3 表（93/93）；`docs:crosscheck` 84/85（1 skipped，411 文档）；`test:tools` 4,910 passed / 50 skipped / 331 subtests；`release-signal` publishable YES（31/31 gates、9/9 product-face、5 aim misses 0）；整条 `pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 64. 第 204 轮计划（门户服务端 SVG 三视图：SKOS 概念树、XTM 主题图、SHACL 校验报告 + SHACL 校验页与门户验收行）
+
+**研究结论（动手前核验）**：
+
+- **无障碍规格**：W3C WAI「Images Tutorial — SVG」对 inline SVG 给出的模式是 `role="img"` + `aria-labelledby` 指向 `<title>`（图像名）与 `<desc>`（长描述），`focusable="false"` 避免旧版 IE 焦点；本仓每幅图以此框架 + 每个节点 group 自带 `<title>`（截断标签的完整文本）落地；共享原语 `svgDocument` 校验 id 文法 `/^[a-z][a-z0-9-]*$/` 与正尺寸。
+- **竞品在先例**：**Skosmos**（VocBench/Skosmos 生态）以树形/层级浏览 SKOS 概念、**Zazuko SHACL Playground**、**SHACL Play!**（RDFShape）、**TopBraid SHACL** 的校验报告以表格/图形列出 focus node / constraint component / severity / source shape，**SHACL Dashboard（CEUR Vol-4085）**讨论报告可视化；它们多为客户端脚本或服务端模板 + 可下载报告。本仓的不同点：无脚本拒绝型 CSP 契约下**服务端生成静态 SVG**，同读数同字节（不用 `Math.cos`，24 槽字面量单位圆表），图在页面源码中可被读者与测试检查。
+- **npm 布局包实测**：`dagre@0.8.5`（1.6 MB，ESM/CJS 双包）、`@dagrejs/dagre@3.1.5`（维护 fork，仍需打包）、`d3-hierarchy@3.1.3`（只给树坐标，不自带 SVG 与文本拟合）、`elkjs@0.12.2`（GWT 编译产物 + 可选 web worker，约 1.4 MB；布局坐标非跨引擎字节确定）；四者都无法给出「同读数同字节」保证，引入后仍需自写 SVG 输出与文本拟合，故**零新增运行时依赖**，自研 `svg.ts` 三视图约 1,100 行。
+- **SHACL 语义来源**：验证语义不在门户重写——`cortex-core/ontology` 的 `readShapesGraph`/`validateShapes` 已在第 193 轮对 W3C SHACL core 与 SHACL 1.2 core 套件验收；门户只负责把两份上传经**仅含七个 RDF 语法适配器的注册表**解码、以 `toExportInput` 折回图，再把 kernel 报告原样投影（`conforms`、`results`、`focusCensus`、`ignored`）。为何不用 `shacl` 适配器：Turtle 形状图会被检测为 `shacl` 并投影为 shape chunks 而非三元组，校验需要的是 quads。
+- **测试与验收**：新增 7 个测试文件覆盖原语、三幅图（含根判定、环、多父、跳过计数、上限截断、转义与字面量坐标）、校验读取（真实 Turtle 报告、N-Triples 第二语法、共享数据图、node shape、四种非图拒绝、分块解码拒绝）、视图树、报告 SVG 行与上限高度、路由（表单、multipart 违规/合规/拒绝、API JSON、四种 400）；`tools/portal-coverage.mjs` 加 `/validate` 使 `U1` 15→16。
+
+**计划**：
+
+1. **SVG 原语**（`cortex-playground/src/svg.ts`）：`numberText`（有限数、一位小数）、`fitText`（6.4 单位/字符、码点边界 + `…`）、`localName`、`svgDocument`（`role="img"` + `aria-labelledby` + `<title>`/`<desc>` + 尺寸与 id 校验）；`svg.test.ts`。
+2. **SKOS 概念树**（`src/vocabulary-svg.ts`）：标签序（prefLabel → notation → localName，同标签按 IRI）、18/22 缩进行与肘形边、deprecated 类、先遍历无父概念再遍历环上残留（修正「标签早于父的子概念被误当根」缺陷）、`skippedLinks`/`unresolvedParents` 计数、`MAX_TREE_CONCEPTS = 48` 与 caption 全量声明；词汇页插入 `<figure>` + `<figcaption>`；`vocabulary-svg.test.ts`。
+3. **XTM 主题图**（`src/xtm-svg.ts`）：椭圆（640×420，中心 320/200，半径 232/156）排布主题、关联菱形在已解析玩家质心、玩家边 + 58% 角色标签、24 槽字面量单位圆、显示名回退 name→id→si→sl→`topic N`、三种引用解析与 `unresolvedRoles`、无玩家关联跳过、`MAX_MAP_TOPICS = 24`/`MAX_MAP_ASSOCIATIONS = 24`；主题图页插入 figure；`xtm-svg.test.ts`。
+4. **SHACL 校验读取**（`src/validation.ts`）：`RDF_REGISTRY`（turtle/trig/ntriples/nquads/rdfxml/jsonld/rdfa）、`termText`（IRI/blank/literal/`xsd:string`/triple term）、`validationOf`（`shapes-not-a-graph`/`data-not-a-graph`）、`readValidation`（拒绝前缀 `shapes: `/`data: ` 带文件名、空白名/非字节抛错）、`focusCensus` 按码点排序、`ignored` 保留；`validation.test.ts`。
+5. **校验视图与报告 SVG**（`src/validation-view.ts`、`src/validation-svg.ts`）：`validationComponent` 闭合树（格式、计数、conforms/结果徽章、未读谓词徽章、拒绝徽章；源文本不进树）；`validationReportSvg` 三列（focus 150 / `component · severity` 268 / shape 154）、按严重度着色保留 kernel verdict、0 结果 92 高、`MAX_REPORT_RESULTS = 20` 截断高 794 与 “showing the first N of M result(s)” 行；`validation-view.test.ts`、`validation-svg.test.ts`。
+6. **页面与路由**：`renderValidationPage`/`renderValidationFormPage`、`GET/POST /validate`（multipart `shapes` + `data`，四种具名 400）、`POST /api/validate`、studio 导航；`validation-routes.test.ts`；`index.ts` 导出。
+7. **验收行与门禁**：`U1` 15→16（`/validate` 200），`F1` 保持 42；普查基线记入 12 个新孤儿；`entry-guard` 按 1.08 规则重定 playground 根预算；`pnpm check` 全链、提交推送、Actions 与告警复核、`release:signal`；成本 ¥0。
+
+**结果（第 204 轮完成）**：
+
+- **三幅服务端 SVG 图**：SKOS 概念树（词汇页）、XTM 主题图（主题图页）、SHACL 报告（新校验页），共享 `svg.ts` 四原语与 WAI 无障碍框架；无脚本、无事件处理、无 `href`；同一读数字节确定（无 `Math.cos`）。
+- **SHACL 校验**：`validationOf`/`readValidation`/`validationComponent`/`validationReportSvg`、`renderValidationPage`/`renderValidationFormPage`、`GET/POST /validate`、`POST /api/validate`、studio 导航；未读谓词显式列出，拒绝按名并带文件名。
+- **测试**：`cortex-playground` 542 tests / 52 文件（新 7 测试文件 + 两视图测试扩展，50 新 tests；六个新模块 100×4）；全仓 7 包 12,318 tests / 667 文件；`cortex-io` 不变（118 源文件 / 1,108 tests / 76 文件）。
+- **验收矩阵**：`U1`=16（16/16 页 200），`F1`=42；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **门禁**：`coverage:gate` 496 文件 × 4 维；导出普查 3,603 导出 / 2,115 有调用方 / 1,488 孤儿 / 34 组；`entry-guard` playground 根 48 文件 462,678 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,350 KiB；`manual:check` 11 页 / 111 例 / 3 表；`docs:crosscheck` 84/85（1 skipped，411 文档）；整条 `pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。

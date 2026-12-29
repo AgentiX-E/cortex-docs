@@ -939,3 +939,15 @@
 - **测试与门禁**：`cortex-io` 118 源文件 / 1,108 tests / 76 文件（均值 99.94/99.77/100.00/99.95），`cortex-playground` 492 tests / 45 文件（均值 99.95/99.86/100.00/100.00）；全仓 7 包 12,268 tests / 660 文件；`coverage:gate` 490 文件 × 4 维；导出普查 1,477 孤儿 / 34 组；`entry-guard` 1,288,135 B / 118 文件、1,166,206 B / 97 文件、411,255 B / 42 文件；`install-smoke` 1,578 文件 / 6,303 KiB；`pnpm check` exit 0。
 - **竞品与 SOTA**：对比 MediaWiki parser 与 npm wikitext 语法/格式化包、DSN 单方言 npm 包；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R204 门户服务端 SVG 三视图（SKOS 概念树、XTM 主题图、SHACL 校验报告）；通用 chunk 检视与鉴权切片并行；E0 离线 MR 重排分析。
+
+## 62 第 204 轮：门户服务端 SVG 三视图（SKOS 概念树、XTM 主题图、SHACL 校验报告）+ SHACL 校验页
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **SVG 原语**：`svg.ts` — `numberText`（有限数、≤1 位小数、非有限抛错）、`fitText`（6.4 单位/字符、码点边界 + `…`）、`localName`、`svgDocument`（`role="img"` + `aria-labelledby` 指向 `<title>`/`<desc>`、`focusable="false"`、id 文法与正尺寸校验）；全部值经 `escapeHtml`，无脚本/事件/`href`。
+- **SKOS 概念树**：`vocabulary-svg.ts` — `MAX_TREE_CONCEPTS = 48`，标签序（prefLabel → notation → localName，同标签按 IRI），无父为根、环残留二遍放置，`skippedLinks`/`unresolvedParents`，caption 声明全部截断；词汇页 figure + figcaption。
+- **XTM 主题图**：`xtm-svg.ts` — 640×420 椭圆（c 320/200，r 232/156）、24 槽字面量单位圆（无 `Math.cos`）、关联菱形在已解析玩家质心、角色标签 58%、显示名 name→id→si→sl→`topic N`、`unresolvedRoles`、无玩家关联跳过、`MAX_MAP_TOPICS = 24`/`MAX_MAP_ASSOCIATIONS = 24`；主题图页 figure。
+- **SHACL 校验**：`validation.ts`（`RDF_REGISTRY` 仅七 RDF 语法、`toExportInput` 折图、kernel 报告原样投影、`termText`、`focusCensus` 排序、`ignored`）、`validation-view.ts`（闭合树）、`validation-svg.ts`（三列报告图 680 宽、`MAX_REPORT_RESULTS = 20`、0 结果高 92、截断高 794 与 “showing the first N of M result(s)”）、`renderValidationPage`/`renderValidationFormPage`、`GET/POST /validate`、`POST /api/validate`（四种具名 400）、studio 导航。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 15→16（`/validate` 200）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 542 tests / 52 文件（50 新 tests；六新模块 100×4；均值 99.96/99.87/100.00/100.00），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,318 tests / 667 文件；`coverage:gate` 496 文件 × 4 维；导出普查 3,603 导出 / 2,115 有调用方 / 1,488 孤儿 / 34 组；`entry-guard` playground 根 48 文件 462,678 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,350 KiB；`pnpm check` exit 0。
+- **竞品与 SOTA**：对照 Skosmos、Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL、SHACL Dashboard；npm 布局包四款实测否决，零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R205 通用 chunk 检视 + 鉴权/多租户；R206 收口；E0 离线 MR 重排分析 + 预注册付费臂。
