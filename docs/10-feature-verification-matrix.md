@@ -905,3 +905,15 @@
 - **测试与门禁**：`cortex-io` 110 源文件 / 1,030 tests / 72 文件（均值 99.93/99.75/100.00/99.95），`cortex-playground` 415 tests / 37 文件（均值 99.94/99.83/100.00/100.00）；全仓 7 包 12,113 tests / 648 文件；`coverage:gate` 474 文件 × 4 维；导出普查 1,432 孤儿 / 34 组；`entry-guard` 1,184,963 B / 110 文件、1,063,034 B / 89 文件、335,680 B / 34 文件；`pnpm check` exit 0。
 - **竞品与 SOTA**：对比 Common Logic 工具链/KIF 解析器、通用 S-expression 解析库（无句子级码点 span、无 `text === span`、无逐句具名拒绝与逐文件覆盖率门）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+`；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：BioPAX 或 RuleML 输入；门户服务端 SVG 三视图、通用 chunk 检视与鉴权切片并行。
+
+## 59 第 201 轮：BioPAX（生物通路交换格式）输入（第 39 个内置格式）+ 门户 BioPAX 检视 + 格式/门户验收行
+
+- **格式覆盖**：输入 **39**（通用 13 + 图/本体/派生 22：turtle/ntriples/nquads/trig/rdfxml/jsonld/rdfa/obo/obo-graphs/owl-functional/owl-xml/codegraph/agent-trace/shacl/skos/r2rml/okf/rif/swrl/xtm/clif/biopax + SPARQL 结果 4：srx/srj/sparql-csv/sparql-tsv），输出 21；模板 24 项输入已实现 **21 项**、仍缺 **3 项**（RuleML、DSN、Wiki）。
+- **BioPAX**：`rdf/biopax.ts` + `adapters/structured/biopax.ts`；Level 3/Level 2 类类型化主体成为实体、Paxtools 类/属性映射与 `catalysisDirection` 枚举字面量归一化、未映射名称保留原文、`@language`、排序去重、span 覆盖主语全部陈述；RDF/XML 共享 evaluator（码点转码）+ Turtle 共享 reader；合成基 `https://cortex-e.invalid/biopax/document`；`entity-N` symbol，标签 `biopaxElement`/`biopaxClass`/`biopaxIri`/`biopaxLevel` + 每属性一标签；`.biopax.*`/`.bp.owl` hint 0.97、内容 0.96。
+- **权威验收**：36 文件（26 个 MIT `BioPAX/validator` `.owl` + 2 Turtle + 8 探针，sha256 36/36）→ 28 有效文件 1,387 实体（validator 1,379 + Turtle 8；Level 2 1,190 / Level 3 197，3 个 Level 2 文件；1,387 类赋值、3,154 属性标签；最大 1,133 实体）、0 拒绝、28/28 与独立 `rdflib` oracle 相等、0 span/id/order/label 违例、内容检测 28、文件名胜出 28、hint 28、0/108 非 BioPAX 误称；`test_biopax_suite.py` 8 tests；`evidence/biopax.json`。已知限制：无官方一致性套件、Level 2 仅按名升级、Level 1 不宣称、`owl:imports` 仅记录、语义校验规则不运行、Turtle 自建、相对 IRI 合成基。
+- **门户**：`biopaxOf`/`readBiopax`/`biopaxComponent`/`renderBiopaxPage`/`renderBiopaxFormPage`、`GET/POST /biopax`、`POST /api/biopax?name=`、studio 导航与 `/api/formats` 39 项；实体卡（IRI、classes、level、属性行）、拒绝列表与空态；仍未提供通路图可视化、语义校验/一致性检查、导入抓取、属性编辑、鉴权/多租户。
+- **验收行**：`F1` 阈值 39（内置输入格式，gate，运行时 registry 计算）与 `U1` 阈值 12（门户 GET 200 页，gate，临时端口实测）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-io` 112 源文件 / 1,046 tests / 73 文件（均值 99.93/99.75/100.00/99.95），`cortex-playground` 434 tests / 39 文件（均值 99.94/99.83/100.00/100.00）；全仓 7 包 12,148 tests / 651 文件；`coverage:gate` 478 文件 × 4 维；导出普查 1,440 孤儿 / 34 组；`entry-guard` 1,206,924 B / 112 文件、1,084,995 B / 91 文件、348,366 B / 36 文件；`install-smoke` 1,542 文件 / 6,210 KiB；`pnpm check` exit 0。
+- **竞品与 SOTA**：对比 BioPAX Validator/Paxtools（语义校验/升级，无码点 span/chunk 契约）、通用 RDF 库（Jena/RDF4J/rdflib，无实体投影与 Level 2 映射）、通路工具；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：RuleML 或 DSN/Wiki 输入；门户服务端 SVG 三视图、通用 chunk 检视与鉴权切片并行。
+

@@ -1884,3 +1884,32 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **门户**：`clifOf`/`readClif`/`clifComponent`/`renderClifPage`/`renderClifFormPage`、`GET/POST /clif`、`POST /api/clif?name=`；`cortex-playground` 415 tests / 37 文件（包均值 99.94/99.83/100.00/100.00）；新两模块 100×4。
 - **验收矩阵**：新增 `F1`（=38）与 `U1`（=11）两行；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun；`docs-crosscheck` 84/85（1 skipped，411 文档）。
 - **门禁**：全仓 7 包 **12,113 tests / 648 文件**；`coverage:gate` 474 文件 × 4 维；导出普查 1,432 孤儿 / 34 组；`entry-guard` 1,184,963 B / 110 文件、1,063,034 B / 89 文件、335,680 B / 34 文件在既有预算内；`pnpm check` exit 0。
+
+## 61. 第 201 轮计划（并行两条线：BioPAX 通路交换格式输入（第 39 个内置格式）+ 门户 BioPAX 检视页与格式/门户验收行）
+
+**研究结论（动手前核验）**：
+
+- **权威规格**：BioPAX（Biological Pathway Exchange）是以 OWL DL 建模、通常以 RDF/XML 序列化的生物通路交换格式；Level 3 命名空间 `http://www.biopax.org/release/biopax-level3.owl#`（68 个类、96 个属性），Level 2 命名空间 `http://www.biopax.org/release/biopax-level2.owl#`（小写类名与大写连字符属性名）。Level 2→Level 3 升级采用 Paxtools 公布的 `classesmap.properties` / `propsmap.properties` 映射（participant 类映射到 `PhysicalEntity`，仅 `catalysisDirection` 归一化 `PHYSIOL-LEFT-TO-RIGHT` / `IRREVERSIBLE-LEFT-TO-RIGHT` / `L-R` 等枚举字面量，未映射名称保留原文不猜测）。BioPAX 官方没有一致性/合规测试套件，需在已知限制中披露。
+- **语料**：`BioPAX/validator`（MIT License，Copyright (c) 2018 BioPAX，commit `9c4dae68f320975b586f8bf1bb68223d4143f2dc`）仓库内的 `.owl` 示例去重后 26 个唯一文件（`biopax-validator/src/test/resources` 2 个 + `distr/src/main/etc/examples` 24 个，其中 2 个为 Level 2，其余 Level 3；含 `testSyntaxErrors.owl` 等规则违规样例，仍按文档解码），逐文件字节一致复制并记录 sha256；另建 2 个 Turtle 路径夹具（Level 3 `hello.ttl`、Level 2 `level2-pathway.ttl`）与 8 个非 BioPAX 探针（空注释、嵌入 JSON、Level 1、普通 OWL/RDF、仅前缀、仅字符串、TriG），共 **36 文件**。
+- **竞品**：BioPAX Validator / Paxtools（Java，做语义校验、Level 升级与模型操作，不产出码点 span chunk、无 `text === span` 不变式）；通用 RDF 库（Jena、RDF4J、rdflib）只解析 RDF 三元组，不提供 BioPAX 实体级投影、Level 2 名称升级与逐文件覆盖率门；通路工具（Reactome/PathVisio 等）以通路可视化与语义校验为中心。npm 无成熟 BioPAX 解析器。零新增运行时依赖（`rdflib` 仅作 Python 开发期 oracle）。
+- **设计要点**：`ingestion/rdf/biopax.ts` 纯投影：主体只有被 Level 2/3 BioPAX 类类型化才成为实体；class/property/value 排序去重，字面量保留 `text@lang`；RDF/XML 复用共享 evaluator 的 code-unit span 并转码点，Turtle 复用共享 reader；相对 IRI 对绝对源 URI 以其为 base，否则用固定合成基 `https://cortex-e.invalid/biopax/document`（确定性、与上传名无关）。`adapters/structured/biopax.ts`：每实体一个 `entity-N` symbol，span 覆盖该主语全部陈述；标签 `biopaxElement`/`biopaxClass`/`biopaxIri`/`biopaxLevel` + 每属性一标签（值逗号连接）；`.biopax.owl`/`.biopax.rdf`/`.biopax.ttl`/`.bp.owl` hint 0.97、内容 0.96（高于通用 RDF/XML 与 Turtle 的 hint，`.owl` 上的 BioPAX 不会被抢）。
+- **门户**：`biopaxOf`/`readBiopax`/`biopaxComponent`/`renderBiopaxPage`/`renderBiopaxFormPage`、`GET`/`POST /biopax`、`POST /api/biopax?name=`、studio 导航；实体卡显示 IRI、classes、level 与属性行。
+
+**计划**（并行两条线）：
+
+1. **BioPAX 读取器（`cortex-io` `src/ingestion/rdf/biopax.ts`）**：`biopaxLevelOf`/`readBiopax`、Level 3 类清单与 Level 2 类/属性/枚举映射表、实体去重与 span 覆盖、排序与 `@language`；单测 `biopax.test.ts` 16 tests，两模块 100×4。
+2. **BioPAX 适配器与注册（`adapters/structured/biopax.ts`，第 39 个内置格式 `biopax`）**：RDF/XML 路径（共享 evaluator + 码点转码）与 Turtle 路径、合成基、拒绝映射；detector `.biopax.*`/`.bp.owl` hint 0.97、内容 0.96；注册第 39 位；格式计数测试 38→39；导出与 SPI 契约更新。
+3. **夹具与套件（`tools/fixtures/biopax/` 36 文件、`tools/biopax-suite.py` → `cortex-docs/evidence/biopax.json`、`tools/__tests__/test_biopax_suite.py` 8 tests）**：validator 26 个 `.owl`（逐文件 sha256 + MIT LICENSE）、2 个 Turtle 路径、8 个探针；独立 `rdflib` oracle；chunk 契约、检测矩阵（108 个非 BioPAX 探针 0 误称）、sha256 36/36；披露无官方套件与 Level 2 升级限制。
+4. **门户 BioPAX 检视（`cortex-playground`）**：`src/biopax.ts`、`src/biopax-view.ts`、`portal.ts`、`studio.ts`、`node/server.ts`、`index.ts` 导出与测试（`biopax.test.ts` 8、`biopax-view.test.ts` 7、studio/server 4）。
+5. **格式/门户验收行**：`acceptance.ts` 的 `F1` 阈值 38→39、`tools/portal-coverage.mjs` 增加 `/biopax` 使 `U1` 11→12；`docs/ACCEPTANCE-MATRIX.md` 同步读数与阈值。
+6. **文档与门禁**：cortex（README、DESIGN-CORTEX-IO、DESIGN-INGESTION-AND-PLAYGROUND、两包 README）与 cortex-docs（本节结果、执行报告 §236.401、竞品附录 AK、SOTA §98、验证矩阵 §59、`evidence/biopax.json`）；导出普查基线、`pnpm check` 全链、提交推送（Lambertyan）、Actions 轮询、issues/PR/security 复核、`release-signal`、最终汇报。
+
+**结果（第 201 轮完成）**：
+
+- **规格与映射**：Level 3/Level 2 命名空间、Paxtools 类/属性映射、`catalysisDirection` 枚举字面量归一化、participant→`PhysicalEntity`、未映射名称原样保留全部落地；Level 1 不宣称；语义校验规则不运行、`owl:imports` 仅记录。
+- **`cortex-io`（第 39 个内置格式 `biopax`）**：`rdf/biopax.ts` + `adapters/structured/biopax.ts`，`biopax.test.ts` 16 tests，两模块 100×4；格式计数 38→39；`cortex-io` 112 源文件 / 1,046 tests / 73 文件（包均值 99.93/99.75/100.00/99.95）。
+- **权威套件**：`tools/fixtures/biopax/` 36 文件（26 validator `.owl` + 2 Turtle + 8 探针），36/36 sha256；28 个有效文件解码 **1,387 实体**（validator 1,379 + Turtle 8；Level 2 1,190 / Level 3 197，3 个 Level 2 文件；1,387 类赋值、3,154 属性标签；最大文件 1,133 实体）、0 拒绝、28/28 与独立 `rdflib` oracle 相等、0 span/id/order/label 违例、28/28 内容检测 / 28/28 文件名胜出 / 28/28 hint、0/108 非 BioPAX 误称；`test_biopax_suite.py` 8 tests；证据 `evidence/biopax.json`。
+- **门户**：`biopaxOf`/`readBiopax`/`biopaxComponent`/`renderBiopaxPage`/`renderBiopaxFormPage`、`GET/POST /biopax`、`POST /api/biopax?name=`、studio 导航；`cortex-playground` 434 tests / 39 文件（包均值 99.94/99.83/100.00/100.00），新两模块 100×4。
+- **验收矩阵**：`F1`=39、`U1`=12（均为运行时计算，非手填）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **门禁**：全仓 7 包 12,148 tests / 651 文件；`coverage:gate` 478 文件 × 4 维（29 exempt、0 ratcheted）；导出普查 1,440 孤儿 / 34 组；`entry-guard` 1,206,924 B / 112 文件、1,084,995 B / 91 文件、348,366 B / 36 文件（playground 根预算按 1.08 规则重定为 367 KiB）；`install-smoke` 7 包 1,542 文件 / 6,210 KiB；`manual:check` 11 页 / 111 例 / 3 表；`docs:crosscheck` 84/85（1 skipped，411 文档）；整条 `pnpm check` exit 0；成本本轮 **¥0**，累计 **¥1090.109243**。
+
