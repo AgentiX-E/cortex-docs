@@ -1,0 +1,95 @@
+{
+  "schema": "cortex-release-candidate/1",
+  "candidate": "0.1.0",
+  "generated": "2026-12-29",
+  "node": "v22.22.3",
+  "packageManager": "pnpm@9.15.0",
+  "signal": {
+    "publishable": true,
+    "clauses": {
+      "gatesPass": {
+        "ok": true,
+        "gates": 31,
+        "failing": []
+      },
+      "productRead": {
+        "ok": true,
+        "missing": [],
+        "rows": [
+          "S1",
+          "S3",
+          "S4",
+          "C1",
+          "C2",
+          "B1",
+          "B2",
+          "M1",
+          "P2"
+        ]
+      },
+      "aimAction": {
+        "ok": true,
+        "misses": [
+          "R1",
+          "S7",
+          "S8",
+          "S17",
+          "S11"
+        ],
+        "missingAction": []
+      }
+    },
+    "blockers": []
+  },
+  "artifacts": [
+    {
+      "name": "@agentix-e/cortex-core",
+      "version": "0.1.0",
+      "files": 366,
+      "unpackedBytes": 4517693,
+      "digest": "c2cb5e5c5e77af6f661f6a429f1da438e8f82efeed405ce7a083d9c5495d7c00"
+    },
+    {
+      "name": "@agentix-e/cortex-storage",
+      "version": "0.1.0",
+      "files": 45,
+      "unpackedBytes": 333299,
+      "digest": "7986aacfd7e553849fdb5dc0625767bc066523725b55e62bfc44acf23b510dce"
+    },
+    {
+      "name": "@agentix-e/cortex-ai",
+      "version": "0.1.0",
+      "files": 105,
+      "unpackedBytes": 810646,
+      "digest": "9238df7282e8fa787e4ad6519be1231442c30b2902e98a713459292eb2b8fc84"
+    },
+    {
+      "name": "@agentix-e/cortex-eval",
+      "version": "0.1.0",
+      "files": 354,
+      "unpackedBytes": 7852544,
+      "digest": "bae6b18c9b989d70d84d3b9c60f873fa117b559951767818d4aa63e44befc22a"
+    },
+    {
+      "name": "@agentix-e/cortex-memory",
+      "version": "0.1.0",
+      "files": 207,
+      "unpackedBytes": 4095299,
+      "digest": "43ef144fdd96f38b7df09b4da16c9758ee348c16d5b835abe738619c047f10eb"
+    },
+    {
+      "name": "@agentix-e/cortex-io",
+      "version": "0.1.0",
+      "files": 357,
+      "unpackedBytes": 4008856,
+      "digest": "e1a2f8687d60f02651efc72ccbad2b87e7537f1cae838ff923fb5a1e5a2a95a5"
+    },
+    {
+      "name": "@agentix-e/cortex-playground",
+      "version": "0.1.0",
+      "files": 195,
+      "unpackedBytes": 2098576,
+      "digest": "ceda57a3d1d9d5dc6789837d71eaf96019439f2fec83a36e043847175d53b2ba"
+    }
+  ]
+}
