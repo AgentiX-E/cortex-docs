@@ -2019,3 +2019,29 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **通用 chunk 检视器**：任何 42 内置格式一个页面看全部 chunk（id/kind/span/文本预览/labels/cells）；排序在读入层完成；`MAX_CHUNK_ROWS = 200` 截断声明；拒绝/空/部分拒绝三态；路由 `GET/POST /chunks`、`POST /api/chunks?name=`（空白名 400）；studio 导航。
 - **可选 HTTP Basic 鉴权**：`auth?: PortalAuth` 时全部路由前置 401 + `WWW-Authenticate: Basic realm="…", charset="UTF-8"`；常数时间摘要比较、不区分未知用户与错密码；非回环主机无 `auth` 拒绝绑定；loopback 默认仍开放。
 - **测试与门禁**：`cortex-playground` 573 tests / 56 文件（31 新 tests；新 `chunks.ts`、`node/auth.ts` 100×4；包均值 99.96/99.88/100.00/100.00，54 文件）；全仓 7 包 12,349 tests / 671 文件；`coverage:gate` 498 文件 × 4 维；导出普查 3,621 导出 / 2,129 有调用方 / 1,492 孤儿 / 34 组；`entry-guard` playground 根 49 文件 473,625 B ≤ 487 KiB、`./node` 54 文件 515,080 B；`install-smoke` 7 包 1,596 文件 / 6,351 KiB；验收 `U1`=17、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 66. 第 206 轮计划（凭证作用域与租户标记贯穿读取 + 批量上传 + 请求限流 + 校验报告 JSON 下载）
+
+**研究结论（动手前核验）**：
+
+- **多租户/作用域先例**：JupyterHub（每用户独立 server + token）、Grafana（org 级别租户隔离 + 角色 Basic Auth/代理）、Apache Superset、Metabase 都以「凭证 → 身份（user/tenant/roles）」贯穿请求；本仓无脚本门户只有 HTTP Basic 一种浏览器自带凭证，故把 `scopes`（`read` = GET/HEAD、`write` = 其他方法）与 `tenant` 两个可选字段挂到既有 `PortalCredential` 上，`authenticatePortal` 解析 `PortalIdentity`，缺作用域返回 403，租户经 `portalTenant` 贯穿全部 17 个读取器直到 `SourceRef.tenant`——而不是让两个凭据共享字面量 `portal`。缺 `tenant` 时回退到用户名（默认隔离），缺 `scopes`/空列表回退到 `['read','write']`（兼容旧凭据）。
+- **批量上传先例**：Unstructured 的 batch/ingest 管线、Docling 的目录批处理都是脚本侧批量 API，而非脚本化门户的一页多文件表单；本仓 `MAX_BATCH_FILES = 12`、每文件复用 `readUpload` 原样读数（拒绝仍具名），不合并/不转换/不分页，文件名为源文本不进组件树。
+- **限流先例**：OWASP API Security Top 10（API4:2023 Unrestricted Resource Consumption）建议按客户端限额并给 `Retry-After`；nginx `limit_req` 用漏桶，npm `express-rate-limit@7`、`rate-limiter-flexible`、`bottleneck` 依赖 Express/定时器/外部存储，均不适用于零依赖 `node:http` + 无脚本门户。自研 `src/node/limits.ts` 固定窗口（按凭据 user 或 `anonymous` 分桶，`now` 可注入、无定时器），构造时校验正整数请求与正有限窗口，超限 429 + `Retry-After`。
+- **报告下载**：SHACL 规范未规定报告序列化语法；竞品（Zazuko SHACL Playground、SHACL Play!/RDFShape）提供可下载报告。本仓 kernel 报告的 `sh:sourceShape`/`sh:resultPath` 是内部 key（`I<…>`/渲染路径），忠实 Turtle 报告需要 kernel 侧 terms 序列化器，本轮不猜测 display 串；先提供 `format=json` 下载（与 `/api/validate` 同一读数 + `tenant`），把 RDF 报告序列化留作 kernel 侧后续项。
+
+**计划**：
+
+1. **身份与作用域**（`src/node/auth.ts`）：`PortalScope`、`DEFAULT_PORTAL_SCOPES`、`PortalIdentity`、`PortalCredential.scopes?/tenant?`、`identityOf`（trim、remit 回退用户名、空 scopes 回退默认）、`authenticatePortal`（全量比较后返回身份）、`authorizePortal` 委托、`hasPortalScope`；`node/index.ts` 导出；`auth.test.ts` 扩展。
+2. **租户贯穿**（`src/tenant.ts` + 5 个叶读取器 + 13 个格式读取器）：`PORTAL_TENANT`/`portalTenant`；`readUpload`/`readChunks`/`convertUpload`/`readValidation`/`readStructured` 与 13 个格式读取器增加可选 `tenant` 透传；接受态读数携带 `tenant`；server 全部路由传 `tenant`；`tenant.test.ts`。
+3. **批量上传**（`src/batch.ts`）：`MAX_BATCH_FILES = 12`、`readBatch`、`batchComponent`；`renderBatchPage`/`renderBatchFormPage`、`GET/POST /batch`、`POST /api/batch`、studio 导航；四种具名 400；`batch.test.ts`、`batch-view.test.ts`、`batch-routes.test.ts`。
+4. **请求限流**（`src/node/limits.ts`）：`createRateLimiter` 固定窗口 + 构造校验 + `Retry-After` 秒取整；`PlaygroundServerOptions.limits?`、全路由 429 门、按身份 user/anonymous 分桶；`limits.test.ts`。
+5. **校验报告下载**：`POST /validate` 读取 multipart `format` 字段，`json` 返回 `validation-report.json` 附件；表单页 `Answer` 下拉；`validation-routes.test.ts` 扩展。
+6. **验收与门禁**：`tools/portal-coverage.mjs` 加 `/batch`，`U1` 17→18；普查基线记 6 个新孤儿；`pnpm check` 全链、`release:signal`、提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 206 轮完成）**：
+
+- **凭证作用域与租户标记**：`authenticatePortal` 返回 `{ user, tenant, scopes }`，缺作用域 403（`the credential lacks the "write" scope` / `"read"`），`portalTenant` 把凭证租户贯穿 17 个读取器到 `SourceRef.tenant`，五类接受态读数携带 `tenant`；无 gate 时租户为 `portal`。
+- **批量上传**：`GET/POST /batch`、`POST /api/batch`，`MAX_BATCH_FILES = 12`，四种具名 400 + 非 multipart 400；页面摘要 + 每文件行（转义文件名、格式徽章、chunks/anchors、表形状、拒绝列表）。
+- **请求限流**：`PlaygroundServerOptions.limits?` 固定窗口，429 + `Retry-After` + `{ error: 'rate limit exceeded' }`；有 gate 按 user、无 gate 按 `anonymous`。
+- **校验报告下载**：`format=json` 返回 `Content-Disposition: attachment; filename="validation-report.json"` 的 `{ validation }`；表单页 `Answer` 下拉。
+- **测试与门禁**：`cortex-playground` **599 tests / 61 文件**（26 新 tests；`tenant.ts`/`batch.ts`/`limits.ts`/`auth.ts`/`server.ts` 等全部 100×4；gated 包均值 99.96/99.88/100.00/100.00，57 文件）；全仓 7 包 **12,375 tests / 676 文件**；`coverage:gate` **501 文件 × 4 维**；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；验收 `U1`=18、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。

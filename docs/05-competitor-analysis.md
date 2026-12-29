@@ -7248,3 +7248,12 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **规范细节的实证**：`Authorization: Basic` 的 scheme 须大小写不敏感比较（RFC 7617）；凭据为 `user:password` UTF-8；比较前对两侧取 SHA-256 摘要使长度一致再做 `timingSafeEqual`，并对全部凭据比较后才决定，避免未知用户/错密码/密码前缀差异的旁路；`WWW-Authenticate` 的 realm 不可含 `"`/`\`；绑定规则把「忘记配置鉴权」从运行时暴露变成启动期错误。
 - **验收方式**：本轮无新增格式，无外部一致性套件；4 个新测试文件 31 tests 覆盖预览码点截断、label/cell 排序、200 行上限与声明、转义、四处具名 400、Basic 解析/拒绝矩阵、挑战、绑定断言、真实 socket 401→200 与 API 门；`tools/portal-coverage.mjs` 加 `/chunks` 使 `U1` 17/17 页 200。
 - **自研 vs npm**：不引入 `basic-auth` 系包（能力不足且需 Express 栈）、不引入元素提取库（本仓解码器是权威，页面只投影既有 chunk）；零新增运行时依赖。
+
+## 附录 AP（2026-12-29）：门户多凭据分权、租户标记、批量上传、限流与报告下载竞品实务（§236.406）
+
+- **多租户/作用域先例**：**JupyterHub**（每用户独立 server 进程 + token，Provider 决定用户与组）、**Grafana**（org 级租户隔离，`X-Org-Id`/Basic Auth/auth proxy，角色 Viewer/Editor/Admin）、**Apache Superset**（角色+权限+数据库级行过滤）、**Metabase**（用户组、数据权限、session token）。共性：凭证解析为身份（user/tenant/roles），在下游每一层按身份过滤/标记。本仓：HTTP Basic 是无需脚本或查询串令牌的浏览器自带机制；`PortalCredential.scopes`（`read`/`write` 两半）+ `tenant`（缺省回退用户名）→ `PortalIdentity`，缺作用域 403，租户经 `portalTenant` 贯穿 17 个读取器到 `SourceRef.tenant`；不引入会话/角色表/外部 IdP（无脚本契约）。
+- **批量上传先例**：**Unstructured** 的 `unstructured-ingest` / `partition` 批处理脚本与 `unstructured-js-client`（服务端 API）；**Docling** 的目录批处理 CLI；**Apache Tika** 的 `tika-app` 批处理。均非「无脚本 HTML 表单一次多文件 + 逐文件原样读数 + 具名拒绝」；本仓 `readBatch` 复用 `readUpload`，`MAX_BATCH_FILES = 12`，文件名为源文本不进组件树。
+- **限流先例**：**OWASP API Security Top 10（API4:2023 Unrestricted Resource Consumption）** 要求按客户端限额、返回 429 与 `Retry-After`；nginx `limit_req`（漏桶 `burst`/`nodelay`）；npm `express-rate-limit@7`（Express 中间件、内存/外部 store）、`rate-limiter-flexible`（需 Redis/定时器）、`bottleneck`（队列调度）。本仓零依赖 `node:http`：自研 `createRateLimiter`（每 key 固定窗口、可注入时钟无定时器、构造期校验参数），以便预算对使用者可一句话解释且重启即清（单进程门户）。
+- **报告下载先例**：**Zazuko SHACL Playground**（浏览器端校验 + 下载报告）、**SHACL Play! / RDFShape**（服务端校验 + 多格式报告下载）、**TopBraid SHACL**（表格/图形报告 + 导出）；W3C SHACL 规范定义报告词表但不规定序列化语法。本仓 `format=json` 附件直接下载与 `/api/validate` 同一读数（含 `tenant`）；忠实 Turtle/JSON-LD 报告需 kernel 报告的 `sh:sourceShape`/`sh:resultPath` 等内部 key 还原为 RDF terms，作为 kernel 侧 `reportQuads` 序列化器的后续项而非从 display 串猜测。
+- **验收方式**：本轮无新增格式，无外部一致性套件；26 个新/扩展单测覆盖作用域矩阵（read/write/缺省/空列表/HEAD）、403 文案、租户默认/显式/trim/回退、批量计数/上限/拒绝/转义/组件拒绝、固定窗口进退与构造校验、真实 socket 401→403→429 链路与 `Retry-After`、JSON 附件头与内容；`tools/portal-coverage.mjs` 加 `/batch` 使 `U1` 18/18 页 200。
+- **自研 vs npm**：不引入 Express 限流栈、不引入批处理/元素提取库（本仓解码器即权威）、不引入会话/IdP 库（无脚本 Portal 的 Basic 契约足够覆盖当前成熟度需求）；零新增运行时依赖。

@@ -961,3 +961,15 @@
 - **测试与门禁**：`cortex-playground` 573 tests / 56 文件（31 新 tests；两新模块 100×4；均值 99.96/99.88/100.00/100.00），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,349 tests / 671 文件；`coverage:gate` 498 文件 × 4 维；导出普查 3,621 导出 / 2,129 有调用方 / 1,492 孤儿 / 34 组；`entry-guard` playground 根 49 文件 473,625 B ≤ 487 KiB；`install-smoke` 7 包 1,596 文件 / 6,351 KiB；`pnpm check` exit 0。
 - **竞品与 SOTA**：对比 Unstructured、Docling、Tika、LangChain/LlamaIndex、RDF/JS、N3.js 与 OWASP/Jupyter/Grafana 鉴权模式、npm basic-auth 系包；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R206 多租户/作用域、批量上传/限额、报告导出；E0 离线 MR 重排分析 + 预注册付费臂。
+
+## 64 第 206 轮：门户凭证作用域与租户标记 + 批量上传 + 请求限流 + 校验报告 JSON 下载
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **凭证作用域与租户**：`PortalScope`（`read`/`write`）、`DEFAULT_PORTAL_SCOPES`、`PortalIdentity`、`PortalCredential.scopes?/tenant?`；`authenticatePortal` 全量摘要比较后返回身份，`hasPortalScope` 成员判断，缺作用域 403（`the credential lacks the "…" scope`）；`portalTenant`（`PORTAL_TENANT` 回退）贯穿 5 个叶读取器 + 13 个格式读取器到 `SourceRef.tenant`，接受态读数携带 `tenant`；无 gate 为 `portal`，缺 `tenant` 回退用户名。
+- **批量上传**：`batch.ts`（`MAX_BATCH_FILES = 12`、`readBatch`、`batchComponent`）、`renderBatchPage`/`renderBatchFormPage`、`GET/POST /batch`、`POST /api/batch`（非 multipart/缺文件名/空批/超限四种具名 400）；studio 导航；文件名不进组件树。
+- **请求限流**：`limits.ts`（`createRateLimiter` 固定窗口、构造期校验、`retryAfterSeconds = max(1, ceil(剩余/1000))`）；`PlaygroundServerOptions.limits` → 全路由 429 + `Retry-After` + `{ error: 'rate limit exceeded' }`；key = user 或 `anonymous`。
+- **报告下载**：`POST /validate` multipart `format=json` → `application/json` + `Content-Disposition: attachment; filename="validation-report.json"` 的 `{ validation }`；表单页 `Answer` 下拉。
+- **验收行**：`F1` 阈值 42（不变），`U1` 阈值 17→18（`/batch` 200）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-playground` 599 tests / 61 文件（26 新 tests；新/改模块 100×4；gated 均值 99.96/99.88/100.00/100.00，57 文件），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,375 tests / 676 文件；`coverage:gate` 501 文件 × 4 维；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；`pnpm check` exit 0；`release:signal` publishable YES（31/31 gates、9/9 product-face、5 aim misses 0）。
+- **竞品与 SOTA**：对比 JupyterHub/Grafana/Superset/Metabase（多租户/角色）、Unstructured/Docling（批处理）、OWASP API4:2023/nginx/npm 限流包（否决→自研）、Zazuko/SHACL Play!/TopBraid（报告下载）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R207 租户级卡片/队列隔离 + kernel 侧 SHACL 报告 RDF 序列化器（报告 Turtle/JSON-LD 导出）+ 并行 E0 离线 MR 重排分析。
