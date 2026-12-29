@@ -7257,3 +7257,10 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **报告下载先例**：**Zazuko SHACL Playground**（浏览器端校验 + 下载报告）、**SHACL Play! / RDFShape**（服务端校验 + 多格式报告下载）、**TopBraid SHACL**（表格/图形报告 + 导出）；W3C SHACL 规范定义报告词表但不规定序列化语法。本仓 `format=json` 附件直接下载与 `/api/validate` 同一读数（含 `tenant`）；忠实 Turtle/JSON-LD 报告需 kernel 报告的 `sh:sourceShape`/`sh:resultPath` 等内部 key 还原为 RDF terms，作为 kernel 侧 `reportQuads` 序列化器的后续项而非从 display 串猜测。
 - **验收方式**：本轮无新增格式，无外部一致性套件；26 个新/扩展单测覆盖作用域矩阵（read/write/缺省/空列表/HEAD）、403 文案、租户默认/显式/trim/回退、批量计数/上限/拒绝/转义/组件拒绝、固定窗口进退与构造校验、真实 socket 401→403→429 链路与 `Retry-After`、JSON 附件头与内容；`tools/portal-coverage.mjs` 加 `/batch` 使 `U1` 18/18 页 200。
 - **自研 vs npm**：不引入 Express 限流栈、不引入批处理/元素提取库（本仓解码器即权威）、不引入会话/IdP 库（无脚本 Portal 的 Basic 契约足够覆盖当前成熟度需求）；零新增运行时依赖。
+
+## 附录 AQ（2026-12-29）：SHACL 报告 RDF 序列化与租户级存储隔离竞品实务（§236.407）
+
+- **SHACL 报告序列化**：W3C SHACL 定义 `sh:ValidationReport`/`sh:ValidationResult` 词表但不规定语法；**Zazuko SHACL Playground**（浏览器端校验 + 下载报告）、**SHACL Play! / RDFShape**（服务端校验 + 多格式报告下载）、**TopBraid SHACL**（表格/图形报告 + 导出）都从自己的校验器序列化报告；**pySHACL** 报告是 Python 对象（`ValidationReport`）再 `to_turtle`/`to_jsonld`。本仓报告是 kernel 的 `ValidationReport`（`sh:sourceShape` 存 term key、`sh:resultPath` 存渲染路径），故 `reportQuads` 作为 `projectReport` 的逆映射写回报告图（内容寻址空白节点、七种 path 形式、`canonicalQuads`），门户复用 `exportKnowledge` 输出 Turtle/JSON-LD，零新增依赖。
+- **租户隔离**：**JupyterHub**（每用户独立 server 进程 + token）、**Grafana**（org 级隔离、`X-Org-Id`/Basic Auth）、**Apache Superset**（数据库级行过滤）、**Metabase**（用户组 + 数据权限）均依赖服务端数据库或 IdP；本仓门户是单进程 + JSON 文件，`tenantFile(file, tenant)` 以 `${file}.${base64url(tenant)}.json` 单射映射实现文件级隔离，`QueueStore`/`CardStore` 的 `forTenant` 复用既有原子写与读写器，不引入数据库、租户列或 IdP。
+- **验收方式**：`ontology-report-rdf.test.ts` 7 tests（含真实 `validateShapes` 报告经 N-Triples 读回、七种 path 往返、11 例非法路径、非 term key）；`validation.test.ts` +4、`validation-routes.test.ts` +1（Turtle/JSON-LD 内容与附件头、422 拒绝）；`tenant-isolation.test.ts` 2（两凭据卡片与队列隔离、跨租户决定 404）；`store.test.ts`/`card-store.test.ts` 各 +1（`forTenant` 路径）。
+- **自研 vs npm**：不引入 RDF 序列化库（本仓 `cortex-io` 导出适配器即权威、且报告图必须由 kernel 生成），不引入租户存储/IdP 库（无脚本单进程门户）；零新增运行时依赖。

@@ -973,3 +973,15 @@
 - **测试与门禁**：`cortex-playground` 599 tests / 61 文件（26 新 tests；新/改模块 100×4；gated 均值 99.96/99.88/100.00/100.00，57 文件），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,375 tests / 676 文件；`coverage:gate` 501 文件 × 4 维；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；`pnpm check` exit 0；`release:signal` publishable YES（31/31 gates、9/9 product-face、5 aim misses 0）。
 - **竞品与 SOTA**：对比 JupyterHub/Grafana/Superset/Metabase（多租户/角色）、Unstructured/Docling（批处理）、OWASP API4:2023/nginx/npm 限流包（否决→自研）、Zazuko/SHACL Play!/TopBraid（报告下载）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
 - **下一步**：R207 租户级卡片/队列隔离 + kernel 侧 SHACL 报告 RDF 序列化器（报告 Turtle/JSON-LD 导出）+ 并行 E0 离线 MR 重排分析。
+
+## 65 第 207 轮：租户级卡片/审批队列隔离 + kernel SHACL 报告 RDF 序列化与 Turtle/JSON-LD 下载 + E0 离线分析
+
+- **格式覆盖**：输入 **42**（通用 13 + 图/本体/派生/规则 23 + 页面与描述符 2 + SPARQL 结果 4），输出 21；模板 24 项输入 **24/24 完成**（本轮无格式变更）。
+- **kernel 报告序列化**：`reportQuads(report)`（`cortex-core/src/ontology/report-rdf.ts`，100×4）：`sh:ValidationReport`（`rdf:type`、`sh:conforms`、可选 `sh:conformanceDisallows`）+ 每结果内容寻址 `sh:ValidationResult`（`sh:focusNode`、可选 `sh:resultPath` 七形式、可选 `sh:value`、`sh:resultSeverity`、`sh:sourceConstraintComponent`、`sh:sourceShape`、可选 `sh:resultMessage`），`canonicalQuads` 排序；非法路径与非 term key 抛名；`focusCensus` 不写。
+- **门户报告下载**：`VALIDATION_REPORT_FORMATS`（`turtle`/`jsonld`）、`ValidationReportFormat`、`ValidationReportExport`、`validationReportOf`、`readValidationReport`；`POST /validate` 输出 `validation-report.ttl`/`validation-report.jsonld`（附件头 + `x-cortex-export-format`），拒绝 422；表单 `Answer` 四选。
+- **租户级存储隔离**：`tenantFile(file, tenant)` 单射映射 `${file}.${base64url(tenant)}.json`；`QueueStore.forTenant`/`CardStore.forTenant`；server 每请求 `forTenant`，跨租户决定 404。
+- **E0 离线 ¥0 分析**：`docs/ANALYSIS-E0-MR-RERANK-OFFLINE.md`——重排确认 `rowVerdict: fail` 未采纳（MR pooled Δ 1.75、spread 2.5）；MR 失败 19 题中 15 题金标全量在上下文、15 题计数形态；不付费，付费臂预注册给确定性计数/聚合守卫。
+- **验收行**：`F1` 阈值 42、`U1` 阈值 18（不变）；矩阵 49 行 = 43 pass / 3 aim / 2 accept / 1 unrun。
+- **测试与门禁**：`cortex-core` 2,740 tests / 115 文件（`report-rdf.ts` 100×4，新 7 tests），`cortex-playground` 608 tests / 62 文件（包均值 100.00/99.95/100.00/100.00；新改模块 100×4），`cortex-io` 118 源文件 / 1,108 tests / 76 文件（不变），全仓 7 包 12,391 tests / 678 文件；`coverage:gate` 503 文件 × 4 维；导出普查 3,646 导出 / 2,145 有调用方 / 1,501 孤儿 / 34 组；`entry-guard` playground 根 51 文件 488,079 B ≤ 487 KiB、`./node` 58 文件 542,305 B；`install-smoke` 7 包 1,617 文件 / 6,393 KiB；`pnpm check` exit 0；`release:signal` publishable YES。
+- **竞品与 SOTA**：对比 Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL、pySHACL（报告序列化）与 JupyterHub/Grafana/Superset/Metabase（租户隔离）；零新增运行时依赖。SOTA 位置不变：`S1` 94.55%、`MR` 89.05%、`C1` 5,947，唯一 SOTA 轴 DISO `R+` 0.9656；本轮 ¥0（累计 ¥1090.109243）。
+- **下一步**：R208 确定性计数/聚合守卫离线回放与预注册、门户图交互编辑、LLM 提议端口/HITL。

@@ -2045,3 +2045,27 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 - **请求限流**：`PlaygroundServerOptions.limits?` 固定窗口，429 + `Retry-After` + `{ error: 'rate limit exceeded' }`；有 gate 按 user、无 gate 按 `anonymous`。
 - **校验报告下载**：`format=json` 返回 `Content-Disposition: attachment; filename="validation-report.json"` 的 `{ validation }`；表单页 `Answer` 下拉。
 - **测试与门禁**：`cortex-playground` **599 tests / 61 文件**（26 新 tests；`tenant.ts`/`batch.ts`/`limits.ts`/`auth.ts`/`server.ts` 等全部 100×4；gated 包均值 99.96/99.88/100.00/100.00，57 文件）；全仓 7 包 **12,375 tests / 676 文件**；`coverage:gate` **501 文件 × 4 维**；导出普查 3,639 导出 / 2,141 有调用方 / 1,498 孤儿 / 34 组；`entry-guard` playground 根 51 文件 483,238 B ≤ 487 KiB、`./node` 57 文件 534,470 B；`install-smoke` 7 包 1,611 文件 / 6,378 KiB；验收 `U1`=18、`F1`=42，矩阵 49 行 43/3/2/1；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
+
+## 67. 第 207 轮计划（租户级卡片/审批队列隔离 + kernel 侧 SHACL 报告 RDF 序列化器 + E0 离线 ¥0 MR 重排分析）
+
+**研究结论（动手前核验）**：
+
+- **报告序列化先例**：W3C SHACL 规范定义 `sh:ValidationReport`/`sh:ValidationResult` 词表但不规定序列化语法；Zazuko SHACL Playground、SHACL Play!/RDFShape、TopBraid SHACL 的报告下载是各自序列化，pySHACL 的报告是 Python 对象。本仓 R206 已指出 kernel 报告的 `sh:sourceShape`/`sh:resultPath` 是内部 key（`I<…>`/渲染路径），忠实 Turtle 必须由 kernel 侧把 term key 与渲染路径还原为 RDF terms；因此新增 `reportQuads(report)` 作为 `projectReport` 的逆映射：内容寻址空白节点 + `canonicalQuads` 排序，`focusCensus` 不写（门户读数）。
+- **租户隔离先例**：JupyterHub 每用户独立 server、Grafana org 级隔离、Superset 行级过滤、Metabase 用户组——都依赖服务端存储或 IdP。本仓审批队列与卡片是单进程 JSON 文件，最省的隔离是文件级：`tenantFile(file, tenant)` 把非 `portal` 租户映射到 `${file}.${base64url(tenant)}.json`（单射、无路径分隔符、不依赖宿主大小写折叠），`QueueStore`/`CardStore` 的 `forTenant(tenant)` 复用既有读写器。
+- **E0 离线分析**：`rerank-stage.json` 确认段 `rowVerdict: fail`、`agreement.decision` 明确未采纳重排（MR 效应 0.5–3 落在 spread 2.5 内）；`mr-failure-mechanisms.json` 显示 19 题 MR 失败中 15 题金标轮次全量在上下文、15 题是计数形态（under 8 / over 6 / decline 4 / other 1）——瓶颈在读后聚合而非检索排序，故不付费跑更多重排重复，付费臂预注册留给确定性计数/聚合守卫。
+
+**计划**：
+
+1. **kernel `reportQuads`**（`cortex-core/src/ontology/report-rdf.ts`）：报告节点与结果节点内容寻址、`sh:conforms`/`sh:conformanceDisallows`/`sh:focusNode`/`sh:resultPath`（`tokenizePath`/`parsePathAt`/`pathQuads` 七形式）/`sh:value`/`sh:resultSeverity`/`sh:sourceConstraintComponent`/`sh:sourceShape`/`sh:resultMessage`、`canonicalQuads`；`ontology/index.ts` 导出；`ontology-report-rdf.test.ts`。
+2. **门户报告下载**（`src/validation.ts`）：`VALIDATION_REPORT_FORMATS`/`ValidationReportFormat`/`ValidationReportExport`、`validationRun`/`decodePair`/`assertReportFormat`/`validationReportOf`/`readValidationReport`；`POST /validate` 支持 `format=turtle|jsonld`（附件头 + `x-cortex-export-format` + 422）；表单 `Answer` 下拉；`index.ts` 导出。
+3. **租户级存储隔离**（`src/node/tenant-file.ts`）：`tenantFile`、`QueueStore.forTenant`/`CardStore.forTenant`、server 每请求 `forTenant`；`tenant-isolation.test.ts`。
+4. **E0 离线 ¥0 分析**：`docs/ANALYSIS-E0-MR-RERANK-OFFLINE.md`（重排确认读数、MR 失败机制、不付费决策与预注册方向）。
+5. **验收与门禁**：导出普查基线记 4 个新孤儿；`entry-guard`/`install-smoke`/`coverage:gate`/`pnpm check`/`release:signal`；文档同步；提交推送、Actions 与告警复核；成本 **¥0**。
+
+**结果（第 207 轮完成）**：
+
+- **kernel 报告序列化器**：`reportQuads(report)` 写 `sh:ValidationReport`（`rdf:type`、`sh:conforms`、可选 `sh:conformanceDisallows`）与每条结果一个内容寻址空白节点（`sh:focusNode`、可选 `sh:resultPath`（谓词/`inverse`/`zeroOrMore`/`oneOrMore`/`zeroOrOne`/`sequence`/`alternative` 七形式）、可选 `sh:value`、`sh:resultSeverity`、`sh:sourceConstraintComponent`、`sh:sourceShape`、可选 `sh:resultMessage`），`canonicalQuads` 排序；非法路径与非 term key 抛具名错误；`focusCensus` 不写。
+- **报告下载**：`POST /validate` 的 `format=turtle`/`jsonld` 经 `reportQuads` + `exportKnowledge` 输出 `validation-report.ttl`/`validation-report.jsonld`（附件头 + `x-cortex-export-format`），拒绝 422；表单 `Answer` 下拉四选。
+- **租户级存储隔离**：`tenantFile` + `forTenant`，卡片与审批队列按租户分文件，跨租户决定 404（`tenant-isolation.test.ts`）。
+- **E0 离线分析**：重排确认 `rowVerdict: fail`（MR pooled Δ 1.75、spread 2.5，未采纳）；MR 失败 19 题中 15 题金标全量在上下文、15 题计数形态（under 8/over 6/decline 4/other 1）→ 不付费，付费臂预注册给确定性计数/聚合守卫（≤¥50、C1≤6,000、两次失败即停）。
+- **测试与门禁**：`cortex-core` 2,740 tests / 115 文件（`report-rdf.ts` 100×4）；`cortex-playground` 608 tests / 62 文件（16 新 tests 含 core 7；包均值 100.00/99.95/100.00/100.00）；`cortex-io` 1,108 tests / 76 文件不变；全仓 7 包 12,391 tests / 678 文件；`coverage:gate` 503 文件 × 4 维；导出普查 3,646 导出 / 2,145 有调用方 / 1,501 孤儿 / 34 组；`entry-guard` playground 根 51 文件 488,079 B ≤ 487 KiB、`./node` 58 文件 542,305 B；`install-smoke` 7 包 1,617 文件 / 6,393 KiB；`release:signal` publishable YES；成本本轮 **¥0**，累计 **¥1090.109243**。
