@@ -1224,3 +1224,20 @@
 - **读数**：`cortex-core` 2,921 tests / 122 文件（`ontology-rules.test.ts` 45）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 824 / 75；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,789 tests / 698 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
 - **覆盖率**：`inference.ts` 100/97.43/100/100、`inference-view.ts` 100/100/100/100、`shapes.ts` 98.91/96.39/99/99.82、`conformance.ts` 100/96.15/100/100；`coverage:gate` **516 文件 × 4 维**（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,783 导出 / 2,251 有调用方 / 1,532 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,112,967 B（预算 1,128 KiB）、playground 根 57 文件 627,567 B、`./node` 67 文件 748,920 B；`bundle-guard` core `./ontology` 102,375 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98、core12 173/173、sparql 23/23（full 22）、nodeexpr 284/284、rules **49/49/0**；发布候选证据重发匹配（7 packages、publishable）；`pnpm check` exit 0。
+
+## 82. 第 224 轮：规则推导 SVG 图 + 图编辑多步历史
+
+| 维度 | 交付 | 读数 / 证据 | 状态 |
+|---|---|---|---|
+| 推导图 | `inference-svg.ts`：`inferenceDiagramOf`（四列连接：规则→`layer·order·pass`→focus→首条新增三元组，`+N`/`none`，`once`/`global`），`MAX_DERIVATION_ROWS = 16`，空帧与失败/未读 caption | `inference-svg.test.ts` 6 测；覆盖率 100/100/100/100 | 已落地 |
+| 页面接入 | `renderInferencePage` 插入 `<figure>`；`index.ts` 导出 `inferenceDiagramOf`/`MAX_DERIVATION_ROWS`/`InferenceDiagramView` | `inference-routes.test.ts` 增 figure/caption 断言 | 已落地 |
+| 编辑历史 | `GraphEditStep`/`MAX_GRAPH_HISTORY = 20`/`graphEditHistoryOf`（9 类具名错误）；三入口可选 `history`；`history-full` 拒绝；component `history steps` metric | `graph-edit.test.ts` 10→18；覆盖率 100/100/100/100 | 已落地 |
+| 页面/路由 | 隐藏 `history` 字段与 `Step N · before X → after Y · removed R · added A` 时间线；重复/畸形/超长 400；`/graph-edit` 与 `/api/graph-edit` 透传 | `graph-edit-routes.test.ts` 9→11 | 已落地 |
+| 测试 | playground 837/76、全仓 **12,802 / 699** | pytest 4,922 / 51 / 331 | 已落地 |
+| 覆盖率 | `inference-svg.ts` 100×4、`graph-edit.ts` 100×4 | `coverage:gate` **517 文件 × 4 维**（30 exempt、0 ratcheted） | 已落地 |
+| 基线 | 导出普查 **3,789 / 2,254 / 1,535 / 34 组**（+3 孤儿入 `playground-surface`）；`entry-guard` playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` 不变；发布候选证据重发（playground 213 / 2,383,176 / `42443c867880…`，core 不变，publishable） | 已落地 |
+| 文档 | cortex `DESIGN-INGESTION-AND-PLAYGROUND.md` Round 224、`packages/cortex-playground/README.md`；cortex-docs §236.424 / §84 / §82 / §121 / 附录 HH | 已落地 |
+
+- **读数**：`cortex-core` 2,921 tests / 122 文件；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 837 / 76；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,802 tests / 699 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
+- **覆盖率**：`inference-svg.ts` 100/100/100/100、`graph-edit.ts` 100/100/100/100；`coverage:gate` **517 文件 × 4 维**（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,789 导出 / 2,254 有调用方 / 1,535 孤儿 / 34 组**；`entry-guard` ontology 62 文件 1,112,967 B（预算 1,128 KiB）、playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` core `./ontology` 102,375 B gzip（不变）；`guard:shacl` 五套件不变（core 98/98、core12 173/173、sparql 23/23 full 22、nodeexpr 284/284、rules 49/49/0）；发布候选证据重发匹配（7 packages、publishable）；`pnpm check` exit 0。

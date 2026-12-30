@@ -2338,3 +2338,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：core 2,921 / 122、playground 824 / 75、全仓 12,789 / 698；pytest 4,922 passed / 51 skipped / 331 subtests；`inference.ts` 100/97.43/100/100、`inference-view.ts` 100/100/100/100；`shapes.ts` 98.91/96.39/99/99.82；`coverage:gate` 516 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,783 / 2,251 / 1,532 / 34 组；`entry-guard` ontology 62 文件 1,112,967 B、playground 根 57 文件 627,567 B、`./node` 67 文件 748,920 B；`bundle-guard` core `./ontology` 102,375 B gzip（基线 100,985）；`guard:shacl` 五套件不变；`pnpm check` exit 0。
 
 **风险与决策**：trace 为可选字段而非必填，任何现有调用方零改动；`added` 归属用「同 order 组新增集合 + claimed 集合」实现，不改变执行顺序与快照语义；页面复用校验页的语法表与折叠，不引入新解析器；`keyText` 只做显示解包，不参与身份判定（身份仍是 termKey）；不引入 npm 依赖。下一轮候选：MR/S1 复刻消融（需预算）或 playground 规则推导 SVG 图 + 多次编辑历史（¥0）。
+
+## 84. 第 224 轮计划（playground 规则推导 SVG 图 + 图编辑多步历史）
+
+**研究结论**：
+1. R223 的 `/infer` 页把 trace 拆成五组列表，读者要在规则表与应用表之间来回对照才能回答「哪条规则在哪个 focus 上加了什么」。竞品（TopBraid EDG、pySHACL、Jena、RDF4J）均无逐应用推导图；门户已有校验报告的服务器端 SVG 范式（`validation-svg.ts`：三列 + 连接线 + 行上限 + 诚实 caption + 转义），推导图应复用同一范式与同一组 `pg-svg-*` 样式，保持无脚本、确定性、可被测试审视。
+2. 推导图四列：规则本地名 → `layer·order·pass`（`sh:runOnce` 显示 `once`）→ focus（全局显示 `global`）→ 首个新增三元组（多条 `+N`，无新增 `none`）；无应用时画空框；行上限 `MAX_DERIVATION_ROWS = 16`，图内与 caption 同时声明截断；caption 另载 inferred/derived/temporary 计数、失败与未读谓词。
+3. 图编辑器当前是「一步 diff + 隐藏 `graph` 载体」的无状态模型，连续多次编辑会丢失先前每一步的变更（只剩最终图与最近 diff）。无脚本约束下正确做法是把历史也作为隐藏字段 `history` 随表单往返：`GraphEditStep` 记录 before/after 与 removed/added，只对发生变化的编辑追加步骤，序号按列表位置重算；`MAX_GRAPH_HISTORY = 20`，超限后的变更编辑具名拒绝 `history-full`，无变化编辑不追加也不算满。
+4. 历史字段是外部输入，必须校验：空 → 空列表；非法 JSON、非列表、超 20 步、步骤非对象、sizes 非非负整数、变更列表非三元组对象均抛出带 `graph edit history` 前缀的具名错误，路由映射为 400；重复 `history` part 与重复 `file` part 同判 400。
+5. 端口保持向后兼容：`graphEditOf`/`graphEditTextOf`/`readGraphEdit` 仅追加可选第四参 `history`，缺省空数组；`GraphEditReading` 增必填 `history`（纯读字段）；`graphEditComponent` 增 `history steps` metric（仍无三元组文本）。
+
+**步骤**：① 新建 `inference-svg.ts`（`inferenceDiagramOf`、`MAX_DERIVATION_ROWS`、`InferenceDiagramView`），`portal.ts` 在 `/infer` 摘要后插入 `<figure>`，`index.ts` 导出；② `graph-edit.ts`：`GraphEditStep`/`MAX_GRAPH_HISTORY`、`graphEditHistoryOf`、`readingOf` 追加步骤与满额拒绝、三入口可选 `history` 参数、component metric；③ `portal.ts` 渲染 Edit history 时间线与隐藏 `history` 字段；④ `server.ts` 解析 `history` part、重复 400、透传两路由并同步注释；⑤ 测试：新建 `inference-svg.test.ts`（6），`graph-edit.test.ts` +3 组（解析/拒绝/追加与满额），`graph-edit-routes.test.ts` +2（隐藏字段与两步时间线、畸形/重复/超长 400），`inference-routes.test.ts` 断言 figure；⑥ 基线：导出普查 rationale 追加 `Update (round 224)` 并重建（3,789 / 2,254 / 1,535 / 34 组）；`entry-guard` playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` 不变；重发 `evidence/release-candidate-0.1.0.json`（playground 213 文件 / 2,383,176 B / `42443c867880…`）；⑦ 文档：cortex `DESIGN-INGESTION-AND-PLAYGROUND.md` Round 224、`packages/cortex-playground/README.md`；cortex-docs §236.424 / §84 / §82 / §121 / 附录 HH；⑧ `pnpm check` 全绿、Lambertyan 两仓提交推送、CI 全绿、告警清零。
+
+**验收读数**：playground 837 tests / 76 文件、全仓 12,802 / 699；pytest 4,922 passed / 51 skipped / 331 subtests；`inference-svg.ts` 与 `graph-edit.ts` 100/100/100/100；`coverage:gate` 517 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,789 / 2,254 / 1,535 / 34 组；`pnpm check` exit 0；成本 ¥0（累计 ¥1090.109243）。
+
+**风险与决策**：历史随表单往返而非服务端会话，保持无状态与无时钟；步骤序号由位置重算，避免伪造；`history-full` 以拒绝而非静默丢弃最旧步保证审计诚实；推导图上限与校验报告同构（16 行），caption 始终给出全量计数。

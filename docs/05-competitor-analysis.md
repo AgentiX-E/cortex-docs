@@ -7399,3 +7399,9 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **竞品现状**：TopBraid EDG 为 SHACL 1.2 参考实现，带商业规则编辑器/调试（未公开 Web 端逐应用 trace）；pySHACL 0.40.2 仅 `sh:SPARQLRule` 文本级调试（无 `sh:layer`/`sh:order`/`runOnce`/`expectedPredicate`/`tempTriple` 维度）；Apache Jena 无 SHACL 1.2 规则；Eclipse RDF4J SHACL 仅 Core。四者均无「规则 → 逐 focus/逐 pass → 首次新增三元组 → 派生/临时三元组 → 失败」的无脚本 Web 推导视图。
 - **本仓形态**：`executeRules` 可选 `trace`（默认不携带字段）；`/infer` 静态页（`default-src 'none'`）+ `POST /api/infer` JSON + `format=json` 附件；解码与折叠复用校验页的 RDF 语法表（无第二份解析器），非图上传按名拒绝。
 - **验收**：`ontology-rules.test.ts` 45 测、`inference.test.ts` 10、`inference-view.test.ts` 7、`inference-routes.test.ts` 6；`inference.ts` 100/97.43/100/100、`inference-view.ts` 100/100/100/100；`guard:shacl` 五套件不变（rules 49/49/0）；`coverage:gate` 516 文件（30 exempt、0 ratcheted）；导出普查 3,783/2,251/1,532/34；`pnpm check` exit 0；零新 npm 依赖。
+
+## 附录 HH（2026-12-30）：推导可视化与图编辑历史竞品对照（§236.424）
+
+- **竞品现状**：TopBraid EDG（SHACL 1.2 参考实现）在商业 IDE 中提供规则检查/调试，未公开无脚本 Web 逐应用推导图；pySHACL 0.40.2 仅 `sh:SPARQLRule` 文本级调试；Apache Jena、Eclipse RDF4J 无 SHACL 1.2 规则。图编辑方面，Protégé/EDG 依赖有状态项目会话；Jena `Graph`/`DatasetGraph` edits API 把变更记录留给宿主持久化；rdflib `Graph` 只保留最终三元组。四者均无「无状态单页 + 隐藏载体往返的多步编辑时间线」与「规则→focus→首个新增三元组的服务器端 SVG 推导图」。
+- **本仓形态**：`inference-svg.ts` 仿 `validation-svg.ts` 三列连接范式（680 宽、16 行上限、`<title>` 悬停全文、诚实 caption、全转义、无脚本）；图编辑以隐藏 `history` 字段携带 `GraphEditStep`（`MAX_GRAPH_HISTORY = 20`），`graphEditHistoryOf` 9 类具名错误、`history-full` 拒绝，页面 Step 时间线。
+- **验收**：`inference-svg.test.ts` 6、`graph-edit.test.ts` 18、`graph-edit-routes.test.ts` 11；两模块覆盖率 100/100/100/100；`coverage:gate` 517 文件（30 exempt、0 ratcheted）；导出普查 3,789/2,254/1,535/34；`pnpm check` exit 0；零新 npm 依赖。
