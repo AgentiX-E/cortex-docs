@@ -7430,3 +7430,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 失败语义 | fail-open，导出器异常不改答案 | 视实现 | 视实现 | 外部服务可用性耦合 |
 | 内容边界 | 契约只带长度/计数/digest/封闭原因 | 常含 prompt 文本 | 含文本 | 含文本（平台特性） |
 | 外部上下文注入 | 通用 `ContextAugmenter`（有界 stable 块，不进证据/引用，预算拒绝不截断） | 无通用端口 | 无通用端口 | 否 |
+
+## 附录 LL：可观测页面与竞品对照（第 228 轮）
+
+| 能力 | Cortex playground `/observability`（R233） | Langfuse | LangSmith | Zep/Graphiti |
+| --- | --- | --- | --- | --- |
+| 部署形态 | 库内零依赖、进程内有界缓冲（默认 256/信号），无外部服务 | 自托管/云服务 | 云服务 | 进程内日志/客户端 |
+| 脚本依赖 | 无脚本（CSP `default-src 'none'`，GET 表单过滤） | SPA（JS） | SPA（JS） | — |
+| 过滤维度 | signal / name / 维度 key+value / span status | 自定义标签过滤 | 项目+标签 | 日志级别 |
+| 聚合 | 按维度 count/sum/min/max，按名或按 key 分组 | 图表聚合 | 图表聚合 | 无内建 |
+| 内容边界 | 只显示记录属性，契约不携带 prompt/证据/答案文本 | 常含完整 prompt | 常含完整 prompt | 文本日志 |
+| 数据出口 | `/api/observability` JSON 快照 | API | API | — |

@@ -53,8 +53,8 @@
       "name": "@agentix-e/cortex-otel",
       "version": "0.1.0",
       "files": 6,
-      "unpackedBytes": 36275,
-      "digest": "8c950b348d73aa8d6699223bd9c92254bae389a1d2dffd32857ffd8f1c54d704"
+      "unpackedBytes": 36919,
+      "digest": "79fb915b1c1c80e3125ec424fd9f9903b654b6870b46dc41e85f9b821edcfbc1"
     },
     {
       "name": "@agentix-e/cortex-storage",
@@ -81,8 +81,8 @@
       "name": "@agentix-e/cortex-memory",
       "version": "0.1.0",
       "files": 213,
-      "unpackedBytes": 4159565,
-      "digest": "4989a1eef4fc6bf23f7a7f6f6f64ce45b2671a673e14dbc932163accaa95b8cc"
+      "unpackedBytes": 4172487,
+      "digest": "4705557fa0521ed9ebcc75822330142643eeced7502cb781244e94d1235bf653"
     },
     {
       "name": "@agentix-e/cortex-io",
@@ -94,9 +94,9 @@
     {
       "name": "@agentix-e/cortex-playground",
       "version": "0.1.0",
-      "files": 216,
-      "unpackedBytes": 2438462,
-      "digest": "7d9295ac28f8792a4f212cb05863047f72e20c8bdc4b3652401ddec354275315"
+      "files": 222,
+      "unpackedBytes": 2507852,
+      "digest": "d6b1bb63c2863d3a88f5e644e948e0b6ae87367265ff4185f78fa2abd02b5c46"
     }
   ]
 }

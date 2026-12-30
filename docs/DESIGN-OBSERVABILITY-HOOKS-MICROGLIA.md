@@ -963,3 +963,31 @@ gantt
 **门禁读数（本轮）**：全仓 **12,924 tests / 708 files**（core 2,962/124、ai 529/30、io 4,652/198、memory 2,601/186、eval 1,117/77、playground 856/77、storage 195/15、otel 12/1）；`coverage:gate` **527 文件 × 4 维、31 exempt、0 ratcheted**；导出普查 **3,865 / 2,299 有调用方 / 1,566 孤儿 / 35 组**（新增 `observability-and-hooks-api` 组 rationale）；`entry-guard` 全部通过（memory 68 文件 1,615,506 B、ai 14 文件 190,442 B、io 119 文件 1,294,231 B）；`bundle-guard` core `./observability` 2,973 B、`./ontology` 基线更新为 102,375 B；`manual:check` **12 页 / 114 例 / 95/95 选项有示例**；`publish-metadata` **8 包 × 13 规则 104 读 0 红**；`install-smoke` **8 包 / 1,698 文件 / 6,752 KiB**；`release-candidate --check` **matches（8 包、31 门、publishable）**；`pnpm lint`、`pnpm typecheck`、`pnpm format` 通过。
 
 **剩余步骤**：R230 写路径埋点（0.5–1 天）→ R233 playground `/observability`（1 天，可并行）→ R235 干净构建重发证据与两仓 CI/告警（0.5 天）；P-S1 microglia 预注册确认（¥5.3237 / ceiling ¥5.8561，需在 microglia 仓执行）。工程成本仍 **¥0**，累计 **¥1090.109243**。
+
+---
+
+## 12. 实施进展（R230 写路径与 R233 playground，第 228 轮）
+
+| 轮次 | 状态 | 落地内容 |
+| --- | --- | --- |
+| R230 | 写路径完成 | `remember` 发 `cortex.memory.remember` span（`cortex.write.turns/appended/duplicates`、`cortex.outcome`、`error.type`）并记 `cortex.memory.writes` counter（`cortex.write.kind = appended|duplicate`，单位 `{item}`）；`DisclosureSession` 增可选 `telemetry`，`say`/`accept`/`release`/`forget` 在 `cortex.memory.disclosure` span 下运行（`cortex.disclosure.operation`、`cortex.outcome`、`error.type`，不含正文/id/token）；`assembleMemory` 转发 `telemetry` 与 `contextAugmenters` 并覆盖 full profile 边界；`errorTypeOf` 统一非 Error 抛值的封闭 `unknown` 归名。`memory.ts`/`observe.ts`/`disclosure/session.ts` 100/100/100/100。 |
+| R233 | 完成 | 新 `cortex-playground/src/observability.ts`：`createObservabilityBuffer` 有界（默认 256/信号，正整数校验）环形缓冲、`snapshot()`/`clear()`、丢弃计数；`filterSnapshot`（signal/name/key/value/status，含 scope 宿主维度）与 `aggregateMetrics`（按名或按维度分组 count/sum/min/max，localeCompare 排序）。`observability-view.ts`：无脚本 `/observability` 页（摘要、GET 过滤表单、聚合表、指标/span/日志表、全量转义、CSP 同 studio）与 `/api/observability` JSON；`/studio` 导航加入口；无注入 buffer 时路由回退为空缓冲。16 测，两新文件 100/100/100/100。 |
+
+**仍未接线（如实登记）**：目录中的 `cortex.memory.admit`、`cortex.memory.write.gate`、
+`cortex.memory.consolidate`、`cortex.memory.prompt.build` 四个名字仍未被发射（admit 是
+`sessionize.ts` 的纯内核步骤，写入路径的 gate 判定在 `#admit` 内部，consolidation/induction 是
+独立的夜间引擎，尚未逐 span 埋点）；`cortex.memory.retrieve.filter`/`rerank` 子 span 同样未发。
+
+**同时修复**：`@opentelemetry/sdk-*` dev 依赖升至 2.12.2（sdk-logs 0.223.3），锁定
+`@opentelemetry/core@2.12.2`，解除 Dependabot 中危告警（patched 2.8.0）；OTel 2.x 将 OK 状态的
+message 丢弃，适配器改为 `OK` 不带 message（符合规范），ERROR 仍带 reason；测试适配
+`parentSpanContext` 与 `SimpleLogRecordProcessor({ exporter })`。`guard:assemble` 因新增
+`telemetry`/`contextAugmenters` 两字段失败，已转发并加组合层断言；`ledger:check` 重生成；
+`entry-guard` playground 根闭包预算 641→715 KiB（实测 678,166 B，61 文件）；导出普查新增
+`observability-and-hooks-api` 组的 playground 来源说明。
+
+**门禁读数（第 228 轮）**：cortex-memory 67 文件 / playground 71 文件 / otel 1 文件覆盖率全绿；
+`coverage:gate` **529 文件 × 4 维 / 31 exempt / 0 ratcheted**；导出普查 **3,865 导出 / 1,567 孤儿 /
+35 组**（`no new orphans beyond the recorded baseline`）；`entry-guard` 全部通过（playground 根
+61 文件 678,166 B / node 70 文件 798,488 B）；`assemble-coverage` 46 字段 40 转发 6 解释 0 open；`manual:check` 12 页 / 114 例 / 97/97 选项（新增 AssembleOptions 两行并修复表内空行）。
+累计成本不变 **¥1090.109243**，无 npm 发布。

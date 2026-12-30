@@ -67874,3 +67874,23 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 **七、规则 9 自审**：方向未跑偏（三条问题的落地均围绕观测契约/宿主端口/零耦合，不进入 SOTA 声明）；无死参数（预算与 room 同源、维度上限具名导出、超时由 augmenter 声明）；架构调整限于新增子路径与可选包，默认契约与字节不变；错误具名（配置错误 5 类 reason、augment outcome/reason 封闭、校验面 10 类）；无伪通过（R233/R230 未完成如实登记，未编造覆盖率或测试数）。
 
 **八、成本与下一步（第 7 条）**：本轮无 API 调用，**¥0**，累计 **¥1090.109243**；未发布 npm 包。下一步：①提交两仓（cortex + cortex-docs）并推送、监控 CI 与告警清零；②R230 写路径埋点 + R233 `/observability`（可并行）；③R235 干净构建重发发布证据并复核；④择机执行 P-S1（microglia 仓）。
+
+## §236.428 第 228 轮：R230 写路径埋点、R233 playground `/observability`、OTel 2.12.2 升级与 CI 修复 (¥0)
+
+**结论先行**：修掉上轮 CI 红的两个真实原因（`guard:assemble` 新增两字段未转发、`ledger:check` 文档落后于代码），完成 R230 写路径（`remember` span + `cortex.memory.writes`、`DisclosureSession` 四操作 span、`assembleMemory` 转发 telemetry/augmenters），并行完成 R233（有界观测缓冲 + 无脚本 `/observability` 页 + `/api/observability`），并把 OTel dev 依赖升到 2.12.2 关闭 Dependabot 中危告警。本轮 **¥0**，累计 **¥1090.109243**，未发布 npm 包。
+
+**一、完成项**：① R230：`remember` 发 `cortex.memory.remember`（turns/appended/duplicates/outcome/error.type）与 `cortex.memory.writes`（kind=appended|duplicate）；`DisclosureSession` 可选 `telemetry`，`say`/`accept`/`release`/`forget` 过 `cortex.memory.disclosure` span（operation/outcome/error.type，无正文）；`errorTypeOf` 统一非 Error 归名 `unknown`；`assembleMemory` 转发 `telemetry`/`contextAugmenters` 并补组合层断言。② R233：`observability.ts` 有界缓冲（默认 256、正整数校验、snapshot/clear/dropped）、`filterSnapshot`、`aggregateMetrics`；`observability-view.ts` 无脚本页（摘要/过滤表单/聚合表/三信号表/转义/CSP）；`GET /observability`、`GET /api/observability`、`/studio` 导航；`PlaygroundServerOptions.observability?`，缺省空缓冲。16 新测。③ OTel：dev 依赖 2.12.2 / sdk-logs 0.223.3，`@opentelemetry/core@2.12.2` 替代 1.30.1；适配器 OK 状态不带 message；测试适配 SDK 2.x 的 `parentSpanContext` 与 `SpanProcessor` 构造。④ 门禁数据：entry-guard playground 预算 641→715 KiB（678,166 B、61 文件）、导出普查基线重建（新组说明含 playground）、覆盖率门禁 529 文件 / 31 exempt / 0 ratcheted、账本重生成。
+
+**二、过程缺陷与残项**：上轮误以为本地全绿即 `pnpm check` 全绿，实际未跑 `guard:assemble`/`ledger:check`（已本地逐项补跑全部守卫）；`cortex` CI `Verify library` 因这两项失败；已修。`@opentelemetry/api` 1.10.0 仍高于 SDK peer `<1.10.0`（仅警告，`logs` 导出需 1.10）；`cortex.memory.admit/write.gate/consolidate/prompt.build` 与 `retrieve.filter/rerank` 子 span 仍未发射（如实登记）。
+
+**三、门禁读数**：记忆 67 文件、playground 71 文件、otel 1 文件测试全过；`coverage:gate` 529 文件 × 4 维 / 31 exempt / 0 ratcheted；导出普查 3,865 / 1,567 孤儿 / 35 组；`entry-guard` 全部通过；`assemble-coverage` 46 字段 40 转发 6 解释 0 open；`publish-metadata` 8 包 0 红（待整轮复跑）；`lint`/`typecheck`/`format` 通过。整轮 `pnpm check` 另外抓出四处前轮遗留的过时断言并已修复：`test_card_vault_vectors`（11→12 页、112→114 例）、`test_manual_browser_probe`（manual-run.json fenceLine 1633→1676）、`test_release_candidate`（7→8 包并纳入 cortex-otel）、`manual-examples` 的 `AssembleOptions.telemetry`/`contextAugmenters` 两行表格（manual:check 现为 12 页 / 114 例 / 97/97 选项）。
+
+**四、完成度/成熟度**：`cortex-memory` ~97%（读+写+披露观测与 augmenter 全接，admit/consolidate 细粒度 span 待补）；`cortex-playground` ~97%（新增有界观测页 `/observability` 与 JSON 快照，浏览器/服务端双入口 100% 覆盖新文件）；`cortex-otel` ~95%（升级 2.12.2、规范 OK 状态、12+1 测）；其余不变；产品总体 ~96.8%；发布信号仍为 **publishable: YES**（待整轮证据重发）。
+
+**五、SOTA 与竞品**：测量/可观测基础设施轮，SOTA 数字不变（`S1` 94.55% vs Synap 95.6%、`MR` 89.05% vs MemCog 92.48%、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656）。竞品对照：Langfuse/LangSmith 的 trace 页面依赖外部服务；Cortex playground 以「库内契约 + 有界内存缓冲 + 无脚本服务端 HTML + 无外部依赖」提供同等的维度过滤/聚合视图，且不携带内容文本。`cortex-io` 输入/输出覆盖面不变（42 输入 / 21 导出 / 24 模板），读者层 DeepSeek 不变。
+
+**六、playground「应提供 vs 已提供」**：本轮新增已提供——**`/observability` 无脚本观测页（缓冲摘要、信号/名称/维度/状态过滤、按维度聚合 count/sum/min/max、指标/span/日志三表）**、`/api/observability` JSON 快照、`createObservabilityBuffer` 有界 sink（默认 256/信号，宿主注入 CortexMemory/IngestionPorts）。仍未提供——`sh:js` 沙箱、`sh:target`、MR/S1 复刻消融（需预算）。
+
+**七、最优先路径甘特图**：已完成（本轮并行）：CI 修复 → R230 写路径 ∥ R233 `/observability` → OTel 告警升级 → 文档/基线/账本。剩余：**R235 干净构建 + 发布证据重发 + 两仓 CI/告警清零（0.3–0.5 天，¥0）**；可并行：P-S1 microglia 预注册确认（¥5.3237 / ceiling ¥5.8561，需 microglia 仓）、R230 残余 admit/consolidate span（0.5 天，¥0）。乐观并行墙钟 0.5 天；含残余约 1.0 天。
+
+**八、下一步**：提交并推送两仓（Lambertyan）、监控 CI 全绿与 Dependabot 告警关闭；R235 干净构建重发 8 包证据；补 admit/consolidate/prompt.build span 与 retrieve.filter/rerank 子 span；择机执行 P-S1。
