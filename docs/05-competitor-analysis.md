@@ -7340,3 +7340,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **契约位置**：`QueryPort` 在 `cortex-core/ontology` 为零依赖类型契约，引擎绑定放 `cortex-playground/src/node/sparql-engine.ts`，浏览器入口不含 oxigraph（entry-guard 验证）；这是「core 抽象契约 + 宿主可换后端」的首个落地实例。
 - **Hosted provider**：竞品（Mem0/Letta 等）内置云/本地模型接线作为产品默认；cortex-playground 纠正为终态宿主：依赖 `cortex-ai`，`createDefaultProposer(env)` 从 `DEEPSEEK_API_KEY` 默认构造，同时保留注入与 `env: {}` 固定空路径测试；`POST /api/ask` 多轮问答复用引用核验/提议簿纪律，避免「推给宿主」的产品缺口。
 - **SHACL 1.2 oracle 口径**：Jena 149/173、pySHACL 127/157 是对比数值；套件期望报告上 cortex 173/173 full，分歧例（`misc/severity-004`、`node/uniqueValuesFor-001`）均证明是 oracle 滞后，不再是 cortex 缺口；后续 SHACL-SPARQL/AF 才需 `QueryPort`/`RulePort` 接入并新增差分验收。
+
+
+## 附录 AZ（2026-12-30）：SHACL-SPARQL 约束、SHACL-AF 规则与 entailment 的竞品对照（§236.416）
+
+- **实现对照**：pySHACL、Jena SHACL、TopBraid、dotNetRDF 均实现 `sh:sparql` 与 SHACL-AF `sh:SPARQLRule`/`sh:TripleRule`；W3C SHACL 1.0 官方测试套件共 121 个形如 includes SPARQL 扩展用例（TopBraid/dotNetRDF 121/121、pySHACL 119/121、Corese/shaclex 98/121、RDFUnit 82/121），本仓提交的 `shacl10-core` 夹具只含 98 个 Core Validate 用例（`guard:shacl` 98/98、1.2 173/173），**尚未**纳入官方 SPARQL 扩展用例做差分——这是本轮落地后的下一个可量化缺口，应在下一轮拉取 W3C `shacl` SPARQL 测试并对照 pySHACL/Jena。
+- **口径差异**：`sh:value` 未绑定的语义（W3C issue #1529）四引擎四种答案：本仓取 pySHACL 读法——节点形状回退焦点节点，属性形状不设 value（不猜多值之一）；`?severity` 行绑定不在 §5.3.2 映射表，本仓不采纳，severity 由约束/shape 决定；`sh:ask` 非 SHACL 1.0 标准组件（常用于自定义扩展），不实现并按未读谓词报告；`sh:TripleRule`（SHACL-AF 的另一规则类）在本轮未实现，`readRule` 具名报 `the rule has no supported rule type`。
+- **规则求值语义**：SHACL-AF §8 规定规则按 `sh:order` 排序且同 order 互不可见；本仓 `applyRules` 每 pass 按 order 分组、组内同一快照、直到无新三元组或 32 passes 上限（超限记 failure `SHACL rules did not reach a fixpoint within 32 passes`），避免 Jena/pySHACL 上因实现不同而产生的不收敛差异被静默吞掉。
+- **entailment regime**：SHACL §1.5 要求不支持 regime 必须 signal failure（本仓 `sh:entailment regime X is not supported` 入 `failures` 并 `conforms false`）；支持集合取 Simple（无操作）/ RDFS（`materializeRdfs`，RDF Semantics 有限规则，只闭包数据图）/ `sh:Rules`（先跑规则再验证）。OWL-Direct 等其它 regime 明确拒绝而不是忽略。
+- **QueryPort/预绑定工程**：Oxigraph `Store.query` 无初始解映射（`VALUES ?x { _:b }` 报 `expected UNDEF`），本仓以 `urn:cortex:prebound:` 标记四元组（`<token> <prebound:NAME> term`）+ 在 WHERE 首个分组插入 `?__cortex_prebound <prebound:NAME> ?NAME .` 实现，覆盖 IRI/空白节点/字面量；拒绝保留变量名、非法变量名、无 group 的查询，且 `whereBraceOf` 跳过注释/字符串/长字符串/IRI 中的花括号。该方案不依赖引擎扩展 API，可被任意满足 `QueryPort` 的实现复用（Jena/RDF4J 子进程可作为后继差分 oracle）。
+- **自研 vs npm**：RDFS 闭包不引 `owlrl`/`rdfs-reasoner`（只需有限规则、无依赖、可逐文件覆盖 100×4），SPARQL 执行不引 `rsparql`/`sparqljs`（Oxigraph 已在宿主），不引入 JavaScript 引擎（`sh:js` 保留未读而非接 `isolated-vm`/`node:vm` 引入沙箱风险）。
+- **验收**：`ontology-rdfs.test.ts` 11、`ontology-sparql.test.ts` 27、`shacl-sparql.test.ts` 13（预绑定注入各拒绝分支、WHERE 花括号扫描、IRI/空白/字面量绑定、§5.3.2 映射、`?failure true`、无端口 failures、`sh:Rules` 规则收敛与 `Simple` 不推断、`OWL-Direct` 不支持、RDFS 子属性传播、`/api/validate` JSON 与 HTML `Failed checks`）；`cortex-memory` 门禁 39 组件、`ontology-gate.test.ts` 3 家族；`cortex-io` shapes 测试以 literal `sh:sparql`（`value is not a node`）+ 合法约束无端口 failures 双场景覆盖。

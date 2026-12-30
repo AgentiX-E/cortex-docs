@@ -1072,3 +1072,21 @@
 | 批量校验 ZIP 归档 | `mergedValidationArchiveOf`、`format=zip`、`validation-routes.test.ts` | 已落地 |
 | SHACL 1.2 口径 | `docs/SHACL-CONFORMANCE.md`「Oracle agreement is not conformance」 | 已更正（173/173 full） |
 | 仍缺 | 逐文件流式进度、open-ui 组件、SHACL-SPARQL/AF 接线 | 下一轮 |
+
+
+## 74 第 216 轮：SHACL-SPARQL / SHACL-AF 规则 / sh:entailment（QueryPort + RDFS 闭包）
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| `sh:sparql` 约束（39 个组件） | `shapes.ts` `evaluateSparql`、`readSparqlConstraint`、`ontology-sparql.test.ts` 27 例 | 已落地（经 `QueryPort.bindings`） |
+| §5.3.2 映射 / 附录 A 限制 | `?this`/`?path`/`?value`/`?message`/`?failure` 映射；禁 `MINUS`/`SERVICE`/`VALUES`/`AS ?this|?value`/`$shapesGraph`/`$currentShape`；`$PATH` 替换 `renderSparqlPath` | 已落地 |
+| `sh:rule`（`sh:SPARQLRule`） | order 分组同快照、`sh:condition`、`sh:deactivated`、32 passes 不动点、`sh:entailment sh:Rules` 门控 | 已落地 |
+| `sh:entailment` | `Simple` / `RDFS`（`materializeRdfs`，`rdf1` `rdfs2`–`rdfs13`）/ `sh:Rules`；其它 regime → failure | 已落地 |
+| failures 通道 | `ValidationReport.failures`、`compareReports` `!failure|msg` 行、无端口/拒绝/非 SELECT/`?failure true` 均失败 | 已落地 |
+| playground 宿主接线 | `injectBindings` 标记四元组 + WHERE join、`sparqlQueryPort` bindings；validation/批量/页面 `Failures` 段与徽章 | 已落地 |
+| 口径 | issue #1529 取 pySHACL（节点形状回退焦点、属性形状不设 value）；不绑 `?severity`；`sh:ask` 不实现 | 已记录 |
+| 仍范围外 | `sh:js`、`sh:expression`、`sh:target`（`UNREAD_FAMILIES` 3 项）；`sh:TripleRule` | 下一阶段 |
+
+- **读数**：`cortex-core` 2,779 tests / 117 文件（`ontology-rdfs.test.ts` 11、`ontology-sparql.test.ts` 27、`ontology-shapes-reader.test.ts` 109）；`cortex-playground` 772 / 70（`shacl-sparql.test.ts` 13、`validation-view.test.ts` 17、`validation-svg.test.ts` 6）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；全仓 **12,595 tests / 688 文件**。
+- **覆盖率**：`rdfs.ts` 100/100/100、`shapes.ts` 98.82/96.29/100、`paths.ts` 100×3、`sparql-engine.ts` 98.4/95.28/100、`validation.ts` 99.44/97.70/100、`validation-view.ts` 100×3；`coverage:gate` 510 文件 × 4 维（30 exempt、0 ratcheted）；包均值 core 99.69/98.85/99.93/99.90、playground 99.80/99.50/99.69/99.90。
+- **门禁**：导出普查 **3,738 导出 / 2,217 有调用方 / 1,521 孤儿 / 34 组**（+9/+4/+5，基线重建含理由）；`entry-guard` core ontology 59 文件 944,422 B（预算 995 KiB，922×1.08）、playground 根 54 文件 591,423 B、`./node` 64 文件 705,078 B；`bundle-guard` core `./ontology` 83,418 B gzip（基线 +4,503）、根 62,943（+155）；`guard:shacl` 1.0 98/98、1.2 173/173；发布候选证据重发匹配；`pnpm check` exit 0。

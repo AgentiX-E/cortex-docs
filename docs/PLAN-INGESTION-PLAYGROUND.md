@@ -321,9 +321,11 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
    TopBraid **121/121 (100%)**、pySHACL **119/121 (99%)**、Netage 100/121 (83%)、Corese 98/121 (81%)、
    shaclex 98/121 (81%)、RDFUnit 82/121 (68%)。更正上一轮「core 121 个 Validate 用例」的措辞：121 是
    含 SPARQL 的总测试数；本仓已提交夹具中，SHACL 1.0 core 为 **121 文件 / 98 个 Validate 用例**，
-   SHACL 1.2 core 为 **197 文件 / 173 个 Validate 用例**。本实现范围是 SHACL Core（`sh:sparql` 等由
-   `UNREAD_FAMILIES` 具名拒绝，不计通过），读数：1.0 **98/98 partial + 98/98 full, blocked 0**；
-   1.2 **173/173 partial + 173/173 full, blocked 0**。
+   SHACL 1.2 core 为 **197 文件 / 173 个 Validate 用例**。第 173 轮时的实现范围是 SHACL Core
+   （`sh:sparql` 等由 `UNREAD_FAMILIES` 具名拒绝，不计通过），读数：1.0 **98/98 partial + 98/98 full,
+   blocked 0**；1.2 **173/173 partial + 173/173 full, blocked 0**。第 216 轮起 `sh:sparql`、
+   `sh:rule` 与 `sh:entailment` 经 `QueryPort` 与 RDFS 闭包实现，`UNREAD_FAMILIES` 余
+   `sh:js`/`sh:expression`/`sh:target` 三家族（见 §76）。
 2. **ERA-SHACL-Benchmark**（Martínez-Sarmiento, Ruckhaus, Toledo, Doña, Corcho, *Semantic Web Journal*,
    2025）：44 个单测 + 275 个 shapes + 真实数据，按 correctness / completeness / comprehensiveness 评估
    内存 SHACL 引擎。它记录过「通过 W3C 合成套件、在真实数据上仍失败」的引擎：dotNetRDF 在 `sh:disjoint`
@@ -2233,3 +2235,14 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 4. 批量校验补 ZIP 归档：复用 `zipStore`（store-only、字节确定），`format=zip` 产出 `batch-validation-report.zip`（ttl/jsonld/json 三成员）。
 
 **步骤**：① core 端口 + ontology 导出；② playground `node/sparql-engine.ts`（QueryPort 绑定、`/sparql` 页面、`/api/sparql`）；③ `node/providers.ts` + `/api/ask` + 默认 proposer 接线；④ validation ZIP + 路由/表单/测试；⑤ 两仓文档、导出普查基线重建、发布候选证据重发、`pnpm check` 与 CI 复核。
+
+
+## 76. 第 216 轮计划（SHACL-SPARQL 约束 / SHACL-AF 规则 / sh:entailment 经 QueryPort + RDFS 闭包）
+
+**研究结论**：
+1. SHACL 1.0 §5 把 `sh:sparql` 约束做成「查询 + §5.3.2 映射」：`?this` 预绑定，`?path`/`?value`/`?message`/`?failure` 可选绑定，`?this` 必须投影；附录 A 禁用 `MINUS`/`SERVICE`/`VALUES` 与对预绑定变量 `AS`，`$shapesGraph`/`$currentShape` 不支持须 failure。`$PATH` 只在属性形状谓词位置可替换。规范不规定 `?severity` 行绑定，`sh:ask` 属自定义组件而不实现；`sh:value` 未绑定时社区 issue #1529 四引擎四种答案，取 pySHACL 口径（节点形状回退焦点、属性形状不猜）。
+2. SHACL-AF §8：`sh:rule`/`sh:SPARQLRule`/`sh:construct`/`sh:condition`/`sh:order`/`sh:deactivated`；规则只在 `sh:entailment sh:Rules` 下运行；同 order 互不可见；须到不动点。`sh:entailment` §1.5：值 IRI，不支持 regime MUST signal failure；支持的推断只进数据图不进 shapes graph。
+3. 接入点是既有的 `QueryPort`（type-only 契约）与新增的 RDFS 闭包（纯函数、无引擎依赖），core 仍零运行时依赖；预绑定由宿主端口实现（Oxigraph `Store.query` 无初始解映射 → 标记四元组 + WHERE join）。
+4. 不可执行的检查必须是 `ValidationReport.failures` 并强制 `conforms false`，与 `ignored`（未读谓词，不置 false）区分开。
+
+**步骤**：① `query-port.ts` 加 `bindings` 与 `bindings` 拒绝码；② `paths.ts` `renderSparqlPath`、新建 `rdfs.ts`；③ `shapes.ts` 读/评估/规则/entailment/failures/`compareReports`；④ playground `injectBindings`/`sparqlQueryPort` 与 validation 全链路 `queryPort` + failures 透传 + 页面/批量/描述；⑤ 测试（core 新 2 文件、playground 新 1 文件与视图断言、io/memory 门禁同步）；⑥ 文档两仓、导出普查与 bundle/entry 基线、发布候选证据、`pnpm check`、CI 复核。
