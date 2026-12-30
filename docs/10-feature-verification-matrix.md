@@ -1235,7 +1235,7 @@
 | 页面/路由 | 隐藏 `history` 字段与 `Step N · before X → after Y · removed R · added A` 时间线；重复/畸形/超长 400；`/graph-edit` 与 `/api/graph-edit` 透传 | `graph-edit-routes.test.ts` 9→11 | 已落地 |
 | 测试 | playground 837/76、全仓 **12,802 / 699** | pytest 4,922 / 51 / 331 | 已落地 |
 | 覆盖率 | `inference-svg.ts` 100×4、`graph-edit.ts` 100×4 | `coverage:gate` **517 文件 × 4 维**（30 exempt、0 ratcheted） | 已落地 |
-| 基线 | 导出普查 **3,789 / 2,254 / 1,535 / 34 组**（+3 孤儿入 `playground-surface`）；`entry-guard` playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` 不变；发布候选证据重发（playground 213 / 2,383,176 / `42443c867880…`，core 不变，publishable） | 已落地 |
+| 基线 | 导出普查 **3,789 / 2,254 / 1,535 / 34 组**（+3 孤儿入 `playground-surface`）；`entry-guard` playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` 不变；发布候选证据重发（playground 213 / 2,386,140 / `ea0865c73682…`，core 不变，publishable） | 已落地 |
 | 文档 | cortex `DESIGN-INGESTION-AND-PLAYGROUND.md` Round 224、`packages/cortex-playground/README.md`；cortex-docs §236.424 / §84 / §82 / §121 / 附录 HH | 已落地 |
 
 - **读数**：`cortex-core` 2,921 tests / 122 文件；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 837 / 76；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,802 tests / 699 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
