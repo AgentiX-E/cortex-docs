@@ -45,9 +45,16 @@
     {
       "name": "@agentix-e/cortex-core",
       "version": "0.1.0",
-      "files": 381,
-      "unpackedBytes": 5139557,
-      "digest": "acbab349a9ed2877873d0f42cfe182934e9fe3f30ae2d356c91c195593a9edc9"
+      "files": 396,
+      "unpackedBytes": 5231451,
+      "digest": "7bf4edf65cc5c4887ab90267c85146242398b85c4c2bb22246b0838886281771"
+    },
+    {
+      "name": "@agentix-e/cortex-otel",
+      "version": "0.1.0",
+      "files": 6,
+      "unpackedBytes": 36275,
+      "digest": "8c950b348d73aa8d6699223bd9c92254bae389a1d2dffd32857ffd8f1c54d704"
     },
     {
       "name": "@agentix-e/cortex-storage",
@@ -59,9 +66,9 @@
     {
       "name": "@agentix-e/cortex-ai",
       "version": "0.1.0",
-      "files": 105,
-      "unpackedBytes": 810646,
-      "digest": "9238df7282e8fa787e4ad6519be1231442c30b2902e98a713459292eb2b8fc84"
+      "files": 108,
+      "unpackedBytes": 850609,
+      "digest": "609740c61a022f84212fdfa089b8aed39c3499dfe05acf0cc13cc28057d2d5ba"
     },
     {
       "name": "@agentix-e/cortex-eval",
@@ -73,16 +80,16 @@
     {
       "name": "@agentix-e/cortex-memory",
       "version": "0.1.0",
-      "files": 207,
-      "unpackedBytes": 4095299,
-      "digest": "43ef144fdd96f38b7df09b4da16c9758ee348c16d5b835abe738619c047f10eb"
+      "files": 213,
+      "unpackedBytes": 4159565,
+      "digest": "4989a1eef4fc6bf23f7a7f6f6f64ce45b2671a673e14dbc932163accaa95b8cc"
     },
     {
       "name": "@agentix-e/cortex-io",
       "version": "0.1.0",
-      "files": 357,
-      "unpackedBytes": 4008856,
-      "digest": "e1a2f8687d60f02651efc72ccbad2b87e7537f1cae838ff923fb5a1e5a2a95a5"
+      "files": 360,
+      "unpackedBytes": 4027036,
+      "digest": "4bfb2b2c26057592dba841218b3482b73aeec86c73e48cf65880a34eece3e81b"
     },
     {
       "name": "@agentix-e/cortex-playground",

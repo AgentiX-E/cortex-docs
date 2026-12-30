@@ -934,3 +934,32 @@ gantt
 | microglia cortex 增益 | `microglia/eval/results/history/cortex-gain-r428.json` | notes harness 77.20→80.20、+3.0pp、p=0.0059（非 cortex `S1` 口径） |
 | cortex 当前基线 | R225 记录：全仓 12,821 tests / 700 文件；`pnpm check` EXIT=0；release candidate publishable YES；累计 ¥1090.109243 | 计划起点与成本累计 |
 | SOTA 现状 | 本仓 `07-sota-v4-review-and-plan.md`、`cortex/SOTA-BASELINE.md`、`ANALYSIS-*` | `S1` 94.55%、`MR` 89.05%、`C1` 5,947、DISO `R+` 0.9656 |
+
+---
+
+## 11. 实施进展（R227–R234，第 227 轮）
+
+本轮按 §6 的并行组落地了契约与大部分埋点，全部 **¥0**、**未发布任何 npm 包**：
+
+| 轮次 | 状态 | 落地内容 |
+| --- | --- | --- |
+| R227 | 完成 | `packages/cortex-core/src/observability/`：`contract.ts`、`catalog.ts`（21 span / 15 metric / 10 校验面 / 保留前缀 / 上限）、`dimensions.ts`、`telemetry.ts`、`index.ts`；`package.json` 新 `./observability` 子路径；`bundle-guard` 纳入并写入基线（2,973 B gzip）；41 测、四维 100/100/100/100 |
+| R228 | 完成 | `CompleteOptions.onUsage` + `CompletionUsage`；`cortex-ai/src/observe.ts`（`observeLLM`/`observeEmbedding`/`observeRerank`，WeakSet 防重复、outcome 封闭、quota 日志、无内容、fail-open）；`OpenAICompatibleLLM` 在 `recordUsage` 同点调用 `onUsage`（`priced:false` 标注无 usage 块）；15 测、`observe.ts` 100/100/100/100；`entry-surface` 闭包 13→14 并同步 `CONSUMERS.md` |
+| R229 | 完成（读路径） | `cortex-memory/src/observe.ts`（`createMemoryObserver`/`MEMORY_SIGNALS`）；`retrieve` 发 `cortex.memory.retrieve` span + funnel + scope 校验失败；`answerEnvelope` 外层 `cortex.memory.answer` span 与 envelope 级 abstention/validation/citation 信号（scope 拒绝只由 `retrieve` 计一次，不重复）；`observe.ts` 与 `memory.ts` 四维 100/100/100/100 |
+| R230 | 部分 | 读路径统一校验出口（scope/reply/citation）与 `types.ts`/`envelope.ts` 类型扩展已落；**写/审批/巩固/披露 (remember/consolidate/disclosure) 的 span 埋点尚未接线**，留待下一轮 |
+| R231 | 完成 | `IngestionPorts.observer?: CortexTelemetry`（legacy `telemetry` 保留并集）；`ingestion/observe.ts` 按封闭 reason 聚合 `cortex.ingestion.refusals`；`ingest.ts` 根/子 span（probe/decode/anchor/profile）与 `cortex.ingestion.chunks`；8 新测、`ingest.ts`/`observe.ts` 100/100/100/100 |
+| R232 | 完成 | 新包 `@agentix-e/cortex-otel`（第 8 个发布单元，`optional peer @opentelemetry/api`），`createOtelTelemetry` 映射 tracer/meter/logger、缓存 instrument、显式父上下文、维度清洗+`metricKeys` 投影、`onLog` 分支、全调用 fail-open；12 测使用真 OTel SDK + 内存 exporter；`index.ts` 100/100/100/100；README、发布元数据 8×13、install-smoke 与 release-candidate 包清单同步 |
+| R233 | 未开始 | playground `/observability` 页与有界内存 sink 尚未实现（按 §7 停止规则可延后，不阻塞关键路径） |
+| R234 | 完成（代码/测试） | `cortex-memory/src/augment.ts`：`ContextAugmenter`/`AugmentRequest`/`Augmentation`/`augmentContext`；按提示剩余空间计算预算、超预算拒绝不截断、digest 重算、超时 `setTimeout`+`AbortController`、抛错/畸形隔离、按 `\n\n` 拼接、`outcome` 封闭；`CortexMemory` 在 `#consult` 前一次性缓存并前置 stable 块、`lastPromptText`/`promptDigest` 覆盖、仅非空时写 `AnswerEnvelope.augmentations`；`augment.ts` 100/100/100/100 |
+
+**与设计的偏差（如实登记）**：
+
+1. **预算来源**：设计写「由提示剩余空间决定」；实现以 `#promptCharsFor(route) ?? DEFAULT_MAX_PROMPT_CHARS`（与各 prompt builder 同一默认 48,000）减去已装配提示（含引用指令）长度作为 `budgetChars`，并以 `Math.max(0, …)` 截到非负。没有新增硬编码常数，但默认与 prompt builder 共享同一常量。
+2. **stable 块注入点**：设计要求 `PromptOptions.stableBlock` 贯穿各 builder；实现选择在 `#consult` 单入口前置并同步更新 `#lastPromptText`，从而 `promptDigest` 覆盖增强文本；未配置 augmenter 时 `#withAugmentation` 是字节恒等，未改任何 builder。
+3. **单实例按题状态**：`#augmentation`/`#questionScope`/`#questionTelemetry` 与类既有的 `#lastPromptText` 等一样是实例级按题状态；并发共享同一实例的请求会互相覆盖（这个问题在既有字段上已存在），未引入 `AsyncLocalStorage`。
+4. **R229 包级完成度**：`retrieve`/`answerEnvelope` 信号完整；写路径、consolidation/learning/disclosure 的 span 与 `cortex.memory.writes` 未接，设计 §3.3 目录中这些名字仍未被发射，属 R230 未完成部分。
+5. **R232 测试环境**：`@opentelemetry/api@1.10.0` 高于 SDK 期望的 `<1.10.0`，安装期有 peer 警告但 exporter 测试全过；未引入任何 exporter 依赖到发布包。
+
+**门禁读数（本轮）**：全仓 **12,924 tests / 708 files**（core 2,962/124、ai 529/30、io 4,652/198、memory 2,601/186、eval 1,117/77、playground 856/77、storage 195/15、otel 12/1）；`coverage:gate` **527 文件 × 4 维、31 exempt、0 ratcheted**；导出普查 **3,865 / 2,299 有调用方 / 1,566 孤儿 / 35 组**（新增 `observability-and-hooks-api` 组 rationale）；`entry-guard` 全部通过（memory 68 文件 1,615,506 B、ai 14 文件 190,442 B、io 119 文件 1,294,231 B）；`bundle-guard` core `./observability` 2,973 B、`./ontology` 基线更新为 102,375 B；`manual:check` **12 页 / 114 例 / 95/95 选项有示例**；`publish-metadata` **8 包 × 13 规则 104 读 0 红**；`install-smoke` **8 包 / 1,698 文件 / 6,752 KiB**；`release-candidate --check` **matches（8 包、31 门、publishable）**；`pnpm lint`、`pnpm typecheck`、`pnpm format` 通过。
+
+**剩余步骤**：R230 写路径埋点（0.5–1 天）→ R233 playground `/observability`（1 天，可并行）→ R235 干净构建重发证据与两仓 CI/告警（0.5 天）；P-S1 microglia 预注册确认（¥5.3237 / ceiling ¥5.8561，需在 microglia 仓执行）。工程成本仍 **¥0**，累计 **¥1090.109243**。

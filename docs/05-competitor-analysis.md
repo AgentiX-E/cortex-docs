@@ -7418,3 +7418,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **microglia 对照（只读克隆 `edf3438` / R486，文档 `467cf86` / R485）**：`@agentix-e/microglia@1.0.0` 三个发布单元（SDK `dependencies: {}`、server hono、ui），14 个 SDK 子路径，23 个宿主注入运行时门；R485 读数 635 文件 / 12,084 passed / 3 skipped，覆盖率 99.91/99.67/99.96/99.91。其已有 cortex 接缝：`memory/cortex-contract.ts` 结构化 `CortexStorage`/`CortexMemoryValue`/`CortexFact`、`memory/cortex-journal.ts` 的 `CortexJournal`（cortex `memories` 表 + `value >= 0.5` 准入）、`scripts/cortex-conformance.mjs` 与 `.github/workflows/cortex.yml` 克隆 cortex 构建对账；生产源码对 cortex 运行时导入为 0。**陈旧记录纠正**：`microglia-docs/TECH-DESIGN.md` §8.3（2026-12-13 读取）称 cortex 无 feedback/credit/calibration，当前 cortex `a0a9cd9c` 已导出 `feedback/ingest.ts`、`credit/eligibility.ts`、`value/calibration.ts`；剩余差异是产品面（采集钩子、23 门、飞轮编排、控制面/AG-UI）而非内核空白。
 - **microglia 的定量证据与边界**：`eval/results/history/cortex-gain-r428.json` 的 board 是 LongMemEval-S notes harness（cortex storage+retrieval，transcript withheld，base 77.20%，非 cortex 正式 `S1` 94.55%），microglia 读包把 500 题从 77.20% 提到 80.20%（+3.0pp，21 胜 6 负，p=0.0059，95% CI [1.00, 4.25]pp）；R485 对 6 臂 15 对做 4,000 次可交换置换校正，家族 p=0.10725、`familySurvives=false`，R485/R486 预注册同 harness 两臂重抽确认（预期 ¥5.3237，ceiling ¥5.8561，1,997 calls / ceiling 2,197，观测效应处功效 0.823）。
 - **本仓结论与自研/引入裁决**：观测采取「零依赖结构契约 `@agentix-e/cortex-core/observability` + 独立可选包 `@agentix-e/cortex-otel`（optional peer `@opentelemetry/api`）」而非把 OTEL 塞进 core 或只打 JSON 日志；回调只做只读/同步/失败隔离的阶段 span 回调，不做可改写状态的 middleware；microglia 集成复用其既有结构化 `CortexStorage` 接缝，cortex 仅新增通用 `ContextAugmenter` 端口（有界 stable 块、不进证据/引用），宿主侧桥接，**两仓互不 import、暂不发布桥接包**。设计/计划见 `docs/DESIGN-OBSERVABILITY-HOOKS-MICROGLIA.md`；英文外部稿 `cortex/docs/DESIGN-OBSERVABILITY-AND-HOST-PORTS.md`。零新增运行时依赖（`cortex-otel` 仅 optional peer，不发布）。
+
+## 附录 KK：观测契约与宿主扩展对照（第 227 轮）
+
+| 能力 | Cortex（R227） | Zep/Graphiti | Mem0 / OpenMemory | Langfuse / LangSmith |
+| --- | --- | --- | --- | --- |
+| 遥测契约位置 | 库内零依赖结构契约（`cortex-core/observability`） | 进程内日志/自家客户端 | 自带平台 SDK | 外部 SaaS SDK |
+| OTEL 兼容 | 可选独立包 `cortex-otel`（optional peer `@opentelemetry/api`） | 部分 | 部分 | 原生 OTEL 导出 |
+| 宿主维度治理 | 保留前缀拒绝、标量、≤64 键、metric allowlist | 不统一 | 不统一 | 有项目/标签维度 |
+| 父上下文传播 | 显式 `TelemetryScope.parent`，无 ALS | 隐式上下文 | 隐式 | 隐式 |
+| 失败语义 | fail-open，导出器异常不改答案 | 视实现 | 视实现 | 外部服务可用性耦合 |
+| 内容边界 | 契约只带长度/计数/digest/封闭原因 | 常含 prompt 文本 | 含文本 | 含文本（平台特性） |
+| 外部上下文注入 | 通用 `ContextAugmenter`（有界 stable 块，不进证据/引用，预算拒绝不截断） | 无通用端口 | 无通用端口 | 否 |

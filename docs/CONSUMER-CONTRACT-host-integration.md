@@ -57,6 +57,22 @@
 `rewrite` 拒绝，`snapshot()` 给出确定性摘要）。宿主按这些记录折叠计数与拒绝原因；产品不另设第二套
 「什么被拒绝」的定义，因此不提供计数聚合器。
 
+### 3.1 可选结构化遥测（R227–R234）
+
+默认契约不变（只产出读数、缺省字节不变）。宿主可选择注入 `CortexTelemetry`：`CortexMemoryOptions.telemetry`
+与 `retrieval`/`answerEnvelope` 的 `telemetry`（每次调用维度）、`IngestionPorts.observer`。契约位于
+`@agentix-e/cortex-core/observability`，零运行时依赖；`@agentix-e/cortex-otel` 为独立可选适配包（optional peer
+`@opentelemetry/api`），把同一组记录映射到宿主的 tracer/meter/logger。
+
+- 信号名/单位/十个封闭校验面由目录模块钉死；宿主维度经 `TelemetryScope.attributes` 传入并由内核清洗
+  （拒绝 `cortex.`/`gen_ai.`/`error.`/`otel.` 保留前缀、仅标量、单信号 ≤64 键）；遥测不携带提示、证据或回答文本。
+- 父子 trace 上下文显式传递（`TelemetryScope.parent`），不使用 `AsyncLocalStorage`，不读取环境时钟。
+- 所有 sink 调用 fail-open：导出器抛错不改变回答、envelope 或拒绝结果。
+- `CompleteOptions.onUsage` 逐调用交付 token 用量，不替换既有 `observeUsage` 管道。
+- `ContextAugmenter`（`CortexMemoryOptions.contextAugmenters`）是通用外部经验/规则块的端口：预算由提示剩余空间
+  计算，超预算拒绝不截断，异常/超时/digest 不符均隔离且回答照常继续；成功块只以元数据记入
+  `AnswerEnvelope.augmentations` 并纳入 `promptDigest`，永不进入证据或引用编号。
+
 ## 4. 适配器边界
 
 `@agentix-e/cortex-core` 的四个端口即全部扩展面：`Storage`（`put/get/del/query/transaction/close`）、
