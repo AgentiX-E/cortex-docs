@@ -45,9 +45,9 @@
     {
       "name": "@agentix-e/cortex-core",
       "version": "0.1.0",
-      "files": 375,
-      "unpackedBytes": 4835914,
-      "digest": "0da6042c1ae057628bb0fc2403dcc025a4ab495b7dcd7627c2ca0b206cb39014"
+      "files": 381,
+      "unpackedBytes": 5015368,
+      "digest": "036f9917cb21b6936e3c8999586bc895bed121836fbba74b11f4cefd96ef4bbd"
     },
     {
       "name": "@agentix-e/cortex-storage",
