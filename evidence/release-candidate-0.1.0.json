@@ -1,7 +1,7 @@
 {
   "schema": "cortex-release-candidate/1",
   "candidate": "0.1.0",
-  "generated": "2026-12-29",
+  "generated": "2026-12-30",
   "node": "v22.22.3",
   "packageManager": "pnpm@9.15.0",
   "signal": {
@@ -46,8 +46,8 @@
       "name": "@agentix-e/cortex-core",
       "version": "0.1.0",
       "files": 372,
-      "unpackedBytes": 4625041,
-      "digest": "3bb08e53e76aa1f0c425f663440f0712cee1bd700b6d654f2625e4f74ba185fd"
+      "unpackedBytes": 4639753,
+      "digest": "0398ea41f66fecc440d5d53d3616c54d42685e81d7b9494f2ced51bdc7c36538"
     },
     {
       "name": "@agentix-e/cortex-storage",
@@ -87,9 +87,9 @@
     {
       "name": "@agentix-e/cortex-playground",
       "version": "0.1.0",
-      "files": 201,
-      "unpackedBytes": 2206733,
-      "digest": "992dea19f4b1d605633f1d1b95c23a30c7562198cfcf5f064dc24020c6bb987d"
+      "files": 204,
+      "unpackedBytes": 2255437,
+      "digest": "3f8ac345b3bcf6853984975590ea77e335514799d06bbc0459b111adef9ee5bc"
     }
   ]
 }

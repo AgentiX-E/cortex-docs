@@ -2246,3 +2246,13 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 4. 不可执行的检查必须是 `ValidationReport.failures` 并强制 `conforms false`，与 `ignored`（未读谓词，不置 false）区分开。
 
 **步骤**：① `query-port.ts` 加 `bindings` 与 `bindings` 拒绝码；② `paths.ts` `renderSparqlPath`、新建 `rdfs.ts`；③ `shapes.ts` 读/评估/规则/entailment/failures/`compareReports`；④ playground `injectBindings`/`sparqlQueryPort` 与 validation 全链路 `queryPort` + failures 透传 + 页面/批量/描述；⑤ 测试（core 新 2 文件、playground 新 1 文件与视图断言、io/memory 门禁同步）；⑥ 文档两仓、导出普查与 bundle/entry 基线、发布候选证据、`pnpm check`、CI 复核。
+
+## 77. 第 217 轮计划（W3C SHACL-SPARQL 官方扩展套件差分 + OpenUI Lang 读取器/页面）
+
+**研究结论**：
+1. W3C `data-shapes`（`gh-pages`）的 `data-shapes-test-suite/tests/sparql/` 是 SHACL 1.0 的 SPARQL 扩展官方套件：23 个 `sht:Validate` 用例覆盖 `node/`、`property/`、`pre-binding/`（含 7 个 `mf:result sht:Failure` 期望）、`component/`（自定义约束组件 §6 的 `sh:validator`/`sh:nodeValidator`/`sh:propertyValidator`/`sh:optional`）；附录 A 要求子查询投影所有潜在预绑定变量，Pre-binding 的 Replace 定义是对每个分组图模式（BGP/Property Path/Graph）注入 join，而不是只注入首个 WHERE 组；§5.3.1 规定不支持 `$shapesGraph`/`$currentShape` 的处理器 MUST report failure。
+2. §6 自定义约束组件在 core 中未实现（`sh:parameter`/`sh:validator`/`sh:nodeValidator`/`sh:propertyValidator`/`sh:ask`/`sh:optional`/`sh:labelTemplate`）；这些声明节点不一定在 shape 遍历范围内，必须在读完形状图后做图级未读扫描，使相关用例诚实归入 blocked 而非静默通过或伪造失败。
+3. `sht:Failure` 是套件的期望失败通道（`mf:result sht:Failure`），应与 `sh:Validate` 的成功期望并列处理：无 failure 才算 missing，且不比较结果图。
+4. OpenUI Lang（thesysdev/openui）以行式赋值 `id = Component(...)` 描述界面，流式可纠正、token 省；门户已有「闭目录 + 引用核验 + 行号问题」的组件渲染系统（`renderComponent`），新增读取端即可把用户/模型提交的 OpenUI Lang 程序安全映射到既有目录组件，不经脚本执行。
+
+**步骤**：① 快照 SPARQL 扩展套件（28 文件、23 用例、digest 固定），`shacl-core-snapshot.py` `SUITES` 加 `sparql`；② `shacl-conformance.mjs` 加 `sparql` 套件（动态 import playground 的 `sparqlQueryPort`）与基线 `--drift`，`guard:shacl` 接线；③ core：`subqueryProblem`、`CUSTOM_COMPONENT_PREDICATES` 图级未读、自引用约束 consumed、`conformance.ts` `expectsFailure`/`queryPort` 透传/blocked 合并；④ playground：`groupBracesOf` 全分组预绑定注入，新建 `openui.ts` 读取器 + `portal.ts` 两页 + `/openui` 路由 + `studio` 导航；⑤ 测试（core 2 文件扩展、playground 新 `openui.test.ts` 14 例与 `shacl-sparql.test.ts` 扩展、工具套件快照测试、biopax 家族白名单、导出普查基线）；⑥ 两仓文档、发布候选证据重发、`pnpm check` 全绿、CI 与告警复核。

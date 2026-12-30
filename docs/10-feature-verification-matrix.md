@@ -1071,7 +1071,7 @@
 | 多轮问答 | `POST /api/ask`、`history` 透传、`proposalOf` 引用核验 | 已落地 |
 | 批量校验 ZIP 归档 | `mergedValidationArchiveOf`、`format=zip`、`validation-routes.test.ts` | 已落地 |
 | SHACL 1.2 口径 | `docs/SHACL-CONFORMANCE.md`「Oracle agreement is not conformance」 | 已更正（173/173 full） |
-| 仍缺 | 逐文件流式进度、open-ui 组件、SHACL-SPARQL/AF 接线 | 下一轮 |
+| 仍缺 | 逐文件流式进度（open-ui 组件页与 SHACL-SPARQL/AF 接线已分别于 R217/R216 落地，见 §74/§75） | 下一轮 |
 
 
 ## 74 第 216 轮：SHACL-SPARQL / SHACL-AF 规则 / sh:entailment（QueryPort + RDFS 闭包）
@@ -1090,3 +1090,23 @@
 - **读数**：`cortex-core` 2,779 tests / 117 文件（`ontology-rdfs.test.ts` 11、`ontology-sparql.test.ts` 27、`ontology-shapes-reader.test.ts` 109）；`cortex-playground` 772 / 70（`shacl-sparql.test.ts` 13、`validation-view.test.ts` 17、`validation-svg.test.ts` 6）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；全仓 **12,595 tests / 688 文件**。
 - **覆盖率**：`rdfs.ts` 100/100/100、`shapes.ts` 98.82/96.29/100、`paths.ts` 100×3、`sparql-engine.ts` 98.4/95.28/100、`validation.ts` 99.44/97.70/100、`validation-view.ts` 100×3；`coverage:gate` 510 文件 × 4 维（30 exempt、0 ratcheted）；包均值 core 99.69/98.85/99.93/99.90、playground 99.80/99.50/99.69/99.90。
 - **门禁**：导出普查 **3,738 导出 / 2,217 有调用方 / 1,521 孤儿 / 34 组**（+9/+4/+5，基线重建含理由）；`entry-guard` core ontology 59 文件 944,422 B（预算 995 KiB，922×1.08）、playground 根 54 文件 591,423 B、`./node` 64 文件 705,078 B；`bundle-guard` core `./ontology` 83,418 B gzip（基线 +4,503）、根 62,943（+155）；`guard:shacl` 1.0 98/98、1.2 173/173；发布候选证据重发匹配；`pnpm check` exit 0。
+
+
+## 75 第 217 轮：W3C SHACL-SPARQL 官方扩展套件差分（23 用例）+ OpenUI Lang 读取器/页面
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| W3C SPARQL 扩展套件夹具 | `tools/fixtures/shacl-sparql`（`w3c/data-shapes@1dcbcbdf7bb5`，28 文件、23 用例、digest `6f4bb92520638770`） | 已接入 |
+| `guard:shacl` 第三套件 | `tools/shacl-conformance.mjs --suite sparql --drift`、`tools/shacl-sparql-conformance-baseline.json`；宿主 `sparqlQueryPort` 动态注入 | 已落地（cases 23 / runnable 18 / partial 18 / full 17 / blocked 5 / failed 1） |
+| 子查询投影校验（附录 A） | `shapes.ts` `subqueryProblem`：每个子查询必须投影 `$this`/`?this`，`SELECT *` 拒绝 | 已落地 |
+| 自定义组件图级未读（§6） | `CUSTOM_COMPONENT_PREDICATES`（7 谓词）全图扫描、`unreadPredicate` 双表、blocked 合并单条 | 已落地（诚实 blocked，不伪造通过） |
+| 自引用 SPARQL 约束 | `fill` 对 `termKey(sparqlNode) === termKey(node)` 消费 `select`/`prefixes` | 已落地（`node/sparql-002`） |
+| 全分组预绑定 | `sparql-engine.ts` `groupBracesOf` 逆序注入每个分组图模式 | 已落地（`pre-binding-002/003/005/007` 修复） |
+| `sht:Failure` 期望 | `conformance.ts` `expectsFailure`、`queryPort` 透传、无 failure missing 文案 | 已落地（6 runnable 全过，1 blocked） |
+| §5.3.1 规范行为 | `pre-binding/shapesGraph-001` 报 failure 入基线（`--drift` 锁定并每轮打印） | 已记录（非缺陷） |
+| OpenUI Lang 读取器 | `packages/cortex-playground/src/openui.ts`（`renderOpenUi`/`OPENUI_EXAMPLE`，100/100/100）、`openui.test.ts` 14 例 | 已落地（闭目录校验 + 行号问题） |
+| `/openui` 页面与路由 | `portal.ts` 表单/结果页、`node/server.ts` `GET/POST /openui`（空 `source` 400）、`studio.ts` 导航、`index.ts` 导出 | 已落地 |
+
+- **读数**：`cortex-core` 2,786 tests / 117 文件（`ontology-sparql.test.ts` 30、`ontology-conformance.test.ts` 21）；`cortex-playground` 790 / 71（`openui.test.ts` 14、`shacl-sparql.test.ts` 17）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,620 tests / 689 文件**。
+- **覆盖率**：`openui.ts` 100/100/100、`conformance.ts` 100/100/100、`sparql-engine.ts` 100/99.16/100、`shapes.ts` 98.84/96.24/100；`coverage:gate` **511 文件 × 4 维（30 exempt、0 ratcheted）**；包均值 core 99.69/98.87/99.93/99.90、playground 99.85/99.60/99.70/99.90。
+- **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（+6/+5/+1，新孤儿 `cortex-playground: OpenUiProblem`，基线理由已记录）；`entry-guard` core ontology 59 文件 950,067 B（预算 995 KiB）、playground 根 55 文件 605,920 B、`./node` 65 文件 720,734 B；`bundle-guard` core `./ontology` 83,880 B gzip（基线 83,418，+462）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/18/18/17/5/1；发布候选证据重发匹配；`pnpm check` exit 0。
