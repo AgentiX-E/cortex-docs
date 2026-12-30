@@ -1127,5 +1127,5 @@
 
 - **读数**：`cortex-core` 2,798 tests / 117 文件（`ontology-sparql.test.ts` 42、`ontology-shapes-reader.test.ts` 109）；`cortex-playground` 799 / 72（新增 `batch-stream.test.ts` 9）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,641 tests / 690 文件**。
 - **覆盖率**：包均值 core 99.68/98.81/99.86/99.89、playground 99.84/99.57/99.69/99.89；`shapes.ts` 98.89/96.31/99.35/99.76、`validation.ts` 99.46/97.75/100/100、`server.ts` 99.91/99.48/98.76/99.9；`coverage:gate` 511 文件 × 4 维（30 exempt、0 ratcheted）。
-- **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（无新增导出）；`entry-guard` core ontology 59 文件 950,067 B（预算 995 KiB）、playground 根 55 文件 608,014 B（预算 641 KiB）、`./node` 65 文件 720,734 B；`bundle-guard` core `./ontology` 85,148 B gzip（基线 83,418→85,148，+1,730）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/23/23/22/0/1；发布候选证据重发匹配；`pnpm check` exit 0。
+- **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（无新增导出）；`entry-guard` core ontology 59 文件 962,693 B（预算 995 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 726,490 B；`bundle-guard` core `./ontology` 85,148 B gzip（基线 83,418→85,148，+1,730）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/23/23/22/0/1；发布候选证据重发匹配；`pnpm check` exit 0。
 
