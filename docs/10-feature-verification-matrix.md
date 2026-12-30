@@ -1204,3 +1204,23 @@
 - **读数**：`cortex-core` 2,915 tests / 122 文件（`ontology-rules.test.ts` 40）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 801 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,760 tests / 695 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
 - **覆盖率**：`shapes.ts` 98.79/96.35/98.01/99.82、`conformance.ts` 100/96.15/100/100；`coverage:gate` **514 文件 × 4 维**（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,770 导出 / 2,240 有调用方 / 1,530 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,108,760 B（预算 1,128 KiB）、playground 根 55 文件 607,989 B、`./node` 65 文件 728,527 B；`bundle-guard` core `./ontology` 101,976 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98/98/98/0、core12 173/173/173/173/0、sparql 23/23/23/22/0/1、nodeexpr 284/284/284/284/0/0、rules **49/49/49/49/0/0**；发布候选证据重发匹配（7 packages、31 gates、publishable）；`pnpm check` exit 0。
+
+## 81. 第 223 轮：SHACL 1.2 规则推导调试（trace + `/infer` 页）
+
+| 维度 | 交付 | 读数 / 证据 | 状态 |
+|---|---|---|---|
+| 内核观测 | `executeRules(..., { trace: true })` → `RuleTrace`（`applications`/`layers`/`derived`/`temporary`）；默认无 `trace` 字段 | `ontology-rules.test.ts` 40→45；五套件读数不变 | 已落地 |
+| 归属语义 | `added` 按同 order 组 `fresh` 集合 + `claimed` 集合归属首个贡献者；失败/拒绝应用空 `added`；全局规则 `focus: null` | 单测：once+迭代 pass 序列、同组重复三元组、全局规则 | 已落地 |
+| 派生/临时可视化 | `derived`（expectedPredicate，含层末被删者）与 `temporary`（tempTriple + reifier 注解）进入 trace 与页面 | 单测 2 条；页面 Derived/Temporary 小节 | 已落地 |
+| playground 读取 | `src/inference.ts`：`readInference`/`inferenceOf`/`keyText`、`InferenceReading` 三视图类型、`rulesOf` 去重排序 | `inference.test.ts` 10 测；覆盖率 100/97.43/100/100 | 已落地 |
+| playground 视图 | `src/inference-view.ts`：`inferenceComponent`（metric + badge） | `inference-view.test.ts` 7 测；覆盖率 100/100/100/100 | 已落地 |
+| playground 页面/路由 | `renderInferencePage`/`renderInferenceFormPage`；`GET/POST /infer`、`format=json` 附件、`POST /api/infer`；studio 链接 | `inference-routes.test.ts` 6 测；无脚本与转义断言 | 已落地 |
+| 复用解码 | `validation.ts` 导出 `decodeValidationPair`/`foldValidationGraph`；`readValidationUploads(req, noun)` 参数化 | 合并 `inference` 路由 400 文案断言 | 已落地 |
+| 测试 | core 2,921/122、playground 824/75、全仓 **12,789 / 698** | pytest 4,922 / 51 / 331 | 已落地 |
+| 覆盖率 | `shapes.ts` 98.91/96.39/99/99.82、`conformance.ts` 100/96.15/100/100 | `coverage:gate` **516 文件 × 4 维**（30 exempt、0 ratcheted） | 已落地 |
+| 基线 | 导出普查 **3,783 / 2,251 / 1,532 / 34 组**（+4 孤儿入组 rationale）；`entry-guard` ontology 62 文件 1,112,967 B、playground 根 57 文件 627,567 B、`./node` 67 文件 748,920 B；`bundle-guard` `./ontology` 102,375 B gzip（基线 100,985，+1,390 <2%）；发布候选证据重发（core 381 / 5,139,557 / `acbab349a9ed…`，publishable） | 已落地 |
+| 文档 | cortex `SHACL-CONFORMANCE.md` §16、`DESIGN-INGESTION-AND-PLAYGROUND.md` Round 223；cortex-docs §236.423 / §83 / §81 / §120 / 附录 GG | 已落地 |
+
+- **读数**：`cortex-core` 2,921 tests / 122 文件（`ontology-rules.test.ts` 45）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 824 / 75；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,789 tests / 698 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
+- **覆盖率**：`inference.ts` 100/97.43/100/100、`inference-view.ts` 100/100/100/100、`shapes.ts` 98.91/96.39/99/99.82、`conformance.ts` 100/96.15/100/100；`coverage:gate` **516 文件 × 4 维**（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,783 导出 / 2,251 有调用方 / 1,532 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,112,967 B（预算 1,128 KiB）、playground 根 57 文件 627,567 B、`./node` 67 文件 748,920 B；`bundle-guard` core `./ontology` 102,375 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98、core12 173/173、sparql 23/23（full 22）、nodeexpr 284/284、rules **49/49/0**；发布候选证据重发匹配（7 packages、publishable）；`pnpm check` exit 0。

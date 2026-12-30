@@ -2320,3 +2320,21 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：rules 49/49 runnable、full 49/49、0 blocked、0 failed；core 122 文件 2,915 tests；全仓 12,760 / 695；pytest 4,922 passed / 51 skipped；`shapes.ts` 98.79/96.35/98.01/99.82；`conformance.ts` 100/96.15/100/100；`coverage:gate` 514 文件（30 exempt、0 ratcheted）；`bundle-guard` core `./ontology` 101,976 B gzip（基线 100,985，+991 <2%）；`entry-guard` ontology 62 文件 1,108,760 B（预算 1,128 KiB）；导出普查不变；`pnpm check` exit 0。
 
 **风险与决策**：`base` 字段为可选、向后兼容，不破坏任何既有端口实现；模板参数用预绑定变量而非文本替换，避免注入与字面量转义问题；`sh:unit` 归类依据 Core §8.5 文本，不放宽任何验证语义。下一轮候选：MR/S1 复刻消融（需预算）或 playground 规则推导调试视图/browser 轴（¥0）。
+
+## 83. 第 223 轮：SHACL 1.2 规则推导调试（内核 trace + playground `/infer` 推导页）
+
+**目标**：把 R222 后的「playground 仍未提供规则推导调试视图」补齐，且不引入新 npm 依赖、不改读者层（DeepSeek）、预算 ¥0。
+
+**研究结论**：
+1. 规则调试的用户问题是三件事：形状图声明了哪些规则（layer/order/runOnce/conditions/expected/problem）、执行推导出了什么（inferred / derived / temporary）、怎么推导出来的（每条规则在每个 focus、每个 pass 上首次新增了哪些三元组）。内核当前只返回 `{inferred, failures}`，无逐应用归属；需要可选的 `trace` 观测字段，且默认结果不携带以保持既有契约与零成本。
+2. `added` 必须按「首个把该三元组加入推断图的应用」归属：同 order 组共享快照、组后合并，两个应用可能构造同一三元组，只有第一个进入 `addQuads` 的新增集合；同一次应用重复构造同一三元组也只计一次。
+3. `sh:expectedPredicate` 派生的三元组与 `sh:tempTriple` 删除的三元组都要在 trace 里可见，否则读者会把「推导过但删除」误读为「没有推导」。
+4. 上传解码必须复用校验页的 RDF 语法表（Turtle/TriG/N-Triples/N-Quads/RDF/XML/JSON-LD/RDFa）与折叠映射，避免 `shacl` 语义适配器把形状图读成 shape chunks，也避免第二份语法表漂移；非图上传按角色具名拒绝。
+5. 页面保持无脚本静态 HTML（`default-src 'none'`），术语与规则 id 在组件树外经 `escapeHtml` 输出；`inferenceComponent` 只携带计数与徽章。
+6. 竞品对照：TopBraid EDG 有规则推理但无逐应用 trace 的公开 Web 调试视图；pySHACL 仅 `sh:SPARQLRule` 文本调试；Jena/RDF4J 无 SHACL 1.2 规则。
+
+**步骤**：① `shapes.ts`：`RuleTraceEntry`/`RuleTrace`、`RuleExecutionOptions.trace?`、`RuleExecution.trace?`；`runIteration` 记录 `pending` 并按 `fresh`/`claimed` 归属 `added`；`deriveExpected` 改回 `Quad[]`；`temporary` 删除前记录；早退空 trace；`ontology/index.ts` 导出两类型。② `validation.ts`：导出 `decodeValidationPair`/`foldValidationGraph`（原私有函数重命名，调用点全部更新）。③ 新建 `inference.ts`（`keyText`、`rulesOf`、`inferenceRun`、`inferenceOf`、`readInference`、三种视图类型 + reading）、`inference-view.ts`（`inferenceComponent`）。④ `portal.ts`：`renderInferencePage` + 3 个条目渲染函数 + 4 条 CSS 类；`studio.ts`：`renderInferenceFormPage` + studio 导航链接。⑤ `server.ts`：`readValidationUploads(req, noun)` 参数化；`GET/POST /infer`（HTML、`format=json` 附件）、`POST /api/infer`。⑥ `index.ts` 导出新 API 与类型。⑦ 测试：`ontology-rules.test.ts` 40→45、新建 `inference.test.ts`（10）、`inference-view.test.ts`（7）、`inference-routes.test.ts`（6）。⑧ 基线：导出普查 rationale 追加 `Update (round 223)` 并重建（4 新增孤儿入组）；`bundle-guard` core `./ontology` 102,375 B gzip（+1,390 <2% 容差，不重发）；重发 `evidence/release-candidate-0.1.0.json`（core 381 / 5,139,557 / `acbab349a9ed…`）。⑨ 文档：cortex `SHACL-CONFORMANCE.md` §16、`DESIGN-INGESTION-AND-PLAYGROUND.md` Round 223；cortex-docs §236.423 / §83 / §81 / §120 / 附录 GG。⑩ `pnpm check` 全绿、Lambertyan 两仓提交推送、CI 全绿、告警清零。
+
+**验收读数**：core 2,921 / 122、playground 824 / 75、全仓 12,789 / 698；pytest 4,922 passed / 51 skipped / 331 subtests；`inference.ts` 100/97.43/100/100、`inference-view.ts` 100/100/100/100；`shapes.ts` 98.91/96.39/99/99.82；`coverage:gate` 516 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,783 / 2,251 / 1,532 / 34 组；`entry-guard` ontology 62 文件 1,112,967 B、playground 根 57 文件 627,567 B、`./node` 67 文件 748,920 B；`bundle-guard` core `./ontology` 102,375 B gzip（基线 100,985）；`guard:shacl` 五套件不变；`pnpm check` exit 0。
+
+**风险与决策**：trace 为可选字段而非必填，任何现有调用方零改动；`added` 归属用「同 order 组新增集合 + claimed 集合」实现，不改变执行顺序与快照语义；页面复用校验页的语法表与折叠，不引入新解析器；`keyText` 只做显示解包，不参与身份判定（身份仍是 termKey）；不引入 npm 依赖。下一轮候选：MR/S1 复刻消融（需预算）或 playground 规则推导 SVG 图 + 多次编辑历史（¥0）。
