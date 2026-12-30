@@ -2256,3 +2256,14 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 4. OpenUI Lang（thesysdev/openui）以行式赋值 `id = Component(...)` 描述界面，流式可纠正、token 省；门户已有「闭目录 + 引用核验 + 行号问题」的组件渲染系统（`renderComponent`），新增读取端即可把用户/模型提交的 OpenUI Lang 程序安全映射到既有目录组件，不经脚本执行。
 
 **步骤**：① 快照 SPARQL 扩展套件（28 文件、23 用例、digest 固定），`shacl-core-snapshot.py` `SUITES` 加 `sparql`；② `shacl-conformance.mjs` 加 `sparql` 套件（动态 import playground 的 `sparqlQueryPort`）与基线 `--drift`，`guard:shacl` 接线；③ core：`subqueryProblem`、`CUSTOM_COMPONENT_PREDICATES` 图级未读、自引用约束 consumed、`conformance.ts` `expectsFailure`/`queryPort` 透传/blocked 合并；④ playground：`groupBracesOf` 全分组预绑定注入，新建 `openui.ts` 读取器 + `portal.ts` 两页 + `/openui` 路由 + `studio` 导航；⑤ 测试（core 2 文件扩展、playground 新 `openui.test.ts` 14 例与 `shacl-sparql.test.ts` 扩展、工具套件快照测试、biopax 家族白名单、导出普查基线）；⑥ 两仓文档、发布候选证据重发、`pnpm check` 全绿、CI 与告警复核。
+
+## 78. 第 218 轮计划（SHACL-SPARQL §6 自定义约束组件 + playground 逐文件流式进度）
+
+**研究结论**：
+1. SHACL-SPARQL §6 允许 shapes graph 声明自定义约束组件（`sh:ConstraintComponent` + `sh:parameter`/`sh:validator`/`sh:nodeValidator`/`sh:propertyValidator`/`sh:optional`）；§6.2.3 规定选择优先级（节点形状 `sh:nodeValidator` → `sh:validator`，属性形状 `sh:propertyValidator` → `sh:validator`，无适用验证器忽略）；§6.3 规定 ASK 逐 value 预绑 `?value`、SELECT 预绑 `?this` 与参数并按 §5.3.2 映射行。
+2. W3C `data-shapes` SPARQL 扩展套件中 `component/validator-001`、`component/nodeValidator-001`、`component/optional-001`、`component/propertyValidator-select-001` 与 `pre-binding/unsupported-sparql-006` 五个用例依赖 §6，落地后官方读数可由 runnable 18 升至 23。
+3. 批量文件在门户是一次性返回；竞品（Jena ProgressMonitor、RDF4J Rio 回调、rdflib 事件）均提供逐项进度，门户应在不引入脚本（`script-src 'none'`）前提下经 HTTP SSE 暴露逐文件进度，并保持普通表单/JSON 响应不变。
+4. 流式与 ZIP 归档、合并报告导出是互斥的响应形态，需在开流前以具名 400 拒绝，且格式/变体校验也须在开流前完成。
+
+**步骤**：① core：`discoverCustomComponents`/`readCustomValidator`/`parameterName`/`firstSortedTerm`，`fill` 组件适用性、`evaluateCustom`、`readComponent` 自定义 IRI、删除图级自定义未读扫描；② core 测试覆盖 §6 全分支（参数畸形、验证器畸形、ASK/SELECT 求值与失败、行映射回退）并更新 `readComponent` 契约测试；③ playground：`batch.ts`/`validation.ts` `onProgress` 事件，`server.ts` SSE 助手与六路由分流、互斥 400、`resolveBatchConvert` 前置校验；④ 新增 `batch-stream.test.ts`（事件序列、SSE 帧、互斥、非 SSE 不变）；⑤ 官方套件基线更新并 `--drift` 复验；⑥ 两仓文档、entry/bundle 基线按规重定、发布候选证据重发、`pnpm check` 全绿、CI 与告警复核。
+

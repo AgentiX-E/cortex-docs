@@ -1110,3 +1110,22 @@
 - **读数**：`cortex-core` 2,786 tests / 117 文件（`ontology-sparql.test.ts` 30、`ontology-conformance.test.ts` 21）；`cortex-playground` 790 / 71（`openui.test.ts` 14、`shacl-sparql.test.ts` 17）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,620 tests / 689 文件**。
 - **覆盖率**：`openui.ts` 100/100/100、`conformance.ts` 100/100/100、`sparql-engine.ts` 100/99.16/100、`shapes.ts` 98.84/96.24/100；`coverage:gate` **511 文件 × 4 维（30 exempt、0 ratcheted）**；包均值 core 99.69/98.87/99.93/99.90、playground 99.85/99.60/99.70/99.90。
 - **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（+6/+5/+1，新孤儿 `cortex-playground: OpenUiProblem`，基线理由已记录）；`entry-guard` core ontology 59 文件 950,067 B（预算 995 KiB）、playground 根 55 文件 605,920 B、`./node` 65 文件 720,734 B；`bundle-guard` core `./ontology` 83,880 B gzip（基线 83,418，+462）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/18/18/17/5/1；发布候选证据重发匹配；`pnpm check` exit 0。
+
+## 76 第 218 轮：SHACL-SPARQL §6 自定义约束组件 + playground 逐文件流式进度
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| 自定义组件声明发现 | `shapes.ts` `discoverCustomComponents`：`isInstance(sh:ConstraintComponent)`，参数路径本地名/保留字校验，`sh:optional`，零参数/全可选/重名/非法名记 `problem` | 已落地 |
+| 验证器选择与读取 | `sh:validator`（`sh:SPARQLAskValidator`/`sh:ask`）、`sh:nodeValidator`/`sh:propertyValidator`（`sh:SPARQLSelectValidator`/`sh:select`）；§6.2.3 选择；畸形 7 类具名 `problem` | 已落地 |
+| 组件求值 | `evaluateCustom`：ASK 逐 value 预绑 `?value`；SELECT 预绑 `?this`+参数、属性形状 `$PATH` 替换；§5.3.2 行映射与 message 回退；无 port/refused/错形态均为 failure | 已落地 |
+| 官方 SPARQL 扩展套件 | `tools/shacl-sparql-conformance-baseline.json` → **cases 23 / runnable 23 / partial 23/23 / full 22/23 / blocked 0 / failed 1**（`pre-binding/shapesGraph-001` 为 §5.3.1 规范 failure）；`--drift` 复验 | 已落地 |
+| 逐文件进度回调 | `batch.ts` `readBatch`/`batchConvert`、`validation.ts` `readValidationBatch`/`validationBatchOf`/`runBatchValidation` 的 `onProgress`（开始/完成两事件，`{index,total,fileName,phase,ok?}`） | 已落地 |
+| SSE 进度路由 | `node/server.ts` `wantsProgressStream`/`openProgressStream`/`streamBatchProgress`；`POST /batch`、`/batch-convert`、`/batch-validate` 与 `/api/*` 六路由；末帧 `{phase:'complete', reading}` | 已落地 |
+| 流式互斥与前置校验 | 流式 + `archive=zip` → 400；`/batch-validate` 流式 + `format` → 400；`resolveBatchConvert` 校验先于开流 | 已落地 |
+| 非流式行为保持 | 无 `Accept: text/event-stream` 请求仍返回原 HTML/JSON/附件 | 已落地 |
+| 文档与基线 | `docs/SHACL-CONFORMANCE.md` §10/§11、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` Round 218、`packages/cortex-playground/README.md` 进度流节；entry 预算 592→641 KiB、core bundle 基线 85,148 | 已落地 |
+
+- **读数**：`cortex-core` 2,798 tests / 117 文件（`ontology-sparql.test.ts` 42、`ontology-shapes-reader.test.ts` 109）；`cortex-playground` 799 / 72（新增 `batch-stream.test.ts` 9）；`cortex-io` 1,109 / 76；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,641 tests / 690 文件**。
+- **覆盖率**：包均值 core 99.68/98.81/99.86/99.89、playground 99.84/99.57/99.69/99.89；`shapes.ts` 98.89/96.31/99.35/99.76、`validation.ts` 99.46/97.75/100/100、`server.ts` 99.91/99.48/98.76/99.9；`coverage:gate` 511 文件 × 4 维（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（无新增导出）；`entry-guard` core ontology 59 文件 950,067 B（预算 995 KiB）、playground 根 55 文件 608,014 B（预算 641 KiB）、`./node` 65 文件 720,734 B；`bundle-guard` core `./ontology` 85,148 B gzip（基线 83,418→85,148，+1,730）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/23/23/22/0/1；发布候选证据重发匹配；`pnpm check` exit 0。
+
