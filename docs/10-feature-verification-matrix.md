@@ -1166,3 +1166,21 @@
 - **读数**：`cortex-core` 2,876 tests / 121 文件（`ontology-sparql-functions.test.ts` 18、`ontology-node-expr-functions.test.ts` 19、`ontology-hashes.test.ts` 3）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 799 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,719 tests / 694 文件**；pytest **4,921 passed / 51 skipped / 331 subtests**。
 - **覆盖率**：core 包均值 99.61/98.63/99.87/99.87；`node-expr.ts` 99.15/97.23/100/99.54、`sparql-functions.ts` 98.6/98.04/100/99.32、`hashes.ts` 100/100/100/100、`shapes.ts` 98.96/96.5/99.39/99.85、`conformance.ts` 99.37/98.12/100/100；`coverage:gate` **514 文件 × 4 维**（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,764 导出 / 2,239 有调用方 / 1,525 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,069,929 B（预算 1,128 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 726,490 B；`bundle-guard` core `./ontology` 98,752 B gzip（基线 98,590，+162）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98/98/98/0、core12 173/173/173/173/0、sparql 23/23/23/22/0/1（`pre-binding/shapesGraph-001` 规范允许 failure）、nodeexpr 284/284/284/284/0/0；发布候选证据重发匹配（7 packages、31 gates、publishable，core 381 文件 / 5,015,368 B / `036f9917cb21…`）；`pnpm check` exit 0。
+
+## 79 第 221 轮：SHACL 1.2 Inference Rules 落地
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| 规则读取 | `shapes.ts`：`ShaclRule`/`RuleSet`、`ShapesGraph.rules|ruleSets`、`readRule`（TripleRule/SPARQLRule、order/layer 小数、runOnce、condition 超类闭包、ruleProcessor 具名 problem）、规则节点移出 shape roots、`sh:ShapesGraph`/`sh:RulesGraph` 隐式 `sh:declare` 前缀 | 已落地 |
+| `executeRules` 调度 | `sh:layer` 升序 → `sh:order` 同快照组后合并 → `sh:runOnce` 先于迭代 → 迭代至不动点 32 pass 上限具名 failure；focus 多 owner 去重、deactivated 形状/规则跳过、`sh:condition` 含 class 超类形状 | 已落地 |
+| `sh:TripleRule` | `sh:subject`/`sh:predicate`/`sh:object` 节点表达式笛卡尔积；缺省 focus 单例 / global 空；过滤非良构（literal 主语/非 IRI 谓语）；表达式 failure/blocked 具名；重复位置具名 problem | 已落地 |
+| `sh:SPARQLRule` 与规则集蕴含 | `$this` 预绑定/global 不绑定；`sh:RuleSet`（`hasRule`、传递 `includesRuleSet`、`ruleProcessor` problem）；`sh:entailment sh:RulesEntailment` / RuleSet IRI（同现=全规则）接入 `validateShapes` 评估图 | 已落地 |
+| `sht:Infer` 一致性 | `conformance.ts`：列表/空列表 `rdf:nil`/`sht:Failure`/结果文件 IRI；空白节点双射回溯同构、triple term 递归；4 类未实现族具名 blocked（模板 4、`expectedPredicate` 3、`urn:graph:base` 1、`tempTriple` 1） | 已落地 |
+| 官方 inference-rules 套件 | 夹具 `shacl12-inference-rules` 59 文件（digest `c8f79094352491dd`）；基线 `tools/shacl-inference-rules-conformance-baseline.json` → **cases 49 / runnable 40 / partial 40/40 / full 40/40 / blocked 9 / failed 0**；`guard:shacl` 五套件全过 | 已落地 |
+| playground 空白节点身份 | `sparql-engine.ts` 以 `store.add` 注入 RDF/JS 项保留空白节点标签（替代 `store.load(serializeNTriples)` 的重铸），`run-once-blank-node-feed` 修复 | 已落地 |
+| 跨包/基线 | 导出普查 3,770 导出 / 2,240 有调用方 / 1,530 孤儿 / 34 组；`entry-guard` ontology 62 文件 1,096,610 B（预算 1,128 KiB）、playground `./node` 727,957 B；`bundle-guard` `./ontology` 100,985 B gzip（基线重发 100,985）；发布候选证据重发匹配（core 381 文件 / 5,094,345 B / `af0fa7d514e6…`） | 已落地 |
+| 文档 | cortex `docs/SHACL-CONFORMANCE.md` §14、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` Round 221；cortex-docs §236.421 / §81 / §79 / §118 / 附录 EE | 已落地 |
+
+- **读数**：`cortex-core` 2,899 tests / 122 文件（`ontology-rules.test.ts` 23）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 799 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,742 tests / 695 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
+- **覆盖率**：core 包均值 99.58/98.52/99.82/99.86；`shapes.ts` 98.79/96.44/98.93/99.8、`conformance.ts` 99.67/96.11/100/100；`coverage:gate` **514 文件 × 4 维**（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,770 导出 / 2,240 有调用方 / 1,530 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,096,610 B（预算 1,128 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 727,957 B；`bundle-guard` core `./ontology` 100,985 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98/98/98/0、core12 173/173/173/173/0、sparql 23/23/23/22/0/1、nodeexpr 284/284/284/284/0/0、rules 49/40/40/40/9/0；发布候选证据重发匹配（7 packages、31 gates、publishable）；`pnpm check` exit 0。
