@@ -1129,3 +1129,22 @@
 - **覆盖率**：包均值 core 99.68/98.81/99.86/99.89、playground 99.84/99.57/99.69/99.89；`shapes.ts` 98.89/96.31/99.35/99.76、`validation.ts` 99.46/97.75/100/100、`server.ts` 99.91/99.48/98.76/99.9；`coverage:gate` 511 文件 × 4 维（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,744 导出 / 2,222 有调用方 / 1,522 孤儿 / 34 组**（无新增导出）；`entry-guard` core ontology 59 文件 962,693 B（预算 995 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 726,490 B；`bundle-guard` core `./ontology` 85,148 B gzip（基线 83,418→85,148，+1,730）、根 62,943（+0）、`./isolation` 694；`guard:shacl` 1.0 98/98、1.2 173/173、SPARQL 23/23/23/22/0/1；发布候选证据重发匹配；`pnpm check` exit 0。
 
+
+## 77 第 219 轮：SHACL 1.2 Node Expressions 落地
+
+| 能力 | 证据 | 状态 |
+|---|---|---|
+| node-expression 库读取 | `node-expr.ts` `readNodeExpression`：常量/空/列表 + 23 个内置 `shnex:` 函数；多余谓词/重复参数/非 IRI 谓词/畸形列表/非常量成员具名 `problem`；未知函数 `problem`，`sparql:` 与命名空间外函数具名 `blocked` | 已落地 |
+| 求值与 failure 第三值 | `evaluateNodeExpression`（`NodeExprHost` 回调：`conforms`、`valuesForPath`）：failure 沿全部组合子原样传播；`compareNodeValues` SPARQL 全序（unbound < blank < IRI < literal；数值/日期/布尔/码点/termKey）；`sum` 整数 → `xsd:integer`、decimal → 缩放 BigInt `xsd:decimal`、其余 double，空表 `0^^xsd:integer`，非数值 failure | 已落地 |
+| 约束组件 | `IMPLEMENTED_COMPONENTS` 39→41：`sh:ExpressionConstraintComponent`（`sh:expression` 每 value 以 focusNode 为 focus、scope `{value}`，唯一 `true` 字面量通过）、`sh:NodeByExpressionConstraintComponent`（`sh:nodeByExpression` 每 value 以自身为 focus，输出须形状图内 well-formed shape IRI 否则 failure） | 已落地 |
+| `sh:values` 任意表达式 | `fill` 读 `sh:values` 为任意表达式，输出并入路径选中值节点；求值 failure 入 `ValidationReport.failures` | 已落地 |
+| 形状图 roots 收录 | 仅被 `shnex:{filterShape,findFirst,matchAll,nodesMatching}` 引用的形状纳入遍历 roots，`conforms` 可找到无 target/无 `rdf:type` 的形状 | 已落地 |
+| `UNREAD_FAMILIES` 收敛 | 删 `expression`（余 `sh:js`、`sh:target`）；`conforms` 缺陷修复（独立 `local` 失败数组承接内层 shape 失败，避免共享 `failures` 去重漏检） | 已落地 |
+| 官方 node-expr 套件 | 夹具 `tools/fixtures/shacl12-node-expr/`（119 .ttl，commit `1dcbcbdf7bb5`，digest `8ed6817c6607a398`）；基线 `tools/shacl-node-expr-conformance-baseline.json` → **cases 284 / runnable 149 / partial 149/149 / full 149/149 / blocked 135 / failed 0**；`guard:shacl --suite nodeexpr --check` | 已落地 |
+| 套件驱动 `sht:EvalNodeExpr` | `conformance.ts` `readNodeExprCase`/`runNodeExprCase`（`sht:nodeExpr`/`sht:focusNode`/`sht:ignoreOrder`/`sht:scope-*`/`sht:dataGraph`/`sht:shapesGraph`、`sht:Failure`、有序/无序/多重集比较） | 已落地 |
+| 跨包契约同步 | `cortex-memory` `ontology-gate.test.ts`：组件 41（含两新组件断言）、unread families `['sh:js','sh:target']` | 已落地 |
+| 文档与基线 | cortex `docs/SHACL-CONFORMANCE.md` §3/§12、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §6.4/§7.1；导出普查基线重生成（3,754/2,229/1,525/34 组）；bundle core `./ontology` 85,148→90,237 B gzip（+5,089）；`pnpm ledger:write` 重渲染（176 reached / 142 named by none）；发布候选证据重发匹配 | 已落地 |
+
+- **读数**：`cortex-core` 2,836 tests / 118 文件（`ontology-node-expr.test.ts` 30、`ontology-conformance.test.ts` 28、`ontology-shapes-reader.test.ts` 110）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 799 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,679 tests / 691 文件**。
+- **覆盖率**：包均值 core 99.68/98.75/99.87/99.90；`node-expr.ts` 97.44/95.56/100/99.14、`conformance.ts` 99.37/98.12/100/100、`shapes.ts` 98.96/96.48/99.39/99.85；`coverage:gate` 512 文件 × 4 维（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,754 导出 / 2,229 有调用方 / 1,525 孤儿 / 34 组**；`entry-guard` core ontology 60 文件 1,013,743 B（预算 995 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 726,490 B；`bundle-guard` core `./ontology` 90,237 B gzip（基线 85,148→90,237，+5,089）、根 62,943、`./isolation` 694；`guard:shacl` core cases 98 / runnable 98 / partial 98 / full 98 / blocked 0 / failed 0、core12 cases 173 / runnable 173 / partial 173 / full 173 / blocked 0 / failed 0、SPARQL cases 23 / runnable 23 / partial 23 / full 22 / blocked 0 / failed 1、nodeexpr cases 284 / runnable 149 / partial 149 / full 149 / blocked 135 / failed 0；发布候选证据重发匹配；`pnpm check` exit 0。
