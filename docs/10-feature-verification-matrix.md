@@ -1241,3 +1241,19 @@
 - **读数**：`cortex-core` 2,921 tests / 122 文件；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 837 / 76；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,802 tests / 699 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
 - **覆盖率**：`inference-svg.ts` 100/100/100/100、`graph-edit.ts` 100/100/100/100；`coverage:gate` **517 文件 × 4 维**（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,789 导出 / 2,254 有调用方 / 1,535 孤儿 / 34 组**；`entry-guard` ontology 62 文件 1,112,967 B（预算 1,128 KiB）、playground 根 58 文件 641,553 B、`./node` 68 文件 763,428 B；`bundle-guard` core `./ontology` 102,375 B gzip（不变）；`guard:shacl` 五套件不变（core 98/98、core12 173/173、sparql 23/23 full 22、nodeexpr 284/284、rules 49/49/0）；发布候选证据重发匹配（7 packages、publishable）；`pnpm check` exit 0。
+
+## 83. 第 225 轮：记忆卡片工作台 + 合并预览 + 浏览器同步客户端
+
+| 维度 | 交付 | 读数 / 证据 | 状态 |
+|---|---|---|---|
+| 卡片工作台 | `/cards` 写入/遗忘表单、回执/问题块、每卡遗忘按钮、合并表单、导航；`renderCardsPage(replica, outcome?)`、`CardWorkspaceOutcome` | `cards-view.test.ts` 6→11；`server.test.ts` +1 | 已落地 |
+| 合并预览 | `POST /cards/merge`（`parseCardReplicaText`、同名拒绝 422、只读）、`renderCardMergePage`、`cardMergeComponent` | `cards-view.test.ts`、`server.test.ts` +1（库文件字节不变） | 已落地 |
+| 浏览器同步 | `card-sync.ts`：`parseCardSyncAnswer`/`syncCardVault`/`cardSyncTransport` + 6 类型；合并应答 server 快照 | `card-sync.test.ts` 9 测；覆盖率 100/100/100/100 | 已落地 |
+| 端到端 | `openCardVault` + `cardSyncTransport(fetch)` 对真 `/api/cards/sync` | `server.test.ts` +1 | 已落地 |
+| 测试 | playground 856/77、全仓 **12,821 / 700** | pytest 4,922 / 51 / 331 | 已落地 |
+| 覆盖率 | `card-sync.ts`、`cards-view.ts` 100×4 | `coverage:gate` **518 文件 × 4 维**（30 exempt、0 ratcheted） | 已落地 |
+| 基线 | 导出普查 **3,801 / 2,260 / 1,541 / 34 组**（9 新名入 `playground-surface`）；`entry-guard` playground 根 59 文件 655,209 B、`./node` 68 文件 774,967 B；`bundle-guard` 不变；发布候选证据重发（playground 216 / 2,438,462 / `7d9295ac28f8…`，core 不变，publishable）；`manual:check` 112 例 | 已落地 |
+| 文档 | cortex `DESIGN-INGESTION-AND-PLAYGROUND.md` Round 225、`packages/cortex-playground/README.md`；cortex-docs §236.425 / §85 / §83 / §122 / 附录 II | 已落地 |
+
+- **读数**：`cortex-core` 2,921 tests / 122 文件；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 856 / 77；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,821 tests / 700 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
+- **门禁**：导出普查 **3,801 导出 / 2,260 有调用方 / 1,541 孤儿 / 34 组**；`entry-guard` ontology 62 文件 1,112,967 B（预算 1,128 KiB）、playground 根 59 文件 655,209 B、`./node` 68 文件 774,967 B；`bundle-guard` 不变；`guard:shacl` 五套件不变；`manual:check` 11 页 / 112 例 / 3 表（93/93）；发布候选证据重发匹配（7 packages、publishable）；`pnpm check` exit 0。

@@ -7405,3 +7405,9 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 - **竞品现状**：TopBraid EDG（SHACL 1.2 参考实现）在商业 IDE 中提供规则检查/调试，未公开无脚本 Web 逐应用推导图；pySHACL 0.40.2 仅 `sh:SPARQLRule` 文本级调试；Apache Jena、Eclipse RDF4J 无 SHACL 1.2 规则。图编辑方面，Protégé/EDG 依赖有状态项目会话；Jena `Graph`/`DatasetGraph` edits API 把变更记录留给宿主持久化；rdflib `Graph` 只保留最终三元组。四者均无「无状态单页 + 隐藏载体往返的多步编辑时间线」与「规则→focus→首个新增三元组的服务器端 SVG 推导图」。
 - **本仓形态**：`inference-svg.ts` 仿 `validation-svg.ts` 三列连接范式（680 宽、16 行上限、`<title>` 悬停全文、诚实 caption、全转义、无脚本）；图编辑以隐藏 `history` 字段携带 `GraphEditStep`（`MAX_GRAPH_HISTORY = 20`），`graphEditHistoryOf` 9 类具名错误、`history-full` 拒绝，页面 Step 时间线。
 - **验收**：`inference-svg.test.ts` 6、`graph-edit.test.ts` 18、`graph-edit-routes.test.ts` 11；两模块覆盖率 100/100/100/100；`coverage:gate` 517 文件（30 exempt、0 ratcheted）；导出普查 3,789/2,254/1,535/34；`pnpm check` exit 0；零新 npm 依赖。
+
+## 附录 II（2026-12-30）：记忆卡片工作台与双端同步竞品对照（§236.425）
+
+- **竞品现状**：Mem0 OpenMemory 管理台、Letta ADE 提供记忆条目的增删改与浏览器，形态是前端脚本 + 独立服务状态；Zep/Graphiti 的 memory inspector 只读展示条目与关系，不暴露合并冲突的逐条裁决（resolution、胜者 stamp、两侧原文）；Mem0 的 OSS 包不携带双端收敛协议审计页；Protege/EDG 类本体工具与卡片模型无关。四者均无「无脚本 multipart 表单 + 隐藏 id 写入/遗忘 + 只读合并预览（四组 id、冲突裁决、两侧原文）+ 可测试的浏览器 vault 同步编排」这一整套。
+- **本仓形态**：`/cards` 工作台（`renderCardsPage(replica, outcome?)`，`CardWorkspaceOutcome` 回执/问题联合）；`/cards/merge` 只读预览（`renderCardMergePage`、`cardMergeComponent`）；`card-sync.ts`（`parseCardSyncAnswer` 5 类拒绝、`syncCardVault` 合并 server 快照、`cardSyncTransport` fetch 形态）；与 `openCardVault`/`openCardFile`/`POST /api/cards/sync` 构成双端闭环。
+- **验收**：`card-sync.test.ts` 9、`cards-view.test.ts` 11、`server.test.ts` +3（端到端走真路由）；`card-sync.ts`/`cards-view.ts` 100/100/100/100；`coverage:gate` 518 文件（30 exempt、0 ratcheted）；导出普查 3,801/2,260/1,541/34；`pnpm check` exit 0；零新 npm 依赖。

@@ -2353,3 +2353,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：playground 837 tests / 76 文件、全仓 12,802 / 699；pytest 4,922 passed / 51 skipped / 331 subtests；`inference-svg.ts` 与 `graph-edit.ts` 100/100/100/100；`coverage:gate` 517 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,789 / 2,254 / 1,535 / 34 组；`pnpm check` exit 0；成本 ¥0（累计 ¥1090.109243）。
 
 **风险与决策**：历史随表单往返而非服务端会话，保持无状态与无时钟；步骤序号由位置重算，避免伪造；`history-full` 以拒绝而非静默丢弃最旧步保证审计诚实；推导图上限与校验报告同构（16 行），caption 始终给出全量计数。
+
+## 85. 第 225 轮计划（playground 记忆卡片工作台 + 合并预览 + 浏览器同步客户端）
+
+**研究结论**：
+1. R224 后门户的 `/cards` 仍是只读页：用户能看卡片但不能写入/遗忘，也没有双端合并的审计视图。竞品（Mem0 OpenMemory 管理台、Letta ADE、Zep 的 memory inspector、OpenMemory UI）都把「写/忘/看合并」放在管理面；本仓受无脚本约束，正确做法是把三个动作全部落成 multipart 表单，服务端重新渲染同一页并给出具名回执或具名拒绝，不引入会话状态。
+2. 合并预览是双端协同的关键审计面：上传一份对端 replica JSON，读 `parseCardReplicaText` 校验，禁止与服务端同名 replica，用 `mergeCardReplicas` 计算并只读渲染四组 id、逐冲突的裁决（resolution、胜者 stamp、两侧原文/forgotten）与收敛后卡片；页面明确声明「未写入」。`cardMergeComponent` 只承载四个计数，文本在组件树外 `escapeHtml`。
+3. 浏览器侧缺的是把 `openCardVault` 与 `POST /api/cards/sync` 接起来的编排：`syncCardVault(vault, transport)` 读本地 replica → 经 transport 发送 → `parseCardSyncAnswer` 校验应答（client 必须同名本 vault、server 必须异名、两侧必须是合法 replica，逐条具名错误）→ 把应答的 **server** 快照经 vault 的排队 `sync` 合并回去（不能用 client：client 与本 vault 同名，`mergeCardReplicas` 按设计拒绝同名合并；server 快照是对端快照，合并语义对称，且 vault 在锁内重合并所以在途本地编辑不会丢）。`cardSyncTransport(fetcher, url='/api/cards/sync')` 提供 fetch 形态的 JSON POST，非 2xx 以 `HTTP <status>: <error 或原文>` 具名抛错，2xx 非 JSON 具名列错。
+4. 门户表单动作契约：`POST /cards`（`action` 必须 write/forget，否则 400；非 multipart 400；write 的 tags 以逗号/空白切分且重复由 `putCard` 具名拒绝；卡片问题 → 422 重渲染工作台页 + problems 列表）；`POST /cards/merge`（复用 `readStudioForm` + `requireUploadFile`；畸形 replica/同名 replica → 422 工作台页具名）；成功回执写 `<p class="pg-notice">`。
+5. 工作室导航补 `/cards` 与 `/sparql` 链接，门户入口才完整。
+
+**步骤**：① `cards-view.ts` 增 `cardMergeComponent`；② 新建 `card-sync.ts`（`parseCardSyncAnswer`/`syncCardVault`/`cardSyncTransport` + 6 类型）；③ `portal.ts`：`renderCardsPage(replica, outcome?)` 增写入/遗忘表单、回执/问题块、每卡遗忘按钮、合并表单与导航；新增 `renderCardMergePage`、`CardWorkspaceOutcome`、`cardListHtml`/`cardIdList`/`conflictHtml`/`cardOutcomeHtml`/`cardProblemList` 与 `pg-*` 样式；④ `server.ts`：`readCardForm`/`tagsOf`、`POST /cards` 与 `POST /cards/merge` 路由；⑤ `studio.ts` 导航；⑥ `index.ts` 导出；⑦ 测试：新建 `card-sync.test.ts`（9），`cards-view.test.ts` 6→11（表单/回执/问题/合并组件/合并页/空态/forgotten 胜者/拒绝渲染），`server.test.ts` +3（表单写入遗忘与各类 400/422、合并预览只读与拒绝、vault 经 HTTP transport 端到端同步）；⑧ 基线：导出普查 rationale 追加 `Update (round 225)` 并重建（3,801 / 2,260 / 1,541 / 34 组）；`entry-guard` playground 根 59 文件 655,209 B、`./node` 68 文件 774,967 B；`bundle-guard` 不变；重发发布候选证据（playground 216 / 2,438,462 B / `7d9295ac28f8…`）；⑨ 文档：cortex `DESIGN-INGESTION-AND-PLAYGROUND.md` Round 225、`packages/cortex-playground/README.md`（+2 可编译示例）；cortex-docs §236.425 / §85 / §83 / §122 / 附录 II；⑩ `pnpm check` 全绿、Lambertyan 两仓提交推送、CI 全绿、告警清零。
+
+**验收读数**：playground 856 tests / 77 文件、全仓 12,821 / 700；pytest 4,922 passed / 51 skipped / 331 subtests；`card-sync.ts` 与 `cards-view.ts` 100/100/100/100；`coverage:gate` 518 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,801 / 2,260 / 1,541 / 34 组；`manual:check` 11 页 / 112 例 / 3 表（93/93）；`pnpm check` exit 0；成本 ¥0（累计 ¥1090.109243）。
+
+**风险与决策**：同步合并的是应答的 server 快照而非 client（同名合并按协议被拒，且必须在 vault 锁内重合并）；合并预览只读，真实写入仍走 `/api/cards/sync`；预览拒绝态的 detail 借用 `CardProblem.kind='bad-field'`，与 `putCard` 的具名措辞一致；表单 textarea 文本与其余字段同被 trim（与既有表单读取器一致），正文的 `<`/`&` 由页面转义保留。
