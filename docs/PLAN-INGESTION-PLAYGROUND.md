@@ -2303,3 +2303,20 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 5. 诚实口径：本次实现 40/49 runnable、9 blocked（4 `sh:SPARQLRuleTemplate`、3 `sh:expectedPredicate`、1 `urn:graph:base`、1 `sh:tempTriple`），不伪通过不伪失败。
 
 **步骤**：① `shapes.ts`：`ShaclRule`/`RuleSet` 类型、`ShapesGraph.rules|ruleSets`、`ENT_RULES_ENTAILMENT`、`prefixDeclarations` 扩隐式 declare、`conditionIdsOf` 超类闭包、`readRule` 重写（TripleRule/SPARQLRule/ruleProcessor/order/layer/runOnce/condition）、规则节点移出 shape roots、`executeRules` 全量实现（层/序/同快照/runOnce/focus 去重/condition/TripleRule/SPARQLRule/32 pass 上限）、`validateShapes` 接 RulesEntailment 与 RuleSet；② `conformance.ts`：`InferCase`/`readInferCase`（列表/空/`sht:Failure`/结果文件）、`inferredMatches` 空白节点回溯同构 + triple term、`inferenceBlockedReason`、`runInferCase`、suite 读取/执行接线；③ `tools/shacl-core-snapshot.py` rules 套件 + 夹具 `shacl12-inference-rules`（59 文件，digest `c8f79094352491dd`）；`tools/shacl-conformance.mjs` rules 套件 + baseline；`guard:shacl` 五套件；`test_shacl_snapshot_suites.py` 更新；④ `playground/src/node/sparql-engine.ts` 改 `store.add` 保留空白节点标签；⑤ 测试：新建 `ontology-rules.test.ts`（23），对齐 `ontology-sparql.test.ts` 两条旧断言；⑥ 基线：导出普查重建（3,770/2,240/1,530/34 组，5 新类型入 `ontology-public-surface`）、`bundle-guard` core `./ontology` 100,985 B gzip；`pnpm ledger:write`；重发 `evidence/release-candidate-0.1.0.json`（core 381 文件 / 5,094,345 B / `af0fa7d514e6…`）；⑦ 文档：cortex `docs/SHACL-CONFORMANCE.md` §14、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` Round 221；cortex-docs §236.421/§81/§79/§118/附录 EE；⑧ `pnpm check` 全绿、密钥扫描、Lambertyan 署名两仓提交推送、CI 全绿与告警清零复核。
+
+## 82. 第 222 轮：SHACL 1.2 inference rules 收尾（expectedPredicate / tempTriple / SPARQLRuleTemplate / urn:graph:base）
+
+**目标**：把 R221 留下的 4 族 9 个 blocked 用例做到真实通过，使 SHACL 1.2 inference-rules 套件 49/49 runnable、0 blocked，规范轴零缺口。预算 ¥0，无新 npm 依赖，读者层 DeepSeek 不变。
+
+**发现（规范 §3.8 / §7 / §11.1 / §12，W3C WD 2026-12-18）**：
+1. `sh:expectedPredicate`：派生三元组在每层首轮迭代前用 evaluation 图计算一次，层末删除（同层规则也推断者保留）；派生值节点 = `sh:values` 输出，仅当图值与 `sh:values` 输出皆空才用 `sh:defaultValue`。
+2. `sh:tempTriple`：推断结束统一识别（先全量识别后删），删除三元组与 reifier 注解；`sh:tempTriple false` 与非法 `rdf:reifies` 对象不动。
+3. `sh:SPARQLRuleTemplate`：模板是类（`rdfs:subClassOf sh:Rule`），实例是规则；参数值按参数名预绑定；缺必选具名 failure，可选缺失保持未绑定；实现需把参数节点/模板类/实例移出 shape roots，并把模板实例纳入全局规则识别与 `rdfs:subClassOf` 传递闭包。
+4. `urn:graph:base`：默认图=evaluation 图，命名图 `urn:graph:base`=基图；`QueryRequest` 增可选 `base`，playground 绑定载入命名图。
+5. `sh:unit`：SHACL 1.2 Core §8.5 的非验证注解，归 informative（与 `sh:name`/`sh:description` 同类）。
+
+**步骤**：① `query-port.ts`：`QueryRequest.base?` + 契约注释；② `shapes.ts`：`ShaclRule.expectedPredicates|bindings`、`discoverRuleTemplates`（模板/参数/规则类闭包）、`readRule` 模板实例分支与 expectedPredicate、roots 清理、全局规则含模板实例、`deriveExpected`、层末派生清理、`temporaryTriples` 与末段清理、`QueryRequest.base` 穿透、`unit` informative；③ `conformance.ts`：删除 `inferenceBlockedReason`；④ playground `sparql-engine.ts`：`BASE_GRAPH` 常量 + `addQuads(..., graph)`；⑤ 基线 `tools/shacl-inference-rules-conformance-baseline.json` 49/49/0；⑥ 测试：`ontology-rules.test.ts` 23→40（派生/层/默认/failure/临时三元组/模板参数与畸形声明/子类/全局实例/base/unit），`shacl-sparql.test.ts` +2（base 图）；⑦ 文档：cortex `docs/SHACL-CONFORMANCE.md` §15、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` Round 222；cortex-docs §236.422 / §82 / §80 / §119 / 附录 FF；⑧ 重发 `evidence/release-candidate-0.1.0.json`；⑨ `pnpm check` 全绿、Lambertyan 两仓提交推送、CI 全绿、告警清零。
+
+**验收读数**：rules 49/49 runnable、full 49/49、0 blocked、0 failed；core 122 文件 2,915 tests；全仓 12,760 / 695；pytest 4,922 passed / 51 skipped；`shapes.ts` 98.79/96.35/98.01/99.82；`conformance.ts` 100/96.15/100/100；`coverage:gate` 514 文件（30 exempt、0 ratcheted）；`bundle-guard` core `./ontology` 101,976 B gzip（基线 100,985，+991 <2%）；`entry-guard` ontology 62 文件 1,108,760 B（预算 1,128 KiB）；导出普查不变；`pnpm check` exit 0。
+
+**风险与决策**：`base` 字段为可选、向后兼容，不破坏任何既有端口实现；模板参数用预绑定变量而非文本替换，避免注入与字面量转义问题；`sh:unit` 归类依据 Core §8.5 文本，不放宽任何验证语义。下一轮候选：MR/S1 复刻消融（需预算）或 playground 规则推导调试视图/browser 轴（¥0）。

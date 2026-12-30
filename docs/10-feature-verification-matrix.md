@@ -1184,3 +1184,23 @@
 - **读数**：`cortex-core` 2,899 tests / 122 文件（`ontology-rules.test.ts` 23）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 799 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,742 tests / 695 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
 - **覆盖率**：core 包均值 99.58/98.52/99.82/99.86；`shapes.ts` 98.79/96.44/98.93/99.8、`conformance.ts` 99.67/96.11/100/100；`coverage:gate` **514 文件 × 4 维**（30 exempt、0 ratcheted）。
 - **门禁**：导出普查 **3,770 导出 / 2,240 有调用方 / 1,530 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,096,610 B（预算 1,128 KiB）、playground 根 55 文件 607,989 B（预算 641 KiB）、`./node` 65 文件 727,957 B；`bundle-guard` core `./ontology` 100,985 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98/98/98/0、core12 173/173/173/173/0、sparql 23/23/23/22/0/1、nodeexpr 284/284/284/284/0/0、rules 49/40/40/40/9/0；发布候选证据重发匹配（7 packages、31 gates、publishable）；`pnpm check` exit 0。
+
+## 80. 第 222 轮：SHACL 1.2 inference rules 收尾（49/49 runnable，0 blocked）
+
+| 维度 | 交付 | 读数 / 证据 | 状态 |
+|---|---|---|---|
+| 规则语义 | `sh:expectedPredicate` 层首派生、`sh:defaultValue` 条件使用、层末删除（同层推断保留） | `expectedPredicate-{example,also-inferred,layers}` 通过；单测 6 条 | 已落地 |
+| 规则语义 | `sh:tempTriple` 末段识别并删三元组与新 reifier 注解（先识别后删） | `temp-triples-example` 通过；单测 3 条（共享 reifier/未标记/非法对象） | 已落地 |
+| 规则语义 | `sh:SPARQLRuleTemplate` 模板发现、参数预绑定、可选/必选、畸形声明、子类、全局实例 | 4 用例全过；单测 5 条 | 已落地 |
+| 规则语义 | `urn:graph:base` 命名图：`QueryRequest.base` + playground `BASE_GRAPH` | `base-graph` 通过；playground 2 测 | 已落地 |
+| 读取一致性 | `sh:unit` 归 informative（Core §8.5） | `Multiply` 用例由 blocked 转 full；单测 1 条 | 已落地 |
+| 一致性 | `conformance.ts` 删除 blocked 扫描器 | `rules` 49/49/0；`core` 98/98/0、`core12` 173/173/0、`nodeexpr` 284/284/0、`sparql` 23/23（full 22） | 已落地 |
+| 基线 | `tools/shacl-inference-rules-conformance-baseline.json` 40→49 / blocked 9→0 | `guard:shacl` 五套件全过 | 已落地 |
+| 测试 | `ontology-rules.test.ts` 23→40；`shacl-sparql.test.ts` +2 | core 2,915 / 122；playground 801 / 72；全仓 12,760 / 695 | 已落地 |
+| 覆盖率 | `shapes.ts` 98.79/96.35/98.01/99.82；`conformance.ts` 100/96.15/100/100 | `coverage:gate` 514 文件 × 4 维（30 exempt、0 ratcheted） | 已落地 |
+| 跨包/基线 | 导出普查 3,770 / 2,240 / 1,530 / 34 组；`entry-guard` ontology 1,108,760 B（预算 1,128 KiB）、playground `./node` 728,527 B；`bundle-guard` `./ontology` 101,976 B gzip（+991 <2%）；发布候选证据重发（core 381 文件 / 5,128,501 B / `a2c8528931bc…`，31 gates、publishable） | 已落地 |
+| 文档 | cortex `docs/SHACL-CONFORMANCE.md` §15、`docs/DESIGN-INGESTION-AND-PLAYGROUND.md` Round 222；cortex-docs §236.422 / §82 / §80 / §119 / 附录 FF | 已落地 |
+
+- **读数**：`cortex-core` 2,915 tests / 122 文件（`ontology-rules.test.ts` 40）；`cortex-memory` 2,574 / 183；`cortex-eval` 4,652 / 198；`cortex-io` 1,109 / 76；`cortex-playground` 801 / 72；`cortex-ai` 514 / 29；`cortex-storage` 195 / 15；全仓 **12,760 tests / 695 文件**；pytest **4,922 passed / 51 skipped / 331 subtests**。
+- **覆盖率**：`shapes.ts` 98.79/96.35/98.01/99.82、`conformance.ts` 100/96.15/100/100；`coverage:gate` **514 文件 × 4 维**（30 exempt、0 ratcheted）。
+- **门禁**：导出普查 **3,770 导出 / 2,240 有调用方 / 1,530 孤儿 / 34 组**；`entry-guard` core ontology 62 文件 1,108,760 B（预算 1,128 KiB）、playground 根 55 文件 607,989 B、`./node` 65 文件 728,527 B；`bundle-guard` core `./ontology` 101,976 B gzip（基线 100,985）、根 62,943、`./isolation` 694；`guard:shacl` core 98/98/98/98/0、core12 173/173/173/173/0、sparql 23/23/23/22/0/1、nodeexpr 284/284/284/284/0/0、rules **49/49/49/49/0/0**；发布候选证据重发匹配（7 packages、31 gates、publishable）；`pnpm check` exit 0。
