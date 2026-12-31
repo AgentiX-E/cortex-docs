@@ -1,7 +1,7 @@
 {
   "schema": "cortex-release-candidate/1",
   "candidate": "0.1.0",
-  "generated": "2026-12-30",
+  "generated": "2026-12-31",
   "node": "v22.22.3",
   "packageManager": "pnpm@9.15.0",
   "signal": {
@@ -81,8 +81,8 @@
       "name": "@agentix-e/cortex-memory",
       "version": "0.1.0",
       "files": 213,
-      "unpackedBytes": 4172487,
-      "digest": "4705557fa0521ed9ebcc75822330142643eeced7502cb781244e94d1235bf653"
+      "unpackedBytes": 4192740,
+      "digest": "1b33f7ff718a1474fc5a4a2429e543b8978d2bdeaea1538bca861c0aed888a51"
     },
     {
       "name": "@agentix-e/cortex-io",

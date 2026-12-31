@@ -7441,3 +7441,13 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 聚合 | 按维度 count/sum/min/max，按名或按 key 分组 | 图表聚合 | 图表聚合 | 无内建 |
 | 内容边界 | 只显示记录属性，契约不携带 prompt/证据/答案文本 | 常含完整 prompt | 常含完整 prompt | 文本日志 |
 | 数据出口 | `/api/observability` JSON 快照 | API | API | — |
+
+## 附录 LM：逐决策写闸与阶段化检索 span 竞品对照（第 229 轮）
+
+| 能力 | Cortex（R230 残余补齐） | Zep/Graphiti | Mem0 | Langfuse/LangSmith |
+| --- | --- | --- | --- | --- |
+| 检索过滤/重排子 span | `retrieve.filter`（in/out、scope/policy、refusal）+ `retrieve.rerank`（kind、in/out） | 无公开契约，内部日志 | 无公开契约 | 外部平台追踪，需 SDK 接入 |
+| 写闸逐候选决策 | `write.gate`（decision/value/threshold）父接 `admit`（turns/admitted/rejected/reason） | 无对应公开信号 | 记忆增删日志 | 仅作为自定义事件 |
+| 提示装配观测 | `prompt.build`（route、chars、evidence.count、stable.chars、augment.providers） | 无 | 无 | prompt 全文上报（含内容） |
+| 夜间巩固 | `consolidate`（items.in/out、removed、merged） | 社区摘要任务日志 | 无 | 无 |
+| 内容边界 | 仅计数/闭集词/错误类名，不携带正文 | 日志依赖宿主 | 依赖宿主 | 常含完整 prompt/响应 |

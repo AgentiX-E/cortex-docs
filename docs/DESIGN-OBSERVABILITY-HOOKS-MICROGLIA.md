@@ -991,3 +991,32 @@ message 丢弃，适配器改为 `OK` 不带 message（符合规范），ERROR �
 35 组**（`no new orphans beyond the recorded baseline`）；`entry-guard` 全部通过（playground 根
 61 文件 678,166 B / node 70 文件 798,488 B）；`assemble-coverage` 46 字段 40 转发 6 解释 0 open；`manual:check` 12 页 / 114 例 / 97/97 选项（新增 AssembleOptions 两行并修复表内空行）。
 累计成本不变 **¥1090.109243**，无 npm 发布。
+
+---
+
+## 13. 实施进展（R230 残余 span 清零，第 229 轮）
+
+本轮补齐 R230 登记的全部 6 个残余 memory 信号（设计 §3.3 目录中仅剩 `cortex.shacl.validate` 尚未发射，登记至后续轮次），工程 **¥0**，并同步启动跨仓付费步骤 P-S1（microglia R486 预注册确认）。
+
+| 信号 | 状态 | 落地方式与属性 |
+| --- | --- | --- |
+| `cortex.memory.retrieve.filter` | 已接线 | `#retrieveScoped` 内以 `applyScope` 为边界，父 span 为 `cortex.memory.retrieve`；属性 `cortex.candidates.in/out`、`cortex.visibility.scope`(`provided/absent`)、`cortex.visibility.policy`(`none/port`)、`cortex.outcome`(`ok`/scope 拒绝词/`error`)、`error.type`；范围拒绝为 error+refusal，`ScopeError` 抛错分支 `filter-failed` 并重抛 |
+| `cortex.memory.retrieve.rerank` | 已接线 | 覆盖词法重排（评分+排序+`k` 截断）；属性 `cortex.rerank.enabled=true`、`cortex.rerank.kind=lexical`、`cortex.candidates.in/out`；仅当过滤成功时发射 |
+| `cortex.memory.prompt.build` | 已接线 | 位于 `#consult` 单入口（覆盖 citation 指令与 stable 增强块）；属性 `cortex.route`、`cortex.prompt.chars`（最终发给 reader 的字节长度）、`cortex.evidence.count`（已交付证据条数）、`cortex.stable.chars`（stable 块字符数，无增强为 0）、`cortex.augment.providers`（贡献增强的 provider 数）；span 在调用 reader 前结束，不包含模型耗时 |
+| `cortex.memory.admit` | 已接线 | `#admitObserved` 覆盖平铺路线、分组路线与 `answerSessions` 三处准入；属性 `cortex.turns`、`cortex.admitted`、`cortex.rejected`、`cortex.reason`（`ok`/`empty`/`write-gate`），失败带 `cortex.outcome=error` 与 `error.type=admit-failed` |
+| `cortex.memory.write.gate` | 已接线 | `AdmissionOptions.onDecision` 逐候选回调（内核保持纯函数，回调可选）；仅当 observer 非 no-op 时发射，父 span 为对应 `cortex.memory.admit`；属性 `cortex.decision`(`admitted/rejected`)、`cortex.value`、`cortex.threshold` |
+| `cortex.memory.consolidate` | 已接线 | `NightlyInductionOptions.telemetry`（可选，缺省 no-op 零分配）；包住 `run()`，属性 `cortex.items.in`、`cortex.items.out`（剔除 retired 后的活跃事实）、`cortex.removed`（superseded 跳过数）、`cortex.merged`（聚入共享 schema 的合并数 = 成员数 − 簇数）、`cortex.outcome`、`error.type` |
+
+**观察器扩展**：`MemoryObserver.span` 增加可选第 4 参 `parent?: TraceContext`（显式父上下文，仍不使用 AsyncLocalStorage）；`MemoryObserver.enabled` 暴露是否挂载真实 telemetry，使逐决策 span 在无宿主 telemetry 的默认路径上零分配；`MEMORY_SIGNALS` 新增 6 个信号名常量。
+
+**与设计/上轮的差异（如实登记）**：
+
+1. `retrieve.filter` / `retrieve.rerank` 作为公开 `retrieve()` 检索路径的 `retrieve` 子 span；回答路径中 `#relevanceFor` 的索引排序（嵌入/交叉编码器）不在 `retrieve` 调用栈内，未新造父 span，保持设计"子阶段"的边界。
+2. `prompt.build` 记的是最终 reader 提示（含 citation 指令与 stable 块），因此每个 reader 咨询各一条（重试/第二视角/审计各一条），对应设计"提示装配（含 stable block / augmenter）"。
+3. `write.gate` 为逐候选 span（设计列了单数 `decision/value/threshold`）；`admit` 为每次准入一条汇总 span，平铺与分组路径均已覆盖。
+4. `cortex-core` 的 `consolidate()`（FSRS 巩固）仍无生产调用方（已知缺口，非本轮范围）；本轮 `cortex.memory.consolidate` 落在生产装配的夜间归纳引擎 `NightlyInduction.run()`。
+5. `NightlyInductionOptions.telemetry` 为新增可选字段；`assembleMemory` 不构造 `NightlyInduction`，宿主自行传入（与 `induction` 选项一致）。
+
+**测试与门禁**：新增 `stage-telemetry.test.ts` 13 测与 `observe.test.ts` 1 测（共 14 测）；cortex-memory **187 文件 / 2,620 tests** 全绿，包覆盖率统计 99.79 / 99.60 / 99.90 / 99.88，`coverage:gate --package cortex-memory` ok（67 文件、31 exempt、0 ratcheted），`memory.ts`/`observe.ts`/`admission.ts`/`induction/engine.ts` 均为 100/100/100/100。`manual:check` 12 页 / 114 例 / 97/97；`ledger:check`、`guard:entry`、`guard:assemble`、`census:check` 通过。手册 §6.1.4/§6.1.5 补 `NightlyInductionOptions.telemetry` 与内存信号清单说明。
+
+**P-S1 跨仓预注册确认（已由并发行完成）**：microglia `99e3c6b`（2026-12-31 08:36 CST）提交 R486 结果——两臂新抽 500 题，baseline `cortex-notes-window-stem-time` 394/500（78.8%）vs treatment `cortex-notes-window-stem-time-polarity` 393/500（78.6%），Δ −0.2pp，12 gains / 13 losses，exact McNemar p = 1，95% CI [−2.00, +1.65]pp；drift +1.6 / −1.6pp 在 ±2.5 内，1997 calls，¥4.6815 ≤ ¥6.4 ceiling，replay ok → 按预注册规则 **retire**（极性读取的 +3.0pp 不复现，不再购买第三次运行）。因此 R428 的 microglia 增益声明退役，不执行 P-S2；microglia 集成停在「通用端口 + 宿主桥接契约」，不宣称准确率增益。本轮会话因本地未先同步 microglia 新提交而重复派发了两条 `memory-lanes`（01:10–01:30 UTC，已取消）；R486 官方结果与 ¥4.6815 计入已确认成本，重复派发的不可观测部分支出上限 ¥7.4（两支 LLM 各 ¥3.2 + embedding 各 ¥0.5），待对账。
