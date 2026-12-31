@@ -2413,3 +2413,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：CommonMark 652/652（mismatch 空）；live 7/7（`persistsAcrossRestart: true`、`converged: true`，页面 151,097 B、脚本 143,919 B）；tools pytest 4,948 passed / 54 skipped / 331 subtests；cortex-io 1,123 / 77、全仓 13,012 / 716；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,897 / 2,328 / 1,569 / 36 组；`guard:entry` playground 64 文件 710,196 B、`./node` 73 文件 831,345 B；`guard:bundle` 0 增量；`guard:install` 8 包 1,716 文件 6,820 KiB（io 360 / 956 KiB）；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85（415 文档）；发布候选 `matches`（8 包、31 门、publishable；io 360 / 4,076,654 B / `1c4ecc039bdd…`；playground 231 / 2,611,128 B / `c163816f4c2a…`）；`pnpm check` exit 0；成本 ¥0（累计 ¥1,090.109243）
 
 **风险与决策**：容器模型保持输出契约不变（preamble/section-N 与 span 码点），只改分段；实时页脚本哈希随构建变化，探针与测试从工具输出解析并校验 CSP 一致；Chromium 探针在 CI 通过 `CORTEX_RESULTS_LIVE` 写 fresh 读数再与提交证据比对，防止覆盖；`createPlaygroundHandler` 离开账本后在基线 rationale 追加说明而非删除历史。
+
+## 89. 第 234 轮：playground 实时双端页「Ask the memory」浏览器内问答（10 检查）
+
+**研究结论**：
+1. 产品侧缺口不在「有没有问答算法」而在「门户里能不能用」：`askKnowledge` 是已测试的确定性抽取式问答（停用词过滤、词频排序、top-3 引用），但第 233 轮实时页只展示卡片与同步；把 `askKnowledge` 打进同一份 CSP 固定的单文件脚本即可让「双端合并后的记忆可直接被提问并注明引用」成为浏览器内闭环，不需要新的包源码、不增加导出、不改 dist。
+2. 墓碑语义必须在提问前强制：`askKnowledge` 本身不认墓碑，页面按 `card.deleted !== true` 过滤段落，才能保证「忘记的卡既不被读也不被引用」；探针用「忘记并同步后 `browser alpha` → `no-match`、`answer: null`、无引用」直接量到此性质。
+3. 引用是 top-3 而非单一：同步后 `which server note?` 命中 `server-b`（score 2）与 `live-a`（score 1，仅命中 `note`），`citations` 为 `['server-b','live-a']`；检查应断言「首选引用是 `server-b`」而不是「引用恰为单元素」，否则会把正确行为判成失败。
+4. 探针等待用确定性计数（`window.__asked` 递增）而不是文本轮询，避免「上一次答案文本还在 DOM 里」就把新问题误判为已完成。
+5. 文档债也是产品债：设计文档 §7.4 的「no Q&A or ontology-reasoning view yet」已与代码不符（`POST /api/qa`、`qaComponent`/`renderQaPage`、`reasonOntology`/`reasoningComponent`/`renderReasoningPage` 均在），本轮更正为真实缺口（门户问答页面路由、推理组件路由）。
+
+**步骤**：① `tools/playground-live.mjs` 导入 `askKnowledge`，新增 `#ask-form`/`#ask-question`/`#ask`/`#answer`/`#citations` 与 `ask()`（过滤墓碑、渲染答案/引用、写 `window.__lastAnswer`/`window.__asked`），更新头部注释与脚注；② `packages/cortex-playground/test/browser/live-probe.mjs` 新增 `ask()` 辅助与 3 项检查（共 10 项），`facts` 增三个答案；③ 重跑探针生成 `live-run.json`（10/10，`persistsAcrossRestart: true`、`converged: true`）；④ `tools/__tests__/test_playground_live.py` 增控件与标题断言；⑤ `packages/cortex-playground/README.md` 的 Live 段更新；⑥ `cortex` 仓 `docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §7.4 更正 + §39；⑦ cortex-docs：`docs/04` §236.434、`docs/07` §131、`docs/05` 附录 LR、§89；⑧ `pnpm check` 全绿；⑨ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：live 探针 **10/10**（页面 154,123 B、脚本 146,407 B、SHA-256 `dxnH3wgJuh/hzLo+g4l5JwICyHndeDuMqNoz+NR2mKI=`，`persistsAcrossRestart: true`、`converged: true`）；`test_playground_live.py` 3 测通过；`pnpm check` exit 0；tools pytest 4,948 passed / 54 skipped / 331 subtests；cortex-io 1,123 / 77、全仓 13,012 / 716；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,897 / 2,328 / 1,569 / 36 组；`guard:install` 8 包 1,716 文件 6,820 KiB；发布候选重发 `matches`（8 包 31 门 publishable；playground README 更新使包摘要变为 231 文件 / 2,611,500 B / `0b1d58873c5b6c8d…`，io 不变 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：不新增导出、不改包源码（dist 未变），因此导出普查与 entry/bundle 守卫不变；但 playground README 在包文件内，发布候选证据需重发（playground 摘要 `c163816f4c2a…` → `0b1d58873c5b6c8d…`，字节 2,611,128 → 2,611,500）；CSP 仍为单脚本 SHA-256，页面新增表单由 `preventDefault` 处理且 `form-action 'none'` 不变；引用语义为 top-3，检查断言首选引用而非唯一引用；`window.__asked` 为探针专用调试钩子，与第 233 轮的 `window.__synced` 同模式。
