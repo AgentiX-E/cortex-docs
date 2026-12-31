@@ -7553,3 +7553,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 部署与边界 | 单包 Node、无脚本页面、无外部进程、零成本 | JVM 库/服务 | 桌面或 Web 服务端 | 独立 RL 规则引擎 | 工具库脚本 |
 
 说明（检索日 2026-12-31）：W3C OWL 2 Profiles 表 4–9 定义 `prp-spo1`（子属性链式传递）与 `cls-com`（不相交类矛盾）；OWL API `Reasoner` 接口提供 `getEquivalentClasses`、`getInconsistentClasses`、`getSuperClasses`；HermiT 以 hypertableau 实现并声明通过 OWL 2 直接语义一致性测试；pg_ripple 公开的 OWL 2 RL 套件报告 66 条规则中 62 条通过（93.9%），余下 XFAIL 为 `prp-spo2`、`scm-sco`、`eq-diff1`、`dt-type2`。与它们相比，Cortex 本轮三条公理是**声明式闭包与检测**（方向与 RL 规则子集一致），不含 `owl:AllDisjointClasses` 列表、属性链、类表达式、基数/特征与 DL tableau；因此 DL 推理深度仍非 SOTA，但本轮把上一轮「等价类与不相交不推理、仅计 ignored」的缺口推进为「可核对的等价分组、子属性收紧与不相交矛盾检测」，并以七项 metrics 与两徽标把结果显式化。补齐剩余 DL 深度的路径仍是接入 `cortex-core/ontology` 的 closure/shapes 或以 OWL API 离线基准校验，而非自研 tableau。
+
+## 附录 LW：门户 `owl:AllDisjointClasses` 列表展开与问答证据面板（span 高亮）与竞品对照（第 239 轮）
+
+| 能力 | Cortex（第 239 轮） | OWL API / Protégé | HermiT / Pellet / ELK | RAG 问答门户（LlamaIndex / Haystack 模板、Perplexity 类） |
+| --- | --- | --- | --- | --- |
+| n 元不相交公理 | `readOntologySource` 把 `owl:AllDisjointClasses` 的 `owl:members` RDF 列表（`rdf:first`/`rdf:rest` → `rdf:nil`）走通，具名成员两两写成对称 `owl:disjointWith`，与二元 `owl:disjointWith` 同一矛盾判据；Turtle 与 RDF/XML 同源同文档；不处理类表达式成员与 `owl:AllDisjointProperties` 列表 | 按 W3C 映射表 1 把 n 元 `DisjointClasses` 解析为 `OWLDisjointClassesAxiom`，`getDisjointClasses` 可取全部成员（含类表达式），序列化可选列表或逐对 | 完整一致性判定与解释，列表与逐对写法等价 | 不涉及 |
+| 列表记账 | 已解析列表的类型/`owl:members`/`rdf:first`/`rdf:rest` 计为已读（离开 `ignored`）；悬空、成环、匿名成员与列表外三元组如实计 `ignored` 并在页面公开 | 语法级公理模型，无「已读/未读」计数 | 不适用 | 不适用 |
+| 问答答案定位 | `/qa` 的 Evidence 面板：以首个引用 id 定位来源段落，`indexOf` 从段落文本切出答案句并 `<mark class="pg-evidence-mark">` 标出，段外文本各自转义；无答案/无段落/引用无对应/句不在段内一律省略面板 | 不涉及 | 不涉及 | 检索片段 + 引用编号 + LLM 生成句；高亮多依赖前端子串匹配或语义对齐，答案非源文子串，不可逐字节复算 |
+| 可复算性 | 答案即源文子串、高亮是子串偏移，同一问题同一段落恒定；无模型调用、无脚本、CSP 封闭 | 不涉及 | 不涉及 | 依赖模型与向量索引版本，重跑答案与高亮可能漂移 |
+| 部署与边界 | 单包 Node、零成本、无外部进程 | JVM 库/桌面 | JVM 推理器 | 需模型 key 与向量库/检索服务 |
+
+说明（检索日 2026-12-31）：W3C《OWL 2 Mapping to RDF Graphs》表 1 规定 n 元（n > 2）`DisjointClasses(CE1 … CEn)` 映射为 `_:x rdf:type owl:AllDisjointClasses .` 与 `_:x owl:members T(SEQ CE1 … CEn)`（RDF 列表到 `rdf:nil`），二元 `DisjointClasses(CE1 CE2)` 直接映射为 `owl:disjointWith`；反向映射（§3.2.5 表 16）对 n ≥ 2 的 `owl:members` 列表均还原为 `DisjointClasses` 公理，本仓的列表展开因此覆盖了反向规则允许的 2 成员列表。OWL API 把该形态解析为 n 元 `OWLDisjointClassesAxiom`（`getDisjointClasses`），HermiT/Pellet/ELK 给出一致性检查和解释；Cortex 只做**具名类两两展开**的声明式检测，类表达式成员与属性不相交仍计 `ignored`，不伪装 DL 能力。问答侧竞品的证据展示属于生成式 RAG 形态（检索片段 + 生成答案 + 引用），其高亮不保证是源文偏移；Cortex 的 Evidence 面板是**无模型、可逐字节复算**的定位，二者不在同一验收口径上，附录只记机制差异，不把它算作 SOTA 轴的得分。
