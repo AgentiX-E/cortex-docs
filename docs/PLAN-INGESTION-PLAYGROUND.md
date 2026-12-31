@@ -2428,3 +2428,17 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：live 探针 **10/10**（页面 154,123 B、脚本 146,407 B、SHA-256 `dxnH3wgJuh/hzLo+g4l5JwICyHndeDuMqNoz+NR2mKI=`，`persistsAcrossRestart: true`、`converged: true`）；`test_playground_live.py` 3 测通过；`pnpm check` exit 0；tools pytest 4,948 passed / 54 skipped / 331 subtests；cortex-io 1,123 / 77、全仓 13,012 / 716；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,897 / 2,328 / 1,569 / 36 组；`guard:install` 8 包 1,716 文件 6,820 KiB；发布候选重发 `matches`（8 包 31 门 publishable；playground README 更新使包摘要变为 231 文件 / 2,611,500 B / `0b1d58873c5b6c8d…`，io 不变 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
 
 **风险与决策**：不新增导出、不改包源码（dist 未变），因此导出普查与 entry/bundle 守卫不变；但 playground README 在包文件内，发布候选证据需重发（playground 摘要 `c163816f4c2a…` → `0b1d58873c5b6c8d…`，字节 2,611,128 → 2,611,500）；CSP 仍为单脚本 SHA-256，页面新增表单由 `preventDefault` 处理且 `form-action 'none'` 不变；引用语义为 top-3，检查断言首选引用而非唯一引用；`window.__asked` 为探针专用调试钩子，与第 233 轮的 `window.__synced` 同模式。
+
+## 90. 第 235 轮：门户 `/qa` 与 `/reasoning` 页面路由 + 语料读取普查配对计时
+
+**研究结论**：
+1. 产品缺口是「算法有、API 有、页面没有」：`POST /api/qa`、`POST /api/reasoning`、`renderQaPage`、`renderReasoningPage`、`qaComponent`、`reasoningComponent` 早已存在并单测覆盖，门户却只有 JSON API 没有表单页。补齐只需复用 `readStudioForm` 同款 multipart 解析模式加四条路由与两个无脚本表单渲染函数，不改任何算法、不改输出契约。
+2. 表单解析必须容忍浏览器空文件输入（`filename=""`）并把「无来源」当作合法结果（`no-passages`）而不是 400；确定性的行规则（`id: ` 命名、`pasted-N` 按非空行位置、文件行 `file-N`、粘贴先于文件）使同一输入的引用 id 可复算。
+3. 竞品对照（联网检索 2026-12-31）：WebProtégé/Protégé 为 Java OWL 编辑器与推理器插件（需后端进程）；Stardog Voicebox 依赖 LLM 将自然语言翻译成 SPARQL 并调用图库（云/自托管）；GraphDB Workbench / YASGUI / Zazuko 笔记本为 SPARQL 控制台或 IDE 扩展。没有一家以「CSP 封闭、无脚本、同源单页表单」提供确定性抽取式问答（答案句 + 段落 id 引用）与声明式本体闭包推理（祖先链、继承属性、未声明引用、环警告）并可即测即得。
+4. 全仓 pytest 的计时断言 `storedMs >= assembleMs` 失败不是负载问题而是**估计器顺序偏差**：原实现 `fastest(assemble)` 三轮后再 `fastest(stored)` 三轮，后测者继承更热的 JIT，min 反而更低（1860.5 vs 1902.61）。把两条路径放进同一重复内交替、奇偶轮次对调顺序，才是「同一机器状态取最小值」的正确估计器；比放宽断言或加重试更真实。
+
+**步骤**：① `portal.ts` 新增 `renderQaFormPage`、`renderReasoningFormPage`；② `index.ts` 导出两者；③ `studio.ts` 导航加 `/qa`、`/reasoning`；④ `server.ts` 新增 `readQaForm`、`readReasoningForm` 与四条路由；⑤ 新增 `qa-reasoning-routes.test.ts` 7 测；⑥ `README.md` 两节补路由与行规则；⑦ `tools/corpus-read-census.mjs` 改配对计时；⑧ 重建并追加导出普查基线 rationale（3,899 / 2,332 / 1,567，分组 211）；⑨ 重发发布候选证据；⑩ `pnpm check` 全绿；⑪ 文档：cortex `docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §7.4 更正 + §40；cortex-docs `docs/04` §236.435、`docs/07` §132、`docs/05` 附录 LS、§90；⑫ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：路由测试 7 passed；`cortex-playground` 916 tests / 83 files、全仓 13,019 / 717；tools pytest 4,948 passed / 54 skipped / 331 subtests；`pnpm check` exit 0（17m31s）；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,899 / 2,332 / 1,567 / 36 组；`guard:entry` 64 文件 713,260 B 与 73 文件 839,074 B；`guard:bundle` 全 `+0`；`guard:install` 8 包 1,716 文件 6,825 KiB（playground 231 / 603 KiB、io 360 / 956 KiB）；`manual:check` 12 页 / 114 例 / 97/97 / 24 specifier；`docs:crosscheck` 84/85（415 文档）；`corpus:census` ratio 0.15x（read 297.45 / assemble 2000.93 / stored 2099.49 ms）；发布候选 `matches`（8 包 31 门 publishable；playground 231 / 2,634,178 B / `609dd63672e8…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：页面路由复用既有渲染与算法，不改 dist 之外的契约（dist 随源码更新，发布候选已重发）；`qa-reasoning-routes.test.ts` 用真实 socket 与真实 handler，不 mock；计时修复只改估计器不改断言，且仍测公开方法 `askStored()`；零成本 `expand-population-retrieval` 仍缺运行器/workflow 入口，未强行派发。
