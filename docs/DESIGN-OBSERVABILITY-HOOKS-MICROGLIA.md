@@ -1020,3 +1020,25 @@ message 丢弃，适配器改为 `OK` 不带 message（符合规范），ERROR �
 **测试与门禁**：新增 `stage-telemetry.test.ts` 13 测与 `observe.test.ts` 1 测（共 14 测）；cortex-memory **187 文件 / 2,620 tests** 全绿，包覆盖率统计 99.79 / 99.60 / 99.90 / 99.88，`coverage:gate --package cortex-memory` ok（67 文件、31 exempt、0 ratcheted），`memory.ts`/`observe.ts`/`admission.ts`/`induction/engine.ts` 均为 100/100/100/100。`manual:check` 12 页 / 114 例 / 97/97；`ledger:check`、`guard:entry`、`guard:assemble`、`census:check` 通过。手册 §6.1.4/§6.1.5 补 `NightlyInductionOptions.telemetry` 与内存信号清单说明。
 
 **P-S1 跨仓预注册确认（已由并发行完成）**：microglia `99e3c6b`（2026-12-31 08:36 CST）提交 R486 结果——两臂新抽 500 题，baseline `cortex-notes-window-stem-time` 394/500（78.8%）vs treatment `cortex-notes-window-stem-time-polarity` 393/500（78.6%），Δ −0.2pp，12 gains / 13 losses，exact McNemar p = 1，95% CI [−2.00, +1.65]pp；drift +1.6 / −1.6pp 在 ±2.5 内，1997 calls，¥4.6815 ≤ ¥6.4 ceiling，replay ok → 按预注册规则 **retire**（极性读取的 +3.0pp 不复现，不再购买第三次运行）。因此 R428 的 microglia 增益声明退役，不执行 P-S2；microglia 集成停在「通用端口 + 宿主桥接契约」，不宣称准确率增益。本轮会话因本地未先同步 microglia 新提交而重复派发了两条 `memory-lanes`（01:10–01:30 UTC，已取消）；R486 官方结果与 ¥4.6815 计入已确认成本，重复派发的不可观测部分支出上限 ¥7.4（两支 LLM 各 ¥3.2 + embedding 各 ¥0.5），待对账。
+
+---
+
+## 14. 实施进展（`cortex.shacl.validate` 接线与 core `consolidate` 产品接缝，第 230 轮／§236.430）
+
+本轮工程 **¥0**，补齐设计 §3.3 目录里最后一个未发射 span，并把两份审计登记的「`consolidate()` 零生产调用」缺口落到产品侧接缝。
+
+| 项 | 状态 | 落地方式与属性 |
+| --- | --- | --- |
+| `cortex.shacl.validate` | 已接线 | `cortex-memory/src/ontology.ts` 的 `observeValidation` 包住 `createOntologyGate(...).validate()` 与 `createShapesGate(...).validate()`，每次验证一条 span：`cortex.shapes`（读取的 shape 数）、`cortex.data`（被检 quad 数）、`cortex.violations`（report 结果条数）、`cortex.conforms`。一致/不一致都记 `ok`（验证本身成功）；不一致额外记 `cortex.validation.failures` counter（`surface=shacl`、`reason=non-conformant`）与 warn log；内核抛错走 `cortex.outcome=error`、`error.type`、`status=error(shacl-validate-failed)` + `reason=validate-failed` 后重抛 |
+| `MemoryValidationSurface` | 扩面 | 增 `'shacl'`（`cortex.validation.failures` 目录早已列出该 surface，此前 `observe.ts` 的闭集未包含它） |
+| `consolidateMemoryStore` | 新增产品接缝 | `cortex-memory/src/consolidation.ts`，导出类型 `MemoryConsolidationOptions`（`now`/`forgettingThreshold?`/`decay?`/`telemetry?`）。一次调用 = core `consolidate()` 的 FSRS 更新 + 共激活强化 + 阈值遗忘 + 边衰减，属性 `cortex.items.in/out`（调用前后 store 大小，取调用方仍持有的 Map，避免与结果不一致）、`cortex.accesses`、`cortex.strengthened`、`cortex.forgotten`、`cortex.edges.decayed`、`cortex.outcome`；缺省 telemetry 零 span 分配 |
+
+**设计对齐与如实登记**：
+
+1. 目录（设计 §3.3）列出的全部 span 名称至此**已全部有发射点**：memory 侧 `retrieve`/`filter`/`rerank`/`answer`/`prompt.build`/`remember`/`write.gate`/`admit`/`consolidate`/`disclosure`、`context.augment`、`shacl.validate`，ai 侧与 io 侧既有。
+2. `cortex.shacl.validate` 的目录 package 标注为 `cortex-memory`；落地在该包的产品面 `ontology.ts`（`cortex-core/ontology` 保持纯函数、不感知 span，符合 §4.3「不埋点位置」）。`shapes` 取实际读到的 shape 数，`data` 取传入 quad 数（代理/恶意输入导致内核抛错时仍可记）。
+3. `consolidateMemoryStore` **不在答案路径上**：`CortexMemory` 存的是 turns/sessions 而非 `Map<string, MemoryValue>`，强行接入等于发明第二个 store；因此按 `AUDIT-CONSOLIDATION-CLOCK.md` §8 的命名做成宿主可调用的接缝，仓内无调度器、增益未消融（不宣称护城河）。`cortex-core` 中 `consolidate`/`ConsolidationStats`/`AccessRecord` 由孤儿转为有调用方（`withCaller`）。
+4. 语义触达审计同步：`docs/AUDIT-SEMANTIC-REACH.md` §3 第 13 行由 `I` 改 `P`（P 13→14/19），`semantic-reach.test.ts` 允许清单加入 `consolidate`/`MemoryGraph`（`consolidation.ts`）并要求 `consolidate(` 有调用点。
+5. 导出普查：新增分组 `memory-consolidation-api`（2 项），`ontology-public-surface` 增 `OntologyGateOptions`/`ShapesGateOptions` 两个选项类型；基线重建后 3,886 导出 / 1,567 孤儿（不增不减），`census:check` 无新增孤儿。
+
+**测试与门禁**：新增 `shacl-telemetry.test.ts`（5 测）与 `consolidation.test.ts`（4 测）；`cortex-memory` **189 文件 / 2,629 tests** 全绿，覆盖率闸门 68 文件 × 4 维 / 31 exempt / 0 ratcheted（新增 `consolidation.ts` 计入门禁）；`manual:check` 12 页 / 114 例 / 97/97、`docs:crosscheck` 84/85、`guard:assemble` 46 字段 40 转发 6 解释 0 open、`guard:entry`/`guard:ci`/`census:check`/`ledger:check` 通过。手册 §6.1.4 增 `consolidateMemoryStore` 说明。

@@ -7451,3 +7451,11 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 提示装配观测 | `prompt.build`（route、chars、evidence.count、stable.chars、augment.providers） | 无 | 无 | prompt 全文上报（含内容） |
 | 夜间巩固 | `consolidate`（items.in/out、removed、merged） | 社区摘要任务日志 | 无 | 无 |
 | 内容边界 | 仅计数/闭集词/错误类名，不携带正文 | 日志依赖宿主 | 依赖宿主 | 常含完整 prompt/响应 |
+
+## 附录 LN：验证观测与宿主自有巩固接缝竞品对照（第 230 轮）
+
+| 能力 | Cortex（第 230 轮） | Zep/Graphiti | Mem0 | pySHACL / Jena SHACL | Langfuse/LangSmith |
+| --- | --- | --- | --- | --- | --- |
+| SHACL 验证观测 | `cortex.shacl.validate` span（shapes/data/violations/conforms）+ 非一致失败计数，纯内存内核 | 无 SHACL | 无 | 校验器本身有 CLI/report，无 span 契约 | 无 |
+| 巩固/遗忘接口 | 宿主自有 `Map` + `MemoryGraph`，`consolidateMemoryStore` 一次调用可观测（计数 span） | 服务端内部 worker，接口不暴露 | 无 FSRS 巩固 | 不适用 | 不适用 |
+| 内容边界 | 仅计数/布尔/闭集词/错误类名 | 服务端日志 | 依赖宿主 | report 含完整节点/值 | 常含完整 prompt/响应 |

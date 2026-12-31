@@ -80,9 +80,9 @@
     {
       "name": "@agentix-e/cortex-memory",
       "version": "0.1.0",
-      "files": 213,
-      "unpackedBytes": 4192740,
-      "digest": "1b33f7ff718a1474fc5a4a2429e543b8978d2bdeaea1538bca861c0aed888a51"
+      "files": 216,
+      "unpackedBytes": 4211136,
+      "digest": "dfa07cd75ba9d0c94698eaac0cbae08fd6ebf3a336c054f44f72eb06156f7884"
     },
     {
       "name": "@agentix-e/cortex-io",

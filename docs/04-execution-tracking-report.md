@@ -67914,3 +67914,25 @@ T4 机制（同 head、500×4、只差 `multi-session`、379 条非 MS digest �
 **七、最优先路径甘特图**：已完成：R230 残余 span（0.5 天，¥0）∥ P-S1（并发行完成，¥4.6815）；证据重发/守卫/CI。剩余可立即推进（¥0）：`cortex.shacl.validate` 观测接线（0.5 天）、`cortex-core` `consolidate()` 生产调用审查（0.5 天）；需预算：MR/S1 复刻消融（SOTA，按既有方案领 +/-，dispatch 前需登记预测与 ceiling）。乐观并行墙钟：工程 1 天 + CI 0.5 天；SOTA 消融另计。
 
 **八、下一步**：①提交推送两仓（Lambertyan）并监控 CI 全绿/告警 0；②对账取消运行支出；③下一轮先做 `shacl.validate` span 与 `consolidate` 生产调用审查（¥0）；④预算批准后按预注册推进 MR/S1 消融。
+
+## §236.430 第 230 轮：`cortex.shacl.validate` 接线 + core `consolidate()` 产品接缝（工程 ¥0）
+
+**结论先行**：设计 §3.3 目录列出的全部 span 名称至此**已全部有发射点**（本轮补最后一个 `cortex.shacl.validate`）；两份审计（`AUDIT-CODE-VS-DOCS` §6、`AUDIT-CONSOLIDATION-CLOCK` §8）登记的「`consolidate()` 零生产调用」落到产品侧接缝 `consolidateMemoryStore`（`cortex-memory`），core 的 `consolidate`/`ConsolidationStats`/`AccessRecord` 由孤儿转为有调用方。本轮工程 **¥0**，确认累计 **¥1,090.109243**（另有上轮取消的重复派发待对账上限 ¥7.4），未发布 npm 包。
+
+**一、`cortex.shacl.validate`（`cortex-memory/src/ontology.ts`）**：新增 `observeValidation(observer, shapeCount, data, run)` 包装 `createOntologyGate(source, { telemetry })` 与 `createShapesGate(source, { telemetry })` 的 `validate()`。属性：`cortex.shapes`（读取 shape 数）、`cortex.data`（被检 quad 数）、`cortex.violations`（report 结果条数）、`cortex.conforms`。一致/不一致均记 span `ok`（验证本身成功）；不一致额外记 `cortex.validation.failures`（`surface=shacl`、`reason=non-conformant`）+ warn log；内核抛错记 `cortex.outcome=error`、`error.type`、`status=error(shacl-validate-failed)`、`reason=validate-failed` 后重抛。`observe.ts` 的 `MemoryValidationSurface` 闭集增 `'shacl'`（目录 `CORTEX_VALIDATION_SURFACES` 早列该面）。两个新选项类型 `OntologyGateOptions`/`ShapesGateOptions` 随函数导出并纳入 `ontology-public-surface` 导出组。
+
+**二、`consolidateMemoryStore`（新增 `cortex-memory/src/consolidation.ts`）**：`consolidateMemoryStore(memories, graph, accesses, { now, forgettingThreshold?, decay?, telemetry? })`，一次调用 = core 的 FSRS 更新 + 共激活边强化 + 阈值遗忘 + 边衰减，不重写任何遗忘算术。span `cortex.memory.consolidate` 记 `cortex.items.in/out`（调用前后 Map 大小，读调用方仍持有的 store）、`cortex.accesses`、`cortex.strengthened`、`cortex.forgotten`、`cortex.edges.decayed`、`cortex.outcome`；缺省 `telemetry` 零 span 分配。**如实登记**：答案路径不调用（`CortexMemory` 存 turns/sessions，无 `MemoryValue` 键值 store），仓内无调度器，增益未消融、不构成护城河声明；这是按 `AUDIT-CONSOLIDATION-CLOCK.md` §8 命名的宿主接缝。
+
+**三、审计与账本同步**：`docs/AUDIT-SEMANTIC-REACH.md` §3 第 13 行由 `I` 改 `P`（P 13→14/19），§3 叙述与 §6 同步；`semantic-reach.test.ts` 允许清单加入 `consolidate`/`MemoryGraph`（`consolidation.ts`）并将 `consolidate` 列入需有调用点的值清单。导出普查基线重建：**3,886 导出 / 2,319 withCaller / 1,567 孤儿（不增不减）**，新增分组 `memory-consolidation-api`（2 项，rationale 记明审计出处与退役信号）；core `consolidate`/`ConsolidationStats`/`AccessRecord` 离开孤儿账本；`ontology-public-surface` 增 2 个选项类型。`docs/USER-MANUAL.md` §6.1.4 增 `consolidateMemoryStore` 说明（纯散文，不增代码围栏，示例数保持 114）。
+
+**四、测试与门禁读数**：新增 `shacl-telemetry.test.ts`（5 测：ontology-gate 一致/不一致计数与 log、shapes-gate 文本路径、内核抛错代理输入、无 telemetry 零分配）与 `consolidation.test.ts`（4 测：强化/遗忘/span 计数、阈值 0 + `decay:false` 透传、无 telemetry、store 抛错）；全仓 **12,969 tests / 712 files** 全绿（core 2,962/124、ai 529/30、io 1,117/77、memory **2,629/189**、eval 4,652/198、playground 872/78、storage 195/15、otel 13/1，其中 memory 新增 9 测）；`coverage:gate` **530 文件 × 4 维 / 31 exempt / 0 ratcheted**（memory 68 文件 stat 99.79 / bran 99.60 / func 99.90 / line 99.88，新增 `consolidation.ts` 计入门禁）；`census:check` 无新增孤儿；`manual:check` 12 页 / 114 例 / 97/97；`docs:crosscheck` 84/85 标记；`guard:assemble` 46 字段 40 转发 6 解释 0 open；`guard:entry`/`guard:ci`/`ledger:check`/`format:check`/`lint`/`typecheck` 全通过；`tools` 全量重跑 **4,922 passed**（修复 `manual-run.json` fenceLine 1682→1690 与 `evidence/release-candidate-0.1.0.json` 重发）；`release-candidate --check` **matches（8 包、31 门、publishable）**。
+
+**五、完成度/成熟度**：`cortex-memory` **~98.5%**（观测目录 span 全接 + core 巩固产品接缝；剩：宿主调度器/OS 集成不在包内）；`cortex-playground` ~97%（`/observability` 自动可看新 span，无需改动）；`cortex-otel` ~95%；其余子包不变；产品总体 **~97.0%**；发布信号 **publishable: YES**（8 包证据匹配，未发布）。
+
+**六、SOTA 与竞品**：本轮为工程补齐，SOTA 数字不变：`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656。仍非 SOTA 的指标为 `S1`/`MR`/`C1`，SOTA 竞品为 Maximem Synap / MemCog / Zep；下一步机制仍指向已登记的 MR/S1 复刻消融（需预算与预注册）。竞品对照：zep/graphiti 与 mem0 的巩固/遗忘逻辑内嵌在服务端 worker，不暴露可审计的「宿主自有 store + 计数 span」接缝；Langfuse/LangSmith 不提供 SHACL 验证 span。读者层 DeepSeek 不变。
+
+**七、playground「应提供 vs 已提供」**：已提供：`/observability`（无脚本页：过滤/聚合/三表）+ `/api/observability`、有界缓冲（256/信号）；自动覆盖本轮新信号（`cortex.shacl.validate`、core FSRS `consolidate`）。仍未提供：`sh:js` 沙箱、`sh:target`、MR/S1 复刻消融（需预算）、宿主侧巩固调度 UI。
+
+**八、最优先路径甘特图**：已完成：`shacl.validate` 接线（0.5d，¥0）∥ `consolidate` 接缝与审计同步（0.5d，¥0）→ 基线/证据/守卫 → 提交推送/CI。可立即推进（¥0）：playground 展示增强（巩固/SHACL 可视化入口，0.5–1d）、`resolveContradiction` 保持 declined（决策已记录，无需工程）。需预算：MR/S1 预注册复刻消融（SOTA，dispatch 前须登记预测与 ceiling）。乐观并行墙钟：工程 1d + CI 0.5d；SOTA 消融另计。
+
+**九、下一步**：①提交推送两仓（Lambertyan）并监控 CI 全绿 / 告警 0；②继续对账取消运行支出；③下一轮优先 playground 侧可视化展示与 `cortex-io` 全谱测试集覆盖复核（¥0）；④预算批准后按预注册推进 MR/S1 消融。

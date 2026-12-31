@@ -787,6 +787,8 @@ Cortex 在这一轮的取舍是把**可重复性做成字段**，而不是把分
 **超越对象**：A-MEM（同步巩固、贵）、HeLa-Mem（未生产化）、Mem0/Zep（无独立巩固通道）。
 **机制**：后台 worker 做赫布边权 → FSRS 衰减 → OT 约束的跨层蒸馏 → TD(λ) 信用分配。
 **实际状态**：`consolidate()` 只做三件事（FSRS 状态更新、共激活边强化、阈值遗忘）；
+§236.430 起它有了产品侧接缝 `consolidateMemoryStore`（`cortex-memory`，宿主自有 store + graph 的一次调用，
+可带 `telemetry` 记录 `cortex.memory.consolidate`），但答案路径不调用它、仓内也没有调度器，增益未经消融；
 `sinkhorn` 已导出**从未被调用**且其收敛检测器曾恒报"已收敛"（04 §4 #6）；**TD(λ) 全仓不存在**。
 **因此本节不构成护城河声明**，只构成路线。
 
