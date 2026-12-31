@@ -7576,3 +7576,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 状态与可复算 | 时间与所有时间戳来自上传 JSON（不读时钟），同一输入恒等输出；`consolidation.ts` 四维覆盖 100% | 依赖 LLM 与向量库 | 依赖参数与复习历史 | 依赖线上访问历史 | 依赖模拟环境与 LLM |
 
 说明（检索日 2026-12-31）：MemoryBank（arXiv 2305.10250 / AAAI 2024, doi:10.1609/aaai.v38i17.29946）把 LLM 长期记忆更新建模为艾宾浩斯指数衰减 `R = e^(-t/S)`、S 随回忆增强，因此 Cortex 的 `exp(-Δt/S)` 与它有同一形状，差别在 Cortex 另有难度 D、失败减半与共激活边（Hebbian）衰减；真实 FSRS 在 4.5 版之后改用幂律曲线并在 FSRS-6 拟合 decay，本仓 kernel 仍是可逆的指数形状（`packages/cortex-core/src/math/fsrs.ts` 明示这一简化，作为未来 kernel 对齐方向记录，不在本轮产品改动内）。Mem0 的 Memory Decay 是**检索时打分缩放**（0.3×–1.5×，不删除，保留最近 20 次访问），与 Cortex 的**状态演化 + 阈值删除**不是同一语义；Generative Agents 的 recency 是 0.995/小时的排序名次衰减，用于加权检索而非删除。门户侧的**多步调度审计**（上传 `steps` → 逐步读数 + 幸存曲线 + 跳过访问计数）在以上竞品的公开实现里没有对应物：它们是服务端 worker / 在线工具 / 模拟循环，Cortex 做成**无脚本、时间全部来自输入、同一输入恒等输出**的页面读数，附录只记机制差异与可复算性，不把它折算成 SOTA 轴的得分。
+
+## 附录 LY：门户 `/qa` 文档版本过滤与竞品元数据/时间过滤对照（第 241 轮）
+
+| 能力 | Cortex（第 241 轮） | Zep / Graphiti | LlamaIndex（含 LlamaCloud beta 检索） |
+| --- | --- | --- | --- |
+| 过滤标签 | 段落可选 `version` 字符串（文档版本，如 `v2`、`r1`）；未标版本永不匹配 | 实体边（`EntityEdge`）带 `created_at`、`valid_at`、`invalid_at`、`expired_at` 双时间戳（业务有效时间 + 摄入/失效时间）；节点与 episode 带 `created_at`/`valid_at` | 文档与 chunk 的用户 `metadata` 键值（内置 `static_fields` 如页码、chunk index 或自定义字段） |
+| 过滤位置 | `askKnowledge` 上游一次过滤（排序、引用、证据面板共用同一保留列表） | `SearchFilters` 支持 `created_at`/`valid_at`/`invalid_at`/`expired_at` 运算符，下推到图查询（Cypher 等）；`retrieve_episodes` 以 `reference_time` 做时间点查询 | `preFilters`（`==`、`!=`、`>`、`>=`、`<`、`<=`、`in`、`nin`）在查询引擎读取前过滤；LlamaCloud 检索用 `custom_filters`/`static_filters` |
+| 语义 | 精确相等（去空白），不做语义版本区间比较；零模型调用、零向量、同一输入恒等输出 | 事实有效期与失效时间（新事实使旧边 `invalid_at`/`expired_at`，历史保留） | 通用元数据比较运算符，值域由宿主定义 |
+| 空态与可审计 | 答案页 `Version filter:` 行给出 `kept of offered`，零匹配显示 `No passage carries version …`；坏版本/坏段落具名 400 | 时间过滤失败即无结果，无独立“过滤计数”面板 | 过滤为空返回空结果列表 |
+
+说明（检索日 2026-12-31）：Graphiti 的 `EntityEdge` 时间字段与 `SearchFilters` 见 getzep/graphiti 仓库（`graphiti_core/edges.py`、`graphiti_core/search/search_filters.py`）及 Zep 产品页「Temporal by design」；LlamaIndex 的 `preFilters` 见 TypeScript 文档「Metadata Filtering」，LlamaCloud beta `retrieve` 参数见其 API 参考（`custom_filters`/`static_filters`）。Cortex 的版本过滤是**抽取式问答**（无向量、无 LLM）中的确定性过滤，与两家的元数据/时间过滤方向一致，但语义刻意更窄（版本标签精确相等、未标不引用、零匹配给出会计式读数），不折算为 SOTA 轴的得分。
