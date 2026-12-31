@@ -2442,3 +2442,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：路由测试 7 passed；`cortex-playground` 916 tests / 83 files、全仓 13,019 / 717；tools pytest 4,948 passed / 54 skipped / 331 subtests；`pnpm check` exit 0（17m31s）；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,899 / 2,332 / 1,567 / 36 组；`guard:entry` 64 文件 713,260 B 与 73 文件 839,074 B；`guard:bundle` 全 `+0`；`guard:install` 8 包 1,716 文件 6,825 KiB（playground 231 / 603 KiB、io 360 / 956 KiB）；`manual:check` 12 页 / 114 例 / 97/97 / 24 specifier；`docs:crosscheck` 84/85（415 文档）；`corpus:census` ratio 0.15x（read 297.45 / assemble 2000.93 / stored 2099.49 ms）；发布候选 `matches`（8 包 31 门 publishable；playground 231 / 2,634,178 B / `609dd63672e8…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
 
 **风险与决策**：页面路由复用既有渲染与算法，不改 dist 之外的契约（dist 随源码更新，发布候选已重发）；`qa-reasoning-routes.test.ts` 用真实 socket 与真实 handler，不 mock；计时修复只改估计器不改断言，且仍测公开方法 `askStored()`；零成本 `expand-population-retrieval` 仍缺运行器/workflow 入口，未强行派发。
+
+## 91. 第 236 轮：门户 `/qa` 打通「任意格式语料上传 → 解码分块 → 抽取式问答 + chunk 级引用」
+
+**研究结论**：
+1. 第 235 轮 `/qa` 只能吃粘贴行或纯文本文件，等于把 `cortex-io` 的 42 个解码器挡在问答之外——「全量知识提取的门户」缺的正是「提取结果能被立即提问」这一环。`readChunks` 已把任意上传解成统一 chunk 契约（id/kind/span/text/labels/cells），把每个非空 chunk 的 text 作为段落、id 为 `chunk:<chunk id>` 追加在粘贴与文件段落之后，就能复用既有 `askKnowledge`（确定性抽取、top-3 引用、平局保序），不用新增算法或导出。
+2. 引用粒度必须落在解码单元上：Markdown 章节（`section-0`）、CSV 行（`row-2`）、Turtle 三元组（`triple-1`）都带自己的 id，问题答案引用到该 id 才能让用户回读源块；这也是与竞品（对话式 RAG 的 [n] 编号引用、按向量相似度排序）在语义上最大的区别。
+3. 空 chunk 文本（某些行式解码器）必须跳过而不能变成空段落：`text.trim() === ''` 的 chunk 不进段落，导致「解码成功但无可答文本」时落到 `no-passages` 并给出自己的句子（No passage was offered…），而不是误导性的 no-match。
+4. 答案页应展示解码读数本身：复用 `chunksComponent` 画出格式、块数、锚点、块种类徽标与拒绝，与 `/chunks` 巡检器同一口径，用户一眼能看出答案是建立在哪些解码块上；这也是「门户展示 Cortex 全部能力」的最小落点。
+5. 竞品对照（2026-12-31 联网检索）：LlamaIndex/LangChain 文档问答模板与 pdf-qa-sys、docqa、doc-qa-portal 等开源 RAG 门户共同形态是「单一文本切分器 + 向量/BM25 检索 + LLM 生成 + [n] 编号引用」，依赖模型 key 与向量库，分块不感知数据源语法；Unstructured/Docling 只做布局感知抽取不做问答。本仓以解码器 chunk 为唯一分块来源、CSP 封闭无脚本、无模型调用，并以真实 socket 测试固定多格式行为。已识别欠缺：文档版本过滤、重叠块去重与重排（MMR/交叉编码器）、生成式答案句级 span 高亮——记入设计文档 §7.4，不假装已具备。
+
+**步骤**：① `portal.ts` 的 `renderQaFormPage()` 增 `corpus` 文件域与规则说明，`renderQaPage(answer, corpus?)` 增语料面板（`chunksComponent`，拒绝时抛出）、`Citations:` 行、`no-passages` 单句；② `server.ts` 的 `readQaForm` 解析 `corpus`（空 filename 视为未选、重复 400），新增模块私有 `corpusPassages`（`readChunks` → 拒绝 400 `the corpus did not decode: …` / 非空 chunk → `chunk:<id>`），`POST /qa` 追加 chunk 段落并传入语料读数；③ `qa-reasoning-routes.test.ts` 增 4 测并更新表单断言，`qa-view.test.ts` 增 2 测；④ README 更新（Questions 与 Universal chunk inspector 两节）；⑤ 重发 `evidence/release-candidate-0.1.0.json` 并 `--check`；⑥ `pnpm check` 全绿；⑦ 文档：cortex `docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §7.4 更正 + §41；cortex-docs `docs/04` §236.436、`docs/07` §133、`docs/05` 附录 LT、§91；⑧ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：`qa-reasoning-routes.test.ts` 11 passed、`qa-view.test.ts` 7 passed；`cortex-playground` 922 tests / 83 files、全仓 13,025 / 717；tools pytest 4,948 passed / 54 skipped / 331 subtests；`pnpm check` exit 0；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,899 / 2,332 / 1,567 / 36 组；`guard:install` 8 包 1,716 文件 6,827 KiB（playground 231 / 606 KiB、io 360 / 956 KiB）；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85；发布候选 `matches`（8 包 31 门 publishable；playground 231 / 2,644,704 B / `887f2e71702cc…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：不新增算法与导出，只做容器（`chunksComponent`）与段落来源扩展，因此导出普查不变；`chunk:` 前缀避免与 `pasted-N`/`file-N`/命名段落冲突，同时保留解码器 id 可回读；语料拒绝与重复字段一律 400 具名，空 chunk 不进段落以保持 `no-passages` 语义；答案仍是源文本子串，与「无模型调用、可复算」的既有承诺一致；文档版本过滤、重排与 span 高亮作为已识别缺口记录，不纳入本轮。

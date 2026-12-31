@@ -7514,3 +7514,16 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖 | 零后端、零脚本、单包 Node 服务 | JVM + 插件生态 | 商业许可 + 模型调用 | 图库或 VS Code |
 
 说明（检索日 2026-12-31）：上述竞品分别以「完整 OWL 编辑器 + 推理器插件」「LLM 翻译成 SPARQL 的商业语义平台」「SPARQL 控制台」覆盖单点能力；本仓以 CSP 封闭的无脚本同源表单把「确定性抽取式问答带引用」与「声明式本体闭包推理带警告」放进同一个门户并配可复算路由测试，形态上不与任一竞品重合。
+
+## 附录 LT：门户语料上传→分块→抽取式问答一体路径与竞品对照（第 236 轮）
+
+| 能力 | Cortex（第 236 轮） | LlamaIndex / LangChain 文档问答模板 | 开源 RAG 文档问答门户（pdf-qa-sys / docqa / doc-qa-portal） | Unstructured / Docling（分块工具） |
+| --- | --- | --- | --- | --- |
+| 输入格式与分块来源 | `cortex-io` 42 个内置解码器的统一 chunk 契约（`readChunks`），Markdown 章节、CSV 行、Turtle 三元组等各自按语法分块，门户与 chunk 巡检器同一调用 | 单一文本切分器（RecursiveCharacter 等），格式需先各自 loader 转纯文本 | 以纯文本/PDF 切分器为主，按标题或页切分 | 布局感知分块（PDF/DOCX/HTML），输出元素而非统一 chunk |
+| 门户一体化 | `GET /qa` 表单带 `corpus` 文件；`POST /qa` 解码→chunk→`askKnowledge` 一步出答案，引用 id 为 `chunk:<chunk id>`，上方画出格式/块数/锚点/拒绝面板 | 需组合 retriever + LLM + 向量库，门户为 Notebook 或示例脚本 | 必须接 LLM（OpenAI/Anthropic/Ollama）与向量库（Pinecone/Chroma/pgvector） | 只做抽取，不做问答 |
+| 答案与引用语义 | 确定性抽取式答案（源文本子串）+ 显式 `Citations:` 行 + top-3 引用，同输入同输出，无模型调用 | LLM 生成后按 [n] 标注，需 groundedness 检查；同输入可漂移 | 同样依赖 LLM 生成与编号引用，docqa 类项目以 `grounded` 布尔自检 | 无 |
+| 拒绝与空结果 | 语料不可解码 400 具名拒绝原因；无可答文本 chunk 时 `no-passages` 具名单句；重复 `corpus` 字段 400 | 解析失败视实现，多为异常栈或空索引 | 上传失败/空检索返回 `grounded:false` 或拒答 | 解析失败抛错 |
+| 部署与安全 | 单包 Node 服务、CSP 封闭、页面无脚本；不需 LLM key、向量库或后端进程 | 依赖模型 SDK、嵌入模型与向量存储 | 依赖 LLM key、嵌入端点与向量库/数据库 | Python 侧库，需宿主 |
+| 引用粒度与排序 | 段落顺序 = 粘贴 → 文本文件 → 语料 chunk，平局保持先出现者；引用即解码单元的 id | 检索排名（向量/BM25/RRF）决定顺序 | 多为 top-k 相似度排序 | 不适用 |
+
+说明（检索日 2026-12-31）：竞品文档问答门户的共同形态是「文本切分器 + 向量/BM25 检索 + LLM 生成 + 编号引用」，检索与生成质量依赖模型与向量库，且分块不感知数据源语法；`cortex-playground` 以 `cortex-io` 的解码器 chunk 作为唯一分块来源，把「任意格式上传 → 解码分块 → 确定性抽取式答案 → chunk 级引用」放在同一个 CSP 封闭、无脚本、无模型调用的页面里，并以真实 socket 路由测试固定多格式（Markdown/CSV/Turtle）行为。欠缺项（已在竞品中普遍具备）：文档版本过滤（被取代文档仍参与排名）、跨文档重叠块的去重与重排（MMR/交叉编码器）、生成式答案与句子级 span 高亮。
