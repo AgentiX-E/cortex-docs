@@ -7527,3 +7527,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 引用粒度与排序 | 段落顺序 = 粘贴 → 文本文件 → 语料 chunk，平局保持先出现者；引用即解码单元的 id | 检索排名（向量/BM25/RRF）决定顺序 | 多为 top-k 相似度排序 | 不适用 |
 
 说明（检索日 2026-12-31）：竞品文档问答门户的共同形态是「文本切分器 + 向量/BM25 检索 + LLM 生成 + 编号引用」，检索与生成质量依赖模型与向量库，且分块不感知数据源语法；`cortex-playground` 以 `cortex-io` 的解码器 chunk 作为唯一分块来源，把「任意格式上传 → 解码分块 → 确定性抽取式答案 → chunk 级引用」放在同一个 CSP 封闭、无脚本、无模型调用的页面里，并以真实 socket 路由测试固定多格式（Markdown/CSV/Turtle）行为。欠缺项（已在竞品中普遍具备）：文档版本过滤（被取代文档仍参与排名）、跨文档重叠块的去重与重排（MMR/交叉编码器）、生成式答案与句子级 span 高亮。
+
+## 附录 LU：门户本体文件上传（RDF/OWL）→映射→推理与竞品对照（第 237 轮）
+
+| 能力 | Cortex（第 237 轮） | Protégé Desktop（OWL API + HermiT/Pellet/ELK） | WebProtégé（Web 版本体编辑器） | GraphDB / Stardog（RDF 库 + 推理器） | OWL API / owlready2 脚本 |
+| --- | --- | --- | --- | --- | --- |
+| 上传语法 | `cortex-io` 42 个解码器统一 chunk 契约；经 `readChunks` 后按标签取三元组，Turtle/N-Triples/N-Quads/TriG/RDF/XML/JSON-LD/RDFa/OWL Functional/OWL/XML 同一路径 | OWL API 解析 OWL 2 各语法（含 RDF/XML、Functional、OWL/XML、Manchester） | 上传 RDF/XML、Turtle、OWL/XML、OBO 等（官方软件页与 ProtegeWiki 列出），多文件 imports 需打 zip 为 `root-ontology.owl` | 批量导入 RDF 各语法（RDF4J 解析器） | 代码调用解析器，格式支持取决于库 |
+| 推理能力 | RDFS 子类闭包、继承属性、未声明引用与子类环告警；**不含 DL tableau**；blank-node 限制/等价类/属性特征计入 `ignored` 不解释 | 完整 OWL 2 DL 描述逻辑推理（HermiT/Pellet）与 EL（ELK）：分类、一致性、个体推断、解释 | 编辑 OWL 2 构造；分类由服务端/inferred 视图提供（依赖 OWL API 推理器） | RDFS/OWL 规则推理（规则集可配），规模大但需部署服务与存储 | 调用 HermiT/Pellet/ELK/Owlready2 推理，需写脚本与依赖 Java/Python |
+| 透明性与可复算 | 答案页打印 `Imported ontology` 面板：格式、三元组数、`ignored` 三元组数、`droppedProperties` 数；映射确定性排序，同公理不同顺序同输出；CSP 封闭无脚本、无模型调用 | 桌面 GUI，推理结果可在界面查看与解释；需安装 JVM 与桌面环境 | 需账号、项目空间与 MongoDB/服务端部署；界面为 GWT 富客户端 | 需运行数据库服务与查询端点 | 每次实验需代码与依赖环境 |
+| 拒绝语义 | 不可解码保留注册表拒绝；部分解码（chunk 带 refusal）整体拒绝不映射；非三元组 `no-triples`；无类声明 `no-classes`；JSON 与本体文件同时提交 400 `not both`；重复 `ontology` 400 | 解析失败抛异常/界面报错 | 上传失败提示，依赖服务端日志 | 导入报错 | 异常栈 |
+| 部署与边界 | 单包 Node 服务、无脚本页面、零外部依赖进程；定位为「可核对的结构性推理与导入审计」，不是 DL 推理器替代品 | 完整本体工程工作站 | 协作编辑平台 | 企业图数据库 | 工具库 |
+
+说明（检索日 2026-12-31）：Protégé 官方软件页（https://protege.stanford.edu/software）与 WebProtégé 文档（ProtegeWiki `WebProtege` / `WebProtegeUsersGuide`）列出 OWL 2/RDF 支持、RDF/XML/Turtle/OWL/XML/OBO 上传与 HermiT/Pellet 等推理器；ELK 只覆盖 ELH 片段（ELK Wiki）。与它们相比，Cortex 的差距是 **DL 推理深度**（限制、等价类、属性链与特征不推理，仅计数）；优势是**单页、无脚本、无模型调用、逐格式拒绝与导入审计**，并且任何注册表支持的 RDF/OWL 语法都走同一条映射。补齐 DL 深度的最快路径是接入既有 `cortex-core/ontology` 的 closure/shapes 面或引用 OWL API 离线校验基准，而不是自研 tableau；本轮保持诚实计数，不假装具备未实现的推理。

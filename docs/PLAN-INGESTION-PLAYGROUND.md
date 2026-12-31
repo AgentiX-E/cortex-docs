@@ -2457,3 +2457,20 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：`qa-reasoning-routes.test.ts` 11 passed、`qa-view.test.ts` 7 passed；`cortex-playground` 922 tests / 83 files、全仓 13,025 / 717；tools pytest 4,948 passed / 54 skipped / 331 subtests；`pnpm check` exit 0；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,899 / 2,332 / 1,567 / 36 组；`guard:install` 8 包 1,716 文件 6,827 KiB（playground 231 / 606 KiB、io 360 / 956 KiB）；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85；发布候选 `matches`（8 包 31 门 publishable；playground 231 / 2,644,704 B / `887f2e71702cc…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；成本 ¥0（累计 ¥1,090.109243）。
 
 **风险与决策**：不新增算法与导出，只做容器（`chunksComponent`）与段落来源扩展，因此导出普查不变；`chunk:` 前缀避免与 `pasted-N`/`file-N`/命名段落冲突，同时保留解码器 id 可回读；语料拒绝与重复字段一律 400 具名，空 chunk 不进段落以保持 `no-passages` 语义；答案仍是源文本子串，与「无模型调用、可复算」的既有承诺一致；文档版本过滤、重排与 span 高亮作为已识别缺口记录，不纳入本轮。
+
+## 92. 第 237 轮：门户 `/reasoning` 打通「RDF/OWL 上传 → 统一三元组标签 → 声明子集映射 → 透明计数」
+
+**研究结论**：
+1. 第 235/236 轮的推理页只能提交声明式 JSON，与「全量知识提取门户」相悖：用户手里的 `.ttl`/`.owl`/`.ofn` 必须先手写 JSON 才能推理。`cortex-io` 已把 9 种 RDF/OWL 语法解成同一形状的 `symbol` chunk（labels 为解析后的 subject/predicate/object/objectKind），因此无需再写语法解析器——按标签取三元组即可把注册表支持的所有 RDF/OWL 语法纳入同一映射。
+2. 映射只取 `reasonOntology` 真正计算的声明子集（类的 `rdf:type`、具名 `subClassOf`、对象/数据属性 `rdf:type`、具名 `domain`/`range`），其余三元组（标签、个体、匿名限制、等价类）一律计入 `ignored`；缺「恰好一个 domain 与一个 range」的属性无法写成 `ReasoningProperty`，省略并计入 `droppedProperties`——计数在页面展示，避免把不完整模型当完整模型。
+3. 拒绝语义必须严格：注册表拒绝原样传播；解码返回部分 chunk 且带 refusal（Turtle 部分语法错误）整体拒绝，不做「部分图推理」；解码成功但无三元组标签（如 Markdown）为 `no-triples`；图里没有任何类声明为 `no-classes`；同一帖子同时给 JSON 与本体文件视为歧义 400，重复 `ontology` 字段 400，空 filename 视为未选。
+4. 确定性：类、父类、属性排序后输出，同一组公理不同书写顺序得到同一文档；`owl:Ontology` 主语作文档 id，否则取文件名（去目录、去扩展名），便于结果复算与对比。
+5. 竞品对照（2026-12-31 联网检索）：Protégé Desktop（OWL API + HermiT/Pellet/ELK）与 WebProtégé 支持 RDF/XML/Turtle/OWL/XML/OBO 上传并有完整 OWL 2 DL 分类/解释，但需桌面 JVM 或服务端/账号；GraphDB/Stardog 需图数据库服务；OWL API/owlready2 需脚本环境。Cortex 的诚实定位是「单页无脚本、无模型调用、42 解码器统一三元组契约 + 导入审计与逐项拒绝」，DL 推理深度仍非 SOTA（限制/等价类/属性链不推理，计入 ignored）——记入设计文档 §7.4，不假装具备。
+
+**步骤**：① 新建 `ontology-source.ts`（`readOntologySource`、摘要类型；四类公理映射与拒绝；类型仅导出摘要以不新增孤儿）；② `portal.ts` 表单加 `ontology` 域与规则说明，`renderReasoningPage(reasoning, source?)` 增摘要面板（私有组件，目录拒绝时抛错）；③ `server.ts` 的 `readReasoningForm` 改判别联合并支持 `ontology`（歧义/重复 400），`POST /reasoning` 接入导入与 400 拒绝；④ 测试：新增 `ontology-source.test.ts` 8 测（模块覆盖 100%），`qa-reasoning-routes.test.ts` +3 测、`reasoning-view.test.ts` +2 测；⑤ README 更新推理章节；⑥ 重建导出普查基线并附注第 237 轮；⑦ `prettier → pnpm build → --emit 证据 → 全仓 pnpm check`；⑧ 文档：cortex `docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §7.4 + §42；cortex-docs `04` §236.437、`07` §134、`05` 附录 LU、§92；⑨ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：`ontology-source.test.ts` 8 passed（100% 四维覆盖）、`qa-reasoning-routes.test.ts` 14 passed、`reasoning-view.test.ts` 8 passed；`cortex-playground` 935 tests / 84 files；导出普查 3,901 / 2,334 / 1,567 / 36 组（`--check` 通过，门测试 24 测）；发布候选 `matches`（8 包 31 门 publishable；playground 234 文件 / 2,685,950 B / `3175297e6da2a…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；全仓 `pnpm check` exit 0（17m20s；全仓 13,038 tests / 718 files；tools pytest 4,948 passed / 54 skipped / 331 subtests；`coverage:gate` 534 files × 4 维 / 31 exempt / 0 ratcheted；`guard:install` 8 包 1,719 文件 6,837 KiB，playground 234/616 KiB；`manual:check` 12 页 / 114 例 / 97/97；`docs:crosscheck` 84/85，415 文档）；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：不新增语法解析器、不引入 npm 依赖，完全复用注册表解码器与标签契约；不做部分图解推理，宁可整体拒绝；`ignored`/`droppedProperties` 两项计数在页面公开，避免「静默丢公理」；DL 推理缺口明示为后续接入 `cortex-core/ontology` closure/shapes 或 OWL API 基准的路径；类型收窄为模块私有避免新增孤儿，仅两个有调用方符号进入普查。
+
+**附带修复**：全仓门禁首跑失败于语料读数普查（`storedMs` 1845.21 < `assembleMs` 1986.82）。根因是挂钟时间把满仓并行测试的调度抢占计入分解恒等式；改为 `process.cpuUsage` 进程 CPU 时间后 read 347.4 / assemble 1854.9 / stored 2564.36 ms、ratio 0.19x，11 测通过；断言未放宽。
