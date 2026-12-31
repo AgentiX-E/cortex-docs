@@ -88,15 +88,15 @@
       "name": "@agentix-e/cortex-io",
       "version": "0.1.0",
       "files": 360,
-      "unpackedBytes": 4049607,
-      "digest": "48d498dddd185903c24201fbac73cb7ad37fab7141f389c661c0dfbcd2c6d7d5"
+      "unpackedBytes": 4076654,
+      "digest": "1c4ecc039bdd92f2760fe393be3e9c66f664149374f79c4869a30e34a4ec97e1"
     },
     {
       "name": "@agentix-e/cortex-playground",
       "version": "0.1.0",
       "files": 231,
-      "unpackedBytes": 2609432,
-      "digest": "a2f5ec7c25d4c7647359cdf72c2d08f224692d3f585caa7cd35de5a9c7a292a2"
+      "unpackedBytes": 2611128,
+      "digest": "c163816f4c2aa036dd10e8542396f06dc853eff31cdc1a6ba3a899b28dca3a28"
     }
   ]
 }

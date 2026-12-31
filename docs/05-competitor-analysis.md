@@ -7479,3 +7479,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 规范语料实测 | CommonMark 0.31.2 652 例：645 一致 + 7 例容器内标题钉名限制 | 无 Markdown | 无 | 无 | 无 |
 | 缺陷发现闭环 | 5 处真实缺陷（OWL 关键字、OWL/XML 填充、Manchester 注解声明、Markdown ATX/Setext/围栏、TSV 引号与转义）记录并修复 | 规范严格性暴露本仓写入缺陷 | — | 读者严格性暴露转义/同构缺陷 | schema Draft-4 暴露校验器版本陷阱 |
 | 发布信号 | 8 包 31 门证据匹配，publishable（未发布） | 独立库 | 独立库 | 独立库 | 独立库 / 规范 |
+
+## 附录 LQ：浏览器实时双端记忆卡片演示页与 Markdown 容器模型竞品对照（第 233 轮）
+
+| 能力 | Cortex（第 233 轮） | Mem0 OpenMemory | Letta ADE | Zep inspector | Langfuse |
+| --- | --- | --- | --- | --- | --- |
+| 浏览器端本地记忆库 | 单文件页面打开 IndexedDB tier，`openCardVault` + `navigator.locks` 持卡 | 有本地/服务端组合，但无单文件可验证页面 | 控制台以服务端会话为主 | 检查面板，非本地双端库 | 观测面板，无本地记忆库 |
+| 同源双端同步 | 页面内 `POST /api/cards/sync`，`syncCardVault` 双向合并并报告 applied/conflicts/卡数 | 需部署服务，同步路径不可单页复现 | 服务端为主 | 读多写少 | 不提供卡片同步 |
+| 验收闭环 | 真实 Chromium 两次启动 7 项检查（持久化、同步、服务端写入到达、忘记擦除双端、最终收敛），提交证据 + CI fresh 比对 | 无公开同构验收 | 无 | 无 | 无 |
+| 脚本安全 | 单脚本 SHA-256 CSP、`default-src 'none'`、`connect-src 'self'`、拒绝 `</script` | — | — | — | — |
+| Markdown 规范一致性 | CommonMark 0.31.2 652/652 一致（容器块模型：块引用/列表项/tab 制表位/惰性续行/列表打断） | 无 | 无 | 无 | 无 |
+
+说明：上述竞品各自提供单端演示、控制台或只读检查面板，未提供「单文件 CSP 固定 + 同源服务端 API + 两启动浏览器验收」的可重复双端记忆演示闭环；本仓以 `tools/playground-live.mjs`、`playground-server --live`、`live-probe.mjs` 与 `live-run.json` 将闭环固定为可复算读数。

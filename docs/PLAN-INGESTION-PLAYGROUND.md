@@ -2398,3 +2398,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：tools pytest 4,945 passed / 54 skipped / 331 subtests；`cortex-io` 1,120 tests / 77 文件，全仓 13,009 / 716；`owl.ts`/`markdown.ts`/`delimited.ts` 100/100/100/100；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查不变 3,897 / 2,327 / 1,570 / 36 组；`guard:install` 8 包 1,716 文件 6,814 KiB（io 360 文件 949 KiB）；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85（415 文档）；发布候选 `matches`（8 包、31 门、publishable；io 360 / 4,049,607 B / `48d498dddd18…`）；`pnpm check` exit 0；成本 ¥0（累计 ¥1,090.109243）。
 
 **风险与决策**：OWL API jar 不入库，实时测试 opt-in，提交的证据由常开测试锁定摘要与格式契约，避免 CI 依赖 JVM 下载；`unescapeTsvField` 保持模块内私有（不增导出、不增孤儿）；Markdown 7 例限制以索引断言固化，任何解析器改动导致集合变化都会显式失败；TSV 解析改动同时反向覆盖导出器往返，防止两端口径漂移。
+
+## 88. 第 233 轮：Markdown 容器块模型 + playground 实时双端记忆卡片演示页
+
+**研究结论**：
+1. 第 232 轮 7 个 CommonMark 不一致例全部来自「行式分段器没有容器块模型」：块引用 `>` 与列表项标记会把其后内容重新定义一个缩进基准，且列表项内/块引用内的惰性续行、空项、有序列表起始编号与 Setext 下划线之间存在交互。补齐不能靠加正则，必须维护容器栈与 4 列 tab 制表位，按 CommonMark 的「继续容器 → 开新容器 → 叶子块」三阶段处理。
+2. 浏览器端双端演示页的难点不是 UI，而是把「本地 IndexedDB 库 + 服务端卡片 API」放在**同一 origin** 且让脚本可被 CSP 严格固定：esbuild 0.28.2 把已构建的 `openCardVault`/`syncCardVault`/`cardSyncTransport`/`webLockPort` 与 `openBrowserStorage` 打成 IIFE 内联，CSP 用 `script-src 'sha256-…'`、`connect-src 'self'`、`default-src 'none'`；服务器只增加 `GET /live` 分支，其余复用 `createPlaygroundHandler`。
+3. 验收必须用真实 Chromium 两次启动（同 profile 同 origin）而不是 jsdom：IndexedDB 持久化、`navigator.locks` 锁、`POST /api/cards/sync` 合并与忘记擦除只能在真实浏览器闭环；等待同步完成用 `window.__synced` 计数，避免本地 tombstone 已满足条件而同步尚未完成的竞态。
+4. `SyncReport` 字段是 `appliedToLocal`/`appliedToRemote`/`conflicts`（无 `applied`），`MemoryCard` 用 `deleted` 而非 `forgotten`，服务端默认副本名 `'portal'`；页面/探针依真实类型编写而不是按猜测字段。
+5. `tools/playground-server.mjs` 导入 `createPlaygroundHandler` 使该符号离开导出普查孤儿账本；基线 rationale 含历史追加句，应在基线 JSON 上追加 round 233 句并保持生成器文本为前缀，而不是改生成器（否则触发 `RATIONALE CONFLICT`）。
+
+**步骤**：① 重写 `markdown.ts` 为容器块模型并补 3 测（`adapters.test.ts` 26 测、100/100/100/100）；② 新增 `tools/playground-live.mjs`、`tools/playground-server.mjs --live`、`packages/cortex-playground/test/browser/live-probe.mjs` 与证据 `live-run.json`；③ 新增 `tools/__tests__/test_playground_live.py` 3 测；④ 接入 `package.json test:browser`、`verify.yml`、README；⑤ 更新 `tools/export-census-baseline.json`（3,897 / 2,328 / 1,569，playground-surface 213）；⑥ 重发 `evidence/release-candidate-0.1.0.json`；⑦ `pnpm check` 全绿；⑧ 文档：cortex `docs/DESIGN-INGESTION-AND-PLAYGROUND.md` §38 与 §37 更正、两包 README；cortex-docs `docs/04` §236.433、`docs/07` §130、`docs/05` 附录 LQ、§88；⑨ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：CommonMark 652/652（mismatch 空）；live 7/7（`persistsAcrossRestart: true`、`converged: true`，页面 151,097 B、脚本 143,919 B）；tools pytest 4,948 passed / 54 skipped / 331 subtests；cortex-io 1,123 / 77、全仓 13,012 / 716；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,897 / 2,328 / 1,569 / 36 组；`guard:entry` playground 64 文件 710,196 B、`./node` 73 文件 831,345 B；`guard:bundle` 0 增量；`guard:install` 8 包 1,716 文件 6,820 KiB（io 360 / 956 KiB）；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85（415 文档）；发布候选 `matches`（8 包、31 门、publishable；io 360 / 4,076,654 B / `1c4ecc039bdd…`；playground 231 / 2,611,128 B / `c163816f4c2a…`）；`pnpm check` exit 0；成本 ¥0（累计 ¥1,090.109243）
+
+**风险与决策**：容器模型保持输出契约不变（preamble/section-N 与 span 码点），只改分段；实时页脚本哈希随构建变化，探针与测试从工具输出解析并校验 CSP 一致；Chromium 探针在 CI 通过 `CORTEX_RESULTS_LIVE` 写 fresh 读数再与提交证据比对，防止覆盖；`createPlaygroundHandler` 离开账本后在基线 rationale 追加说明而非删除历史。
