@@ -2368,3 +2368,18 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：playground 856 tests / 77 文件、全仓 12,821 / 700；pytest 4,922 passed / 51 skipped / 331 subtests；`card-sync.ts` 与 `cards-view.ts` 100/100/100/100；`coverage:gate` 518 文件 × 4 维（30 exempt、0 ratcheted）；导出普查 3,801 / 2,260 / 1,541 / 34 组；`manual:check` 11 页 / 112 例 / 3 表（93/93）；`pnpm check` exit 0；成本 ¥0（累计 ¥1090.109243）。
 
 **风险与决策**：同步合并的是应答的 server 快照而非 client（同名合并按协议被拒，且必须在 vault 锁内重合并）；合并预览只读，真实写入仍走 `/api/cards/sync`；预览拒绝态的 detail 借用 `CardProblem.kind='bad-field'`，与 `putCard` 的具名措辞一致；表单 textarea 文本与其余字段同被 trim（与既有表单读取器一致），正文的 `<`/`&` 由页面转义保留。
+
+## 86. 第 231 轮：playground 巩固工作台 `/consolidate` + `cortex-io` 全谱验收审计
+
+**研究结论**：
+1. 上轮把 core `consolidate()` 接到了宿主侧 `consolidateMemoryStore`，但门户仍无可视化入口：用户看不到「巩固前后每条记忆的 retrievability 如何变化、哪些被遗忘、哪些边被衰减」。竞品（Zep/Graphiti、Mem0、Letta ADE）的巩固逻辑都内嵌在服务端 worker，没有「上传快照即得前后读数」的无脚本审计台。本仓无脚本约束下的正确做法：快照 JSON 作为唯一输入，调用 core 同一个 `consolidate()` 一次，再从同一 store/graph 读回结果渲染静态页与服务器端 SVG。
+2. 快照是外部输入，必须字段级具名校验并分阶段报错：结构（`now`/`memories`/可选 `accesses`/`forgettingThreshold`/`decay`）→ 记忆条目（`id`、`stability`>0、`difficulty`∈[1,10]、`lastAccessedAt` 必填；`value`/`confidence`/`sourceTrust`∈[0,1]、`type` 闭集、`tags` string[]、`reads` 非负整数，detail 带路径）→ accesses（引用必须存在于记忆集、`coactiveWith` 引用必须存在）；重复 id 具名拒绝。结构拒绝优先，一份快照不会把后一个问题藏在前面。
+3. 读数要诚实：遗忘项 after 的 `stability`/`difficulty`/`retrievability`/`lastAccessed` 全为 `null`；边按 `coactiveWith` 去重（`\u0000` 键）、跳过自共现、权重取 decay 后的 `graph.edgeWeight()`；`decayedEdges` 直接用 core 返回计数。
+4. SVG 图宽高钳制在 [0,1] 但打印值不钳制（>1 可见为数值超 1），遗忘项 after 空条 + `forgotten` + `pg-svg-verdict-bad`；行上限 `MAX_CONSOLIDATION_ROWS = 16`，caption 声明全量计数与截断；同读数同字节、全部源文本转义、无脚本。
+5. `cortex-io` 全谱验收不能只看「有测试」：需要逐格式区分依据种类（官方套件 / 第三方语料 / 第三方夹具 / 竞品 oracle / 独立互操作 / 仅仓内测试），并公开 gap 清单。42 输入中 32 有外部依据（10 gap）、21 导出中 13 有外部依据（8 gap）。
+
+**步骤**：① 新建 `consolidation.ts`（`consolidationOf`/`readConsolidation` + `ConsolidationReading`/行类型），`consolidation-view.ts`（`consolidationComponent`），`consolidation-svg.ts`（`consolidationDiagramOf`/`MAX_CONSOLIDATION_ROWS`/`ConsolidationDiagramView`）；② `portal.ts`：`renderConsolidatePage`、`numberOrDash`、记忆/边列表项与 `pg-*` 样式；`studio.ts`：`renderConsolidateFormPage` 与导航；`node/server.ts`：`GET/POST /consolidate`（`format=json` → `consolidate.json`）、`POST /api/consolidate?name=`；`index.ts` 导出；③ 测试：新建 `consolidation.test.ts`（16）、`consolidation-view.test.ts`（7）、`consolidation-svg.test.ts`（7）、`consolidation-routes.test.ts`（7）；④ 新建 `tools/io-spectrum-audit.py` 与 `tools/__tests__/test_io_spectrum_audit.py`（5），产出 `evidence/io-spectrum.json`；⑤ 基线：导出普查 rationale 追加 `Update (round 231)` 并重建（3,897 / 2,327 / 1,570 / 36 组）；`entry-guard` playground 根 64 文件 710,196 B、`./node` 73 文件 831,345 B；`guard:install` 8 包 1,716 文件 6,807 KiB；重发 `evidence/release-candidate-0.1.0.json`（playground 231 文件 / 2,609,432 B / `a2f5ec7c25d4…`）；⑥ 文档：cortex `packages/cortex-playground/README.md`（巩固工作台节 + 路由 + SVG 视图计数）；cortex-docs §236.431 / §86 / §128 / 附录 LO / `evidence/README.md`；⑦ `pnpm check` 全绿、Lambertyan 两仓提交推送、CI 全绿、告警清零。
+
+**验收读数**：playground 909 tests / 82 文件、全仓 13,006 / 716；pytest 4,928 passed / 51 skipped / 331 subtests；`consolidation.ts`/`consolidation-view.ts`/`consolidation-svg.ts`/`studio.ts` 100/100/100/100；`coverage:gate` 533 文件 × 4 维（31 exempt、0 ratcheted）；导出普查 3,897 / 2,327 / 1,570 / 36 组；`manual:check` 12 页 / 114 例；`docs:crosscheck` 84/85（415 文档）；`pnpm check` exit 0；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：校验分阶段并对每个字段给出路径，避免只报「invalid」；`forgettingThreshold` 的 `null` 表示内核默认而非 0（0 是有效阈值）；`decline` 不适用；图宽钳制不改打印值，避免读者把 >1 的读数误读为 1；`cortex-io` 审计的 kinds 定义写入证据，防止「外部依据」被宽泛解释。

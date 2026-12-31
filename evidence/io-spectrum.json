@@ -1,0 +1,707 @@
+{
+  "exports": [
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "turtle"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "ntriples"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "nquads"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "trig"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "rdfxml"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "jsonld"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "owl-functional"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "owl-xml"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "manchester"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "skos"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "shacl"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "sparql-json"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "sparql-xml"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "sparql-csv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "sparql-tsv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "csv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "tsv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "okf"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "obo"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "obo-graphs-json"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "obo-graphs-yaml"
+    }
+  ],
+  "generatedBy": "tools/io-spectrum-audit.py",
+  "inputs": [
+    {
+      "basis": [
+        {
+          "evidence": "derived-inputs.json",
+          "kind": "third-party-fixture"
+        }
+      ],
+      "external": true,
+      "format": "agent-trace"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "biopax.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "biopax"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "clif.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "clif"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "derived-inputs.json",
+          "kind": "third-party-fixture"
+        }
+      ],
+      "external": true,
+      "format": "codegraph"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "csv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_docx_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "docx"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "dsn.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "dsn"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "eml"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "html"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "jsonl"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-jsonld-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "jsonld"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "markdown"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "nquads"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "ntriples"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "obo"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "obographs.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "obo-graphs"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "okf.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "okf"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "owl2-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "owl-functional"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "owl-xml"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_parquet_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "parquet"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_pdf_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "pdf"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "r2rml.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "r2rml"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "rdfa-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "rdfa"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "rdfxml"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "rif.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "rif"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "ruleml.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "ruleml"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "skos-shacl.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "kind": "w3c-suite",
+          "test": "tools/__tests__/test_shacl_snapshot_suites.py"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "shacl"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "skos-shacl.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "skos"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-sparql-results-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "sparql-csv"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-sparql-results-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "sparql-tsv"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_sql_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "sql"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-sparql-results-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "srj"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-sparql-results-suite.json",
+          "kind": "w3c-suite"
+        }
+      ],
+      "external": true,
+      "format": "srx"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "swrl.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "swrl"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "transcript"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "trig"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "tsv"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "w3c-rdf-suite.json",
+          "kind": "w3c-suite"
+        },
+        {
+          "evidence": "competitor-acceptance.json",
+          "kind": "competitor-oracle"
+        }
+      ],
+      "external": true,
+      "format": "turtle"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "wikitext.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "wikitext"
+    },
+    {
+      "basis": [
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_xlsx_interop.py"
+        }
+      ],
+      "external": true,
+      "format": "xlsx"
+    },
+    {
+      "basis": [
+        {
+          "kind": "in-repo-tests"
+        }
+      ],
+      "external": false,
+      "format": "xml"
+    },
+    {
+      "basis": [
+        {
+          "evidence": "xtm.json",
+          "kind": "third-party-corpus"
+        }
+      ],
+      "external": true,
+      "format": "xtm"
+    }
+  ],
+  "kinds": {
+    "competitor-oracle": "second implementation judged against the suite expectation",
+    "in-repo-tests": "only this repository's own fixtures and expectations",
+    "independent-interop": "foreign writer bytes decoded, or foreign reader parsing the export",
+    "third-party-corpus": "upstream corpus/fixtures with an independent oracle",
+    "third-party-fixture": "document produced by a foreign implementation and read back structurally",
+    "w3c-suite": "official W3C test suite or manifest read through the format"
+  },
+  "totals": {
+    "exportGaps": [
+      "owl-functional",
+      "owl-xml",
+      "manchester",
+      "skos",
+      "shacl",
+      "csv",
+      "tsv",
+      "obo-graphs-json"
+    ],
+    "exports": 21,
+    "exportsExternal": 13,
+    "inputGaps": [
+      "csv",
+      "eml",
+      "html",
+      "jsonl",
+      "markdown",
+      "obo",
+      "owl-xml",
+      "transcript",
+      "tsv",
+      "xml"
+    ],
+    "inputs": 42,
+    "inputsExternal": 32
+  }
+}

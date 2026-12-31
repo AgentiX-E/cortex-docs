@@ -7459,3 +7459,12 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | SHACL 验证观测 | `cortex.shacl.validate` span（shapes/data/violations/conforms）+ 非一致失败计数，纯内存内核 | 无 SHACL | 无 | 校验器本身有 CLI/report，无 span 契约 | 无 |
 | 巩固/遗忘接口 | 宿主自有 `Map` + `MemoryGraph`，`consolidateMemoryStore` 一次调用可观测（计数 span） | 服务端内部 worker，接口不暴露 | 无 FSRS 巩固 | 不适用 | 不适用 |
 | 内容边界 | 仅计数/布尔/闭集词/错误类名 | 服务端日志 | 依赖宿主 | report 含完整节点/值 | 常含完整 prompt/响应 |
+
+## 附录 LO：巩固工作台与 `cortex-io` 全谱审计竞品对照（第 231 轮）
+
+| 能力 | Cortex（第 231 轮） | Zep/Graphiti | Mem0（OpenMemory） | Letta ADE | TopBraid EDG |
+| --- | --- | --- | --- | --- | --- |
+| 巩固/遗忘可视化 | `/consolidate` 无脚本工作台：上传快照 → core 同一 `consolidate()` → 前后 `retrievability` 横条图 + 逐记忆/逐边清单 + 具名拒绝 | 服务端 worker 内，inspector 只读图谱，不显示巩固前后读数 | 服务端 extraction/update 内，无前后读数视图 | 有状态 Web UI 管理记忆块，无 FSRS 前后取值图 | 不适用 |
+| 输入契约与拒绝 | 14 类具名拒绝（分阶段 结构→记忆→accesses，detail 带路径） | 内部错误日志 | 依赖客户端校验 | 表单校验 | SHACL 校验报告 |
+| 无状态/确定性 | 同一读数同字节 SVG，无脚本、无存储 | 需运行服务 | 需运行服务 | 需运行服务 | 需运行服务 |
+| 全谱格式验收审计 | `io-spectrum.json`：42 输入（32 外部依据）/ 21 导出（13 外部依据），gap 清单公开 | 无公开逐格式审计 | 无 | 无 | 部分 RDF 套件 |

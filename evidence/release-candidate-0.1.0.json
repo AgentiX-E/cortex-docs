@@ -94,9 +94,9 @@
     {
       "name": "@agentix-e/cortex-playground",
       "version": "0.1.0",
-      "files": 222,
-      "unpackedBytes": 2507852,
-      "digest": "d6b1bb63c2863d3a88f5e644e948e0b6ae87367265ff4185f78fa2abd02b5c46"
+      "files": 231,
+      "unpackedBytes": 2609432,
+      "digest": "a2f5ec7c25d4c7647359cdf72c2d08f224692d3f585caa7cd35de5a9c7a292a2"
     }
   ]
 }
