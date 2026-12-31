@@ -7539,3 +7539,17 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 部署与边界 | 单包 Node 服务、无脚本页面、零外部依赖进程；定位为「可核对的结构性推理与导入审计」，不是 DL 推理器替代品 | 完整本体工程工作站 | 协作编辑平台 | 企业图数据库 | 工具库 |
 
 说明（检索日 2026-12-31）：Protégé 官方软件页（https://protege.stanford.edu/software）与 WebProtégé 文档（ProtegeWiki `WebProtege` / `WebProtegeUsersGuide`）列出 OWL 2/RDF 支持、RDF/XML/Turtle/OWL/XML/OBO 上传与 HermiT/Pellet 等推理器；ELK 只覆盖 ELH 片段（ELK Wiki）。与它们相比，Cortex 的差距是 **DL 推理深度**（限制、等价类、属性链与特征不推理，仅计数）；优势是**单页、无脚本、无模型调用、逐格式拒绝与导入审计**，并且任何注册表支持的 RDF/OWL 语法都走同一条映射。补齐 DL 深度的最快路径是接入既有 `cortex-core/ontology` 的 closure/shapes 面或引用 OWL API 离线校验基准，而不是自研 tableau；本轮保持诚实计数，不假装具备未实现的推理。
+
+## 附录 LV：门户推理扩三条 OWL 公理（等价类 / 子属性 / 不相交）与竞品对照（第 238 轮）
+
+| 能力 | Cortex（第 238 轮） | HermiT / Pellet / ELK（OWL API 推理器） | Protégé / WebProtégé | pg_ripple（OWL 2 RL 套件） | OWL API / owlready2 / rdflib 脚本 |
+| --- | --- | --- | --- | --- | --- |
+| 等价类 | 具名 `owl:equivalentClass` 经并查集归组（组根取最小 code point，结果与语句顺序无关）；组内成员共享祖先、继承属性与不相交性，成员间显示 `≡`；不折叠概念表达式 | 完整等价类推断，OWL API `getEquivalentClasses` 返回（含间接等价） | 推理后展示等价关系与分类结果 | OWL 2 RL 规则表涵盖等价/子类规则；套件中 `eq-diff1` 为 XFAIL | 需自写规则或委托后端 reasoner |
+| 属性层级 | 具名 `rdfs:subPropertyOf` 按 `prp-spo1` 传递；子属性收紧 domain 许可（属性自身 domain 与全部已声明超属性 domain 均须在类闭包内）；`superProperties` 返回传递链 | 完整角色包含与属性链推理 | 有 | `prp-spo1` 通过；属性链 `prp-spo2` 为 XFAIL | 部分支持 |
+| 不相交矛盾 | 对称 `owl:disjointWith` 去重排序；类闭包（自身 + 等价组 + 祖先）同时含一对两端即不可满足，列 `contradictions` 并逐行红字；自不相交单列 | 一致性检查与 `getInconsistentClasses` 完整判定，可给解释 | 报告不一致并解释（依赖推理器） | `cls-com` 规则；`owl:AllDisjointClasses` 本仓计入 `ignored` 不展开 | 依赖后端 reasoner |
+| 环检测 | 在等价组的商图上判定：合并本身不是环，`A subClassOf A` 或组间路径回到自身才 `cyclic` | DL 中循环公理合法，不视为错误 | 合法公理按其语义处理 | `scm-sco` 为 XFAIL | 不检测 |
+| 透明性与可复算 | 摘要七项 metrics（ontology/classes/properties/links/undeclared/equivalents/contradictions）+ 两徽标（`cyclic|closed`、`contradicted|consistent`）、`ignored`/`droppedProperties` 计数、确定性排序 | API 返回结构 | GUI 解释（需桌面 JVM） | 规则套件计数 | 需脚本汇总 |
+| 导入映射 | `readOntologySource` 新增三条公理（具名 `owl:equivalentClass`/`owl:disjointWith` 双向写入、`rdfs:subPropertyOf` 写子属性），类表达式/列表/匿名限制仍计 `ignored` | 由解析器构建完整公理模型 | 由 OWL API 解析 | 由 RL 引擎读取 | 由工具链解析 |
+| 部署与边界 | 单包 Node、无脚本页面、无外部进程、零成本 | JVM 库/服务 | 桌面或 Web 服务端 | 独立 RL 规则引擎 | 工具库脚本 |
+
+说明（检索日 2026-12-31）：W3C OWL 2 Profiles 表 4–9 定义 `prp-spo1`（子属性链式传递）与 `cls-com`（不相交类矛盾）；OWL API `Reasoner` 接口提供 `getEquivalentClasses`、`getInconsistentClasses`、`getSuperClasses`；HermiT 以 hypertableau 实现并声明通过 OWL 2 直接语义一致性测试；pg_ripple 公开的 OWL 2 RL 套件报告 66 条规则中 62 条通过（93.9%），余下 XFAIL 为 `prp-spo2`、`scm-sco`、`eq-diff1`、`dt-type2`。与它们相比，Cortex 本轮三条公理是**声明式闭包与检测**（方向与 RL 规则子集一致），不含 `owl:AllDisjointClasses` 列表、属性链、类表达式、基数/特征与 DL tableau；因此 DL 推理深度仍非 SOTA，但本轮把上一轮「等价类与不相交不推理、仅计 ignored」的缺口推进为「可核对的等价分组、子属性收紧与不相交矛盾检测」，并以七项 metrics 与两徽标把结果显式化。补齐剩余 DL 深度的路径仍是接入 `cortex-core/ontology` 的 closure/shapes 或以 OWL API 离线基准校验，而非自研 tableau。

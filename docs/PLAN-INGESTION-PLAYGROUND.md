@@ -2474,3 +2474,23 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **风险与决策**：不新增语法解析器、不引入 npm 依赖，完全复用注册表解码器与标签契约；不做部分图解推理，宁可整体拒绝；`ignored`/`droppedProperties` 两项计数在页面公开，避免「静默丢公理」；DL 推理缺口明示为后续接入 `cortex-core/ontology` closure/shapes 或 OWL API 基准的路径；类型收窄为模块私有避免新增孤儿，仅两个有调用方符号进入普查。
 
 **附带修复**：全仓门禁首跑失败于语料读数普查（`storedMs` 1845.21 < `assembleMs` 1986.82）。根因是挂钟时间把满仓并行测试的调度抢占计入分解恒等式；改为 `process.cpuUsage` 进程 CPU 时间后 read 347.4 / assemble 1854.9 / stored 2564.36 ms、ratio 0.19x，11 测通过；断言未放宽。
+
+## 93. 第 238 轮：门户推理扩三条 OWL 公理（等价类组 / 子属性收紧 / 不相交矛盾）
+
+**研究结论**：
+1. 第 237 轮的声明式推理器只认 `subClassOf`/`domain`/`range`，等价类、属性层级与不相交都被计为 `ignored`；OWL 2 RL 规则表（W3C OWL 2 Profiles 表 4–9）中 `prp-spo1`（子属性可转用于超属性）与 `cls-com`（不相交类矛盾）是两条无需 tableau 即可实现的规则，与现有闭包视图相容——这是最小代价提升推理深度的一项。
+2. `subPropertyOf` 的方向必须按语义写：使用子属性蕴含使用超属性，因此子属性**收紧**而非放宽 domain 许可（类继承属性当且仅当属性自身 domain 与所有已声明超属性 domain 都在类闭包内）；第一版写成「任一超属性命中即继承」与 OWL 语义相反，已改回并用四层链测试固定。
+3. 等价类用并查集归组，组根取最小 code point 保证与语句顺序无关；环检测必须在**商图**上做——把 `A ≡ B` 判为环是错的，只有 `A subClassOf A` 或组间路径回到自身才是环。组内成员共享祖先、属性与不相交性。
+4. 不相交只处理具名 `owl:disjointWith`（对称、去重、按 code point 排序），闭包（自身 + 等价组 + 祖先）两端同现即不可满足；`owl:AllDisjointClasses` 列表、类表达式、属性链（`prp-spo2`）仍计 `ignored`，不假装具备。
+5. 导入映射对 `equivalentClass`/`disjointWith` 双向写入（文档每类一条记录），`subPropertyOf` 写子属性；仅被等价/不相交引用的类计入 `undeclared`。
+6. 呈现：摘要七项 metrics（ontology/classes/properties/links/undeclared/equivalents/contradictions）+ 两徽标（`cyclic|closed`、`contradicted|consistent`），目录拒绝时抛错；矛盾逐行红字（`X is both A and B` / `X is disjoint with itself`），类显示 `≡` 等价与 `⊑` 超属性。
+7. 竞品对照（2026-12-31 联网检索）：OWL API `Reasoner` 接口提供 `getEquivalentClasses`/`getInconsistentClasses`/`getSuperClasses`；HermiT（hypertableau）声明通过 OWL 2 直接语义一致性测试；pg_ripple 的 RL 套件 66 规则通过 62（93.9%，XFAIL 为 `prp-spo2`/`scm-sco`/`eq-diff1`/`dt-type2`）。Cortex 仍非 DL 推理器，定位为「可核对的声明式推理与检测」，缺口记入设计文档 §7.7。
+8. 性能探针（未采纳）：`cortex-core/ontology` 的 `materializeRl` 在 n=20/60/120（99/299/599 quads）耗时 1.2s/11.5s/66.5s、导出 745/5805/22395 三元组、迭代 6/7/8——全闭包在中等本体上过慢且引入大量推导三元组，故不在请求路径接入 `materializeRl`，改做三条公理的增量实现。
+
+**步骤**：① 重写 `reasoning.ts`（`equivalenceGroups` 并查集、`ancestorsOfGroup`、商图 `groupIsCyclic`、`superPropertiesOf`、`disjointPairs` 与 `contradictions`；`checkIdList` 统一拒绝消息）；② `ontology-source.ts` 增三条映射与 `undeclared` 扩展；③ `reasoning-view.ts` 七 metrics + 两徽标（`equivalencePairCount` 去重计数）；④ `portal.ts` 矛盾列表与 `≡`/`⊑` 渲染；⑤ `index.ts` 导出 `ReasoningContradiction`；⑥ 测试 5 个文件 +10 测（`reasoning.ts` 四维 100%）；⑦ README 与英文设计文档 §7.7/§7.4；⑧ 重建导出普查基线并附注第 238 轮；⑨ `prettier → pnpm build → --emit 证据 → 全仓 pnpm check`（首跑 `guard:entry` 预算超 27,283 B，按 1.08 规则重导为 782 KiB；第二次跑 `test_corpus_read_census.py` 分解对倒置 0.04%，加每次采样前完整 GC 与 5 次交替采样后第三次通过）；⑩ 文档：`04` §236.438、`07` §135、`05` 附录 LV、§93；⑪ Lambertyan 两仓提交推送、CI 全绿、告警 0。
+
+**验收读数**：`reasoning.test.ts` 16、`reasoning-view.test.ts` 10、`ontology-source.test.ts` 9、`qa-reasoning-routes.test.ts` 15、`server.test.ts` 35 全过；`reasoning.ts` 四维覆盖 100%；`cortex-playground` 945 tests / 84 files，全仓 13,048 / 718；导出普查 3,902 / 2,336 / 1,566 / 36 组（`--check` 通过，无新孤儿）；发布候选 `matches`（8 包 31 门 publishable；playground 234 文件 / 2,730,925 B / `9078448a44fe8f…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；`guard:entry` 65 文件 742,123 B → 预算 782 KiB；全仓 `pnpm check` 读数：`pnpm check` exit 0（13m28s；全仓 13,048 tests / 718 files；tools pytest 4,948 passed / 54 skipped / 331 subtests；`coverage:gate` 534 files × 4 维 / 31 exempt / 0 ratcheted；`guard:install` 8 包 1,719 文件 6,847 KiB，playground 234/626 KiB；`manual:check` 12 页 / 114 例 / 97/97；`corpus:census` read 323.38 / assemble 1926.15 / stored 2310.24 ms / ratio 0.17x；`docs:crosscheck` 84/85，415 文档）；成本 ¥0（累计 ¥1,090.109243）。
+
+**风险与决策**：不接入 `materializeRl`（实测过慢、推导三元组膨胀）；不处理 `AllDisjointClasses`/属性链/类表达式，直接计 `ignored` 并在页面公开；等价类只做具名合并、不折叠概念表达式；`equivalentClass`/`disjointWith` 双向写入换取每类记录自洽；预算按 1.08 规则重导而非压注释或缩功能。
+
+**附带修复（门禁）**：① `guard:entry` 便携根入口闭包 65 文件 **742,123 B（724.7 KiB）** 超出第 233 轮记录的 715 KiB → 按 1.08 余量规则重导为 **782 KiB**（800,768 B）并注明第 238 轮读数。② 第二次全仓 `pnpm check` 停在 `test_corpus_read_census.py`：`storedMs` **1800.91** < `assembleMs` **1801.62**（0.04% 倒置）——CPU 时间已排除宿主机争抢，但两条臂采样起点堆状态不同，GC CPU 归属不均；`corpus-read-census.mjs` 改为每次计时采样前完整 GC（`--expose_gc` 经 `vm.runInNewContext('gc')`，在计时窗口外），分解对采样 3→**5** 次交替，单臂仍 3 次最小值；断言未放宽，11 测 110 s 通过。
