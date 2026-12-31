@@ -87,46 +87,71 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "owl-functional"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "owl-xml"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "manchester"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "skos"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "shacl"
     },
     {
@@ -172,19 +197,29 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "csv"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "tsv"
     },
     {
@@ -210,10 +245,15 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "evidence": "export-acceptance.json",
+          "kind": "independent-interop"
+        },
+        {
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_export_oracle.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "obo-graphs-json"
     },
     {
@@ -272,10 +312,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "csv"
     },
     {
@@ -301,28 +342,31 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "eml"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "html"
     },
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "jsonl"
     },
     {
@@ -338,10 +382,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "third-party-corpus",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "markdown"
     },
     {
@@ -375,10 +420,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "obo"
     },
     {
@@ -414,10 +460,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "owl-xml"
     },
     {
@@ -585,10 +632,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "transcript"
     },
     {
@@ -608,10 +656,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "tsv"
     },
     {
@@ -651,10 +700,11 @@
     {
       "basis": [
         {
-          "kind": "in-repo-tests"
+          "kind": "independent-interop",
+          "test": "tools/__tests__/test_input_interop.py"
         }
       ],
-      "external": false,
+      "external": true,
       "format": "xml"
     },
     {
@@ -677,31 +727,11 @@
     "w3c-suite": "official W3C test suite or manifest read through the format"
   },
   "totals": {
-    "exportGaps": [
-      "owl-functional",
-      "owl-xml",
-      "manchester",
-      "skos",
-      "shacl",
-      "csv",
-      "tsv",
-      "obo-graphs-json"
-    ],
+    "exportGaps": [],
     "exports": 21,
-    "exportsExternal": 13,
-    "inputGaps": [
-      "csv",
-      "eml",
-      "html",
-      "jsonl",
-      "markdown",
-      "obo",
-      "owl-xml",
-      "transcript",
-      "tsv",
-      "xml"
-    ],
+    "exportsExternal": 21,
+    "inputGaps": [],
     "inputs": 42,
-    "inputsExternal": 32
+    "inputsExternal": 42
   }
 }

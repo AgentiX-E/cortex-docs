@@ -1,0 +1,145 @@
+{
+ "generatedBy": "tools/export-oracle.py",
+ "readers": {
+  "python": "3.11.1",
+  "rdflib": "7.6.0",
+  "pyshacl": "0.40.2",
+  "jsonschema": "4.26.0",
+  "owlapi": {
+   "available": true,
+   "version": "5.5.0"
+  }
+ },
+ "formats": [
+  {
+   "format": "owl-functional",
+   "reader": "OWL API 5.5.0",
+   "verdict": "pass",
+   "checks": {
+    "ontology": "http://example.org/onto",
+    "classes": 3,
+    "objectProperties": 1,
+    "dataProperties": 1,
+    "annotationProperties": 3,
+    "individuals": 1,
+    "subclassAxioms": 1,
+    "disjointAxioms": 1,
+    "annotationAssertions": 3,
+    "functionalObject": 1,
+    "functionalData": 1,
+    "objectDomain": 1,
+    "objectRange": 1,
+    "dataDomain": 1,
+    "dataRange": 1,
+    "classAssertions": 1,
+    "axiomCount": 21
+   }
+  },
+  {
+   "format": "owl-xml",
+   "reader": "OWL API 5.5.0",
+   "verdict": "pass",
+   "checks": {
+    "ontology": "http://example.org/onto",
+    "classes": 3,
+    "objectProperties": 1,
+    "dataProperties": 1,
+    "annotationProperties": 3,
+    "individuals": 1,
+    "subclassAxioms": 1,
+    "disjointAxioms": 1,
+    "annotationAssertions": 3,
+    "functionalObject": 1,
+    "functionalData": 1,
+    "objectDomain": 1,
+    "objectRange": 1,
+    "dataDomain": 1,
+    "dataRange": 1,
+    "classAssertions": 1,
+    "axiomCount": 21
+   }
+  },
+  {
+   "format": "manchester",
+   "reader": "OWL API 5.5.0",
+   "verdict": "pass",
+   "checks": {
+    "ontology": "http://example.org/onto",
+    "classes": 3,
+    "objectProperties": 1,
+    "dataProperties": 1,
+    "annotationProperties": 3,
+    "individuals": 1,
+    "subclassAxioms": 1,
+    "disjointAxioms": 1,
+    "annotationAssertions": 3,
+    "functionalObject": 1,
+    "functionalData": 1,
+    "objectDomain": 1,
+    "objectRange": 1,
+    "dataDomain": 1,
+    "dataRange": 1,
+    "classAssertions": 1,
+    "axiomCount": 21
+   }
+  },
+  {
+   "format": "skos",
+   "reader": "rdflib 7.6.0",
+   "verdict": "pass",
+   "checks": {
+    "triples": 15,
+    "isomorphic": true
+   }
+  },
+  {
+   "format": "shacl",
+   "reader": "pyshacl 0.40.2",
+   "verdict": "pass",
+   "checks": {
+    "conformsConforming": true,
+    "conformsViolating": false,
+    "resultNodes": 2,
+    "violatedPaths": [
+     "email",
+     "name"
+    ]
+   }
+  },
+  {
+   "format": "csv",
+   "reader": "python csv 3.11.1",
+   "verdict": "pass",
+   "checks": {
+    "rows": 5,
+    "columns": 3,
+    "crlf": true
+   }
+  },
+  {
+   "format": "tsv",
+   "reader": "python tsv unescaper 3.11.1",
+   "verdict": "pass",
+   "checks": {
+    "rows": 5,
+    "columns": 3,
+    "escaped": true
+   }
+  },
+  {
+   "format": "obo-graphs-json",
+   "reader": "jsonschema 4.26.0 against geneontology/obographs schema",
+   "verdict": "pass",
+   "checks": {
+    "schemaValid": true,
+    "nodes": 3,
+    "edges": 2
+   }
+  }
+ ],
+ "totals": {
+  "formats": 8,
+  "passed": 8,
+  "notRun": []
+ }
+}

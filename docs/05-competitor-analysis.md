@@ -7468,3 +7468,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 输入契约与拒绝 | 14 类具名拒绝（分阶段 结构→记忆→accesses，detail 带路径） | 内部错误日志 | 依赖客户端校验 | 表单校验 | SHACL 校验报告 |
 | 无状态/确定性 | 同一读数同字节 SVG，无脚本、无存储 | 需运行服务 | 需运行服务 | 需运行服务 | 需运行服务 |
 | 全谱格式验收审计 | `io-spectrum.json`：42 输入（32 外部依据）/ 21 导出（13 外部依据），gap 清单公开 | 无公开逐格式审计 | 无 | 无 | 部分 RDF 套件 |
+
+## 附录 LP：`cortex-io` 全谱外部验收与 OWL/Markdown/TSV 缺陷修复竞品对照（第 232 轮）
+
+| 能力 | Cortex（第 232 轮） | OWL API 5.5.0 | Apache Jena / RDF4J | rdflib / pySHACL | obonet / OBO Graphs |
+| --- | --- | --- | --- | --- | --- |
+| 全谱交换层位置 | 42 输入解码 + 21 导出，统一 registry 与拒绝语义 | 仅 OWL 三语法解析/写出 | 仅 RDF/SPARQL/SHACL 族 | rdflib RDF 族；pySHACL 仅校验 | OBO 文本 / OBO Graphs JSON 单一谱系 |
+| 逐格式外部依据审计 | `io-spectrum.json`：42/42 输入、21/21 导出均有外部依据，gap 为空；每格式列 kinds 与证据文件 | 无 | 无 | 无 | 无 |
+| 互为独立读者验收 | 三 OWL 语法交 OWL API 解析（21 公理摘要一致）；SKOS 交 rdflib 同构；SHACL 交 pySHACL 正反例；CSV/TSV 交 Python；OBO Graphs 交官方 Draft-4 schema | 作为本仓导出验收方；无跨格式全谱层 | 可作为 RDF 读者，不覆盖 OWL Functional/Manchester 导出 | 作为本仓读者；无全谱输入导出契约 | 作为 OBO 读者 / schema 校验 |
+| 规范语料实测 | CommonMark 0.31.2 652 例：645 一致 + 7 例容器内标题钉名限制 | 无 Markdown | 无 | 无 | 无 |
+| 缺陷发现闭环 | 5 处真实缺陷（OWL 关键字、OWL/XML 填充、Manchester 注解声明、Markdown ATX/Setext/围栏、TSV 引号与转义）记录并修复 | 规范严格性暴露本仓写入缺陷 | — | 读者严格性暴露转义/同构缺陷 | schema Draft-4 暴露校验器版本陷阱 |
+| 发布信号 | 8 包 31 门证据匹配，publishable（未发布） | 独立库 | 独立库 | 独立库 | 独立库 / 规范 |

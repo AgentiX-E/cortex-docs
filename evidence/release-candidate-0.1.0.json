@@ -88,8 +88,8 @@
       "name": "@agentix-e/cortex-io",
       "version": "0.1.0",
       "files": 360,
-      "unpackedBytes": 4027036,
-      "digest": "4bfb2b2c26057592dba841218b3482b73aeec86c73e48cf65880a34eece3e81b"
+      "unpackedBytes": 4049607,
+      "digest": "48d498dddd185903c24201fbac73cb7ad37fab7141f389c661c0dfbcd2c6d7d5"
     },
     {
       "name": "@agentix-e/cortex-playground",
