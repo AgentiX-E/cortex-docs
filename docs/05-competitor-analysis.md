@@ -7766,3 +7766,22 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖与成本 | 零新依赖、零模型调用；本轮约 250 行实现 + 8 例核心测试 + 4 例门户测试 | Python + rdflib | 库级 | — | — |
 
 说明（检索日 2027-01-01）：W3C《SHACL Advanced Features》（2017-06-08 WG Note）§4 的注入面原文与《SHACL 1.2 SPARQL-Related Features》「Annotation Properties」节条款一致；后者明确该特性对 SHACL-SPARQL 验证器是 **OPTIONAL**，支持者必须遵守其规则，且适用范围写明为「SPARQL-based constraint or constraint component」。第三方实现审查（starlayer issue #195，2026-11-02）记录的三处常见偏差——把 `sh:annotationValue` 当替代而非默认、要求必须有 `sh:annotationVarName`、只支持 `sh:sparql` 不支持约束组件——Cortex 本轮逐条避开。pySHACL 的 FEATURES.md 把三属性列为已实现；Jena/RDF4J 无内建；W3C SHACL 1.0 套件（core/sparql）无注解用例，因此该面不作为套件分数申报。
+
+## 附录 ML：SHACL-JS 约束（`sh:js` / `sh:JSConstraintComponent`）经注入端口与竞品对照（第 254 轮）
+
+| 能力 | Cortex（第 254 轮） | pySHACL（dukpy / pythonmonkey） | TopBraid | Jena / RDF4J | W3C SHACL 1.0 套件 |
+| --- | --- | --- | --- | --- | --- |
+| 声明入口 | `sh:js`（`sh:JSConstraintComponent`），形状可选标 `a sh:JSConstraint`（不强制） | 实现 SHACL-JS，带 JS 约束测试 | 规范主导实现 | 无内建 SHACL-JS | 无用例 |
+| `sh:jsFunctionName` | 恰一、`xsd:string` 字面量、trim 后非空；其余具名 `problem` → `failures` | 同规范（`jsFunctionName-count` / `-datatype`） | 同规范 | — | — |
+| `sh:jsLibrary` | 至少一；节点/字面量/环/URL 非字面量/错误 datatype 各自具名 problem | 同规范（`jsLibrary-minCount` / `-nodeKind` / `-class`） | 同规范 | — | — |
+| 库闭包 | core 解析：依赖优先后序展开、URL 首次出现去重、环 → 具名 problem + failure | 运行时加载（可缓存/重定向） | 同规范 | — | — |
+| `sh:jsLibraryURL` | 接受 `xsd:anyURI` 与 `xsd:string`（规范规则写 anyURI，§6.1 示例用普通字面量）；其余 datatype 具名 problem | `jsLibraryURL-datatype` | 同规范 | — | — |
+| 求值方式 | 宿主注入 `JsPort`（new 纯类型 `js-port.ts`），core 不内嵌 JS 引擎；逐 focus × value 传 `{ this, value }` | 嵌入式 JS 引擎在 Python 进程内执行 | 内建 JS 引擎 | — | — |
+| 返回值映射 | `false` → value + 默认消息；字符串 → message；对象 → message/value/path（path 仅 node shape 且命名节点）；数组递归；其它含 `true` 不产生结果 | 同规范 §6.3 | 同规范 | — | — |
+| 失败处理 | 缺端口 / 拒绝（`library|function|exception|unsupported`）/ 异常 / 畸形声明 → 具名 `failure`，`conforms false`；`sh:js` 字面量 → `ignored` 具名行 | 报错日志 / 失败结果 | 规范要求异常报 failure、库环报 failure | — | — |
+| 门户 | `/validate` 输出具名 failure；浏览器页面不执行脚本（无 `JsPort` 绑定） | Python 侧 CLI/库 | — | — | — |
+| 未覆盖 | `sh:JSTarget`/`sh:JSTargetType`（走既有 `sh:target` 非 SPARQL 具名忽略）、`sh:JSRule`、`sh:JSFunction`、`sh:JSValidator` 本轮不实现 | pySHACL 0.14 含 `sh:JSTarget`/`JSTargetType` | 全谱 | 无 | — |
+| 读表 | `IMPLEMENTED_COMPONENTS` 42；`UNREAD_FAMILIES` 空表 | — | — | — | 五套基线 98/98、173/173、23/23 full 22、284/284、49/49（blocked 0） |
+| 依赖与成本 | 零新依赖、零模型调用；约 240 行核心实现 + 12 核心用例 + 2 门户用例 | Python + dukpy/pythonmonkey | Java（内建 JS 引擎历史上随 JDK） | 库级 | — |
+
+说明（检索日 2027-01-01）：W3C《SHACL JavaScript Extensions》（2017-06-08 Working Group Note）沿用 `sh:` 命名空间；`sh:JSExecutable` 语法规则（`jsFunctionName-count/-datatype`、`jsLibrary-minCount/-nodeKind/-class`、`jsLibraryURL-datatype`）、§6.2 执行（每 focus × value、异常报 failure）、§6.3 四类返回值映射与 §5 执行环境（同一库至多执行一次、库循环依赖必须报 failure、URL 默认 HTTP GET 可本地重定向）本轮逐条联网核对。Cortex 的架构差异是：core 只承载 SHACL 语义（与既有 `QueryPort` 同构的 `JsPort` 注入），因此浏览器端保持无脚本执行、不违背页面 CSP，Node 端也不引入嵌入式 JS 引擎；pySHACL 以嵌入式引擎换取开箱可执行，TopBraid 内建引擎与函数/规则面最全。W3C SHACL 1.0 套件（core/sparql）无 `sh:js` 用例，本族验收靠自建 12 例与规范逐条核对，不计入套件分数。
