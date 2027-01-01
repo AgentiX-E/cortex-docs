@@ -7749,3 +7749,20 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖与成本 | 零新依赖、零模型调用；本轮约 280 行解析 + 2 个 playground 端到端用例 | Python + rdflib + SPARQLWrapper（可选） | Java + ARQ | 库级 | — |
 
 说明（检索日 2027-01-01）：W3C《SHACL Advanced Features》（2017-06-08 W3C Working Group Note）§3 Custom Targets 明文——`sh:target` 的值为 IRI 或空白节点，按 `rdf:type` 决定目标计算；`sh:SPARQLTarget` 恰一 `sh:select`（合法 SPARQL 1.1 SELECT，单一结果变量 `this`）、可多 `sh:prefixes`、至多一 `sh:ask`；`sh:SPARQLTargetType` 以 `sh:parameter [ sh:path ex:country ]` 声明参数，参数值作为 pre-bound 变量注入查询，参数值不得空白、每参数至多一值、缺非可选参数则目标被忽略（不产生焦点、不报错）、缺可选参数保持未绑定、`rdfs:subClassOf` 子类型继承、不支持的 target 至少警告。pySHACL 0.13.0/0.13.1 实现全部 SHACL-AF（0.14 加 JS 目标）；Cortex 将非 SPARQL 目标按类型具名记入 `ignored`（不静默丢弃），并把 `sh:ask` 反向查询留作后续设计项。
+
+## 附录 MK：SHACL 注解属性（`sh:resultAnnotation`）与竞品对照（第 253 轮）
+
+| 能力 | Cortex（第 253 轮） | pySHACL（FEATURES.md） | Jena / RDF4J | W3C SHACL 1.0 套件 | SHACL 1.2 SPARQL 草案 |
+| --- | --- | --- | --- | --- | --- |
+| 声明入口 | `sh:resultAnnotation` 位于 `sh:select` 主语（`sh:sparql` 约束或 `sh:validator`/`sh:nodeValidator`/`sh:propertyValidator` 校验器节点） | 同规范，三属性列为已实现 | 无内建 | 无用例 | 同位置；`sh:resultAnnotation` 定义域 `sh:SPARQLSelectValidator`，`sh:ResultAnnotation` 为词表类 |
+| `sh:annotationProperty` | 恰一 IRI；缺/重复/非 IRI → 具名 `problem` → `failures` | 同规范 | — | — | 语法规则 `annotationProperty`：恰一值且为 IRI |
+| `sh:annotationVarName` | 至多一且须 `xsd:string`；非法变量名 → 具名 `problem` | 同规范 | — | — | 语法规则：至多 1 值且为 `xsd:string` 字面量 |
+| 变量名缺省 | 取 `sh:annotationProperty` 值的 local name（最后一个 `#` 或 `/` 之后） | 同规范 | — | — | "If no such value exists, use the local name of the value of sh:annotationProperty as the variable name" |
+| `sh:annotationValue` | 默认常量，仅在变量未绑定时写入（多个值全部写入） | 同规范 | — | — | "Constant RDF terms that shall be used as default values"；unbound 时用 `sh:annotationValue` |
+| 适用面 | `sh:sparql` 约束 + 自定义组件 SELECT/ASK 校验器；ASK 按其预绑定绑定表取值 | 约束与约束组件均支持（starlayer #195 指出这是常见漏项） | — | — | "SPARQL-based constraint or constraint component"；支持为 OPTIONAL、支持者 MUST 遵守 |
+| 结果承载 | `ValidationResult.annotations`（去重按属性+词项排序）；`reportQuads` 写结果节点三元组并折进空白节点标签；门户结果行与摘要计数 | 报告图中把注解写成结果节点属性 | — | — | 规范原文即「inject ... into the validation result nodes」 |
+| 失败处理 | 语法违规 → 读取期 `problem` → `ValidationReport.failures` 且 `conforms false`（不静默丢弃） | 校验失败/报错日志 | — | — | 违反语法规则即 ill-formed |
+| 套件读数 | 五套基线不变（core 98/98、core12 173/173、sparql 23/23 full 22、nodeexpr 284/284、rules 49/49，blocked 0）；注解面靠自建 14 例与规范逐条核对 | 同套件 | — | 无注解用例 | — |
+| 依赖与成本 | 零新依赖、零模型调用；本轮约 250 行实现 + 8 例核心测试 + 4 例门户测试 | Python + rdflib | 库级 | — | — |
+
+说明（检索日 2027-01-01）：W3C《SHACL Advanced Features》（2017-06-08 WG Note）§4 的注入面原文与《SHACL 1.2 SPARQL-Related Features》「Annotation Properties」节条款一致；后者明确该特性对 SHACL-SPARQL 验证器是 **OPTIONAL**，支持者必须遵守其规则，且适用范围写明为「SPARQL-based constraint or constraint component」。第三方实现审查（starlayer issue #195，2026-11-02）记录的三处常见偏差——把 `sh:annotationValue` 当替代而非默认、要求必须有 `sh:annotationVarName`、只支持 `sh:sparql` 不支持约束组件——Cortex 本轮逐条避开。pySHACL 的 FEATURES.md 把三属性列为已实现；Jena/RDF4J 无内建；W3C SHACL 1.0 套件（core/sparql）无注解用例，因此该面不作为套件分数申报。

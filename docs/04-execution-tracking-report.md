@@ -68494,3 +68494,29 @@ const stats = consolidate(store, graph, accesses, { now, ...(forgettingThreshold
 **十、下一步**：① 以 Lambertyan 提交推送两仓（先 cortex-docs 后 cortex）并监控 CI 全绿 / 告警 0；② 下轮 ¥0 并行：`expand-population-retrieval` 派发入口（431 held-out 人口）、`sh:js` 沙箱设计评审（最后未读族）、`prp-npa2` 字面量否定断言/反身属性复核；③ 预算项待预注册（`memcog-mr` 5.87、`expand-population` 10.45、`locomo` 7.28）。
 
 **十一、附带说明（门禁）**：① 便携入口 933,480 B 未变，无需重导（919 KiB 预算 941,056 B）；② `prettier` 只格式化 `shapes.ts`、`ontology-sparql.test.ts` 等 `.ts`，不碰导出普查基线 JSON 与英文 Markdown；③ 未覆盖行（`shapes.ts` 1017、1140、2471 等）为既有非本轮分支，包级覆盖不衰退；④ `TargetParameter`/`SparqlTargetType` 保持模块私有，避免新增导出孤儿；⑤ `nodeexpr` 五套件基线 284/284/0 blocked 在实现 `sh:target` 前即已是仓库基线，本轮 `--check` 全部持有。
+
+## §236.453 第 253 轮：SHACL-AF 注解属性（`sh:resultAnnotation`）进结果、报告图与门户，¥0
+
+**结论先行**：① `cortex-core` 按 W3C SHACL-AF §4 读 `sh:resultAnnotation`（`sh:annotationProperty` / `sh:annotationVarName` / `sh:annotationValue`），对 `sh:sparql` 约束与自定义组件校验器的每个 SELECT 解（以及 ASK 校验器的单次判定）把变量绑定或默认常量写成结果的注解属性。② `reportQuads` 把注解写成结果节点上的三元组并折进空白节点标签派生（无注报告字节不变）；门户结果行与摘要指标直通。③ 语法违规一律具名 `problem` → `failures` + `conforms false`；`sh:annotationValue` 是默认值而非 varName 的替代。本轮 ¥0、无新依赖、`cortex-io` 未改、未发布 npm 包、读者层 DeepSeek 不变。
+
+**一、产品能力（`packages/cortex-core`）**：`src/ontology/shapes.ts`：`SparqlConstraint`/`CustomValidator`/`ValidationResult` 增 `annotations?`；模块私有 `ResultAnnotation`、`ResultAnnotationValue`、`ANNOTATION_VARIABLE`、`readResultAnnotations`（恰一 IRI 属性、至多一 `xsd:string` varName、变量名两步解析、`sh:annotationValue` 全量默认值、八类具名 `problem`）、`annotationsOf`（绑定优先、默认兜底、去重排序、空即省略）；`readSparqlConstraint`/`readCustomValidator` 接入（`sparqlProblem ?? read.problem`）；`evaluateSparql`、`evaluateCustom` SELECT 与 ASK 三处写注；自指 `sh:sparql <shape>` 记 `consumed.add('resultAnnotation')` 使未读普查仍只剩 `sh:js`。`src/ontology/report-rdf.ts`：结果节点写注解三元组 + 标签派生纳入注解。无新导出名。
+
+**二、测试与门禁**：`ontology-sparql.test.ts` 50→**57**（8 例：绑定+排序默认；`#`/`/` local name；缺省与重复去重；八类畸形逐条 failure；自定义 SELECT 读预绑参数；自定义 ASK；自指不落未读）；`ontology-report-rdf.test.ts` 7→**10**；`shacl-sparql.test.ts` 21→**23**（Oxigraph 端到端 + 导出报告图）；`validation-view.test.ts` 17→**19**。`cortex-core` **124 文件 / 2,980 例**（`shapes.ts` 98.86/96.61/98.61/99.83、`report-rdf.ts` 100×4、core 聚合 99.59/98.52/99.77/99.87）；`cortex-playground` **86 文件 / 1,108 例**；全仓 **13,229 例 / 720 文件**。五套 SHACL 基线全持有（98/98、173/173、23/23 full 22、284/284、49/49，blocked 0）；导出普查 **3,926 / 2,356 / 1,570** 不变；发布候选 `matches (8 package(s), 31 gate(s), publishable)`：`cortex-core` 396 文件 / 5,279,287 B / `b88cf744…`、`cortex-playground` 240 文件 / 3,321,546 B / `4d874a37…`、`cortex-io` 360 文件 / 4,076,654 B / `1c4ecc03…`；便携根入口 **934,469 B ≤ 941,056 B**；core `./ontology` 103,220→**103,869 B** gzip（+649，基线 `--write`）；全仓 `pnpm check` **exit 0（17m58s）**：`coverage:gate` 536 文件 × 4 维、31 exempt、0 ratcheted（core 121 文件 99.59/98.53/99.77/99.87；playground 77 文件 99.82/99.52/99.61/99.87）；tools pytest 4,948 passed / 54 skipped / 331 subtests（658.61s）；`guard:entry` 全部持有；`guard:bundle` 全 `+0`；`guard:install` 8 包 / 1,725 文件 / 6,971 KiB；`guard:assemble` 46 字段 / 40 转发 / 6 说明 / 0 开放；`guard:browser` 24 检查一致；`manual:check` 12 页 / 114 例 / 97/97 选项 / 24 限定符；`corpus:census` 474.99 / 2776.88 / 3087.57 ms / 0.17x；`docs:crosscheck` 84/85（1 跳过、416 文档）；`format` 通过；全仓 13,229 例 / 720 文件。。
+
+**三、`cortex-io` 覆盖与 SOTA 轴**：本轮不改 `cortex-io`，全谱审计仍 **42/42 输入、21/21 导出**；`sh:resultAnnotation` 是 SHACL 报告图的既有 Turtle 语法内容，不新增解码器、不引入 npm 包。SOTA 位置不变：`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp，复测 94.80%）、`MR` 89.05% vs MemCog 92.48%（−3.43pp，复测 90.91%）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656 唯一 SOTA 轴。
+
+**四、竞品对照（`05` 附录 MK）**：W3C SHACL-AF §4 原文（"inject ... annotation properties into the validation result nodes created for each solution"、三属性语法规则、两步变量名解析、`sh:annotationValue` 作为默认值）；SHACL 1.2 SPARQL 草案「Annotation Properties」（OPTIONAL、支持者 MUST 遵守、适用约束与约束组件、`sh:ResultAnnotation` 词表类、`sh:SPARQLSelectValidator` 定义域）；pySHACL FEATURES 三属性已实现；starlayer #195 列出的三处常见偏差（`annotationValue` 当替代、要求 varName、只支持 `sh:sparql`）本轮逐条避开；W3C 套件无注解用例，验收靠自建用例与规范逐条核对。
+
+**五、导出普查与发布候选**：导出 **3,926 / 2,356 有调用方 / 1,570 孤儿 / 36 组**（无新符号，`--check` 直接通过，基线未动）；发布候选在 prettier + `pnpm build` 后重发并一次匹配：`cortex-core` **396 / 5,279,287 B / `b88cf7440c2f2590842d…`**（上轮 5,260,604 B）、`cortex-playground` **240 / 3,321,546 B / `4d874a373bb33e7f83b0…`**（上轮 3,318,490 B）、`cortex-io` **360 / 4,076,654 B / `1c4ecc039bdd92f2…`** 未变。便携入口 934,469 B（+989 B，预算内）。
+
+**六、完成度/成熟度**：`cortex-core` ~98.2%→**~98.3%**（SHACL-AF 注解属性补齐，未读仍仅 `sh:js`）；`cortex-playground` **~99.995%**（`/validate` 结果行、摘要与报告导出直通注解）；`cortex-io` ~98.7%、`cortex-memory` ~98.5%、`cortex-otel` ~95%；**产品总体 ~98.5%**；发布信号 **publishable（YES）**；未发布 npm 包。
+
+**七、SOTA 与竞品**：位置不变（见三）；非 SOTA 轴路径不变：`memcog-mr`（¥5.87，需独立判据预注册）、`expand-population`（¥10.45，缺 431 held-out 人口）、`locomo`（¥7.28，需预注册）。SHACL 面：五套件读数与 pySHACL 的规范覆盖差距只剩 `sh:js` 一族 + 各实现特有扩展（函数/规则/节点表达式均已实现）。
+
+**八、playground「应提供 vs 已提供」**：本轮新增——`/validate`、`/api/validate` 与报告下载在结果行、摘要与报告图中呈现 `sh:resultAnnotation`（属性 + 值，`termText` 文本化、`escapeHtml` 转义，摘要 `result annotations` 计数）；既有全量输入导出、问答/推理/可视化、双端记忆卡片、HITL 均保持；未提供：`sh:js` 沙箱、生成式答案、MR/S1 复刻（需预算）。
+
+**九、位置与甘特图 / 下一步**：已完成：`shapes.ts` 注解解析与三处应用 ∥ `report-rdf.ts` 报告图与标签派生 ∥ playground 视图/摘要/门户 ∥ 测试 7 文件（core +10、playground +4）∥ 英文文档 ∥ 导出普查/发布候选/五套基线 ∥ 全仓 `pnpm check` ∥ 文档回填。剩余：本轮收尾 0.2d（提交、推送、CI/告警）；下轮 ¥0 0.5d（`sh:js` 沙箱设计评审、`prp-npa2`/反身属性复核、`expand-population-retrieval` 派发入口）；预算项待预注册（`memcog-mr` 5.87、`expand-population` 10.45、`locomo` 7.28）。
+
+**十、下一步**：① 以 Lambertyan 提交推送两仓（先 cortex-docs 后 cortex）并监控 CI 全绿 / 告警 0；② 下轮 ¥0 并行：`sh:js` 沙箱设计评审（最后未读族）、`prp-npa2` 字面量否定断言/反身属性复核、`expand-population-retrieval` 派发入口（431 held-out 人口决策）；③ 预算项（已获批）在预注册完成后按需派发。
+
+**十一、附带说明（门禁）**：① 便携入口 934,469 B 未越 919 KiB 预算（941,056 B），无需重导；② `prettier` 只格式化 `.ts`，不碰基线 JSON 与英文 Markdown；③ `report-rdf.ts` 达 100×4，`shapes.ts` 未覆盖行 1119/1242/2576 为既有非本轮分支；④ `SparqlConstraint`/`CustomValidator`/`ValidationResult` 的字段扩展不产生新导出符号，导出普查零变化；⑤ 无注结果空白节点标签派生不变，既有报告序列化字节不变。
