@@ -2651,3 +2651,27 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **门禁备注（第 247 轮）**：① 便携入口自上轮 858,339 B 增至 871,553 B（+13,214 B），越过 848 KiB 预算 3,201 B，按 1.08 规则重导为 919 KiB（941,056 B）并补写 round 247 注释，`guard:entry` 与其 self-test 通过；② `prettier → pnpm build → --emit → --check` 一次匹配（且 `--check` 在预算重导后复核仍 `matches`）；③ 新增分支经包级覆盖首轮即补平：`reasoning.ts` 首轮 99.87/99.76 只缺「同主语不同客体不冲突」分支，补一例后三文件 100×4；④ 既有空读数期望补 `propertyClashes: []`、视图期望补 `property clashes` 指标（空文献字节不变）。
 
 **风险与决策**：`inverseOf`/`disjointWith` 只对对象属性开放，数据属性上具名拒绝、导入层留 `ignored`；两公理对称（读取时双边，单边文档也生效，输出双边排序）；逆属性进入同一内层不动点（可继续触发超属性/链/域值类型，闭包有界）；冲突只按同一有序对（`(x,p,y)` 与 `(y,q,x)` 不冲突），`p disjointWith p` 允许并报每个断言；冲突在组根（`sameAs` 合并后）上检测、按 properties → subject → object 四键排序；`owl:AllDisjointProperties` 展开为两两 `disjointWith`（与类侧 `AllDisjointClasses` 同一做法），保留规则名 `prp-pdw`；`owl:AllDisjointProperties` 未解析/单成员/含非对象属性成员留 `ignored`；`sh:targetSubjectsOf`/`targetObjectsOf` 已在 core 实现并计入 SHACL 1.2 套件，上轮终报的「未提供」记录已更正，本轮不改 core；本轮 ¥0，读者层 DeepSeek 不变，不引入新依赖，不发布 npm 包。
+
+
+## 103. 第 248 轮：门户推理页补对称/传递/反对称/非自反属性（`prp-symp` / `prp-trp` / `prp-asyp` / `prp-irp`）
+
+**研究结论**（先于执行写入的计划）：
+1. W3C《OWL 2 Profiles》§4.3 表 5 剩下的四条属性规则（本次联网逐条核对原文）：
+   - `prp-trp`：`T(?p, rdf:type, owl:TransitiveProperty) ∧ T(?x, ?p, ?y) ∧ T(?y, ?p, ?z) → T(?x, ?p, ?z)`；
+   - `prp-symp`：`T(?p, rdf:type, owl:SymmetricProperty) ∧ T(?x, ?p, ?y) → T(?y, ?p, ?x)`；
+   - `prp-asyp`：`T(?p, rdf:type, owl:AsymmetricProperty) ∧ T(?x, ?p, ?y) ∧ T(?y, ?p, ?x) → false`；
+   - `prp-irp`：`T(?p, rdf:type, owl:IrreflexiveProperty) ∧ T(?x, ?p, ?x) → false`。
+   同表还确认 `prp-pdw`（第 247 轮已实现）。
+2. 语义与模型：四条都是**对象属性**特性（文档无字面量值），数据属性上具名拒绝、导入留 `ignored`。前两条是推论规则：`symmetric: true` 把 `(x,p,y)` 反向 `(y,p,x)` 加入同一内层不动点；`transitive: true` 在该不动点内做 `(x,p,y) ∧ (y,p,z) → (x,p,z)`（快照遍历、个体有限故闭包有界），新事实继续触发 `prp-spo1`、`prp-spo2` 与域值类型。
+3. 后两条是不一致规则：不拒绝文档，报告新增的 `propertyViolations: { property, rule: 'prp-asyp' | 'prp-irp', individuals: [first, second] }`。asymmetric 仅当双向断言同时存在时报告一次（自环算双向），对按码点排序（双向存在时方向无意义）；irreflexive 只报自环 `[x, x]`；同一属性同时标记两者且出现自环时按两条规则各报一次；在最终闭包后的 `sameAs` 组根上检测；排序 property → rule → individuals[0] → individuals[1]。
+4. 视图：属性行新增 `pg-symmetric`、`pg-transitive`、`pg-asymmetric`、`pg-irreflexive` 徽标；新增 `pg-property-violations`/`pg-property-violation` 两句式（`… are related by p in both directions, which is asymmetric` / `… are related by p, which is irreflexive`）；摘要新增 `property violations` 指标（`property clashes` 之后）并计入 `contradicted` 徽标；全部 `escapeHtml`，无冲突不输出节点。
+5. 导入层：`rdf:type owl:SymmetricProperty` / `owl:TransitiveProperty` / `owl:AsymmetricProperty` / `owl:IrreflexiveProperty` 读取为存活对象属性的对应标志并计入已读，数据属性或被丢弃属性留 `ignored`；六种特性统一为 `Characteristic` 表驱动读取。
+6. 本轮不改 `cortex-io`（42/42 输入、21/21 导出不变）、不引入新依赖、不发布 npm 包、读者层 DeepSeek 不变、¥0；便携入口预算 919 KiB 无需重导（实测 882,022 B ≤ 941,056 B）。
+
+**步骤**：① `reasoning.ts` 类型/校验/文档、对称与传递闭包、冲突检测与排序；② `ontology-source.ts` 四常量与特性表驱动；③ `portal.ts`/`reasoning-view.ts`/`index.ts`；④ 测试 4 文件 +12；⑤ 三文件覆盖 100×4；⑥ README 与英文设计文档 §53；⑦ 导出普查基线重建（rationale 追加 round 248 句，不进 prettier）；⑧ `prettier → pnpm build → --emit → --check`；⑨ 全仓 `pnpm check`；⑩ cortex-docs 04/07/05/本 §103 回填；⑪ 以 Lambertyan 提交推送两仓、监控 CI 与告警。
+
+**验收读数（第 248 轮）**：`reasoning.test.ts` 59→**67**、`ontology-source.test.ts` 26→**28**、`reasoning-view.test.ts` 18→**19**、`qa-reasoning-routes.test.ts` 22→**23**；`reasoning.ts`/`ontology-source.ts`/`reasoning-view.ts` 包级覆盖 **100/100/100/100**；`cortex-playground` **1,072 tests / 86 files**（+12），全仓 **13,175 / 720**（core 2,962/124、otel 13/1、storage 195/15、ai 529/30、io 1,123/77、playground 1,072/86、eval 4,652/198、memory 2,629/189）；全仓 `pnpm check` **exit 0**（13m00s，**首跑即过**）；`coverage:gate` **536 files × 4 维 / 31 exempt / 0 ratcheted**（playground 77 files stat 99.81 / branch 99.48 / func 99.61 / line 99.87；包级汇总 99.80/99.48/99.60/99.86）；tools pytest **4,948 passed / 54 skipped / 331 subtests**（496.22s）；`guard:entry` 全过（playground 便携入口 67 文件 / **882,022 B** ≤ 919 KiB，无需重导）；`guard:bundle` 各包 `+0`；`guard:install` 8 包 **1,725 文件 / 6,934 KiB**（playground 240/713 KiB、io 360/956 KiB）；`manual:check` 12 页 / 114 例 / 97/97 / 24 specifier；`corpus:census` read 302.34 / assemble 1833.28 / stored 2051.03 ms / ratio 0.16x；`docs:crosscheck` 84/85（1 skipped，416 文档）；导出普查 **3,924 / 2,354 / 1,570 / 36 组**（`playground-surface` 215 不变，基线重建并追加 round 248 句）；发布候选 `matches`（8 包 31 门 publishable；playground **240 文件 / 3,164,266 B / `af03d119a342a646…`**；io 360 / 4,076,654 B / `1c4ecc039bdd92f2…`；core 396 / 5,231,451 B / `7bf4edf65cc5c488…`）。
+
+**门禁备注（第 248 轮）**：① 便携入口自上轮 871,553 B 增至 882,022 B（+10,469 B），仍在 919 KiB 预算内，无需重导；② `prettier → pnpm build → --emit → --check` 一次匹配；③ 首轮包级覆盖 `reasoning.ts` 缺「asymmetric 排序第二键」分支、`ontology-source.ts` 缺「同一特性第二个属性」与「逆属性三元组非具名/非 IRI」分支，分别补一例后三文件 100×4；④ 既有空读数期望补 `propertyViolations: []`、视图期望补 `property violations` 指标（空文献字节不变）。
+
+**风险与决策**：四条特性只对对象属性开放；asymmetric/irreflexive 只作冲突报告而不拒绝；asymmetric 对按码点排序（自反自环按对 `[x,x]`，且 `prp-asyp` 与 `prp-irp` 各自独立成条）；冲突在 `sameAs` 组根上检测、排序稳定；`owl:AsymmetricProperty`/`owl:IrreflexiveProperty` 属 OWL 2（非 OWL 1），导入仅读取这四个类型，不读 `owl:propertyDisjointWith` 以外新公理；不引入任何 OWL npm 库（自研约 95 行推理 + 约 20 行导入），维持零依赖/单页无脚本。竞品对照（`05` 附录 MF）：W3C 表 5 四条原文、OWL 2 四条特性公理、Protégé/HermiT 与 owlrl 物化/不一致报告。SOTA 位置不变（`S1` 94.55% vs Maximem Synap 95.6%、`MR` 89.05% vs MemCog 92.48%、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656），累计确认成本 ¥1,100.323819。下一轮 ¥0 优先：限制/基数/否定断言（`owl:Restriction`、`owl:cardinality` 等）、`sh:target` 自定义目标与 `sh:js` 沙箱设计评审、`expand-population-retrieval` 派发入口；需预算：`memcog-mr` 5.87、`expand-population` 10.45、`locomo` 7.28。
