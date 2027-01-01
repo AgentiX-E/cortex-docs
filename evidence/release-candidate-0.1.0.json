@@ -46,8 +46,8 @@
       "name": "@agentix-e/cortex-core",
       "version": "0.1.0",
       "files": 399,
-      "unpackedBytes": 5407307,
-      "digest": "0209e5a7997d403f95ce5e9fefa6c6ce4e3b0b65ab0897ee0b92fc4cd475842b"
+      "unpackedBytes": 5438150,
+      "digest": "5916b66cf7d650e6659952f8100b978bb9b24501b5017a111273043b1d60dcc6"
     },
     {
       "name": "@agentix-e/cortex-otel",
