@@ -7643,3 +7643,19 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 部署与成本 | 单页无脚本、零模型调用、零依赖；本轮约 160 行推理 + 约 90 行导入 | JVM 推理器 + 桌面/Web 服务 | 库级实现 | Node/Python 规则引擎 |
 
 说明（检索日 2027-01-01）：W3C《OWL 2 Profiles》§4.3 表 4 给出 `eq-ref`（自反）、`eq-sym`、`eq-trans`、`eq-rep-s`/`eq-rep-p`/`eq-rep-o`（三个位置的替换）、`eq-diff1`（`sameAs` 与 `differentFrom` 同对 ⇒ `false`）、`eq-diff2`/`eq-diff3`（`AllDifferent` 的 `owl:members`/`owl:distinctMembers` 列表里出现 `sameAs` 对 ⇒ `false`）；W3C《OWL 2 Mapping to RDF Graphs》表 16 反向映射 `x owl:sameAs y → SameIndividual(x y)` 与 `x owl:differentFrom y → DifferentIndividuals(x y)` 对两端是否带 `rdf:type` 无条件，`SameIndividual(a₁…aₙ)`（n>2）拆为两两 `owl:sameAs`，`DifferentIndividuals`（n>2）译为 `_:x rdf:type owl:AllDifferent ; owl:members (a₁…aₙ)`（§2.3.3），W3C 已采纳 ISSUE-136 使 `owl:members` 与旧 `owl:distinctMembers` 并存；OWL 2 Structural Specification §5.8.1 规定 IRI 可作个体名即使未被声明（OWLSharp #110 即因要求两端 `rdf:type` 丢失 `owl:sameAs` 的实例）；Protégé 4 的 Individuals 视图以 `Same Individual As`/`Different From` 编辑、`OWL:All Different` 为独立菜单动作，描述视图推断信息用淡黄虚线框并有 `Inferred axioms`；OWL API 提供 `OWLReasoner.getSameIndividuals`/`getDifferentIndividuals`；pg_ripple 公开 OWL 2 RL 套件 66 条规则 62 条通过（XFAIL：`prp-spo2`/`scm-sco`/`eq-diff1`/`dt-type2`）。Cortex 把 `eq-rep-s`/`eq-rep-o`/`eq-diff1`/`eq-diff2`/`eq-diff3` 做成可复算的门户读数（组根、组差集、stated 对冲突、对象组展开、断言/推断分列），优势是无脚本、零模型调用、零依赖、逐项可断言；差距是 DL 深度（函数/逆函数属性、`prp-key`/`prp-adp`、限制/基数、nominal、`eq-rep-p`、解释 trace、否定断言），附录只记机制差异，不折算为 SOTA 轴得分。
+
+
+## 附录 MD：门户函数/逆函数属性与类键（`prp-fp` / `prp-ifp` / `prp-key`）与竞品对照（第 246 轮）
+
+| 能力 | Cortex（第 246 轮） | Protégé / WebProtégé（OWL API + HermiT/ELK） | owlrl（OWL 2 RL 规则引擎） | Jena / RDF4J |
+| --- | --- | --- | --- | --- |
+| 属性特性 | 对象属性 `functional: true` / `inverseFunctional: true`；上传读 `owl:FunctionalProperty` / `owl:InverseFunctionalProperty` | Functional / Inverse Functional 复选框 | `rdf:type owl:FunctionalProperty` / `owl:InverseFunctionalProperty` | 三元组层，无内建推理 |
+| 类键 | `hasKey: string[]`（已声明对象属性）；上传读 `owl:hasKey` 列表 | `Has Key` 编辑（OWL API `OWLObjectHasKeyAxiom`） | `owl:hasKey` 列表（`RULE prp-key`） | 无 |
+| 语义 | `prp-fp` 同主两值同一；`prp-ifp` 同值两主同一；`prp-key` 每个键属性存在共同值即同一（缺键值跳过，多值按元组匹配） | 完整 OWL 2 直接语义（HermiT/Pellet 推出 `sameAs`） | 表 5 三条规则物化（`prp-ifp` 带 x1≠x2 优化） | — |
+| 迭代 | 外层不动点：合并后重建组表、事实库（超属性 + 链）与类型闭包直到无新合并 | 推理器全局饱和 | 规则引擎全局饱和 | — |
+| 可追溯 | `inferredEqualities: { rule, via, individuals }`（规则 + 来源 + 对，排序确定）；`pg-inferred-equality` 行 | 推断视图（淡黄虚线框 / Inferred axioms），不给出「由哪条规则推出」的粒度 | 只物化三元组，无门户读数 | — |
+| 冲突 | 推导合并后的 stated `differentFrom` 进 `equalityClashes`（`eq-diff1`） | 推理器判不一致并给解释 | 冲突追加错误并继续 | — |
+| 不支持面 | `prp-inv1/2`（`inverseOf`）、`prp-adp`、传递/对称/反对称/非自反、限制/基数、`eq-rep-p` | 全部 OWL 2 DL | 表 5 其余规则（`prp-inv`、`prp-adp`、`prp-trp`…） | 由规则 API 自建 |
+| 部署与成本 | 单页无脚本、零模型调用、零依赖；本轮约 180 行推理 + 约 75 行导入 | JVM 推理器 + 桌面/Web 服务 | Python 规则引擎 | 库级 |
+
+说明（检索日 2027-01-01）：W3C《OWL 2 Profiles》§4.3 表 5 给出 `prp-fp`（`T(?p rdf:type owl:FunctionalProperty), T(?x ?p ?y1), T(?x ?p ?y2) → T(?y1 owl:sameAs ?y2)`）、`prp-ifp`（`T(?p rdf:type owl:InverseFunctionalProperty), T(?x1 ?p ?y), T(?x2 ?p ?y) → T(?x1 owl:sameAs ?x2)`）与 `prp-key`（`T(?c owl:hasKey ?u), LIST[?u, ?p1…?pn], T(?x rdf:type ?c), T(?x ?p1 ?z1)…T(?x ?pn ?zn), T(?y rdf:type ?c), T(?y ?p1 ?z1)…T(?y ?pn ?zn) → T(?x owl:sameAs ?y)`）；`owlrl` 的 `OWLRL.py` 以 `RULE prp-fp`/`prp-ifp`/`prp-key` 实现（`prp-ifp` 跳过 x1=x2 的自反情形，`prp-key` 按列表成员组合元组）；Protege 邮件列表 2021-10 的 `HasKey(part (mated))` 案例显示每个成员有多个键值时「任一共同值即等价」的语义；OWL 2 Structural Specification §9.5 `HasKey` 允许对象与数据属性，而本门户文档不表示字面量事实，故 `functional`/`inverseFunctional` 仅对对象属性开放并具名拒绝数据属性上的声明，导入层把数据属性上的 `owl:FunctionalProperty` 留在 `ignored`。Cortex 把三条规则做成可复算的 `inferredEqualities` 与 `pg-inferred-equality` 行、精确 `ignored` 记账（唯一候选键、空/悬空/非对象成员列表留 `ignored`），优势是零依赖、单页无脚本、逐条可断言与来源可追溯；差距是 DL 深度（`inverseOf`、`AllDisjointProperties`、传递/对称/反对称、限制/基数、解释 trace、nominal），附录只记机制差异，不折算为 SOTA 轴得分。
