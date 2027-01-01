@@ -1,7 +1,7 @@
 {
   "schema": "cortex-release-candidate/1",
   "candidate": "0.1.0",
-  "generated": "2026-12-31",
+  "generated": "2027-01-01",
   "node": "v22.22.3",
   "packageManager": "pnpm@9.15.0",
   "signal": {
@@ -94,9 +94,9 @@
     {
       "name": "@agentix-e/cortex-playground",
       "version": "0.1.0",
-      "files": 237,
-      "unpackedBytes": 2903394,
-      "digest": "62732b82f1698957b1c5a73798147f29b5dc924e21ed4bb0cf858bbe34f80ed0"
+      "files": 240,
+      "unpackedBytes": 2932575,
+      "digest": "417d26149d332f100fee92f2455829090f09811844685fb292d3b1475e2d888e"
     }
   ]
 }

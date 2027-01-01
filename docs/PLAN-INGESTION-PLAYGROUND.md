@@ -2558,3 +2558,20 @@ Cortex 的缺口从来不是判定算法（`cortex-core` 的纯函数已覆盖�
 **验收读数**：`reasoning.test.ts` 25 passed、`ontology-source.test.ts` 16 passed、`reasoning-view.test.ts` 11 passed、`qa-reasoning-routes.test.ts` 18 passed；`reasoning.ts` 100/100/100/100、`ontology-source.ts` 99.62/99.09/100/100；`cortex-playground` **993 tests / 85 files**（+16 测），全仓 **13,096 / 719**；导出普查 **3,914 / 2,345 / 1,569 / 36 组**（`--check` 通过，无基线重建）；发布候选 `matches`（8 包 31 门 publishable；playground 237 文件 / **2,903,394 B** / `62732b82f1698957…`；io 360 / 4,076,654 B / `1c4ecc039bdd…`）；全仓 `pnpm check` **exit 0**（13m06s）；tools pytest **4,948 passed / 54 skipped / 331 subtests**；`coverage:gate` **535 files × 4 维 / 31 exempt / 0 ratcheted**（playground 76 files 99.77/99.39/99.59/99.85）；`guard:entry` all entries hold；`guard:bundle` 各包 `+0`；`guard:install` 8 包 1,722 文件 **6,884 KiB**（playground 237/663 KiB、io 360/956 KiB）；`manual:check` 12 页 / 114 例 / 97/97 / 24 specifier；`corpus:census` read 300.59 / assemble 1955.36 / stored 2124.23 ms / ratio 0.15x；`docs:crosscheck` 84/85（1 skipped，416 文档）。
 
 **风险与决策**：只做 RL 类规则子集与补集具名近似，不做限制/基数/个体/属性链/SWRL；`disjointWith` 指向表达式具名拒绝；未声明操作数入 `undeclared`；表达式不入具名等价组；id 结构式保证写法无关；既有文档形状只增 `expressionCount: 0`；确认 run 单次不采纳、不改注册臂。
+
+## 98. 第 243 轮：门户推理页补类层次 SVG 图（闭包推 cover / 矛盾标红 / 定义提示 / 48 上限）
+
+**研究结论**：
+1. 门户的推理页此前只有文本清单（类、祖先链、等价、继承属性、定义、矛盾），而 `ancestors` 是**闭包**不是层级：读者要自己比较祖先列表才能看出谁直接挂在谁之下。竞品同类能力是层级可视化：Protégé 的 Class hierarchy（断言/推理两层，JVM 桌面）、WebProtégé 类树（编辑会话）、WebVOWL 的 VOWL 图（浏览器端脚本渲染、含 subclass 箭头与等价/不相交标注）、Skosmos 概念树（SKOS 专用）、GraphDB Workbench 类层级面板。Cortex 的既有约定是 7 张服务端渲染 SVG（validation、inference、vocabulary tree、consolidation、consolidation schedule、xtm map）——无脚本、确定性、可断言；本轮沿用该约定为新图 `reasoning-svg.ts`。
+2. 布局用 **cover** 而非闭包：祖先 `p` 是 `c` 的直接父级 iff `p∈ancestors(c)` 且不存在其它已声明祖先 `q` 使 `p∈ancestors(q)`。这样深度=层级深度而不是祖先个数，兄弟按本地名（再按 id）排序；菱形只画一次（先遍历到的父级），多余父边计 `skippedLinks`；两轮放置处理无根环（首个类起树，闭合边计 skipped）；未声明祖先（无节点）计 `undeclaredAncestors` 不画；等价类不入树（不是父级关系，留文本清单）。
+3. 标记诚实：矛盾类用 `pg-svg-node-contradicted` CSS（紧随 `pg-svg-node` 之后，同 `pg-svg-node-deprecated` 的覆盖法）；定义进节点 `<title>`；空读数返回 `undefined` 由页面省略 figure；上限 `MAX_HIERARCHY_CLASSES = 48`，caption/`<desc>` 明写省略与未画项；所有模型文本经 `escapeHtml`/`fitText`。
+4. 导出面：`reasoningDiagramOf` 有调用方（`renderReasoningPage`），`ReasoningDiagramView` 与常量按既有 SVG 模块先例为孤儿——但常量不放进 barrel（测试直连模块），只登记 `ReasoningDiagramView` 一个类型孤儿 + 常量孤儿进基线并重建（`playground-surface` 213→215），rationale 追加 round 243 句。
+5. 第 241 轮确认 run 与 SOTA 读数不变；本轮 ¥0，无付费派发（按「产品成熟度优先、SOTA 最后」；队列可买项均缺前置：`expand-population` 缺 431 held-out 人口、`memcog-mr` 需预注册的独立判据）。
+
+**步骤**：① `reasoning-svg.ts`：cover 计算、两轮放置、绘制与 caption；② `portal.ts`：导入、CSS、`renderReasoningPage` 插图、`figureOf`；③ `index.ts` 导出**；④ `reasoning-svg.test.ts` 12 测、覆盖率 100×4；⑤ README 与 cortex 设计文档 §48；⑥ 导出普查基线重建、发布候选证据重发；⑦ cortex-docs 04 §236.443、07 §140、05 附录 MA、本 §98；⑧ 全仓 `pnpm check`；⑨ 以 Lambertyan 提交推送两仓。
+
+**验收读数**：`reasoning-svg.test.ts` 12 passed；`reasoning-svg.ts` **100/100/100/100**；`cortex-playground` **1,005 tests / 86 files**，全仓 **13,108 / 720**；全仓 `pnpm check` **exit 0**（13m08s，第二跑）；tools pytest **4,948 / 54 skipped / 331 subtests**；`coverage:gate` **536 files × 4 维 / 31 exempt / 0 ratcheted**（playground 77 files stat 99.78 / bran 99.40 / func 99.59 / line 99.86）；`guard:entry` 全过；`guard:bundle` 各包 `+0`；`guard:install` 8 包 **1,725 文件 / 6,891 KiB**（playground 240/670 KiB、io 360/956 KiB）；`manual:check` 12 页 / 114 例 / 97/97 / 24 specifier；`corpus:census` read 301.01 / assemble 1918.99 / stored 2117.03 ms / ratio 0.16x；`docs:crosscheck` 84/85（1 skipped，416 文档）；导出普查 **3,917 / 2,346 / 1,571 / 36 组**；发布候选 `matches`（playground **240 文件 / 2,932,575 B / `417d26149d332f10…`**）。
+
+**门禁备注**：全仓 `pnpm check` 首跑停在 `guard:entry`（便携根入口 67 文件 804,473 B / 785.6 KiB 超出第 238 轮 782 KiB），按 1.08 规则上调至 848 KiB 并写明算式，第二跑 exit 0。
+
+**风险与决策**：cover 而非闭包（防重复父边）；多父只画一次并计数（caption 声明）；未声明祖先只计不画；等价不入树；常量不入 barrel；服务端 SVG 无交互折叠（与既有七图一致）；空白读数不画 figure。下一轮 ¥0 优先：属性链 `prp-spo2` 设计、`expand-population-retrieval` 派发入口、`sh:js` 沙箱设计评审。

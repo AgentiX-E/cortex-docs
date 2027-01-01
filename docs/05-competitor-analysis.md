@@ -7599,3 +7599,18 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 部署与成本 | 单包 Node、无脚本页面、零外部进程、零模型调用；自研约 180 行（低于引入 JS OWL 库/OWL API 依赖） | JVM 库/桌面/Web 服务 | JVM 推理器 | Node/Python 规则引擎 |
 
 说明（检索日 2026-12-31）：W3C《OWL 2 Mapping to RDF Graphs》规定 `ObjectIntersectionOf` 映射到 `owl:intersectionOf` 列表（`rdf:first`/`rdf:rest` 到 `rdf:nil`）、`ObjectUnionOf` 到 `owl:unionOf`、`ObjectComplementOf` 到 `owl:complementOf`；W3C《OWL 2 Profiles》§4.3 的 OWL 2 RL 规则表列出 `cls-int1`（若每个操作数类都 ⊑ X 则交 ⊑ X）、`cls-int2`（交 ⊑ 每个操作数）、`cls-uni`（若每个操作数都 ⊑ X 则并 ⊑ X）与 `cls-com`；OWL API 以 `OWLObjectIntersectionOf`/`OWLObjectUnionOf`/`OWLObjectComplementOf` 建模并由 HermiT/Pellet/ELK 判定（Protégé 以 Manchester 语法 `and`/`or`/`not` 呈现）；pg_ripple 公开的 OWL 2 RL 套件报告 66 条规则中 62 条通过（93.9%），余下 XFAIL 与本附录前次记录一致。Cortex 本轮的实现是**确定性声明式闭包与定义文本**：交/并规则与 RL 表一致，补集采用具名不相交近似（`X ⊑ ¬A` ⇒ `X` 与 `A` 不相交），不声称处理 DL 限制/基数/个体推理/SWRL；与完整 DL 推理器相比差距仍在 DL 深度，优势仍是单页、无脚本、零模型调用、逐三元组 `ignored` 记账与可复算定义，附录只记机制差异，不折算为 SOTA 轴得分。
+
+## 附录 MA：门户本体类层次可视化与竞品对照（第 243 轮）
+
+| 能力 | Cortex（第 243 轮） | Protégé / WebProtégé | WebVOWL | Skosmos / GraphDB Workbench |
+| --- | --- | --- | --- | --- |
+| 层次来源 | 推理读数 `ancestors`（闭包）推 **cover**（无其它已声明祖先夹在其间的直接父级），不新增语义 | 断言层级（ asserted）与推理层级（inferred）两套视图 | OWL 本体结构（rdfs:subClassOf）画为 subclass 箭头 | SKOS `broader`/`narrower` 树；GraphDB 类层级面板读 RDF 图 |
+| 画法 | 服务端生成 SVG 缩进树：每级 18 单位缩进＋肘形连接线，节点 200×16 | 桌面树控件（可展开/折叠、搜索、拖拽编辑） | 浏览器端力导向图（D3/脚本渲染，圆形类节点＋箭头＋基数/等价/不相交标注） | Web 客户端树（Skosmos 可折叠、GraphDB 面板） |
+| 多直接父级 | 只画一次（先遍历到的父级），其余父边计 `skippedLinks` 并在 caption 声明 | 在两处各显示一次（树中重复出现） | 多条 subclass 箭头都画 | 树中重复或只取首选父 |
+| 矛盾/不可满足 | 矛盾类节点 `pg-svg-node-contradicted` 标红，caption 计数 | 推理后标为不可满足（需推理器） | 可用颜色标注但非默认 | 不标 |
+| 定义文本 | 类的渲染定义（`(A ⊓ B)` 等）挂在节点 `<title>` 提示；文本清单同步打印 | 类描述（Manchester 语法）在编辑区/注释 | 悬停显示公理（需脚本） | SKOS 定义在概念页文本 |
+| 确定性/可核对 | 排序确定（本地名→id）、同一读数同字节 SVG；无脚本、无外链；测试断言坐标与文本 | 交互状态依赖会话 | 布局依赖运行时算法，同输入不保证同像素 | 依赖前端组件 |
+| 上限与诚实 | 48 类，caption/`<desc>` 明写 placed/total、roots、depth、省略、skipped、未声明祖先、标红数 | 无上限（滚动） | 大本体性能受限 | 无声明上限 |
+| 部署 | 单页无脚本、零外部进程、零模型调用 | JVM 桌面/服务端，插件生态 | 静态 Web 应用（需 JS） | Web 服务 |
+
+说明（检索日 2027-01-01）：Protégé 的 Class hierarchy 视图长期是本体编辑的默认入口，支持 asserted/inferred 两种层级与折叠；WebProtégé 提供浏览器端协作编辑的类树；WebVOWL（Visual Notation for OWL Ontologies，Visual Data Web）以 VOWL 符号在浏览器中绘制类、subclass 箭头、等价与不相交标注；Skosmos 以可折叠概念树浏览 SKOS 词表，GraphDB Workbench 提供类层级面板。Cortex 的差异是**服务端、无脚本、由闭包推 cover 并公开省略**的确定性图：优点是同读数逐字节可复算、测试可断言坐标与文本、与页面文本清单互证；代价是没有折叠/搜索/拖拽与动态布局，且只反映已读入的类（未声明祖先计而不画）。该表只记机制差异，不折算 SOTA 轴得分。
