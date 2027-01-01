@@ -7785,3 +7785,21 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖与成本 | 零新依赖、零模型调用；约 240 行核心实现 + 12 核心用例 + 2 门户用例 | Python + dukpy/pythonmonkey | Java（内建 JS 引擎历史上随 JDK） | 库级 | — |
 
 说明（检索日 2027-01-01）：W3C《SHACL JavaScript Extensions》（2017-06-08 Working Group Note）沿用 `sh:` 命名空间；`sh:JSExecutable` 语法规则（`jsFunctionName-count/-datatype`、`jsLibrary-minCount/-nodeKind/-class`、`jsLibraryURL-datatype`）、§6.2 执行（每 focus × value、异常报 failure）、§6.3 四类返回值映射与 §5 执行环境（同一库至多执行一次、库循环依赖必须报 failure、URL 默认 HTTP GET 可本地重定向）本轮逐条联网核对。Cortex 的架构差异是：core 只承载 SHACL 语义（与既有 `QueryPort` 同构的 `JsPort` 注入），因此浏览器端保持无脚本执行、不违背页面 CSP，Node 端也不引入嵌入式 JS 引擎；pySHACL 以嵌入式引擎换取开箱可执行，TopBraid 内建引擎与函数/规则面最全。W3C SHACL 1.0 套件（core/sparql）无 `sh:js` 用例，本族验收靠自建 12 例与规范逐条核对，不计入套件分数。
+
+## 附录 MM：SHACL-JS 自定义目标（`sh:JSTarget` / `sh:JSTargetType`）与竞品对照（第 255 轮）
+
+| 能力 | Cortex（第 255 轮） | pySHACL 0.40.2 | TopBraid | Jena / RDF4J | W3C SHACL 1.0 套件 |
+| --- | --- | --- | --- | --- | --- |
+| 目标声明识别 | `sh:target` 值为 `rdf:type sh:JSTarget`（SHACL-JS §10.1），或为已声明 `sh:JSTargetType` 类的实例（§10.2） | `JSTarget` 类型 **或** 存在 `sh:jsFunctionName`（宽松规则，`pyshacl/extras/js/target.py` / `shape.py`） | 规范主导实现 | 无内建 SHACL-JS | 无用例 |
+| 可执行体语法 | 与 `sh:js` 共用 `readJsExecutable`：恰一非空 `xsd:string` `sh:jsFunctionName`、至少一 `sh:jsLibrary`、依赖优先后序展平去重、环为具名 problem、URL 接受 `xsd:anyURI`/`xsd:string` | `JSExecutable` 同规范读取 | 同规范 | — | — |
+| 目标类型声明 | `rdf:type sh:JSTargetType`（IRI 主体）+ `sh:parameter`/`sh:path`/`sh:optional` 参数；子类经 `rdfs:subClassOf` 继承 | `JSTargetType` 自身即 `JSExecutable`，`check_params` 组 `param_kv` 按 `p.localname` 绑定 | 同规范 | — | — |
+| 参数绑定规则 | 按局部名绑定、键排序；缺必填参数按 SHACL-AF §3.2 处理为 `skipped`（无焦点、无 failure）；参数多值、畸形声明/类型为具名 `problem` → failure；JS 目标允许空白节点参数值（SPARQL 目标仍拒绝） | 缺必填抛 `ShapeLoadError`；多值取首个并 warn | 同规范 | — | — |
+| 求值上下文 | `JsRequest` 增 `purpose: 'constraint' \| 'target'` 与 `data: Quad[]`（规范 `$data`）；目标调用携带数据图、参数 bindings；`bindings` 无 `$` 前缀 | `execute(data_graph, params_kv, mode='target')` | 内建引擎 | — | — |
+| 返回映射 | 闭集 `JsResult` 增 `{ kind: 'nodes'; nodes: Term[] }`；目标调用返回非 `nodes`（boolean/string/object/array/other）→ 具名 failure `returned a <kind> JavaScript result rather than a node list`；约束调用收到 `nodes` → 具名 failure `returned a node list for a constraint call` | 返回数组后过滤为 `URIRef`（静默丢弃非 IRI） | 同规范 | — | — |
+| 失败处理 | 无端口 / 端口拒绝（`library\|function\|exception\|unsupported`）/ 畸形声明 / 非节点数组 → 具名 `ValidationReport.failures` 且 `conforms false` | 异常/加载失败记录错误 | 规范要求异常报 failure | — | — |
+| 门户 | `/validate` 对 `sh:JSTarget` 无端口给出具名 failure `sh:target on <shape> was not evaluated: no JavaScript port is bound`（浏览器页面不执行脚本） | Python CLI/库 | — | — | — |
+| 未覆盖 | `sh:JSRule`、`sh:JSFunction`、`sh:JSValidator`（SHACL-JS §7–§9）本轮不实现，保留具名问题；宿主未绑定 `JsPort` 时不执行 | pySHACL 0.40.2 含 `sh:JSTarget`/`JSTargetType`，JS 规则/函数未全 | 全谱 | 无 | — |
+| 读表 | `IMPLEMENTED_COMPONENTS` 仍 42（自定义目标不是组件）；`UNREAD_FAMILIES` 仍空表；`sh:target` 自第 252 轮已读 | — | — | — | 五套基线 98/98、173/173、23/23 full 22、284/284、49/49（blocked 0；套件无 `sh:JSTarget` 用例） |
+| 依赖与成本 | 零新依赖、零模型调用；`shapes.ts` +256/−91 行（含抽取复用与目标分支）、`js-port.ts` +38/−21 行；测试 core +11 例、门户 +1 例 | Python + dukpy/pythonmonkey | Java | 库级 | — |
+
+说明（检索日 2027-01-01）：W3C《SHACL JavaScript Extensions》（2017-06-08 Working Group Note）§10 规定 `sh:JSTarget` 与 `sh:JSTargetType` 的函数返回 RDF 项数组作为目标节点，目标类型的参数按属性局部名映射为 `$参数名`（例 `ex:country` → `$country`），§10 未规定参数缺失行为；Cortex 沿用既有 `sh:SPARQLTargetType` 的 SHACL-AF §3.2「目标被忽略（`skipped`，非 failure）」规则保持两种目标类型对称，并将多值参数作为具名 problem 报告（pySHACL 取首个并告警，属宽松取舍）。Cortex 按 `rdf:type` 严格识别目标（不采用 pySHACL「有 `sh:jsFunctionName` 即目标」的宽松识别，避免把畸形声明静默当有效目标），目标节点不静默过滤为 `URIRef`（端口由宿主提供，返回的项一律进焦点集，类型取舍留给宿主）。架构差异同附录 ML：core 只承载规范语义、运行时由宿主注入 `JsPort`，Node/浏览器不内嵌 JS 引擎。
