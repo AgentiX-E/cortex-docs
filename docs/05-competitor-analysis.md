@@ -7803,3 +7803,22 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖与成本 | 零新依赖、零模型调用；`shapes.ts` +256/−91 行（含抽取复用与目标分支）、`js-port.ts` +38/−21 行；测试 core +11 例、门户 +1 例 | Python + dukpy/pythonmonkey | Java | 库级 | — |
 
 说明（检索日 2027-01-01）：W3C《SHACL JavaScript Extensions》（2017-06-08 Working Group Note）§10 规定 `sh:JSTarget` 与 `sh:JSTargetType` 的函数返回 RDF 项数组作为目标节点，目标类型的参数按属性局部名映射为 `$参数名`（例 `ex:country` → `$country`），§10 未规定参数缺失行为；Cortex 沿用既有 `sh:SPARQLTargetType` 的 SHACL-AF §3.2「目标被忽略（`skipped`，非 failure）」规则保持两种目标类型对称，并将多值参数作为具名 problem 报告（pySHACL 取首个并告警，属宽松取舍）。Cortex 按 `rdf:type` 严格识别目标（不采用 pySHACL「有 `sh:jsFunctionName` 即目标」的宽松识别，避免把畸形声明静默当有效目标），目标节点不静默过滤为 `URIRef`（端口由宿主提供，返回的项一律进焦点集，类型取舍留给宿主）。架构差异同附录 ML：core 只承载规范语义、运行时由宿主注入 `JsPort`，Node/浏览器不内嵌 JS 引擎。
+
+## 附录 NN：SHACL-JS 规则（`sh:JSRule`，§9）经同一注入端口与竞品对照（第 256 轮）
+
+| 能力 | Cortex（第 256 轮） | pySHACL 0.40.2 | TopBraid | Jena / RDF4J | W3C SHACL 1.0 套件 |
+| --- | --- | --- | --- | --- | --- |
+| 规则声明识别 | `rdf:type sh:JSRule` 读为规则（`ShaclRule.kind = 'js'`），复用 `readJsExecutable`（恰一非空 `xsd:string` `sh:jsFunctionName`、至少一 `sh:jsLibrary`、依赖优先去重闭包、环为具名 problem）；全局规则（未挂 `sh:rule`）进 `ShapesGraph.rules` | `shacl_graph.subjects(RDF_type, sh:JSRule)` 路由到 `JSRule`（`pyshacl/rules/__init__.py`、`extras/js/rules.py`） | 规范主导实现 | 无内建 SHACL-JS | 无用例 |
+| 多规则类型冲突 | `sh:JSRule` 与 `sh:SPARQLRule`/`sh:TripleRule` 并存 → 具名 problem `the rule has more than one rule type` | 抛 `ReportableRuntimeError`「A SHACL Rule cannot be both a TripleRule and a JSRule.」/「… both a SPARQLRule and a JSRule.」 | 规范要求每规则恰一类型 | — | — |
+| 调用约定 | 每焦点节点一次：`purpose: 'rule'`、`bindings: { this: focus }`（§9.2 焦点节点是「first (and only) argument」）、`data` 为当前 `sh:order` 组快照；全局规则一次且 `bindings: {}` | `js_exe.execute(data_graph, {"this": a}, mode="construct")` | 内建引擎 | — | — |
+| 返回映射 | 宿主把 §9.2 两种成员（`[s,p,o]` 三项数组、`{subject,predicate,object}` 对象）归一为闭集 `{ kind: 'triples'; triples: [Term,Term,Term][] }`；内核再校验主语为 IRI/空白节点、谓语为 IRI | 只认 `list`/`tuple`，取 `t[:3]` 组装三元组；对象形式不处理 | 同规范 | — | — |
+| 非数组/非法返回 | 非 `triples` 结果（boolean/string/object/array/nodes/other）→ 具名 failure `returned a <kind> JavaScript result rather than a triple list`；非法主语/谓语 → 具名 failure 且**整次应用不产出**（all-or-nothing） | 非列表结果静默跳过；三元组项不校验 RDF 位置 | 规范未规定 | — | — |
+| 失败处理 | 无端口 → `sh:rule on <shape> was not executed: no JavaScript port is bound`；端口拒绝 → `was refused (<code>): <detail>`；畸形声明 → `sh:rule on <shape>: <problem>` | 异常按报错抛出 | 规范要求异常报 failure | — | — |
+| 调度/不动点 | 复用 SHACL 1.2 inference rules 引擎：`sh:layer`/`sh:order`/`sh:runOnce`/`sh:condition`/规则集/`MAX_RULE_PASSES`；`sh:expectedPredicate`/`sh:tempTriple` 等既有机制一致；trace `kind: 'js'` | 自有循环，`JS_RULE_ITERATE_LIMIT = 100` 轮直到无新增 | 内建引擎 | — | — |
+| 蕴涵接线 | `validateShapes` 把 `options.jsPort` 透传给 `executeRules`，`sh:entailment sh:Rules` 下 JS 规则先于校验运行；未绑端口者（一致性 runner、门户推理页）得到具名 no-port failure | 规则与校验同进程执行 | 内建引擎 | — | — |
+| 门户 | `/infer` 读出 `kind: js` 与具名 no-port failure（门户仍不绑定 `JsPort`，页面保持无脚本） | Python CLI/库 | — | — | — |
+| 未覆盖 | `sh:JSFunction`（§8）、`sh:JSValidator`（§7，JS 约束组件）本轮不实现、保留具名问题；宿主未绑定 `JsPort` 时不执行 | pySHACL 0.40.2 含 `sh:JSRule`，JS 函数/校验器未全 | 全谱 | 无 | — |
+| 读表 | `IMPLEMENTED_COMPONENTS` 仍 42；`UNREAD_FAMILIES` 仍空表；`sh:rule` 自第 216 轮已读 | — | — | — | 五套基线 98/98、173/173、23/23 full 22、284/284、49/49（blocked 0；套件无 `sh:JSRule` 用例） |
+| 依赖与成本 | 零新依赖、零模型调用；`shapes.ts` +81/−4 行、`js-port.ts` +23/−10 行；测试 core +11 例、门户 +1 例 | Python + dukpy/pythonmonkey | Java | 库级 | — |
+
+说明（检索日 2027-01-01）：W3C《SHACL JavaScript Extensions》（2017-06-08 Working Group Note）§9 定义规则类型 `sh:JSRule`（关键属性 `sh:jsFunctionName`，其它 `sh:jsLibrary`），§9.2 规定先执行库、对每个焦点节点以焦点节点为唯一实参调用函数、结果为数组时按下标 0/1/2 或对象字段 `subject`/`predicate`/`object` 推断三元组；§9 本身不含异常/非数组结果的规范性条文。Cortex 的取舍：沿用第 254/255 轮的 `JsPort` 与 `readJsExecutable`（一份可执行体语法服务三种用途），把非数组结果与非法三元组位置做成具名 failure（比 pySHACL 静默跳过严格），非法三元组使该次规则应用整体不产出（与 SPARQL 规则被拒绝对称），规则类型冲突显式报 problem（与 pySHACL 抛错对齐），调度与不动点完全复用既有 SHACL 1.2 规则引擎（pySHACL 自带上限 100 轮循环）。架构差异同附录 ML/MM：core 只承载规范语义、运行时由宿主注入 `JsPort`，浏览器与 Node 均不内嵌 JS 引擎。
