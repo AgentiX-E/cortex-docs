@@ -7587,3 +7587,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 空态与可审计 | 答案页 `Version filter:` 行给出 `kept of offered`，零匹配显示 `No passage carries version …`；坏版本/坏段落具名 400 | 时间过滤失败即无结果，无独立“过滤计数”面板 | 过滤为空返回空结果列表 |
 
 说明（检索日 2026-12-31）：Graphiti 的 `EntityEdge` 时间字段与 `SearchFilters` 见 getzep/graphiti 仓库（`graphiti_core/edges.py`、`graphiti_core/search/search_filters.py`）及 Zep 产品页「Temporal by design」；LlamaIndex 的 `preFilters` 见 TypeScript 文档「Metadata Filtering」，LlamaCloud beta `retrieve` 参数见其 API 参考（`custom_filters`/`static_filters`）。Cortex 的版本过滤是**抽取式问答**（无向量、无 LLM）中的确定性过滤，与两家的元数据/时间过滤方向一致，但语义刻意更窄（版本标签精确相等、未标不引用、零匹配给出会计式读数），不折算为 SOTA 轴的得分。
+
+## 附录 LZ：门户 OWL 类表达式（交/并/补）闭包、导入与定义渲染与竞品对照（第 242 轮）
+
+| 能力 | Cortex（第 242 轮） | OWL API / Protégé / WebProtégé | HermiT / Pellet / ELK | pg_ripple（OWL 2 RL 套件） |
+| --- | --- | --- | --- | --- |
+| 类表达式输入 | 文档可选 `expressions`（`intersection`/`union`/`complement`，可嵌套）；导入识别空白节点 `owl:intersectionOf`/`owl:unionOf`（RDF 列表到 `rdf:nil`）/`owl:complementOf`，结构 id 与空白节点标签/操作数顺序无关 | OWL API 建模 `OWLObjectIntersectionOf`/`OWLObjectUnionOf`/`OWLObjectComplementOf`；Protégé 解析 RDF/XML、Functional、Manchester 等 | 同左（基于 OWL API 结构） | 读 RDF 三元组图 |
+| 推理规则 | 交 `cls-int2`（交⊑各操作数）与 `cls-int1`（操作数全⊑X ⇒ 交⊑X）；并 `cls-uni`（各操作数⊑并）与并消去（操作数全⊑X ⇒ 并⊑X）；不动点迭代；补集经不相交读（`X ⊑ ¬A ⇒ X disjoint A`），表达式操作数的补集只留定义；等价类↔表达式双向成边、表达式不入具名等价组 | 不推理；把公理交给推理器 | HermiT/Pellet 完整 DL（限制、基数、个体、nominal 等）与解释；ELK 覆盖 EL++ | RL 规则表含 `cls-int1`/`cls-int2`/`cls-uni`/`cls-com`；类表达式相关规则通过 |
+| 透明性与可核对 | `definitions` 输出 `(A ⊓ B)`/`(A ⊔ B)`/`¬A`（操作数排序、递归渲染，页面 `pg-definition` 转义）；`expressionCount` 与 `Imported ontology` 的 `expressions` 计数；`ignored` 精确扣减已解析表达式的类型/算子/列表三元组，环/悬空列表与限制/字面量补集仍计 `ignored` | Protégé 编辑面显示 Manchester 语法定义与推理结果解释（需 JVM 桌面/服务） | API 返回分类/一致性并可解释 | 套件只报规则通过数（62/66，XFAIL：`prp-spo2`/`scm-sco`/`eq-diff1`/`dt-type2`） |
+| 边界与拒绝 | 表达式 id 与类 id 冲突、重复表达式、非法 kind/空 `of`/complement 操作数≠1、`disjointWith` 指向表达式均具名拒绝；未声明操作数入 `undeclared`；不处理 DL 限制/基数、个体推理、属性链、SWRL/RIF | 完整 OWL 2 解析与工具链 | 完整 DL/EL 推理器 | 独立规则引擎与测试套件 |
+| 部署与成本 | 单包 Node、无脚本页面、零外部进程、零模型调用；自研约 180 行（低于引入 JS OWL 库/OWL API 依赖） | JVM 库/桌面/Web 服务 | JVM 推理器 | Node/Python 规则引擎 |
+
+说明（检索日 2026-12-31）：W3C《OWL 2 Mapping to RDF Graphs》规定 `ObjectIntersectionOf` 映射到 `owl:intersectionOf` 列表（`rdf:first`/`rdf:rest` 到 `rdf:nil`）、`ObjectUnionOf` 到 `owl:unionOf`、`ObjectComplementOf` 到 `owl:complementOf`；W3C《OWL 2 Profiles》§4.3 的 OWL 2 RL 规则表列出 `cls-int1`（若每个操作数类都 ⊑ X 则交 ⊑ X）、`cls-int2`（交 ⊑ 每个操作数）、`cls-uni`（若每个操作数都 ⊑ X 则并 ⊑ X）与 `cls-com`；OWL API 以 `OWLObjectIntersectionOf`/`OWLObjectUnionOf`/`OWLObjectComplementOf` 建模并由 HermiT/Pellet/ELK 判定（Protégé 以 Manchester 语法 `and`/`or`/`not` 呈现）；pg_ripple 公开的 OWL 2 RL 套件报告 66 条规则中 62 条通过（93.9%），余下 XFAIL 与本附录前次记录一致。Cortex 本轮的实现是**确定性声明式闭包与定义文本**：交/并规则与 RL 表一致，补集采用具名不相交近似（`X ⊑ ¬A` ⇒ `X` 与 `A` 不相交），不声称处理 DL 限制/基数/个体推理/SWRL；与完整 DL 推理器相比差距仍在 DL 深度，优势仍是单页、无脚本、零模型调用、逐三元组 `ignored` 记账与可复算定义，附录只记机制差异，不折算为 SOTA 轴得分。

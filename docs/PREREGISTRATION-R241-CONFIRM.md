@@ -1,6 +1,6 @@
 # 预登记：注册臂 `S1` 在今日 master 上的复现确认（第 241 轮）
 
-**Status:** open — 写于派发前（第 241 轮，2026-12-31）。单次确认派发，无臂变量，无采纳判据。
+**Status:** decided — 派发前写于第 241 轮（2026-12-31），读数已回填于第 242 轮（2026-12-31）。单次确认派发，无臂变量，无采纳判据。
 
 ## 0. 一句话
 
@@ -56,3 +56,24 @@ python3 tools/dispatch-cortex-memory-ab.py --budget 25
 ```
 
 （不设 `CORTEX_JUDGE_MODEL`、不设任何臂环境变量；由派发器把全部仓库变量复位为注册值并写空偏向声明。）
+
+## 6. 结果（run `52992665808`，2026-12-31）
+
+| 判据 | 结果 | 证据 |
+| --- | --- | --- |
+| C1-b 合法性 | **成立**：run `conclusion=success`（2026-12-31T19:03:00Z，3h21m），全部 22+ 步骤 success（含 `Audit the artifact against itself`、`Report what the provider said this run cost`、`Read the artifact against the registration`），`declaredDepartures` 为空数组，`admission.json` pacing 无 429（`refusals 0` / `served 17094`） | run `52992665808`；artifact `18353750673` / `18353052146` |
+| C2-b 配置身份 | **一致**：`memoryArmConfig` 与 `tools/arm-config-baseline.json` 逐字段一致，唯一差异是预登记允许的 `judge.source: pinned → reader`（判官跟随读者）及随动计数 `selfIndex` census（embedCalls 9864→9908、memoHits 235558→233880、turns 742080） | `benchmark-cortex-memory-ablation-report.json` |
+| C3-b 非劣 | **通过**：feature pooled **94.80%**（1,896/2,000）≥ 93.55%，较已发布 `S1` 94.55% **+0.25pp** | `benchmark-readout-summary.json` |
+| C4-b 读数回填 | **完成**（见下） | 本节与 §236.441 / §139 |
+
+**读数（feature 侧，500 题 × 4 轮，head `e144da4b`）**：
+
+- pooled 逐轮 **476 / 473 / 472 / 475** = **95.20% / 94.60% / 94.40% / 95.00%**；4 轮均值 **94.80%**（1,896/2,000），min 94.40 / max 95.20 / median 94.80；95% Wilson CI **[92.96%, 96.75%]**。
+- 首轮（`accuracyEstimator` first-repetition）分能力：`IE` 95.33%（143/150）、`MR` **90.91%**（110/121）、`KU` 98.61%（71/72）、`TR` 96.06%（122/127）、`ABS` 100%（30/30）。
+- 4 轮均值分能力：`IE` 143.25/150、`MR` 108.75/121（**89.88%**）、`KU` 70.75/72（98.26%）、`TR` 121.25/127、`ABS` 30/30。
+- `abstentionRate` 6.00%（llm 120/2000）；bare-decline retry 24 咨询 → 24 回答（100%）。
+- 对照 `reference-pipeline` 均值 45.30%；delta **+49.50pp**；McNemar p = 2.057e-68（discordant 5 对 254）。
+- `C1` = `usageBySide.feature.promptTokens` 11,896,176 ÷ 2,000 = **5,948.09 tokens/题/轮**（与发布 5,947 持平，−0.0%）；feature calls 2024、completionTokens 1,605,750、cacheHitPromptTokens 11,434,078。
+- 全 run `llmUsage`：calls 5,791、promptTokens 15,019,685、completionTokens 1,691,341、cacheHitPromptTokens 13,832,676。
+
+**成本（刊例 `(hit·0.2 + (prompt−hit)·2 + completion·3)/1e6`）**：feature 侧 ¥8.028262 + baseline 侧 ¥1.778438 + 判官 ¥0.407877 = 全 run **¥10.214576**（`--budget 25` 内，投影 ¥13.23）；累计 guard 1,090.109243 + 10.214576 = **¥1,100.323819**。
