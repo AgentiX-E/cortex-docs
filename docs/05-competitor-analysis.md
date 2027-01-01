@@ -7614,3 +7614,17 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 部署 | 单页无脚本、零外部进程、零模型调用 | JVM 桌面/服务端，插件生态 | 静态 Web 应用（需 JS） | Web 服务 |
 
 说明（检索日 2027-01-01）：Protégé 的 Class hierarchy 视图长期是本体编辑的默认入口，支持 asserted/inferred 两种层级与折叠；WebProtégé 提供浏览器端协作编辑的类树；WebVOWL（Visual Notation for OWL Ontologies，Visual Data Web）以 VOWL 符号在浏览器中绘制类、subclass 箭头、等价与不相交标注；Skosmos 以可折叠概念树浏览 SKOS 词表，GraphDB Workbench 提供类层级面板。Cortex 的差异是**服务端、无脚本、由闭包推 cover 并公开省略**的确定性图：优点是同读数逐字节可复算、测试可断言坐标与文本、与页面文本清单互证；代价是没有折叠/搜索/拖拽与动态布局，且只反映已读入的类（未声明祖先计而不画）。该表只记机制差异，不折算 SOTA 轴得分。
+
+## 附录 MB：门户个体推理与属性链 `prp-spo2`（类型闭包 / 定义域值域 / 超属性 / 链闭包）与竞品对照（第 244 轮）
+
+| 能力 | Cortex（第 244 轮） | Protégé / WebProtégé（OWL API + HermiT/ELK） | GraphDB（OWLIM）规则引擎 | pg_ripple（OWL 2 RL 套件） |
+| --- | --- | --- | --- | --- |
+| 个体输入 | 文档可选 `individuals`（`{id, types?, facts?}`，`facts` 为对象属性断言 `{property, object}`）；导入识别 `rdf:type owl:NamedIndividual`、`rdf:type <已声明类>` 与谓词为已存活对象属性的具名端点三元组 | OWL API `OWLNamedIndividual` + `ClassAssertion`/`ObjectPropertyAssertion`；Protégé `Individuals` 视图按类列成员 | 读 RDF 图的三元组（ABox） | 读 RDF 三元组（ABox） |
+| 类型推断 | `prp-dom`/`prp-rng` 把断言主体的类型闭到定义域、客体闭到值域，然后按类闭包（等价组/祖先/类表达式规则）闭合；`types` 为闭包、`inferredTypes` 为推断部分 | 推理器给出 `getTypes`（推断类断言，Protégé 以淡黄虚线框显示） | 规则运行时推出新三元组 | 由 RL 规则表给出 |
+| 属性推断 | `prp-spo1`（子属性蕴含全部超属性）与 `prp-spo2`（链 `[p₁…pₙ]` 合成，链保序；与超属性闭包一起迭代到不动点）；`facts` / `inferredFacts` 分开呈现 | `getObjectPropertyValues`；Protégé `Property assertions` 视图分 Object/Data 与否定断言四栏；Object property description 有 `prop1 o prop2 -> prop3` 的链编辑 | `prp_spo2_1/2/3` 三步规则实现；属性链自 4.x 支持 | 套件 66 条规则 62 条通过，`prp-spo2` 为 XFAIL（4 项之一） |
+| 矛盾检测 | 个体类型闭包含不相交对两端即报 `individualContradictions: {individual, disjoint}`（含自不相交）；类级 `contradictions` 保持不变；徽标 `contradicted` 一并触发 | 推理器判定不一致并给出解释（`getExplanation`） | 可推 `false` 的矛盾行（rsplit 依赖具体配置） | 17 条结论为 `false` 的规则给 witness |
+| 透明性与可核对 | 每项断言与推断分开列出（`pg-types`/`pg-inferred-types`/`pg-facts`/`pg-inferred-facts`，推断前缀 `⊨`）；空白/不可读/被丢弃属性断言进 `ignored` 精确计数；导入面板显示 `individuals` | 推断信息以样式区分（淡黄虚线框），编辑会话状态依赖工具 | 依赖服务端存储与规则配置 | 套件只报规则通过数 |
+| 边界与拒绝 | 链<2、链在数据属性上、链成员未声明/非对象属性、个体 id 与类/属性 id 冲突、类型为表达式、事实指向非对象属性或未声明个体均具名拒绝；字面量断言、被丢弃属性断言、类到类陈述留 `ignored`；不处理 `sameAs`/`differentFrom`/函数属性/基数/否定断言/`prp-key`/`prp-adp` | 完整 OWL 2 DL（限制、基数、`sameAs`、nominal、解释） | 完整 RL + 可配置规则集 | RL 全套（含 `eq-diff1`、`scm-sco`、`dt-type2` 等 XFAIL） |
+| 部署与成本 | 单页无脚本、零外部进程、零模型调用；本轮新增约 180 行推理 + 约 130 行导入映射，无新依赖 | JVM 推理器 + 桌面/Web 服务 | 服务端数据库 | Node/Python 规则引擎 |
+
+说明（检索日 2027-01-01）：W3C《OWL 2 Profiles》§4.3 表 5 定义 `prp-spo1`（子属性使用蕴含超属性使用）与 `prp-spo2`（`T(?p, owl:propertyChainAxiom, ?x) ∧ LIST[?x,?p₁,…,?pₙ] ∧ T(?u,?p₁,?v₁) ∧ … ∧ T(?v_{n−1},?pₙ,?z) ⇒ T(?u,?p,?z)`，列表经 `rdf:first`/`rdf:rest` 到 `rdf:nil`），表内还有 `prp-dom`/`prp-rng`；W3C RIF 的 OWL 2 RL 规则集 §4.3.2 以 `_checkChain` 递归表达同一规则；GraphDB 的 `prp_spo2_1/2/3` 三步实现出现于其规则文档与公开问答；Protégé 4 Views 的 Individual `Property assertions` 视图分 Object/Data property assertions 与两类否定断言四栏，推断信息在描述视图以淡黄色虚线框显示并有独立 `Inferred class hierarchy` 与 `Inferred axioms` 视图，Object property description 的 Property chains 语法为 `prop1 o prop2 [o …] -> prop3`；OWL API 的 `OWLReasoner.getTypes()`/`getObjectPropertyValues()` 暴露推断结果；pg_ripple 公开 OWL 2 RL 套件 66 条规则 62 条通过（93.9%，XFAIL：`prp-spo2`/`scm-sco`/`eq-diff1`/`dt-type2`）。Cortex 本轮把 `prp-spo2` 从 XFAIL 变成可复算的门户读数（含链保序与不动点、推断事实分离、个体矛盾行），并把 `individuals` 计入导入摘要与 `ignored` 精确扣减；差距仍是 DL 深度（`sameAs`/`differentFrom`、函数/逆函数属性、基数与 `prp-key`、`prp-adp`、解释 trace、否定断言），优势是单页无脚本、零模型调用、逐项可断言与零依赖，附录只记机制差异，不折算为 SOTA 轴得分。
