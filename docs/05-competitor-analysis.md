@@ -8131,3 +8131,21 @@ RDF 1.2 表面语法进入公共 Turtle 解析器后，W3C `data-shapes` SHACL 1
 - **RDF 1.2 导出竞品面**：Jena 自 5.4.0 起实验性写 triple term，发布说明注明 version 指令未实现；RDF4J 6.0.0 才写入 1.2；rdflib 7.6.0 无 triple term/方向写出。`cortex-io` 是四语法都写出最小版本声明并通过 348/348 回读同构的实现，但这是对固定套件的读数，不构成「全实现 SOTA」的跨竞品排序声明。
 
 **诚实边界**：`c14n` 清单与 `rdf-semantics` 目录仍不在范围；`rdf:parseType="Triple"` 只接受节点元素子元素形态；`rdf-xml` 1.2 的竞品图级对照（需要解析竞品输出图而非仅接受/拒绝）列为下一步；本轮不调用模型、零新依赖、不发布 npm、成本 ¥0。
+
+## 附录 AAA：Canonical N-Triples/N-Quads 规范形与 RDF 1.2 工作台竞品对照（第 271 轮）
+
+**对照范围**：W3C `rdf/rdf12` 的两个 `c14n` 清单（`rdf-n-triples/c14n/manifest.ttl` 41 例、`rdf-n-quads/c14n/manifest.ttl` 41 例，共 82 例；`literal_needing_uchar_escaping-02` 的期望文件与 `-01` 共用 `-01-c14n.*`）。规范形是 RDF 1.2 N-Triples/N-Quads §3 规定的唯一拼写：无 `VERSION`、`xsd:string` 省略、语言标签与 `--ltr`/`--rtl` 小写、`BS HT LF FF CR " \` 用 ECHAR 短转义、`U+0000`–`U+0007`/VT/`U+000E`–`U+001F`/DEL/`U+FFFE`/`U+FFFF`/孤立代理项用大写十六进制 `\uXXXX`、IRIREF 禁用字符转义、词项间单个 U+0020；规范不规定语句顺序。
+
+**本轮读数（逐字节比较期望规范化文档）**：
+- `cortex-io`（`convertUpload` 解码 → `exportKnowledge(..., { variant: 'canonical' })`）：**82/82**（rdf-n-triples 41/41、rdf-n-quads 41/41）。
+- Jena 6.4.0（`RDFDataMgr.read` + `RDFDataMgr.write` 的 N-Triples/N-Quads 写出）：82 例全部可读，**64/82** 逐字节相同（rdf-n-triples 31/41、rdf-n-quads 33/41）——差异集中在标签/方向大小写、`xsd:string` 写法、`\u` 十六进制大小写与空格折叠。
+- rdflib 7.6.0（`Graph`/`Dataset` `parse` + `serialize`，容忍 N-Quads 末尾多余换行）：rdf-n-triples 可解析 **32/41**、逐字节相同 **20/41**；rdf-n-quads 可解析 **34/41**、逐字节相同 **24/41**（共 **44/82**），9 + 7 例因 RDF 1.2 triple term / 方向字面量解析失败。
+- RDF4J 5.3.3 不读 RDF 1.2 triple term / 方向（第 269 轮实测语法接受 102/180），本轮未重测其 c14n 输出。
+
+**对照发现**：
+- **规范形不是「读得出的输出」**：Jena 6.4.0 能读全部 82 例的输入（含 triple term 与方向字面量），但其 N-Triples/N-Quads 写出器只有 64/82 与规范形一致——写出器默认追求合法而非规范拼写；`cortex-io` 用同一 `canonicalTerm` 词项拼写器服务标准/规范两 variant，并在导出层以 `variant: 'canonical'` 显式暴露，测试可逐字节锁定。
+- **规范形不是排序**：`c14n` 期望文件保留输入行序（`literal_with_numeric_escape4/8` 等多行例），因此 `canonical` 变体不排序不去重；`standard` 变体仍按 `canonicalQuads` 排序去重，RDF 1.1 图逐字节不变。
+- **解码容错暴露规范细节**：`extra_whitespace-03/04`（`"Alice" @en`、`"2"  ^^  <…>`）让 `cortex-io` 的 N-Triples/N-Quads 读取器补上字面量后缀横向空白容忍，同类改动对 RDF 1.1 套件（993/993）与导出（2,460/2,484）无回归。
+- **产品面**：门户新增 `/rdf12` 工作台（无脚本、`form-action 'self'`）：一次上传展示 triple term 与方向字面量的去重拼写、出现次数、最小版本、格式与六份导出（四语法默认变体 + canonical N-Triples/N-Quads，带 variant 与长度），拒绝或非图上传展示具名拒绝列表；组件树只含计数与闭集徽标，源文本由页面转义。
+
+**诚实边界**：`c14n` 只考规范化拼写，不涉及空白节点重标注（W3C RDF Dataset Canonicalization RDFC-1.0 是另一规范）；`rdf-semantics` 仍不在范围；竞品读数以当前固定版本（Jena 6.4.0、rdflib 7.6.0）与本轮一次性脚本得出，未进入仓库工具链。

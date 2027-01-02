@@ -1,4 +1,22 @@
 {
+  "c14n": {
+    "bySuite": {
+      "rdf-n-quads": {
+        "failed": 0,
+        "failures": {},
+        "passed": 41,
+        "total": 41
+      },
+      "rdf-n-triples": {
+        "failed": 0,
+        "failures": {},
+        "passed": 41,
+        "total": 41
+      }
+    },
+    "cases": 82,
+    "passed": 82
+  },
   "decoding": {
     "rdf-n-quads": {
       "emptyAsValidSyntax": 0,
@@ -22,9 +40,7 @@
         "passed": 7,
         "total": 7
       },
-      "skipped": [
-        "c14n"
-      ],
+      "skipped": [],
       "total": 31
     },
     "rdf-n-triples": {
@@ -49,9 +65,7 @@
         "passed": 8,
         "total": 8
       },
-      "skipped": [
-        "c14n"
-      ],
+      "skipped": [],
       "total": 34
     },
     "rdf-trig": {
@@ -177,6 +191,10 @@
   "reference": "https://github.com/w3c/rdf-tests/tree/main/rdf/rdf12",
   "source": "w3c/rdf-tests rdf/rdf12",
   "totals": {
+    "c14n": {
+      "cases": 82,
+      "passed": 82
+    },
     "decode": {
       "cases": 269,
       "passed": 269
