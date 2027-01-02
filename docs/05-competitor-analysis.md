@@ -7953,3 +7953,14 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 无回调时的语义 | — | 抛 `SHACL.nodeConformsToShape is not available through this port`（不返回错误 `false`） | 不存在该全局 |
 
 结论：第 262 轮把 `$shapes` 一律置 `undefined` 的写法来自把 §8.2 误读成 §4；第 263 轮按原文修正为「验证期绑定、函数期 `undefined`」，并补上 §3.4 嵌套验证入口。Cortex 现满足 §3.3.2、§3.4、§8.2 三条；pySHACL 缺 §3.4 且函数期 `$shapes` 不合 §8.2。测试证据：`cortex-core` `ontology-js-shapes-binding.test.ts` 9 例、`cortex-playground` `node-js-port-shapes.test.ts` 7 例（真脚本/真 `vm`/上传 Turtle 读数）。
+
+### 附录 TT 补记（第 264 轮）：门户入口的库登记表 `--js-library URL=PATH`
+
+| 维度 | 竞品 pySHACL 0.40.2（`pyshacl/extras/js/loader.py`） | Cortex 门户 CLI（第 264 轮） |
+| --- | --- | --- |
+| 脚本来源 | `sh:jsLibraryURL` 为 `http(s)` 时 `urllib` 拉取；否则按本地文件路径 `open()` 读取 | 只从操作者显式 `--js-library URL=PATH` 登记表取；URL 为 `sh:jsLibraryURL` 字面值逐字符匹配，PATH 在启动时按 UTF-8 读一次；**从不联网、从不打开上传中命名的路径** |
+| 未登记/缺库的语义 | 缺 `pyduktape2` 时静默 `Conforms: True`（实证） | 未登记 URL → `sh:js on <shape> was refused (library): no script is registered for <url>`；登记表为空时同样具名拒绝，不静默通过 |
+| 入口形态 | Python API `validate(..., js=True, advanced=True)` | `node tools/playground-server.mjs [--js-library URL=PATH]...`，CLI 默认创建 `createNodeJsPort({ libraries })`；横幅 `js port: reference runtime (N library scripts)` |
+| 坏参数 | — | 缺 `=`、空 URL/路径、重复 URL（`--js-library <url> is registered twice`）、文件不可读 → stderr 具名原因 + usage，exit 2 |
+| 运行边界 | 无超时、无沙箱 | 每次调用新 `vm` 上下文、`timeoutMs` 1000 ms 默认覆盖库加载与调用、仅 ECMAScript 内建 + SHACL-JS API |
+| 竞品对照结论 | 门户场景下 URL 抓取与本地路径读取是 SSRF 与任意文件读取面 | 库来源收窄为操作者白名单，同时默认绑定使门户开箱可跑 `sh:js`/`sh:JSTarget`/`sh:JSValidator`/`sh:JSRule` |

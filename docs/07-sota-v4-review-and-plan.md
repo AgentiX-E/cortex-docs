@@ -5457,3 +5457,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（SHACL-JS 面）**：`$shapes`、§3.4、§8.2 均达成；剩余：`nodeConformsToShape` 仅限本进程内核嵌套（跨图/远程形状图不在 `JsPort` 契约内）；`node:vm` 非安全边界（强隔离由宿主换 worker/子进程实现同一 `JsPort`）；浏览器不执行脚本。竞品对照：pySHACL 0.40.2 缺 §3.4 且函数 `$shapes` 不合 §8.2；TopBraid 有 §3.4。
+
+## 161 第 264 轮：门户 CLI 默认绑定参考 `JsPort` 与 `--js-library` 登记表，SOTA 位置不变
+
+`tools/playground-server.mjs` 启动即 `createNodeJsPort({ libraries })`，把第 262–263 轮的参考运行时接到产品入口：CLI 启动的门户对上传的 `sh:js`/`sh:JSTarget`/`sh:JSValidator`/`sh:JSRule` 从「一律回 `no JavaScript port is bound`」变为真实求值；库只来自可重复的 `--js-library URL=PATH` 操作者登记表（键为 `sh:jsLibraryURL` 字面值，启动时读 UTF-8 文件一次），不联网、不打开上传里命名的路径；未登记 URL 具名拒绝 `no script is registered for <url>`，坏条目（缺 `=`/空 URL/空路径/重复 URL/不可读文件）exit 2 并给出具名原因；横幅增 `js port: reference runtime (N library scripts)`；`--live` 分支同一 `jsPort`。仅改 `tools/` 与其 pytest 与三份英文文档，零包源码改动、零新依赖。
+
+**验收**：`test_playground_server.py` 新增 2 例（真 CLI + 真 socket + multipart：登记库后 `conforms false` 一条精确 `sh:JSConstraintComponent` 结果且无 `failures`、未登记时精确 `refused (library)` 失败且 `results: []`；六种坏参数 exit 2），pytest **4,950 passed / 54 skipped / 331 subtests**；vitest **13,370 例 / 727 文件**不变；导出普查 **3,942 / 2,361 / 1,581**（`createNodeJsPort` 因门户 CLI 调用离开孤儿台账，基线重建并补分组说明）；`coverage:gate` 537×4/32/0；`guard:entry` playground portable 67 文件 935,058 B（≤941,056）；`guard:bundle` +0；`guard:install` 1,731 文件 7,034 KiB；`guard:neutrality` 6,619/0；`manual:check` 12/115/97/97/24；`docs:crosscheck` 84/85 over 416；发布候选重发并匹配（`cortex-playground` 243 文件 / 3,388,810 B / `54e3556369bb…`，其余七包不变）；`pnpm check` 各段 exit 0。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（门户入口面）**：pySHACL 0.40.2 的 `loader.py` 从 URL 抓取或按本地路径读库（门户上即 SSRF 与任意文件读取面），Cortex 收窄为操作者白名单且默认绑定；剩余差距同第 263 轮（跨图 `nodeConformsToShape`、`node:vm` 非安全边界、浏览器不执行脚本）。
