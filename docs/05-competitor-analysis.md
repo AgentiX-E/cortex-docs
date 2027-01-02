@@ -8029,3 +8029,36 @@ W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disal
 1. 公开记忆基准只完成**适配器 + 夹具测试**（每份数据集一个解析器与具名错误消息），没有联网下载数据、没有调用模型作答，因此本附录**不给出任何 Cortex 在 LoCoMo/LongMemEval/MemBench/MemoryBench/MemoryAgentBench/BEAM 上的准确率数字**；外部分数只作定位，不作排序。
 2. 上表「未见」是对公开文档与开源实现的核查口径，不等于断言内部不存在；Cortex 的差异点是把这些行为拆成可离线单测的纯契约与可注入端口（`answerer`/`search`/`storage`），而不是依赖模型行为。
 3. `dueAt` 语义按 issue 原文（`now >= dueAt` 判 `expired`、`not-due` 只覆盖未来 `dueAt`）实现，已在 `docs/DESIGN-PROACTIVE-MEMORY.md` 记为开放契约问题；`memcog-mr`、`expand-population`、`locomo` 等预算项待预注册派发，本轮 ¥0。
+
+## 附录 WW：主动式开口时机研究与门户回放交互对照（第 267 轮）
+
+### 一、前沿文献（时机优先于内容）
+
+| 工作 | 口径 | 对 Cortex 的启示 |
+| --- | --- | --- |
+| **ProPerMem**（Meta 等，2026，arXiv 2610.22671） | 以 egocentric video + 年均约 618K token 的个人记忆为底，人工校验触发窗口：**只在窗口内、且证据被找到时才说对**，其余时间保持静默；给出「oracle 证据 96% → 自主选时机 38% → 加检索 15%」的落差 | 主动式的主要失败在「何时开口」；可调阈值与门控必须显式可观测，而不是藏在提示词里 |
+| **The Price of Scale in Proactive Memory Recall**（浙江工业大学，2026） | 「存储越大误触发越多」被形式化为多重检验问题：对 N 个无关分数取最大再阈值化，单条误报率约为 `-ln(1-α)/N`；提出 cue-swap conformal gate 在 LongMemEval 上 3–6% 误报 | 阈值不是常量而是与 N 相关的参数；门户回放必须允许把阈值当输入反复试，而不是写死默认值 |
+| **Awesome Proactive Agents**（2026 综述仓库） | 把「决策：何时出手」列为尚无统一基准与成本项度量的一列（Horvitz 1999 期望效用 → PRISM 2026 成本阈值） | 把门控级联（开关/无开环/过期/未到点/已说/低重叠/低置信/开口）做成闭集契约与逐步骤回放，是该空白处的可复现补位 |
+
+与第 266 轮已落地契约的关系：Cortex 的 `decideProactive` 固定八级级联与 `ProactiveSilenceReason` 七因闭集正对应上述「可观测的时机决策」；本轮把它做成门户 `/proactive` 的无脚本回放页——逐步骤显示状态、原因、意图、分数、digest 前缀与七因计数，阈值与重叠门控作为表单输入，零存储、零模型调用。**不宣称在 ProPerMem 上跑过**：该基准需要视觉与长程记忆数据，本轮未下载未跑分。
+
+### 二、门户回放交互对照
+
+| 系统 / 工具 | 交互形态 | 是否按步骤回放决策级联并显示消除原因 |
+| --- | --- | --- |
+| Apache Jena `riot` / `shacl` CLI | 命令行「输入 → 输出/报告」 | 否（只给最终结果或验证报告） |
+| pySHACL / RDFShape / SHACL Playground | 网页表单「shapes + data → 合规报告」 | 否（单次判定，不展开中间级联） |
+| TopBraid EDG / Stardog | 服务端工作台、规则调试 | 否（需服务端与脚本） |
+| Letta ADE / Mem0 Playground | 记忆浏览或聊天式查看 | 否（聊天输出，不暴露门控每一级） |
+| **Cortex `/proactive`**（本轮） | 无脚本表单：会话 id + 每行一个开环 + 每行一个观测 + 置信/重叠阈值 | **是**：逐步骤行（status/reason/intention/score/digest）+ 七因计数，且 `speak` 后的账本与状态在后续步骤生效 |
+
+### 三、RDF/XML 序列化对照
+
+| 实现 | 分隔规则 | 对 `urn:ex:p` |
+| --- | --- | --- |
+| W3C RDF 1.1 XML Syntax §Identifiers | QName 展开 = 命名空间 IRI + local name（XML NCName） | 合法：命名空间 `urn:ex:`、local `p` |
+| Apache Jena `SplitIRI`（`namespaceXML`/`localnameXML`） | 不早于最后 `/` 或 `#` 分割，冒号同样可作为边界 | 写出为生成前缀 + `p` |
+| Cortex 第 266 轮及以前 | 只试 `#` 与 `/` | 具名拒绝（W3C 套件 8 例） |
+| **Cortex 第 267 轮** | 从后向前取最后 `#`/`/`/`:` 中后缀为 NCName 者 | 写出为 `ns1:p`（`xmlns:ns1="urn:ex:"`）；W3C 导出 2,452 → **2,460/2,484** |
+
+**诚实边界**：W3C RDF 1.1 套件剩余 19 例 RDF/XML 拒绝中，18 例是 XML 1.0 无法承载的 C0 控制字符字面量（`U+0000/0008/000C`），1 例是空图被门户按上传拒绝（`empty` 既有契约）；二者均为标准/契约边界而非实现缺口。本轮未调用模型、零新依赖、¥0。

@@ -143,8 +143,8 @@
       },
       "rdfxml": {
         "failed": 0,
-        "passed": 387,
-        "refused": 27,
+        "passed": 395,
+        "refused": 19,
         "total": 414
       },
       "trig": {
@@ -166,7 +166,7 @@
           "jsonld": "ok",
           "nquads": "ok",
           "ntriples": "ok",
-          "rdfxml": "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name",
+          "rdfxml": "ok",
           "trig": "ok",
           "turtle": "ok"
         },
@@ -177,7 +177,7 @@
           "jsonld": "ok",
           "nquads": "ok",
           "ntriples": "ok",
-          "rdfxml": "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name",
+          "rdfxml": "ok",
           "trig": "ok",
           "turtle": "ok"
         },
@@ -222,16 +222,6 @@
         }
       },
       "rdfxml": {
-        "refused: IRI \"urn:ex:p\" cannot be written as an XML qualified name": {
-          "count": 8,
-          "samples": [
-            "rdf-turtle:IRI-resolution-01",
-            "rdf-turtle:IRI-resolution-02",
-            "rdf-turtle:IRI-resolution-07",
-            "rdf-turtle:IRI-resolution-08",
-            "rdf-trig:IRI-resolution-01"
-          ]
-        },
         "refused: empty: ntriples source has no triples": {
           "count": 1,
           "samples": [
@@ -294,7 +284,7 @@
     },
     "export": {
       "cases": 2484,
-      "passed": 2452
+      "passed": 2460
     }
   }
 }

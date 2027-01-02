@@ -5487,3 +5487,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（主动式记忆与评估契约面）**：Mem0、Zep/Graphiti、A-MEM 等把「何时主动发言」放在应用层或提示词里，不提供可离线单测的开关/门控/固定级联与回显抑制，也不提供六类判定与配对显著性检验的标准报表；Cortex 把决策做成纯函数八级级联（顺序本身是契约）、评估做成 provider 注入的两臂 + 六适配器 + L0–L5 注册表审计。剩余差距：公开数据集（LoCoMo/LongMemEval/MemBench/MemoryBench/MemoryAgentBench/BEAM）只完成适配器与夹具测试，**未联网下载数据跑分，不给出准确率声明**；`dueAt` 语义按 issue 原文记为开放契约问题；MR/S1 复刻消融仍未做（预算项 `memcog-mr` ¥5.87、`expand-population` ¥10.45、`locomo` ¥7.28 待预注册派发）。
+
+## 164 第 267 轮：`dueAt` 裁决（方案 A）+ RDF/XML 冒号 QName + 门户主动式回放页，SOTA 轴位置不变
+
+`cortex/docs/DESIGN-PROACTIVE-MEMORY.md` 记录 `dueAt` 裁决（方案 A：TTL 戳，提醒由宿主调度，零契约变更）；`cortex-io/src/export/formats/rdfxml.ts` 的 QName 分割改为从后向前取 `#`/`/`/`:` 中后缀为 NCName 者（Jena `SplitIRI` 的 XML 规则），`urn:ex:p` 类谓词不再被拒；W3C RDF 1.1 导出往返 **2,452 → 2,460/2,484**（RDF/XML 387 → **395/414**，剩余 19 例拒绝为 18 例 XML 1.0 C0 控制字符 + 1 例空图契约）。`cortex-playground/src/proactive-replay.ts` 新增 `replayProactive`（逐步 `decideProactive`，`speak` 写账本并应用 `speak` 转移），`GET/POST /proactive` 无脚本回放页与具名 400，`index.ts` 导出 `replayProactive` 与两渲染器；对应 Meta **ProPerMem**（2026）把「何时开口」列为主要失败源与《The Price of Scale in Proactive Memory Recall》（2026）的规模相关门控阈值研究，门户回放页让阈值与重叠门控成为可反复试的输入。不发布 npm 包、不调用模型、零新依赖，本轮 ¥0。
+
+**验收**：新增 2 个测试文件 / 9 例（`proactive-replay.test.ts` 4、`proactive-replay-routes.test.ts` 5）；`cortex-playground` **91 文件 / 1,175 例**；`cortex-io` 77 / 1,123（断言更新）；`proactive-replay.ts` 四维 100%；导出普查重建 **4,151 / 2,451 / 1,700（1,446 + 254）/ 37 组**（`ProactiveReplayInput` 记入 `proactive-continuity-api`）；能力账本 `transition` 离开边界组（边界 69 → 68）；`install-smoke` 8 包 / 1,839 文件 / 7,186 KiB；发布候选重发并匹配（`cortex-io` 360 文件 / 4,079,022 B / `40d046142f70…`、`cortex-playground` 249 / 3,527,829 / `d4e85a741a51…`，其余六包逐字不变）；`pnpm check` 各段 exit 0。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（io 与门户面）**：`cortex-io` 仍为 42 输入 / 21 导出（模板 24/24），本轮把 W3C RDF 1.1 导出中的 URN 谓词缺口补齐，剩余拒绝均为 XML 1.0 标准边界与既有空图契约；对比 Jena / RDF4J / rdflib / pySHACL，仍以码点 span 锚定、闭词表具名拒绝与零新增运行时依赖（仅 `@agentix-e/cortex-core`）为差异，不以格式数宣称 SOTA。门户新增的主动式回放页对比 Jena `riot`、pySHACL、RDFShape、TopBraid、Letta ADE、Mem0 Playground 均无「逐步骤展开门控级联 + 七因计数」的交互。剩余差距：公开基准适配器仍未联网跑分（预算项 `locomo` ¥7.28、`memcog-mr` ¥5.87、`expand-population` ¥10.45 已获批、待预注册派发）。
