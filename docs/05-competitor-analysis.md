@@ -8062,3 +8062,32 @@ W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disal
 | **Cortex 第 267 轮** | 从后向前取最后 `#`/`/`/`:` 中后缀为 NCName 者 | 写出为 `ns1:p`（`xmlns:ns1="urn:ex:"`）；W3C 导出 2,452 → **2,460/2,484** |
 
 **诚实边界**：W3C RDF 1.1 套件剩余 19 例 RDF/XML 拒绝中，18 例是 XML 1.0 无法承载的 C0 控制字符字面量（`U+0000/0008/000C`），1 例是空图被门户按上传拒绝（`empty` 既有契约）；二者均为标准/契约边界而非实现缺口。本轮未调用模型、零新依赖、¥0。
+
+## 附录 XX：SPARQL 查询结果语料四竞品对照与门户会话面板（第 268 轮）
+
+### 一、SPARQL 结果文档接受度（W3C `rdf-tests/sparql`，527 份正例）
+
+| 语料 | 份数 | Cortex `cortex-io` | Apache Jena 6.4.0 | Eclipse RDF4J 5.3.3 | rdflib 7.6.0 |
+| --- | --- | --- | --- | --- | --- |
+| `srx`（XML 结果） | 465 | **465/465** | 465/465 | 465/465 | 463/465 |
+| `srj`（JSON 结果） | 55 | **55/55** | 55/55 | 51/55 | 37/55 |
+| `csv`（SPARQL CSV） | 4 | **4/4** | 4/4 | 4/4 | 4/4 |
+| `tsv`（SPARQL TSV） | 3 | **3/3** | 3/3 | 3/3 | 3/3 |
+| **合计** | **527** | **527/527** | **527/527** | **523/527** | **507/527** |
+
+- **判据**：每份文档都是套件自带的期望结果，拒绝即该实现拒绝合法输入；各 oracle 用自身原生结果解析器（Jena `ResultSetMgr.read(InputStream, ResultSetLang)` 的 `RS_XML/RS_JSON/RS_CSV/RS_TSV`，boolean 用 `readBoolean` 回退；RDF4J `QueryResultIO.getParserFormatForFileName` + `createTupleParser`/`createBooleanParser`；rdflib `rdflib.query.Result.parse(handle, format=...)`，SELECT 行消费到末尾）；cortex 用 `createBuiltinRegistry().resolve(formatId, '1').decoder.decode`。
+- **RDF4J 的 4 例拒绝**：`sparql12` 结果中带 `its:dir` 定向语言标签的 srj（`.../triple-on-str-literals.srj`、`.../lang-basedir/concat.srj`、`.../lang-basedir/langdir-literal.srj`、`.../lang-basedir/strlangdir.srj`），报 `Unexpected field name: its:dir`。
+- **rdflib 的 20 例拒绝**：18 份 JSON + 2 份 XML 的 RDF 1.2 triple term，报 `unknown binding type <Element {http://www.w3.org/2005/sparql-results#}triple ...>`；XML 侧为 2 份 `srx`（463/465）。
+- **结论**：`cortex-io` 的四个结果解码器与最完整的 Jena 6.4.0 同档（527/527），在 RDF 1.2 扩展上超过 RDF4J 5.3.3 与 rdflib 7.6.0 的现有发布版本；分歧集中在规范最新特性（RDF 1.2 triple term、`its:dir`），不是基础语法。证据：`evidence/competitor-acceptance.json` 的 `sparqlResults` 段（与 `rdf`、`shacl` 两段同文件；`describe_error` 归一化 lxml 对象地址保证 live 复现）。
+
+### 二、竞品门户的会话 / 记忆状态面板对照
+
+| 产品 / 项目 | 会话或记忆状态面板 | 摘要可复算证据 | 无脚本 / 零存储 |
+| --- | --- | --- | --- |
+| qOntology 开源版（v1.1.4） | 知识图谱多视图 + 抽取任务列表 | 否（展示产物，不展示 digest/预算） | 否（应用服务） |
+| ontosphere | 浏览器内 RDF/OWL 可视化编辑器 + 状态 | 否 | 部分（WASM，可本地） |
+| Utopia | 双时态知识图谱 + 冲突检测 + review queue | 否（可追溯但不暴露摘要 digest） | 否 |
+| Letta ADE / Mem0 Playground | agent 状态 / 记忆浏览器或聊天 | 否 | 否 |
+| **Cortex `/sessions`**（本轮） | 会话列表 + 摘要面板 + 开环状态计数 + 回忆证据汇总 + 降级徽标 | **是**：`summarizeSession` 现场重算摘要文本与 SHA-256 digest（1,200 字符预算，同输入同字节） | **是**：无脚本 multipart POST，零存储、零模型调用 |
+
+**诚实边界**：SPARQL 结果语料只判「接受 / 拒绝」，未跑查询正确率或基准分数；门户对照只比交互与可验证性，不比记忆准确率。本轮未调用模型、零新依赖、¥0。

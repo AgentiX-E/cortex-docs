@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-29",
+ "generated": "2027-01-02",
  "oracles": {
   "rdflib": {
    "available": true,
@@ -1080,6 +1080,365 @@
       },
       "suiteCaseCount": 166,
       "suiteAgree": 166,
+      "samples": []
+     }
+    }
+   }
+  }
+ },
+ "sparqlResults": {
+  "source": "/tmp/cortex-w3c-rdf-tests/sparql",
+  "reference": "https://github.com/w3c/rdf-tests/tree/main/sparql",
+  "oracles": {
+   "rdflib": {
+    "available": true,
+    "version": "7.6.0"
+   },
+   "jena": {
+    "available": true
+   },
+   "rdf4j": {
+    "available": true
+   }
+  },
+  "suites": {
+   "srx": {
+    "format": "srx",
+    "cases": 465,
+    "cortexAccepted": 465,
+    "cortexSuiteAgree": 465,
+    "oracles": {
+     "rdflib": {
+      "compared": 465,
+      "agree": 463,
+      "disagree": 2,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 465,
+        "agree": 463
+       }
+      },
+      "suiteCaseCount": 465,
+      "suiteAgree": 463,
+      "samples": [
+       {
+        "id": "sparql/sparql12/eval-triple-terms/results-reifiedtriples-1.srx",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "unknown binding type <Element {http://www.w3.org/2005/sparql-results#}triple>"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/results-tripleterms-1.srx",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "unknown binding type <Element {http://www.w3.org/2005/sparql-results#}triple>"
+       }
+      ]
+     },
+     "jena": {
+      "compared": 465,
+      "agree": 465,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 465,
+        "agree": 465
+       }
+      },
+      "suiteCaseCount": 465,
+      "suiteAgree": 465,
+      "samples": []
+     },
+     "rdf4j": {
+      "compared": 465,
+      "agree": 465,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 465,
+        "agree": 465
+       }
+      },
+      "suiteCaseCount": 465,
+      "suiteAgree": 465,
+      "samples": []
+     }
+    }
+   },
+   "srj": {
+    "format": "srj",
+    "cases": 55,
+    "cortexAccepted": 55,
+    "cortexSuiteAgree": 55,
+    "oracles": {
+     "rdflib": {
+      "compared": 55,
+      "agree": 37,
+      "disagree": 18,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 55,
+        "agree": 37
+       }
+      },
+      "suiteCaseCount": 55,
+      "suiteAgree": 37,
+      "samples": [
+       {
+        "id": "sparql/sparql12/eval-triple-terms/basic-2.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/basic-3.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/basic-7.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/expr-02.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/graphs-1.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/graphs-2.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/op-1.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/op-2.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/order-1.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/order-2.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/pattern-01.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       },
+       {
+        "id": "sparql/sparql12/eval-triple-terms/pattern-02.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "json term type 'triple'"
+       }
+      ]
+     },
+     "jena": {
+      "compared": 55,
+      "agree": 55,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 55,
+        "agree": 55
+       }
+      },
+      "suiteCaseCount": 55,
+      "suiteAgree": 55,
+      "samples": []
+     },
+     "rdf4j": {
+      "compared": 55,
+      "agree": 51,
+      "disagree": 4,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 55,
+        "agree": 51
+       }
+      },
+      "suiteCaseCount": 55,
+      "suiteAgree": 51,
+      "samples": [
+       {
+        "id": "sparql/sparql12/expression/triple-on-str-literals.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "tuple: Unexpected field name: its:dir / boolean: Found tuple results variables when attempting to parse SPARQL Results JSON to boolean result"
+       },
+       {
+        "id": "sparql/sparql12/lang-basedir/concat.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "tuple: Unexpected field name: its:dir / boolean: Found tuple results variables when attempting to parse SPARQL Results JSON to boolean result"
+       },
+       {
+        "id": "sparql/sparql12/lang-basedir/langdir-literal.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "tuple: Unexpected field name: its:dir / boolean: Found tuple results variables when attempting to parse SPARQL Results JSON to boolean result"
+       },
+       {
+        "id": "sparql/sparql12/lang-basedir/strlangdir.srj",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "tuple: Unexpected field name: its:dir / boolean: Found tuple results variables when attempting to parse SPARQL Results JSON to boolean result"
+       }
+      ]
+     }
+    }
+   },
+   "csv": {
+    "format": "sparql-csv",
+    "cases": 4,
+    "cortexAccepted": 4,
+    "cortexSuiteAgree": 4,
+    "oracles": {
+     "rdflib": {
+      "compared": 4,
+      "agree": 4,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 4,
+        "agree": 4
+       }
+      },
+      "suiteCaseCount": 4,
+      "suiteAgree": 4,
+      "samples": []
+     },
+     "jena": {
+      "compared": 4,
+      "agree": 4,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 4,
+        "agree": 4
+       }
+      },
+      "suiteCaseCount": 4,
+      "suiteAgree": 4,
+      "samples": []
+     },
+     "rdf4j": {
+      "compared": 4,
+      "agree": 4,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 4,
+        "agree": 4
+       }
+      },
+      "suiteCaseCount": 4,
+      "suiteAgree": 4,
+      "samples": []
+     }
+    }
+   },
+   "tsv": {
+    "format": "sparql-tsv",
+    "cases": 3,
+    "cortexAccepted": 3,
+    "cortexSuiteAgree": 3,
+    "oracles": {
+     "rdflib": {
+      "compared": 3,
+      "agree": 3,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 3,
+        "agree": 3
+       }
+      },
+      "suiteCaseCount": 3,
+      "suiteAgree": 3,
+      "samples": []
+     },
+     "jena": {
+      "compared": 3,
+      "agree": 3,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 3,
+        "agree": 3
+       }
+      },
+      "suiteCaseCount": 3,
+      "suiteAgree": 3,
+      "samples": []
+     },
+     "rdf4j": {
+      "compared": 3,
+      "agree": 3,
+      "disagree": 0,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 3,
+        "agree": 3
+       }
+      },
+      "suiteCaseCount": 3,
+      "suiteAgree": 3,
       "samples": []
      }
     }

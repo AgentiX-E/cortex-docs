@@ -5497,3 +5497,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（io 与门户面）**：`cortex-io` 仍为 42 输入 / 21 导出（模板 24/24），本轮把 W3C RDF 1.1 导出中的 URN 谓词缺口补齐，剩余拒绝均为 XML 1.0 标准边界与既有空图契约；对比 Jena / RDF4J / rdflib / pySHACL，仍以码点 span 锚定、闭词表具名拒绝与零新增运行时依赖（仅 `@agentix-e/cortex-core`）为差异，不以格式数宣称 SOTA。门户新增的主动式回放页对比 Jena `riot`、pySHACL、RDFShape、TopBraid、Letta ADE、Mem0 Playground 均无「逐步骤展开门控级联 + 七因计数」的交互。剩余差距：公开基准适配器仍未联网跑分（预算项 `locomo` ¥7.28、`memcog-mr` ¥5.87、`expand-population` ¥10.45 已获批、待预注册派发）。
+
+## 165 第 268 轮：SPARQL 查询结果语料四竞品对照 + 门户会话面板 `/sessions`，SOTA 轴位置不变
+
+`tools/competitor-acceptance.py` 新增 `sparqlResults` 段（`tools/competitor-oracle/RioResultsOracle.java` + Jena `ResultSetMgr` + rdflib `query.Result.parse`）对 W3C `rdf-tests/sparql` 的 527 份结果文档逐份判接受：`cortex-io` **527/527**、Jena 6.4.0 527/527、RDF4J 5.3.3 523/527（4 份 `its:dir` srj 被拒）、rdflib 7.6.0 507/527（20 份 RDF 1.2 triple term 被拒）；`describe_error` 去掉 lxml 对象地址使 live 重跑逐字复现（`CORTEX_COMPETITOR_LIVE=1` 9/9）。`cortex-playground` 新增 `session-panel.ts`（`readSessionPanel`：行解析 + `summarizeSession` 重算摘要与 digest）与 `GET/POST /sessions` 无脚本页面（`renderSessionsFormPage`/`renderSessionsPage` 调 `sessionListComponent`/`sessionViewComponent`），门户探测 25/25（`U1` 22→25）。不发布 npm 包、不调用模型、零新依赖，本轮 ¥0。
+
+**验收**：新增 2 个测试文件 / 10 例（`session-panel.test.ts` 6、`sessions-routes.test.ts` 4）；`cortex-playground` **93 文件 / 1,185 例**；`cortex-io` 77 / 1,123；全仓 **13,644 / 751**；`session-panel.ts` 四维 100%；`tools` pytest 4,953 passed / 54 skipped / 331 subtests；导出普查重建 **4,157 / 2,459 / 1,698（1,446 + 252）/ 37 组**（4 名离开账本、2 新类型入 `proactive-continuity-api`）；`install-smoke` 8 包 / 1,842 文件 / 7,193 KiB；发布候选重发并匹配（`cortex-playground` 252 文件 / 3,561,902 B / `295c9a884768…`，`cortex-io` 360 / 4,079,519 / `8a72c601f48c…`（README 文本变更），其余六包逐字不变）；`coverage:gate` 574 文件 × 4 维 / 32 exempt / 0 ratcheted；`pnpm check` 各段 exit 0。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（io 与门户面）**：`cortex-io` 42 输入 / 21 导出不变；SPARQL 结果接受度与 Jena 6.4.0 同为 527/527，高于 RDF4J 5.3.3（523）与 rdflib 7.6.0（507），差距集中在规范最新特性而非基础语法；剩余 io 缺口是 RDF 1.2 表面语法（triple terms/reifiers/direction）与 `rdf12` 套件未接入。门户 `/sessions` 的差异是「可复算摘要 + digest + 无脚本零存储」，对照 qOntology/ontosphere/Utopia/Letta ADE 均未暴露摘要 digest 与预算；剩余差距：公开基准适配器未联网跑分（预算项 `locomo` ¥7.28、`memcog-mr` ¥5.87、`expand-population` ¥10.45 已获批、待预注册派发）、生成式答案与跑分看板未提供。
