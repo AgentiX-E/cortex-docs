@@ -7920,3 +7920,24 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 依赖与成本 | — | 零新依赖、零新 AST 种类、零导出变化；`node-expr.ts` 约 +150/−20；core `./ontology` gzip 107,549 → 107,837 B（+288，+0.27%）；新测试 11 例；五套 W3C 读数不变 | Python + Oxigraph；`sh:this`/`sh:path`/`sh:union` 可用，`sh:nodes` 与 `sh:filterShape` 不可用 |
 
 说明（检索日 2027-01-02）：SHACL 1.2 Node Expressions 草案只用 `shnex:` 库（4.1.2 焦点节点 `shnex:var "focusNode"`、`shnex:pathValues`、`shnex:concat` 等），不定义 1.0 旧拼写，故两套拼写无命名空间冲突；Cortex 在两套都读的前提下让 1.2 分支优先。pySHACL 0.40.2 实跑脚本见本轮审计记录（`/tmp/r261`），其 `sh:union` 单成员与 `sh:nodes` 忽略、`sh:filterShape` 崩溃三点是对照的新发现。Cortex 取舍：严格按 §6 文本（≥2 成员、`sh:nodes` 多起点、良构列表）、旧拼写映射既有 AST 不改签名、环防护为 problem 而非异常/警告。详见 `cortex` 仓库 `docs/SHACL-CONFORMANCE.md` §26。
+
+## 附录 TT：SHACL-JS 宿主运行时（Node `vm`）与 pySHACL `pyduktape2` 对照（第 262 轮）
+
+| 维度 | W3C《SHACL JavaScript Extensions》（2017-06-08 Note） | Cortex（第 262 轮） | pySHACL 0.40.2（`pyshacl/extras/js/`） |
+| --- | --- | --- | --- |
+| 脚本引擎 | 宿主提供，规范不指定 | `node:vm`（Node 内建，零新依赖） | `pyduktape2`（Duktape，可选依赖） |
+| 库来源 | `sh:jsLibraryURL` | 只取宿主登记的 `libraries` 映射（URL → 脚本文本）；不联网、不读文件；未登记（含原型键 `toString`）→ `code: 'library'` | `http(s)` 经 `urllib` 下载，其余按本地路径直接打开（`loader.py`） |
+| 每次调用隔离 | 未规定 | 每次调用新建 `vm` 上下文：无 `process`/`require`/`fetch`/`Buffer`/`console`，上下文不复用、无状态泄漏 | 一个 Duktape context 复用；无隔离声明 |
+| 超时 | 未规定 | `timeoutMs`（默认 `DEFAULT_JS_TIMEOUT_MS = 1000`）覆盖库加载与函数调用；超时 → `exception`，detail `the script timed out after <n> ms` | **无**（全目录 grep `timeout`/`interrupt` 0 命中） |
+| §3 术语对象 | `NamedNode{uri}` / `BlankNode{id}` / `Literal{lex,language,datatype}` / `Triple{subject,predicate,object}`，四谓词 `isURI`/`isBlankNode`/`isLiteral`/`equals`，声明不可变 | 冻结普通对象，字段逐字照 §3；`Literal.language` 无标签为 `''`，`datatype` 为 named-node 对象；`equals` 按核心 `termKey`（跨对象相等）；`rdf:dirLangString` 语言拼作 `ar--ltr` 保留方向 | 垫片同名对象（三元组名 `Triangle`），经 `JSProxy` 桥接 Python |
+| `TermFactory` | §3.3 `namedNode`/`blankNode(id?)`/`literal(lex, languageOrDatatype?)`，缺省 `xsd:string`，语言标签者 `rdf:langString` | 同；`blankNode()` 无 id 每次调用从 `jsc1` 起编号；七种畸形调用 → `exception` 具名消息 | 同名垫片 |
+| `Graph.find(s,p,o)` | §3.2 同步迭代器 | 过滤 `request.data`；缺省/`null` 为通配，非术语参数抛 `Graph.find needs a term object or null as <role>`；`next()` 耗尽返回 `null`，`close()` 后 `next()` 抛 `the iterator is closed` | 同名 `Graph`/`Iterator` 垫片 |
+| `$shapes` | §4：对 JavaScript-based functions 为 `undefined` | `undefined` | 未按 §4 置 `undefined`（仅在无 shapes graph 时 `undefined`） |
+| `SHACL.nodeConformsToShape` | §3.4 处理器**必须**提供 | 存在但抛 `SHACL.nodeConformsToShape is not available through this port`（`JsPort` 契约不含 shapes graph 与回调解，不返回静默 `false`） | **未提供**（grep 0 命中） |
+| 缺引擎/缺端口时的语义 | — | 无端口 / 无库 / 未定义函数 / 非标识符名 / 畸形绑定 → **具名 failure**，绝不静默合规 | **实证（本机未装 `pyduktape2`）**：`validate(dg, shacl_graph=sg, advanced=True, js=True, inplace=True)` 对含 `sh:js checkAge`（alice age 15 应违例）的形状返回 **`Conforms: True`**，仅在 stderr 打 `Extra "js" is not satisfied because requirement pyduktape2 is not installed`——声明了却未运行的检查读成合规 |
+| RDF 1.2 三元项 | §3 无术语对象 | 绑定 → `code: 'unsupported'`；`$data` 内 `find` 结果需要呈现 → `exception` `a triple term has no SHACL-JS term object` | 无 RDF 1.2 概念 |
+| 结果映射 | §5 / 各机制章节 | 闭集 `JsResult`：`boolean`/`string`/`number`/`term`/`array`/`object`/`nodes`/`triples`/`other`；`target` 必须为数组否则 `boolean`，`rule` 成员须三元数组或 `{subject,predicate,object}` 记录 | Python 值直接桥接 |
+| 接入门户 | — | `createNodeJsPort({ libraries, timeoutMs? })` 交 `startPlaygroundServer({ jsPort })`；`validation.ts`/`inference.ts` 导出函数在 `queryPort` 后增可选 `jsPort`（`readValidationBatch` 的 `onProgress` 保持末位）；13 处 handler 透传；无端口行为逐字不变 | Python API 参数 `js=True` + `advanced=True` |
+| 成本 | — | 零新依赖；playground 发布体积 240 → 243 文件 / 3,322,446 → 3,382,325 B；portable 根 67 文件 934,945 B（≤ 941,056 B，`node:vm` 仅在 control 入口） | 需额外安装 pyduktape2 |
+
+说明（检索日 2027-01-02）：竞品实现细节读自本机 `pyshacl 0.40.2` 的 `pyshacl/extras/js/{context.py,loader.py,js_executable.py}`；缺引擎静默合规是实跑发现的（`/tmp/r262/{shapes.ttl,data.ttl,validate.js}`）。Cortex 的结论：宿主侧能力与 pySHACL 可互换同一份脚本（`$data.find(null, TermFactory.namedNode(...), null)` 与 `TermFactory.literal` 用法逐名对应），并在安全与失败语义上更严（不联网、不读文件、有超时、缺引擎不静默合规）；唯一功能缺口是 §3.4 的 `SHACL.nodeConformsToShape` 未实现（契约扩展需把 shapes graph 与递归验证回调引入 `JsPort`，列为后续设计议题），当前以抛错拒绝而非错误 `false`。
