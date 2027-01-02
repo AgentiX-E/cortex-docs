@@ -5447,3 +5447,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（SHACL-JS 宿主面）**：本轮后门户可运行 pySHACL 同构脚本（`$data.find(null, TermFactory.namedNode(...), null)`、`TermFactory.literal` 同名同形），并在隔离/超时/失败语义上更严；剩余差距：① §3.4 `SHACL.nodeConformsToShape` 未实现（需把 shapes graph 与递归验证回调纳入 `JsPort` 契约，pySHACL 也未提供）；② `node:vm` 非安全边界，跨进程/worker 沙箱由宿主替换实现；③ 浏览器页面不执行脚本（无 `JsPort`，页面保持无脚本）。
+
+## 160 第 263 轮：验证期 `$shapes`（§3.3.2）与 `SHACL.nodeConformsToShape`（§3.4），SOTA 位置不变
+
+`cortex-core` 的 `JsPort` 契约扩为「验证期完整」：`JsRequest.shapes?`（形状图四元组，§3.3.2 `$shapes`，验证期调用且调用方经 `validateShapes`/`executeRules` 的 `shapesQuads` 提供时出现，`function` 调用按 §8.2 永不带）与 `JsRequest.conformsToShape?`（§3.4 回调，验证期所有调用都带：约束、`sh:JSValidator`、目标、规则、节点表达式中的 `sh:JSFunction`；`JsFunctionCallOptions` 可显式传）。`conformanceOf` 实现嵌套验证：未知形状抛 `SHACL.nodeConformsToShape: <termKey> is not a shape in this shapes graph`、`MAX_CONFORMS_TO_SHAPE_DEPTH = 32` 超限抛错、嵌套 failure 经共享列表并入外层报告。`cortex-playground` 运行时 `$shapes` 验证期取 `graphOf(request.shapes)`、函数期 `undefined`；`SHACL.nodeConformsToShape` 校验术语对象后走内核回调、无回调抛原句；`validation.ts`/`inference.ts`/`conformance.ts` 均把形状四元组交内核。对照 pySHACL 0.40.2（有验证期 `$shapes`、未实现 §3.4、函数期 `$shapes` 未按 §8.2 置 `undefined`），Cortex 三条规范条款全满足且失败形态为具名拒绝。
+
+**验收**：核心 `ontology-js-shapes-binding.test.ts` 9 例 + 门户 `node-js-port-shapes.test.ts` 7 例（真脚本/真 `vm`/上传 Turtle）；`cortex-core` 129 文件 / 3,089 例，`cortex-playground` 88 文件 / 1,140 例；`shapes.ts` 99.05/96.93/98.48/99.86、`js-port.ts` 98.9/98.08/97.43/100；`coverage:gate` 537×4/32/0；导出普查 3,942/2,360/1,582/36 不变；五套 SHACL 不变；`guard:entry` playground portable 67 文件 935,058 B（≤941,056）；`guard:bundle` core `./ontology` 108,081 B gzip（+244）；`guard:install` 1,731 文件 7,032 KiB；发布候选 8 包 31 门 publishable（core 5,488,817 B / `00f8fe025092…`、playground 3,387,614 B / `43c3e50466d2…`）。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（SHACL-JS 面）**：`$shapes`、§3.4、§8.2 均达成；剩余：`nodeConformsToShape` 仅限本进程内核嵌套（跨图/远程形状图不在 `JsPort` 契约内）；`node:vm` 非安全边界（强隔离由宿主换 worker/子进程实现同一 `JsPort`）；浏览器不执行脚本。竞品对照：pySHACL 0.40.2 缺 §3.4 且函数 `$shapes` 不合 §8.2；TopBraid 有 §3.4。

@@ -7941,3 +7941,15 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 成本 | — | 零新依赖；playground 发布体积 240 → 243 文件 / 3,322,446 → 3,382,325 B；portable 根 67 文件 934,945 B（≤ 941,056 B，`node:vm` 仅在 control 入口） | 需额外安装 pyduktape2 |
 
 说明（检索日 2027-01-02）：竞品实现细节读自本机 `pyshacl 0.40.2` 的 `pyshacl/extras/js/{context.py,loader.py,js_executable.py}`；缺引擎静默合规是实跑发现的（`/tmp/r262/{shapes.ttl,data.ttl,validate.js}`）。Cortex 的结论：宿主侧能力与 pySHACL 可互换同一份脚本（`$data.find(null, TermFactory.namedNode(...), null)` 与 `TermFactory.literal` 用法逐名对应），并在安全与失败语义上更严（不联网、不读文件、有超时、缺引擎不静默合规）；唯一功能缺口是 §3.4 的 `SHACL.nodeConformsToShape` 未实现（契约扩展需把 shapes graph 与递归验证回调引入 `JsPort`，列为后续设计议题），当前以抛错拒绝而非错误 `false`。
+
+### 附录 TT 补记（第 263 轮）：验证期 `$shapes`（§3.3.2）与 `SHACL.nodeConformsToShape`（§3.4）
+
+| 条款 | W3C《SHACL JavaScript Extensions》原文要点 | Cortex（第 263 轮） | pySHACL 0.40.2（`pyshacl/extras/js/`） |
+| --- | --- | --- | --- |
+| §3.3.2 `$shapes`（验证期） | 「During a validation process, the variable `$shapes` points at the JavaScript Graph Object representing the SHACL shapes graph.」 | `JsRequest.shapes`（形状四元组，`validateShapes`/`executeRules` 的 `shapesQuads` 传入）+ 运行时 `$shapes = graphOf(request.shapes)`；`validation.ts`/`inference.ts`/`conformance.ts` 均已传 | 有 `$shapes`（验证期绑定形状图） |
+| §8.2 `$shapes`（函数期） | 「During the execution of a JavaScript function … the variable `$shapes` is undefined.」 | `purpose: 'function'` 永不携带 `shapes`，运行时置 `undefined` | **未按 §8.2 置 `undefined`**（仅无形状图时为 `undefined`） |
+| §3.4 `SHACL.nodeConformsToShape(node, shape)` | 「processors must provide a JavaScript function with the following signature … returns `true` if and only if `node` conforms to the `shape`」；`sh:NotConstraintComponent` 等需嵌套验证 | `JsRequest.conformsToShape` 内核回调（约束/定制校验器/目标/规则/节点表达式中的 JS 函数均带）；未知形状抛 `… is not a shape in this shapes graph`；嵌套 >32 层抛 `… was nested more than 32 deep`；嵌套 failure 并入外层报告；运行时校验两参为术语对象后调用回调 | **未提供**（全目录 grep `nodeConformsToShape` 0 命中） |
+| 参数类型 | `node`/`shape` 为 RDF term Object | 非术语对象 → `SHACL.nodeConformsToShape needs a term object as its node` / `as its shape` | — |
+| 无回调时的语义 | — | 抛 `SHACL.nodeConformsToShape is not available through this port`（不返回错误 `false`） | 不存在该全局 |
+
+结论：第 262 轮把 `$shapes` 一律置 `undefined` 的写法来自把 §8.2 误读成 §4；第 263 轮按原文修正为「验证期绑定、函数期 `undefined`」，并补上 §3.4 嵌套验证入口。Cortex 现满足 §3.3.2、§3.4、§8.2 三条；pySHACL 缺 §3.4 且函数期 `$shapes` 不合 §8.2。测试证据：`cortex-core` `ontology-js-shapes-binding.test.ts` 9 例、`cortex-playground` `node-js-port-shapes.test.ts` 7 例（真脚本/真 `vm`/上传 Turtle 读数）。
