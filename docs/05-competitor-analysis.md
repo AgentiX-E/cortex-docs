@@ -7964,3 +7964,34 @@ vs lexical +20pp（5/1，p=0.2188，不显著）。p 值经复核：+6/−0 → 
 | 坏参数 | — | 缺 `=`、空 URL/路径、重复 URL（`--js-library <url> is registered twice`）、文件不可读 → stderr 具名原因 + usage，exit 2 |
 | 运行边界 | 无超时、无沙箱 | 每次调用新 `vm` 上下文、`timeoutMs` 1000 ms 默认覆盖库加载与调用、仅 ECMAScript 内建 + SHACL-JS API |
 | 竞品对照结论 | 门户场景下 URL 抓取与本地路径读取是 SSRF 与任意文件读取面 | 库来源收窄为操作者白名单，同时默认绑定使门户开箱可跑 `sh:js`/`sh:JSTarget`/`sh:JSValidator`/`sh:JSRule` |
+
+## 附录 UU：OWL 2 RL `prp-npa2` 与浏览器端「文件→提取→卡片」竞品对照（第 265 轮）
+
+本轮补齐 Table 5 最后一条可执行规则（`prp-npa2`，字面量否定属性断言），并复核 `owl:ReflexiveProperty`；
+同时在 `/live` 页面把「文件→解码→卡片」闭环放进浏览器。对照检索日 2027-01-02。
+
+### 一、`prp-npa2`（字面量否定属性断言）
+
+| 维度 | owlrl（RDFLib/OWL-RL `OWLRL.py`） | Protégé / HermiT / Pellet（DL 语义） | Jena / RDF4J | Cortex `cortex-playground`（第 265 轮） |
+| --- | --- | --- | --- | --- |
+| 规则落点 | `t == OWL.sourceIndividual` 分支同时遍历 `owl:targetIndividual`（`prp-npa1`）与 `owl:targetValue`（`prp-npa2`），命中 `(i1, p1, i2) in self.graph` 即 `add_error("Negative (datatype) property assertion violated for: …")` | OWL 2 DL `NegativeDataPropertyAssertion` 进入不一致性判定，不给逐条原因 | 三元组/规则层，无 OWL 2 RL Table 5 闭包 | `reasonOntology` 输出 `literalViolations: [{ source, property, literal }]`（按 source→property→规范字面量排序去重）与声明回声 `negativeLiteralAssertions` |
+| 字面量相等 | RDFLib 项相等（词法 + 数据类别 + 语言） | DL 数据类型值域 | N-Triples 项文本 | RDF 1.1 项相等：词法 + 数据类别（缺省 `xsd:string`，带语言则 `rdf:langString`）+ 小写语言标记；输出规范串 `"lex"` / `"lex"@lang` / `"lex"^^<datatype>`，转义 `"`/`\`/`\n`/`\r`/`\t` |
+| 闭包参与 | 随图迭代（subPropertyOf、sameAs 等在通用规则里） | 完整 DL 推理 | 由用户规则实现 | 字面量事实按 `sameAs` 组根聚合 + 数据类型属性 `subPropertyOf`（`prp-spo1`）+ `prp-dom` 类型主体；`prp-rng` 因字面量非个体不产类型 |
+| 导入 | 直接读 RDF 图 | OWL API 结构 | 读 RDF 图 | `owl:NegativePropertyAssertion` + `owl:targetValue` + 存活数据属性 → `negativeLiteralAssertions`（四条结构三元组计已读、声明源个体）；与 `targetIndividual` 互斥，错配留 `ignored` |
+| 失败可读性 | 失败列表字符串 | 不一致（通常无逐条定位） | 无 | 视图中 `pg-literal-violations` / `pg-negative-literal-assertions` 逐条列出，`contradicted` 徽标纳入 `literalViolations` |
+
+### 二、浏览器端「文件→提取→卡片」
+
+| 维度 | N3.js 2.13.12 | rdflib.js 2.4.2 | Cortex `/live`（第 265 轮） |
+| --- | --- | --- | --- |
+| 输入覆盖 | RDF 系语法解析（Turtle/N-Triples/TriG/N-Quads 等） | RDF/XML、Turtle 子集等 | 复用 `cortex-io` 42 种内建输入（`readChunks`），同一解码器与门户 `/chunks` 一致 |
+| 提取产物 | 解析回调/四元组流，存储与切块由宿主实现 | 图对象，切块与问答由宿主实现 | 统一 `ChunkRow`（id/kind/span/text/labels/cells）→ `chunkCards` 确定性卡片（`chunk-<sourceHash 前 8 位>-<序号>`、标签 `extracted`/formatId/kind、上限 200 并报告 `limited`） |
+| 持久化与问答 | 无（宿主负责） | 无（宿主负责） | IndexedDB 保险库 `openCardVault` + 浏览器端 `askKnowledge` 抽取式问答与引用 + `POST /api/cards/sync` 双端收敛 |
+| 数据边界 | 页面自行决定 | 页面自行决定 | CSP `default-src 'none'; connect-src 'self'`、脚本按 SHA-256 钉住；导入的字节不出浏览器，按 Sync 才同步；零新 npm 依赖 |
+
+### 三、`owl:ReflexiveProperty` 复核结论
+
+W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disallowed」，`ObjectPropertyAxiom` 不含
+`ReflexiveObjectProperty`，Table 5 亦无对应规则。Cortex 因此不在文档层增设 `reflexive` 标志、导入层把
+`rdf:type owl:ReflexiveProperty` 留在 `ignored`（不污染 `droppedProperties`），并以测试锁定；这是 OWL 2 RL
+轮廓边界而非未提供能力。

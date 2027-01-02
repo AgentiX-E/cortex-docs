@@ -5467,3 +5467,13 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（门户入口面）**：pySHACL 0.40.2 的 `loader.py` 从 URL 抓取或按本地路径读库（门户上即 SSRF 与任意文件读取面），Cortex 收窄为操作者白名单且默认绑定；剩余差距同第 263 轮（跨图 `nodeConformsToShape`、`node:vm` 非安全边界、浏览器不执行脚本）。
+
+## 162 第 265 轮：`/live` 浏览器提取闭环与 OWL 2 RL `prp-npa2`，SOTA 位置不变
+
+`tools/playground-live.mjs` 增导入表单（`#import-form`/`#import-file`/`#import`/`#import-status`）：`File.arrayBuffer()` → `readChunks`（42 格式，无 `node:*`）→ `chunkCards`（`chunk-<sourceHash 前 8 位>-<序号>`、`text.trim()`、标签 `extracted`/formatId/kind、上限 200、`blank`/`limited` 明示）→ 逐张 `vault.put`，状态行 `imported N of M chunks` / `refused: <reasons>`，CSP 不变（字节不出浏览器），脚本 146,407 → 432,398 B；`reasoning.ts` 补 `prp-npa2`：`literalFacts`/`negativeLiteralAssertions`、RDF 1.1 项相等与规范串、`sameAs` 组根 + `subPropertyOf` + `prp-dom` 闭包、`literalViolations`/声明回声、14 条具名拒绝；`ontology-source.ts` 导入字面量三元组与 `owl:targetValue` 否定断言；视图增 `literal facts`/`literal violations`/`negative literal assertions` 指标与四类页面行；`owl:ReflexiveProperty` 复核为 RL 轮廓外构件（`ignored`、无 `reflexive` 字段、测试锁定）。零 `cortex-core`/`cortex-io` 改动、零新依赖，本轮 ¥0。
+
+**验收**：`cortex-playground` 88 文件 / **1,153 例**（+13）、`cortex-core` 129 / 3,089、全仓 vitest **13,383 例 / 727 文件**；`reasoning.ts` 100/100/100/100，`coverage:gate` 537×4/32/0；`live-probe.mjs` **14/14 checks**（+4：导入写入确定性卡片、服务器未变、导入卡被 Ask 引用、Sync 后两端口径一致；`scriptBytes` 432,398、`persistsAcrossRestart`/`converged` 为 true）；pytest 4,950/54/331；导出普查 **3,948 / 2,364 / 1,584**（`playground-surface` 220 点）；`guard:entry` playground portable 964,095 B（预算 1016 KiB）、core `./ontology` 1,211,263 B；`guard:bundle` core `./ontology` 108,081 B gzip（+244 允许额内）；`guard:install` 1,731 文件 / 7,050 KiB；`guard:neutrality` 6,619/0；`guard:shacl` 五套不变；`manual:check` 12/115/97/97/24；`docs:crosscheck` 84/85 over 416；发布候选重发并匹配（`cortex-playground` 243 文件 / 3,472,234 B / `d15754a7c1b2…`，其余七包不变）；`pnpm check` 各段 exit 0。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（规则与浏览器面）**：OWL 2 RL Table 5 达 19/20 可执行（余 `prp-ap` 平凡）；owlrl 能报 `prp-npa2` 违反但无逐条结构化输出，Protégé/HermiT/Pellet 只给不一致性；`owl:ReflexiveProperty` 为规范禁用、非缺口；浏览器侧 N3.js 2.13.12 / rdflib.js 2.4.2 仅解析，Cortex `/live` 单页完成解码→卡片→问答→双端收敛。剩余：浏览器端脚本执行、跨图 `nodeConformsToShape`、生成式答案、MR/S1 复刻消融（预算项待预注册）。
