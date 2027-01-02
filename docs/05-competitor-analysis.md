@@ -8091,3 +8091,27 @@ W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disal
 | **Cortex `/sessions`**（本轮） | 会话列表 + 摘要面板 + 开环状态计数 + 回忆证据汇总 + 降级徽标 | **是**：`summarizeSession` 现场重算摘要文本与 SHA-256 digest（1,200 字符预算，同输入同字节） | **是**：无脚本 multipart POST，零存储、零模型调用 |
 
 **诚实边界**：SPARQL 结果语料只判「接受 / 拒绝」，未跑查询正确率或基准分数；门户对照只比交互与可验证性，不比记忆准确率。本轮未调用模型、零新依赖、¥0。
+
+## 附录 YY：RDF 1.2 表面语法四竞品对照与 SHACL 1.2 夹具连带读数（第 269 轮）
+
+### 一、RDF 1.2 语法接受度（W3C `rdf-tests/rdf/rdf12` syntax，180 正负例）
+
+| 套件 | 例数（正 / 负） | Cortex `cortex-io` | Apache Jena 6.4.0 | Eclipse RDF4J 5.3.3 | rdflib 7.6.0 |
+| --- | --- | --- | --- | --- | --- |
+| `rdf-turtle` | 77（41 / 36） | **77/77** | 74/77 | 38/77 | 26/77 |
+| `rdf-trig` | 38（24 / 14） | **38/38** | 35/38 | 20/38 | 11/38 |
+| `rdf-n-triples` | 34（8 / 26） | **34/34** | 30/34 | 23/34 | 23/34 |
+| `rdf-n-quads` | 31（7 / 24） | **31/31** | 27/31 | 21/31 | 20/31 |
+| **合计** | **180** | **180/180** | **166/180** | **102/180** | **80/180** |
+
+- **判据**：正例必须被接受、负例必须被拒绝；每侧用同一份语法清单（`mf:include` 指向的 `syntax/manifest.ttl`，`VERSION` 行与 triple term、reified、annotation、方向标签全部涵盖）。证据：`evidence/competitor-acceptance.json` 的 `rdf12` 段。
+- **Jena 的 14 个分歧**全部是它比套件更宽松的负例：`nt-ttl12-langdir-bad-3/4/5`、`trig12-base-bad-3/4/5`、`ntriples12-bad-iri-1`、`ntriples-langdir-bad-3/4/5`、`nquads12-bad-iri-1`、`nquads-langdir-bad-3/4/5`；正例与全部 RDF 1.2 主语法（triple term、`~ reifier`、`{| |}`、`VERSION`）均通过。Jena 5.4.0（2025-04-27）发布说明即标注 RDF 1.2 为实验性支持、version 指令未实现，6.4.0 已能读绝大多数语法但负例校验仍偏松。
+- **RDF4J 5.3.3 的 78 个分歧**：该版本尚无 RDF 1.2 triple term/方向解析（RDF 1.2 支持在 6.0.0 才发布，2026-07-02，要求 Java 25），因此正例被大量拒绝；**该数字不代表 RDF4J 6.0.0**。
+- **rdflib 7.6.0 的 100 个分歧**：既不读 triple term 也不读 `@lang--dir`；这是它与 RDF 1.2 的已知距离。
+- **完整套件读数（含 eval）**：`tools/w3c-rdf12-suite.py` 对四套件 `syntax/`+`eval/` 全量 **238/238**（`rdf-turtle` 109、`rdf-trig` 64、`rdf-n-triples` 34、`rdf-n-quads` 31）；期望结果由自写 N-Triples/N-Quads 1.2 读取器解析（rdflib 7.6 不能解析它们），同构比较覆盖 triple term 内空白节点与空白图名；`c14n` 与 `rdf-xml` 记 skipped，不评分。
+- **诚实边界**：只测语法接受/拒绝与 eval 图同构，不测 SPARQL 1.2 查询语义；不宣称 RDF 1.2 全谱合规（`rdf-xml` 未测）；cortex 自身不发布 RDF 1.2 导出（`flatTerm` 拒绝 triple term/方向字面量），这是下轮候选。
+
+### 二、连带收益：SHACL 1.2 核心夹具
+
+RDF 1.2 表面语法进入公共 Turtle 解析器后，W3C `data-shapes` SHACL 1.2 夹具中 10 个使用 triple term 的文件从 `unparsed` 变为可解析：197/197 解析、174 个含 shapes、552 chunks、174 detected、0 violations、0 missed（此前 187/197、164、524）。rdflib 7.6 不能读这 10 个文件（`skipped` 0→10），剩余 301 个命名 shape / 553 个值仍 0 mismatch。证据：`evidence/skos-shacl.json`。
+

@@ -31,44 +31,33 @@
    "withShapes": 99
   },
   "core12": {
-   "chunks": 524,
-   "detectedShapes": 164,
+   "chunks": 552,
+   "detectedShapes": 174,
    "empty": 23,
    "emptyAfterDetection": 0,
    "emptyDetectionFiles": [],
    "files": 197,
    "mismatches": [],
    "missedShapes": [],
-   "parsed": 187,
+   "parsed": 197,
    "rdflib": {
     "matched": true,
     "mismatchList": [],
     "mismatches": 0,
     "shapes": 301,
     "shapesCompared": 301,
-    "skipped": 0,
+    "skipped": 10,
     "valuesCompared": 553
    },
    "readback": true,
-   "shapesMatched": 524,
-   "statementMatch": 187,
+   "shapesMatched": 552,
+   "statementMatch": 197,
    "statementMismatch": 0,
    "statementMismatches": [],
-   "unparsed": 10,
-   "unparsedFiles": [
-    "misc/deactivated-003.ttl",
-    "misc/message-002.ttl",
-    "misc/message-003.ttl",
-    "misc/severity-003.ttl",
-    "misc/severity-006.ttl",
-    "property/nodeKind-002.ttl",
-    "property/reifierShape-001.ttl",
-    "property/reifierShape-002.ttl",
-    "property/reifierShape-003.ttl",
-    "property/uniqueLang-003.ttl"
-   ],
+   "unparsed": 0,
+   "unparsedFiles": [],
    "violations": 0,
-   "withShapes": 164
+   "withShapes": 174
   }
  },
  "skos": {

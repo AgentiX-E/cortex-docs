@@ -1086,6 +1086,1020 @@
    }
   }
  },
+ "rdf12": {
+  "source": "/tmp/cortex-w3c-rdf-tests/rdf/rdf12",
+  "oracles": {
+   "rdflib": {
+    "available": true,
+    "version": "7.6.0"
+   }
+  },
+  "suites": {
+   "rdf-turtle": {
+    "format": "turtle",
+    "cases": 77,
+    "cortexSuiteAgree": 77,
+    "oracles": {
+     "rdflib": {
+      "compared": 77,
+      "agree": 26,
+      "disagree": 51,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 0
+       },
+       "negative": {
+        "compared": 36,
+        "agree": 26
+       }
+      },
+      "suiteCaseCount": 77,
+      "suiteAgree": 26,
+      "samples": [
+       {
+        "id": "turtle12-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p :o .\\n<<:s :p :o>'^b'> :q 123 .\\n'\""
+       },
+       {
+        "id": "turtle12-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p :o .\\n:x :p <<:s :p :o>'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p <<(:s :p :o )>'^b'> .'\""
+       },
+       {
+        "id": "turtle12-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p :o .\\n<<:s :p :o>'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-5",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s1 :p \"abc\" .\\n<<:s1 :p \"abc\">'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-6",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s1 :p true .\\n<<:s1 :p true>'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-7",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p <<( :x :q \"abc\" )>'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-8",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b'X : <http://example/>\\n\\n:s1 :p true .\\n:s2 :p <<(:s1 :p true)>'^b'> .\\n'\""
+       },
+       {
+        "id": "turtle12-inside-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 4 of <>:\nBad syntax (']' expected) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p :o .\\n[ :q <<:s :p :o>'^b'> ] :b :c .\\n'\""
+       },
+       {
+        "id": "turtle12-inside-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected item in list or ')') at ^ in:\n\"...b' : <http://example/>\\n\\n:s :p :o1 .\\n:s :p :o2 .\\n( <<:s :p :o1>'^b'> <<:s :p :o2>> )  :q 123 .\\n'\""
+       },
+       {
+        "id": "turtle12-inside-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p << :s :p :o1 ~ :id >'^b'> .\\n:id :q 123 .\\n'\""
+       },
+       {
+        "id": "turtle12-inside-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p <<:s :p :o1 ~_:id>'^b'> .\\n_:id :q 123 .\\n'\""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 77,
+      "agree": 74,
+      "disagree": 3,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 41
+       },
+       "negative": {
+        "compared": 36,
+        "agree": 33
+       }
+      },
+      "suiteCaseCount": 77,
+      "suiteAgree": 74,
+      "samples": [
+       {
+        "id": "nt-ttl12-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-ttl12-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nt-ttl12-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 77,
+      "agree": 38,
+      "disagree": 39,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 41,
+        "agree": 14
+       },
+       "negative": {
+        "compared": 36,
+        "agree": 24
+       }
+      },
+      "suiteCaseCount": 77,
+      "suiteAgree": 38,
+      "samples": [
+       {
+        "id": "turtle12-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '(' [line 3]"
+       },
+       {
+        "id": "turtle12-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Illegal predicate value: \"\"^^<http://www.w3.org/2001/XMLSchema#integer> [line 4]"
+       },
+       {
+        "id": "turtle12-5",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Illegal predicate value: \"\"^^<http://www.w3.org/2001/XMLSchema#integer> [line 4]"
+       },
+       {
+        "id": "turtle12-6",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Illegal predicate value: \"\"^^<http://www.w3.org/2001/XMLSchema#integer> [line 4]"
+       },
+       {
+        "id": "turtle12-7",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '(' [line 3]"
+       },
+       {
+        "id": "turtle12-8",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '(' [line 4]"
+       },
+       {
+        "id": "turtle12-inside-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '>', found '~' [line 3]"
+       },
+       {
+        "id": "turtle12-inside-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '>', found '~' [line 3]"
+       },
+       {
+        "id": "turtle12-bnode-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '[' [line 3]"
+       },
+       {
+        "id": "turtle12-ann-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '|' [line 3]"
+       },
+       {
+        "id": "turtle12-ann-5",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '.', found '~' [line 3]"
+       },
+       {
+        "id": "turtle12-ann-6",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '.', found '~' [line 3]"
+       }
+      ]
+     }
+    }
+   },
+   "rdf-trig": {
+    "format": "trig",
+    "cases": 38,
+    "cortexSuiteAgree": 38,
+    "oracles": {
+     "rdflib": {
+      "compared": 38,
+      "agree": 11,
+      "disagree": 27,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 24,
+        "agree": 0
+       },
+       "negative": {
+        "compared": 14,
+        "agree": 11
+       }
+      },
+      "suiteCaseCount": 38,
+      "suiteAgree": 11,
+      "samples": [
+       {
+        "id": "trig12-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n  <<:s :p :o>'^b'> :q 123 .\\n}\\n'\""
+       },
+       {
+        "id": "trig12-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b'X : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n  :x :p <<:s :p :o>'^b'> .\\n}\\n'\""
+       },
+       {
+        "id": "trig12-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:G {:s :p <<(:s :p :o )>'^b'> .}'\""
+       },
+       {
+        "id": "trig12-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n  <<:s :p :o>'^b'> .\\n}\\n'\""
+       },
+       {
+        "id": "trig12-inside-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (']' expected) at ^ in:\n\"...b'IX : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n  [ :q <<:s :p :o>'^b'> ] :b :c .\\n}\\n'\""
+       },
+       {
+        "id": "trig12-inside-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 6 of <>:\nBad syntax (expected item in list or ')') at ^ in:\n\"...b'example/>\\n\\n:G {\\n  :s :p :o1 .\\n  :s :p :o2 .\\n  ( <<:s :p :o1>'^b'> <<:s :p :o2>> )  :q 123 .\\n}\\n'\""
+       },
+       {
+        "id": "trig12-inside-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p << :s :p :o1 ~ :id >'^b'> .\\n:id :q 123 .\\n'\""
+       },
+       {
+        "id": "trig12-inside-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 3 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"b'PREFIX : <http://example/>\\n\\n:s :p <<:s :p :o1 ~_:id>'^b'> .\\n_:id :q 123 .\\n'\""
+       },
+       {
+        "id": "trig12-nested-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 6 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b'REFIX : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n\\n  <<:s :p :o >'^b'> :r :z .\\n\\n  << <<:s :p :o >> :r :z >"
+       },
+       {
+        "id": "trig12-nested-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b' : <http://example/>\\n\\n:G {\\n  :s :p :o .\\n  :a :q <<:s :p :o >'^b'> .\\n  << :a :q <<:s :p :o >>>> :r :z .\\"
+       },
+       {
+        "id": "trig12-compound-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 6 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b'tp://example/>\\n\\n:G {\\n  :x :r :z .\\n  :a :b :c .\\n  <<:a :b :c>'^b'> :r :z .\\n  <<:x :r :z >> :p <<:a :b :"
+       },
+       {
+        "id": "trig12-bnode-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "at line 5 of <>:\nBad syntax (expected '.' or '}' or ']' at end of statement) at ^ in:\n\"...b'EFIX : <http://example/>\\n\\n:G {\\n  _:a :p :o .\\n  <<_:a :p :o >'^b'> :q 456 .\\n}\\n'\""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 38,
+      "agree": 35,
+      "disagree": 3,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 24,
+        "agree": 24
+       },
+       "negative": {
+        "compared": 14,
+        "agree": 11
+       }
+      },
+      "suiteCaseCount": 38,
+      "suiteAgree": 35,
+      "samples": [
+       {
+        "id": "trig12-base-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig12-base-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "trig12-base-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 38,
+      "agree": 20,
+      "disagree": 18,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 24,
+        "agree": 11
+       },
+       "negative": {
+        "compared": 14,
+        "agree": 9
+       }
+      },
+      "suiteCaseCount": 38,
+      "suiteAgree": 20,
+      "samples": [
+       {
+        "id": "trig12-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '(' [line 3]"
+       },
+       {
+        "id": "trig12-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Illegal predicate value: \"\"^^<http://www.w3.org/2001/XMLSchema#integer> [line 5]"
+       },
+       {
+        "id": "trig12-inside-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '>', found '~' [line 3]"
+       },
+       {
+        "id": "trig12-inside-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '>', found '~' [line 3]"
+       },
+       {
+        "id": "trig12-bnode-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected an RDF value here, found '[' [line 3]"
+       },
+       {
+        "id": "trig12-ann-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "statement may not be null"
+       },
+       {
+        "id": "trig12-ann-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "statement may not be null"
+       },
+       {
+        "id": "trig12-ann-3",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "statement may not be null"
+       },
+       {
+        "id": "trig12-ann-4",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "statement may not be null"
+       },
+       {
+        "id": "trig12-ann-5",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '}', found '~' [line 3]"
+       },
+       {
+        "id": "trig12-ann-6",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '}', found '~' [line 3]"
+       },
+       {
+        "id": "trig12-ann-7",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '}', found '~' [line 3]"
+       }
+      ]
+     }
+    }
+   },
+   "rdf-n-triples": {
+    "format": "ntriples",
+    "cases": 34,
+    "cortexSuiteAgree": 34,
+    "oracles": {
+     "rdflib": {
+      "compared": 34,
+      "agree": 23,
+      "disagree": 11,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 8,
+        "agree": 0
+       },
+       "negative": {
+        "compared": 26,
+        "agree": 23
+       }
+      },
+      "suiteCaseCount": 34,
+      "suiteAgree": 23,
+      "samples": [
+       {
+        "id": "ntriples12-01",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line:  <http://example/p> <http://example/o> )>> ."
+       },
+       {
+        "id": "ntriples12-02",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies><<(<http://example/s2><http://example/p2><http://example/o2>)>>."
+       },
+       {
+        "id": "ntriples12-03",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies><<(<http://example/s2><http://example/q2><<(<http://example/s3><http://example/p3><http://example/o3>)>>)>>."
+       },
+       {
+        "id": "ntriples12-bnode-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: <<( _:b0 <http://example/p> <http://example/o> )>> ."
+       },
+       {
+        "id": "ntriples12-nested-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line:  <http://example/p1> <http://example/o1> )>> ."
+       },
+       {
+        "id": "ntriples-langdir-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: --ltr ."
+       },
+       {
+        "id": "ntriples-langdir-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: --rtl ."
+       },
+       {
+        "id": "ntriples-version-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line: VERSION \"1.2\""
+       },
+       {
+        "id": "ntriples-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 34,
+      "agree": 30,
+      "disagree": 4,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 8,
+        "agree": 8
+       },
+       "negative": {
+        "compared": 26,
+        "agree": 22
+       }
+      },
+      "suiteCaseCount": 34,
+      "suiteAgree": 30,
+      "samples": [
+       {
+        "id": "ntriples12-bad-iri-1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 34,
+      "agree": 23,
+      "disagree": 11,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 8,
+        "agree": 2
+       },
+       "negative": {
+        "compared": 26,
+        "agree": 21
+       }
+      },
+      "suiteCaseCount": 34,
+      "suiteAgree": 23,
+      "samples": [
+       {
+        "id": "ntriples12-01",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 1]"
+       },
+       {
+        "id": "ntriples12-02",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Unexpected character U+3C at index 0: <(<http://example/s2 [line 1]"
+       },
+       {
+        "id": "ntriples12-03",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Unexpected character U+3C at index 0: <(<http://example/s2 [line 1]"
+       },
+       {
+        "id": "ntriples12-bnode-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 2]"
+       },
+       {
+        "id": "ntriples12-nested-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 2]"
+       },
+       {
+        "id": "ntriples-version-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Expected '<' or '_', found: V [line 1, column 86]"
+       },
+       {
+        "id": "ntriples-langdir-bad-1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-2",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "ntriples-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     }
+    }
+   },
+   "rdf-n-quads": {
+    "format": "nquads",
+    "cases": 31,
+    "cortexSuiteAgree": 31,
+    "oracles": {
+     "rdflib": {
+      "compared": 31,
+      "agree": 20,
+      "disagree": 11,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 7,
+        "agree": 0
+       },
+       "negative": {
+        "compared": 24,
+        "agree": 20
+       }
+      },
+      "suiteCaseCount": 31,
+      "suiteAgree": 20,
+      "samples": [
+       {
+        "id": "nquads12-01",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at  <http://example/o> )>> <http://example/g> .):\n'<http://example/a> <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies> <<( <http://example/s> <http"
+       },
+       {
+        "id": "nquads12-02",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at <http://example/o2>)>><http://example/g>.):\n'<http://example/s><http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies><<(<http://example/s2><http://exa"
+       },
+       {
+        "id": "nquads12-03",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at <<(<http://example/s3><http://example/p3><http://example/o3>)>>)>><http://example/g>.):\n'<http://example/s><http://www.w3.org/1999/02/22-rdf-syntax-"
+       },
+       {
+        "id": "nquads12-bnode-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat <([^:]+:[^\\s\"<>]*)> at <<( _:b0 <http://example/p> <http://example/o> )>> <http://example/g>.):\n'_:b1 <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies> <<( _:b0 <http://"
+       },
+       {
+        "id": "nquads12-nested-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at  <http://example/o1> )>> .):\n'<http://example/a> <http://www.w3.org/1999/02/22-rdf-syntax-ns#reifies> <<( <http://example/s1> <http://example/p1> <h"
+       },
+       {
+        "id": "nquads-langdir-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at --ltr <http://example/g> .):\n'<http://example/a> <http://example/b> \"Hello\"@en--ltr <http://example/g> .'"
+       },
+       {
+        "id": "nquads-langdir-2",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Invalid line (Failed to eat [ \\t]*\\.[ \\t]*(#.*)? at --rtl <http://example/g> .):\n'<http://example/a> <http://example/b> \"Hello\"@en--rtl <http://example/g> .'"
+       },
+       {
+        "id": "nquads12-bad-iri-1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "jena": {
+      "compared": 31,
+      "agree": 27,
+      "disagree": 4,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 7,
+        "agree": 7
+       },
+       "negative": {
+        "compared": 24,
+        "agree": 20
+       }
+      },
+      "suiteCaseCount": 31,
+      "suiteAgree": 27,
+      "samples": [
+       {
+        "id": "nquads12-bad-iri-1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     },
+     "rdf4j": {
+      "compared": 31,
+      "agree": 21,
+      "disagree": 10,
+      "declined": 0,
+      "byKind": {
+       "positive": {
+        "compared": 7,
+        "agree": 2
+       },
+       "negative": {
+        "compared": 24,
+        "agree": 19
+       }
+      },
+      "suiteCaseCount": 31,
+      "suiteAgree": 21,
+      "samples": [
+       {
+        "id": "nquads12-01",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 1]"
+       },
+       {
+        "id": "nquads12-02",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Unexpected character U+3C at index 0: <(<http://example/s2 [line 1]"
+       },
+       {
+        "id": "nquads12-03",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "Unexpected character U+3C at index 0: <(<http://example/s2 [line 1]"
+       },
+       {
+        "id": "nquads12-bnode-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 2]"
+       },
+       {
+        "id": "nquads12-nested-1",
+        "kind": "positive",
+        "cortex": true,
+        "oracle": false,
+        "detail": "IRI included an unencoded space:   [line 2]"
+       },
+       {
+        "id": "nquads-langdir-bad-1",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-2",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-3",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-4",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       },
+       {
+        "id": "nquads-langdir-bad-5",
+        "kind": "negative",
+        "cortex": false,
+        "oracle": true,
+        "detail": ""
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
  "sparqlResults": {
   "source": "/tmp/cortex-w3c-rdf-tests/sparql",
   "reference": "https://github.com/w3c/rdf-tests/tree/main/sparql",

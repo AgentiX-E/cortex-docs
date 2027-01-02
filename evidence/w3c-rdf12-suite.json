@@ -1,0 +1,116 @@
+{
+  "decoding": {
+    "rdf-n-quads": {
+      "emptyAsValidSyntax": 0,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 0,
+        "total": 0
+      },
+      "format": "nquads",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 24,
+        "total": 24
+      },
+      "passed": 31,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 7,
+        "total": 7
+      },
+      "skipped": [
+        "c14n"
+      ],
+      "total": 31
+    },
+    "rdf-n-triples": {
+      "emptyAsValidSyntax": 0,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 0,
+        "total": 0
+      },
+      "format": "ntriples",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 26,
+        "total": 26
+      },
+      "passed": 34,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 8,
+        "total": 8
+      },
+      "skipped": [
+        "c14n"
+      ],
+      "total": 34
+    },
+    "rdf-trig": {
+      "emptyAsValidSyntax": 0,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 26,
+        "total": 26
+      },
+      "format": "trig",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 14,
+        "total": 14
+      },
+      "passed": 64,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 24,
+        "total": 24
+      },
+      "skipped": [],
+      "total": 64
+    },
+    "rdf-turtle": {
+      "emptyAsValidSyntax": 0,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 32,
+        "total": 32
+      },
+      "format": "turtle",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 36,
+        "total": 36
+      },
+      "passed": 109,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 41,
+        "total": 41
+      },
+      "skipped": [],
+      "total": 109
+    }
+  },
+  "reference": "https://github.com/w3c/rdf-tests/tree/main/rdf/rdf12",
+  "source": "w3c/rdf-tests rdf/rdf12",
+  "totals": {
+    "decode": {
+      "cases": 238,
+      "passed": 238
+    }
+  }
+}

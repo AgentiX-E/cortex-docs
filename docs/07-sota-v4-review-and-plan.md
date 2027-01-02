@@ -5507,3 +5507,14 @@ legacy prompt 字节不变；T2 余项（census 登记、指令搬稳定块、L3
 **SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
 
 **与竞品差距（io 与门户面）**：`cortex-io` 42 输入 / 21 导出不变；SPARQL 结果接受度与 Jena 6.4.0 同为 527/527，高于 RDF4J 5.3.3（523）与 rdflib 7.6.0（507），差距集中在规范最新特性而非基础语法；剩余 io 缺口是 RDF 1.2 表面语法（triple terms/reifiers/direction）与 `rdf12` 套件未接入。门户 `/sessions` 的差异是「可复算摘要 + digest + 无脚本零存储」，对照 qOntology/ontosphere/Utopia/Letta ADE 均未暴露摘要 digest 与预算；剩余差距：公开基准适配器未联网跑分（预算项 `locomo` ¥7.28、`memcog-mr` ¥5.87、`expand-population` ¥10.45 已获批、待预注册派发）、生成式答案与跑分看板未提供。
+
+## 166 第 269 轮：`cortex-io` RDF 1.2 表面语法落地，W3C `rdf12` 238/238 与四竞品 180/180，SOTA 轴位置不变
+
+`packages/cortex-io/src/ingestion/rdf/turtle.ts` 与 `adapters/structured/rdf.ts` 支持 RDF 1.2 表面语法：triple terms `<<( s p o )>>`、reified triples `<< s p o ~ r >>`、annotation blocks `{| po |}`、方向语言标签 `@en--ltr`、`VERSION "1.2"` / `@version`；共享拼写模块 `rdf/term-label.ts` 统一 chunk 标签（`objectKind: "triple"` + `objectTriple`、`objectDirection`）。新增 `tools/w3c-rdf12-suite.py` 读四语法套件 **238/238**（turtle 109、trig 64、n-triples 34、n-quads 31；`c14n`/`rdf-xml` 记 skipped），`tools/competitor-acceptance.py` 新增 `rdf12` 段比较 180 个正负语法例：`cortex-io` **180/180**，Jena 6.4.0 166/180，RDF4J 5.3.3 102/180（RDF 1.2 要 6.0.0 才支持），rdflib 7.6.0 80/180；差距全在参考实现更宽松的负例或缺失的 RDF 1.2 读取。连带：SHACL 1.2 夹具 197/197 解析（174 shapes / 552 chunks / 174 detected，rdflib 跳过 10 个 RDF 1.2 文件、其余 0 mismatch）。
+
+**验收**：新增 4 个测试文件 / 44 例（`turtle12.test.ts` 23、`rdf12.test.ts` 9、`test_w3c_rdf12.py` 9、`test_competitor_acceptance.py` +2，另 `transfer.test.ts` +3）；`cortex-io` **79 文件 / 1,155 例**（+2 / +32）；`cortex-playground` **93 文件 / 1,188 例**（+3）；全仓 **13,679 例 / 753 文件**；`coverage:gate` 575 文件 × 4 维 / 32 exempt / 0 ratcheted；导出普查 **4,162 / 2,462 / 1,700（1,448 + 252）/ 37 组**；`tools` pytest **4,965 passed / 54 skipped / 331 subtests**；`entry-guard` io ingestion 预算 1,274 KiB；`install-smoke` 8 包 / 1,845 文件 / 7,209 KiB；发布候选重发并匹配（io 363 文件 / 4,149,616 B / `1dc48d4c6483…`、playground 252 / 3,571,129 / `bac82678e024…`，其余六包不变）；`manual:check` 12 页 / 115 例；`docs:crosscheck` 84/85；`pnpm check` 全绿。
+
+**SOTA 位置**：不变——`S1` 94.55% vs Maximem Synap 95.6%（−1.05pp）、`MR` 89.05% vs MemCog 92.48%（−3.43pp）、`C1` 5,947 vs Zep 4,400 / Maximem 7,400、DISO `R+` 0.9656（唯一 SOTA 轴）。本轮成本 ¥0，累计确认 ¥1,100.323819。
+
+**与竞品差距（io 与门户面）**：`cortex-io` 42 输入 / 21 导出不变；RDF 1.2 语法接受度 180/180 高于 Jena 6.4.0（166）、RDF4J 5.3.3（102）与 rdflib 7.6.0（80），差距集中在参考实现对规范最新负例的宽松校验与版本支持；剩余 io 缺口是 RDF 1.2 导出（`flatTerm` 仍拒绝 triple term/方向字面量）、`rdf-xml` 1.2 与 `c14n`；门户 `transfer.ts` 已能把 RDF 1.2 上传标签还原为 core term，页面尚无专门的 triple term/方向展示。公开基准差距不变（`S1` −1.05pp、`MR` −3.43pp，预算项 `locomo`/`memcog-mr`/`expand-population` 待派发）。
+
