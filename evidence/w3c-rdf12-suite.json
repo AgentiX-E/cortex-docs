@@ -103,14 +103,87 @@
       },
       "skipped": [],
       "total": 109
+    },
+    "rdf-xml": {
+      "emptyAsValidSyntax": 0,
+      "eval": {
+        "failed": 0,
+        "failures": {},
+        "passed": 29,
+        "total": 29
+      },
+      "format": "rdfxml",
+      "negative": {
+        "failed": 0,
+        "failures": {},
+        "passed": 2,
+        "total": 2
+      },
+      "passed": 31,
+      "positive": {
+        "failed": 0,
+        "failures": {},
+        "passed": 0,
+        "total": 0
+      },
+      "skipped": [],
+      "total": 31
     }
+  },
+  "export": {
+    "byFormat": {
+      "nquads": {
+        "failed": 0,
+        "failures": {},
+        "passed": 87,
+        "refused": 1,
+        "total": 87
+      },
+      "ntriples": {
+        "failed": 0,
+        "failures": {},
+        "passed": 87,
+        "refused": 1,
+        "total": 87
+      },
+      "trig": {
+        "failed": 0,
+        "failures": {},
+        "passed": 87,
+        "refused": 1,
+        "total": 87
+      },
+      "turtle": {
+        "failed": 0,
+        "failures": {},
+        "passed": 87,
+        "refused": 1,
+        "total": 87
+      }
+    },
+    "cases": 87,
+    "features": {
+      "directions": 4,
+      "plain": 3,
+      "tripleTerms": 80
+    },
+    "formats": [
+      "turtle",
+      "trig",
+      "ntriples",
+      "nquads"
+    ]
   },
   "reference": "https://github.com/w3c/rdf-tests/tree/main/rdf/rdf12",
   "source": "w3c/rdf-tests rdf/rdf12",
   "totals": {
     "decode": {
-      "cases": 238,
-      "passed": 238
+      "cases": 269,
+      "passed": 269
+    },
+    "export": {
+      "cases": 348,
+      "passed": 348
     }
   }
 }

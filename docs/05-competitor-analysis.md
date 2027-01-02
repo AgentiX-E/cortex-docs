@@ -8115,3 +8115,19 @@ W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disal
 
 RDF 1.2 表面语法进入公共 Turtle 解析器后，W3C `data-shapes` SHACL 1.2 夹具中 10 个使用 triple term 的文件从 `unparsed` 变为可解析：197/197 解析、174 个含 shapes、552 chunks、174 detected、0 violations、0 missed（此前 187/197、164、524）。rdflib 7.6 不能读这 10 个文件（`skipped` 0→10），剩余 301 个命名 shape / 553 个值仍 0 mismatch。证据：`evidence/skos-shacl.json`。
 
+
+## 附录 ZZ：RDF 1.2 导出与 RDF/XML 1.2 解码（W3C `rdf12` 五套件 269/269、导出往返 348/348）（第 270 轮）
+
+**对照范围**：本轮把 `cortex-io` 的 RDF 1.2 能力从「四语法解码」扩到「四语法解码 + 四语法 1.2 写出 + RDF/XML 1.2 解码与 XML 字面量独占规范化」，读数以 W3C `w3c/rdf-tests` 的 `rdf/rdf12` 五套件与导出往返为准，并对 Jena 6.4.0 的 RDF/XML 行为做实测核对。竞品语法接受度仍沿用第 269 轮固定的 180 例四套件读数（`cortex 180/180`、Jena 6.4.0 166/180、RDF4J 5.3.3 102/180、rdflib 7.6.0 80/180），本轮未改动该段；`rdf-xml` 1.2 清单只有 eval/negative 用例、没有 `syntax/` 清单，故不混入语法接受度口径。
+
+**本轮读数（`cortex-io`）**：
+- 解码 W3C `rdf12` 五套件：**269/269**，其中新增 `rdf-xml` **31/31**（29 eval + 2 negative；`rdf12-xml-an-13`/`an-14` 的 XMLLiteral 期望 `<br></br>` 在本轮修复后通过）；turtle 109/109、trig 64/64、n-triples 34/34、n-quads 31/31 保持；`c14n` 仍记 skipped。
+- 导出往返：对 87 个 eval 期望结果（80 triple term、4 方向、3 纯 1.1）经 `convertUpload`（门户上传边界）后由四个 1.2 写出器写出并回读同构：**348/348**（每语法 87/87，含 1 例空图 `refused: empty` 按空图契约通过），0 failed。
+- 行为：1.1 图输出逐字节不变（无 `@version`/`VERSION`）；最小版本声明 `1.2`（含 triple term）与 `1.2-basic`（仅方向字面量）；triple term 作主语在四种语法具名 `unsupported-term`；RDF/XML、JSON-LD、OWL、SKOS、SHACL、SPARQL 结果仍拒绝 RDF 1.2 词项。
+
+**对照发现**：
+- **Jena 6.4.0 / RDF4J 5.3.3 / rdflib 7.6.0 的 RDF/XML 1.2**：`rdf:version`、ITS `its:dir`/`its:version`、`rdf:annotation`/`rdf:annotationNodeID`、`rdf:parseType="Triple"` 是 RDF 1.2 规范新增；本轮用 Jena 6.4.0 的 `riot` 实测 `parseType="Triple"` 时观察到其拒绝「属性元素直接位于 `parseType="Triple"` 下」（`rdf:resource not allowed as attribute here`），而套件 29 个 eval 全部写 `<rdf:Description>` 子节点——`cortex-io` 与之取同一形态（恰好一个节点元素子元素），并把规范允许的直接属性元素形态记为已知边界。rdflib 7.6.0 不读 triple term/方向字面量，因此 `rdf-xml` 1.2 期望结果不能交给它做同构 oracle（沿用工具自带 1.2 结果读取器）。RDF4J 5.3.3 同样不支持 RDF 1.2，RDF 1.2 需 6.0.0（Java 25）。
+- **XMLLiteral 词法形**：规范要求 `rdf:parseType="Literal"` 的词法形式是内容的 Exclusive XML Canonicalization（无注释）。此前 `cortex-io` 输出源码切片（`<br />`），RDF 1.1 套件因对照经 rdflib 内部规范化未暴露；RDF 1.2 套件按词法比较暴露 `rdf12-xml-an-13`/`an-14`。本轮实现空元素展开、可见使用命名空间的最小声明、属性按命名空间 IRI 再 local 排序、文本/属性转义与换行规范化，套件期望 `rdf12-xml-an-13`/`an-14` 即 `<br></br>` 形态。
+- **RDF 1.2 导出竞品面**：Jena 自 5.4.0 起实验性写 triple term，发布说明注明 version 指令未实现；RDF4J 6.0.0 才写入 1.2；rdflib 7.6.0 无 triple term/方向写出。`cortex-io` 是四语法都写出最小版本声明并通过 348/348 回读同构的实现，但这是对固定套件的读数，不构成「全实现 SOTA」的跨竞品排序声明。
+
+**诚实边界**：`c14n` 清单与 `rdf-semantics` 目录仍不在范围；`rdf:parseType="Triple"` 只接受节点元素子元素形态；`rdf-xml` 1.2 的竞品图级对照（需要解析竞品输出图而非仅接受/拒绝）列为下一步；本轮不调用模型、零新依赖、不发布 npm、成本 ¥0。
