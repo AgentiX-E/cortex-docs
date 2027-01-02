@@ -1,7 +1,7 @@
 {
   "schema": "cortex-release-candidate/1",
   "candidate": "0.1.0",
-  "generated": "2027-01-01",
+  "generated": "2027-01-02",
   "node": "v22.22.3",
   "packageManager": "pnpm@9.15.0",
   "signal": {
@@ -46,8 +46,8 @@
       "name": "@agentix-e/cortex-core",
       "version": "0.1.0",
       "files": 399,
-      "unpackedBytes": 5462161,
-      "digest": "039bdd9bcc758b40e60dec45b3f9c11550ea4e010db44d02ec1e531f6fe7f2fa"
+      "unpackedBytes": 5474195,
+      "digest": "a9cbba0ac03d99120659d7093fea7f459f3dfec4c9b703ea5b55bab84223e901"
     },
     {
       "name": "@agentix-e/cortex-otel",
