@@ -8149,3 +8149,21 @@ RDF 1.2 表面语法进入公共 Turtle 解析器后，W3C `data-shapes` SHACL 1
 - **产品面**：门户新增 `/rdf12` 工作台（无脚本、`form-action 'self'`）：一次上传展示 triple term 与方向字面量的去重拼写、出现次数、最小版本、格式与六份导出（四语法默认变体 + canonical N-Triples/N-Quads，带 variant 与长度），拒绝或非图上传展示具名拒绝列表；组件树只含计数与闭集徽标，源文本由页面转义。
 
 **诚实边界**：`c14n` 只考规范化拼写，不涉及空白节点重标注（W3C RDF Dataset Canonicalization RDFC-1.0 是另一规范）；`rdf-semantics` 仍不在范围；竞品读数以当前固定版本（Jena 6.4.0、rdflib 7.6.0）与本轮一次性脚本得出，未进入仓库工具链。
+
+## 附录 AAB：RDF 1.2 竞品图级对照的工具化读数（`tools/rdf12-competitors.py`，第 272 轮）
+
+**为什么工具化**：附录 AAA 的 Jena / rdflib 读数由一次性脚本得出，不在仓库、不可复跑、无证据文件；本轮把它们落成 `tools/rdf12-competitors.py` + `tools/competitor-oracle/Rdf12Oracle.java`（批量 JVM，stdin 作业行、stdout base64 字节），输出 `cortex-docs/evidence/rdf12-competitors.json`，`tools/__tests__/test_rdf12_competitors.py` 以 7 例锁定（6 离线 + 1 个 `CORTEX_COMPETITOR_LIVE=1` 实跑，与已提交证据逐项比对）。
+
+**同批期望文件上的三把尺子**：
+
+| 读数 | `cortex-io` | Jena 6.4.0 | rdflib 7.6.0 |
+|---|---|---|---|
+| `c14n` 逐字节（82 例） | **82/82** | **64/82**（rdf-n-triples 31/41、rdf-n-quads 33/41） | **44/82**（nt 20/41、nq 24/41；解析 66/82） |
+| RDF/XML 1.2 eval 图同构（29 例） | **29/29** | **27/29**（解析 29/29） | **2/29**（解析 23/29） |
+| RDF/XML 1.2 negative syntax（2 例，按拒绝） | **2/2** | **2/2** | **0/2** |
+
+（`c14n` 的 `cortex` 读数是第 271 轮 `tools/w3c-rdf12-suite.py` 的 82/82；`rdflib` 的 N-Quads 逐字节 0/41，容忍末尾换行后 24/41，两读数在证据中分别记为 `exact` 与 `normalised`。）
+
+**Jena 的两处图差异**：① `rdf12-xml-dir-02`：Jena 写出 `"bar"@en--ltr`，期望 `"bar"@en`（Jena 把 RDF/XML 1.2 的方向处理成默认 `--ltr`，而该输入的期望不带方向）；② `rdf12-xml-tt-01`：期望空图，Jena 写出了一条 triple（`rdf:parseType="Triple"` 的零三元组输入被它产出一个三元组）。
+**rdflib 的图级差距**：29 个 eval 中 6 例解析失败、21 例解析成功但图不同构（仅 2/29 同构）；2 个 negative 语法输入被 rdflib 接受（0/2 拒绝）。第 270 轮 `cortex-io` 在同一批 31 个输入上 31/31（29 eval 全部同构 + 2 negative 拒绝），本轮把这一差距从「语法接受/拒绝」细化到图级与字节级。
+**结论与诚实边界**：Jena 6.4.0 能读全部 82 个 `c14n` 输入并产出合法的 N-Triples/N-Quads，但其写出器拼写与规范形只有 64/82 逐字节一致；RDF4J 5.3.3 不读 RDF 1.2 词项（第 269 轮语法接受 102/180），本轮在证据的 `oracles.rdf4j` 中按名记为不可用、不参与比较。读数是固定版本（Jena 6.4.0、rdflib 7.6.0）一次运行的测量，不是跨版本承诺。

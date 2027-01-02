@@ -1,0 +1,186 @@
+{
+  "c14n": {
+    "cases": 82,
+    "oracles": {
+      "jena": {
+        "bySuite": {
+          "rdf-n-quads": {
+            "cases": 41,
+            "exact": 33,
+            "normalised": 33,
+            "parsed": 41
+          },
+          "rdf-n-triples": {
+            "cases": 41,
+            "exact": 31,
+            "normalised": 31,
+            "parsed": 41
+          }
+        },
+        "cases": 82,
+        "exact": 64,
+        "normalised": 64,
+        "parsed": 82,
+        "samples": [
+          {
+            "detail": "",
+            "id": "rdf-n-triples:dirlangtagged_string",
+            "kind": "text-diff"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:literal_all_controls",
+            "kind": "text-diff"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:literal_ascii_boundaries",
+            "kind": "text-diff"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:literal_with_BACKSPACE",
+            "kind": "text-diff"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:literal_with_numeric_escape4",
+            "kind": "text-diff"
+          }
+        ]
+      },
+      "rdflib": {
+        "bySuite": {
+          "rdf-n-quads": {
+            "cases": 41,
+            "exact": 0,
+            "normalised": 24,
+            "parsed": 34
+          },
+          "rdf-n-triples": {
+            "cases": 41,
+            "exact": 20,
+            "normalised": 20,
+            "parsed": 32
+          }
+        },
+        "cases": 82,
+        "exact": 20,
+        "normalised": 44,
+        "parsed": 66,
+        "samples": [
+          {
+            "detail": "Invalid line:  @en  .",
+            "id": "rdf-n-triples:extra_whitespace-03",
+            "kind": "parse-error"
+          },
+          {
+            "detail": "Invalid line:   ^^  <http://www.w3.org/2001/XMLSchema#integer>  .",
+            "id": "rdf-n-triples:extra_whitespace-04",
+            "kind": "parse-error"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:langtagged_string",
+            "kind": "text-diff"
+          },
+          {
+            "detail": "Invalid line: --ltr .",
+            "id": "rdf-n-triples:dirlangtagged_string",
+            "kind": "parse-error"
+          },
+          {
+            "detail": "",
+            "id": "rdf-n-triples:literal_all_controls",
+            "kind": "text-diff"
+          }
+        ]
+      }
+    }
+  },
+  "generated": "2027-01-02",
+  "oracles": {
+    "jena": {
+      "available": true,
+      "home": "/tmp/apache-jena-6.4.0",
+      "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+      "version": "6.4.0"
+    },
+    "rdf4j": {
+      "available": false,
+      "reason": "RDF4J 5.3.3 does not read the RDF 1.2 surface (102/180 syntax acceptance)"
+    },
+    "rdflib": {
+      "available": true,
+      "version": "7.6.0"
+    }
+  },
+  "rdfxml12": {
+    "cases": 29,
+    "negativeSyntaxCases": 2,
+    "oracles": {
+      "jena": {
+        "cases": 29,
+        "isomorphic": 27,
+        "negativeSyntax": {
+          "cases": 2,
+          "rejected": 2
+        },
+        "parsed": 29,
+        "samples": [
+          {
+            "detail": "",
+            "id": "rdf12-xml-dir-02",
+            "kind": "not-isomorphic"
+          },
+          {
+            "detail": "",
+            "id": "rdf12-xml-tt-01",
+            "kind": "not-isomorphic"
+          }
+        ]
+      },
+      "rdflib": {
+        "cases": 29,
+        "isomorphic": 2,
+        "negativeSyntax": {
+          "cases": 2,
+          "rejected": 0
+        },
+        "parsed": 23,
+        "samples": [
+          {
+            "detail": "",
+            "id": "rdf12-xml-dir-01",
+            "kind": "not-isomorphic"
+          },
+          {
+            "detail": "",
+            "id": "rdf12-xml-dir-03",
+            "kind": "not-isomorphic"
+          },
+          {
+            "detail": "",
+            "id": "rdf12-xml-dir-04",
+            "kind": "not-isomorphic"
+          },
+          {
+            "detail": "",
+            "id": "rdf12-xml-dir-05",
+            "kind": "not-isomorphic"
+          },
+          {
+            "detail": "",
+            "id": "rdf12-xml-tt-01",
+            "kind": "not-isomorphic"
+          }
+        ]
+      }
+    }
+  },
+  "sources": {
+    "note": "c14n: competitor input re-written by the competitor, compared byte for byte with the expected canonical document (exact, plus one tolerated trailing LF); rdfxml12: 29 eval inputs parsed by the competitor, written as N-Triples, parsed with tools/w3c-rdf12-suite.py and compared with the expected graph by blank-node isomorphism; the 2 negative syntax inputs are recorded by rejection.",
+    "reference": "https://github.com/w3c/rdf-tests/tree/main/rdf/rdf12",
+    "w3c": "w3c/rdf-tests rdf/rdf12"
+  }
+}
