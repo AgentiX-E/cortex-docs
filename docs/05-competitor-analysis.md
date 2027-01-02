@@ -7995,3 +7995,37 @@ W3C《OWL 2 Profiles》§4.2.5 明文「the use of reflexive properties is disal
 `ReflexiveObjectProperty`，Table 5 亦无对应规则。Cortex 因此不在文档层增设 `reflexive` 标志、导入层把
 `rdf:type owl:ReflexiveProperty` 留在 `ignored`（不污染 `droppedProperties`），并以测试锁定；这是 OWL 2 RL
 轮廓边界而非未提供能力。
+
+## 附录 VV：主动式记忆层与会话连续性竞品对照（第 266 轮）
+
+本附录只整理第 266 轮（issue #9 C1–C9）落地时对照过的公开资料口径；竞品分数沿用 `01` 与 `10` 的既有记载，不重新联网复核，也不跨 harness 排序。
+
+### 一、主动式发言控制与会话连续性
+
+| 维度 | Mem0 | Zep / Graphiti | A-MEM / MemOS / EverMemOS | Letta / MemGPT | Cortex（第 266 轮） |
+| --- | --- | --- | --- | --- | --- |
+| 记忆定位 | 抽取 + KV/向量/图的多信号检索（2026-04 页自报 LoCoMo 92.5 / LongMemEval 94.4） | 双时态知识图谱，边带 `valid_from`/`valid_to` | A-MEM 自组织笔记；MemOS 治理型记忆 OS；EverMemOS 自报 LoCoMo 93.05 / LME 83.00 | OS 式虚拟记忆，写入权交模型 | 主动式意图台账 + 会话窗口/跨会话 + 技能 provenance |
+| 「何时主动开口」 | 应用层/提示词决定，检索是被动的 | 应用层决定 | 应用层决定 | 模型自主决定 | **纯函数** `decideProactive` 固定八级级联（`switch-off → no-open-loop → expired → not-due → already-spoken → low-overlap → low-confidence → speak`），顺序即契约，离线可逐条断言 |
+| 开关与默认路径 | 无独立开关契约 | 无 | 无 | 无 | 四层优先级（布尔 > `{enabled}` > env > 默认关）、十种拼写、非法抛 `ProactiveConfigError`；关闭态不建表、零读写 |
+| 回显抑制 | 未见独立台账 | 未见 | 未见 | 未见 | `proactive.spoken` 按 `(sessionId, intentionId, observationDigest)` 抑制同一观测重复开口 |
+| 生命周期 | 更新/删除语义在抽取层 | 冲突消解 | 各自模型 | 模型自管 | 闭集七态 + `transition`/`isTerminal`，非法转移保留原状态并给原因，终态重开新 loop |
+| 会话连续性 | 无会话窗口契约 | 时序图可回溯 | 无统一窗口契约 | 上下文分页 | `session.registry`/`session.turn`/`session.summary` 三表，`ingest` ordinal 严格递增，超 `recentTurns` 压缩为可复算摘要，`context` 走既有 `selectTurnsWithinBudget`，跨会话 `recall` 三 scope + 具名降级 |
+| 技能 provenance | 未见 | 未见 | MemOS 有治理/溯源方向 | 未见 | `skill.provenance`：`environmentKey` 64 位小写 hex、outcome 与 artifact 分层、按 skill/环境过滤 |
+
+### 二、评估契约与公开数据集
+
+| 数据集 / 工具 | 公开口径 | Cortex 第 266 轮状态 |
+| --- | --- | --- |
+| LoCoMo | 长对话问答，`qa.category` 分组 | `cortex-eval/src/adapters/locomo.ts` 适配（`session_N` 轮次 → context、`category-N` 分组）；夹具测试通过，**未下载跑分** |
+| LongMemEval-S | 500 题、六类能力（单会话/多会话/知识更新/时间/弃权等） | `longmemeval.ts` 适配 `question_type`；夹具测试通过，**未下载跑分** |
+| MemBench | 参与/观察 × 事实/反思 | `membench.ts` 适配 `memory` 行与 `items`；夹具测试通过，**未下载跑分** |
+| MemoryBench | 事实/推理等使用维度 | `memorybench.ts` 适配 `data[{id,input,output,domain}]`；夹具测试通过，**未下载跑分** |
+| MemoryAgentBench（ICLR 2026，arXiv:2507.05257） | AR/TTL/LRU/SF 四能力、增量多轮 | `memoryagentbench.ts` 适配 `episodes[].turns/questions`；夹具测试通过，**未下载跑分** |
+| BEAM | 长程对话按轴探针（1M/10M） | `beam.ts` 适配 `conversations[].probes[].axis`；夹具测试通过，**未下载跑分** |
+| 报表口径 | Mem0/Zep 多以端到端准确率 + token 成本报告 | `cortex.proactive.report/1` 给每臂 Wilson 区间、六类判定（perfect/hit/early/late/missed/over-trigger）、配对 `bothCorrect/offOnly/onOnly/bothWrong`、精确 McNemar p 与 Cohen κ；`session.report` 给三臂与两次配对；L0–L5 注册表 22 条由 `tools/audit-e2e-registry.mjs` 审计 |
+
+### 三、诚实边界
+
+1. 公开记忆基准只完成**适配器 + 夹具测试**（每份数据集一个解析器与具名错误消息），没有联网下载数据、没有调用模型作答，因此本附录**不给出任何 Cortex 在 LoCoMo/LongMemEval/MemBench/MemoryBench/MemoryAgentBench/BEAM 上的准确率数字**；外部分数只作定位，不作排序。
+2. 上表「未见」是对公开文档与开源实现的核查口径，不等于断言内部不存在；Cortex 的差异点是把这些行为拆成可离线单测的纯契约与可注入端口（`answerer`/`search`/`storage`），而不是依赖模型行为。
+3. `dueAt` 语义按 issue 原文（`now >= dueAt` 判 `expired`、`not-due` 只覆盖未来 `dueAt`）实现，已在 `docs/DESIGN-PROACTIVE-MEMORY.md` 记为开放契约问题；`memcog-mr`、`expand-population`、`locomo` 等预算项待预注册派发，本轮 ¥0。
